@@ -25,8 +25,8 @@ to a running checkout through a broker, integrate a candidate, or change
 ## Governing Evidence
 
 - [Engineering Operating Model](../../../architecture/engineering-operating-model.md#eom-decision-protocol)
-- [Work Coordination Graph Contract](../../../../artifacts/loop-architecture/package/work-coordination-graph-contract.md)
-- [Worktree Request Coordination Contract](../../../../artifacts/loop-architecture/package/worktree-request-coordination-contract.md)
+- [Work Coordination Graph Contract](../../../../artifacts/agent-loop/work/issue-worktree-orchestration/work-coordination-graph-contract.md)
+- [Worktree Request Coordination Contract](../../../../artifacts/agent-loop/work/shared-worktree-coordination/worktree-request-coordination-contract.md)
 - [Graph Coordination Operating Model Plan](./graph-coordination-operating-model-plan.md)
 - [Work Coordination Graph Algorithms](../../../../artifacts/knowledge/sources/work-coordination-graph-algorithms.md)
 

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractRef",
+    "workflowRef",
+    "workflowRevision",
+    "terminalNodeId",
+    "terminalEvidenceKinds",
+    "checkpointBoundary",
+    "sourceBindings",
+    "authorityEffect"
+  ],
+  "properties": {
+    "contractRef": { "type": "string", "minLength": 3 },
+    "workflowRef": { "type": "string", "minLength": 3 },
+    "workflowRevision": { "type": "string", "minLength": 1 },
+    "terminalNodeId": { "type": "string", "minLength": 1 },
+    "terminalEvidenceKinds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "contains": { "const": "item_settlement" },
+      "items": {
+        "enum": [
+          "provider_execution_result",
+          "deterministic_verifier_result",
+          "reward_vector",
+          "item_settlement"
+        ]
+      }
+    },
+    "checkpointBoundary": {
+      "enum": ["item_settlement", "workflow_phase_settlement"]
+    },
+    "sourceBindings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "sha256"],
+        "properties": {
+          "ref": { "type": "string", "minLength": 3 },
+          "sha256": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  }
+}

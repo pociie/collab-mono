@@ -1,0 +1,101 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/execution-routing/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Trace compound-instruction decomposition, ordered route composition, and per-scope reasoning-envelope requirements to primary research and current native owners.",
+  "sources": [
+    {
+      "id": "source:compound-real-instruct",
+      "ref": "artifacts/knowledge/ai/in-context-requirement-adaptation.md",
+      "role": "implementation_method",
+      "extractedFacts": [
+        "models can omit constraints in real-world multi-constraint instructions",
+        "explicit decomposition and criterion-targeted critique improved instruction following in the studied workloads"
+      ],
+      "limitations": ["the paper does not define this repository's six modes or authority model"]
+    },
+    {
+      "id": "source:instruction-hierarchy-eval",
+      "ref": "artifacts/knowledge/ai/in-context-requirement-adaptation.md",
+      "role": "implementation_method",
+      "extractedFacts": [
+        "models degrade when instruction priorities conflict and require explicit conflict evaluation"
+      ],
+      "limitations": ["the benchmark does not prescribe an engineering Workflow"]
+    },
+    {
+      "id": "source:native-six-mode-route",
+      "ref": "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/algorithm.json",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "one bounded scope resolves one effective primary mode and optional nested segment",
+        "routing remains authority-neutral and defers Architecture and Swarm selection"
+      ],
+      "limitations": ["the single-scope resolver does not compose a whole compound instruction"]
+    },
+    {
+      "id": "source:native-mode-reasoning-control",
+      "ref": "artifacts/loop-architecture/components/mode-reasoning-control/algorithms/mode-reasoning-control-resolution/algorithm.json",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "each effective-primary or segment scope needs a route-bound reasoning envelope whose lifecycle changes at material transition boundaries"
+      ],
+      "limitations": ["reasoning control does not decompose user requirements"]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "routing:compound-obligation-coverage",
+      "statement": "Every admitted obligation in one compound instruction must be explicitly routed or held rather than being absorbed into a blended summary.",
+      "sourceIds": ["source:compound-real-instruct", "source:native-six-mode-route"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/implementation.py"
+      ],
+      "evaluationCaseIds": ["new-objective-three-mode-journey", "held-predecessor"]
+    },
+    {
+      "id": "routing:ordered-mode-journey",
+      "statement": "Compatible lower responsibilities remain nested segments and incompatible or higher responsibilities become explicit ordered transition candidates.",
+      "sourceIds": ["source:native-six-mode-route"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/implementation.py"
+      ],
+      "evaluationCaseIds": ["new-objective-three-mode-journey", "active-loop-nested-segments"]
+    },
+    {
+      "id": "routing:per-scope-reasoning-envelope",
+      "statement": "Every selected primary or nested segment names an exact Mode Reasoning control boundary and route digest.",
+      "sourceIds": ["source:native-mode-reasoning-control"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/implementation.py"
+      ],
+      "evaluationCaseIds": ["new-objective-three-mode-journey", "active-loop-nested-segments"]
+    },
+    {
+      "id": "routing:defer-branching-to-workflow",
+      "statement": "A route journey may preserve ordered handoffs but must leave branching joins Architecture Swarm and coordination semantics with their native owners.",
+      "sourceIds": ["source:native-six-mode-route", "source:instruction-hierarchy-eval"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/implementation.py"
+      ],
+      "evaluationCaseIds": ["active-loop-nested-segments", "branching-chain-rejected"]
+    },
+    {
+      "id": "routing:remain-authority-neutral",
+      "statement": "Compound route composition grants no instruction phase capability effect acceptance or settlement authority.",
+      "sourceIds": ["source:native-six-mode-route", "source:instruction-hierarchy-eval"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/implementation.py"
+      ],
+      "evaluationCaseIds": ["held-predecessor"]
+    }
+  ],
+  "unresolvedQuestions": [
+    "Raw-prompt obligation extraction remains model-assisted and must be independently evaluated against a frozen requirement oracle."
+  ],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

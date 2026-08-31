@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "external-artifact.schema.json",
+  "title": "External Artifact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "artifactId",
+    "revision",
+    "category",
+    "status",
+    "authorityEffect",
+    "ownerRef",
+    "externalOwnerRefs",
+    "purpose",
+    "factRefs",
+    "sourceRefs",
+    "currentness",
+    "capabilities",
+    "adapterRefs",
+    "skillRefs",
+    "toolRefs",
+    "mcpRefs",
+    "qualificationRef",
+    "fallback",
+    "limitations",
+    "runtimeBoundary",
+    "lifecycle"
+  ],
+  "properties": {
+    "kind": { "const": "external-artifact/v1" },
+    "schemaVersion": { "const": 1 },
+    "artifactId": { "$ref": "#/$defs/id" },
+    "revision": { "type": "string", "minLength": 1 },
+    "category": {
+      "enum": [
+        "provider_capability",
+        "tool_surface",
+        "mcp_surface",
+        "external_domain_reference",
+        "adapter_compatibility"
+      ]
+    },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "ownerRef": { "type": "string", "minLength": 1 },
+    "externalOwnerRefs": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+    "purpose": { "type": "string", "minLength": 1 },
+    "factRefs": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+    "sourceRefs": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+    "currentness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observedAt", "status", "expiresAt", "refreshTriggers"],
+      "properties": {
+        "observedAt": { "type": "string", "format": "date" },
+        "status": { "enum": ["observed", "stale", "unavailable"] },
+        "expiresAt": { "type": ["string", "null"], "format": "date" },
+        "refreshTriggers": { "$ref": "#/$defs/nonEmptyUniqueStrings" }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "effectClass", "availability"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "effectClass": {
+            "enum": ["none", "read_only", "local_mutation", "external_mutation", "mixed"]
+          },
+          "availability": {
+            "enum": ["advertised", "observed", "qualified", "unavailable", "unknown"]
+          }
+        }
+      }
+    },
+    "adapterRefs": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+    "skillRefs": { "$ref": "#/$defs/uniqueStrings" },
+    "toolRefs": { "$ref": "#/$defs/uniqueStrings" },
+    "mcpRefs": { "$ref": "#/$defs/uniqueStrings" },
+    "qualificationRef": { "type": "string", "minLength": 1 },
+    "fallback": { "enum": ["fail_closed", "report_only", "manual", "alternate"] },
+    "limitations": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+    "runtimeBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "credentialsStored",
+        "mutableStateStored",
+        "rawProviderPayloadStored",
+        "runtimeHandlesStored"
+      ],
+      "properties": {
+        "credentialsStored": { "const": false },
+        "mutableStateStored": { "const": false },
+        "rawProviderPayloadStored": { "const": false },
+        "runtimeHandlesStored": { "const": false }
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "reviewTriggers", "retirementPolicy"],
+      "properties": {
+        "state": { "enum": ["candidate", "pilot", "operating", "deprecated", "retired"] },
+        "reviewTriggers": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+        "retirementPolicy": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "uniqueStrings": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "nonEmptyUniqueStrings": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    }
+  }
+}

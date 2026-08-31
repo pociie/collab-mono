@@ -1,0 +1,73 @@
+{
+  "kind": "agent-architecture-profile/v1",
+  "schemaVersion": 1,
+  "id": "agent-architecture:evidence-governance:subject-topology-operation-observation",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:evidence-governance-agents",
+  "purpose": "Observe and independently validate one content-bound Subject topology operation receipt without creating Subject actors packets or acceptance effects.",
+  "primaryPattern": "generator_validator",
+  "nestedPatterns": [],
+  "roleBindings": [
+    {
+      "id": "operation-observer",
+      "responsibilityClass": "specialist",
+      "profileRef": "artifacts/agents/evidence-governance/agents/structural-operability-observer.yaml",
+      "activation": "required",
+      "parentRoleId": null,
+      "validatorRoleId": "observation-validator",
+      "outputContract": "structural-operability-observation/v1"
+    },
+    {
+      "id": "observation-validator",
+      "responsibilityClass": "validator",
+      "profileRef": "artifacts/agents/evidence-governance/agents/intervention-outcome-validator.yaml",
+      "activation": "required",
+      "parentRoleId": null,
+      "validatorRoleId": null,
+      "outputContract": "structure-intervention-validation/v1"
+    }
+  ],
+  "edges": [
+    {
+      "from": "operation-observer",
+      "to": "observation-validator",
+      "handoffContract": "subject-operation-observation-validation-handoff/v1"
+    }
+  ],
+  "aggregation": {
+    "ownerRoleId": "observation-validator",
+    "rule": "preserve receipt validation activation operation event limitation and settlement states without repair",
+    "dissentPolicy": "retain observer and validator disagreement by exact evidence ref",
+    "unresolvedPolicy": "emit unknown or unavailable and route to the exact evidence owner"
+  },
+  "independence": {
+    "authorRoleIds": ["operation-observer"],
+    "validatorRoleIds": ["observation-validator"],
+    "acceptanceOwnerExternal": true
+  },
+  "settlement": {
+    "perRoleDispositionRequired": true,
+    "requiredStates": ["completed", "rejected", "held", "settled"],
+    "incompletePolicy": "preserve the unverified receipt and limitation without operated claim"
+  },
+  "selection": {
+    "requiredSignals": [
+      "subject_operation_receipt_available",
+      "independent_content_validation_required"
+    ],
+    "disqualifiers": [
+      "observer_must_create_subject_evidence",
+      "receipt_content_unavailable",
+      "validator_not_independent"
+    ]
+  },
+  "nonAuthority": [
+    "subject_activation",
+    "packet_authorship",
+    "provider_effect",
+    "benchmark_interpretation",
+    "acceptance",
+    "source_change"
+  ]
+}

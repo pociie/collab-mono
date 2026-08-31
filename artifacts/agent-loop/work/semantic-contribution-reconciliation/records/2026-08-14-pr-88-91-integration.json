@@ -1,0 +1,515 @@
+{
+  "kind": "semantic-contribution-reconciliation/v1",
+  "recordId": "reconciliation:collab-mono:pr-88-91-batch:2026-08-14",
+  "revision": 1,
+  "repository": {
+    "id": "github:pociie/collab-mono",
+    "baseCommit": "58168ba0b45ec100a6b75a4ab09ec75670a6de54",
+    "targetBranch": "main"
+  },
+  "integration": {
+    "branch": "judangs/prompt-engineering-governance",
+    "candidateCommit": "ed14b5d0ab7674c5614557a12821fc3f084399f4",
+    "ownerRef": "github-user:judangs",
+    "pullRequestRef": "github:pr:90"
+  },
+  "discovery": {
+    "scope": "lineage_and_related_work",
+    "worktreeRefs": [
+      "orca:path:/Users/judangs/orca/workspaces/collab-mono/ai-execution-mode-operation-writer",
+      "orca:path:/Users/judangs/orca/workspaces/collab-mono/domain-work-category-role-operations",
+      "orca:path:/Users/judangs/orca/workspaces/collab-mono/prompt-engineering-governance",
+      "orca:path:/Users/judangs/orca/workspaces/collab-mono/six-mode-engineering-operation"
+    ],
+    "relatedWorktreeRefs": [
+      "orca:path:/Users/judangs/orca/workspaces/collab-mono/issue63-author",
+      "orca:path:/Users/judangs/orca/workspaces/collab-mono/pr89-integration-resolution",
+      "orca:path:/Users/judangs/orca/workspaces/collab-mono/pr90-integration-resolution"
+    ],
+    "evidenceRefs": [
+      "github:pr:88",
+      "github:pr:89",
+      "github:pr:90",
+      "github:pr:91",
+      "git:worktree-list:2026-08-14",
+      "orca:worktree-inventory:2026-08-14"
+    ]
+  },
+  "operatingContext": {
+    "terminologyRef": "artifacts/loop-architecture/core/engineering-ubiquitous-language-vocabulary.json",
+    "workItemRefs": [
+      "github:issue:42",
+      "github:pr:88",
+      "github:pr:89",
+      "github:pr:90",
+      "github:pr:91"
+    ],
+    "objectiveRef": "user-request:2026-08-14:integrate-local-and-remote-prs",
+    "objectiveRevision": 1,
+    "planRef": "artifacts/loop-architecture/skill/loop-operation/references/source-control-protocol.md",
+    "changeImpactRefs": [
+      "git:diff:58168ba0b45ec100a6b75a4ab09ec75670a6de54..ed14b5d0ab7674c5614557a12821fc3f084399f4",
+      "github:pr:88",
+      "github:pr:89",
+      "github:pr:90",
+      "github:pr:91"
+    ],
+    "coordinationReceiptRefs": [
+      "github:pr:88:operator_review_bypass",
+      "github:pr:89:operator_review_bypass",
+      "github:pr:91:operator_review_bypass",
+      "orca:worktree-comment:issue63-author:2026-08-14"
+    ],
+    "agentProfileRefs": ["agent:codex:root"],
+    "toolAdapterRefs": ["tool:git", "tool:github-connector", "tool:gh", "tool:orca-cli"],
+    "extensionRefs": ["operator_review_bypass:github-user:judangs"],
+    "sourceAttributionRefs": [
+      "git:repository:pociie/collab-mono",
+      "github:repository:pociie/collab-mono"
+    ]
+  },
+  "contributions": [
+    {
+      "id": "pr-88-ai-execution-mode-operation",
+      "problem": "Define report-only operating profiles and validation for all six AI execution modes.",
+      "source": {
+        "worktreeRef": "orca:path:/Users/judangs/orca/workspaces/collab-mono/ai-execution-mode-operation-writer",
+        "workspaceParentRef": null,
+        "gitBaseCommit": "698fea2e918fa3ddbab0a1cfc813f4e5a4d53ef9",
+        "branch": "agent/ai-execution-mode-operation",
+        "commits": ["2b7c20cc5a01ca4f16f1e92400c35ef5c42f57a7"],
+        "retainedRef": "refs/remotes/origin/agent/ai-execution-mode-operation",
+        "changedPaths": [
+          "artifacts/knowledge/README.md",
+          "artifacts/knowledge/index.md",
+          "artifacts/knowledge/operations/ai-execution-mode-operation.md",
+          "artifacts/knowledge/tools/codex-cli-capability-profile.md",
+          "artifacts/loop-architecture/README.md",
+          "artifacts/loop-architecture/core/ai-execution-governance.md",
+          "artifacts/loop-architecture/core/ai-execution-mode-operation-governance.md",
+          "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode.policy.json",
+          "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode-operation.policy.json",
+          "artifacts/loop-architecture/registry/loop-artifact-index.md",
+          "artifacts/loop-architecture/scripts/check_ai_execution_contract.cjs",
+          "artifacts/loop-architecture/scripts/check_loop_architecture.py",
+          "artifacts/loop-architecture/scripts/test_check_ai_execution_contract.cjs",
+          "docs/plan/agent-runtime/ai-execution-mode-operation/README.md",
+          "docs/plan/agent-runtime/ai-execution-mode-operation/phases/phase-0-local-history-calibration.md",
+          "docs/plan/agent-runtime/ai-execution-mode-operation/phases/phase-1-operation-contract-and-knowledge.md",
+          "docs/reference/index.md",
+          "docs/reference/operations/ai-execution-mode-operation.md"
+        ],
+        "semanticDomains": ["ai-execution-mode-operation", "knowledge-index", "loop-registry"]
+      },
+      "governingRefs": [
+        "artifacts/loop-architecture/core/semantic-contribution-integration-governance.md",
+        "artifacts/loop-architecture/skill/loop-operation/references/semantic-integration-protocol.md",
+        "artifacts/loop-architecture/core/branch-operation-governance.md"
+      ],
+      "disposition": "integrated_exact",
+      "reasonCodes": ["stacked-successor-integrated", "provider-merge-complete"],
+      "invariants": [
+        {
+          "id": "pr88:report-only-six-mode-operation",
+          "kind": "architecture",
+          "statement": "All six execution modes retain report-only operating profiles without runtime authority expansion.",
+          "evidence": [
+            {
+              "class": "declared",
+              "ref": "github:pr-88-ai-execution-mode-operation"
+            },
+            {
+              "class": "observed",
+              "ref": "git:2b7c20cc5a01ca4f16f1e92400c35ef5c42f57a7"
+            }
+          ],
+          "targetState": "preserved",
+          "targetRefs": [
+            "git:32f0881df563ec680aa262e46debbce2b9501a5d",
+            "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode-operation.policy.json"
+          ],
+          "validationRefs": [
+            "woodpecker:pipeline:156:9-of-9-success",
+            "local:npm-run-fitness:982a51520f0514b6095459d305af743589de349a"
+          ]
+        }
+      ],
+      "targetCommits": [
+        "982a51520f0514b6095459d305af743589de349a",
+        "32f0881df563ec680aa262e46debbce2b9501a5d"
+      ],
+      "differences": [
+        "PR #91 was integrated into the work branch before PR #88 entered integration."
+      ],
+      "residualRiskRefs": ["review:operator-bypass-no-non-author"]
+    },
+    {
+      "id": "pr-91-routing-and-lifecycle-convergence",
+      "problem": "Harden routing decisions and runtime lifecycle convergence while preserving report-only authority.",
+      "source": {
+        "worktreeRef": "orca:path:/Users/judangs/orca/workspaces/collab-mono/six-mode-engineering-operation",
+        "workspaceParentRef": null,
+        "gitBaseCommit": "2b7c20cc5a01ca4f16f1e92400c35ef5c42f57a7",
+        "branch": "judangs/six-mode-engineering-operation",
+        "commits": ["53bd9cfb11e50f7a39c1a6ff057c725d0324aae7"],
+        "retainedRef": "refs/remotes/origin/judangs/six-mode-engineering-operation",
+        "changedPaths": [
+          "artifacts/knowledge/README.md",
+          "artifacts/knowledge/index.md",
+          "artifacts/knowledge/operations/ai-execution-mode-operation.md",
+          "artifacts/knowledge/operations/ai-execution-routing-decision-intelligence.md",
+          "artifacts/loop-architecture/README.md",
+          "artifacts/loop-architecture/core/ai-execution-mode-operation-governance.md",
+          "artifacts/loop-architecture/core/execution-provenance-governance.md",
+          "artifacts/loop-architecture/core/phase-acceptance-gate-governance.md",
+          "artifacts/loop-architecture/core/pre-route-workflow-resolution.md",
+          "artifacts/loop-architecture/core/worktree-lifecycle-governance.md",
+          "artifacts/loop-architecture/core/phase-acceptance-gate-governance.md",
+          "artifacts/loop-architecture/core/pre-route-workflow-resolution.md",
+          "artifacts/agent-loop/observation/execution-supervision/execution-supervision-governance-structure.md",
+          "artifacts/loop-architecture/hooks/worktree-settlement.md",
+          "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode-operation.policy.json",
+          "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json",
+          "artifacts/agent-loop/observation/execution-supervision/contract.md",
+          "artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/examples/phase-runtime-release-rejected-after-stop-observation.json",
+          "artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/references/phase-runtime-projection.md",
+          "artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/schemas/phase-runtime-observation.schema.json",
+          "artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/scripts/phase_runtime_projection.py",
+          "artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/scripts/test_phase_runtime_projection.py",
+          "artifacts/agent-loop/assessment/engineering-gate/instruction-execution-admission/contract.md",
+          "artifacts/agent-loop/assessment/engineering-gate/instruction-execution-admission/examples/missing-worker-done.incident.json",
+          "artifacts/agent-loop/assessment/engineering-gate/instruction-execution-admission/fixtures/six-mode-admission-matrix.json",
+          "artifacts/agent-loop/assessment/engineering-gate/instruction-execution-admission/schemas/instruction-execution-admission.schema.json",
+          "artifacts/agent-loop/assessment/engineering-gate/instruction-execution-admission/scripts/check_instruction_execution_admission.cjs",
+          "artifacts/agent-loop/assessment/engineering-gate/instruction-execution-admission/scripts/test_check_instruction_execution_admission.cjs",
+          "artifacts/agent-loop/observation/post-completion-reconciliation/runtime-operation-convergence-contract.md",
+          "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md",
+          "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/examples/orchestration-adapter.example.json",
+          "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/schemas/tool-adapter-manifest.schema.json",
+          "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/scripts/check_tool_adapter_manifest.py",
+          "artifacts/agent-loop/work/shared-worktree-coordination/worktree-lifecycle-recovery-contract.md",
+          "artifacts/loop-architecture/registry/loop-artifact-index.md",
+          "artifacts/loop-architecture/scripts/check_ai_execution_contract.cjs",
+          "artifacts/loop-architecture/scripts/check_loop_architecture.py",
+          "artifacts/loop-architecture/scripts/check_runtime_operation_convergence.py",
+          "artifacts/loop-architecture/scripts/test_check_ai_execution_contract.cjs",
+          "artifacts/loop-architecture/scripts/test_check_runtime_operation_convergence.py",
+          "docs/operations/agent-workflow.md",
+          "docs/plan/agent-operation/six-mode-engineering-operation/operating-context.md",
+          "docs/plan/agent-operation/six-mode-engineering-operation/orchestration-lifecycle-convergence-hardening.md",
+          "docs/plan/agent-operation/six-mode-engineering-operation/phase-0-predecessor-and-scope-decision.md",
+          "docs/plan/agent-operation/six-mode-engineering-operation/phases/phase-0-predecessor-and-baseline-reconciliation.md",
+          "docs/plan/agent-operation/six-mode-engineering-operation/phases/phase-1-contract-and-artifact-responsibility-hardening.md",
+          "docs/plan/agent-operation/six-mode-engineering-operation/phases/phase-2-mode-and-agent-architecture-validation.md",
+          "docs/plan/agent-operation/six-mode-engineering-operation/phases/phase-3-shadow-operation-and-recovery-drill.md",
+          "docs/plan/agent-operation/six-mode-engineering-operation/phases/phase-4-acceptance-integration-and-settlement.md",
+          "docs/plan/agent-operation/six-mode-engineering-operation/routing-decision-intelligence-expansion.md",
+          "docs/plan/agent-operation/six-mode-engineering-operation/six-mode-engineering-operation-roadmap.md",
+          "docs/reference/operations/ai-execution-mode-operation.md"
+        ],
+        "semanticDomains": [
+          "ai-execution-routing",
+          "runtime-operation-convergence",
+          "worktree-lifecycle"
+        ]
+      },
+      "governingRefs": [
+        "artifacts/loop-architecture/core/semantic-contribution-integration-governance.md",
+        "artifacts/loop-architecture/skill/loop-operation/references/semantic-integration-protocol.md",
+        "artifacts/loop-architecture/core/branch-operation-governance.md"
+      ],
+      "disposition": "integrated_exact",
+      "reasonCodes": ["stacked-pr-merged", "tree-equivalent-after-merge"],
+      "invariants": [
+        {
+          "id": "pr91:report-only-routing-lifecycle",
+          "kind": "architecture",
+          "statement": "Routing and lifecycle checks remain report-only and separate transport, acknowledgement, delivery, closure, and resource settlement.",
+          "evidence": [
+            {
+              "class": "declared",
+              "ref": "github:pr-91-routing-and-lifecycle-convergence"
+            },
+            {
+              "class": "observed",
+              "ref": "git:53bd9cfb11e50f7a39c1a6ff057c725d0324aae7"
+            }
+          ],
+          "targetState": "preserved",
+          "targetRefs": [
+            "git:982a51520f0514b6095459d305af743589de349a",
+            "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json"
+          ],
+          "validationRefs": [
+            "local:npm-run-fitness:53bd9cfb11e50f7a39c1a6ff057c725d0324aae7",
+            "git:tree-equality:53bd9cfb-to-982a5152"
+          ]
+        }
+      ],
+      "targetCommits": [
+        "982a51520f0514b6095459d305af743589de349a",
+        "32f0881df563ec680aa262e46debbce2b9501a5d"
+      ],
+      "differences": [
+        "A merge commit was added while the resulting tree remained byte-equivalent to the accepted head."
+      ],
+      "residualRiskRefs": ["review:operator-bypass-no-non-author"]
+    },
+    {
+      "id": "pr-89-domain-team-and-task-assignment",
+      "problem": "Define domain-team ownership, GitHub UI projection, and explicit-only task assignment admission.",
+      "source": {
+        "worktreeRef": "orca:path:/Users/judangs/orca/workspaces/collab-mono/domain-work-category-role-operations",
+        "workspaceParentRef": null,
+        "gitBaseCommit": "698fea2e918fa3ddbab0a1cfc813f4e5a4d53ef9",
+        "branch": "judangs/domain-work-category-role-operations",
+        "commits": ["ccdfe45300ff930f6976e826cc55683835312a63"],
+        "retainedRef": "refs/remotes/origin/judangs/domain-work-category-role-operations",
+        "changedPaths": [
+          ".agents/skills/task-assignment/SKILL.md",
+          ".agents/skills/task-assignment/agents/openai.yaml",
+          ".github/CODEOWNERS",
+          ".github/ISSUE_TEMPLATE/bug.yml",
+          ".github/ISSUE_TEMPLATE/docs.yml",
+          ".github/ISSUE_TEMPLATE/feature.yml",
+          ".github/ISSUE_TEMPLATE/role-capacity-gap.yml",
+          ".github/ISSUE_TEMPLATE/task.yml",
+          ".github/pull_request_template.md",
+          "AGENTS.md",
+          "artifacts/agents/agent-operation/agent-operation-governance-structure.md",
+          "artifacts/agents/agent-operation/skill/task-assignment/SKILL.md",
+          "artifacts/agents/agent-operation/skill/task-assignment/agents/openai.yaml",
+          "artifacts/agents/agent-operation/skill/task-assignment/references/operation-protocol.md",
+          "artifacts/knowledge/README.md",
+          "artifacts/knowledge/index.md",
+          "artifacts/knowledge/operations/domain-team-work-category-role-model.md",
+          "artifacts/knowledge/operations/explicit-task-assignment-admission.md",
+          "artifacts/knowledge/operations/github-project-ui-projection.md",
+          "artifacts/knowledge/operations/team-knowledge-mediated-collaboration.md",
+          "artifacts/loop-architecture/core/github-work-item-governance.md",
+          "artifacts/agent-loop/work/github-issue-planning/contract.md",
+          "artifacts/agent-loop/work/github-issue-planning/examples/github-work-item-graph-example.json",
+          "artifacts/agent-loop/work/github-issue-planning/schemas/github-work-item-graph.schema.json",
+          "artifacts/agent-loop/work/github-issue-planning/scripts/check_github_work_item_graph.py",
+          "artifacts/agent-loop/work/github-issue-planning/scripts/test_check_github_work_item_graph.py",
+          "artifacts/agent-loop/work/github-issue-planning/templates/bounded-work-item.md",
+          "artifacts/agent-loop/work/issue-worktree-orchestration/team-work-admission/contract.md",
+          "artifacts/agent-loop/work/issue-worktree-orchestration/team-work-admission/examples/explicit-ready.example.json",
+          "artifacts/agent-loop/work/issue-worktree-orchestration/team-work-admission/examples/explicit-review-gap.example.json",
+          "artifacts/agent-loop/work/issue-worktree-orchestration/team-work-admission/examples/requester-owned.example.json",
+          "artifacts/agent-loop/work/issue-worktree-orchestration/team-work-admission/schemas/team-work-admission-decision.schema.json",
+          "artifacts/agent-loop/work/issue-worktree-orchestration/team-work-admission/schemas/team-work-admission-input.schema.json",
+          "artifacts/agent-loop/work/issue-worktree-orchestration/team-work-admission/scripts/team_work_admission.py",
+          "artifacts/agent-loop/work/issue-worktree-orchestration/team-work-admission/tests/test_team_work_admission.py",
+          "artifacts/loop-architecture/registry/loop-artifact-index.md",
+          "config/github/README.md",
+          "config/github/project-ui.json",
+          "config/github/scripts/reconcile-project-ui.mjs",
+          "config/github/team-responsibility-registry.json",
+          "docs/architecture/domain-team-operating-model.md",
+          "docs/human-resources/README.md",
+          "docs/human-resources/team-responsibility-registry.md",
+          "docs/human-resources/teams/README.md",
+          "docs/human-resources/teams/domain-agent-runtime.md",
+          "docs/human-resources/teams/domain-conversation.md",
+          "docs/human-resources/teams/domain-evidence.md",
+          "docs/human-resources/teams/domain-team-collaboration.md",
+          "docs/human-resources/teams/domain-workspace.md",
+          "docs/human-resources/teams/platform-engineering.md",
+          "docs/human-resources/teams/platform-extensions.md",
+          "docs/human-resources/teams/product-experience.md",
+          "docs/plan/organization/domain-team-work-category-roles/00-roadmap.md",
+          "docs/plan/organization/domain-team-work-category-roles/phases/phase-0-baseline-context-and-requirements.md",
+          "docs/plan/organization/domain-team-work-category-roles/phases/phase-1-knowledge-and-operating-model.md",
+          "docs/plan/organization/domain-team-work-category-roles/phases/phase-2-work-item-contract-and-repository-projection.md",
+          "docs/plan/organization/domain-team-work-category-roles/phases/phase-3-github-teams-project-and-pilot.md",
+          "docs/plan/organization/domain-team-work-category-roles/phases/phase-4-validation-delivery-and-settlement.md",
+          "docs/plan/organization/github-ui-operating-projection/00-roadmap.md",
+          "docs/plan/organization/github-ui-operating-projection/phases/phase-0-objective-change-and-baseline.md",
+          "docs/plan/organization/github-ui-operating-projection/phases/phase-1-ui-contract-desired-state-and-fitness.md",
+          "docs/plan/organization/github-ui-operating-projection/phases/phase-2-provider-projection-and-readback.md",
+          "docs/plan/organization/github-ui-operating-projection/phases/phase-3-validation-delivery-and-settlement.md",
+          "docs/plan/organization/human-resources-project-management/00-roadmap.md",
+          "docs/plan/organization/human-resources-project-management/phases/phase-0-objective-change-and-baseline.md",
+          "docs/plan/organization/human-resources-project-management/phases/phase-1-human-resources-and-project-management.md",
+          "docs/plan/organization/human-resources-project-management/phases/phase-2-team-knowledge-inference-and-mediation.md",
+          "docs/plan/organization/human-resources-project-management/phases/phase-3-github-projection-fitness-delivery-and-settlement.md",
+          "docs/plan/organization/task-assignment-local-operation/00-roadmap.md",
+          "docs/plan/organization/task-assignment-local-operation/phases/phase-0-command-boundary-and-baseline.md",
+          "docs/plan/project-structure/governance-constraint-inventory.md",
+          "docs/project-management/README.md",
+          "docs/project-management/capacity-and-scheduling.md",
+          "docs/project-management/examples/team-knowledge-mediation.example.json",
+          "docs/project-management/metrics-and-reconciliation.md",
+          "docs/project-management/task-assignment-and-local-execution.md",
+          "docs/project-management/team-knowledge-mediation.md",
+          "docs/project-management/work-routing-and-role-assignment.md",
+          "docs/reference/index.md",
+          "docs/reference/operations/domain-team-work-category-operation.md",
+          "docs/reference/operations/github-ui/README.md",
+          "docs/reference/operations/github-ui/change-procedure.md",
+          "docs/reference/operations/github-ui/organization-and-repository.md",
+          "docs/reference/operations/github-ui/project-fields.md",
+          "docs/reference/operations/github-ui/project-views-and-workflows.md",
+          "docs/reference/operations/github-ui/surface-map.md",
+          "governance/catalog/governance-rule-catalog.json",
+          "governance/github/github-ui-fitness.mjs",
+          "governance/github/human-resources-project-management-fitness.mjs",
+          "governance/governance-fitness.mjs"
+        ],
+        "semanticDomains": [
+          "domain-team-operation",
+          "github-ui-projection",
+          "knowledge-index",
+          "reference-index"
+        ]
+      },
+      "governingRefs": [
+        "artifacts/loop-architecture/core/semantic-contribution-integration-governance.md",
+        "artifacts/loop-architecture/skill/loop-operation/references/semantic-integration-protocol.md",
+        "artifacts/loop-architecture/core/branch-operation-governance.md"
+      ],
+      "disposition": "integrated_conflict_resolved",
+      "reasonCodes": ["shared-index-union", "provider-ci-revalidated"],
+      "invariants": [
+        {
+          "id": "pr89:explicit-assignment-and-team-boundaries",
+          "kind": "architecture",
+          "statement": "Durable team ownership stays in human-resources, mutable work routing stays in project-management, and automated assignment requires exact explicit invocation.",
+          "evidence": [
+            {
+              "class": "declared",
+              "ref": "github:pr-89-domain-team-and-task-assignment"
+            },
+            {
+              "class": "observed",
+              "ref": "git:ccdfe45300ff930f6976e826cc55683835312a63"
+            }
+          ],
+          "targetState": "preserved",
+          "targetRefs": [
+            "git:b8f79bbf104d5d5f72c789e90ba5a2179ccea344",
+            "AGENTS.md",
+            "artifacts/knowledge/index.md",
+            "docs/reference/index.md"
+          ],
+          "validationRefs": [
+            "woodpecker:pipeline:157:9-of-9-success",
+            "local:turbo-test:32-of-32",
+            "local:artifact-reference-loop-fitness"
+          ]
+        }
+      ],
+      "targetCommits": [
+        "b8f79bbf104d5d5f72c789e90ba5a2179ccea344",
+        "495a496130c2dc64afc68d93fb796eaeba9c4c65"
+      ],
+      "differences": [
+        "Shared artifact and reference indexes were unioned with the AI execution entries from PRs #88 and #91."
+      ],
+      "residualRiskRefs": [
+        "review:operator-bypass-no-non-author",
+        "provider:project-auto-add-manual-ui-pending"
+      ]
+    },
+    {
+      "id": "pr-90-prompt-engineering-governance",
+      "problem": "Publish a report-only prompt engineering contract, knowledge, checker, and reusable loop routing.",
+      "source": {
+        "worktreeRef": "orca:path:/Users/judangs/orca/workspaces/collab-mono/prompt-engineering-governance",
+        "workspaceParentRef": null,
+        "gitBaseCommit": "698fea2e918fa3ddbab0a1cfc813f4e5a4d53ef9",
+        "branch": "judangs/prompt-engineering-governance",
+        "commits": ["2694a81f42f0046577e11847551c256a1763197d"],
+        "retainedRef": "refs/remotes/origin/judangs/prompt-engineering-governance",
+        "changedPaths": [
+          "AGENTS.md",
+          "artifacts/knowledge/README.md",
+          "artifacts/knowledge/ai/prompt-design-and-quality-engineering.md",
+          "artifacts/knowledge/index.md",
+          "artifacts/knowledge/operations/agent-role-persona-and-dynamic-composition.md",
+          "artifacts/agents/spec/dynamic-agent-composition/contract.md",
+          "artifacts/agent-loop/execution-preparation/prompt-assistance/README.md",
+          "artifacts/agent-loop/execution-preparation/prompt-assistance/examples/prompt-engineering-contract.example.json",
+          "artifacts/agent-loop/execution-preparation/prompt-assistance/schemas/prompt-engineering-contract.schema.json",
+          "artifacts/agent-loop/execution-preparation/prompt-assistance/scripts/check_prompt_engineering_contract.py",
+          "artifacts/agent-loop/execution-preparation/prompt-assistance/scripts/test_check_prompt_engineering_contract.py",
+          "artifacts/agent-loop/execution-preparation/prompt-assistance/policy/instruction-envelope.policy.json",
+          "artifacts/loop-architecture/registry/loop-artifact-index.md",
+          "artifacts/loop-architecture/skill/loop-operation/SKILL.md",
+          "artifacts/loop-architecture/skill/loop-plan-generation/SKILL.md",
+          "docs/plan/agent-operation/prompt-engineering-operation/00-roadmap.md",
+          "docs/plan/agent-operation/prompt-engineering-operation/phases/10-prompt-knowledge-and-contract-integration.md",
+          "docs/report/README.md",
+          "docs/report/prompt-engineering-operation/problem.md",
+          "docs/report/prompt-engineering-operation/solution.md",
+          "governance/governance-fitness.mjs"
+        ],
+        "semanticDomains": [
+          "prompt-engineering-governance",
+          "root-agent-routing",
+          "knowledge-index",
+          "loop-registry",
+          "governance-fitness"
+        ]
+      },
+      "governingRefs": [
+        "artifacts/loop-architecture/core/semantic-contribution-integration-governance.md",
+        "artifacts/loop-architecture/skill/loop-operation/references/semantic-integration-protocol.md",
+        "artifacts/loop-architecture/core/branch-operation-governance.md"
+      ],
+      "disposition": "integrated_conflict_resolved",
+      "reasonCodes": ["root-routing-union", "combined-fitness-pass"],
+      "invariants": [
+        {
+          "id": "pr90:prompt-contract-and-private-data-boundary",
+          "kind": "architecture",
+          "statement": "Material reusable prompt design routes through the prompt contract while raw prompts, private reasoning, transcripts, secrets, and runtime handles stay untracked.",
+          "evidence": [
+            {
+              "class": "declared",
+              "ref": "github:pr-90-prompt-engineering-governance"
+            },
+            {
+              "class": "observed",
+              "ref": "git:2694a81f42f0046577e11847551c256a1763197d"
+            }
+          ],
+          "targetState": "preserved",
+          "targetRefs": [
+            "git:ed14b5d0ab7674c5614557a12821fc3f084399f4",
+            "AGENTS.md",
+            "artifacts/agent-loop/execution-preparation/prompt-assistance/"
+          ],
+          "validationRefs": [
+            "local:prompt-contract-tests:11-of-11",
+            "local:artifact-knowledge:32-pages",
+            "local:reference-knowledge:23-pages",
+            "local:strict-loop-architecture:0-issues-0-warnings",
+            "local:npm-run-fitness:ed14b5d0ab7674c5614557a12821fc3f084399f4"
+          ]
+        }
+      ],
+      "targetCommits": ["ed14b5d0ab7674c5614557a12821fc3f084399f4"],
+      "differences": [
+        "The root AGENTS routing block was unioned with team, project-management, and explicit assignment rules from PR #89."
+      ],
+      "residualRiskRefs": ["review:operator-bypass-no-non-author"]
+    }
+  ],
+  "readiness": {
+    "state": "ready",
+    "validationRefs": [
+      "woodpecker:pipeline:156:9-of-9-success",
+      "woodpecker:pipeline:157:9-of-9-success",
+      "local:prompt-contract-tests:11-of-11",
+      "local:combined-governance-fitness:pass",
+      "local:strict-loop-architecture:0-issues-0-warnings"
+    ],
+    "residualRiskRefs": [
+      "review:operator-bypass-no-non-author",
+      "worktree:issue63-author:retained-dirty-exact-duplicate",
+      "provider:private-github-free-no-rulesets"
+    ]
+  }
+}

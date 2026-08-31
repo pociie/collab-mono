@@ -1,0 +1,14 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:loop-architecture:documentation-handoff",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml",
+  "rules": [
+    "Generate documentation only from exact owner artifacts and preserve authority, unresolved facts, and source revision boundaries.",
+    "Preserve exact subject revisions, evidence gaps, dissent, and invalidation triggers.",
+    "Do not infer acceptance, integration, lifecycle transition, or effect authority."
+  ],
+  "failurePolicy": "hold_or_emit_typed_report_only_gap"
+}

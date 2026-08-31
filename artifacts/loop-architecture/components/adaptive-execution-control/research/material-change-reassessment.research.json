@@ -1,0 +1,122 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/adaptive-execution-control/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Make material-change, repeated-fingerprint, and successor-only rules directly usable by the reassessment implementation.",
+  "sources": [
+    {
+      "id": "source:adaptation:pre-route",
+      "ref": "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "objective, effect, dependency, capability, lifecycle, source conflict, or session action changes invalidate affected routing decisions",
+        "a material surface change requires one successor revision",
+        "an unchanged capability fingerprint closes equivalent retries"
+      ],
+      "limitations": ["the document requests reassessment and does not execute a transition"]
+    },
+    {
+      "id": "source:adaptation:transition-governance",
+      "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/adaptive-agent-architecture-transition/contract.md",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "material changes are rechecked against the effective six-mode decision",
+        "repeated unchanged cause and workload fingerprints are suppressed",
+        "transition evidence cannot create authority to mutate a running Workflow"
+      ],
+      "limitations": ["transition governance is broader than this pure comparator"]
+    },
+    {
+      "id": "source:routing:native-policy",
+      "ref": "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/routing-policy.json",
+      "role": "reusable_policy",
+      "extractedFacts": ["routing policy declares the fact surface and reassessment triggers"],
+      "limitations": ["the policy does not identify component ownership for arbitrary paths"]
+    },
+    {
+      "id": "source:plan:inflight-requirement-scope",
+      "ref": "artifacts/agent-loop/document/plan-execution-readiness/inflight-requirement-scope/contract.md",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "an accepted active-phase amendment changes the phase contract fingerprint and returns to readiness and six-mode reassessment",
+        "phase-local plan-wide successor and separate-workstream document actions remain explicit"
+      ],
+      "limitations": [
+        "the readiness Artifact classifies document scope and does not own a Loop Architecture route"
+      ]
+    },
+    {
+      "id": "source:context:inflight-reconciliation",
+      "ref": "artifacts/agent-loop/execution-preparation/context-resolution/algorithms/inflight-context-reconciliation/algorithm.json",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "a changed context Projection is immutable relative to its predecessor and requires validation before reuse",
+        "requirement-scope phase-contract mode-state and context-Projection bindings remain independently observable"
+      ],
+      "limitations": ["Context Resolution does not select or transition a six-mode route"]
+    },
+    {
+      "id": "source:algorithm:evaluation-method",
+      "ref": "artifacts/knowledge/sources/responsibility-domain-tool-boundary-and-algorithm-evaluation.md",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "determinism, permutation invariance, and counterexample behavior need distinct evaluation"
+      ],
+      "limitations": ["general evaluation guidance does not classify repository materiality"]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "adaptation:detect-material-path-change",
+      "statement": "Compare exact governed paths and distinguish material changes from unchanged snapshots.",
+      "sourceIds": [
+        "source:adaptation:pre-route",
+        "source:routing:native-policy",
+        "source:plan:inflight-requirement-scope",
+        "source:context:inflight-reconciliation"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "earliest-change-a",
+        "earliest-change-b",
+        "workflow-frontier-owner",
+        "inflight-scope-and-phase-contract"
+      ]
+    },
+    {
+      "id": "adaptation:reject-equivalent-retry",
+      "statement": "Return no reassessment for an unchanged blocker or equivalent failure fingerprint.",
+      "sourceIds": ["source:adaptation:pre-route", "source:adaptation:transition-governance"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["unchanged-blocker", "same-revision"]
+    },
+    {
+      "id": "adaptation:select-earliest-owner",
+      "statement": "Choose the earliest component that owns any materially changed governed path.",
+      "sourceIds": ["source:adaptation:pre-route", "source:algorithm:evaluation-method"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["earliest-change-a", "earliest-change-b", "workflow-frontier-owner"]
+    },
+    {
+      "id": "adaptation:emit-successor-only",
+      "statement": "Emit at most one report-only successor revision request without mutating the predecessor.",
+      "sourceIds": ["source:adaptation:pre-route", "source:adaptation:transition-governance"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["earliest-change-a", "unchanged-blocker"]
+    }
+  ],
+  "unresolvedQuestions": [],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

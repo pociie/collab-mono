@@ -1,0 +1,76 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:coordination-closure",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/agent-architecture-coordination/component.json",
+  "purpose": "Determine when a selected coordination policy has acknowledged delivery, preserved dissent, aggregated outputs, and settled every participant.",
+  "researchRef": "artifacts/loop-architecture/components/agent-architecture-coordination/research/coordination-closure.research.json",
+  "requirementRefs": [
+    "coordination:require-delivery-ack",
+    "coordination:bind-selected-topology",
+    "coordination:preserve-attributed-disposition",
+    "coordination:enforce-settlement",
+    "coordination:bound-timeout-escalation"
+  ],
+  "mechanismClass": "bounded_state_machine",
+  "determinism": "bounded",
+  "inputSchemaRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/schemas/output.schema.json",
+  "invariants": [
+    "message delivery is not instruction admission",
+    "the closure consumes the exact revision-bound coordination-plan decision and preserves its canonical digest, route digest, and target scope",
+    "the Workflow-pattern and coordination-policy pair, Agent Architecture, and optional Agent Swarm remain an exact compatible binding",
+    "agreement is not semantic truth, acceptance, or effect authority",
+    "dissent and unresolved ownership remain attributable",
+    "closure requires per-participant settlement"
+  ],
+  "decisionSteps": [
+    "verify the exact coordination-plan decision and its selected-topology digest",
+    "verify the exact Workflow-pattern and coordination-policy pair, Agent Architecture, and optional Agent Swarm binding",
+    "verify exact participants, revisions, delivery semantics, and acknowledgement requirements",
+    "apply the selected agreement mechanism without inflating authority",
+    "aggregate accepted, rejected, dissenting, deferred, and unresolved outputs losslessly",
+    "apply timeout and escalation policy to every timed-out participant even if another terminal flag is present",
+    "close only when the policy closure conditions and settlement requirements are satisfied"
+  ],
+  "failureStates": [
+    "delivery acknowledgement is missing",
+    "agreement evidence is incomplete",
+    "dissent is discarded or unattributed",
+    "a participant or resource remains unsettled",
+    "timeout handling would exceed the selected authority"
+  ],
+  "stopConditions": [
+    "close when every required packet and resource has a terminal disposition",
+    "hold when dependent unresolved output remains",
+    "escalate only through the policy's explicit non-authoritative path"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 5
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "The state machine is qualified for complete snapshots; message delivery, state observation, and settlement effects require separate adapters.",
+  "runtimeStateStored": false
+}

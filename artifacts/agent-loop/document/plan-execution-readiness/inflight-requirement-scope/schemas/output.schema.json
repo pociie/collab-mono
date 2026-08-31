@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "requestRevision",
+    "planRef",
+    "activePhaseRef",
+    "activePhaseRevision",
+    "sourceInstructionRef",
+    "decisions",
+    "summary",
+    "decisionDigest",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "inflight-requirement-scope-decision/v1" },
+    "requestRevision": { "type": "string" },
+    "planRef": { "type": "string" },
+    "activePhaseRef": { "type": "string" },
+    "activePhaseRevision": { "type": "string" },
+    "sourceInstructionRef": { "type": "string" },
+    "decisions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/decision" }
+    },
+    "summary": { "$ref": "#/$defs/summary" },
+    "decisionDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "documentActions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "activePhaseAmendment",
+        "planWideBindingAmendment",
+        "successorRequirementHandoff",
+        "separatePlanRequired"
+      ],
+      "properties": {
+        "activePhaseAmendment": { "type": "boolean" },
+        "planWideBindingAmendment": { "type": "boolean" },
+        "successorRequirementHandoff": { "type": "boolean" },
+        "separatePlanRequired": { "type": "boolean" }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requirementId",
+        "ownerRef",
+        "disposition",
+        "evidenceRefs",
+        "missingFacts",
+        "conflictingFacts",
+        "documentActions",
+        "phaseReassessmentRequired",
+        "modeReassessmentRequired"
+      ],
+      "properties": {
+        "requirementId": { "type": "string", "minLength": 1 },
+        "ownerRef": { "type": ["string", "null"], "minLength": 1 },
+        "disposition": {
+          "enum": [
+            "phase_local",
+            "plan_wide",
+            "successor_handoff",
+            "current_and_successor",
+            "separate_workstream",
+            "require_context"
+          ]
+        },
+        "evidenceRefs": { "$ref": "#/$defs/refs" },
+        "missingFacts": { "$ref": "#/$defs/refs" },
+        "conflictingFacts": { "$ref": "#/$defs/refs" },
+        "documentActions": { "$ref": "#/$defs/documentActions" },
+        "phaseReassessmentRequired": { "type": "boolean" },
+        "modeReassessmentRequired": { "type": "boolean" }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase_local",
+        "plan_wide",
+        "successor_handoff",
+        "current_and_successor",
+        "separate_workstream",
+        "require_context"
+      ],
+      "properties": {
+        "phase_local": { "type": "integer", "minimum": 0 },
+        "plan_wide": { "type": "integer", "minimum": 0 },
+        "successor_handoff": { "type": "integer", "minimum": 0 },
+        "current_and_successor": { "type": "integer", "minimum": 0 },
+        "separate_workstream": { "type": "integer", "minimum": 0 },
+        "require_context": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

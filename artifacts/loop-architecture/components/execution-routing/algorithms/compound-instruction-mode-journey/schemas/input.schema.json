@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "requestRevision",
+    "outerObjectiveRef",
+    "sourceInstructionRef",
+    "contextProjectionRef",
+    "initialContinuity",
+    "obligations"
+  ],
+  "properties": {
+    "kind": { "const": "compound-instruction-mode-journey-request/v1" },
+    "schemaVersion": { "const": 1 },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "outerObjectiveRef": { "type": "string", "minLength": 1 },
+    "sourceInstructionRef": { "type": "string", "minLength": 1 },
+    "contextProjectionRef": { "type": "string", "minLength": 1 },
+    "initialContinuity": {
+      "$ref": "../../six-mode-route-resolution/schemas/input.schema.json#/properties/continuity"
+    },
+    "obligations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "obligationId",
+          "requirementRefs",
+          "dependsOn",
+          "facts",
+          "missingFacts",
+          "conflictingFacts"
+        ],
+        "properties": {
+          "obligationId": { "type": "string", "minLength": 1 },
+          "requirementRefs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "dependsOn": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "facts": {
+            "$ref": "../../six-mode-route-resolution/schemas/input.schema.json#/properties/facts"
+          },
+          "missingFacts": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+          "conflictingFacts": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

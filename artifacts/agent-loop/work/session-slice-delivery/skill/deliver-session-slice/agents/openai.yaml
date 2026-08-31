@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Deliver Session Slice'
+  short_description: 'Commit validated slices and report session outcomes'
+  default_prompt: 'Use $deliver-session-slice to validate, commit, checkpoint, and summarize the completed work slice.'

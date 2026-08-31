@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/agent-loop/meta/requirement-context-handoff/receiver-understanding-alignment/output.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "resolutionRef",
+    "resolutionDigest",
+    "receiverProjectionRef",
+    "receiverSubjectRef",
+    "status",
+    "disposition",
+    "semanticConsumptionReady",
+    "findings",
+    "coordination",
+    "rubricRef",
+    "rubricStage",
+    "reasonCodes",
+    "rawMessageStored",
+    "privateReasoningStored",
+    "authorityEffect",
+    "decisionDigest"
+  ],
+  "properties": {
+    "kind": { "const": "receiver-understanding-alignment-decision/v1" },
+    "schemaVersion": { "const": 1 },
+    "resolutionRef": { "$ref": "#/$defs/ref" },
+    "resolutionDigest": { "$ref": "#/$defs/digest" },
+    "receiverProjectionRef": { "$ref": "#/$defs/ref" },
+    "receiverSubjectRef": { "$ref": "#/$defs/ref" },
+    "status": {
+      "enum": [
+        "aligned",
+        "aligned_with_qualifications",
+        "clarification_required",
+        "conflict",
+        "rejected",
+        "round_limit_reached"
+      ]
+    },
+    "disposition": {
+      "enum": [
+        "allow_semantic_consumption",
+        "request_clarification",
+        "return_to_source_or_meaning_owner",
+        "stop_handoff"
+      ]
+    },
+    "semanticConsumptionReady": { "type": "boolean" },
+    "findings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "missingStatementIds",
+        "introducedStatementIds",
+        "introducedMeaningRefs",
+        "changedMeaningStatementIds",
+        "wrongBoundedContextStatementIds",
+        "wrongContextSliceStatementIds",
+        "missingExcludedMeanings",
+        "uncertainStatementIds",
+        "rejectedStatementIds",
+        "missingActionRefs",
+        "unexpectedActionRefs",
+        "qualifiedStatementIds",
+        "optionalMissingStatementIds"
+      ],
+      "properties": {
+        "missingStatementIds": { "$ref": "#/$defs/refs" },
+        "introducedStatementIds": { "$ref": "#/$defs/refs" },
+        "introducedMeaningRefs": { "$ref": "#/$defs/refs" },
+        "changedMeaningStatementIds": { "$ref": "#/$defs/refs" },
+        "wrongBoundedContextStatementIds": { "$ref": "#/$defs/refs" },
+        "wrongContextSliceStatementIds": { "$ref": "#/$defs/refs" },
+        "missingExcludedMeanings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["statementId", "meaningRefs"],
+            "properties": {
+              "statementId": { "$ref": "#/$defs/ref" },
+              "meaningRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+            }
+          }
+        },
+        "uncertainStatementIds": { "$ref": "#/$defs/refs" },
+        "rejectedStatementIds": { "$ref": "#/$defs/refs" },
+        "missingActionRefs": { "$ref": "#/$defs/refs" },
+        "unexpectedActionRefs": { "$ref": "#/$defs/refs" },
+        "qualifiedStatementIds": { "$ref": "#/$defs/refs" },
+        "optionalMissingStatementIds": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "coordination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "round",
+        "maximumRounds",
+        "unresolvedFingerprint",
+        "unchangedFingerprintCount",
+        "clarificationRequired",
+        "nextRound"
+      ],
+      "properties": {
+        "round": { "type": "integer", "minimum": 1 },
+        "maximumRounds": { "type": "integer", "minimum": 1 },
+        "unresolvedFingerprint": { "oneOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+        "unchangedFingerprintCount": { "type": "integer", "minimum": 0 },
+        "clarificationRequired": { "type": "boolean" },
+        "nextRound": { "type": ["integer", "null"], "minimum": 2 }
+      }
+    },
+    "rubricRef": { "$ref": "#/$defs/ref" },
+    "rubricStage": { "const": "receiver_understanding_alignment" },
+    "reasonCodes": { "$ref": "#/$defs/nonEmptyRefs" },
+    "rawMessageStored": { "const": false },
+    "privateReasoningStored": { "const": false },
+    "authorityEffect": { "const": "none" },
+    "decisionDigest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "pattern": "^\\S+$" },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    }
+  }
+}

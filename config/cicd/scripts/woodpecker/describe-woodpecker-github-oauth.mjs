@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { existsSync } from 'node:fs';
-import { cicdLocalPaths } from '../../script-paths.mjs';
 import { parseOptions, readEnvFile } from '../local-smoke/local-service-common.mjs';
+
+const DEFAULT_WOODPECKER_ENV = 'config/cicd/woodpecker/woodpecker.env';
 
 function fail(message) {
   console.error(`[describe-woodpecker-github-oauth] ${message}`);
@@ -60,7 +61,7 @@ async function probe(url, timeoutMs = 5000) {
 }
 
 const options = parseOptions(process.argv.slice(2));
-const envFile = options.woodpecker_env || options.env_file || cicdLocalPaths.woodpeckerEnv;
+const envFile = options.woodpecker_env || options.env_file || DEFAULT_WOODPECKER_ENV;
 const envFileExists = existsSync(envFile);
 const fileEnv = envFileExists ? await readEnvFile(envFile) : {};
 const env = { ...fileEnv, ...process.env };

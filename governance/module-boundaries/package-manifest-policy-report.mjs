@@ -11,7 +11,15 @@ const writeDir =
   writeIndex >= 0
     ? args[writeIndex + 1] || 'docs/plan/project-structure/package-manifest-structural-completion'
     : undefined;
-const ignoredSegments = new Set(['.git', '.turbo', '.vite', 'coverage', 'dist', 'node_modules']);
+const ignoredSegments = new Set([
+  '.collab',
+  '.git',
+  '.turbo',
+  '.vite',
+  'coverage',
+  'dist',
+  'node_modules',
+]);
 const sourceExtensions = new Set(['.cjs', '.cts', '.js', '.jsx', '.mjs', '.mts', '.ts', '.tsx']);
 const builtins = new Set([...builtinModules, ...builtinModules.map(name => `node:${name}`)]);
 

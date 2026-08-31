@@ -97,7 +97,9 @@
     "turbo": "^2.5.4",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.0.0",
-    "vitest": "^4.1.8"
+    "vitest": "^4.1.8",
+    "yaml": "^2.9.0",
+    "zod": "^4.4.3"
   },
   "overrides": {
     "react": "19.2.7",

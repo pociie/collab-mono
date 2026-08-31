@@ -107,8 +107,8 @@ provider decisions.
 | `source:github:branches`         | primary external   | [Viewing branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/viewing-branches-in-your-repository) and [deleting/restoring PR branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/deleting-and-restoring-branches-in-a-pull-request) | official docs observed 2026-08-17                                | active/stale branch views and provider cleanup       | A stale branch age is not a worktree retirement decision.  |
 | `source:local:git-profile`       | reusable knowledge | [Git capability profile](../../../artifacts/knowledge/tools/git-capability-profile.md)                                                                                                                                                                                                                                                                                                                          | reviewed 2026-08-17                                              | Git semantics and limits                             | No action authority.                                       |
 | `source:local:orca-profile`      | reusable knowledge | [Orca CLI capability profile](../../../artifacts/knowledge/tools/orca-cli-capability-profile.md)                                                                                                                                                                                                                                                                                                                | reviewed 2026-08-17                                              | managed workspace surface                            | Runtime handles and status must be fresh.                  |
-| `source:local:worktree-contract` | owner document     | [Shared Worktree Coordination Contract](../../../artifacts/loop-architecture/package/shared-worktree-coordination-contract.md)                                                                                                                                                                                                                                                                                  | current branch revision                                          | ownership, conflicts, integration, backpressure      | Report-only until separately promoted.                     |
-| `source:local:settlement`        | owner document     | [Worktree Settlement Hook](../../../artifacts/loop-architecture/hooks/worktree-settlement.md)                                                                                                                                                                                                                                                                                                                   | current branch revision                                          | reuse, recovery, retirement                          | Emits a decision; performs no effects.                     |
+| `source:local:worktree-contract` | owner document     | [Shared Worktree Coordination Contract](../../../artifacts/agent-loop/work/shared-worktree-coordination/contract.md)                                                                                                                                                                                                                                                                                            | current branch revision                                          | ownership, conflicts, integration, backpressure      | Report-only until separately promoted.                     |
+| `source:local:settlement`        | owner document     | [Worktree Settlement Hook](../../../artifacts/gates/hooks/worktree-settlement/hook.json)                                                                                                                                                                                                                                                                                                                        | current branch revision                                          | reuse, recovery, retirement                          | Emits a decision; performs no effects.                     |
 | `source:local:agent-workflow`    | owner document     | [Agent Workflow](../../operations/agent-workflow.md)                                                                                                                                                                                                                                                                                                                                                            | current branch revision                                          | repository entry/validation rules                    | Live state still requires reread.                          |
 | `source:local:integration-flow`  | owner document     | [GitHub Organization And Integration Flow](./github-organization-and-integration-flow.md)                                                                                                                                                                                                                                                                                                                       | current branch revision                                          | base, target, PR, CI operation                       | Provider facts change over time.                           |
 
@@ -246,9 +246,9 @@ assignment and baseline HEAD. After an allowed decision, acquire the shared
 claim before the first source write:
 
 ```sh
-python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/worktree_claim_registry.py \
+python3 artifacts/agent-loop/work/shared-worktree-coordination/scripts/worktree_claim_registry.py \
   acquire --repo-root . --input <assignment-head-claim.json>
-python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/worktree_claim_registry.py \
+python3 artifacts/agent-loop/work/shared-worktree-coordination/scripts/worktree_claim_registry.py \
   list --repo-root .
 ```
 
@@ -263,11 +263,12 @@ writing.
 These aggregate paths are fan-in-only under the current policy and remain out
 of worker claims:
 
-| Path                                                          | Writer            |
-| ------------------------------------------------------------- | ----------------- |
-| `artifacts/knowledge/index.md`                                | integration owner |
-| `artifacts/loop-architecture/registry/loop-artifact-index.md` | integration owner |
-| `docs/reference/index.md`                                     | integration owner |
+| Path                                                                    | Writer            |
+| ----------------------------------------------------------------------- | ----------------- |
+| `artifacts/knowledge/index.md`                                          | integration owner |
+| `artifacts/loop-architecture/registry/reusable-artifact-inventory.json` | integration owner |
+| `artifacts/loop-architecture/registry/by-reusable-artifact-kind.md`     | integration owner |
+| `docs/reference/index.md`                                               | integration owner |
 
 Workers return an index intent with the bounded commit. The integration owner
 reconciles and applies it after contribution ordering is known.
@@ -387,10 +388,10 @@ approved private execution envelope.
 ## Relationships
 
 - [Local Worktree Operation Roadmap](../../plan/agent-operation/local-worktree-operation/00-roadmap.md)
-- [Worktree Lifecycle Governance](../../../artifacts/loop-architecture/core/worktree-lifecycle-governance.md)
-- [Shared Worktree Coordination Contract](../../../artifacts/loop-architecture/package/shared-worktree-coordination-contract.md)
-- [Worktree Lifecycle And Recovery Contract](../../../artifacts/loop-architecture/package/worktree-lifecycle-recovery-contract.md)
-- [Branch Operation Governance](../../../artifacts/loop-architecture/core/branch-operation-governance.md)
+- [Worktree Lifecycle Governance](../../../artifacts/agent-loop/work/shared-worktree-coordination/worktree-lifecycle-governance.md)
+- [Shared Worktree Coordination Contract](../../../artifacts/agent-loop/work/shared-worktree-coordination/contract.md)
+- [Worktree Lifecycle And Recovery Contract](../../../artifacts/agent-loop/work/shared-worktree-coordination/worktree-lifecycle-recovery-contract.md)
+- [Branch Operation Governance](../../../artifacts/agent-loop/work/shared-worktree-coordination/branch-operation-governance.md)
 - [GitHub Organization And Integration Flow](./github-organization-and-integration-flow.md)
 
 ## Retrieval Cues

@@ -1,0 +1,219 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:workflow-execution-coordination",
+  "cases": [
+    {
+      "id": "ready-to-launch",
+      "equivalenceGroup": "ready-input-key-order",
+      "input": {
+        "kind": "external-execution-lifecycle-request/v1",
+        "schemaVersion": 1,
+        "executionRef": "runtime:execution:a",
+        "executionRevision": "revision-a",
+        "attemptDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "launcherState": "not_started",
+        "commandStarted": false,
+        "providerChildState": "not_observed",
+        "providerChildIdentityDigest": null,
+        "providerResultDigest": null,
+        "adoptionState": "not_required",
+        "adoptionEvidenceDigest": null,
+        "settlementState": "not_observed",
+        "settlementEvidenceDigest": null,
+        "deadlineState": "within_budget",
+        "failureClass": null,
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "63f98716e151cca078eadecc214ce00c44dd6379bb7da969830b266c8a36fd06"
+    },
+    {
+      "id": "ready-to-launch-reordered",
+      "equivalenceGroup": "ready-input-key-order",
+      "input": {
+        "authorityEffect": "none",
+        "failureClass": null,
+        "deadlineState": "within_budget",
+        "settlementEvidenceDigest": null,
+        "settlementState": "not_observed",
+        "adoptionEvidenceDigest": null,
+        "adoptionState": "not_required",
+        "providerResultDigest": null,
+        "providerChildIdentityDigest": null,
+        "providerChildState": "not_observed",
+        "commandStarted": false,
+        "launcherState": "not_started",
+        "attemptDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "executionRevision": "revision-a",
+        "executionRef": "runtime:execution:a",
+        "schemaVersion": 1,
+        "kind": "external-execution-lifecycle-request/v1"
+      },
+      "expectedSha256": "63f98716e151cca078eadecc214ce00c44dd6379bb7da969830b266c8a36fd06"
+    },
+    {
+      "id": "submitted-awaits-adoption",
+      "input": {
+        "kind": "external-execution-lifecycle-request/v1",
+        "schemaVersion": 1,
+        "executionRef": "runtime:execution:b",
+        "executionRevision": "revision-b",
+        "attemptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "launcherState": "exited_zero",
+        "commandStarted": true,
+        "providerChildState": "submitted",
+        "providerChildIdentityDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "providerResultDigest": null,
+        "adoptionState": "pending",
+        "adoptionEvidenceDigest": null,
+        "settlementState": "not_observed",
+        "settlementEvidenceDigest": null,
+        "deadlineState": "within_budget",
+        "failureClass": null,
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "4afca75147e612115fa9f3402ea7bc5855a8f4716b407d911f5d52462411b2d8"
+    },
+    {
+      "id": "running-child-survives-launcher-exit",
+      "input": {
+        "kind": "external-execution-lifecycle-request/v1",
+        "schemaVersion": 1,
+        "executionRef": "runtime:execution:c",
+        "executionRevision": "revision-c",
+        "attemptDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "launcherState": "exited_nonzero",
+        "commandStarted": true,
+        "providerChildState": "running",
+        "providerChildIdentityDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "providerResultDigest": null,
+        "adoptionState": "acknowledged",
+        "adoptionEvidenceDigest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "settlementState": "pending",
+        "settlementEvidenceDigest": null,
+        "deadlineState": "within_budget",
+        "failureClass": null,
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "2da94302bdc300b458ed689598ff66de7edfdf22fa8ae38bf2faffefd5d53b68"
+    },
+    {
+      "id": "terminal-result-awaits-settlement",
+      "input": {
+        "kind": "external-execution-lifecycle-request/v1",
+        "schemaVersion": 1,
+        "executionRef": "runtime:execution:d",
+        "executionRevision": "revision-d",
+        "attemptDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "launcherState": "exited_zero",
+        "commandStarted": true,
+        "providerChildState": "terminal_success",
+        "providerChildIdentityDigest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "providerResultDigest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "adoptionState": "acknowledged",
+        "adoptionEvidenceDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "settlementState": "pending",
+        "settlementEvidenceDigest": null,
+        "deadlineState": "within_budget",
+        "failureClass": null,
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "e166dd0ce253118aaf8af77ceecd5c622cc2e56bcc7b0ca672c26e179a27e894"
+    },
+    {
+      "id": "settled-terminal-advances",
+      "input": {
+        "kind": "external-execution-lifecycle-request/v1",
+        "schemaVersion": 1,
+        "executionRef": "runtime:execution:e",
+        "executionRevision": "revision-e",
+        "attemptDigest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "launcherState": "exited_zero",
+        "commandStarted": true,
+        "providerChildState": "terminal_success",
+        "providerChildIdentityDigest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "providerResultDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "adoptionState": "acknowledged",
+        "adoptionEvidenceDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "settlementState": "settled",
+        "settlementEvidenceDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+        "deadlineState": "within_budget",
+        "failureClass": null,
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "f80f3e59a56201b1220e74e7e607c2b9c6c019114c8ad8528018c0c3b0c52730"
+    },
+    {
+      "id": "no-child-launch-failure-retries",
+      "input": {
+        "kind": "external-execution-lifecycle-request/v1",
+        "schemaVersion": 1,
+        "executionRef": "runtime:execution:f",
+        "executionRevision": "revision-f",
+        "attemptDigest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "launcherState": "exited_nonzero",
+        "commandStarted": true,
+        "providerChildState": "not_observed",
+        "providerChildIdentityDigest": null,
+        "providerResultDigest": null,
+        "adoptionState": "not_required",
+        "adoptionEvidenceDigest": null,
+        "settlementState": "not_observed",
+        "settlementEvidenceDigest": null,
+        "deadlineState": "within_budget",
+        "failureClass": "launch_transport_failed",
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "8a1af0e3e65efb1344157e0135bef195d4301f561ca56bf540f728ef261a6a8b"
+    },
+    {
+      "id": "observed-child-without-identity-rejected",
+      "input": {
+        "kind": "external-execution-lifecycle-request/v1",
+        "schemaVersion": 1,
+        "executionRef": "runtime:execution:g",
+        "executionRevision": "revision-g",
+        "attemptDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "launcherState": "running",
+        "commandStarted": true,
+        "providerChildState": "submitted",
+        "providerChildIdentityDigest": null,
+        "providerResultDigest": null,
+        "adoptionState": "pending",
+        "adoptionEvidenceDigest": null,
+        "settlementState": "not_observed",
+        "settlementEvidenceDigest": null,
+        "deadlineState": "within_budget",
+        "failureClass": null,
+        "authorityEffect": "none"
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "provider child identity presence is inconsistent"
+      }
+    },
+    {
+      "id": "provider-capability-holds-before-launch",
+      "input": {
+        "kind": "external-execution-lifecycle-request/v1",
+        "schemaVersion": 1,
+        "executionRef": "runtime:execution:h",
+        "executionRevision": "revision-h",
+        "attemptDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "launcherState": "not_started",
+        "commandStarted": false,
+        "providerChildState": "not_observed",
+        "providerChildIdentityDigest": null,
+        "providerResultDigest": null,
+        "adoptionState": "not_required",
+        "adoptionEvidenceDigest": null,
+        "settlementState": "not_observed",
+        "settlementEvidenceDigest": null,
+        "deadlineState": "within_budget",
+        "failureClass": "provider_capability_missing",
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "55676b9e0630aa383b5f311a2d1888449fd367c5121586d62a6643a0cf977587"
+    }
+  ]
+}

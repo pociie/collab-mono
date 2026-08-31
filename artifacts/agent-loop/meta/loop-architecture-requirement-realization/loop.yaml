@@ -1,0 +1,213 @@
+schema: harness-loop/v1
+id: loop-architecture-requirement-realization
+purposeClass: meta
+status: report_only
+authorityEffect: none
+scopeBindingRef: artifacts/agent-loop/spec/loop-scope-hierarchy/examples/framework-loop-architecture-requirement-realization.example.json
+
+frameworkRefs:
+  - artifacts/loop-architecture/spec/workflow-loop-agent-responsibility-governance.md
+  - artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json
+  - artifacts/workflows/requirement-realization/functional-requirement-realization/workflow.json
+  - artifacts/workflows/loop-assurance/governance-managed-loop-inspection/workflow.json
+  - artifacts/agent-loop/management/loop-governance-management/loop.yaml
+  - artifacts/agent-loop/inspection/loop-conformance-inspection/loop.yaml
+  - artifacts/workflows/spec/README.md
+  - artifacts/agents/requirement-realization/requirement-realization-governance-structure.md
+  - artifacts/agent-loop/meta/loop-architecture-requirement-realization/requirements/route-requirement.requirement.json
+  - artifacts/agent-loop/execution-preparation/prompt-assistance/README.md
+  - knowledge:ai:prompt-design-quality-engineering
+
+entrypoint:
+  structure: artifacts/agent-loop/meta/loop-architecture-requirement-realization/loop-architecture-requirement-realization-governance-structure.md
+
+fixedAgents: []
+
+agentArchitectureProfileRef: artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json
+agentSwarmRef: artifacts/agent-swarms/requirement-realization/functional-requirement-realization/swarm.json
+
+agentComposition:
+  frameworkCatalogRef: artifacts/agents/spec/policy/agent-responsibility.policy.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: coordination_only
+  projectSources: [artifacts/agents/requirement-realization]
+  bindings:
+    - agentId: requirement-realization-orchestrator
+      responsibilityClass: orchestrator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/requirement-realization/agents/requirement-orchestrator.yaml
+      activation: dynamic
+      authorityMode: coordination_only
+      outcomeContract: bounded-functional-requirement-realization-settled
+      outputContract: functional-requirement-realization-report/v1
+      decisionScopes: [classification_routing, stage_routing, aggregation, settlement]
+      nonAuthority:
+        [semantic_truth, candidate_authoring, independent_validation, acceptance, integration]
+      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 4, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [owner_unknown, requirement_conflict, capability_gap, repeated_fingerprint]
+    - agentId: requirement-domain-lead
+      responsibilityClass: domain_lead
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/requirement-realization/agents/requirement-domain-lead.yaml
+      activation: conditional
+      authorityMode: bounded_owner
+      outcomeContract: concern-boundary-candidate-produced
+      outputContract: requirement-boundary-decision-candidate/v1
+      parentAgentId: requirement-realization-orchestrator
+      validatorAgentId: independent-requirement-validator
+      decisionScopes: [primary_concern, semantic_owner, invariants, residual_gap]
+      nonAuthority: [runtime_activation, self_validation, owner_acceptance, integration]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [owner_conflict, invariant_conflict, scope_unknown]
+    - agentId: reusable-artifact-builder
+      responsibilityClass: builder
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/requirement-realization/agents/artifact-builder.yaml
+      activation: conditional
+      authorityMode: bounded_owner
+      outcomeContract: exact-artifact-candidate-produced
+      outputContract: reusable-artifact-candidate/v1
+      parentAgentId: requirement-realization-orchestrator
+      validatorAgentId: independent-requirement-validator
+      decisionScopes: [bounded_artifact_construction, focused_validation, correction]
+      nonAuthority:
+        [requirement_ownership_change, self_acceptance, independent_validation, integration]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: assignment
+      escalationTriggers: [write_scope_change, contract_gap, repeated_validation_failure]
+    - agentId: requirement-capability-specialist
+      responsibilityClass: specialist
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/requirement-realization/agents/capability-specialist.yaml
+      activation: conditional
+      authorityMode: advisory
+      outcomeContract: capability-coverage-finding-produced
+      outputContract: capability-coverage-finding/v1
+      parentAgentId: requirement-realization-orchestrator
+      validatorAgentId: independent-requirement-validator
+      decisionScopes: [skill_tool_mcp_external_coverage, qualification_gap, fallback]
+      nonAuthority: [installation, connection, invocation, effect, adoption, acceptance]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [capability_unknown, trust_unknown, external_effect_required]
+    - agentId: independent-requirement-validator
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/requirement-realization/agents/independent-validator.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: exact-candidate-independently-validated
+      outputContract: requirement-realization-validation-report/v1
+      parentAgentId: requirement-realization-orchestrator
+      decisionScopes: [contract_conformance, semantic_boundary, negative_parity, traceability]
+      nonAuthority: [candidate_mutation, acceptance, integration, lifecycle_promotion]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [candidate_drift, criteria_drift, evidence_gap]
+    - agentId: requirement-realization-integration-owner
+      responsibilityClass: integration_owner
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/requirement-realization/agents/integration-owner.yaml
+      activation: conditional
+      authorityMode: subtree_integration
+      outcomeContract: accepted-artifact-candidate-integrated-or-held
+      outputContract: requirement-realization-integration-report/v1
+      parentAgentId: requirement-realization-orchestrator
+      decisionScopes: [accepted_digest_verification, bounded_integration, rollback, handoff]
+      nonAuthority:
+        [candidate_authoring, validation_criteria_change, semantic_acceptance, external_delivery]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: integration
+      escalationTriggers:
+        [acceptance_missing, candidate_drift, target_drift, integration_requires_edit]
+  humanGates:
+    [unresolved_user_intent, authority_expansion, destructive_operation, public_contract_break]
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+
+workflow:
+  id: workflow:loop-architecture-requirement-realization:local
+  entryStageId: admit-and-classify-requirement
+  terminalStageIds: [settle-and-record-improvement]
+  stages:
+    - id: admit-and-classify-requirement
+      responsibility: Bind one bounded requirement, scope, owner candidates, unknowns, and concern axes.
+      outputContractRefs: [functional-requirement-classification/v1]
+      failurePolicy: hold
+    - id: resolve-reuse-and-composition
+      responsibility: Resolve reuse, composition, improvement, external capability, and finite residual gap.
+      outputContractRefs: [reusable-artifact-capability-lifecycle/v1]
+      failurePolicy: route_to_hitl
+    - id: realize-candidate
+      responsibility: Build the smallest exact reusable-artifact candidate through the selected owner.
+      outputContractRefs: [reusable-artifact-candidate/v1]
+      failurePolicy: bounded_recovery
+    - id: validate-and-review
+      responsibility: Run deterministic checks and independent semantic review against the frozen candidate.
+      outputContractRefs: [requirement-realization-validation-report/v1]
+      failurePolicy: hold
+    - id: route-acceptance-and-integration
+      responsibility: Route validation to separate acceptance and integration owners without inferring authority.
+      outputContractRefs: [requirement-realization-integration-report/v1]
+      failurePolicy: hold
+    - id: settle-and-record-improvement
+      responsibility: Reconcile output, delivery, resources, remaining gaps, and improvement disposition.
+      outputContractRefs:
+        - artifacts/agent-loop/meta/loop-architecture-requirement-realization/references/requirement-realization-operation.md#outcome-contract
+      failurePolicy: hold
+  edges:
+    - { from: admit-and-classify-requirement, to: resolve-reuse-and-composition }
+    - { from: resolve-reuse-and-composition, to: realize-candidate }
+    - { from: realize-candidate, to: validate-and-review }
+    - { from: validate-and-review, to: route-acceptance-and-integration }
+    - { from: route-acceptance-and-integration, to: settle-and-record-improvement }
+  checkpointStageIds: [resolve-reuse-and-composition, realize-candidate, validate-and-review]
+  recoveryPolicy: revise_once_for_changed_failure_fingerprint_then_replan_or_hold
+  settlement: exact_requirement_candidate_validation_acceptance_integration_and_resource_axes
+
+gateBindingRef: artifacts/agent-loop/meta/loop-architecture-requirement-realization/gate-bindings.json
+
+hookBindings:
+  - hookRef: artifacts/gates/hooks/harness-pre-hook/hook.json
+    timing: before_admit-and-classify-requirement
+  - hookRef: artifacts/gates/hooks/shared-worktree-preflight/hook.json
+    timing: before_first_source_mutation_when_applicable
+  - hookRef: artifacts/gates/hooks/session-checkpoint/hook.json
+    timing: after_realize-candidate
+  - hookRef: artifacts/gates/hooks/slice-delivery-checkpoint/hook.json
+    timing: before_route-acceptance-and-integration
+  - hookRef: artifacts/gates/hooks/lifecycle-transition/hook.json
+    timing: on_reusable_artifact_lifecycle_transition
+  - hookRef: artifacts/gates/hooks/worktree-settlement/hook.json
+    timing: before_settle-and-record-improvement_when_worktree_used
+  - hookRef: artifacts/gates/hooks/harness-post-hook/hook.json
+    timing: after_settle-and-record-improvement
+
+executionPolicy:
+  allowedModes: [loop]
+  purposes: [define, compose, execute_and_converge, evaluate_and_improve]
+  primaryPattern: pipeline
+  nestedPatterns: [generator_validator]
+  controlStrength: report_only
+  authorityEffect: none
+  unresolvedPolicy: hold_and_return_to_pre_route_resolution
+
+outputs:
+  expected:
+    - exact requirement classification and primary owner
+    - reuse, composition, improvement, external capability, or residual-gap decision
+    - exact reusable artifact candidate and traceability
+    - deterministic and independent validation evidence
+    - separately owned acceptance and integration handoff
+    - settlement and improvement disposition
+
+guardrails:
+  - one_primary_loop_owner_per_requirement
+  - no_prompt_body_transcript_private_reasoning_secret_or_runtime_handle
+  - no_agent_gate_check_or_tool_as_implicit_authority
+  - no_self_validation_or_self_acceptance_for_material_candidate
+  - no_unbounded_retry_or_unchanged_fingerprint_revision
+  - no_completion_before_delivery_resource_and_state_settlement

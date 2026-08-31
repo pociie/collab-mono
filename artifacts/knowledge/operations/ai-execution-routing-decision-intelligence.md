@@ -18,9 +18,10 @@
 Classify engineering work with several non-compensatory facts instead of a
 task-name heuristic or one composite score. First select the smallest complete
 six-mode operating shape. Then select the simplest compatible agent
-architecture whose independence, validation, aggregation, capability, and
-lifecycle evidence is actually present. Indicators explain uncertainty and
-improve later decisions; they do not grant authority or override blockers.
+architecture whose dependency, independence, validation, contribution-
+composition, capability, and lifecycle evidence is actually present. Indicators
+explain uncertainty and improve later decisions; they do not grant authority or
+override blockers.
 
 ## Scope And Applicability
 
@@ -43,21 +44,21 @@ current runtime may support fewer patterns than the portable catalog.
 | `claim:routing:purpose-nonselecting`         | constraint     | classifier                | A work-purpose label narrows questions but never selects a mode by itself; the same purpose can require investigation, one task, a loop, orchestration, or session control.                               | high       | `source:local:routing-policy`, `source:local:ai-execution`          |
 | `claim:routing:mode-before-pattern`          | procedure      | classifier, architecture  | Select the complete structural mode before selecting an agent pattern, then require pattern-specific activation evidence and runtime compatibility.                                                       | high       | `source:local:routing-policy`, `source:knowledge:pattern-selection` |
 | `claim:routing:blockers-non-compensatory`    | constraint     | safety, decision          | Unknown authority, ownership, material source conflict, required capability, lifecycle readiness, irreversible approval, or privacy/security boundary cannot be offset by a favorable aggregate score.    | high       | `source:local:routing-policy`, `source:local:mode-operation`        |
-| `claim:routing:simplest-viable-architecture` | procedure      | architecture, efficiency  | Use the simplest compatible pattern that preserves dependency, independence, validation, aggregation, and recovery needs; more agents are not evidence of a better architecture.                          | high       | `source:local:routing-policy`, `source:knowledge:pattern-selection` |
+| `claim:routing:simplest-viable-architecture` | procedure      | architecture, efficiency  | Use the simplest compatible pattern that preserves dependency, independence, validation, contribution-composition, and recovery needs; orchestration or agent count does not imply fan-out/fan-in.        | high       | `source:local:routing-policy`, `source:knowledge:pattern-selection` |
 | `claim:routing:indicators-non-authoritative` | constraint     | observability, evaluation | Component indicators support explanation, comparison, and calibration, but do not grant execution authority, prove runtime activation, or replace exact evidence.                                         | high       | `source:local:routing-policy`, `source:local:observability`         |
 | `claim:routing:reassessment`                 | procedure      | coordinator, recovery     | Reassess mode and architecture when objective, effect, iteration, contribution, dependency, capability, lifecycle, source conflict, or session-action facts materially change.                            | high       | `source:local:routing-policy`, `source:local:objective-change`      |
 | `claim:routing:feedback-with-components`     | procedure      | evaluation, optimization  | Improve routing from accepted outcomes, false routes, rework, residual risk, and routing churn while preserving component observations, uncertainty, and target revision.                                 | medium     | `source:local:routing-policy`, `source:local:observability`         |
 
 ## Sources And Provenance
 
-| Source ID                            | Authority      | Locator                                                                                                          | Revision or observation  | Supports                                                                                             | Limitations                                                   |
-| ------------------------------------ | -------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `source:local:routing-policy`        | owner-document | [AI execution routing policy catalog](../../loop-architecture/package/ai-execution-routing-policy-catalog.json)  | catalog v1               | all claims                                                                                           | report-only vocabulary, not an admission or runtime authority |
-| `source:local:mode-operation`        | owner-document | [AI Execution Mode Operation Governance](../../loop-architecture/core/ai-execution-mode-operation-governance.md) | current branch revision  | structural mode, envelope, reassessment, and authority boundaries                                    | portable common governance                                    |
-| `source:local:ai-execution`          | owner-document | [AI Execution Governance](../../loop-architecture/core/ai-execution-governance.md)                               | current branch revision  | purpose/mode separation and provider-neutral mode semantics                                          | does not select a project workflow                            |
-| `source:knowledge:pattern-selection` | owner-document | [Agent workflow pattern selection and evaluation](agent-workflow-pattern-selection-and-evaluation.md)            | current content revision | architecture signals, activation evidence, efficiency, and validation                                | does not prove current adapter support                        |
-| `source:local:observability`         | owner-document | [Operational Observability Governance](../../loop-architecture/core/operational-observability-governance.md)     | current branch revision  | typed observations, derivation, uncertainty, and non-authority                                       | metrics remain report-only unless separately adopted          |
-| `source:local:objective-change`      | owner-document | [Work Objective Change Contract](../../loop-architecture/package/work-objective-change-contract/README.md)       | current branch revision  | material-change impact, successor revision, dependency propagation, and checkpoint/recovery boundary | applies after an accepted objective revision                  |
+| Source ID                            | Authority      | Locator                                                                                                                                                         | Revision or observation  | Supports                                                                                             | Limitations                                                   |
+| ------------------------------------ | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `source:local:routing-policy`        | owner-document | [AI execution routing policy](../../loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json) | policy v1                | all claims                                                                                           | report-only vocabulary, not an admission or runtime authority |
+| `source:local:mode-operation`        | owner-document | [AI Execution Mode Operation Governance](../../agent-loop/meta/mode-aware-prompt-assistance/ai-execution-mode-operation-governance.md)                          | current branch revision  | structural mode, envelope, reassessment, and authority boundaries                                    | portable common governance                                    |
+| `source:local:ai-execution`          | owner-document | [AI Execution Governance](../../agent-loop/execution-preparation/ai-execution-governance.md)                                                                    | current branch revision  | purpose/mode separation and provider-neutral mode semantics                                          | does not select a project workflow                            |
+| `source:knowledge:pattern-selection` | owner-document | [Agent workflow pattern selection and evaluation](agent-workflow-pattern-selection-and-evaluation.md)                                                           | current content revision | architecture signals, activation evidence, efficiency, and validation                                | does not prove current adapter support                        |
+| `source:local:observability`         | owner-document | [Operational Observability Governance](../../agent-loop/observation/execution-supervision/operational-observability/operational-observability-governance.md)    | current branch revision  | typed observations, derivation, uncertainty, and non-authority                                       | metrics remain report-only unless separately adopted          |
+| `source:local:objective-change`      | owner-document | [Work Objective Change Contract](../../agent-loop/work/active-work-change-impact/contract.md)                                                                   | current branch revision  | material-change impact, successor revision, dependency propagation, and checkpoint/recovery boundary | applies after an accepted objective revision                  |
 
 ## Verification Record
 
@@ -84,19 +85,19 @@ invitation to infer the easiest route.
 
 ### Broad Work-Purpose Questions
 
-| Purpose     | Questions that distinguish the route                                                                                               |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| explain     | Is a direct answer sufficient, or do claims require current source/workspace evidence?                                             |
-| research    | How many source families and domains are needed, can they be partitioned, and how will contradictions be synthesized?              |
-| diagnose    | Is the boundary read-only, and does the request also authorize a bounded repair?                                                   |
-| plan/design | Is one durable artifact enough, or are iteration, independent review, multiple owners, or phase contracts required?                |
-| implement   | Is there one owner and output, or several dependent/independent contributions with fan-in?                                         |
-| refactor    | What behavior must remain invariant, how many migration steps exist, and where can semantic write conflicts occur?                 |
-| validate    | Is the work read-only, does failure trigger repair/revision, and can validation be independent from authorship?                    |
-| integrate   | How many accepted contributions exist, what is their dependency order, and who owns semantic resolution and the target?            |
-| monitor     | Is this one observation, a bounded recurring loop, several resources, or control of one selected session?                          |
-| recover     | Which checkpoint and revision apply, how many paths/resources are affected, and which effects are irreversible or externally held? |
-| deliver     | Is this one bounded effect, a phased promotion, or an aggregation of separately accepted contributions?                            |
+| Purpose     | Questions that distinguish the route                                                                                                                         |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| explain     | Is a direct answer sufficient, or do claims require current source/workspace evidence?                                                                       |
+| research    | How many source families and domains are needed, can they be partitioned, and how will contradictions be synthesized?                                        |
+| diagnose    | Is the boundary read-only, and does the request also authorize a bounded repair?                                                                             |
+| plan/design | Is one durable artifact enough, or are iteration, independent review, multiple owners, or phase contracts required?                                          |
+| implement   | Is there one owner and output, or several dependent, independent, dynamic, or multi-level contributions requiring architecture selection?                    |
+| refactor    | What behavior must remain invariant, how many migration steps exist, and where can semantic write conflicts occur?                                           |
+| validate    | Is this one bounded criteria result, bounded repeated evaluation, or several material validation contributions requiring architecture-governed coordination? |
+| integrate   | How many accepted contributions exist, what is their dependency order, and who owns semantic resolution and the target?                                      |
+| monitor     | Is this one observation, a bounded recurring loop, several resources, or control of one selected session?                                                    |
+| recover     | Which checkpoint and revision apply, how many paths/resources are affected, and which effects are irreversible or externally held?                           |
+| deliver     | Is this one bounded effect, a phased promotion, or an aggregation of separately accepted contributions?                                                      |
 
 ## Mode Decision Procedure
 
@@ -176,8 +177,9 @@ Useful derived views preserve their components:
 - Prefer one owner and pipeline until evidence justifies fan-out, a separate
   validator, adaptive supervision, or multiple ownership levels.
 - Package shared immutable evidence once, then create role-specific capsules.
-- Parallelize only independent lanes with an explicit fan-in and settlement
-  owner.
+- Parallelize only when the selected architecture proves lane independence,
+  its own completion and contribution-composition rule, and a settlement owner;
+  require explicit fan-in only when `fan_out_fan_in` is the selected pattern.
 - Rerun only invalidated validation after a bounded change, then perform full
   acceptance at the integration boundary.
 - Close equivalent redispatch after the same rejected fingerprint or unchanged

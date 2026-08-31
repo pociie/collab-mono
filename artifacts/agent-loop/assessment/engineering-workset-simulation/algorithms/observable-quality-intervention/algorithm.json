@@ -1,0 +1,40 @@
+{
+  "kind": "deterministic-algorithm-specification/v1",
+  "algorithmId": "observable-engineering-workset-quality-intervention/v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "inputContract": "engineering-workset-quality-intervention-request/v1",
+  "outputContract": "engineering-workset-quality-intervention-decision/v1",
+  "decisionOrder": [
+    "validate_closed_observable_checkpoint",
+    "stop_unchanged_rejected_fingerprint",
+    "evaluate_route_completeness",
+    "evaluate_reasoning_effort_and_obligations",
+    "evaluate_topology_level_binding_and_operation_readiness",
+    "reevaluate_on_material_route_topology_membership_aggregation_or_recovery_boundary",
+    "evaluate_operation_evidence_claim",
+    "reduce_protected_then_required_then_diagnostic_criteria",
+    "apply_revision_budget",
+    "emit_bounded_non_authoritative_disposition"
+  ],
+  "dispositions": [
+    "proceed",
+    "revise_trial_plan",
+    "reassess_route",
+    "continue_without_topology",
+    "require_context",
+    "hold",
+    "stop_unchanged",
+    "stop_budget"
+  ],
+  "invariants": [
+    "private reasoning is never an input or output",
+    "protected failures cannot be compensated by diagnostic scores",
+    "operated topology claims require digest-bound operation evidence and a validated typed Subject operation receipt",
+    "selection-only topology availability never proves operation readiness",
+    "a no-topology unit cannot retain operation evidence or a Subject operation receipt",
+    "observation boundaries diagnose and target improvements but grant no execution or acceptance authority",
+    "an unchanged rejected fingerprint is never retried",
+    "the decision creates no authority runtime acceptance or promotion effect"
+  ]
+}

@@ -59,7 +59,7 @@ not live provider capability, work ownership or effect authority.
 | `source:moret-shapiro:experimental-algorithmics` | primary-external | [Algorithms and Experiments: The New (and Old) Methodology](https://www.jucs.org/jucs_7_5/algorithms_and_experiments_the.html)                                                   | JUCS 2001 observed 2026-08-15               | experimental evaluation of practical algorithms                          | Predates current provider/runtime practice.                     |
 | `source:claessen-hughes:quickcheck`              | primary-external | [QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs](https://doi.org/10.1145/1988042.1988046)                                                                 | original paper metadata observed 2026-08-15 | executable properties, generated inputs and counterexamples              | Random testing is not proof and depends on generators.          |
 | `source:mit:algorithm-engineering`               | primary-external | [MIT 6.506 Algorithm Engineering](https://jshun.csail.mit.edu/6506-s24/lectures/lecture1.pdf)                                                                                    | Spring 2024 notes observed 2026-08-15       | fixed seeds, repetitions, real/synthetic data and environment disclosure | Teaching material, not project acceptance authority.            |
-| `source:local:tool-governance`                   | owner-document   | [Tool Integration Governance](../../loop-architecture/core/tool-integration-governance.md)                                                                                       | current branch revision                     | repository port/adapter and authority policy                             | Provider-neutral; live capability must be reread.               |
+| `source:local:tool-governance`                   | owner-document   | [Tool Capability Resolution Governance](../../agent-loop/execution-preparation/tool-capability-resolution/governance.md)                                                         | current branch revision                     | repository port/adapter and authority policy                             | Provider-neutral; live capability must be reread.               |
 
 ## Verification Record
 
@@ -147,7 +147,7 @@ performance across environments without disclosure.
 - `knowledge:source:network-control-plane-conflict-propagation-models`
 - `knowledge:operation:tool-neutral-work-coordination`
 - `knowledge:operation:external-tool-context-acquisition`
-- [Work Coordination Tool Boundary Contract](../../loop-architecture/package/work-coordination-tool-boundary-contract.md)
+- [Work Coordination Tool Boundary Contract](../../agent-loop/work/issue-worktree-orchestration/work-coordination-tool-boundary-contract.md)
 
 ## Retrieval Cues
 

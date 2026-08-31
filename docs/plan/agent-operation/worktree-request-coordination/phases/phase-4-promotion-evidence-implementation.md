@@ -148,14 +148,14 @@ runtime enforcement and independent acceptance are excluded.
 
 ```sh
 python3 -m unittest discover \
-  -s artifacts/agent-loop/operation/active-work-change-impact/scripts \
+  -s artifacts/agent-loop/work/active-work-change-impact/scripts \
   -p 'test_*.py'
 python3 -m unittest discover \
   -s artifacts/loop-architecture/package/assurance-control-transition-contract/scripts \
   -p 'test_*.py'
 node governance/documentation/artifact-knowledge-fitness.mjs
 python3 artifacts/loop-architecture/scripts/check_loop_package.py \
-  artifacts/agent-loop/operation/active-work-change-impact --strict
+  artifacts/agent-loop/work/active-work-change-impact --strict
 python3 artifacts/loop-architecture/scripts/check_loop_architecture.py
 npm run fitness
 git diff --check

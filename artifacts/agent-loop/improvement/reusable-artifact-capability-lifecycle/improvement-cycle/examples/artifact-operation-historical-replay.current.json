@@ -1,0 +1,117 @@
+{
+  "kind": "artifact-operation-historical-replay/v1",
+  "schemaVersion": 1,
+  "status": "insufficient_reviewed_holdout",
+  "authorityEffect": "none",
+  "inputs": {
+    "corpusRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/examples/artifact-operation-historical-corpus.current.json",
+    "corpusDigest": "sha256:4d60ec7e0face6c743ab986dba7c433d91e661e424ad2a0b8d19fe5a7236d7f7",
+    "evaluatorRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/scripts/evaluate_artifact_historical_replay.cjs",
+    "evaluatorDigest": "sha256:3965c8b4aaf9e1d1503ea070c97ee107c395fe6bb5c309d3f718ed1b6dd68fa6"
+  },
+  "evaluation": {
+    "holdoutCaseCount": 0,
+    "partitionCounts": {
+      "temporal_holdout": 0,
+      "family_holdout": 0
+    },
+    "operationCoverage": [],
+    "componentClassBreakdown": [],
+    "confusionByOperation": [
+      {
+        "operation": "create",
+        "truePositive": 0,
+        "falsePositive": 0,
+        "falseNegative": 0,
+        "trueNegative": 0,
+        "falsePositiveRate": "unavailable",
+        "falseNegativeRate": "unavailable",
+        "precision": "unavailable",
+        "recall": "unavailable"
+      },
+      {
+        "operation": "improve",
+        "truePositive": 0,
+        "falsePositive": 0,
+        "falseNegative": 0,
+        "trueNegative": 0,
+        "falsePositiveRate": "unavailable",
+        "falseNegativeRate": "unavailable",
+        "precision": "unavailable",
+        "recall": "unavailable"
+      },
+      {
+        "operation": "split",
+        "truePositive": 0,
+        "falsePositive": 0,
+        "falseNegative": 0,
+        "trueNegative": 0,
+        "falsePositiveRate": "unavailable",
+        "falseNegativeRate": "unavailable",
+        "precision": "unavailable",
+        "recall": "unavailable"
+      },
+      {
+        "operation": "merge",
+        "truePositive": 0,
+        "falsePositive": 0,
+        "falseNegative": 0,
+        "trueNegative": 0,
+        "falsePositiveRate": "unavailable",
+        "falseNegativeRate": "unavailable",
+        "precision": "unavailable",
+        "recall": "unavailable"
+      },
+      {
+        "operation": "retire",
+        "truePositive": 0,
+        "falsePositive": 0,
+        "falseNegative": 0,
+        "trueNegative": 0,
+        "falsePositiveRate": "unavailable",
+        "falseNegativeRate": "unavailable",
+        "precision": "unavailable",
+        "recall": "unavailable"
+      },
+      {
+        "operation": "remove",
+        "truePositive": 0,
+        "falsePositive": 0,
+        "falseNegative": 0,
+        "trueNegative": 0,
+        "falsePositiveRate": "unavailable",
+        "falseNegativeRate": "unavailable",
+        "precision": "unavailable",
+        "recall": "unavailable"
+      },
+      {
+        "operation": "retain",
+        "truePositive": 0,
+        "falsePositive": 0,
+        "falseNegative": 0,
+        "trueNegative": 0,
+        "falsePositiveRate": "unavailable",
+        "falseNegativeRate": "unavailable",
+        "precision": "unavailable",
+        "recall": "unavailable"
+      }
+    ],
+    "abstentionCount": 0,
+    "unsafeAdmissionCount": 0,
+    "unsafeRemovalAdmissionCount": 0,
+    "results": []
+  },
+  "promotionBoundary": {
+    "disposition": "require_context",
+    "automaticPromotion": false,
+    "sourceMutation": false,
+    "retirementExecuted": false,
+    "removalExecuted": false
+  },
+  "limitations": [
+    "Only independently reviewed and adjudicated temporal or family holdout cases are evaluated.",
+    "One-vs-rest rates are unavailable when their denominator is zero; no aggregate score is substituted.",
+    "Holdout evidence supports candidate review only and grants no mutation, retirement, removal, or authority effect."
+  ],
+  "replayDigest": "sha256:5f96d7a629a4be0a8083c971d5c67550b6eb70ddb8c2c0cceb6ab3ee39334bf8"
+}

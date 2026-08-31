@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/output.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "requestRevision",
+    "selectedMode",
+    "status",
+    "selectedArtifacts",
+    "uncoveredConcernIds",
+    "capabilityGaps",
+    "rejectedCandidates",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "artifact-reuse-resolution-decision/v1" },
+    "requestRevision": { "type": "string" },
+    "selectedMode": { "type": "string" },
+    "status": { "enum": ["selected", "require_context", "hold"] },
+    "selectedArtifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["artifactRef", "artifactKind", "coveredConcernIds", "capabilityIds"],
+        "properties": {
+          "artifactRef": { "type": "string" },
+          "artifactKind": { "type": "string" },
+          "coveredConcernIds": { "type": "array", "items": { "type": "string" } },
+          "capabilityIds": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "uncoveredConcernIds": { "type": "array", "items": { "type": "string" } },
+    "capabilityGaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["concernId", "requiredCapabilityIds", "allowedFallbackKinds"],
+        "properties": {
+          "concernId": { "type": "string" },
+          "requiredCapabilityIds": { "type": "array", "items": { "type": "string" } },
+          "allowedFallbackKinds": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "rejectedCandidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["artifactRef", "reasons"],
+        "properties": {
+          "artifactRef": { "type": "string" },
+          "reasons": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:agent-execution-topology-selection",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/component.json",
+  "purpose": "Select one deterministic compatible Architecture-only or Architecture-plus-Swarm topology for a routed Workflow.",
+  "researchRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/research/agent-execution-topology-selection.research.json",
+  "requirementRefs": [
+    "topology:requirement-decision-integrity",
+    "topology:pair-integrity",
+    "topology:level-integrity",
+    "topology:responsibility-coverage",
+    "topology:operation-qualification",
+    "topology:deterministic-minimum",
+    "topology:non-authority"
+  ],
+  "mechanismClass": "exact_constraint_filter",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/schemas/output.schema.json",
+  "invariants": [
+    "selection consumes an exact revision-bound selected topology-requirement decision and preserves its canonical digest, route digest, and target scope",
+    "architecture_only selects no Agent Swarm and does not require Swarm candidates",
+    "a selected swarm references the selected Agent Architecture",
+    "the selected pair declares all_roles or author_roles responsibility coverage, covers every required material responsibility under that basis, and preserves structurally independent validator responsibilities separately when author_roles is selected",
+    "the selected swarm supports the exact Workflow-pattern and coordination-policy binding and preserves its agreement-policy digest",
+    "the current Subject runtime adapter has one digest-bound qualification for the exact mode Workflow-pattern coordination-policy Architecture and optional Swarm binding",
+    "incompatibility is decided before structural cost",
+    "selection has no assignment or authority effect"
+  ],
+  "decisionSteps": [
+    "validate the selected mode and topology requirement against the exact upstream requirement decision, then normalize the Workflow pattern, material author responsibilities, structural validator responsibilities, signals, constraints, and candidates",
+    "branch on the explicit architecture_only or architecture_and_swarm requirement",
+    "form Architecture candidates or Architecture and Agent Swarm pairs in stable artifact-reference order",
+    "reject topologies with availability, relationship, mode, pattern, coordination-policy, agreement-policy-digest, responsibility, signal, disqualifier, or Subject-operation qualification conflicts",
+    "select the remaining topology by structural cost and stable artifact-reference tie break",
+    "emit a hold decision when no compatible topology remains"
+  ],
+  "failureStates": [
+    "candidate identity is missing or duplicated",
+    "the topology requirement is missing or unsupported",
+    "the swarm references a different Agent Architecture when a Swarm is required",
+    "required responsibilities or selection signals are not covered",
+    "the current Subject runtime adapter is not qualified for the exact selected topology binding",
+    "no pair supports the routed mode and Workflow pattern"
+  ],
+  "stopConditions": [
+    "one compatible minimum-cost topology is selected",
+    "all topologies are rejected",
+    "the normalized input is invalid"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 5
+  },
+  "fallbackDisposition": "require_context",
+  "promotionBoundary": "A runtime owner must separately materialize and authorize any selected topology.",
+  "runtimeStateStored": false
+}

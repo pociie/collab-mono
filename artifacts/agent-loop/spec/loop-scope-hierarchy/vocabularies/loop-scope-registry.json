@@ -1,0 +1,158 @@
+{
+  "kind": "loop-scope-registry/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "entries": [
+    {
+      "loopRef": "artifacts/agent-loop/design/design-editor/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/design/frontend-design-source/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/design/visual-parity-remediation/loop.yaml",
+      "classificationState": "bound",
+      "bindingRef": "artifacts/agent-loop/spec/loop-scope-hierarchy/examples/team-visual-parity-remediation.example.json"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/document/plan-execution-readiness/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/evidence-validation-reuse/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/work/active-work-change-impact/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/assessment/agent-review/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/meta/agent-coordination-policy/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/assessment/engineering-calibration/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/assessment/engineering-gate/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/improvement/engineering-optimization/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/assessment/engineering-evaluation/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/observation/execution-supervision/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/work/github-issue-planning/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/work/human-decision/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/work/issue-worktree-orchestration/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/loop.yaml",
+      "classificationState": "bound",
+      "bindingRef": "artifacts/agent-loop/spec/loop-scope-hierarchy/examples/framework-loop-architecture-requirement-realization.example.json"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/meta/loop-operation-model-inspection/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/observation/post-completion-reconciliation/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/work/progressive-knowledge-research/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/meta/prompt-how-context-enrichment/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/observation/runtime-context-discovery/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/work/session-handoff-resume/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/work/session-slice-delivery/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/work/shared-worktree-coordination/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/observation/reasoning-evidence-retention/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/work/semantic-contribution-reconciliation/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/meta/six-mode-hitl-feedback/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    },
+    {
+      "loopRef": "artifacts/agent-loop/work/successor-activation/loop.yaml",
+      "classificationState": "requires_owner_selection",
+      "reasonCode": "owner_or_parent_unresolved"
+    }
+  ]
+}

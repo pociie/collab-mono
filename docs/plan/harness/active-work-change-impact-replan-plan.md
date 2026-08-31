@@ -95,9 +95,9 @@ into the reusable package.
 - Operational hook:
   `artifacts/loop-architecture/hooks/active-work-change-impact-review.md`
 - Context package:
-  `artifacts/agent-loop/operation/active-work-change-impact/`
+  `artifacts/agent-loop/work/active-work-change-impact/`
 - Report-only deterministic checker:
-  `artifacts/agent-loop/operation/active-work-change-impact/scripts/active_work_change_impact.py`
+  `artifacts/agent-loop/work/active-work-change-impact/scripts/active_work_change_impact.py`
 - Runtime facts: existing Orca orchestration state and the canonical runtime
   work-session ledger when available.
 - Human decision: an explicit Orca decision gate or another durable decision
@@ -160,7 +160,7 @@ Owned paths:
 - `docs/plan/harness/active-work-change-impact-replan-phase-1-delivery.md`
 - `artifacts/loop-architecture/package/active-work-change-impact-contract.md`
 - `artifacts/loop-architecture/hooks/active-work-change-impact-review.md`
-- `artifacts/agent-loop/operation/active-work-change-impact/**`
+- `artifacts/agent-loop/work/active-work-change-impact/**`
 
 Work:
 
@@ -324,10 +324,10 @@ python3 artifacts/loop-architecture/scripts/review_plan_readiness.py \
   docs/plan/harness/active-work-change-impact-replan-plan.md
 
 python3 -m unittest \
-  artifacts/agent-loop/operation/active-work-change-impact/scripts/test_active_work_change_impact.py
+  artifacts/agent-loop/work/active-work-change-impact/scripts/test_active_work_change_impact.py
 
 python3 artifacts/loop-architecture/scripts/check_loop_package.py \
-  artifacts/agent-loop/operation/active-work-change-impact
+  artifacts/agent-loop/work/active-work-change-impact
 
 python3 artifacts/loop-architecture/scripts/check_loop_links.py
 python3 artifacts/loop-architecture/scripts/check_loop_architecture.py

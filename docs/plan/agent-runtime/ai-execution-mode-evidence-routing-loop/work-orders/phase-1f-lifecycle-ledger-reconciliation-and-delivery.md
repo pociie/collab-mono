@@ -7,7 +7,7 @@
 - Decision source: the 2026-08-10 user request to add human-in-the-loop
   reconciliation and continue the current work
 - Governing contract:
-  [Lifecycle Ledger Reconciliation Contract](../../../../../artifacts/loop-architecture/package/lifecycle-ledger-reconciliation-contract.md)
+  [Lifecycle Ledger Reconciliation Contract](../../../../../artifacts/agent-loop/observation/post-completion-reconciliation/lifecycle-ledger-reconciliation-contract.md)
 - Governing hook:
   [Lifecycle Ledger Reconciliation Hook](../../../../../artifacts/loop-architecture/hooks/lifecycle-ledger-reconciliation.md)
 - Governing execution profile:

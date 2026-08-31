@@ -16,7 +16,7 @@ state.
 
 - `apps/components/core-domain/agent-runtime/README.md`
 - `config/project-structure/module-boundary-map.mjs`
-- `artifacts/loop-architecture/core/ubiquitous-language-governance.md`
+- `artifacts/knowledge/governance/ubiquitous-language-governance.md`
 
 ## Vocabulary And Invariant Cues
 

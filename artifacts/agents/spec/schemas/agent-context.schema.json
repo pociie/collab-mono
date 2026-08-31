@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "artifact://agents/spec/agent-context/v1",
+  "title": "Reusable Agent Context",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "contextId",
+    "status",
+    "authorityEffect",
+    "ownerRef",
+    "governanceRef",
+    "profileRefs",
+    "architectureRefs",
+    "supportingArtifactRefs",
+    "validationRefs",
+    "nonAuthority"
+  ],
+  "properties": {
+    "kind": { "const": "agent-context/v1" },
+    "schemaVersion": { "const": 1 },
+    "contextId": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "status": { "enum": ["report_only", "pilot", "active", "deprecated", "retired"] },
+    "authorityEffect": { "const": "none" },
+    "ownerRef": { "$ref": "#/$defs/string" },
+    "governanceRef": { "$ref": "#/$defs/ref" },
+    "profileRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+    "architectureRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+    "supportingArtifactRefs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "ref"],
+        "properties": {
+          "kind": {
+            "enum": [
+              "loop",
+              "workflow",
+              "agent_swarm",
+              "gate_set",
+              "knowledge",
+              "skill",
+              "tool",
+              "mcp",
+              "plugin",
+              "external",
+              "requirement",
+              "validation"
+            ]
+          },
+          "ref": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "validationRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+    "nonAuthority": { "$ref": "#/$defs/nonEmptyStrings" }
+  },
+  "$defs": {
+    "string": { "type": "string", "minLength": 1 },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/string" }
+    }
+  }
+}

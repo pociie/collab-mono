@@ -1,0 +1,50 @@
+{
+  "kind": "agent-agency-envelope/v2",
+  "schemaVersion": 2,
+  "id": "agent-agency:engineering-workset-lane-operator",
+  "profileRef": "artifacts/agents/evidence-governance/agents/engineering-workset-lane-operator.yaml",
+  "status": "pilot",
+  "authorityEffect": "none",
+  "objectiveSubject": {
+    "unit": "one exact logical Workset lane item bound to a frozen population shard, framework revision, and opaque work reference",
+    "successEvidence": [
+      "one content-bound Subject-operation receipt or explicit no-topology disposition",
+      "one independently validated Workset Terminal Reward Round",
+      "one terminal lane settlement with every operated resource reconciled"
+    ],
+    "protectedConstraints": [
+      "neutral shard identity never selects mode, Workflow Pattern, Architecture, or Swarm",
+      "provider facts never become reusable Artifact meaning",
+      "tracked reusable source is not mutated from the Harbor lane",
+      "validation and acceptance remain external to the lane operator"
+    ],
+    "stopConditions": [
+      "exact lane item, frozen revision, structural decision, or settlement evidence is missing",
+      "the same work-item and capability failure fingerprint repeats unchanged",
+      "a proposed decision would widen the objective, protected constraints, authority, effect, or reusable ownership"
+    ],
+    "goalDriftPolicy": "signal_and_seek_objective_owner_resolution",
+    "preservesUnknowns": true
+  },
+  "selfDirection": {
+    "methodSelection": "agent_judgment_within_bound_objective_and_external_constraints",
+    "initiativeExpression": "not_enumerated_by_agency_contract",
+    "evidenceAdaptation": "agent_judgment_without_objective_widening",
+    "dissent": "preserve_material_dissent",
+    "changeSignaling": "report_material_change_to_structural_owner"
+  },
+  "accountability": {
+    "outputContract": "engineering-workset-lane-terminal-settlement/v1",
+    "outcomeAccountability": "retained_by_subject",
+    "decisionBasisRequired": true,
+    "evidenceAndLimitationsRequired": true,
+    "independentValidationOwnerExternal": true,
+    "acceptanceOwnerExternal": true,
+    "settlementEvidenceRequired": true
+  },
+  "nonAuthority": [
+    "Agency does not prescribe an action menu, plan revision count, capability set, or delegation topology.",
+    "Agency does not grant filesystem, network, process, provider, credential, or external-effect permission.",
+    "Outcome accountability does not grant self-validation, acceptance, integration, promotion, or settlement authority."
+  ]
+}

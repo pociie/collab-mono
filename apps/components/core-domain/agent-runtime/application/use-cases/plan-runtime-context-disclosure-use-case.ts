@@ -1,10 +1,8 @@
 import type { PlanRuntimeContextDisclosure } from '../ports/inbound/plan-runtime-context-disclosure.js';
 import type { RuntimeCapabilityIndexDiscovery } from '../ports/outbound/runtime-capability-index-discovery.js';
 import type { RuntimeDisclosureCandidateSelector } from '../ports/outbound/runtime-disclosure-candidate-selector.js';
-import {
-  RuntimeCapabilityIndex,
-  RuntimeDisclosureAdmissionPolicy,
-} from '../../domain/runtime-context-discovery/index.js';
+import { RuntimeCapabilityIndex } from '../../domain/runtime-context-discovery/index.js';
+import type { RuntimeDisclosureAdmissionPolicy } from '../../domain/runtime-context-discovery/index.js';
 
 export interface PlanRuntimeContextDisclosureUseCaseDependencies {
   readonly discovery: RuntimeCapabilityIndexDiscovery;

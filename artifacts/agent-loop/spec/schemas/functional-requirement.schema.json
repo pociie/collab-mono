@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://agent-loop/spec/functional-requirement/v2",
+  "title": "Agent Loop Functional Requirement",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "id",
+    "status",
+    "authorityEffect",
+    "ownerLoopRef",
+    "statement",
+    "inputPortRefs",
+    "outputPortRefs",
+    "acceptanceCriteria",
+    "failureDispositions",
+    "invalidationTriggers"
+  ],
+  "properties": {
+    "kind": { "const": "agent-loop-functional-requirement/v2" },
+    "schemaVersion": { "const": 2 },
+    "id": { "$ref": "#/$defs/id" },
+    "status": { "enum": ["report_only", "pilot", "active", "deprecated", "retired"] },
+    "authorityEffect": { "const": "none" },
+    "ownerLoopRef": { "$ref": "#/$defs/ref" },
+    "statement": { "$ref": "#/$defs/string" },
+    "inputPortRefs": { "$ref": "#/$defs/refs" },
+    "outputPortRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+    "acceptanceCriteria": { "$ref": "#/$defs/nonEmptyStrings" },
+    "failureDispositions": { "$ref": "#/$defs/nonEmptyStrings" },
+    "invalidationTriggers": { "$ref": "#/$defs/nonEmptyStrings" }
+  },
+  "$defs": {
+    "string": { "type": "string", "minLength": 1 },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*\\\\).+$"
+    },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/string" }
+    }
+  }
+}

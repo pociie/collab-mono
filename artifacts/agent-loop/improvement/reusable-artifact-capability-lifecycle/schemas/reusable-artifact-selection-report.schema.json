@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "reusable-artifact-selection-report.schema.json",
+  "title": "Reusable Artifact Selection Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "acceptedAsEvidence",
+    "requestId",
+    "requestDigest",
+    "inventoryDigest",
+    "algorithm",
+    "candidates",
+    "rejected",
+    "unresolvedFacts",
+    "residualGap",
+    "disposition",
+    "rubric",
+    "protectedConstraints",
+    "reportDigest"
+  ],
+  "properties": {
+    "kind": { "const": "reusable-artifact-selection-report/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "acceptedAsEvidence": { "const": false },
+    "requestId": { "$ref": "#/$defs/id" },
+    "requestDigest": { "$ref": "#/$defs/digest" },
+    "inventoryDigest": { "$ref": "#/$defs/digest" },
+    "algorithm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "relationshipDepth", "maxCandidates"],
+      "properties": {
+        "id": { "const": "deterministic-evidence-tier-selection/v1" },
+        "relationshipDepth": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "maxCandidates": { "type": "integer", "minimum": 1, "maximum": 50 }
+      }
+    },
+    "candidates": { "type": "array", "items": { "$ref": "#/$defs/candidate" } },
+    "rejected": { "type": "array", "items": { "$ref": "#/$defs/rejection" } },
+    "unresolvedFacts": { "$ref": "#/$defs/strings" },
+    "residualGap": { "type": "string", "minLength": 1 },
+    "disposition": {
+      "enum": [
+        "reuse_as_is",
+        "compose_existing",
+        "improve_existing",
+        "qualify_external",
+        "wrap_external",
+        "build_internal",
+        "retain_task_specific",
+        "reject",
+        "require_context"
+      ]
+    },
+    "rubric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mandatory", "qualifying", "comparative", "observational"],
+      "properties": {
+        "mandatory": { "$ref": "#/$defs/findings" },
+        "qualifying": { "$ref": "#/$defs/findings" },
+        "comparative": { "$ref": "#/$defs/findings" },
+        "observational": { "$ref": "#/$defs/findings" }
+      }
+    },
+    "protectedConstraints": { "$ref": "#/$defs/strings" },
+    "reportDigest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "strings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifactId",
+        "baseResponsibilityClass",
+        "specialization",
+        "scope",
+        "sourceDigest",
+        "evidenceTier",
+        "graphDistance",
+        "matchedTerms",
+        "sourceMembers",
+        "consumerRefs",
+        "validationRefs",
+        "unresolvedFacts"
+      ],
+      "properties": {
+        "artifactId": { "$ref": "#/$defs/id" },
+        "baseResponsibilityClass": { "type": "string", "minLength": 1 },
+        "specialization": { "type": ["string", "null"] },
+        "scope": { "type": "string", "minLength": 1 },
+        "sourceDigest": { "$ref": "#/$defs/digest" },
+        "evidenceTier": { "enum": ["direct", "relationship", "lexical"] },
+        "graphDistance": { "type": ["integer", "null"], "minimum": 0 },
+        "matchedTerms": { "$ref": "#/$defs/strings" },
+        "sourceMembers": { "$ref": "#/$defs/strings" },
+        "consumerRefs": { "$ref": "#/$defs/strings" },
+        "validationRefs": { "$ref": "#/$defs/strings" },
+        "unresolvedFacts": { "$ref": "#/$defs/strings" }
+      }
+    },
+    "rejection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactId", "reason"],
+      "properties": {
+        "artifactId": { "$ref": "#/$defs/id" },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["criterion", "result", "evidenceRefs"],
+      "properties": {
+        "criterion": { "type": "string", "minLength": 1 },
+        "result": { "enum": ["pass", "fail", "unavailable", "observed"] },
+        "evidenceRefs": { "$ref": "#/$defs/strings" }
+      }
+    },
+    "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } }
+  }
+}

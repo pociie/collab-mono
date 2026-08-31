@@ -29,7 +29,7 @@
     {
       "order": 0,
       "kind": "framework_authority",
-      "sourceRef": "artifacts/loop-architecture/core/tool-integration-governance.md",
+      "sourceRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/governance.md",
       "sourceDigest": "sha256:31db4850db29d8f3d6b72fc2d7cdfe78b788a481170246990e6dacd43fcacd99",
       "trusted": true,
       "mayWidenAuthority": false
@@ -53,8 +53,8 @@
     {
       "order": 3,
       "kind": "task_objective",
-      "sourceRef": "docs/plan/agent-operation/agent-engineering-external-tool-surface/phases/20-source-managed-skill-and-role-binding.md",
-      "sourceDigest": "sha256:9aae8df01b895ddaec868b4b2b2380e2bb8def2a341c1d014d79eed978c46d78",
+      "sourceRef": "objective:select-current-owner-sourced-tool-surface-without-authority-effect",
+      "sourceDigest": "sha256:32f754126559d8c8886091d7e6e198d09ad0595253ee47f3ade278de5688f331",
       "trusted": true,
       "mayWidenAuthority": false
     },
@@ -236,6 +236,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "82ebf0c861d22d3eba571ddad0ca5447b63ad42a7e2b10a0196ef06d33e83ac7"
+    "digest": "72b6a43d100598660ce08893c7320838bbae868e909ce7930579ed4f2dc958e2"
   }
 }

@@ -1,0 +1,105 @@
+schema: agent-loop/v2
+id: loop-governance-management
+revision: v2-report-only
+status: report_only
+authorityEffect: none
+domain: loop-assurance
+purposeClass: management
+purpose: Maintain an applicable governance baseline for a bounded set of reusable Loops and classify drift, exceptions, and unresolved ownership.
+governanceRef: artifacts/agent-loop/management/loop-governance-management/governance.md
+requirementRefs:
+  - artifacts/agent-loop/management/loop-governance-management/requirements/manage-loop-governance.requirement.json
+policyRefs:
+  - artifacts/agent-loop/management/loop-governance-management/policy/loop-governance-management.policy.json
+skillRefs:
+  - artifacts/agent-loop/management/loop-governance-management/skill/manage-loop-governance/SKILL.md
+agentArchitectureRef: artifacts/agents/loop-assurance/architectures/governance-management.generator-validator.json
+agentBindings:
+  - roleId: manager
+    profileRef: artifacts/agents/loop-assurance/agents/loop-governance-manager.yaml
+    responsibility: Resolve an explicit Loop scope to source-owned applicable rules, control strengths, checkers, Hooks, exceptions, and drift dispositions.
+    nonAuthority: [managed_loop_execution, rule_acceptance, promotion, runtime_effect]
+    outputPortRefs:
+      - artifacts/agent-loop/management/loop-governance-management/loop.yaml#port:governance-baseline
+  - roleId: validator
+    profileRef: artifacts/agents/loop-assurance/agents/governance-baseline-validator.yaml
+    responsibility: Independently validate the frozen baseline and preserve missing owners, duplicate rules, invalid refs, and limitations.
+    nonAuthority: [baseline_repair, exception_approval, promotion, target_mutation]
+    outputPortRefs:
+      - artifacts/agent-loop/management/loop-governance-management/loop.yaml#port:governance-baseline
+ports:
+  inputs:
+    - id: management-request
+      payloadKind: loop-governance-management-request/v1
+      requiredFields: [target_loop_refs, target_revisions, change_reason]
+      privacy: repository
+  outputs:
+    - id: governance-baseline
+      payloadKind: loop-governance-baseline/v1
+      requiredFields: [target_scope, target_loop_refs, rule_bindings, unresolved, digest]
+      privacy: repository
+localWorkflow:
+  entryStageId: bind-management-scope
+  terminalStageIds: [settle-baseline]
+  stages:
+    - id: bind-management-scope
+      responsibility: Freeze target Loop refs, revisions, requested management reason, and unresolved owners.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: resolve-applicable-governance
+      responsibility: Select source-owned rules by explicit applicability and preserve not-applicable and unresolved dispositions.
+      outputPortRefs:
+        - artifacts/agent-loop/management/loop-governance-management/loop.yaml#port:governance-baseline
+      failurePolicy: bounded_recovery
+    - id: validate-baseline
+      responsibility: Validate rule identity, ownership, control strength, Checker and Hook refs, exceptions, and canonical digest independently.
+      outputPortRefs:
+        - artifacts/agent-loop/management/loop-governance-management/loop.yaml#port:governance-baseline
+      failurePolicy: hold
+    - id: settle-baseline
+      responsibility: Emit the validated baseline or a typed held or report-only gap without operating a managed Loop.
+      outputPortRefs:
+        - artifacts/agent-loop/management/loop-governance-management/loop.yaml#port:governance-baseline
+      failurePolicy: hold
+  edges:
+    - { from: bind-management-scope, to: resolve-applicable-governance }
+    - { from: resolve-applicable-governance, to: validate-baseline }
+    - { from: validate-baseline, to: settle-baseline }
+  checkpointStageIds: [resolve-applicable-governance]
+  maxIterations: 2
+  recoveryPolicy: revise_only_after_target_rule_or_failure_fingerprint_change
+gateBindings:
+  - id: governance-baseline-after-validation
+    gateRef: artifacts/gates/loop-assurance/governance-baseline/gate.json
+    stageId: validate-baseline
+    timing: after
+    subjectRef: artifacts/agent-loop/management/loop-governance-management/loop.yaml#port:governance-baseline
+    hookAttachmentIds:
+      - capture-pre-evaluation-boundary
+      - capture-post-evaluation-boundary
+checkerBindings:
+  - id: governance-baseline-structure
+    checkerRef: artifacts/agent-loop/management/loop-governance-management/scripts/check_loop_governance_baseline.py
+    stageId: validate-baseline
+    timing: after
+    subjectRef: artifacts/agent-loop/management/loop-governance-management/loop.yaml#port:governance-baseline
+    evidenceKind: loop-governance-baseline-validation/v1
+    failurePolicy: hold
+  - id: engineering-ubiquitous-language
+    checkerRef: artifacts/agent-loop/management/loop-governance-management/scripts/check_engineering_ubiquitous_language.py
+    stageId: validate-baseline
+    timing: before
+    subjectRef: artifacts/knowledge/governance/vocabularies/engineering-ubiquitous-language-vocabulary.json
+    evidenceKind: engineering-ubiquitous-language-validation/v1
+    failurePolicy: hold
+completion:
+  requiredOutputPortRefs:
+    - artifacts/agent-loop/management/loop-governance-management/loop.yaml#port:governance-baseline
+  settlementPolicy: preserve_applicability_drift_exception_unresolved_and_external_acceptance_axes
+  unresolvedPolicy: emit_report_only_gap
+guardrails:
+  - no_package_semantic_owner
+  - no_runtime_state
+  - no_managed_loop_execution
+  - no_rule_promotion_or_exception_approval
+  - no_checker_or_gate_hook_as_authority

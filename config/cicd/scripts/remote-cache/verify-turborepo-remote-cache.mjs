@@ -39,7 +39,7 @@ add(
     : 'TURBO_TEAM is missing, so Vercel Remote Cache cannot resolve the cache namespace.',
 );
 
-const turboVersion = run('npx', ['turbo', '--version']);
+const turboVersion = run('npm', ['exec', '--offline', '--', 'turbo', '--version']);
 add(
   findings,
   turboVersion.status === 0 ? 'pass' : 'blocker',
@@ -139,7 +139,10 @@ if (outputJson) {
 process.exit(summary.ok ? 0 : 1);
 
 function runTurbo({ task, filter }) {
-  const result = run('npx', [
+  const result = run('npm', [
+    'exec',
+    '--offline',
+    '--',
     'turbo',
     'run',
     task,
@@ -154,7 +157,7 @@ function runTurbo({ task, filter }) {
   const tasks = Array.isArray(turboSummary?.tasks) ? turboSummary.tasks : [];
   return {
     index: runs.length + 1,
-    command: `npx turbo run ${task} --filter=${filter} --summarize --output-logs=full`,
+    command: `npm exec --offline -- turbo run ${task} --filter=${filter} --summarize --output-logs=full`,
     exitCode: result.status ?? 1,
     remoteDisabled: /Remote caching disabled/i.test(output),
     remoteEnabled:

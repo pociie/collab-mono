@@ -323,7 +323,7 @@ Use `a2a_policy_controlled` because generator/validator independence and
 evidence-preserving ownership handoff are required. Execution remains a
 serialized `pipeline(generator_validator)`, not fan-out. Every edge resolves
 its method through the canonical
-[Phase Communication Policy Vocabulary](../../../../../artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-communication-policy-vocabulary.json)
+[Phase Communication Policy Vocabulary](../../../../../artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-communication-policy-vocabulary.json)
 and records source/target binding, phase, purpose, evidence, expected response,
 correlation/causation, budget or revision, interruption, and stop conditions.
 

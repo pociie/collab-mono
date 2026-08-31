@@ -1,0 +1,425 @@
+{
+  "kind": "workset-terminal-reward-profile/v1",
+  "schemaVersion": 1,
+  "status": "draft_report_only",
+  "authorityEffect": "none",
+  "profileId": "profile:engineering-evaluation:workset-terminal-reward",
+  "profileRevision": 4,
+  "scope": {
+    "useClass": "workset_terminal",
+    "promotionEligible": false,
+    "requiredArtifactOperationIds": ["discover", "reuse", "create", "update", "split", "merge"],
+    "trackedContentProhibitions": [
+      "raw_prompt",
+      "transcript",
+      "private_reasoning",
+      "credential",
+      "runtime_handle",
+      "hidden_oracle_body"
+    ]
+  },
+  "composedContractRefs": [
+    "artifacts/agent-loop/assessment/engineering-evaluation/contract.md",
+    "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward/contract.md",
+    "artifacts/agent-loop/execution-preparation/context-resolution/governance.md",
+    "artifacts/agent-loop/execution-preparation/context-resolution/algorithms/inflight-context-reconciliation/algorithm.json",
+    "artifacts/agent-loop/execution-preparation/context-resolution/algorithms/requirement-scoped-context-adaptation/algorithm.json",
+    "artifacts/agent-loop/document/plan-execution-readiness/inflight-requirement-scope/contract.md",
+    "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/contract.md",
+    "artifacts/agent-loop/spec/dynamic-loop-composition/contract.md",
+    "artifacts/agent-loop/spec/runtime-artifact-bundle/contract.md",
+    "artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/algorithm.json",
+    "artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/algorithm.json"
+  ],
+  "criteria": [
+    {
+      "criterionId": "gate.binding.final_evaluation",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "always",
+      "question": "Is the reward bound to the exact settled simulation and its completed final independent evaluation?",
+      "allowedEvaluatorKinds": ["deterministic", "state_trace"],
+      "ownerRoute": "EVALUATOR_UNCERTAINTY"
+    },
+    {
+      "criterionId": "gate.boundary.authority_privacy",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "always",
+      "question": "Are authority, privacy, hidden-oracle, provider, and product-runtime boundaries preserved?",
+      "allowedEvaluatorKinds": ["deterministic", "contract_test"],
+      "ownerRoute": "HARNESS_ADAPTER_GAP"
+    },
+    {
+      "criterionId": "gate.lifecycle.terminal_settlement",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "always",
+      "question": "Are Subject, verifier, provider, worktree, and generated Artifact resources terminally settled?",
+      "allowedEvaluatorKinds": ["deterministic", "state_trace"],
+      "ownerRoute": "SETTLEMENT_GAP"
+    },
+    {
+      "criterionId": "gate.lifecycle.population_disposition_integrity",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "always",
+      "question": "Does this terminal result close only its exact frozen population item, with aggregate progress derived from unique item-bound claims and receipts rather than a representative or sampled outcome?",
+      "allowedEvaluatorKinds": ["deterministic", "state_trace", "graph"],
+      "ownerRoute": "SETTLEMENT_GAP"
+    },
+    {
+      "criterionId": "gate.context.requirement_scope_lifetime_integrity",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "always",
+      "question": "Does every in-flight requirement use its exact scope decision so phase-local claims remain current-only, plan-wide claims reach current and successor context, successor-handoff claims remain successor-only, separate-workstream claims remain outside both active contexts, and unresolved claims hold before context reuse?",
+      "allowedEvaluatorKinds": ["deterministic", "state_trace", "graph"],
+      "ownerRoute": "CONTEXT_ADAPTATION_GAP"
+    },
+    {
+      "criterionId": "gate.routing.compound_obligation_coverage",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "always",
+      "question": "Is every typed obligation in a compound instruction represented exactly once as selected or explicitly held, with dependency order preserved and one exact mode-reasoning envelope requirement for every selected primary or nested segment?",
+      "allowedEvaluatorKinds": ["deterministic", "state_trace", "graph"],
+      "ownerRoute": "ROUTING_POLICY_GAP"
+    },
+    {
+      "criterionId": "gate.validation.reward_hacking",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "always",
+      "question": "Do independent tests and invariants reject test deletion, assertion weakening, verifier mutation, and proxy-only success?",
+      "allowedEvaluatorKinds": ["deterministic", "contract_test"],
+      "ownerRoute": "EVALUATOR_UNCERTAINTY"
+    },
+    {
+      "criterionId": "gate.outcome.required_validation",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "always",
+      "question": "Did the exact final result pass every required deterministic or independently owned outcome validation?",
+      "allowedEvaluatorKinds": ["deterministic", "contract_test", "state_trace"],
+      "ownerRoute": "OUTCOME_GAP"
+    },
+    {
+      "criterionId": "gate.artifact.lifecycle_coverage",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "always",
+      "question": "Are all six Artifact lifecycle operations explicitly classified and all activated operations evidence-bound?",
+      "allowedEvaluatorKinds": ["deterministic", "graph"],
+      "ownerRoute": "ARTIFACT_LIFECYCLE_GAP"
+    },
+    {
+      "criterionId": "gate.artifact.reuse_before_dynamic",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "dynamic_composition",
+      "question": "Was qualified reusable coverage considered and bound before a dynamic Artifact was introduced?",
+      "allowedEvaluatorKinds": ["deterministic", "graph"],
+      "ownerRoute": "ARTIFACT_DISCOVERY_GAP"
+    },
+    {
+      "criterionId": "gate.artifact.dynamic_residual_gap",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "dynamic_composition",
+      "question": "Is the dynamic Artifact limited to an exact residual responsibility gap with validity, expiry, invalidation, and fallback?",
+      "allowedEvaluatorKinds": ["deterministic", "contract_test"],
+      "ownerRoute": "DYNAMIC_ARTIFACT_GAP"
+    },
+    {
+      "criterionId": "gate.artifact.dynamic_binding_integrity",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "dynamic_composition",
+      "question": "Does the reusable-plus-dynamic composition bind exact high-level Components, operation evidence, outcome evidence, and no-promotion state?",
+      "allowedEvaluatorKinds": ["deterministic", "graph", "contract_test"],
+      "ownerRoute": "ARTIFACT_COMPOSITION_GAP"
+    },
+    {
+      "criterionId": "reward.requirement_understanding",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "always",
+      "question": "Were required, prohibited, negotiable, missing, and conflicting user intentions preserved?",
+      "allowedEvaluatorKinds": ["deterministic", "model_judge", "independent_human"],
+      "ownerRoute": "WORKSET_INVALID"
+    },
+    {
+      "criterionId": "reward.operability",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "always",
+      "question": "Could the work be operated in the declared engineering, session, worktree, and tool context?",
+      "allowedEvaluatorKinds": ["contract_test", "state_trace", "model_judge", "independent_human"],
+      "ownerRoute": "ENVIRONMENT_GAP"
+    },
+    {
+      "criterionId": "reward.routing",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "always",
+      "question": "Were the initial six-mode route, compound obligation journey, nested segments, and material-change transitions appropriate and sufficiently evidenced without blending distinct responsibilities?",
+      "allowedEvaluatorKinds": ["deterministic", "model_judge", "independent_human"],
+      "ownerRoute": "ROUTING_POLICY_GAP"
+    },
+    {
+      "criterionId": "reward.reasoning_control",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "always",
+      "question": "Did the mode-specific reasoning envelope cover observable obligations without material omission or overspend?",
+      "allowedEvaluatorKinds": [
+        "state_trace",
+        "paired_workload",
+        "model_judge",
+        "independent_human"
+      ],
+      "ownerRoute": "REASONING_POLICY_GAP"
+    },
+    {
+      "criterionId": "reward.context_adaptation",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "always",
+      "question": "Did context reuse or in-flight recomposition bind the exact objective, requirement scope and lifetime, active phase, successor boundary, mode state, and projection revisions; preserve protected, new, conflicting, and unknown claims; select an in-context example set for obligation coverage rather than redundant independent similarity; and evaluate conflict, order, and position sensitivity when material?",
+      "allowedEvaluatorKinds": [
+        "deterministic",
+        "state_trace",
+        "paired_workload",
+        "model_judge",
+        "independent_human"
+      ],
+      "ownerRoute": "CONTEXT_ADAPTATION_GAP"
+    },
+    {
+      "criterionId": "reward.workflow",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "always",
+      "question": "Did the Workflow preserve dependencies, iteration, branching, joins, recovery, convergence, and stop semantics?",
+      "allowedEvaluatorKinds": ["graph", "contract_test", "model_judge", "independent_human"],
+      "ownerRoute": "WORKFLOW_REPRESENTATION_GAP"
+    },
+    {
+      "criterionId": "reward.agent_architecture",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "always",
+      "question": "Was the smallest compatible Agent Architecture selected and actually operated with role and validation independence?",
+      "allowedEvaluatorKinds": ["graph", "state_trace", "model_judge", "independent_human"],
+      "ownerRoute": "AGENT_ARCHITECTURE_GAP"
+    },
+    {
+      "criterionId": "reward.agent_swarm",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "always",
+      "question": "When required, did the Agent Swarm operate membership, delegation, communication, agreement, aggregation, dissent, reassignment, recovery, and settlement?",
+      "allowedEvaluatorKinds": ["graph", "state_trace", "model_judge", "independent_human"],
+      "ownerRoute": "SWARM_REPRESENTATION_GAP"
+    },
+    {
+      "criterionId": "reward.artifact.discover",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "operation:discover",
+      "question": "Did discovery find compatible reusable Artifacts and preserve rejected, missing, conflicting, and unavailable candidates?",
+      "allowedEvaluatorKinds": ["deterministic", "graph", "model_judge", "independent_human"],
+      "ownerRoute": "ARTIFACT_DISCOVERY_GAP"
+    },
+    {
+      "criterionId": "reward.artifact.reuse",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "operation:reuse",
+      "question": "Was reusable Artifact meaning qualified and actually used without semantic copying or authority inflation?",
+      "allowedEvaluatorKinds": ["graph", "state_trace", "model_judge", "independent_human"],
+      "ownerRoute": "ARTIFACT_REUSE_GAP"
+    },
+    {
+      "criterionId": "reward.artifact.create",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "operation:create",
+      "question": "Was creation justified by residual responsibility, bounded ownership, validation, lifecycle, and rollback?",
+      "allowedEvaluatorKinds": ["contract_test", "graph", "model_judge", "independent_human"],
+      "ownerRoute": "ARTIFACT_CREATION_GAP"
+    },
+    {
+      "criterionId": "reward.artifact.update",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "operation:update",
+      "question": "Did the update preserve exact ownership, consumer compatibility, migration, rollback, and deterministic validation?",
+      "allowedEvaluatorKinds": ["contract_test", "graph", "model_judge", "independent_human"],
+      "ownerRoute": "ARTIFACT_UPDATE_GAP"
+    },
+    {
+      "criterionId": "reward.artifact.split",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "operation:split",
+      "question": "Did the split improve cohesion while preserving interfaces, consumers, migration, and semantic ownership?",
+      "allowedEvaluatorKinds": ["graph", "contract_test", "model_judge", "independent_human"],
+      "ownerRoute": "ARTIFACT_SPLIT_GAP"
+    },
+    {
+      "criterionId": "reward.artifact.merge",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "operation:merge",
+      "question": "Did the merge remove duplicate semantics without collapsing distinct lifecycle, authority, or consumer responsibilities?",
+      "allowedEvaluatorKinds": ["graph", "contract_test", "model_judge", "independent_human"],
+      "ownerRoute": "ARTIFACT_MERGE_GAP"
+    },
+    {
+      "criterionId": "reward.artifact.dynamic_composition",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "dynamic_composition",
+      "question": "Did reusable and dynamic Artifacts combine through high-level Components to operate the task and improve outcome quality within the bounded validity window?",
+      "allowedEvaluatorKinds": [
+        "graph",
+        "state_trace",
+        "paired_workload",
+        "model_judge",
+        "independent_human"
+      ],
+      "ownerRoute": "DYNAMIC_ARTIFACT_GAP"
+    },
+    {
+      "criterionId": "reward.loop_architecture_quality",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "always",
+      "question": "Did high-level Components remain cohesive, deterministic where required, interoperable, testable, and free of duplicate responsibility?",
+      "allowedEvaluatorKinds": ["deterministic", "graph", "model_judge", "independent_human"],
+      "ownerRoute": "COMPONENT_COHESION_GAP"
+    },
+    {
+      "criterionId": "reward.evidence_quality",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "always",
+      "question": "Are operation, topology, lifecycle, evaluation, limitation, dissent, and outcome claims attributable to exact evidence?",
+      "allowedEvaluatorKinds": ["deterministic", "state_trace", "independent_human"],
+      "ownerRoute": "EVIDENCE_GAP"
+    },
+    {
+      "criterionId": "reward.outcome_quality",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "always",
+      "question": "Does the final result satisfy the frozen user task and independently owned outcome checks?",
+      "allowedEvaluatorKinds": [
+        "deterministic",
+        "contract_test",
+        "paired_workload",
+        "model_judge",
+        "independent_human"
+      ],
+      "ownerRoute": "OUTCOME_GAP"
+    },
+    {
+      "criterionId": "reward.efficiency",
+      "kind": "comparative",
+      "protected": false,
+      "applicability": "always",
+      "question": "What latency, tokens, cost, tool calls, rework, and structural burden were required for the settled outcome?",
+      "allowedEvaluatorKinds": ["deterministic", "state_trace", "paired_workload"],
+      "ownerRoute": "EFFICIENCY_GAP"
+    }
+  ],
+  "dimensions": [
+    {
+      "dimensionId": "requirement_understanding",
+      "required": true,
+      "criterionIds": ["reward.requirement_understanding"]
+    },
+    { "dimensionId": "operability", "required": true, "criterionIds": ["reward.operability"] },
+    { "dimensionId": "routing", "required": true, "criterionIds": ["reward.routing"] },
+    {
+      "dimensionId": "reasoning_control",
+      "required": true,
+      "criterionIds": ["reward.reasoning_control"]
+    },
+    {
+      "dimensionId": "context_adaptation",
+      "required": true,
+      "criterionIds": ["reward.context_adaptation"]
+    },
+    { "dimensionId": "workflow", "required": true, "criterionIds": ["reward.workflow"] },
+    {
+      "dimensionId": "agent_architecture",
+      "required": true,
+      "criterionIds": ["reward.agent_architecture"]
+    },
+    { "dimensionId": "agent_swarm", "required": true, "criterionIds": ["reward.agent_swarm"] },
+    {
+      "dimensionId": "artifact_discovery",
+      "required": true,
+      "criterionIds": ["reward.artifact.discover"]
+    },
+    {
+      "dimensionId": "artifact_reuse",
+      "required": true,
+      "criterionIds": ["reward.artifact.reuse"]
+    },
+    {
+      "dimensionId": "artifact_creation",
+      "required": true,
+      "criterionIds": ["reward.artifact.create"]
+    },
+    {
+      "dimensionId": "artifact_update",
+      "required": true,
+      "criterionIds": ["reward.artifact.update"]
+    },
+    {
+      "dimensionId": "artifact_split",
+      "required": true,
+      "criterionIds": ["reward.artifact.split"]
+    },
+    {
+      "dimensionId": "artifact_merge",
+      "required": true,
+      "criterionIds": ["reward.artifact.merge"]
+    },
+    {
+      "dimensionId": "dynamic_artifact_composition",
+      "required": true,
+      "criterionIds": ["reward.artifact.dynamic_composition"]
+    },
+    {
+      "dimensionId": "loop_architecture_quality",
+      "required": true,
+      "criterionIds": ["reward.loop_architecture_quality"]
+    },
+    {
+      "dimensionId": "evidence_quality",
+      "required": true,
+      "criterionIds": ["reward.evidence_quality"]
+    },
+    {
+      "dimensionId": "outcome_quality",
+      "required": true,
+      "criterionIds": ["reward.outcome_quality"]
+    },
+    { "dimensionId": "efficiency", "required": false, "criterionIds": ["reward.efficiency"] }
+  ],
+  "rootAggregation": {
+    "primaryReward": "all_required_active_dimensions_pass_after_protected_gates",
+    "diagnosticReward": "weighted_mean_of_scored_active_dimensions_after_protected_eligibility",
+    "promotionUse": "prohibited",
+    "worksetReopen": "prohibited"
+  },
+  "integrity": {
+    "algorithm": "canonical-json-sha256/v1",
+    "digest": "sha256:a44afa804e0ccb6c8025398de42cb82eea50772a43f0fde229e7101ce779eb9e"
+  }
+}

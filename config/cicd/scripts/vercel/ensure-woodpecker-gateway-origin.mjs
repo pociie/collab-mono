@@ -5,10 +5,14 @@ import { Resolver } from 'node:dns/promises';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { cicdLocalPaths, cicdScripts } from '../../script-paths.mjs';
 import { parseOptions, readEnvFile } from '../local-smoke/local-service-common.mjs';
 import { projectRoot, runVercel } from './vercel-cli-common.mjs';
 
+const DEFAULT_WOODPECKER_ENV = 'config/cicd/woodpecker/woodpecker.env';
+const START_TUNNEL_SCRIPT = 'config/cicd/scripts/woodpecker/start-woodpecker-public-tunnel.mjs';
+const STOP_TUNNEL_SCRIPT = 'config/cicd/scripts/woodpecker/stop-woodpecker-public-tunnel.mjs';
+const UPDATE_ORIGIN_SCRIPT = 'config/cicd/scripts/vercel/update-woodpecker-gateway-origin.mjs';
+const VALIDATE_GATEWAY_SCRIPT = 'config/cicd/scripts/vercel/validate-woodpecker-gateway.mjs';
 const DEFAULT_METADATA_PATH = '.tmp/ci-woodpecker/public-tunnel.json';
 const DEFAULT_REPORT_PATH = '.tmp/ci-woodpecker/gateway-origin-ensure.json';
 const DEFAULT_ORIGIN_KEY = 'woodpeckerOrigin';
@@ -260,7 +264,7 @@ function scriptArgs(baseArgs, optionalArgs) {
 }
 
 const options = parseOptions(process.argv.slice(2));
-const envFile = options.env_file || options.woodpecker_env || cicdLocalPaths.woodpeckerEnv;
+const envFile = options.env_file || options.woodpecker_env || DEFAULT_WOODPECKER_ENV;
 const envFileValues = existsSync(path.resolve(projectRoot, envFile))
   ? await readEnvFile(envFile)
   : {};
@@ -461,7 +465,7 @@ if (metadataReady && !forceRefresh) {
   refreshed = true;
 
   if (metadata) {
-    const stopResult = runNodeScript(cicdScripts.woodpecker.stopPublicTunnel, [], env);
+    const stopResult = runNodeScript(STOP_TUNNEL_SCRIPT, [], env);
     actions.push({
       id: 'tunnel:stop-existing',
       ok: stopResult.ok,
@@ -481,7 +485,7 @@ if (metadataReady && !forceRefresh) {
   }
 
   const startResult = runNodeScript(
-    cicdScripts.woodpecker.startPublicTunnel,
+    START_TUNNEL_SCRIPT,
     scriptArgs(
       [],
       [
@@ -524,8 +528,8 @@ if (metadataReady && !forceRefresh) {
     ensuredOrigin && publication.status.ok
       ? `Fresh quick tunnel is reachable: ${ensuredOrigin}`
       : ensuredOrigin && publication.dns.ok
-      ? `Fresh quick tunnel is published in public DNS: ${ensuredOrigin}`
-      : 'Fresh quick tunnel is not reachable.',
+        ? `Fresh quick tunnel is published in public DNS: ${ensuredOrigin}`
+        : 'Fresh quick tunnel is not reachable.',
     [
       ensuredOrigin,
       publication.status.ok ? `httpStatus=${publication.status.status}` : '',
@@ -540,7 +544,7 @@ if (metadataReady && !forceRefresh) {
 
 if (!hasBlocker(findings) && ensuredOrigin) {
   const updateResult = runNodeScript(
-    cicdScripts.vercel.updateWoodpeckerGatewayOrigin,
+    UPDATE_ORIGIN_SCRIPT,
     scriptArgs(
       [],
       [
@@ -572,7 +576,7 @@ if (!hasBlocker(findings) && ensuredOrigin) {
 
 if (!hasBlocker(findings) && gatewayUrl) {
   const validateResult = runNodeScript(
-    cicdScripts.vercel.validateWoodpeckerGateway,
+    VALIDATE_GATEWAY_SCRIPT,
     scriptArgs(
       ['--require-current-tunnel'],
       [

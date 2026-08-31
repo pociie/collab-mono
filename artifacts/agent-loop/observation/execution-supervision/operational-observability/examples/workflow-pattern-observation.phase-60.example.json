@@ -1,0 +1,222 @@
+{
+  "kind": "workflow-pattern-observation/v1",
+  "observationId": "phase-60-runtime-parity-workflow",
+  "observedAt": "2026-08-23T08:10:00Z",
+  "scope": {
+    "repositoryRef": "repo:collab-mono",
+    "objectiveRevisionRef": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "phaseId": "phase-60-runtime-parity-and-operating-handoff",
+    "phaseRevision": 3,
+    "phasePlanDigest": "sha256:431a14b00260fec5547eed9d9892fbfd664326a6073c9910e2c14abdf02ab58b",
+    "deliveryMode": "local_only"
+  },
+  "sourceRefs": ["sha256:2222222222222222222222222222222222222222222222222222222222222222"],
+  "dataQuality": {
+    "sourceCompleteness": 0.25,
+    "overallJoinCoverage": 0,
+    "clockQuality": "unknown",
+    "limitationCodes": ["offline_fixture_only", "runtime_lifecycle_unavailable"]
+  },
+  "patternExecutions": [
+    {
+      "patternExecutionRef": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "primaryPattern": "pipeline",
+      "nestedPatterns": [],
+      "executionSurface": "local_coordinator_only",
+      "selection": {
+        "baselineRef": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "evidenceRefs": ["sha256:5555555555555555555555555555555555555555555555555555555555555555"],
+        "expectedBenefitCodes": ["serialized_single_writer"],
+        "reasonCodes": ["phase_60_revision_3_selection"],
+        "rejectedCandidates": [
+          {
+            "candidate": "fan_out_fan_in",
+            "reasonCodes": ["parallel_source_writing_forbidden"]
+          }
+        ]
+      },
+      "states": {
+        "selection": "selected",
+        "activation": "not_activated",
+        "completion": "incomplete",
+        "outcome": "unknown",
+        "convergence": "pending"
+      },
+      "bindings": {
+        "pipeline": {
+          "stages": [
+            {
+              "stageId": "artifact_writer",
+              "inputRefs": [
+                "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+              ],
+              "outputRefs": [
+                "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+              ]
+            },
+            {
+              "stageId": "independent_validator",
+              "inputRefs": [
+                "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+              ],
+              "outputRefs": [
+                "sha256:8888888888888888888888888888888888888888888888888888888888888888"
+              ]
+            }
+          ]
+        }
+      },
+      "contracts": {
+        "inputRefs": ["sha256:6666666666666666666666666666666666666666666666666666666666666666"],
+        "outputRefs": [],
+        "validationRefs": [],
+        "aggregationRefs": []
+      },
+      "handoffs": [],
+      "projections": {
+        "phase": {
+          "stateClass": "nonterminal",
+          "state": "planned",
+          "revisionRef": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+          "observedAt": "2026-08-23T08:05:00Z",
+          "sourceRefs": ["sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
+        },
+        "run": {
+          "stateClass": "unknown",
+          "state": "unavailable",
+          "revisionRef": "sha256:abababababababababababababababababababababababababababababababab",
+          "observedAt": "2026-08-23T08:05:00Z",
+          "sourceRefs": ["sha256:acacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacac"]
+        },
+        "task": {
+          "stateClass": "unknown",
+          "state": "unavailable",
+          "revisionRef": "sha256:adadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadad",
+          "observedAt": "2026-08-23T08:05:00Z",
+          "sourceRefs": ["sha256:aeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeae"]
+        },
+        "worktree": {
+          "stateClass": "unknown",
+          "state": "unavailable",
+          "revisionRef": "sha256:afafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafaf",
+          "observedAt": "2026-08-23T08:05:00Z",
+          "sourceRefs": ["sha256:b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0"]
+        },
+        "contribution": {
+          "stateClass": "not_applicable",
+          "state": "not_applicable",
+          "revisionRef": "sha256:b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1",
+          "observedAt": "2026-08-23T08:05:00Z",
+          "sourceRefs": ["sha256:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"]
+        },
+        "pullRequest": {
+          "stateClass": "not_applicable",
+          "state": "not_applicable",
+          "revisionRef": "sha256:b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3",
+          "observedAt": "2026-08-23T08:05:00Z",
+          "sourceRefs": ["sha256:b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4"]
+        },
+        "delivery": {
+          "stateClass": "unknown",
+          "state": "unavailable",
+          "revisionRef": "sha256:b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5",
+          "observedAt": "2026-08-23T08:05:00Z",
+          "sourceRefs": ["sha256:b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6"]
+        },
+        "settlement": {
+          "stateClass": "unknown",
+          "state": "unavailable",
+          "revisionRef": "sha256:b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7",
+          "observedAt": "2026-08-23T08:05:00Z",
+          "sourceRefs": ["sha256:b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8"]
+        }
+      },
+      "timing": {
+        "wallSeconds": null,
+        "queueSeconds": null,
+        "workerSeconds": null,
+        "validationSeconds": null,
+        "fanInSeconds": null,
+        "quality": "unavailable",
+        "sourceRefs": ["sha256:b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9"]
+      },
+      "usage": {
+        "inputTokens": null,
+        "cachedInputTokens": null,
+        "outputTokens": null,
+        "reasoningTokens": null,
+        "totalTokens": null,
+        "attributableTokens": null,
+        "costMinor": null,
+        "currency": null,
+        "attributionState": "unavailable",
+        "sourceRefs": ["sha256:babababababababababababababababababababababababababababababababa"]
+      },
+      "allocationPolicy": "root_total",
+      "joins": {
+        "phaseRun": {
+          "status": "unavailable",
+          "matchedCount": 0,
+          "eligibleCount": 1,
+          "sourceRefs": ["sha256:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"]
+        },
+        "runTask": {
+          "status": "unavailable",
+          "matchedCount": 0,
+          "eligibleCount": 1,
+          "sourceRefs": ["sha256:c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2"]
+        },
+        "taskDispatch": {
+          "status": "unavailable",
+          "matchedCount": 0,
+          "eligibleCount": 1,
+          "sourceRefs": ["sha256:c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3"]
+        },
+        "dispatchSession": {
+          "status": "unavailable",
+          "matchedCount": 0,
+          "eligibleCount": 1,
+          "sourceRefs": ["sha256:c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4"]
+        },
+        "sessionUsage": {
+          "status": "unavailable",
+          "matchedCount": 0,
+          "eligibleCount": 1,
+          "sourceRefs": ["sha256:c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5"]
+        },
+        "taskAcceptance": {
+          "status": "unavailable",
+          "matchedCount": 0,
+          "eligibleCount": 1,
+          "sourceRefs": ["sha256:c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6"]
+        },
+        "acceptanceContribution": {
+          "status": "unavailable",
+          "matchedCount": 0,
+          "eligibleCount": 1,
+          "sourceRefs": ["sha256:c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7"]
+        },
+        "contributionDelivery": {
+          "status": "unavailable",
+          "matchedCount": 0,
+          "eligibleCount": 1,
+          "sourceRefs": ["sha256:c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8"]
+        },
+        "deliverySettlement": {
+          "status": "unavailable",
+          "matchedCount": 0,
+          "eligibleCount": 1,
+          "sourceRefs": ["sha256:c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9"]
+        }
+      },
+      "limitationCodes": ["offline_fixture_only", "live_execution_unavailable"],
+      "authorityEffect": "none"
+    }
+  ],
+  "privacy": {
+    "classification": "opaque_refs",
+    "containsSensitiveData": false,
+    "highCardinalityRefsExternalized": true
+  },
+  "authorityEffect": "none"
+}

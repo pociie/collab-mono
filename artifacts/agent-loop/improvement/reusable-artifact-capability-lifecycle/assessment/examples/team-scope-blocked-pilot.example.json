@@ -1,0 +1,60 @@
+{
+  "kind": "reusable-artifact-pilot/v1",
+  "schemaVersion": 1,
+  "status": "blocked",
+  "authorityEffect": "none",
+  "acceptedAsEvidence": false,
+  "pilotId": "pilot:team-scope-unresolved",
+  "pilotKind": "team",
+  "objective": "Verify that a team pilot stops when no exact team parent, owner, consumer, and narrowing scope binding exists.",
+  "scope": {
+    "value": "unresolved",
+    "evidenceClassification": "unavailable",
+    "evidenceRefs": ["artifacts/loop-architecture/registry/reusable-artifact-inventory.json"]
+  },
+  "components": [
+    {
+      "id": "contract:reusable-artifact-assessment-contract",
+      "digest": "2e95629743ce9ddac43e4c4c4ff0043e24fc55acfeb959f0fd6fdf159f5aea34"
+    }
+  ],
+  "bindings": {
+    "contextRefs": [
+      "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/reusable-artifact-improvement-governance.md"
+    ],
+    "toolRefs": [],
+    "memoryRefs": []
+  },
+  "budgets": {
+    "attempts": 0,
+    "toolCalls": 0,
+    "externalEffects": 0
+  },
+  "scenarios": ["scope_unresolved"],
+  "operations": {
+    "externalEffects": 0,
+    "secretAccessed": false,
+    "personalDataCaptured": false,
+    "contentTelemetryCaptured": false
+  },
+  "outcome": {
+    "state": "blocked",
+    "acceptedOutcome": false,
+    "firstPassValidation": null,
+    "recoveryObserved": null
+  },
+  "validationRefs": ["artifacts/loop-architecture/registry/reusable-artifact-inventory.json"],
+  "dispositions": ["require_context"],
+  "limitations": [
+    "Path and role names are not team scope evidence; no team runtime work was performed."
+  ],
+  "settlement": {
+    "state": "blocked_no_effects",
+    "retainedResources": 0,
+    "unresolvedEffects": 0
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "5172e56bd94c64b67e4f43c4d739b3e5b5e6dec49f2df6db8010d557ab7b255d"
+  }
+}

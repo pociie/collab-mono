@@ -1,0 +1,263 @@
+{
+  "schemaVersion": "human-decision-loop/v2",
+  "status": "candidate",
+  "controlStrength": "report_only",
+  "authorityEffect": "none",
+  "compatibilityConsumers": [
+    {
+      "consumer": "six_mode_hitl_feedback",
+      "mappingRef": "mapping:six-mode-hitl-to-human-decision/v1",
+      "preservesOriginalOwner": true,
+      "authorityEffect": "none"
+    },
+    {
+      "consumer": "engineering_gate",
+      "mappingRef": "mapping:engineering-gate-hold-to-human-decision/v1",
+      "preservesOriginalOwner": true,
+      "authorityEffect": "none"
+    }
+  ],
+  "request": {
+    "id": "human-request:release-risk-r4",
+    "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "purpose": "approval",
+    "profile": "human_required",
+    "state": "decision_recorded",
+    "subject": {
+      "ref": "candidate:release-r4",
+      "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    "rubric": {
+      "ref": "rubric:production-risk/v3",
+      "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    "rubricDisposition": {
+      "eligible": true,
+      "mandatoryFailureRefs": [],
+      "requiredUnknownRefs": [],
+      "materialConflictRefs": []
+    },
+    "evidenceBundle": {
+      "ref": "evidence:release-r4",
+      "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    "authorityEnvelope": {
+      "ref": "authority:release-owner/v2",
+      "digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+    },
+    "effect": {
+      "ref": "effect:release-r4",
+      "digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+    },
+    "humanAgent": {
+      "subjectRef": "human-agent:production-release-owner",
+      "consumerBindingId": "consumer-binding:human-release-owner",
+      "boundedContextRefs": ["bounded-context:release-operation"],
+      "interactionIdentityAuthorityEffect": "none"
+    },
+    "userSupportDelivery": {
+      "bindingRef": "binding:user-support:release-r4",
+      "bindingDigest": "sha256:b8ddbd1bb36513c56fa5b0dbccb978edc386b2ba6f6e3a05c6383bb754214f34",
+      "consumerBindingId": "consumer-binding:human-release-owner",
+      "consumerRef": "human-agent:production-release-owner",
+      "supportProjectionRef": "mode-user-support:release-r4",
+      "supportProjectionDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "expiresAt": "2026-08-20T09:00:00Z"
+    },
+    "requestSemanticHandoff": {
+      "resolution": {
+        "ref": "requirement-resolution:release-r4:human-request",
+        "digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "receiverAlignment": {
+        "ref": "receiver-alignment:release-r4:human-request",
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": "acknowledged"
+      },
+      "gateDecision": {
+        "ref": "semantic-gate:release-r4:human-request",
+        "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "disposition": "pass"
+      },
+      "acknowledgedContextDigest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+    },
+    "understandingRubric": {
+      "profile": {
+        "ref": "artifacts/agent-loop/work/human-decision/profiles/human-decision-user-understanding.profile.json",
+        "digest": "sha256:9afb848918195736425758019dfcbefd573e06f6f3b006018837a7fadd4eb3c1"
+      },
+      "assessments": [
+        {
+          "checkpointId": "projection_admission",
+          "observedAt": "2026-08-19T09:10:00Z",
+          "disposition": "ready",
+          "mandatoryFailureRefs": [],
+          "requiredUnknownRefs": [],
+          "materialConflictRefs": [],
+          "evidenceRefs": ["evidence:user-support-projection-integrity"],
+          "aggregateScoreUsed": false
+        },
+        {
+          "checkpointId": "pre_consumer_delivery",
+          "observedAt": "2026-08-19T09:20:00Z",
+          "disposition": "ready",
+          "mandatoryFailureRefs": [],
+          "requiredUnknownRefs": [],
+          "materialConflictRefs": [],
+          "evidenceRefs": ["evidence:human-agent-consumer-binding"],
+          "aggregateScoreUsed": false
+        },
+        {
+          "checkpointId": "semantic_acknowledgement",
+          "observedAt": "2026-08-19T09:40:00Z",
+          "disposition": "ready",
+          "mandatoryFailureRefs": [],
+          "requiredUnknownRefs": [],
+          "materialConflictRefs": [],
+          "evidenceRefs": ["evidence:human-agent-context-acknowledgement"],
+          "aggregateScoreUsed": false
+        }
+      ]
+    },
+    "humanOwnerRef": "owner:production-release",
+    "waitingOperation": {
+      "ref": "operation:release-candidate-r4",
+      "digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+    },
+    "directResumeTarget": "gate-set:release-r4",
+    "activation": {
+      "technicalFactsResolved": true,
+      "humanOwnedGap": "authorized residual-risk decision for the exact release",
+      "lastResponsiblePoint": "before production-release effect admission",
+      "latestSafeDecisionAt": "2026-08-20T09:00:00Z"
+    },
+    "packetGeneration": {
+      "promptContractRef": "prompt-contract:human-decision-packet/v1",
+      "promptContractDigest": "sha256:abababababababababababababababababababababababababababababababab",
+      "evaluatorRef": "evaluator:human-decision-packet/v1",
+      "evaluatorDigest": "sha256:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "promptBodyTracked": false,
+      "privateReasoningTracked": false
+    },
+    "decisionUsability": {
+      "comprehension": "pass",
+      "verification": "pass",
+      "counterevidenceVisibility": "pass",
+      "relianceCalibration": "pass",
+      "workload": "pass",
+      "accessibility": "pass",
+      "independence": "pass",
+      "reviewerConflict": "none"
+    },
+    "alternatives": ["alternative:hold", "alternative:release"],
+    "counterevidenceRefs": ["evidence:remaining-risk"],
+    "uncertainty": "one low-frequency recovery path has synthetic evidence only",
+    "validFrom": "2026-08-19T09:00:00Z",
+    "expiresAt": "2026-08-20T09:00:00Z",
+    "noAnswerDisposition": "hold",
+    "privacy": {
+      "purposeRef": "privacy:release-decision-purpose",
+      "retentionRef": "retention:decision-metadata-only",
+      "correctionRef": "recourse:decision-correction",
+      "rawInteractionTracked": false
+    },
+    "accessibility": {
+      "verificationPathRef": "access:release-evidence-view",
+      "alternativeInteractionRef": "access:assisted-review-path",
+      "deferAllowed": true
+    }
+  },
+  "decision": {
+    "id": "human-decision:release-risk-r4",
+    "requestId": "human-request:release-risk-r4",
+    "requestDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "purpose": "approval",
+    "result": "narrowed",
+    "subjectDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "rubricDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+    "evidenceBundleDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+    "authorityEnvelopeDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+    "effectDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+    "responseSemanticHandoff": {
+      "resolution": {
+        "ref": "requirement-resolution:release-r4:human-response",
+        "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "receiverAlignment": {
+        "ref": "receiver-alignment:release-r4:human-response",
+        "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "status": "acknowledged"
+      },
+      "gateDecision": {
+        "ref": "semantic-gate:release-r4:human-response",
+        "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "disposition": "pass"
+      },
+      "acknowledgedContextDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    "understandingFeedback": {
+      "supportBindingDigest": "sha256:b8ddbd1bb36513c56fa5b0dbccb978edc386b2ba6f6e3a05c6383bb754214f34",
+      "comprehension": "understood",
+      "correctionRefs": [],
+      "withdrawalRefs": [],
+      "teamContextConflictRefs": [],
+      "nextContextOwnerRef": null
+    },
+    "understandingAssessment": {
+      "checkpointId": "response_and_correction",
+      "observedAt": "2026-08-19T10:01:00Z",
+      "disposition": "ready",
+      "mandatoryFailureRefs": [],
+      "requiredUnknownRefs": [],
+      "materialConflictRefs": [],
+      "evidenceRefs": ["evidence:human-response-semantic-alignment"],
+      "aggregateScoreUsed": false
+    },
+    "decidedAt": "2026-08-19T10:00:00Z",
+    "limitations": [
+      "limitation:first-cohort-only",
+      "constraint:rollback-owner-must-remain-available"
+    ],
+    "actorRef": "actor:judangs",
+    "correctionOf": null,
+    "appealRef": null,
+    "authorityReceipt": {
+      "ref": "authority-receipt:release-owner-r4",
+      "digest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+      "requestDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "subjectDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "authorityEnvelopeDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+      "effectDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+      "ownerRef": "owner:production-release",
+      "actorRef": "actor:judangs",
+      "issuerRef": "issuer:release-authority-registry",
+      "validFrom": "2026-08-19T09:00:00Z",
+      "expiresAt": "2026-08-20T09:00:00Z",
+      "status": "valid"
+    }
+  },
+  "resume": {
+    "waitingOperationDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+    "decisionRef": "human-decision:release-risk-r4",
+    "state": "pending_gate_re_evaluation",
+    "directResumeTarget": "gate-set:release-r4",
+    "outcomeJoin": {
+      "status": "pending",
+      "receipt": null,
+      "decisionRef": "human-decision:release-risk-r4",
+      "supportBindingDigest": "sha256:b8ddbd1bb36513c56fa5b0dbccb978edc386b2ba6f6e3a05c6383bb754214f34",
+      "understandingAssessment": {
+        "checkpointId": "post_outcome_join",
+        "observedAt": "2026-08-19T10:02:00Z",
+        "disposition": "require_context",
+        "mandatoryFailureRefs": [],
+        "requiredUnknownRefs": ["unknown:post-outcome-not-yet-observed"],
+        "materialConflictRefs": [],
+        "evidenceRefs": ["evidence:decision-receipt-awaiting-owner-re-evaluation"],
+        "aggregateScoreUsed": false
+      },
+      "acceptedOutcomeInferred": false
+    },
+    "activationPerformed": false
+  }
+}

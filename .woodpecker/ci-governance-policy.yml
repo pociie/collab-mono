@@ -4,11 +4,14 @@ when:
   - event: push
     branch: main
   - event: manual
+    branch: main
 
 clone:
   git:
     image: woodpeckerci/plugin-git
     settings:
+      partial: false
+      depth: 64
       lfs: false
       merge-pull-request: true
       git-user-name: woodpecker-ci
@@ -18,8 +21,33 @@ labels:
   backend: docker
 
 steps:
-  - name: governance-policy
-    image: node:22
+  - name: install
+    image: node:22.22.0-bookworm
+    depends_on: []
+    commands:
+      - node --version
+      - npm --version
+      - npm ci
+      - node config/cicd/scripts/pipeline/prepare-pipeline.mjs
+
+  - name: ci-definition
+    image: node:22.22.0-bookworm
+    depends_on:
+      - install
+    failure: ignore
+    environment:
+      TURBO_TOKEN:
+        from_secret: turbo_token
+      TURBO_TEAM:
+        from_secret: turbo_team
+    commands:
+      - node config/cicd/scripts/pipeline/run-task.mjs ci-definition
+
+  - name: branch-flow
+    image: node:22.22.0-bookworm
+    depends_on:
+      - install
+    failure: ignore
     environment:
       TURBO_TOKEN:
         from_secret: turbo_token
@@ -27,9 +55,137 @@ steps:
         from_secret: turbo_team
       GITHUB_AUTH_TOKEN:
         from_secret: github_token
-      GOVERNANCE_RUN_OPENSSF: '1'
       GOVERNANCE_REQUIRE_POLICY_CLI: '1'
       GOVERNANCE_OPENSSF_RUN_CONTEXT: 'woodpecker'
     commands:
-      - npm ci
-      - node governance/ci/run-governance-policy-tooling.mjs --woodpecker --require-live-openssf
+      - node config/cicd/scripts/pipeline/run-task.mjs branch-flow
+
+  - name: quality
+    image: node:22.22.0-bookworm
+    depends_on:
+      - install
+    failure: ignore
+    environment:
+      TURBO_TOKEN:
+        from_secret: turbo_token
+      TURBO_TEAM:
+        from_secret: turbo_team
+    commands:
+      - node config/cicd/scripts/pipeline/run-task.mjs quality
+
+  - name: fitness
+    image: node:22.22.0-bookworm
+    depends_on:
+      - install
+    failure: ignore
+    environment:
+      TURBO_TOKEN:
+        from_secret: turbo_token
+      TURBO_TEAM:
+        from_secret: turbo_team
+    commands:
+      - node config/cicd/scripts/pipeline/run-task.mjs fitness
+
+  - name: typecheck
+    image: node:22.22.0-bookworm
+    depends_on:
+      - build
+    failure: ignore
+    environment:
+      TURBO_TOKEN:
+        from_secret: turbo_token
+      TURBO_TEAM:
+        from_secret: turbo_team
+    commands:
+      - node config/cicd/scripts/pipeline/run-task.mjs typecheck
+
+  - name: typecheck-references
+    image: node:22.22.0-bookworm
+    depends_on:
+      - install
+    failure: ignore
+    environment:
+      TURBO_TOKEN:
+        from_secret: turbo_token
+      TURBO_TEAM:
+        from_secret: turbo_team
+    commands:
+      - node config/cicd/scripts/pipeline/run-task.mjs typecheck-references
+    when:
+      - event: push
+        branch: main
+      - event: manual
+        branch: main
+
+  - name: build
+    image: node:22.22.0-bookworm
+    depends_on:
+      - install
+    failure: ignore
+    environment:
+      TURBO_TOKEN:
+        from_secret: turbo_token
+      TURBO_TEAM:
+        from_secret: turbo_team
+    commands:
+      - node config/cicd/scripts/pipeline/run-task.mjs build
+
+  - name: test
+    image: node:22.22.0-bookworm
+    depends_on:
+      - build
+    failure: ignore
+    environment:
+      TURBO_TOKEN:
+        from_secret: turbo_token
+      TURBO_TEAM:
+        from_secret: turbo_team
+    commands:
+      - node config/cicd/scripts/pipeline/run-task.mjs test
+
+  - name: coverage
+    image: node:22.22.0-bookworm
+    depends_on:
+      - build
+    failure: ignore
+    environment:
+      TURBO_TOKEN:
+        from_secret: turbo_token
+      TURBO_TEAM:
+        from_secret: turbo_team
+    commands:
+      - node config/cicd/scripts/pipeline/run-task.mjs coverage
+
+  - name: governance
+    image: node:22.22.0-bookworm
+    depends_on:
+      - build
+    failure: ignore
+    environment:
+      TURBO_TOKEN:
+        from_secret: turbo_token
+      TURBO_TEAM:
+        from_secret: turbo_team
+      GITHUB_AUTH_TOKEN:
+        from_secret: github_token
+      GOVERNANCE_REQUIRE_POLICY_CLI: '1'
+      GOVERNANCE_OPENSSF_RUN_CONTEXT: 'woodpecker'
+    commands:
+      - node config/cicd/scripts/pipeline/run-task.mjs governance
+
+  - name: governance-policy
+    image: node:22.22.0-bookworm
+    depends_on:
+      - ci-definition
+      - branch-flow
+      - quality
+      - fitness
+      - typecheck
+      - name: typecheck-references
+        optional: true
+      - build
+      - test
+      - coverage
+      - governance
+    commands:
+      - node config/cicd/scripts/pipeline/evaluate-pipeline-policy.mjs --strict

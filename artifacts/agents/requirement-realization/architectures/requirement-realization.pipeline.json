@@ -1,0 +1,132 @@
+{
+  "kind": "agent-architecture-profile/v1",
+  "schemaVersion": 1,
+  "id": "agent-architecture:requirement-realization-pipeline",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:requirement-realization-agents",
+  "purpose": "Operate one bounded requirement through separate semantic ownership, construction, capability review, validation, integration, and settlement responsibilities.",
+  "primaryPattern": "pipeline",
+  "nestedPatterns": ["generator_validator"],
+  "roleBindings": [
+    {
+      "id": "orchestrator",
+      "responsibilityClass": "orchestrator",
+      "profileRef": "artifacts/agents/requirement-realization/agents/requirement-orchestrator.yaml",
+      "activation": "required",
+      "parentRoleId": null,
+      "validatorRoleId": "validator",
+      "outputContract": "functional-requirement-realization-report/v1"
+    },
+    {
+      "id": "domain-lead",
+      "responsibilityClass": "domain_lead",
+      "profileRef": "artifacts/agents/requirement-realization/agents/requirement-domain-lead.yaml",
+      "activation": "conditional",
+      "parentRoleId": "orchestrator",
+      "validatorRoleId": "validator",
+      "outputContract": "requirement-boundary-decision-candidate/v1"
+    },
+    {
+      "id": "builder",
+      "responsibilityClass": "builder",
+      "profileRef": "artifacts/agents/requirement-realization/agents/artifact-builder.yaml",
+      "activation": "conditional",
+      "parentRoleId": "orchestrator",
+      "validatorRoleId": "validator",
+      "outputContract": "reusable-artifact-candidate/v1"
+    },
+    {
+      "id": "capability-specialist",
+      "responsibilityClass": "specialist",
+      "profileRef": "artifacts/agents/requirement-realization/agents/capability-specialist.yaml",
+      "activation": "conditional",
+      "parentRoleId": "orchestrator",
+      "validatorRoleId": "validator",
+      "outputContract": "capability-coverage-finding/v1"
+    },
+    {
+      "id": "validator",
+      "responsibilityClass": "validator",
+      "profileRef": "artifacts/agents/requirement-realization/agents/independent-validator.yaml",
+      "activation": "required_for_material_candidate",
+      "parentRoleId": "orchestrator",
+      "validatorRoleId": null,
+      "outputContract": "requirement-realization-validation-report/v1"
+    },
+    {
+      "id": "integration-owner",
+      "responsibilityClass": "integration_owner",
+      "profileRef": "artifacts/agents/requirement-realization/agents/integration-owner.yaml",
+      "activation": "conditional_after_acceptance",
+      "parentRoleId": "orchestrator",
+      "validatorRoleId": "validator",
+      "outputContract": "requirement-realization-integration-report/v1"
+    }
+  ],
+  "edges": [
+    {
+      "from": "orchestrator",
+      "to": "domain-lead",
+      "handoffContract": "requirement-classification-handoff/v1"
+    },
+    {
+      "from": "domain-lead",
+      "to": "builder",
+      "handoffContract": "requirement-boundary-handoff/v1"
+    },
+    {
+      "from": "orchestrator",
+      "to": "capability-specialist",
+      "handoffContract": "capability-gap-handoff/v1"
+    },
+    {
+      "from": "builder",
+      "to": "validator",
+      "handoffContract": "frozen-candidate-validation-handoff/v1"
+    },
+    {
+      "from": "validator",
+      "to": "integration-owner",
+      "handoffContract": "validated-candidate-owner-decision-handoff/v1"
+    },
+    {
+      "from": "integration-owner",
+      "to": "orchestrator",
+      "handoffContract": "integration-settlement-handoff/v1"
+    }
+  ],
+  "aggregation": {
+    "ownerRoleId": "orchestrator",
+    "rule": "preserve accepted rejected deferred dissenting and unresolved findings by exact source role",
+    "dissentPolicy": "retain and route material dissent to the requirement owner",
+    "unresolvedPolicy": "hold dependent successor and settle independent outputs"
+  },
+  "independence": {
+    "authorRoleIds": ["domain-lead", "builder"],
+    "validatorRoleIds": ["validator"],
+    "acceptanceOwnerExternal": true
+  },
+  "settlement": {
+    "perRoleDispositionRequired": true,
+    "requiredStates": ["not_selected", "completed", "rejected", "held", "settled"],
+    "incompletePolicy": "retain exact owner and wake condition"
+  },
+  "selection": {
+    "requiredSignals": [
+      "ordered_dependency",
+      "exact_output_contract",
+      "independent_validation_boundary"
+    ],
+    "disqualifiers": [
+      "multiple_independent_material_writers",
+      "missing_aggregation_owner",
+      "unbounded_revision"
+    ]
+  },
+  "nonAuthority": [
+    "profile_or_role_count_does_not_grant_authority",
+    "validation_does_not_create_acceptance",
+    "integration_requires_separate_acceptance_and_target_authority"
+  ]
+}

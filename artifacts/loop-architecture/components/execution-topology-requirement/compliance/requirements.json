@@ -1,0 +1,44 @@
+{
+  "kind": "loop-architecture-component-compliance/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/execution-topology-requirement/component.json",
+  "status": "active",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "requiredInputPortIds": [
+    "route-decision",
+    "topology-requirement-request",
+    "work-pattern-context-decision"
+  ],
+  "requiredOutputPortIds": ["topology-requirement-decision"],
+  "requiredArtifactPortIds": ["topology-requirement-algorithm", "topology-requirement-validator"],
+  "localAlgorithmRefs": [
+    "artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/algorithm.json"
+  ],
+  "requiredAlgorithmChecks": [
+    "exact_expected_output",
+    "repeatability",
+    "input_immutability",
+    "typed_negative_cases",
+    "order_invariance",
+    "schema_conformance",
+    "research_traceability"
+  ],
+  "invariants": [
+    "single_task and loop select the least justified topology requirement",
+    "the normalized work shape is traceable to one selected work-pattern context decision rather than inferred from worker count or domain labels",
+    "one provider task one queue claim or one checkout never proves one-owner contribution without task and workspace evidence",
+    "multiple responsibility labels do not force a topology unless an independently accountable contribution validation or membership boundary is observed",
+    "orchestration requires an operable Agent Architecture and Agent Swarm",
+    "selection-only availability never proves operation capability",
+    "the decision creates no assignment authority or runtime effect"
+  ],
+  "prohibitedResponsibilities": [
+    "select a concrete Workflow Pattern Agent Architecture or Agent Swarm",
+    "create workers provider sessions assignments approvals or effects",
+    "store prompts transcripts private reasoning secrets or runtime handles"
+  ],
+  "failureDisposition": "hold",
+  "packageDependencyAllowed": false,
+  "runtimeStateStored": false
+}

@@ -1,0 +1,96 @@
+{
+  "kind": "loop-architecture-component/v1",
+  "schemaVersion": 1,
+  "id": "loop-architecture-component:mode-reasoning-control",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "ownerRef": "owner:loop-architecture-mode-reasoning-control",
+  "complianceRef": "artifacts/loop-architecture/components/mode-reasoning-control/compliance/requirements.json",
+  "purpose": "Bind an exact bounded-scope six-mode route revision and an explicit absent-or-exact mode-user-support delivery binding to the reusable mode reasoning Meta Loop at observable execution boundaries. Effective-primary scopes, nested segments, and sequential successor modes retain distinct envelope lifecycles.",
+  "inputPorts": [
+    {
+      "id": "route-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "reasoning-control-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/mode-reasoning-control/algorithms/mode-reasoning-control-resolution/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "mode-user-support-delivery-binding",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/agent-loop/meta/mode-aware-prompt-assistance/user-understanding/schemas/mode-user-support-delivery-binding.schema.json"
+      ],
+      "artifactKinds": []
+    }
+  ],
+  "outputPorts": [
+    {
+      "id": "reasoning-control-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/mode-reasoning-control/algorithms/mode-reasoning-control-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "validated-mode-user-support-delivery-binding",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/agent-loop/meta/mode-aware-prompt-assistance/user-understanding/schemas/mode-user-support-delivery-binding.schema.json"
+      ],
+      "artifactKinds": []
+    }
+  ],
+  "artifactPorts": [
+    {
+      "id": "reasoning-control-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/mode-reasoning-control/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/mode-reasoning-control/algorithms/mode-reasoning-control-resolution/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "reasoning-control-validator",
+      "role": "contract_checker",
+      "acceptedRoots": ["artifacts/loop-architecture/components/spec/tools/"],
+      "expectedKinds": ["source"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "user-support-delivery-validator",
+      "role": "contract_checker",
+      "acceptedRoots": [
+        "artifacts/agent-loop/meta/mode-aware-prompt-assistance/user-understanding/scripts/"
+      ],
+      "expectedKinds": ["source"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/agent-loop/meta/mode-aware-prompt-assistance/user-understanding/scripts/check_user_understanding_projection.py"
+      ],
+      "unavailableDisposition": "hold"
+    }
+  ],
+  "failureDisposition": "require_context",
+  "runtimeStateStored": false
+}

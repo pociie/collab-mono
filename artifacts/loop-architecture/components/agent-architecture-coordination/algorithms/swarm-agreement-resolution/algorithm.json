@@ -1,0 +1,73 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:swarm-agreement-resolution",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/agent-architecture-coordination/component.json",
+  "purpose": "Resolve a bounded Agent Swarm agreement round from one selected Workflow-pattern agreement policy while preserving veto, abstention, dissent, evidence, timeout, and non-authority semantics.",
+  "researchRef": "artifacts/loop-architecture/components/agent-architecture-coordination/research/swarm-agreement-resolution.research.json",
+  "requirementRefs": [
+    "coordination:bind-swarm-agreement",
+    "coordination:preserve-minority-disposition",
+    "coordination:bound-agreement-rounds",
+    "coordination:non-authority"
+  ],
+  "mechanismClass": "deterministic_rule_engine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/schemas/output.schema.json",
+  "invariants": [
+    "the digest-bound Swarm agreement policy and mechanism exactly match the selected Workflow-pattern coordination policy",
+    "only active declared participants contribute to one bounded agreement round",
+    "required roles vetoes abstentions evidence gaps timeouts and dissent remain attributable",
+    "human mediation and exhausted rounds never become implicit model consensus",
+    "agreement grants no truth acceptance ownership settlement or effect authority"
+  ],
+  "decisionSteps": [
+    "validate the selected Swarm pattern binding active participant set and finite round",
+    "classify approvals rejections objections abstentions vetoes pending decisions evidence gaps and timeouts",
+    "apply the declared agreement mechanism without averaging minority dispositions",
+    "emit an agreed rejected held replan or escalation decision and one bounded next action"
+  ],
+  "failureStates": [
+    "pattern agreement mismatch",
+    "required role absent",
+    "unauthorized veto",
+    "decision evidence missing",
+    "agreement round exhausted"
+  ],
+  "stopConditions": [
+    "agreement is ready for aggregation",
+    "the candidate is rejected",
+    "a revision or replan is required",
+    "the result is held or routed to human mediation",
+    "input identity or shape is invalid"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 14
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "A runtime owner must still deliver packets observe role decisions execute aggregation apply any replan and settle resources.",
+  "runtimeStateStored": false
+}

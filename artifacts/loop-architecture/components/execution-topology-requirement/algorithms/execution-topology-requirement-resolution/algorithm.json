@@ -1,0 +1,77 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:execution-topology-requirement-resolution",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/execution-topology-requirement/component.json",
+  "purpose": "Resolve none, Architecture-only, or Architecture-plus-Swarm before concrete reusable topology selection.",
+  "researchRef": "artifacts/loop-architecture/components/execution-topology-requirement/research/execution-topology-requirement-resolution.research.json",
+  "requirementRefs": [
+    "topology-requirement:mode-boundary",
+    "topology-requirement:least-structure",
+    "topology-requirement:operation-capability",
+    "topology-requirement:non-authority"
+  ],
+  "mechanismClass": "deterministic_rule_engine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/schemas/output.schema.json",
+  "invariants": [
+    "communication investigation and session_control select no separate execution topology only when their routed scope has one-owner contribution, static membership, and no independently accountable validation obligation",
+    "responsibility labels and separableRoleCount alone do not prove a separate Agent execution owner",
+    "a no-topology routed mode carrying multi-contribution, dynamic-membership, or independent-validation obligations fails closed with topology requirement none and status hold",
+    "orchestration requires both an operable Agent Architecture and Agent Swarm",
+    "single_task and loop select the least topology justified by observable role or membership needs",
+    "provider task count queue-claim count and checkout count do not determine semantic contribution shape",
+    "delegation and worker surface alone do not create semantic role separation",
+    "the decision is bound to an exact route digest and either its effective-primary or segment scope",
+    "a required but unavailable operation capability produces hold rather than a selection-only claim",
+    "the decision grants no assignment authority or runtime effect"
+  ],
+  "decisionSteps": [
+    "validate the exact route receipt, target scope, routed mode, work shape, role-separation facts, and operation capabilities",
+    "apply mode topology boundaries before structural preference and preserve contradictory structural obligations as blockers rather than discarding them",
+    "derive static role separation and dynamic membership requirements",
+    "select the least compatible topology requirement",
+    "hold when a required topology cannot be operated",
+    "emit normalized reason codes and required capability classes"
+  ],
+  "failureStates": [
+    "the routed mode or work shape is unsupported",
+    "role counts or operation capabilities are malformed",
+    "orchestration lacks an operable Architecture or Swarm",
+    "required static or dynamic role separation cannot be operated"
+  ],
+  "stopConditions": [
+    "one topology requirement is selected",
+    "a required operation capability is unavailable",
+    "the normalized input is invalid"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 12
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "A separate runtime owner must qualify and operate any selected topology.",
+  "runtimeStateStored": false
+}

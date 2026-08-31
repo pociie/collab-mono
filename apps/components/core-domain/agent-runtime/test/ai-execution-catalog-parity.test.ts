@@ -29,15 +29,17 @@ interface CapabilityCatalog {
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../../');
 
-function readCatalog<T>(name: string): T {
-  return JSON.parse(
-    readFileSync(resolve(repositoryRoot, 'artifacts/loop-architecture/package', name), 'utf8'),
-  ) as T;
+function readCatalog<T>(path: string): T {
+  return JSON.parse(readFileSync(resolve(repositoryRoot, path), 'utf8')) as T;
 }
 
 describe('AI execution catalog/runtime parity', () => {
-  const modes = readCatalog<ModeCatalog>('ai-execution-mode-catalog.json');
-  const capabilities = readCatalog<CapabilityCatalog>('runtime-capability-catalog.json');
+  const modes = readCatalog<ModeCatalog>(
+    'artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode.policy.json',
+  );
+  const capabilities = readCatalog<CapabilityCatalog>(
+    'artifacts/agent-loop/execution-preparation/tool-capability-resolution/policy/runtime-capability.policy.json',
+  );
 
   it('pins runtime vocabulary and policy version to the artifact catalogs', () => {
     expect(HARNESS_EXECUTION_MODES).toEqual(modes.modes.map(mode => mode.id));

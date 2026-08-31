@@ -19,7 +19,7 @@ const minimalFixturePath = path.join(
 );
 const vocabularyPath = path.join(
   repositoryRoot,
-  'artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-communication-policy-vocabulary.json',
+  'artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-communication-policy-vocabulary.json',
 );
 const vocabulary = JSON.parse(fs.readFileSync(vocabularyPath, 'utf8'));
 const methodIds = new Set(vocabulary.communicationMethods.map(({ id }) => id));

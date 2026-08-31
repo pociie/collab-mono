@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/algorithms/lane-settlement-normalization/input.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "queueId",
+    "queueRevision",
+    "eventCursor",
+    "eventHeadSha256",
+    "frameworkRevision",
+    "lane",
+    "claim",
+    "observation"
+  ],
+  "properties": {
+    "queueId": { "$ref": "#/$defs/ref" },
+    "queueRevision": { "$ref": "#/$defs/ref" },
+    "eventCursor": { "type": "integer", "minimum": 0 },
+    "eventHeadSha256": { "$ref": "#/$defs/digest" },
+    "frameworkRevision": { "$ref": "#/$defs/ref" },
+    "lane": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["laneId", "laneWorkerRef", "loadedFrameworkRevision", "currentItemId"],
+      "properties": {
+        "laneId": { "$ref": "#/$defs/ref" },
+        "laneWorkerRef": { "$ref": "#/$defs/ref" },
+        "loadedFrameworkRevision": { "$ref": "#/$defs/ref" },
+        "currentItemId": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["itemId", "laneId", "claimWorkerRef", "claimFrameworkRevision"],
+      "properties": {
+        "itemId": { "$ref": "#/$defs/ref" },
+        "laneId": { "$ref": "#/$defs/ref" },
+        "claimWorkerRef": { "$ref": "#/$defs/ref" },
+        "claimFrameworkRevision": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resultState",
+        "terminalReceiptRef",
+        "terminalReceiptSha256",
+        "resourceSettlement",
+        "settlementEvidenceRefs",
+        "operationAttempt"
+      ],
+      "properties": {
+        "resultState": { "enum": ["completed", "failed", "held", "require_context", "cancelled"] },
+        "terminalReceiptRef": { "$ref": "#/$defs/ref" },
+        "terminalReceiptSha256": { "$ref": "#/$defs/digest" },
+        "resourceSettlement": { "enum": ["complete", "held"] },
+        "settlementEvidenceRefs": { "$ref": "#/$defs/refs" },
+        "operationAttempt": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "attempted",
+            "state",
+            "operationRef",
+            "operationSha256",
+            "wakeConditionRef",
+            "wakeConditionSha256"
+          ],
+          "properties": {
+            "attempted": { "type": "boolean" },
+            "state": {
+              "enum": ["not_started", "admitted_not_started", "running", "finished", "aborted"]
+            },
+            "operationRef": { "type": ["string", "null"] },
+            "operationSha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+            "wakeConditionRef": { "type": ["string", "null"] },
+            "wakeConditionSha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.\\.?(?:/|$))(?!.*\\\\).+$"
+    },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

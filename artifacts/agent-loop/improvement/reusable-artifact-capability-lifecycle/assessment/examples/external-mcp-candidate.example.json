@@ -1,0 +1,311 @@
+{
+  "kind": "external-capability-candidate/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "acceptedAsEvidence": false,
+  "candidateId": "external:unselected-mcp-server",
+  "candidateType": "mcp_server",
+  "requestedCapability": "Expose one stable cross-runtime capability through revision-bound discovery and authorization.",
+  "gapRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/examples/capability-gap-record.example.json",
+  "gapDigest": "6a68e16df7744baa9b3eda9dcbd3769c248393639f0967853bb12579fc230c84",
+  "localResidualGapProven": true,
+  "identity": {
+    "name": "Unselected MCP server candidate",
+    "source": {
+      "value": "https://modelcontextprotocol.io/registry/faq",
+      "evidenceClassification": "exact",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "publisher": {
+      "value": null,
+      "evidenceClassification": "unavailable",
+      "evidenceRefs": []
+    },
+    "maintainer": {
+      "value": null,
+      "evidenceClassification": "unavailable",
+      "evidenceRefs": []
+    },
+    "license": {
+      "value": null,
+      "evidenceClassification": "unavailable",
+      "evidenceRefs": []
+    },
+    "version": {
+      "value": null,
+      "evidenceClassification": "unavailable",
+      "evidenceRefs": []
+    },
+    "digest": {
+      "value": null,
+      "evidenceClassification": "unavailable",
+      "evidenceRefs": []
+    },
+    "packageOrEndpoint": {
+      "value": null,
+      "evidenceClassification": "unavailable",
+      "evidenceRefs": []
+    },
+    "releaseStatus": {
+      "value": "official Registry preview",
+      "evidenceClassification": "exact",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "deprecationStatus": {
+      "value": null,
+      "evidenceClassification": "unavailable",
+      "evidenceRefs": []
+    },
+    "protocolRevision": {
+      "value": "2026-07-28",
+      "evidenceClassification": "exact",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    }
+  },
+  "surface": {
+    "transport": {
+      "value": null,
+      "evidenceClassification": "unavailable",
+      "evidenceRefs": []
+    },
+    "capabilities": ["tools, resources, or prompts remain unselected"],
+    "dependencies": ["exact server package or endpoint remains unselected"],
+    "installMechanism": {
+      "value": null,
+      "evidenceClassification": "unavailable",
+      "evidenceRefs": []
+    },
+    "updateMechanism": {
+      "value": "re-read immutable Registry metadata and underlying package source",
+      "evidenceClassification": "inferred",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "compatibility": {
+      "value": "local client protocol support remains unobserved",
+      "evidenceClassification": "unavailable",
+      "evidenceRefs": []
+    }
+  },
+  "effects": {
+    "filesystem": {
+      "state": "unavailable",
+      "evidenceRefs": []
+    },
+    "network": {
+      "state": "required",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "secrets": {
+      "state": "unavailable",
+      "evidenceRefs": []
+    },
+    "dataDisclosure": {
+      "state": "unavailable",
+      "evidenceRefs": []
+    },
+    "read": {
+      "state": "unavailable",
+      "evidenceRefs": []
+    },
+    "write": {
+      "state": "unavailable",
+      "evidenceRefs": []
+    },
+    "externalEffect": {
+      "state": "unavailable",
+      "evidenceRefs": []
+    },
+    "humanConsent": {
+      "state": "unavailable",
+      "evidenceRefs": []
+    }
+  },
+  "operationControls": {
+    "schema": {
+      "value": "MCP 2026-07-28 candidate binding",
+      "evidenceClassification": "exact",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "discovery": {
+      "value": "Registry metadata and protocol capability discovery are separate evidence",
+      "evidenceClassification": "exact",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "authorization": {
+      "value": null,
+      "evidenceClassification": "unavailable",
+      "evidenceRefs": []
+    },
+    "preRead": {
+      "value": "re-read server identity, package, schemas, and permitted capabilities",
+      "evidenceClassification": "inferred",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "receipt": {
+      "value": null,
+      "evidenceClassification": "unavailable",
+      "evidenceRefs": []
+    },
+    "readBack": {
+      "value": null,
+      "evidenceClassification": "unavailable",
+      "evidenceRefs": []
+    },
+    "idempotency": {
+      "value": null,
+      "evidenceClassification": "unavailable",
+      "evidenceRefs": []
+    },
+    "cancellation": {
+      "value": null,
+      "evidenceClassification": "unavailable",
+      "evidenceRefs": []
+    },
+    "retry": {
+      "value": "bounded client adapter policy required",
+      "evidenceClassification": "inferred",
+      "evidenceRefs": [
+        "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md"
+      ]
+    },
+    "timeout": {
+      "value": "bounded client adapter policy required",
+      "evidenceClassification": "inferred",
+      "evidenceRefs": [
+        "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md"
+      ]
+    },
+    "failure": {
+      "value": "transport, protocol, authorization, schema, capability, and effect failures remain separate",
+      "evidenceClassification": "inferred",
+      "evidenceRefs": [
+        "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md"
+      ]
+    },
+    "fallback": {
+      "value": "retain local CLI or adapter; no server connection",
+      "evidenceClassification": "exact",
+      "evidenceRefs": [
+        "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/reusable-artifact-improvement-governance.md"
+      ]
+    },
+    "drift": {
+      "value": "refresh on protocol, Registry, server, package, schema, or local client change",
+      "evidenceClassification": "exact",
+      "evidenceRefs": [
+        "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+      ]
+    },
+    "outage": {
+      "value": "use admitted local fallback only",
+      "evidenceClassification": "inferred",
+      "evidenceRefs": [
+        "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/reusable-artifact-improvement-governance.md"
+      ]
+    },
+    "rollback": {
+      "value": "do not connect; remove report-only candidate from active discovery",
+      "evidenceClassification": "exact",
+      "evidenceRefs": [
+        "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/reusable-artifact-improvement-governance.md"
+      ]
+    },
+    "retirement": {
+      "value": "preserve evidence and retire after server or protocol invalidation",
+      "evidenceClassification": "inferred",
+      "evidenceRefs": [
+        "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/reusable-artifact-improvement-governance.md"
+      ]
+    }
+  },
+  "mandatoryGates": {
+    "provenance": {
+      "status": "unavailable",
+      "evidenceRefs": []
+    },
+    "license": {
+      "status": "unavailable",
+      "evidenceRefs": []
+    },
+    "version": {
+      "status": "unavailable",
+      "evidenceRefs": []
+    },
+    "compatibility": {
+      "status": "unavailable",
+      "evidenceRefs": []
+    },
+    "effects": {
+      "status": "unavailable",
+      "evidenceRefs": []
+    },
+    "privacy": {
+      "status": "unavailable",
+      "evidenceRefs": []
+    },
+    "authorization": {
+      "status": "unavailable",
+      "evidenceRefs": []
+    },
+    "fallback": {
+      "status": "pass",
+      "evidenceRefs": [
+        "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/reusable-artifact-improvement-governance.md"
+      ]
+    },
+    "rollback": {
+      "status": "pass",
+      "evidenceRefs": [
+        "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/reusable-artifact-improvement-governance.md"
+      ]
+    },
+    "retirement": {
+      "status": "pass",
+      "evidenceRefs": [
+        "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/reusable-artifact-improvement-governance.md"
+      ]
+    }
+  },
+  "existingAlternatives": [
+    "local CLI",
+    "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md"
+  ],
+  "evidenceRefs": [
+    "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+  ],
+  "disposition": "require_context",
+  "operationsPerformed": {
+    "installed": false,
+    "connected": false,
+    "authenticated": false,
+    "invoked": false,
+    "effected": false,
+    "secretAccessed": false
+  },
+  "limitations": [
+    "Registry presence is discovery evidence, not trust or admission.",
+    "No exact server, publisher, maintainer, package, license, version, digest, capability schema, authorization, effect, or fallback compatibility is selected."
+  ],
+  "refreshTrigger": "Select one exact server for one proven consumer gap and re-read protocol, Registry, package, and local client state.",
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "aef6f2deb9c9f7284fe6b46e84ea55b2276d9c015a96a622edd729d8c50d3db4"
+  }
+}

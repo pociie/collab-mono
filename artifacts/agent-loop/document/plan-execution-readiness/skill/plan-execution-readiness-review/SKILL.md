@@ -12,6 +12,10 @@ evidence, and a validated tool and verification strategy.
 
 - Treat a roadmap as destination evidence, not automatically as one executable
   work order.
+- When a broad plan is reused without selecting a phase, require a validated
+  `reusable-plan-operation-resolution/v1` from current native owners before
+  deriving readiness. Historical phase structure is evidence, not the current
+  execution base.
 - Start from the selected plan and current repository evidence, not prior
   conversation memory.
 - Optimize context, coordination, validation, and evidence cost separately.
@@ -31,50 +35,53 @@ evidence, and a validated tool and verification strategy.
 
 ## Workflow
 
-1. Verify the generation handoff: plan ref, document role, generation evidence,
+1. If the request reuses a broad plan without selecting a phase, run the
+   [reusable plan operation extraction Skill](../reusable-plan-operation-extraction/SKILL.md)
+   and stop on `require_current_source`.
+2. Verify the generation handoff: plan ref, document role, generation evidence,
    document-validation refs, revision cycle, and prior review ref.
-2. Discover the plan, governing instructions, worktree state, relevant source,
+3. Discover the plan, governing instructions, worktree state, relevant source,
    validation baseline, and tool requirements.
-3. Run the readiness analyzer and classify its signals with the
+4. Run the readiness analyzer and classify its signals with the
    [readiness review protocol](references/readiness-review-protocol.md).
-4. Select a fast coordinator review for small, low-cost, single-owner work or a
+5. Select a fast coordinator review for small, low-cost, single-owner work or a
    full review for multi-phase, cross-boundary, parallel, tool-dependent,
    validation-heavy, baseline-uncertain, or repeatedly revised work.
-5. Derive one active slice with owner, scope, non-scope, dependencies,
+6. Derive one active slice with owner, scope, non-scope, dependencies,
    compatibility, validation, delivery boundary, and stop condition.
-6. Define a source index and bounded context capsule for each selected role.
-7. Apply the [tool readiness and validation protocol](references/tool-readiness-and-validation.md)
+7. Define a source index and bounded context capsule for each selected role.
+8. Apply the [tool readiness and validation protocol](references/tool-readiness-and-validation.md)
    to baseline debt, resources, runners, tools, validation levels, and retries.
-8. Select one canonical evidence ledger and freeze provenance fields before
+9. Select one canonical evidence ledger and freeze provenance fields before
    dispatch.
-9. Resolve the selected loop's agent composition, coordinator mode, reusable
-   project and loop-local profiles, delegation, validators, integration owner,
-   runtime narrowing and human gates.
-10. Apply the
-   [runtime session and worker ownership protocol](references/runtime-session-and-worker-ownership.md)
-   to session selection, assignments, claims, peer references, transfer,
-   checkpoints, review backpressure, and recovery.
-11. Resolve primary, nested, and inferred architectures through the common
+10. Resolve the selected loop's agent composition, coordinator mode, reusable
+    project and loop-local profiles, delegation, validators, integration owner,
+    runtime narrowing and human gates.
+11. Apply the
+    [runtime session and worker ownership protocol](references/runtime-session-and-worker-ownership.md)
+    to session selection, assignments, claims, peer references, transfer,
+    checkpoints, review backpressure, and recovery.
+12. Resolve primary, nested, and inferred architectures through the common
     delivery adapter contract; freeze contribution, aggregation, authority,
     commit, recovery, and metric semantics. Return unresolved architectures to
     pre-route workflow resolution.
-12. Decide `ready`, `ready_with_warnings`, `rescope`, or `blocked`; record the
-   decision using the [readiness review template](../../templates/readiness-review.md)
-   or compatible structured artifact.
-13. For `rescope`, return accepted findings to plan generation, increment the
+13. Decide `ready`, `ready_with_warnings`, `rescope`, or `blocked`; record the
+    decision using the [readiness review template](../../templates/readiness-review.md)
+    or compatible structured artifact.
+14. For `rescope`, return accepted findings to plan generation, increment the
     cycle, rerun document validation and the analyzer, then review again. For
     `blocked`, stop until the blocking condition changes.
-14. Link an accepted review artifact from the plan or active work order, create
+15. Link an accepted review artifact from the plan or active work order, create
     or resume the selected work session, run its activation checkpoint, then
     bind workflow architecture and enable execution.
 
 ## Scripts And Hooks
 
 - Run
-  `python3 artifacts/loop-architecture/scripts/review_plan_readiness.py <plan-path>`
+  `python3 artifacts/agent-loop/document/plan-execution-readiness/scripts/review_plan_readiness.py <plan-path>`
   for deterministic structural and cost signals.
 - Use the common
-  [Plan Readiness Review Hook](../../../../../loop-architecture/hooks/plan-readiness-review.md)
+  [Plan Readiness Review Hook](../../plan-execution-efficiency-governance.md)
   before agent composition, dispatch, or implementation.
 - Analyzer output is evidence only; it does not authorize execution or select
   architecture.

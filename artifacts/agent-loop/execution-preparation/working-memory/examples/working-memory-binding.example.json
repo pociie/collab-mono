@@ -1,0 +1,19 @@
+{
+  "kind": "working-memory-binding/v1",
+  "objective_revision": "example-objective/v1",
+  "namespace_ref": "memory:example-work:run-001",
+  "session_cursor": "memory:example-work:run-001:cursor-1",
+  "memory_class_refs": {
+    "working": "memory:example-work:run-001:working",
+    "episodic": "run:example-001",
+    "semantic": "knowledge:example-domain",
+    "procedural": "skill:example-operation",
+    "recovery": "memory:example-work:run-001:checkpoints"
+  },
+  "checkpoint_refs": ["memory:example-work:run-001:checkpoint-1"],
+  "retention": "runtime-private-until-settlement",
+  "expiry": "invalidate-on-objective-session-or-source-change",
+  "invalidation": ["objective_revision_change", "session_cursor_change", "source_digest_change"],
+  "digest": "sha256:e7269d7f0bc27a61b4db6a7fb694d2363f30574c0d9e39436ca06da17ad34921",
+  "authorityEffect": "none"
+}

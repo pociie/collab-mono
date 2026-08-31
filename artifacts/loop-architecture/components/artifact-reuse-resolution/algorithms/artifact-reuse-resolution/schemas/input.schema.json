@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/input.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["requestRevision", "selectedMode", "concerns", "candidates", "allowedFallbackKinds"],
+  "properties": {
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "selectedMode": {
+      "enum": [
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ]
+    },
+    "concerns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "acceptedArtifactKinds", "requiredCapabilityIds"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "acceptedArtifactKinds": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "requiredCapabilityIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "artifactRef",
+          "artifactKind",
+          "coversConcernIds",
+          "capabilityIds",
+          "compatibleModes",
+          "availability",
+          "qualification",
+          "structuralCost"
+        ],
+        "properties": {
+          "artifactRef": { "type": "string", "minLength": 1 },
+          "artifactKind": { "type": "string", "minLength": 1 },
+          "coversConcernIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "capabilityIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "compatibleModes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "availability": { "enum": ["available", "unavailable", "unknown"] },
+          "qualification": { "enum": ["qualified", "unqualified", "unknown"] },
+          "structuralCost": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "allowedFallbackKinds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["skill", "tool", "mcp", "external_capability", "construct"] }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "envMode": "strict",
+  "globalDependencies": ["tsconfig.base.json"],
   "globalEnv": [
     "NODE_ENV",
     "COLLAB_ENV",
@@ -118,7 +119,7 @@
       "persistent": true
     },
     "typecheck": {
-      "dependsOn": ["^typecheck"],
+      "dependsOn": ["^build"],
       "inputs": ["**/*.ts", "**/*.tsx", "tsconfig*.json"]
     },
     "test": {
@@ -142,7 +143,7 @@
         "**/*.ts",
         "**/*.tsx",
         "eslint.config.{js,ts}",
-        "../../eslint.config.js",
+        "$TURBO_ROOT$/eslint.config.js",
         "!dist/**",
         "!node_modules/**"
       ]
@@ -160,7 +161,7 @@
       ]
     },
     "format:check": {
-      "inputs": ["**/*.ts", "**/*.tsx", "**/*.css", "../../prettier.config.js"]
+      "inputs": ["**/*.ts", "**/*.tsx", "**/*.css", "$TURBO_ROOT$/prettier.config.js"]
     }
   }
 }

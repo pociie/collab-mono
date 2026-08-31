@@ -19,9 +19,9 @@ role:
     - ../references/successor-agent-operation.md#persona-projection
     - ../../../knowledge/operations/agent-role-persona-and-dynamic-composition.md
     - ../../../knowledge/architecture/personalized-rubric-preference-evidence-and-robust-optimization.md
-    - ../../../loop-architecture/package/engineering-optimization-contract/README.md
-    - ../../../loop-architecture/package/successor-activation-contract/README.md
-    - ../../../loop-architecture/package/prompt-engineering-contract/README.md
+    - ../../../agent-loop/improvement/engineering-optimization/contract.md
+    - ../../../agent-loop/work/successor-activation/contract.md
+    - ../../../agent-loop/execution-preparation/prompt-assistance/README.md
   stop_conditions:
     - source, consent, validity, scope, correction or claim ceiling is missing
     - private transcript, prompt, reasoning, credential or replayable approval is requested

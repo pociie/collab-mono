@@ -35,8 +35,8 @@ Rationale:
 - The routing map encoded a broad skill catalog and goal-to-skill mapping.
 - Current loop routing is governed by:
   - [Pre-Route Workflow Resolution](../../artifacts/loop-architecture/core/pre-route-workflow-resolution.md)
-  - [Agent Composition Governance](../../artifacts/loop-architecture/core/agent-composition-governance.md)
-  - [Agent Operation Governance Structure](../../artifacts/agents/agent-operation/agent-operation-governance-structure.md)
+  - [Agent Composition Governance](../../../artifacts/loop-architecture/core/agent-composition-governance.md)
+  - [Agent Operation Governance Structure](../../../artifacts/agents/agent-operation/agent-operation-governance-structure.md)
 - Keeping the old routing map would create a second routing authority outside
   the loop registry and role profile model.
 - Useful routing behavior is now expressed through local loop packages,

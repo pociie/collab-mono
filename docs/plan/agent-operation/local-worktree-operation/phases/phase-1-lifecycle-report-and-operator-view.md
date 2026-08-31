@@ -57,7 +57,7 @@ fixtures, and a clean worktree preflight receipt.
 ## Owned Scope
 
 - package-local schema, report script, tests, fixtures, and README updates under
-  `artifacts/agent-loop/operation/shared-worktree-coordination/**`;
+  `artifacts/agent-loop/work/shared-worktree-coordination/**`;
 - sanitized examples under the package or `.collab/artifacts/**`;
 - no Orca/Git/GitHub mutations and no application/UI source.
 
@@ -121,10 +121,10 @@ The validation ladder for this phase is:
 
 ```sh
 python3 -m unittest discover \
-  -s artifacts/agent-loop/operation/shared-worktree-coordination/scripts \
+  -s artifacts/agent-loop/work/shared-worktree-coordination/scripts \
   -p 'test_*.py'
 python3 artifacts/loop-architecture/scripts/check_loop_package.py \
-  artifacts/agent-loop/operation/shared-worktree-coordination --strict
+  artifacts/agent-loop/work/shared-worktree-coordination --strict
 python3 artifacts/loop-architecture/scripts/check_loop_architecture.py
 npm run fitness
 git diff --check

@@ -1,0 +1,14 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:loop-architecture:improvement-disposition",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/improvement/engineering-optimization/workflow.loop.yaml",
+  "rules": [
+    "An improvement disposition is report-only and requires a separate owner decision before source or lifecycle mutation.",
+    "Preserve exact subject revisions, evidence gaps, dissent, and invalidation triggers.",
+    "Do not infer acceptance, integration, lifecycle transition, or effect authority."
+  ],
+  "failurePolicy": "hold_or_emit_typed_report_only_gap"
+}

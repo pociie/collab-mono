@@ -1,0 +1,70 @@
+{
+  "kind": "external-artifact/v1",
+  "schemaVersion": 1,
+  "artifactId": "external:model-provider:openai:gpt-5.6",
+  "revision": "v1@2026-08-10",
+  "category": "provider_capability",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:agent-runtime:model-provider-catalog-adapter",
+  "externalOwnerRefs": ["https://openai.com"],
+  "purpose": "Provide a versioned OpenAI GPT-5.6 capability, compatibility, limit, and price snapshot to provider-neutral model routing through an Agent Runtime adapter.",
+  "factRefs": ["artifacts/external/model-provider/openai-gpt-5-6/provider-catalog.json"],
+  "sourceRefs": [
+    "https://developers.openai.com/api/docs/guides/model-guidance?model=gpt-5.6",
+    "https://developers.openai.com/api/docs/pricing",
+    "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+    "https://developers.openai.com/api/docs/models/gpt-5.6-terra",
+    "https://developers.openai.com/api/docs/models/gpt-5.6-luna"
+  ],
+  "currentness": {
+    "observedAt": "2026-08-10",
+    "status": "observed",
+    "expiresAt": null,
+    "refreshTriggers": [
+      "provider pricing or model documentation changes",
+      "Agent Runtime adapter compatibility changes",
+      "model execution policy revision changes",
+      "a live consumer detects catalog drift"
+    ]
+  },
+  "capabilities": [
+    { "id": "capability:model-catalog-read", "effectClass": "none", "availability": "observed" },
+    { "id": "capability:model-routing-input", "effectClass": "none", "availability": "advertised" },
+    {
+      "id": "capability:provider-request",
+      "effectClass": "external_mutation",
+      "availability": "unknown"
+    }
+  ],
+  "adapterRefs": [
+    "apps/components/core-domain/agent-runtime/src/adapters/outbound/model-execution/openai-gpt-5-6-provider-catalog-adapter.ts"
+  ],
+  "skillRefs": [],
+  "toolRefs": [],
+  "mcpRefs": [],
+  "qualificationRef": "qualification:agent-runtime:openai-gpt-5.6-catalog-adapter-current",
+  "fallback": "report_only",
+  "limitations": [
+    "The snapshot does not prove live provider availability or account access.",
+    "Prices and limits require refresh against provider-owned documentation before a material decision.",
+    "Catalog registration does not authorize a provider request or model selection.",
+    "Credentials, request payloads, responses, and usage state remain outside tracked artifacts."
+  ],
+  "runtimeBoundary": {
+    "credentialsStored": false,
+    "mutableStateStored": false,
+    "rawProviderPayloadStored": false,
+    "runtimeHandlesStored": false
+  },
+  "lifecycle": {
+    "state": "operating",
+    "reviewTriggers": [
+      "provider fact refresh",
+      "adapter revision",
+      "consumer contract revision",
+      "replacement provider artifact"
+    ],
+    "retirementPolicy": "Retire only after all consumers reference a qualified successor and historical decisions retain their exact snapshot identity."
+  }
+}

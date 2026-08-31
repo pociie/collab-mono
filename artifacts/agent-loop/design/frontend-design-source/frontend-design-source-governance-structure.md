@@ -207,10 +207,10 @@ when consuming the predecessor handoff; use a resolved runtime adapter.
 
 This package depends on common loop standards:
 
-- [Loop Package Standard](../../../loop-architecture/package/loop-package-standard.md)
-- [Loop Context Contract](../../../loop-architecture/package/loop-context-contract.md)
-- [Loop Execution Guardrails](../../../loop-architecture/core/loop-execution-guardrails.md)
-- [Loop Governance](../../../loop-architecture/core/loop-governance.md)
+- [Loop Package Standard](../../spec/legacy-loop-package-standard.md)
+- [Loop Context Contract](../../spec/loop-context-contract.md)
+- [Loop Governance Management](../../management/loop-governance-management/governance.md)
+- [Governance-Managed Loop Inspection Workflow](../../../workflows/loop-assurance/governance-managed-loop-inspection/README.md)
 
 Common loop architecture should stay task-neutral. This package owns frontend
 design-source rules such as contract promotion, slot policy, dynamic data

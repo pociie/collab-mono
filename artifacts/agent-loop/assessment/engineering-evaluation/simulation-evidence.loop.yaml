@@ -1,0 +1,133 @@
+schema: agent-loop/v2
+id: simulation-evidence-assessment
+revision: v1-report-only
+status: report_only
+authorityEffect: none
+domain: engineering-evaluation
+purposeClass: assessment
+purpose: Assess one exact reusable Artifact or Loop Architecture subject against settled external-workset simulation evidence without importing provider mechanics.
+governanceRef: artifacts/agent-loop/assessment/engineering-evaluation/governance.md
+requirementRefs:
+  - artifacts/agent-loop/assessment/engineering-evaluation/requirements/assess-simulation-evidence.requirement.json
+policyRefs:
+  - artifacts/agent-loop/assessment/engineering-evaluation/policy/simulation-evidence-assessment.policy.json
+skillRefs:
+  - artifacts/agent-loop/assessment/engineering-evaluation/skill/assess-simulation-evidence/SKILL.md
+pluginRefs:
+  - artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json
+agentArchitectureRef: artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json
+agentBindings:
+  - roleId: orchestrator
+    profileRef: artifacts/agents/requirement-realization/agents/requirement-orchestrator.yaml
+    responsibility: Freeze subject and evidence bindings, apply the evaluation plan, preserve typed owners, and emit the report-only assessment.
+    nonAuthority: [provider_execution, semantic_truth, acceptance, improvement, integration, effect]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-report,
+      ]
+  - roleId: validator
+    profileRef: artifacts/agents/requirement-realization/agents/independent-validator.yaml
+    responsibility: Independently validate evidence floors, failure ownership, noncompensation, limitations, and disposition without repairing the subject.
+    nonAuthority: [provider_retry, candidate_repair, acceptance, improvement, integration, effect]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-report,
+      ]
+ports:
+  inputs:
+    - id: evaluation-subject
+      payloadKind: engineering-evaluation-subject/v1
+      requiredFields:
+        [subjectKind, subjectRef, revision, objective, criteria, evaluatorBoundary, digest]
+      privacy: metadata_only
+    - id: simulation-evidence
+      payloadKind: engineering-workset-simulation-evidence/v1
+      requiredFields:
+        [
+          scope,
+          workingMemory,
+          provider,
+          population,
+          environment,
+          oracle,
+          trials,
+          outcomes,
+          failures,
+          privacy,
+          settlement,
+          digest,
+        ]
+      privacy: metadata_only
+  outputs:
+    - id: evaluation-report
+      payloadKind: engineering-simulation-evidence-assessment/v1
+      requiredFields:
+        [
+          subject,
+          outcome,
+          artifact,
+          architecture,
+          failureOwners,
+          evidence,
+          limitations,
+          disagreement,
+          disposition,
+        ]
+      privacy: metadata_only
+localWorkflow:
+  entryStageId: bind-subject-and-simulation
+  terminalStageIds: [settle-report]
+  stages:
+    - id: bind-subject-and-simulation
+      responsibility: Freeze subject, simulation digest, criteria, methods, controls, evaluator, privacy, and settlement boundaries.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: classify-and-assess-evidence
+      responsibility: Classify failure owners and evaluate outcome, Artifact, and architecture dimensions without scalar compensation.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-report,
+        ]
+      failurePolicy: bounded_recovery
+    - id: independently-validate-assessment
+      responsibility: Validate exact bindings, evidence ceilings, failure ownership, counterevidence, limitations, and non-authority disposition.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-report,
+        ]
+      failurePolicy: hold
+    - id: settle-report
+      responsibility: Emit the report-only assessment or one typed blocked or require-context result with named wake conditions.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-report,
+        ]
+      failurePolicy: hold
+  edges:
+    - { from: bind-subject-and-simulation, to: classify-and-assess-evidence }
+    - { from: classify-and-assess-evidence, to: independently-validate-assessment }
+    - { from: independently-validate-assessment, to: settle-report }
+  checkpointStageIds: [classify-and-assess-evidence]
+  maxIterations: 2
+  recoveryPolicy: reassess_only_after_subject_evidence_rubric_evaluator_or_failure_fingerprint_change
+gateBindings:
+  - id: simulation-assessment-after-independent-review
+    gateRef: artifacts/gates/requirement-realization/independent-review/gate.json
+    stageId: independently-validate-assessment
+    timing: after
+    subjectRef: artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-report
+completion:
+  requiredOutputPortRefs:
+    [
+      artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-report,
+    ]
+  settlementPolicy: preserve_subject_outcome_artifact_architecture_failure_owner_evidence_limitation_disagreement_and_owner_handoff
+  unresolvedPolicy: emit_report_only_gap
+guardrails:
+  - no_package_semantic_owner
+  - no_runtime_state
+  - no_implicit_authority
+  - no_provider_operation_ownership
+  - no_benchmark_reward_as_acceptance_or_improvement
+  - no_mandatory_failure_compensation
+  - no_self_acceptance

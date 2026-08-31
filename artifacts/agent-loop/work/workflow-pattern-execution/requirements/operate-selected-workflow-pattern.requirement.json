@@ -1,0 +1,41 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:agent-operation:operate-selected-workflow-pattern",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml",
+  "statement": "Operate one selected Workflow Pattern through late-bound reusable Agent profiles and return content-bound Subject topology evidence without transferring route topology or authority ownership to a provider or Controller.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:accepted-composition-binding",
+    "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:runtime-capability-binding",
+    "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:mode-reasoning-envelope"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:subject-operation-request",
+    "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:workflow-pattern-execution-record",
+    "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:subject-topology-operation-receipt"
+  ],
+  "acceptanceCriteria": [
+    "the exact route reasoning-control reasoning-envelope Artifact Pattern topology and coordination content is bound before activation",
+    "every required Subject role applies the exact selected reusable Agent profile",
+    "every operated claim resolves typed ordered Subject packets and provider-runtime attestations",
+    "the v2 Workflow record preserves output validation lifecycle delivery and settlement separation",
+    "Controller provider adapter and benchmark verifier identities never count as Subject operation",
+    "the result remains report-only and grants no acceptance authority or effect"
+  ],
+  "failureDispositions": [
+    "require_context_for_missing_native_decision_or_descriptor_content",
+    "hold_unavailable_subject_operation_capability",
+    "emit_not_operated_or_partial_receipt",
+    "route_unsettled_resource_to_exact_owner"
+  ],
+  "invalidationTriggers": [
+    "route_or_mode_state_revision_change",
+    "reasoning_envelope_change",
+    "artifact_pattern_topology_or_coordination_change",
+    "agent_profile_or_swarm_revision_change",
+    "runtime_provider_capability_change",
+    "validation_or_settlement_change"
+  ]
+}

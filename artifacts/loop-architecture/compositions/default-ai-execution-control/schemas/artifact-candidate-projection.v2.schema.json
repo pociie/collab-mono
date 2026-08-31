@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/compositions/default-ai-execution-control/artifact-candidate-projection.v2.schema.json",
+  "title": "Revision-bound distributed reusable artifact candidate projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "requestRevision",
+    "projectionRevision",
+    "projectionDigest",
+    "producer",
+    "observedAt",
+    "environmentSnapshotRef",
+    "environmentSnapshotDigest",
+    "discovery",
+    "completeness",
+    "candidates",
+    "authorityEffect",
+    "runtimeStateStored"
+  ],
+  "properties": {
+    "kind": { "const": "artifact-candidate-projection/v2" },
+    "requestRevision": { "$ref": "#/$defs/ref" },
+    "projectionRevision": { "$ref": "#/$defs/ref" },
+    "projectionDigest": { "$ref": "#/$defs/digest" },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["producerRef", "producerRevision", "contractRef"],
+      "properties": {
+        "producerRef": { "$ref": "#/$defs/ref" },
+        "producerRevision": { "$ref": "#/$defs/ref" },
+        "contractRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "observedAt": { "$ref": "#/$defs/observedAt" },
+    "environmentSnapshotRef": { "$ref": "#/$defs/ref" },
+    "environmentSnapshotDigest": { "$ref": "#/$defs/digest" },
+    "discovery": { "const": "distributed_native_descriptors" },
+    "completeness": { "const": "non_exhaustive_snapshot" },
+    "candidates": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/candidate" }
+    },
+    "authorityEffect": { "const": "none" },
+    "runtimeStateStored": { "const": false }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 3, "maxLength": 512 },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "observedAt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "family": {
+      "enum": [
+        "loop",
+        "workflow",
+        "gate",
+        "agent",
+        "agent_swarm",
+        "knowledge",
+        "external",
+        "plugin",
+        "skill",
+        "tool",
+        "mcp"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ]
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observedAt", "freshness", "invalidationConditionRefs", "evidenceRefs"],
+      "properties": {
+        "observedAt": { "$ref": "#/$defs/observedAt" },
+        "freshness": { "enum": ["current", "stale", "unknown"] },
+        "validUntil": { "$ref": "#/$defs/observedAt" },
+        "invalidationConditionRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "applicability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "objectiveRevision",
+        "environmentSnapshotRef",
+        "evidenceRefs",
+        "limitationRefs"
+      ],
+      "properties": {
+        "state": { "enum": ["applicable", "inapplicable", "unknown"] },
+        "objectiveRevision": { "$ref": "#/$defs/ref" },
+        "environmentSnapshotRef": { "$ref": "#/$defs/ref" },
+        "evidenceRefs": { "$ref": "#/$defs/refs" },
+        "limitationRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "consumerContractRefs", "compatibleVersionRefs", "evidenceRefs"],
+      "properties": {
+        "state": { "enum": ["compatible", "incompatible", "unknown"] },
+        "consumerContractRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "compatibleVersionRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "evidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "qualification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "ruleRefs", "evidenceRefs"],
+      "properties": {
+        "state": { "enum": ["qualified", "unqualified", "unknown"] },
+        "ruleRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "knowledgeMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "knowledgeId",
+        "knowledgeType",
+        "sourceStatus",
+        "contentRevision",
+        "normalizationRuleRef"
+      ],
+      "properties": {
+        "knowledgeId": { "$ref": "#/$defs/ref" },
+        "knowledgeType": {
+          "enum": [
+            "concept",
+            "system",
+            "decision-context",
+            "procedure",
+            "source-analysis",
+            "work-item-research",
+            "snapshot"
+          ]
+        },
+        "sourceStatus": { "enum": ["draft", "current", "superseded", "archived"] },
+        "contentRevision": { "$ref": "#/$defs/ref" },
+        "normalizationRuleRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifactRef",
+        "artifactKind",
+        "sourceKind",
+        "family",
+        "artifactRevision",
+        "artifactDigest",
+        "coversConcernIds",
+        "capabilityIds",
+        "compatibleModes",
+        "availability",
+        "observation",
+        "applicability",
+        "compatibility",
+        "qualification",
+        "structuralCost"
+      ],
+      "properties": {
+        "artifactRef": { "$ref": "#/$defs/ref" },
+        "artifactKind": { "$ref": "#/$defs/ref" },
+        "sourceKind": { "$ref": "#/$defs/ref" },
+        "family": { "$ref": "#/$defs/family" },
+        "artifactRevision": { "$ref": "#/$defs/ref" },
+        "artifactDigest": { "$ref": "#/$defs/digest" },
+        "coversConcernIds": { "$ref": "#/$defs/refs" },
+        "capabilityIds": { "$ref": "#/$defs/refs" },
+        "compatibleModes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/mode" }
+        },
+        "availability": { "enum": ["available", "unavailable", "unknown"] },
+        "observation": { "$ref": "#/$defs/observation" },
+        "applicability": { "$ref": "#/$defs/applicability" },
+        "compatibility": { "$ref": "#/$defs/compatibility" },
+        "qualification": { "$ref": "#/$defs/qualification" },
+        "knowledgeMetadata": { "$ref": "#/$defs/knowledgeMetadata" },
+        "structuralCost": { "type": "integer", "minimum": 0 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "family": { "const": "knowledge" } }, "required": ["family"] },
+          "then": {
+            "required": ["knowledgeMetadata"],
+            "properties": {
+              "artifactKind": { "const": "knowledge" },
+              "knowledgeMetadata": { "$ref": "#/$defs/knowledgeMetadata" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "family": { "const": "knowledge" },
+              "qualification": {
+                "type": "object",
+                "properties": { "state": { "const": "qualified" } },
+                "required": ["state"]
+              }
+            },
+            "required": ["family", "qualification"]
+          },
+          "then": {
+            "properties": {
+              "availability": { "const": "available" },
+              "observation": {
+                "type": "object",
+                "properties": { "freshness": { "const": "current" } },
+                "required": ["freshness"]
+              },
+              "applicability": {
+                "type": "object",
+                "properties": { "state": { "const": "applicable" } },
+                "required": ["state"]
+              },
+              "compatibility": {
+                "type": "object",
+                "properties": { "state": { "const": "compatible" } },
+                "required": ["state"]
+              },
+              "knowledgeMetadata": {
+                "type": "object",
+                "properties": { "sourceStatus": { "const": "current" } },
+                "required": ["sourceStatus"]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

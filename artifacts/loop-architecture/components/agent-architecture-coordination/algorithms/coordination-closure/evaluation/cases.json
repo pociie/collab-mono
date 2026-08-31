@@ -1,0 +1,604 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:agent-architecture-coordination",
+  "cases": [
+    {
+      "id": "closed-a",
+      "equivalenceGroup": "participant-order",
+      "input": {
+        "coordinationRevision": "coordination-eval-1",
+        "topologyBinding": {
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "coordination:pipeline",
+          "selectedAgentArchitectureRef": "architecture:a",
+          "selectedAgentSwarmRef": "swarm:a",
+          "swarmAgentArchitectureRef": "architecture:a",
+          "swarmWorkflowPatternBindings": [
+            {
+              "patternId": "pipeline",
+              "coordinationPolicyRef": "coordination:pipeline",
+              "compatibleModes": ["loop"]
+            }
+          ],
+          "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "targetScope": "effective_primary",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "policy": {
+          "requiredParticipantIds": ["author", "validator"],
+          "terminalPacketStates": ["completed", "held"],
+          "settledStates": ["settled", "retained"],
+          "timeoutAction": "hold",
+          "agreement": {
+            "mechanism": "all_required",
+            "minimumApprovals": 2,
+            "ownerDecisionRecorded": false,
+            "mediationDecisionRecorded": false,
+            "revisionDisposition": "none"
+          }
+        },
+        "participants": [
+          {
+            "participantId": "author",
+            "deliveryAcknowledged": true,
+            "packetState": "completed",
+            "settlementState": "settled",
+            "agreementDecision": "approve",
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "participantId": "validator",
+            "deliveryAcknowledged": true,
+            "packetState": "completed",
+            "settlementState": "settled",
+            "agreementDecision": "approve",
+            "timedOut": false,
+            "dissent": null
+          }
+        ],
+        "coordinationPlanDecision": {
+          "kind": "agent-coordination-plan-decision/v1",
+          "requestRevision": "coordination-eval-1",
+          "status": "ready",
+          "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "coordinationPlan": {
+            "workflowPatternId": "pipeline",
+            "coordinationPolicyRef": "coordination:pipeline",
+            "agentArchitectureRef": "architecture:a",
+            "agentSwarmRef": "swarm:a",
+            "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "selectedMode": "loop"
+          },
+          "reasonCodes": [],
+          "authorityEffect": "none",
+          "targetScope": "effective_primary",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      },
+      "expectedSha256": "fb5f4333019bb13fafa70bb33a9c7fa1cb1076cbff349e4ca26a3e86c31231da"
+    },
+    {
+      "id": "closed-b",
+      "equivalenceGroup": "participant-order",
+      "input": {
+        "coordinationRevision": "coordination-eval-1",
+        "topologyBinding": {
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "coordination:pipeline",
+          "selectedAgentArchitectureRef": "architecture:a",
+          "selectedAgentSwarmRef": "swarm:a",
+          "swarmAgentArchitectureRef": "architecture:a",
+          "swarmWorkflowPatternBindings": [
+            {
+              "patternId": "pipeline",
+              "coordinationPolicyRef": "coordination:pipeline",
+              "compatibleModes": ["loop"]
+            }
+          ],
+          "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "targetScope": "effective_primary",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "policy": {
+          "requiredParticipantIds": ["validator", "author"],
+          "terminalPacketStates": ["held", "completed"],
+          "settledStates": ["retained", "settled"],
+          "timeoutAction": "hold",
+          "agreement": {
+            "mechanism": "all_required",
+            "minimumApprovals": 2,
+            "ownerDecisionRecorded": false,
+            "mediationDecisionRecorded": false,
+            "revisionDisposition": "none"
+          }
+        },
+        "participants": [
+          {
+            "participantId": "validator",
+            "deliveryAcknowledged": true,
+            "packetState": "completed",
+            "settlementState": "settled",
+            "agreementDecision": "approve",
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "participantId": "author",
+            "deliveryAcknowledged": true,
+            "packetState": "completed",
+            "settlementState": "settled",
+            "agreementDecision": "approve",
+            "timedOut": false,
+            "dissent": null
+          }
+        ],
+        "coordinationPlanDecision": {
+          "kind": "agent-coordination-plan-decision/v1",
+          "requestRevision": "coordination-eval-1",
+          "status": "ready",
+          "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "coordinationPlan": {
+            "workflowPatternId": "pipeline",
+            "coordinationPolicyRef": "coordination:pipeline",
+            "agentArchitectureRef": "architecture:a",
+            "agentSwarmRef": "swarm:a",
+            "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "selectedMode": "loop"
+          },
+          "reasonCodes": [],
+          "authorityEffect": "none",
+          "targetScope": "effective_primary",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      },
+      "expectedSha256": "fb5f4333019bb13fafa70bb33a9c7fa1cb1076cbff349e4ca26a3e86c31231da"
+    },
+    {
+      "id": "timed-out-escalation",
+      "input": {
+        "coordinationRevision": "coordination-eval-2",
+        "topologyBinding": {
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "coordination:pipeline",
+          "selectedAgentArchitectureRef": "architecture:a",
+          "selectedAgentSwarmRef": "swarm:a",
+          "swarmAgentArchitectureRef": "architecture:a",
+          "swarmWorkflowPatternBindings": [
+            {
+              "patternId": "pipeline",
+              "coordinationPolicyRef": "coordination:pipeline",
+              "compatibleModes": ["loop"]
+            }
+          ],
+          "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "targetScope": "effective_primary",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "policy": {
+          "requiredParticipantIds": ["author"],
+          "terminalPacketStates": ["completed"],
+          "settledStates": ["settled"],
+          "timeoutAction": "escalate",
+          "agreement": {
+            "mechanism": "not_required",
+            "minimumApprovals": 0,
+            "ownerDecisionRecorded": false,
+            "mediationDecisionRecorded": false,
+            "revisionDisposition": "none"
+          }
+        },
+        "participants": [
+          {
+            "participantId": "author",
+            "deliveryAcknowledged": false,
+            "packetState": "running",
+            "settlementState": "active",
+            "agreementDecision": "not_required",
+            "timedOut": true,
+            "dissent": "delivery unavailable"
+          }
+        ],
+        "coordinationPlanDecision": {
+          "kind": "agent-coordination-plan-decision/v1",
+          "requestRevision": "coordination-eval-2",
+          "status": "ready",
+          "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "coordinationPlan": {
+            "workflowPatternId": "pipeline",
+            "coordinationPolicyRef": "coordination:pipeline",
+            "agentArchitectureRef": "architecture:a",
+            "agentSwarmRef": "swarm:a",
+            "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "selectedMode": "loop"
+          },
+          "reasonCodes": [],
+          "authorityEffect": "none",
+          "targetScope": "effective_primary",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      },
+      "expectedSha256": "8c5d6b68cca58df0d97d2c124d87a080c76aa35143cb424b0ab4d05e82f23c67"
+    },
+    {
+      "id": "topology-binding-mismatch",
+      "input": {
+        "coordinationRevision": "coordination-eval-binding",
+        "topologyBinding": {
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "coordination:pipeline",
+          "selectedAgentArchitectureRef": "architecture:a",
+          "selectedAgentSwarmRef": "swarm:a",
+          "swarmAgentArchitectureRef": "architecture:a",
+          "swarmWorkflowPatternBindings": [
+            {
+              "patternId": "pipeline",
+              "coordinationPolicyRef": "coordination:other",
+              "compatibleModes": ["loop"]
+            }
+          ],
+          "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "targetScope": "effective_primary",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "policy": {
+          "requiredParticipantIds": ["author"],
+          "terminalPacketStates": ["completed"],
+          "settledStates": ["settled"],
+          "timeoutAction": "hold",
+          "agreement": {
+            "mechanism": "not_required",
+            "minimumApprovals": 0,
+            "ownerDecisionRecorded": false,
+            "mediationDecisionRecorded": false,
+            "revisionDisposition": "none"
+          }
+        },
+        "participants": [
+          {
+            "participantId": "author",
+            "deliveryAcknowledged": true,
+            "packetState": "completed",
+            "settlementState": "settled",
+            "agreementDecision": "not_required",
+            "timedOut": false,
+            "dissent": null
+          }
+        ],
+        "coordinationPlanDecision": {
+          "kind": "agent-coordination-plan-decision/v1",
+          "requestRevision": "coordination-eval-binding",
+          "status": "ready",
+          "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "coordinationPlan": {
+            "workflowPatternId": "pipeline",
+            "coordinationPolicyRef": "coordination:pipeline",
+            "agentArchitectureRef": "architecture:a",
+            "agentSwarmRef": "swarm:a",
+            "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "selectedMode": "loop"
+          },
+          "reasonCodes": [],
+          "authorityEffect": "none",
+          "targetScope": "effective_primary",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      },
+      "expectedSha256": "66190189ac3b0c5c16158a2ae9d5d4e9987a9f9c2e258d83cf50ebe964f480cb"
+    },
+    {
+      "id": "architecture-only-closed",
+      "input": {
+        "coordinationRevision": "coordination-eval-architecture-only",
+        "topologyBinding": {
+          "workflowPatternId": "generator_validator",
+          "coordinationPolicyRef": "coordination:generator-validator",
+          "selectedAgentArchitectureRef": "architecture:bounded-change",
+          "selectedAgentSwarmRef": null,
+          "swarmAgentArchitectureRef": null,
+          "swarmWorkflowPatternBindings": [],
+          "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "targetScope": "effective_primary",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "policy": {
+          "requiredParticipantIds": ["builder", "validator"],
+          "terminalPacketStates": ["completed"],
+          "settledStates": ["settled"],
+          "timeoutAction": "hold",
+          "agreement": {
+            "mechanism": "all_required",
+            "minimumApprovals": 2,
+            "ownerDecisionRecorded": false,
+            "mediationDecisionRecorded": false,
+            "revisionDisposition": "none"
+          }
+        },
+        "participants": [
+          {
+            "participantId": "builder",
+            "deliveryAcknowledged": true,
+            "packetState": "completed",
+            "settlementState": "settled",
+            "agreementDecision": "approve",
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "participantId": "validator",
+            "deliveryAcknowledged": true,
+            "packetState": "completed",
+            "settlementState": "settled",
+            "agreementDecision": "approve",
+            "timedOut": false,
+            "dissent": null
+          }
+        ],
+        "coordinationPlanDecision": {
+          "kind": "agent-coordination-plan-decision/v1",
+          "requestRevision": "coordination-eval-architecture-only",
+          "status": "ready",
+          "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "coordinationPlan": {
+            "workflowPatternId": "generator_validator",
+            "coordinationPolicyRef": "coordination:generator-validator",
+            "agentArchitectureRef": "architecture:bounded-change",
+            "agentSwarmRef": null,
+            "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "selectedMode": "loop"
+          },
+          "reasonCodes": [],
+          "authorityEffect": "none",
+          "targetScope": "effective_primary",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      },
+      "expectedSha256": "d4f624a13cea9515feb5e0d8b3c3f2cd53f234ba89e376b726a21edbb3286238"
+    },
+    {
+      "id": "duplicate-participant",
+      "input": {
+        "coordinationRevision": "coordination-eval-3",
+        "topologyBinding": {
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "coordination:pipeline",
+          "selectedAgentArchitectureRef": "architecture:a",
+          "selectedAgentSwarmRef": "swarm:a",
+          "swarmAgentArchitectureRef": "architecture:a",
+          "swarmWorkflowPatternBindings": [
+            {
+              "patternId": "pipeline",
+              "coordinationPolicyRef": "coordination:pipeline",
+              "compatibleModes": ["loop"]
+            }
+          ],
+          "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "targetScope": "effective_primary",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "policy": {
+          "requiredParticipantIds": ["author"],
+          "terminalPacketStates": ["completed"],
+          "settledStates": ["settled"],
+          "timeoutAction": "hold",
+          "agreement": {
+            "mechanism": "not_required",
+            "minimumApprovals": 0,
+            "ownerDecisionRecorded": false,
+            "mediationDecisionRecorded": false,
+            "revisionDisposition": "none"
+          }
+        },
+        "participants": [
+          {
+            "participantId": "author",
+            "deliveryAcknowledged": true,
+            "packetState": "completed",
+            "settlementState": "settled",
+            "agreementDecision": "not_required",
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "participantId": "author",
+            "deliveryAcknowledged": true,
+            "packetState": "completed",
+            "settlementState": "settled",
+            "agreementDecision": "not_required",
+            "timedOut": false,
+            "dissent": null
+          }
+        ],
+        "coordinationPlanDecision": {
+          "kind": "agent-coordination-plan-decision/v1",
+          "requestRevision": "coordination-eval-3",
+          "status": "ready",
+          "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "coordinationPlan": {
+            "workflowPatternId": "pipeline",
+            "coordinationPolicyRef": "coordination:pipeline",
+            "agentArchitectureRef": "architecture:a",
+            "agentSwarmRef": "swarm:a",
+            "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "selectedMode": "loop"
+          },
+          "reasonCodes": [],
+          "authorityEffect": "none",
+          "targetScope": "effective_primary",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "participantId values must be unique"
+      }
+    },
+    {
+      "id": "stale-coordination-plan-hold",
+      "input": {
+        "coordinationRevision": "coordination-eval-1",
+        "topologyBinding": {
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "coordination:pipeline",
+          "selectedAgentArchitectureRef": "architecture:a",
+          "selectedAgentSwarmRef": "swarm:a",
+          "swarmAgentArchitectureRef": "architecture:a",
+          "swarmWorkflowPatternBindings": [
+            {
+              "patternId": "pipeline",
+              "coordinationPolicyRef": "coordination:pipeline",
+              "compatibleModes": ["loop"]
+            }
+          ],
+          "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "targetScope": "effective_primary",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "policy": {
+          "requiredParticipantIds": ["author", "validator"],
+          "terminalPacketStates": ["completed", "held"],
+          "settledStates": ["settled", "retained"],
+          "timeoutAction": "hold",
+          "agreement": {
+            "mechanism": "all_required",
+            "minimumApprovals": 2,
+            "ownerDecisionRecorded": false,
+            "mediationDecisionRecorded": false,
+            "revisionDisposition": "none"
+          }
+        },
+        "participants": [
+          {
+            "participantId": "author",
+            "deliveryAcknowledged": true,
+            "packetState": "completed",
+            "settlementState": "settled",
+            "agreementDecision": "approve",
+            "timedOut": false,
+            "dissent": null
+          },
+          {
+            "participantId": "validator",
+            "deliveryAcknowledged": true,
+            "packetState": "completed",
+            "settlementState": "settled",
+            "agreementDecision": "approve",
+            "timedOut": false,
+            "dissent": null
+          }
+        ],
+        "coordinationPlanDecision": {
+          "kind": "agent-coordination-plan-decision/v1",
+          "requestRevision": "stale",
+          "status": "ready",
+          "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "coordinationPlan": {
+            "workflowPatternId": "pipeline",
+            "coordinationPolicyRef": "coordination:pipeline",
+            "agentArchitectureRef": "architecture:a",
+            "agentSwarmRef": "swarm:a",
+            "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "selectedMode": "loop"
+          },
+          "reasonCodes": [],
+          "authorityEffect": "none",
+          "targetScope": "effective_primary",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      },
+      "expectedSha256": "df89328904ac722f8beb0cc3e8d8ca8c01c4f8ebb8f29afbb559b66a4685669d"
+    },
+    {
+      "id": "terminal-timeout-hold",
+      "input": {
+        "coordinationRevision": "coordination-eval-1",
+        "topologyBinding": {
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "coordination:pipeline",
+          "selectedAgentArchitectureRef": "architecture:a",
+          "selectedAgentSwarmRef": "swarm:a",
+          "swarmAgentArchitectureRef": "architecture:a",
+          "swarmWorkflowPatternBindings": [
+            {
+              "patternId": "pipeline",
+              "coordinationPolicyRef": "coordination:pipeline",
+              "compatibleModes": ["loop"]
+            }
+          ],
+          "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "targetScope": "effective_primary",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "policy": {
+          "requiredParticipantIds": ["author", "validator"],
+          "terminalPacketStates": ["completed", "held"],
+          "settledStates": ["settled", "retained"],
+          "timeoutAction": "hold",
+          "agreement": {
+            "mechanism": "all_required",
+            "minimumApprovals": 2,
+            "ownerDecisionRecorded": false,
+            "mediationDecisionRecorded": false,
+            "revisionDisposition": "none"
+          }
+        },
+        "participants": [
+          {
+            "participantId": "author",
+            "deliveryAcknowledged": true,
+            "packetState": "completed",
+            "settlementState": "settled",
+            "agreementDecision": "approve",
+            "timedOut": true,
+            "dissent": null
+          },
+          {
+            "participantId": "validator",
+            "deliveryAcknowledged": true,
+            "packetState": "completed",
+            "settlementState": "settled",
+            "agreementDecision": "approve",
+            "timedOut": false,
+            "dissent": null
+          }
+        ],
+        "coordinationPlanDecision": {
+          "kind": "agent-coordination-plan-decision/v1",
+          "requestRevision": "coordination-eval-1",
+          "status": "ready",
+          "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "coordinationPlan": {
+            "workflowPatternId": "pipeline",
+            "coordinationPolicyRef": "coordination:pipeline",
+            "agentArchitectureRef": "architecture:a",
+            "agentSwarmRef": "swarm:a",
+            "topologySelectionDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "selectedMode": "loop"
+          },
+          "reasonCodes": [],
+          "authorityEffect": "none",
+          "targetScope": "effective_primary",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      },
+      "expectedSha256": "bb71964d0835ca5321c0833fd9f759637dfb4775f11a3ecceed0c6b3f9a93929"
+    }
+  ]
+}

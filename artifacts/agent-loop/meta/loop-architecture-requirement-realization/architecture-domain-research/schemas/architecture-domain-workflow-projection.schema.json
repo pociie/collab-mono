@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "architecture-domain-workflow-projection.schema.json",
+  "title": "Architecture Domain Workflow Projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "projectionRef",
+    "researchBinding",
+    "routeBinding",
+    "workflowCandidate",
+    "runtimeRequirements",
+    "adoption",
+    "observationBinding",
+    "validation",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "architecture-domain-workflow-projection/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "projectionRef": { "$ref": "#/$defs/ref" },
+    "researchBinding": { "$ref": "#/$defs/researchBinding" },
+    "routeBinding": { "$ref": "#/$defs/routeBinding" },
+    "workflowCandidate": { "$ref": "#/$defs/workflowCandidate" },
+    "runtimeRequirements": { "$ref": "#/$defs/runtimeRequirements" },
+    "adoption": { "$ref": "#/$defs/adoption" },
+    "observationBinding": { "$ref": "#/$defs/observationBinding" },
+    "validation": { "$ref": "#/$defs/validation" },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 },
+    "artifactRef": {
+      "type": "string",
+      "pattern": "^artifacts/(?!.*(?:^|/)\\.\\.(?:/|$))[^\\s\\\\]+$"
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "pattern": {
+      "enum": [
+        "pipeline",
+        "fan_out_fan_in",
+        "expert_pool",
+        "generator_validator",
+        "supervisor",
+        "hierarchical_delegation"
+      ]
+    },
+    "researchBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "packetRef",
+        "packetDigest",
+        "catalogRef",
+        "catalogDigest",
+        "applicationRef",
+        "applicationDigest",
+        "acceptedClaimRefs",
+        "unresolvedRefs"
+      ],
+      "properties": {
+        "packetRef": { "$ref": "#/$defs/artifactRef" },
+        "packetDigest": { "$ref": "#/$defs/digest" },
+        "catalogRef": { "$ref": "#/$defs/artifactRef" },
+        "catalogDigest": { "$ref": "#/$defs/digest" },
+        "applicationRef": { "$ref": "#/$defs/ref" },
+        "applicationDigest": { "$ref": "#/$defs/digest" },
+        "acceptedClaimRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "unresolvedRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "routeBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "decisionRef",
+        "decisionDigest",
+        "decisionRevisionRef",
+        "validationEvidenceRefs",
+        "reassessmentTriggerRefs"
+      ],
+      "properties": {
+        "status": {
+          "enum": ["required_external", "validated_external", "unavailable", "conflicting"]
+        },
+        "decisionRef": { "type": ["string", "null"] },
+        "decisionDigest": {
+          "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }]
+        },
+        "decisionRevisionRef": { "type": ["string", "null"] },
+        "validationEvidenceRefs": { "$ref": "#/$defs/refs" },
+        "reassessmentTriggerRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "workflowCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contractVersion",
+        "candidateRef",
+        "candidateDigest",
+        "primaryPattern",
+        "nestedPatterns",
+        "inputEvidenceKinds",
+        "outputContractKinds",
+        "requiredArtifactRefs",
+        "completionEvidenceRefs",
+        "reportOnly"
+      ],
+      "properties": {
+        "contractVersion": { "const": "phase-workflow-composition/v1" },
+        "candidateRef": { "$ref": "#/$defs/ref" },
+        "candidateDigest": { "$ref": "#/$defs/digest" },
+        "primaryPattern": { "$ref": "#/$defs/pattern" },
+        "nestedPatterns": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/pattern" }
+        },
+        "inputEvidenceKinds": { "$ref": "#/$defs/nonEmptyRefs" },
+        "outputContractKinds": { "$ref": "#/$defs/nonEmptyRefs" },
+        "requiredArtifactRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/artifactRef" }
+        },
+        "completionEvidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "reportOnly": { "const": true }
+      }
+    },
+    "runtimeRequirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requiredCapabilityIds",
+        "executionEnvelopeRef",
+        "executionEnvelopeDigest",
+        "assignmentSetRef",
+        "assignmentSetDigest",
+        "gateIds",
+        "promptConsumerRefs",
+        "budgetRef"
+      ],
+      "properties": {
+        "requiredCapabilityIds": { "$ref": "#/$defs/nonEmptyRefs" },
+        "executionEnvelopeRef": { "type": ["string", "null"] },
+        "executionEnvelopeDigest": {
+          "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }]
+        },
+        "assignmentSetRef": { "type": ["string", "null"] },
+        "assignmentSetDigest": {
+          "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }]
+        },
+        "gateIds": { "$ref": "#/$defs/nonEmptyRefs" },
+        "promptConsumerRefs": { "$ref": "#/$defs/refs" },
+        "budgetRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "adoption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "eligibleForWorkflowInput",
+        "blockingReasonCodes",
+        "nextOwnerRef",
+        "limitations"
+      ],
+      "properties": {
+        "status": { "enum": ["candidate", "blocked", "rejected"] },
+        "eligibleForWorkflowInput": { "type": "boolean" },
+        "blockingReasonCodes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "missing_external_route",
+              "open_research_context",
+              "required_gates_unresolved",
+              "prompt_contracts_unvalidated",
+              "runtime_binding_missing",
+              "material_conflict",
+              "privacy_ineligible"
+            ]
+          }
+        },
+        "nextOwnerRef": { "$ref": "#/$defs/ref" },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "observationBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractRef", "researchJoinRef", "requiredJoinState"],
+      "properties": {
+        "contractRef": {
+          "const": "artifacts/agent-loop/observation/execution-supervision/operational-observability/contract.md"
+        },
+        "researchJoinRef": { "$ref": "#/$defs/ref" },
+        "requiredJoinState": { "const": "exact_before_attribution" }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checkerRef", "decision", "limitations"],
+      "properties": {
+        "checkerRef": {
+          "const": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/scripts/check_architecture_domain_workflow_projection.cjs"
+        },
+        "decision": { "enum": ["accepted_with_limitations", "rejected", "unavailable"] },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "canonicalization", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "canonicalization": {
+          "const": "sorted-json-without-integrity-digest/v1"
+        },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}

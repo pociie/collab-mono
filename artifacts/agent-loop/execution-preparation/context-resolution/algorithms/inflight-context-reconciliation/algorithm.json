@@ -1,0 +1,32 @@
+{
+  "kind": "deterministic-algorithm-specification/v1",
+  "algorithmId": "inflight-context-reconciliation/v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "inputContract": "inflight-context-reconciliation-request/v1",
+  "outputContract": "inflight-context-reconciliation-decision/v1",
+  "inputSchemaRef": "artifacts/agent-loop/execution-preparation/context-resolution/algorithms/inflight-context-reconciliation/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/agent-loop/execution-preparation/context-resolution/algorithms/inflight-context-reconciliation/schemas/output.schema.json",
+  "implementationRef": "artifacts/agent-loop/execution-preparation/context-resolution/algorithms/inflight-context-reconciliation/implementation.py",
+  "validationRefs": [
+    "artifacts/agent-loop/execution-preparation/context-resolution/algorithms/inflight-context-reconciliation/tests/test_implementation.py"
+  ],
+  "knowledgeRef": "artifacts/knowledge/ai/in-context-requirement-adaptation.md",
+  "decisionOrder": [
+    "validate_exact_predecessor_and_successor_bindings",
+    "preserve_protected_new_retained_conflicting_unknown_omission_and_stop_rule_classes",
+    "fail_closed_when_required_claims_exceed_budget",
+    "select_only_semantically_matched_contract_compatible_validated_authority_neutral_examples",
+    "require_position_and_order_robustness_evaluation",
+    "supersede_affected_context_and_mode_envelope",
+    "emit_report_only_reuse_recompose_or_require_context_decision"
+  ],
+  "invariants": [
+    "an in-flight requirement never mutates the predecessor context projection",
+    "protected and new requirement claims cannot be silently omitted to satisfy a budget",
+    "an example is runtime guidance rather than source fact or authority",
+    "example order and long-context position require workload and model revision evaluation",
+    "prompt bodies transcripts and private reasoning are neither inputs nor outputs",
+    "the decision grants no phase execution effect acceptance or publication authority"
+  ]
+}

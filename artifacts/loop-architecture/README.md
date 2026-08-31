@@ -2,150 +2,133 @@
 
 ## Purpose
 
-This is the one default documentation surface for Loop Architecture. It routes;
-it does not own semantic meaning, select a phase, activate a runtime, grant an
-effect, or accept an outcome. Generated views have authority effect `none` and
-must terminate at an authored owner contract or a typed `owner_pending` /
+This is the single authored entry point for Loop Architecture. It routes one
+intent to an exact semantic owner; it does not restate owner contracts, select
+a phase, activate a runtime, grant an effect, or accept an outcome.
+
+Generated registry views and compatibility routers have authority effect
+`none`. They must terminate at an authored owner or a typed `owner_pending` or
 `unavailable` result.
 
-## Role Separation
-
-Semantic owners author meaning; the documentation-surface builder serializes
-catalog and view projections; deterministic checkers report structural drift;
-independent owners retain acceptance, runtime, and effect decisions.
-
-## Guaranteed And Discovered Evidence
-
-The root router, documentation-surface package, and generated registry views
-are guaranteed local references. Current phase state, runtime consumers,
-provider capability, worktree facts, reviews, and acceptance are discovered
-evidence and must be refreshed from their owners.
-
-## Governance And Guardrails
-
-Owner contracts govern semantics. This router and its checker are report-only
-guardrails for routing closure, typed limitations, privacy, and generated
-drift; they grant no execution or acceptance authority.
-
-For a new v2 executable phase, use the
-[Harness Phase Contract](./package/harness-phase-contract/README.md) to bind the
-authored plan to a small `phase-realization-manifest/v1`. The manifest keeps
-required outputs, checker/runtime declarations, invalidating inputs, seven
-completion axes, and claim ceiling independently observable. A disposed or
-deferred item is not thereby semantically approved, materialized, validated,
-runtime-observed, integrated, or adopted.
-
-## Engineering Decision-Support Boundary
-
-Material project tradeoffs remain owned by the
-[Engineering Operating Model](../../docs/architecture/engineering-operating-model.md).
-Loop routes carry its accepted decision refs but do not choose stakeholder
-value, architecture priorities, or acceptance criteria.
-
-## User Understanding Boundary
-
-Use [User Understanding And Persona Governance](./core/user-understanding-and-persona-governance.md)
-when current-task assistance must combine the eight How-context facets,
-evidence-classified persona claims, current engineering context, and one
-already selected six-mode profile. Its
-[projection contract](./package/user-understanding-projection-contract/README.md)
-emits only expiring, consumer-minimized, report-only support items. Persona may
-shape presentation, accessibility, clarification, evidence budget, or an
-eligible workflow preference; it never supplies identity, truth, expertise,
-authority, permission, acceptance, or a whole-person broadcast to agents.
-
-## Active Architecture Transition Boundary
-
-Use [Adaptive Agent Architecture Transition Governance](./core/adaptive-agent-architecture-transition-governance.md)
-when a persistent workflow bottleneck may justify changing the active kernel,
-delivery adapter, execution strategy, or task-allocation protocol. Its
-[transition contract](./package/adaptive-agent-architecture-transition-contract/README.md)
-keeps diagnosis, in-flight task partitioning, Contract Net,
-auction-consensus, work stealing, hysteresis, rollback, and same-workload
-comparison report-only until separate runtime, ownership, effect, and
-acceptance authorities are satisfied. Registry fallback remains
-pre-activation only and is never treated as runtime transition evidence.
-
-## Loop Scope Hierarchy Boundary
-
-Use [Loop Scope Hierarchy Governance](./core/loop-scope-hierarchy-governance.md)
-to classify a reusable loop as framework, team, or personal scope after the
-six-mode route is resolved. Its
-[scope contract](./package/loop-scope-hierarchy-contract/README.md) binds the
-parent scope, owner, authority ceiling, reusable components, context and memory
-boundaries, and runtime evidence. Scope classification is report-only: it does
-not grant execution, ownership, acceptance, or promotion authority.
-
-## Reusable Artifact Capability Boundary
-
-Use [Reusable Artifact Assessment Governance](./core/reusable-artifact-improvement-governance.md)
-to inventory stable responsibilities and compare reuse, composition,
-improvement, external qualification, and internal construction. The
-[assessment contract](./package/reusable-artifact-assessment-contract/README.md)
-and [capability lifecycle contract](./package/reusable-artifact-capability-lifecycle-contract/README.md)
-bind an exact objective and inventory digest to a bounded shortlist,
-progressive evidence, non-compensatory rubric, and report-only disposition.
-The [lifecycle loop](../agent-loop/operation/reusable-artifact-capability-lifecycle/reusable-artifact-capability-lifecycle-governance-structure.md)
-does not install, connect, authenticate, invoke, promote, retire, or remove a
-capability.
-
-## Start With One Intent
-
-Use the [generated operating router](./registry/start-here.md) to select one
-intent and only the contracts required for the current mode, stage, role,
-risk/effect class, tool family, conformance question, or runtime-consumer
-question. Stop when its owner contract answers the question.
+## Resolve Before Composition
 
 Before material work:
 
-1. resolve the effective six-mode decision;
-2. preserve unknown, conflicting, and unavailable facts;
+1. resolve the current six-mode decision through
+   [Pre-Route Workflow Resolution](./components/execution-routing/pre-route-workflow-resolution.md) and
+   the native
+   [six-mode routing policy](./components/execution-routing/patterns/six-mode-execution-routing/routing-policy.json)
+   and its checked Python decision engine;
+2. preserve missing, conflicting, stale, and unavailable facts;
 3. keep ownership, capability, authority, admission, validation, acceptance,
-   delivery, and settlement separate; and
-4. stop on an unknown material owner, unresolved authority, stale digest, or
+   delivery, and settlement separate;
+4. stop on an unknown material owner, unresolved authority, stale binding, or
    missing translation boundary.
 
-## Deeper Opt-In Views
+Routing evidence has no authority effect. Material execution still requires
+its separate ownership, phase, capability, effect, instruction-admission, and
+settlement decisions.
 
-- [by intent](./registry/by-intent.md)
-- [by domain](./registry/by-domain.md)
-- [by cross-domain relationship](./registry/by-cross-domain-relationship.md)
-- [by responsibility owner](./registry/by-responsibility-owner.md)
-- [by lifecycle](./registry/by-lifecycle.md)
-- [by pattern](./registry/by-pattern.md)
-- [by operation stage](./registry/by-stage.md)
-- [by effective mode](./registry/by-effective-mode.md)
-- [by role](./registry/by-role.md)
-- [by risk/effect class](./registry/by-risk-effect.md)
-- [by tool family](./registry/by-tool-family.md)
-- [by conformance](./registry/by-conformance.md)
-- [by runtime consumer](./registry/by-runtime-consumer.md)
-- [by report topic](./registry/by-report-topic.md)
-- [tracked-file admission diagnostics](./registry/by-admission.md)
+## Choose One Primary Owner
 
-Use the [exhaustive compatibility registry](./registry/loop-artifact-index.md)
-only for exhaustive lookup. Candidate plans and history stay opt-in.
+| Intent                                                                                                   | Primary owner                                                                                                                                                |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| define one cohesive functional requirement, Loop lifecycle, local ports, roles, Gates, and completion    | [Reusable Agent Loop Specification](../agent-loop/spec/README.md) and its native Loop unit                                                                   |
+| compose two or more reusable Loops through ordering, branching, handoff, join, and convergence           | [Workflow Specification](../workflows/spec/README.md) and its native Workflow unit                                                                           |
+| define a reusable Agent Profile, Agent Architecture, or Agent Context                                    | [Reusable Agent Artifact Specification](../agents/spec/README.md)                                                                                            |
+| define bounded dynamic role selection, dispatch, aggregation, and resource settlement                    | [Reusable Agent Swarm Specification](../agent-swarms/spec/README.md)                                                                                         |
+| package exact native Skills, Tools, MCPs, and Apps for reusable host projection and distribution         | [Reusable Artifact Plugin Specification](../plugins/spec/README.md), while native owners and Tool Capability Resolution remain authoritative                 |
+| compose reusable or dynamic Agent responsibilities                                                       | [Agent Composition Governance](../agents/spec/agent-composition-governance.md)                                                                               |
+| define reusable Gate meaning and native Gate unit                                                        | [Reusable Gate Specification](../gates/spec/README.md)                                                                                                       |
+| define reusable Hook timing and attach it to reusable Gate evaluation                                    | [Reusable Gate Hook Protocols](../gates/hooks/README.md) and the owning native Gate definition                                                               |
+| bind Gate meaning to an exact Loop or Workflow transition                                                | the consuming Loop or Workflow, constrained by [Engineering Gate Governance](../gates/spec/engineering-gate-governance.md)                                   |
+| classify framework, team, or personal Loop scope                                                         | [Loop Scope Hierarchy Knowledge](../knowledge/architecture/loop-scope-hierarchy-governance.md)                                                               |
+| assess reuse, external qualification, composition, or construction                                       | [Reusable Artifact Improvement Governance](../agent-loop/improvement/reusable-artifact-capability-lifecycle/reusable-artifact-improvement-governance.md)     |
+| use sanitized provider or external-domain facts                                                          | `artifacts/external/**`                                                                                                                                      |
+| govern generated runtime evidence                                                                        | [Runtime Artifact Governance](./spec/runtime-artifact-governance.md) and runtime artifact boundaries                                                         |
+| define reusable routing, Workflow-pattern, or coordination policy                                        | its owning [Loop Architecture Component](./components/README.md), with the policy body under that Component's `patterns/**`                                  |
+| project task-domain meaning into Workflow, topology, coordination, and reusable-pattern-gap requirements | [Work Pattern Context Resolution](./components/work-pattern-context-resolution/README.md); business truth remains with Knowledge or the product-domain owner |
+| implement deterministic selection, closure, or reassessment inside its high-level responsibility         | the owning [Loop Architecture Component](./components/README.md) and its local `algorithms/**` unit                                                          |
+| inject patterns, Agent Architecture, Agent Swarm, and local mechanisms into a high-level controller      | [Loop Architecture Components](./components/README.md) and [Compositions](./compositions/README.md)                                                          |
+| assess prompt-to-engineering-context, runtime-adapter, settlement, and migration realizability           | [Loop Architecture Realizability Assessment](../../docs/architecture/loop-architecture-realizability-assessment.md) and its Engineering Evaluation profile   |
 
-## Safety And Privacy Boundary
+The former `package/**` and `core/**` compatibility roots are removed.
+Cross-family invariants live under [Framework Specifications](./spec/README.md),
+reusable claims and decision context live under `artifacts/knowledge/**`, and
+deterministic routing lives with its owning Component. Functional requirements,
+checks, policies, and examples belong to their native artifact family.
 
-`artifacts/loop-architecture/evidence/**` and `artifacts/review/**` are retired,
-absent compatibility roots, never default/current/new-output destinations.
-Their exact portable history and one-way relocation map are available through
-the [Phase 50 migration report](../../docs/report/loop-architecture-artifact-migration/phase-50-migration-candidate.md).
-Tracked routes must not contain prompt bodies, transcripts, private reasoning,
-credentials, personal data, absolute local paths, or mutable runtime handles.
-The central no-write checker set is discovered from the
-[Loop Architecture checker registry](./package/tool-adapter-contract/vocabularies/loop-architecture-checker-registry.json);
-package-local checker existence alone does not prove central or CI execution.
+## Engineering Decision-Support Boundary
 
-The [Documentation Surface Contract](./package/documentation-surface-contract/README.md)
-owns this report-only projection and its deterministic checks. Its passing
-checker does not make this candidate accepted or runtime-effective.
+Material engineering tradeoffs remain owned by the
+[Engineering Operating Model](../../docs/architecture/engineering-operating-model.md).
+Loop contracts may carry an accepted decision ref but do not choose stakeholder
+value or acceptance criteria.
 
-## Realization And Optimization
+## Composition Boundaries
 
-Use [Artifact Realization And Optimization Governance](./core/artifact-realization-optimization-governance.md)
-when comparing an authored plan with generated evidence, reconciling a legacy
-phase-root, selecting incremental checks, deciding safe cache reuse, bounding
-property overhead, or defining improvement observations. The flow preserves
-historical conclusions while keeping present-day qualification explicit.
+A functional requirement has one primary owning Loop. The high-level Workflow
+composes Loops and typed port handoffs. The primary Loop retains its local
+lifecycle, Agent Architecture, Agent profiles or dynamic Agent binding, Gate
+bindings, recovery, completion, and settlement criteria.
+
+Task-domain language is runtime input, not a reason to grow a global pattern
+catalog. Work Pattern Context Resolution uses a staged decision rubric to
+preserve purpose, outcomes, invariants, collaborators, contribution shape,
+dependency, ownership, agreement, and recovery requirements. Existing
+Workflow, Architecture, Swarm, coordination, Loop, Skill, Plugin, and dynamic
+composition coverage is tested first. A residual pattern remains a bounded
+dynamic Artifact until repeated cross-context evidence and the native owner's
+independent lifecycle decision qualify it.
+
+Reusable Agent Architecture defines static role topology. Reusable Agent Swarm
+policy may define bounded dynamic selection and operation over that topology;
+the consuming Loop still owns activation, authority narrowing, and runtime
+settlement evidence.
+
+An Agency-aware Agent remains the bounded objective-owning execution subject.
+Architecture and Swarm coordinators may coordinate, aggregate, and settle
+resources but do not replace subject-local planning, qualified capability
+selection, material-change reassessment, or outcome accountability.
+
+When declarative artifacts cannot realize a requirement, first consider a
+qualified Plugin that packages compatible native refs, then bind a qualified
+Skill, Tool, MCP surface, or external capability through an application port.
+Plugin selection is packaging/reuse evidence, not a fallback kind or Tool
+admission.
+The binding supports execution but never supplies assignment, permission,
+availability, acceptance, or authority. Provider facts belong under
+`artifacts/external/**`; credentials, sessions, mutable availability, raw
+responses, and effect attempts remain runtime-private.
+
+## Navigation
+
+Use the generated
+[reusable artifact inventory](./registry/reusable-artifact-inventory.json) and
+[by-kind view](./registry/by-reusable-artifact-kind.md) only as report-only
+discovery projections. They are not catalogs, routing owners, compatibility
+indexes, or independently reusable responsibility owners. Resolve an artifact
+through its native family and authored contract.
+
+## Safety And Validation
+
+Tracked reusable artifacts must not contain prompt bodies, transcripts, private
+reasoning, credentials, personal data, absolute local paths, or mutable runtime
+handles. Current phase state, runtime consumers, provider availability,
+worktree facts, reviews, acceptance, and settlement are discovered evidence and
+must be refreshed from their owners.
+
+New artifacts use the checker owned by their native family specification.
+Component-owned native algorithms additionally require their Python unit tests,
+structured research trace, and exact deterministic evaluation cases to pass.
+The new pattern, component, algorithm, and composition surfaces do not use
+package-era checkers or generators.
+Passing a schema, checker, generated-view, or registry test proves only its
+declared structural boundary; it grants no execution, effect, acceptance,
+integration, publication, or settlement authority.
+
+For a prompt-driven runtime claim, also require the
+[realizability profile](../agent-loop/assessment/engineering-evaluation/profiles/loop-architecture-realizability.profile.json).
+Source conformance does not prove that product prompt ingress supplies the
+declared engineering context or that runtime preparation consumes Composition
+outputs.

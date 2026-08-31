@@ -10,7 +10,7 @@ The goal is not to create an interface for every gateway class.
 The goal is to identify where prompt-run mediation, route mediation, pre-execution interruption, workspace approval, coordination, status projection, and transport publishing should collaborate so that gateway application use cases become thinner and the module stops duplicating `conversation` or `agent-runtime` responsibilities.
 
 This document follows the guidance in
-[typescript-interface-usecase-design](../../skills/typescript-interface-usecase-design.md).
+[typescript-interface-usecase-design](../../../artifacts/agents/engineering/skill/source-driven-development/references/typescript-interface-usecase-design.md).
 
 ## Design Position
 
@@ -70,18 +70,18 @@ negotiation.settlement(): NegotiationSettlement;
 
 Candidate read value objects:
 
-| Root | Read method | Returned value object | Reused by |
-|---|---|---|---|
-| `PromptRun` | `executionReadiness()` | `PromptRunExecutionReadiness` | route execution, runtime preparation, pre-execution interruption |
-| `PromptRun` | `statusView()` | `PromptRunStatusView` | socket status snapshot, runtime inspection |
-| `PromptRun` | `streamState()` | `PromptRunStreamState` | reply streaming, trace projection |
-| `PromptRoute` | `executionAuthority()` | `RouteExecutionAuthority` | runtime handoff, approval and negotiation opening |
-| `RoutingContext` | `summary()` | `RoutingContextSummary` | structured route judgement, debug projection |
-| `RoutingContext` | `evidenceState()` | `RoutingEvidenceState` | context evidence continuation, metrix observer |
-| `PreExecutionInterruption` | `waitingState()` | `PreExecutionWaitingState` | run patching, approval waiting response |
-| `WorkspaceApproval` | `resolutionState()` | `WorkspaceApprovalResolutionState` | CQRS handler, workspace edit workflow |
-| `NegotiationSession` | `settlement()` | `NegotiationSettlement` | coordination resolution workflow, run continuation |
-| `RunStatus` | `publicView()` | `RunStatusView` | websocket snapshots, runtime inspection |
+| Root                       | Read method            | Returned value object              | Reused by                                                        |
+| -------------------------- | ---------------------- | ---------------------------------- | ---------------------------------------------------------------- |
+| `PromptRun`                | `executionReadiness()` | `PromptRunExecutionReadiness`      | route execution, runtime preparation, pre-execution interruption |
+| `PromptRun`                | `statusView()`         | `PromptRunStatusView`              | socket status snapshot, runtime inspection                       |
+| `PromptRun`                | `streamState()`        | `PromptRunStreamState`             | reply streaming, trace projection                                |
+| `PromptRoute`              | `executionAuthority()` | `RouteExecutionAuthority`          | runtime handoff, approval and negotiation opening                |
+| `RoutingContext`           | `summary()`            | `RoutingContextSummary`            | structured route judgement, debug projection                     |
+| `RoutingContext`           | `evidenceState()`      | `RoutingEvidenceState`             | context evidence continuation, metrix observer                   |
+| `PreExecutionInterruption` | `waitingState()`       | `PreExecutionWaitingState`         | run patching, approval waiting response                          |
+| `WorkspaceApproval`        | `resolutionState()`    | `WorkspaceApprovalResolutionState` | CQRS handler, workspace edit workflow                            |
+| `NegotiationSession`       | `settlement()`         | `NegotiationSettlement`            | coordination resolution workflow, run continuation               |
+| `RunStatus`                | `publicView()`         | `RunStatusView`                    | websocket snapshots, runtime inspection                          |
 
 ## Interface Selection Rules
 
@@ -185,32 +185,32 @@ import type { AgentRuntimeDriver } from '@collab/feature-agent-runtime/runtime-o
 
 ## External Use-Case Capability Map
 
-| Capability | Participating domains | Root candidate | Output |
-|---|---|---|---|
-| Accept a chat prompt | Prompt Run, Routing Context, Conversation Bridge | `PromptRun` | opened run, request ref, task ref |
-| Assemble routing material | Routing Context, Quality Evidence, Runtime Profile | `RoutingContext` | structured routing context snapshot |
-| Bridge conversation route to runtime | Prompt Route, Prompt Run, Runtime Bridge | `PromptRoute` plus `PromptRun` | route execution handoff |
-| Start runtime execution | Prompt Run, Runtime Bridge, Run Status | `PromptRun` | orchestrator/sub-agent run start, traces |
-| Handle pre-execution interruption | Pre-Execution Interruption, Prompt Run, Client Projection | `PreExecutionInterruption` | waiting or completed run patch |
-| Resolve workspace approval | Workspace Approval, Prompt Run, Client Projection | `WorkspaceApproval` | accepted, rejected, or cancelled run state |
-| Resolve negotiation or coordination | Negotiation, Prompt Run, Context Evidence Continuation | `NegotiationSession` | settlement, continuation command |
-| Stream runtime activity | Run Status, Prompt Reply, Client Projection | `RunStatus` | socket event stream and final answer |
-| Inspect runtime state | Run Status, Quality Observation, Coordination | `RunStatus` | public inspection view |
-| Recover continuation | Prompt Run, Session Continuation, Handoff Reload | `PromptRun` | recovered request and context evidence command |
+| Capability                           | Participating domains                                     | Root candidate                 | Output                                         |
+| ------------------------------------ | --------------------------------------------------------- | ------------------------------ | ---------------------------------------------- |
+| Accept a chat prompt                 | Prompt Run, Routing Context, Conversation Bridge          | `PromptRun`                    | opened run, request ref, task ref              |
+| Assemble routing material            | Routing Context, Quality Evidence, Runtime Profile        | `RoutingContext`               | structured routing context snapshot            |
+| Bridge conversation route to runtime | Prompt Route, Prompt Run, Runtime Bridge                  | `PromptRoute` plus `PromptRun` | route execution handoff                        |
+| Start runtime execution              | Prompt Run, Runtime Bridge, Run Status                    | `PromptRun`                    | orchestrator/sub-agent run start, traces       |
+| Handle pre-execution interruption    | Pre-Execution Interruption, Prompt Run, Client Projection | `PreExecutionInterruption`     | waiting or completed run patch                 |
+| Resolve workspace approval           | Workspace Approval, Prompt Run, Client Projection         | `WorkspaceApproval`            | accepted, rejected, or cancelled run state     |
+| Resolve negotiation or coordination  | Negotiation, Prompt Run, Context Evidence Continuation    | `NegotiationSession`           | settlement, continuation command               |
+| Stream runtime activity              | Run Status, Prompt Reply, Client Projection               | `RunStatus`                    | socket event stream and final answer           |
+| Inspect runtime state                | Run Status, Quality Observation, Coordination             | `RunStatus`                    | public inspection view                         |
+| Recover continuation                 | Prompt Run, Session Continuation, Handoff Reload          | `PromptRun`                    | recovered request and context evidence command |
 
 ## Reusable Collaboration Domains
 
-| Domain | Reused by | Notes |
-|---|---|---|
-| Prompt Run | all gateway prompt use cases | owns service-facing run lifecycle and client-visible state |
-| Prompt Route | route preparation, runtime handoff, negotiation | bridges conversation route contracts to runtime execution |
-| Routing Context | structured routing, context debugging, RAG evidence | assembles gateway-local context material without owning route semantics |
-| Pre-Execution Interruption | approval, handoff review, context request, guardrail | represents the client-visible state before execution continues |
-| Workspace Approval | workspace edit approval and rejection | mediates approval state and approved edit adapter invocation |
-| Negotiation | route control, coordination response, context evidence continuation | collects and resolves user/sub-agent decisions |
-| Run Status | runtime inspection, status snapshot, cancellation, quality | projects orchestrator/sub-agent/client-visible run state |
-| Prompt Reply | model reply, runtime reply, status report reply | normalizes reply delivery and completion |
-| Session Continuation | context evidence continuation, handoff reload | connects request refs, task refs, and continuation commands |
+| Domain                     | Reused by                                                           | Notes                                                                   |
+| -------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Prompt Run                 | all gateway prompt use cases                                        | owns service-facing run lifecycle and client-visible state              |
+| Prompt Route               | route preparation, runtime handoff, negotiation                     | bridges conversation route contracts to runtime execution               |
+| Routing Context            | structured routing, context debugging, RAG evidence                 | assembles gateway-local context material without owning route semantics |
+| Pre-Execution Interruption | approval, handoff review, context request, guardrail                | represents the client-visible state before execution continues          |
+| Workspace Approval         | workspace edit approval and rejection                               | mediates approval state and approved edit adapter invocation            |
+| Negotiation                | route control, coordination response, context evidence continuation | collects and resolves user/sub-agent decisions                          |
+| Run Status                 | runtime inspection, status snapshot, cancellation, quality          | projects orchestrator/sub-agent/client-visible run state                |
+| Prompt Reply               | model reply, runtime reply, status report reply                     | normalizes reply delivery and completion                                |
+| Session Continuation       | context evidence continuation, handoff reload                       | connects request refs, task refs, and continuation commands             |
 
 ## Candidate Bounded Contexts
 
@@ -500,34 +500,34 @@ It should project from run registry snapshots and related gateway state.
 
 ## Domain Object Role Table
 
-| Object | DDD role | Collaboration role | Responsibilities |
-|---|---|---|---|
-| `PromptRun` | root | gateway prompt lifecycle owner | open, route, wait, execute, complete, fail, cancel |
-| `PromptRoute` | root or entity | route mediation owner | bridge route contract to runtime execution authority |
-| `RoutingContext` | root | routing material owner | assemble evidence and expose summaries |
-| `PreExecutionInterruption` | root or value object | waiting/completion projection owner | convert interruption into run patch, reply, trace |
-| `WorkspaceApproval` | root | approval lifecycle owner | settle workspace edit approval and expose run impact |
-| `NegotiationSession` | root | coordination mediation owner | collect responses and produce settlement |
-| `RunStatus` | root or projection root | client status owner | produce runtime inspection and socket snapshot views |
-| `PromptReply` | value object | reply delivery descriptor | chunk, completion, and final answer projection |
-| `RouteExecutionAuthority` | value object | route execution decision | explain whether runtime handoff may proceed |
-| `PromptRunExecutionReadiness` | value object | run readiness decision | expose blockers and execution allowance |
-| `PreExecutionWaitingState` | value object | interruption result | explain waiting vs completed state |
-| `NegotiationSettlement` | value object | resolution result | expose continuation, cancellation, or approval effects |
-| `GatewayPublisher` | domain service contract | client event publication coordination | publish snapshots without leaking socket objects into domain |
-| `PromptRunFactory` | factory | root creation and rehydration | create or rehydrate `PromptRun` only |
+| Object                        | DDD role                | Collaboration role                    | Responsibilities                                             |
+| ----------------------------- | ----------------------- | ------------------------------------- | ------------------------------------------------------------ |
+| `PromptRun`                   | root                    | gateway prompt lifecycle owner        | open, route, wait, execute, complete, fail, cancel           |
+| `PromptRoute`                 | root or entity          | route mediation owner                 | bridge route contract to runtime execution authority         |
+| `RoutingContext`              | root                    | routing material owner                | assemble evidence and expose summaries                       |
+| `PreExecutionInterruption`    | root or value object    | waiting/completion projection owner   | convert interruption into run patch, reply, trace            |
+| `WorkspaceApproval`           | root                    | approval lifecycle owner              | settle workspace edit approval and expose run impact         |
+| `NegotiationSession`          | root                    | coordination mediation owner          | collect responses and produce settlement                     |
+| `RunStatus`                   | root or projection root | client status owner                   | produce runtime inspection and socket snapshot views         |
+| `PromptReply`                 | value object            | reply delivery descriptor             | chunk, completion, and final answer projection               |
+| `RouteExecutionAuthority`     | value object            | route execution decision              | explain whether runtime handoff may proceed                  |
+| `PromptRunExecutionReadiness` | value object            | run readiness decision                | expose blockers and execution allowance                      |
+| `PreExecutionWaitingState`    | value object            | interruption result                   | explain waiting vs completed state                           |
+| `NegotiationSettlement`       | value object            | resolution result                     | expose continuation, cancellation, or approval effects       |
+| `GatewayPublisher`            | domain service contract | client event publication coordination | publish snapshots without leaking socket objects into domain |
+| `PromptRunFactory`            | factory                 | root creation and rehydration         | create or rehydrate `PromptRun` only                         |
 
 ## Bounded Context Composition
 
-| Bounded context | Root | Collaborators | Cross-module inputs | Public outputs |
-|---|---|---|---|---|
-| Prompt Run | `PromptRun` | `PromptRoute`, `PromptReply`, `RunStatus` | conversation route snapshot, runtime preparation output | run snapshot, status view, stream state |
-| Routing Mediation | `RoutingContext` | route judgement, knowledge evidence, quality signals | team settings, runtime profile, RAG evidence, quality snapshot | routing context snapshot, summary |
-| Route Execution | `PromptRoute` | execution authority, coordination plan, runtime handoff | conversation route contract, runtime readiness output | route execution handoff |
-| Interruption | `PreExecutionInterruption` | reply delivery, run patch, trace intent | context review, approval decision, runtime gate result | interruption snapshot, run patch |
-| Approval | `WorkspaceApproval` | edit plan, run impact, approval resolution | workspace edit plan, pending approval command | approval snapshot, run impact |
-| Negotiation | `NegotiationSession` | settlement, coordination view, continuation | conversation coordination snapshot, runtime continuation requirement | settlement, coordination projection |
-| Status Projection | `RunStatus` | approvals, negotiations, quality, traces | run registry snapshots, quality observation | public status view, inspection output |
+| Bounded context   | Root                       | Collaborators                                           | Cross-module inputs                                                  | Public outputs                          |
+| ----------------- | -------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------- |
+| Prompt Run        | `PromptRun`                | `PromptRoute`, `PromptReply`, `RunStatus`               | conversation route snapshot, runtime preparation output              | run snapshot, status view, stream state |
+| Routing Mediation | `RoutingContext`           | route judgement, knowledge evidence, quality signals    | team settings, runtime profile, RAG evidence, quality snapshot       | routing context snapshot, summary       |
+| Route Execution   | `PromptRoute`              | execution authority, coordination plan, runtime handoff | conversation route contract, runtime readiness output                | route execution handoff                 |
+| Interruption      | `PreExecutionInterruption` | reply delivery, run patch, trace intent                 | context review, approval decision, runtime gate result               | interruption snapshot, run patch        |
+| Approval          | `WorkspaceApproval`        | edit plan, run impact, approval resolution              | workspace edit plan, pending approval command                        | approval snapshot, run impact           |
+| Negotiation       | `NegotiationSession`       | settlement, coordination view, continuation             | conversation coordination snapshot, runtime continuation requirement | settlement, coordination projection     |
+| Status Projection | `RunStatus`                | approvals, negotiations, quality, traces                | run registry snapshots, quality observation                          | public status view, inspection output   |
 
 ## Cross-Module Collaboration Rules
 
@@ -635,7 +635,10 @@ Application use cases should move toward this flow:
 ```ts
 const run = promptRunFactory.create(openingInput);
 const routingContext = routingContextAssembly.assemble(requestSnapshot);
-const route = routeMediation.prepare({ run: run.snapshot(), routingContext: routingContext.snapshot() });
+const route = routeMediation.prepare({
+  run: run.snapshot(),
+  routingContext: routingContext.snapshot(),
+});
 
 run.attachRoute(route);
 
@@ -920,7 +923,7 @@ Current alignment notes:
 - route execution now receives run access through the named
   `PromptRunRouteExecutionRunAccess` contract instead of repeating
   `RunOpeningCollaboration & RuntimeClaimBindingCollaboration &
-  PromptRunLookupReader` at use-case boundaries.
+PromptRunLookupReader` at use-case boundaries.
 - response completion flows now use named run collaboration contracts such as
   `RuntimeTextExecutionCollaboration`, `StatusReportCompletionCollaboration`,
   and `ModelReplyCompletionCollaboration`, so chat prompt use cases no longer

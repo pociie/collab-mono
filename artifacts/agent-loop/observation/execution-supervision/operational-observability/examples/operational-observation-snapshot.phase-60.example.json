@@ -1,0 +1,74 @@
+{
+  "kind": "operational-observation-snapshot/v1",
+  "snapshotId": "phase-60-runtime-parity-metric-projection",
+  "observedAt": "2026-08-23T08:10:00Z",
+  "scope": {
+    "repositoryRef": "repo:collab-mono",
+    "objectiveRefs": ["sha256:1111111111111111111111111111111111111111111111111111111111111111"],
+    "planRevisionRefs": ["sha256:431a14b00260fec5547eed9d9892fbfd664326a6073c9910e2c14abdf02ab58b"],
+    "window": {
+      "startedAt": "2026-08-23T08:00:00Z",
+      "endedAt": "2026-08-23T08:05:00Z"
+    },
+    "populations": [
+      {
+        "entityKind": "critical_join",
+        "includedCount": 12,
+        "excludedCount": 0,
+        "exclusionReasonCodes": []
+      }
+    ]
+  },
+  "sourceAdapters": [
+    {
+      "adapterRef": "offline:runtime-parity-checker",
+      "sourceKind": "validation",
+      "collectionMode": "derived",
+      "capturedAt": "2026-08-23T08:05:00Z",
+      "sourceRefs": ["sha256:2222222222222222222222222222222222222222222222222222222222222222"]
+    }
+  ],
+  "dataQuality": {
+    "freshness": "current",
+    "sourceCompleteness": 0.25,
+    "joinCoverage": 0.25,
+    "clockQuality": "unknown",
+    "limitationCodes": ["offline_fixture_only", "live_runtime_unavailable"]
+  },
+  "observations": [
+    {
+      "observationId": "phase-60-critical-join-coverage",
+      "metricId": "quality.runtime_parity_join_coverage_ratio",
+      "family": "quality",
+      "aggregationOperator": "latest",
+      "dimensions": {
+        "observation_role": "candidate",
+        "outcome": "unavailable"
+      },
+      "value": 0.25,
+      "unit": "ratio",
+      "quality": "derived",
+      "sourceRefs": ["sha256:3333333333333333333333333333333333333333333333333333333333333333"],
+      "limitationCodes": ["critical_live_joins_unavailable"],
+      "numerator": 3,
+      "denominator": 12
+    }
+  ],
+  "signals": [
+    {
+      "signalId": "phase-60-runtime-parity-baseline",
+      "metricRefs": ["phase-60-critical-join-coverage"],
+      "state": "baseline",
+      "interpretationCode": "typed_unavailable_baseline",
+      "recommendationCode": "preserve_runtime_hold",
+      "guardrailRefs": ["phase-60-authority-none"],
+      "authorityEffect": "none"
+    }
+  ],
+  "privacy": {
+    "classification": "opaque_refs",
+    "containsSensitiveData": false,
+    "highCardinalityRefsExternalized": true
+  },
+  "authorityEffect": "none"
+}

@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/agent-loop/meta/requirement-context-handoff/receiver-understanding-alignment/input.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "resolution", "receiverProjection", "expectedActionRefs", "coordination"],
+  "properties": {
+    "kind": { "const": "receiver-understanding-alignment-request/v1" },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decisionRef",
+        "decisionDigest",
+        "status",
+        "sourceSubjectRef",
+        "targetSubjectRef",
+        "statements"
+      ],
+      "properties": {
+        "decisionRef": { "$ref": "#/$defs/ref" },
+        "decisionDigest": { "$ref": "#/$defs/digest" },
+        "status": { "enum": ["resolved", "await_acknowledgement"] },
+        "sourceSubjectRef": { "$ref": "#/$defs/ref" },
+        "targetSubjectRef": { "$ref": "#/$defs/ref" },
+        "statements": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/resolutionStatement" }
+        }
+      }
+    },
+    "receiverProjection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "projectionRef",
+        "resolutionDigest",
+        "receiverSubjectRef",
+        "producerEvidenceRef",
+        "interpretations",
+        "introducedMeaningRefs",
+        "intendedActionRefs"
+      ],
+      "properties": {
+        "projectionRef": { "$ref": "#/$defs/ref" },
+        "resolutionDigest": { "$ref": "#/$defs/digest" },
+        "receiverSubjectRef": { "$ref": "#/$defs/ref" },
+        "producerEvidenceRef": { "$ref": "#/$defs/ref" },
+        "interpretations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/interpretation" }
+        },
+        "introducedMeaningRefs": { "$ref": "#/$defs/refs" },
+        "intendedActionRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "expectedActionRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+    "coordination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "round",
+        "maximumRounds",
+        "maximumSameFingerprintRounds",
+        "previousAlignmentDigest",
+        "previousUnresolvedFingerprint",
+        "sameFingerprintCount",
+        "clarificationResponseRef"
+      ],
+      "properties": {
+        "round": { "type": "integer", "minimum": 1 },
+        "maximumRounds": { "type": "integer", "minimum": 1 },
+        "maximumSameFingerprintRounds": { "type": "integer", "minimum": 1 },
+        "previousAlignmentDigest": { "oneOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+        "previousUnresolvedFingerprint": {
+          "oneOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }]
+        },
+        "sameFingerprintCount": { "type": "integer", "minimum": 0 },
+        "clarificationResponseRef": { "oneOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] }
+      }
+    }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "pattern": "^\\S+$" },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "resolutionStatement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statementId",
+        "meaningRef",
+        "boundedContextRef",
+        "contextSliceRef",
+        "required",
+        "excludedMeaningRefs"
+      ],
+      "properties": {
+        "statementId": { "$ref": "#/$defs/ref" },
+        "meaningRef": { "$ref": "#/$defs/ref" },
+        "boundedContextRef": { "$ref": "#/$defs/ref" },
+        "contextSliceRef": { "$ref": "#/$defs/ref" },
+        "required": { "type": "boolean" },
+        "excludedMeaningRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "interpretation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statementId",
+        "meaningRef",
+        "boundedContextRef",
+        "contextSliceRef",
+        "disposition",
+        "preservedExcludedMeaningRefs",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "statementId": { "$ref": "#/$defs/ref" },
+        "meaningRef": { "$ref": "#/$defs/ref" },
+        "boundedContextRef": { "$ref": "#/$defs/ref" },
+        "contextSliceRef": { "$ref": "#/$defs/ref" },
+        "disposition": { "enum": ["understood", "qualified", "uncertain", "rejected"] },
+        "preservedExcludedMeaningRefs": { "$ref": "#/$defs/refs" },
+        "evidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    }
+  }
+}

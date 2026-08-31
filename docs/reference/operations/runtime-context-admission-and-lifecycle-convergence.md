@@ -46,14 +46,14 @@ resources without fresh receipts.
 
 ## Sources And Provenance
 
-| Source ID                   | Authority                   | Locator                                                                                                  | Supports                                  | Limitations                               |
-| --------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ----------------------------------------- |
-| `source:intake-v2`          | owner contract              | `artifacts/agent-loop/operation/issue-worktree-orchestration/schemas/issue-execution-intake.schema.json` | executable admission shape                | Report-only checker does not dispatch.    |
-| `source:knowledge-contract` | framework contract          | `artifacts/loop-architecture/package/knowledge-context-contract/README.md`                               | portable knowledge and authority limits   | Local runtime locators are adapter facts. |
-| `source:workflow`           | project owner document      | `docs/operations/agent-workflow.md`                                                                      | worktree and execution routing            | Runtime state must be reread.             |
-| `source:supervision`        | framework/project procedure | `artifacts/loop-architecture/hooks/session-execution-supervision.md`                                     | structured completion and acknowledgement | Adapter capability must be observed.      |
-| `source:post-completion`    | loop contract               | `artifacts/agent-loop/operation/post-completion-reconciliation/loop.yaml`                                | completion axes and close fan-in          | Runtime adoption is separate.             |
-| `source:problem-report`     | sanitized observation       | `docs/report/runtime-context-and-lifecycle-convergence/problem.md`                                       | incident population and failure modes     | Snapshot, not live status.                |
+| Source ID                   | Authority                   | Locator                                                                                                | Supports                                  | Limitations                               |
+| --------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------- | ----------------------------------------- |
+| `source:intake-v2`          | owner contract              | `artifacts/agent-loop/work/issue-worktree-orchestration/schemas/issue-execution-intake.schema.json`    | executable admission shape                | Report-only checker does not dispatch.    |
+| `source:knowledge-contract` | framework contract          | `artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md`          | portable knowledge and authority limits   | Local runtime locators are adapter facts. |
+| `source:workflow`           | project owner document      | `docs/operations/agent-workflow.md`                                                                    | worktree and execution routing            | Runtime state must be reread.             |
+| `source:supervision`        | framework/project procedure | `artifacts/agent-loop/observation/execution-supervision/execution-supervision-governance-structure.md` | structured completion and acknowledgement | Adapter capability must be observed.      |
+| `source:post-completion`    | loop contract               | `artifacts/agent-loop/observation/post-completion-reconciliation/loop.yaml`                            | completion axes and close fan-in          | Runtime adoption is separate.             |
+| `source:problem-report`     | sanitized observation       | `docs/report/runtime-context-and-lifecycle-convergence/problem.md`                                     | incident population and failure modes     | Snapshot, not live status.                |
 
 ## Three Context Tiers
 
@@ -283,10 +283,10 @@ writer until the enforcement boundary is explicitly promoted.
 - [Agent workflow](../../operations/agent-workflow.md)
 - [Problem report](../../report/runtime-context-and-lifecycle-convergence/problem.md)
 - [Solution ledger](../../report/runtime-context-and-lifecycle-convergence/solution.md)
-- [Issue worktree orchestration](../../../artifacts/agent-loop/operation/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md)
-- [Post-completion reconciliation](../../../artifacts/agent-loop/operation/post-completion-reconciliation/post-completion-reconciliation-governance-structure.md)
-- [Branch operation governance](../../../artifacts/loop-architecture/core/branch-operation-governance.md)
-- [Worktree settlement](../../../artifacts/loop-architecture/hooks/worktree-settlement.md)
+- [Issue worktree orchestration](../../../artifacts/agent-loop/work/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md)
+- [Post-completion reconciliation](../../../artifacts/agent-loop/observation/post-completion-reconciliation/post-completion-reconciliation-governance-structure.md)
+- [Branch operation governance](../../../artifacts/agent-loop/work/shared-worktree-coordination/branch-operation-governance.md)
+- [Worktree settlement](../../../artifacts/gates/hooks/worktree-settlement/hook.json)
 - [Source-control delivery phase](../../plan/agent-operation/runtime-context-lifecycle-convergence/phases/25-source-control-reconciliation-and-delivery.md)
 
 ## Retrieval Cues

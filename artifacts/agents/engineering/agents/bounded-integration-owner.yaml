@@ -14,9 +14,9 @@ role:
     - explicit stage paths and clean source base
     - widened validation and commit policy
   skills:
-    - ../../../loop-architecture/core/slice-delivery-observability-governance.md
-    - ../../../loop-architecture/core/source-control-governance.md
-    - ../../../loop-architecture/hooks/slice-delivery-checkpoint.md
+    - ../../../agent-loop/work/session-slice-delivery/slice-delivery-observability-governance.md
+    - ../../../agent-loop/work/shared-worktree-coordination/source-control-governance.md
+    - ../../../gates/hooks/slice-delivery-checkpoint/hook.json
   stop_conditions:
     - accepted digest or transferred claim changed
     - integration requires a content edit or an undeclared stage path

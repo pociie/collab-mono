@@ -1,0 +1,26 @@
+{
+  "kind": "gate-definition/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "gate:requirement_admission",
+  "subjectClass": "loop_entry",
+  "evaluatorRef": "evaluator:functional-requirement-intake/v1",
+  "policyRef": "policy:requirement-objective-scope-unknowns/v1",
+  "normalizedStates": [
+    "unresolved",
+    "open",
+    "closed",
+    "held",
+    "routed_to_hitl",
+    "expired",
+    "unavailable",
+    "not_applicable"
+  ],
+  "lifetime": "requirement_revision",
+  "failurePolicy": "hold",
+  "exceptionPolicyRef": "exception-policy:no-authority-or-privacy-waiver/v1",
+  "requiredAuthorityClass": "authority:none",
+  "invalidationTriggers": ["objective_change", "requested_output_change", "scope_change"]
+}

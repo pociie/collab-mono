@@ -1,0 +1,65 @@
+{
+  "kind": "algorithm-mechanism-assessment-set/v1",
+  "schemaVersion": 1,
+  "assessmentSetId": "algorithm-assessment:evaluation-guided-artifact-improvement:2026-08-27",
+  "sourceRevision": "evaluation-guided-descent/v1",
+  "assessments": [
+    {
+      "assessmentId": "assessment:evaluation-guided-artifact-improvement",
+      "functionalRequirementRef": "requirement:propose-evaluation-guided-artifact-improvement",
+      "ownerRef": "owner:engineering-optimization-evaluation-guided-descent",
+      "effectClass": "none",
+      "authorityDecisionIncluded": false,
+      "gates": {
+        "authoritySeparated": true,
+        "typedInputs": true,
+        "invariantsDefined": true,
+        "failureStatesDefined": true,
+        "recoveryDefined": true,
+        "observabilityDefined": true,
+        "privacyBoundaryDefined": true,
+        "oracleAvailable": true,
+        "safeAbstentionDefined": true
+      },
+      "dimensions": {
+        "repetition": "high",
+        "scale": "high",
+        "constraintComplexity": "critical",
+        "concurrency": "low",
+        "statefulness": "low",
+        "errorImpact": "high",
+        "latencyPressure": "medium",
+        "auditNeed": "critical",
+        "semanticUncertainty": "high",
+        "driftRate": "high"
+      },
+      "algorithmFacts": {
+        "objectiveFunctionDefined": true,
+        "exactAlgorithmFeasible": false,
+        "modelAssistedAllowed": true
+      },
+      "evaluationPlan": {
+        "fixtureClasses": ["typical", "edge", "negative", "adversarial", "recovery", "metamorphic"],
+        "metricIds": [
+          "intent_protected_failure_count",
+          "affected_unresolved_intent_count",
+          "required_dimension_regression_count",
+          "target_dimension_median_gain",
+          "improved_task_fraction",
+          "distinct_domain_coverage",
+          "holdout_leakage_count",
+          "structural_cost"
+        ],
+        "shadowRequired": true,
+        "independentReviewState": "planned"
+      },
+      "evidenceRefs": [
+        "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-descent/contract.md",
+        "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-descent/algorithm.json",
+        "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-descent/tests/test_implementation.py",
+        "artifacts/knowledge/sources/evaluation-guided-artifact-optimization.md"
+      ]
+    }
+  ],
+  "authorityEffect": "none"
+}

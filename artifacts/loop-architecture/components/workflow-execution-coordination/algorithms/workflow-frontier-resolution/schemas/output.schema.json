@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "workflowRef",
+    "workflowRevision",
+    "status",
+    "readyNodeIds",
+    "activeNodeIds",
+    "waitingNodes",
+    "heldNodes",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "workflow-orchestration-decision/v1" },
+    "workflowRef": { "type": "string", "minLength": 1 },
+    "workflowRevision": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["running", "hold", "converged"] },
+    "readyNodeIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "activeNodeIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "waitingNodes": { "type": "array", "items": { "type": "object" } },
+    "heldNodes": { "type": "array", "items": { "type": "object" } },
+    "authorityEffect": { "const": "none" }
+  }
+}

@@ -3,7 +3,12 @@ profile:
   lifecycle_status: report_only_candidate
   owner_ref: owner:agent-operation
   review_triggers:
-    [output_contract_change, cli_capability_change, phase_topology_change, recurring_diagnostic_escape]
+    [
+      output_contract_change,
+      cli_capability_change,
+      phase_topology_change,
+      recurring_diagnostic_escape,
+    ]
   retirement: { replacement_ref: null, removal_gate: no_current_loop_binding }
 role:
   name: loop-operation-model-inspector
@@ -17,8 +22,8 @@ role:
     - output validator and acceptance-owner refs
   skills:
     - ../skill/loop-operation-modeling-cli/SKILL.md
-    - ../../../loop-architecture/package/tool-adapter-contract/README.md
-    - ../../../loop-architecture/package/operation-modeling-framework-contract/README.md
+    - ../../../agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md
+    - ../../../agent-loop/meta/loop-operation-model-inspection/contract.md
   stop_conditions:
     - CLI executable, capability, version, or output schema is unproven
     - target revision or input fingerprint changes during inspection

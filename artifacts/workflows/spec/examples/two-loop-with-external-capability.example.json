@@ -1,0 +1,176 @@
+{
+  "kind": "workflow-composition/v1",
+  "schemaVersion": 1,
+  "workflowId": "workflow:external-assisted-validation",
+  "revision": "v1-example",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:workflow-composition",
+  "purpose": "Compose context discovery and engineering evaluation while keeping external support behind qualified capability bindings.",
+  "requirementRefs": ["requirement:discover-context", "requirement:evaluate-candidate"],
+  "loopNodes": [
+    {
+      "id": "discover-context",
+      "loopRef": "artifacts/agent-loop/observation/runtime-context-discovery/loop.yaml",
+      "purpose": "Produce a bounded context packet.",
+      "ownedRequirementRefs": ["requirement:discover-context"],
+      "inputContractKinds": ["context-demand/v1"],
+      "outputContractKinds": ["execution-context/v1"]
+    },
+    {
+      "id": "evaluate-candidate",
+      "loopRef": "artifacts/agent-loop/assessment/engineering-evaluation/loop.yaml",
+      "purpose": "Evaluate the exact candidate against the accepted context.",
+      "ownedRequirementRefs": ["requirement:evaluate-candidate"],
+      "inputContractKinds": ["execution-context/v1", "evaluation-subject/v1"],
+      "outputContractKinds": ["engineering-evaluation/v1"]
+    }
+  ],
+  "entryNodeIds": ["discover-context"],
+  "terminalNodeIds": ["evaluate-candidate"],
+  "edges": [
+    {
+      "id": "context-to-evaluation",
+      "from": "discover-context",
+      "to": "evaluate-candidate",
+      "condition": "context assessment is sufficient for the declared evaluation claim",
+      "handoffContractRef": "artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md",
+      "gateBindingRefs": ["binding:context-sufficiency", "binding:evaluation-admission"],
+      "failurePolicy": "hold"
+    }
+  ],
+  "gateDefinitions": [
+    {
+      "id": "gate:context-sufficiency",
+      "definitionRef": "artifacts/gates/spec/README.md#gate-definition"
+    },
+    {
+      "id": "gate:evaluation-admission",
+      "definitionRef": "artifacts/gates/spec/README.md#gate-definition"
+    }
+  ],
+  "gateBindings": [
+    {
+      "id": "binding:context-sufficiency",
+      "gateDefinitionId": "gate:context-sufficiency",
+      "edgeId": "context-to-evaluation",
+      "subjectRef": "requirement:discover-context",
+      "failurePolicy": "held"
+    },
+    {
+      "id": "binding:evaluation-admission",
+      "gateDefinitionId": "gate:evaluation-admission",
+      "edgeId": "context-to-evaluation",
+      "subjectRef": "requirement:evaluate-candidate",
+      "failurePolicy": "closed"
+    }
+  ],
+  "realizationBindings": [
+    {
+      "requirementRef": "requirement:discover-context",
+      "primaryLoopNodeId": "discover-context",
+      "localWorkflowRef": "artifacts/agent-loop/observation/runtime-context-discovery/loop.yaml#workflow",
+      "agentArchitectureRef": "artifacts/agent-loop/observation/runtime-context-discovery/loop.yaml#agentComposition",
+      "agentProfileRefs": [
+        "artifacts/agents/agent-operation/agents/context-curator.yaml",
+        "artifacts/agents/engineering/agents/source-evidence-reviewer.yaml"
+      ],
+      "dynamicAgentContractRefs": [],
+      "gateBindingRefs": ["binding:context-sufficiency"],
+      "contractRefs": [
+        "artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md"
+      ],
+      "checkerRefs": [
+        "artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/scripts/check_knowledge_contract.py"
+      ],
+      "runtimeEvidenceContractRefs": [
+        "artifacts/agent-loop/observation/reasoning-evidence-retention/policy/runtime-evidence.policy.json"
+      ]
+    },
+    {
+      "requirementRef": "requirement:evaluate-candidate",
+      "primaryLoopNodeId": "evaluate-candidate",
+      "localWorkflowRef": "artifacts/agent-loop/assessment/engineering-evaluation/loop.yaml#workflow",
+      "agentArchitectureRef": "artifacts/agent-loop/assessment/engineering-evaluation/loop.yaml#agentComposition",
+      "agentProfileRefs": [],
+      "dynamicAgentContractRefs": ["artifacts/agents/spec/dynamic-agent-composition/contract.md"],
+      "gateBindingRefs": ["binding:evaluation-admission"],
+      "contractRefs": ["artifacts/agent-loop/assessment/engineering-evaluation/contract.md"],
+      "checkerRefs": [
+        "artifacts/agent-loop/assessment/engineering-evaluation/scripts/check_engineering_evaluation.cjs"
+      ],
+      "runtimeEvidenceContractRefs": [
+        "artifacts/agent-loop/observation/reasoning-evidence-retention/policy/runtime-evidence.policy.json"
+      ]
+    }
+  ],
+  "capabilityBindings": [
+    {
+      "id": "capability:context-selection-skill",
+      "requirementRef": "requirement:discover-context",
+      "kind": "skill",
+      "artifactRef": "artifacts/agents/agent-operation/skill/external-tool-surface-management/SKILL.md",
+      "applicationPortRef": "port:context-evidence-selection",
+      "qualificationRef": "qualification:project-skill-contract",
+      "effectClass": "none",
+      "fallback": "report_only",
+      "failurePolicy": "retain the missing capability as an explicit context gap"
+    },
+    {
+      "id": "capability:deterministic-evaluator",
+      "requirementRef": "requirement:evaluate-candidate",
+      "kind": "tool",
+      "artifactRef": "artifacts/agent-loop/assessment/engineering-evaluation/scripts/check_engineering_evaluation.cjs",
+      "applicationPortRef": "port:engineering-evaluation-check",
+      "qualificationRef": "qualification:repository-checker-current-revision",
+      "effectClass": "none",
+      "fallback": "fail_closed",
+      "failurePolicy": "do not emit a valid evaluation disposition"
+    },
+    {
+      "id": "capability:optional-provider-mcp",
+      "requirementRef": "requirement:discover-context",
+      "kind": "mcp",
+      "artifactRef": "artifact:mcp-binding:external-context-provider",
+      "applicationPortRef": "port:external-context-query",
+      "qualificationRef": "qualification:mcp-trust-and-capability-current",
+      "effectClass": "read_only",
+      "fallback": "manual",
+      "failurePolicy": "continue only with an explicitly sufficient local context"
+    },
+    {
+      "id": "capability:model-provider-facts",
+      "requirementRef": "requirement:evaluate-candidate",
+      "kind": "external_capability",
+      "artifactRef": "artifacts/external/model-provider/openai-gpt-5-6/external-artifact.json",
+      "applicationPortRef": "port:model-provider-catalog",
+      "qualificationRef": "qualification:external-artifact-current-and-compatible",
+      "effectClass": "none",
+      "fallback": "report_only",
+      "failurePolicy": "preserve provider capability as unavailable"
+    }
+  ],
+  "outputMappings": [
+    {
+      "requirementRef": "requirement:discover-context",
+      "producerLoopNodeId": "discover-context",
+      "outputContractRef": "artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md"
+    },
+    {
+      "requirementRef": "requirement:evaluate-candidate",
+      "producerLoopNodeId": "evaluate-candidate",
+      "outputContractRef": "artifacts/agent-loop/assessment/engineering-evaluation/contract.md"
+    }
+  ],
+  "completion": {
+    "convergenceContractRef": "artifacts/agent-loop/observation/post-completion-reconciliation/runtime-operation-convergence-contract.md",
+    "settlementContractRef": "artifacts/agent-loop/spec/runtime-artifact-bundle/contract.md",
+    "unresolvedPolicy": "emit_report_only_gap"
+  },
+  "guardrails": [
+    "no_runtime_state",
+    "no_implicit_authority",
+    "no_inline_provider_commands",
+    "one_primary_loop_owner_per_requirement"
+  ]
+}

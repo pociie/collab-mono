@@ -27,8 +27,8 @@ role:
   skills:
     - ../references/assurance-agent-operation.md
     - ../../../knowledge/governance/scope-aware-assurance-reviewer-competence.md
-    - ../../../loop-architecture/package/reviewer-competence-evaluation-contract/README.md
-    - ../../../loop-architecture/package/assurance-control-transition-contract/README.md
+    - ../../../agent-loop/assessment/agent-review/reviewer-competence/contract.md
+    - ../../../agent-loop/assessment/engineering-gate/assurance-control-transition/contract.md
   stop_conditions:
     - eligibility is missing, stale or for another subject or lens
     - reviewer changed the candidate

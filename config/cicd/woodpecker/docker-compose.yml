@@ -1,6 +1,6 @@
 services:
   woodpecker-server:
-    image: woodpeckerci/woodpecker-server:v3
+    image: woodpeckerci/woodpecker-server:v3.16.0
     restart: unless-stopped
     ports:
       - '${WOODPECKER_SERVER_PORT:-8000}:8000'
@@ -19,7 +19,7 @@ services:
       WOODPECKER_AGENT_SECRET: '${WOODPECKER_AGENT_SECRET:-}'
 
   woodpecker-agent:
-    image: woodpeckerci/woodpecker-agent:v3
+    image: woodpeckerci/woodpecker-agent:v3.16.0
     restart: unless-stopped
     depends_on:
       - woodpecker-server

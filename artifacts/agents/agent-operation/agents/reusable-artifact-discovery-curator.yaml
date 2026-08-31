@@ -20,8 +20,8 @@ role:
     - deterministic selector and checker revisions
   skills:
     - ../skill/reusable-artifact-lifecycle-management/SKILL.md
-    - ../../../loop-architecture/package/reusable-artifact-capability-lifecycle-contract/README.md
-    - ../../../loop-architecture/package/reusable-artifact-assessment-contract/README.md
+    - ../../../agent-loop/improvement/reusable-artifact-capability-lifecycle/contract.md
+    - ../../../agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/contract.md
   stop_conditions:
     - request or inventory digest is stale or malformed
     - exact artifact, base class or relationship vocabulary cannot be resolved
@@ -49,17 +49,20 @@ role:
     authority_effect: none
   instruction_contract:
     stable_instruction_refs:
-      - ../../../loop-architecture/package/reusable-artifact-capability-lifecycle-contract/README.md
+      - ../../../agent-loop/improvement/reusable-artifact-capability-lifecycle/contract.md
     assembly_order:
       - framework_boundary
       - request_contract
       - inventory_descriptor
       - bounded_candidate_evidence
       - task_objective
-    required_task_fields: [objective, capabilities, inventory_digest, scope, effect_intent, context_budget]
-    prohibited_shortcuts: [unbounded_scan, whole_source_loading, weighted_total, missing_fact_imputation]
+    required_task_fields:
+      [objective, capabilities, inventory_digest, scope, effect_intent, context_budget]
+    prohibited_shortcuts:
+      [unbounded_scan, whole_source_loading, weighted_total, missing_fact_imputation]
   decision_policy:
-    ordered_criteria: [mandatory_filter, direct_identity, relationship_distance, lexical_evidence, unresolved_gap]
+    ordered_criteria:
+      [mandatory_filter, direct_identity, relationship_distance, lexical_evidence, unresolved_gap]
     non_compensatory_gates: [identity, digest, authority, privacy, security, required_scope, effect]
     tie_breaker: stable_id_then_source_digest
   validation_contract:

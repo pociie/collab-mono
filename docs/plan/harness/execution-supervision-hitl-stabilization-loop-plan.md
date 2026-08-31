@@ -110,7 +110,7 @@ no lifecycle or filesystem effects.
 - The review trigger and ordering belong in
   `artifacts/loop-architecture/hooks/execution-supervision-review.md`.
 - Runtime schemas, checker, fixtures, local skill and operation guidance belong
-  under `artifacts/agent-loop/operation/execution-supervision/`.
+  under `artifacts/agent-loop/work/execution-supervision/`.
 - Run-specific snapshots and reports belong in generated artifact/evidence
   directories and must not be written into reusable architecture documents.
 - Existing Active Work Change Impact owns requirement-change materiality and
@@ -360,26 +360,26 @@ Stop implementation when:
 
 ```sh
 python3 -m unittest \
-  artifacts/agent-loop/operation/execution-supervision/scripts/test_execution_supervision.py
+  artifacts/agent-loop/work/execution-supervision/scripts/test_execution_supervision.py
 
 python3 -m py_compile \
-  artifacts/agent-loop/operation/execution-supervision/scripts/execution_supervision.py \
-  artifacts/agent-loop/operation/execution-supervision/scripts/test_execution_supervision.py
+  artifacts/agent-loop/work/execution-supervision/scripts/execution_supervision.py \
+  artifacts/agent-loop/work/execution-supervision/scripts/test_execution_supervision.py
 
 node -e "JSON.parse(require('fs').readFileSync(process.argv[1])); JSON.parse(require('fs').readFileSync(process.argv[2]))" \
-  artifacts/agent-loop/operation/execution-supervision/schemas/execution-supervision-snapshot.schema.json \
-  artifacts/agent-loop/operation/execution-supervision/schemas/hitl-decision-packet.schema.json
+  artifacts/agent-loop/work/execution-supervision/schemas/execution-supervision-snapshot.schema.json \
+  artifacts/agent-loop/work/execution-supervision/schemas/hitl-decision-packet.schema.json
 
 npx prettier --check \
   docs/plan/harness/execution-supervision-hitl-stabilization-loop-plan.md \
   docs/plan/harness/execution-supervision-hitl-stabilization-readiness.md \
   artifacts/loop-architecture/package/execution-supervision-contract.md \
   artifacts/loop-architecture/hooks/execution-supervision-review.md \
-  artifacts/agent-loop/operation/execution-supervision
+  artifacts/agent-loop/work/execution-supervision
 
 python3 artifacts/loop-architecture/scripts/check_loop_architecture.py
 python3 artifacts/loop-architecture/scripts/loop_fitness.py \
-  artifacts/agent-loop/operation/execution-supervision --strict
+  artifacts/agent-loop/work/execution-supervision --strict
 npm run fitness
 git diff --check
 ```

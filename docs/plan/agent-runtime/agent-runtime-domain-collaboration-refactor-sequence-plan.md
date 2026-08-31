@@ -14,7 +14,7 @@ Reference documents:
 - [agent-runtime-domain-collaboration-interface-draft.md](./agent-runtime-domain-collaboration-interface-draft.md)
 - [agent-runtime-domain-collaboration-refactor-operating-plan.md](./agent-runtime-domain-collaboration-refactor-operating-plan.md)
 - [domain-collaboration-refactor skill](../../skills/domain-collaboration-refactor/SKILL.md)
-- [domain-collaboration-refactor process](../../skills/domain-collaboration-refactor/references/process.md)
+- [domain-collaboration-refactor process](../../../artifacts/agents/refactor/skill/domain-collaboration-refactor/references/process.md)
 - [hexagonal-module-design skill](../../skills/hexagonal-module-design/SKILL.md)
 
 ## Refactor Goal
@@ -78,17 +78,17 @@ model-change proposal first.
 The current responsibility analysis identifies these collaboration boundaries.
 Each boundary has one root entry point for external domain collaboration.
 
-| Bounded context | Root aggregate | Participating material | Collaboration responsibility |
-|---|---|---|---|
-| Runtime Preparation | `RuntimePreparation` | `Plan`, `ContextPackage`, `HandoffPackage`, `Configuration`, `Gate`, `Clearance` | Decide whether a task can become a runtime package and record preparation state. |
-| Runtime Material | `ContextPackage` | `ContextPackage`, `HandoffPackage` | Load, reuse, reload, revise, and continue execution material. |
-| Runtime Capability | `Configuration` | `CapabilityManifest`, tool/skill/MCP/hook/sandbox material | Express provider-neutral capability and execution configuration. |
-| Runtime Collaboration | `Collaboration` | participants, steps, checkpoints, capability coverage, gates | Represent single-agent, companion, and multi-agent workflow collaboration. |
-| Runtime Governance | `Gate` | `Gate`, `Clearance`, confidence, consensus, assessment signals | Decide proceed, block, approval, revision, or review outcomes. |
-| Runtime Execution | `Run` | configuration, gate result, execution events | Represent provider-neutral execution lifecycle, validation, failure, retry, and completion. |
-| Runtime Observation | `Timeline` | normalized runtime events and evidence trail | Normalize execution/preparation events into inspectable observation history. |
-| Runtime Quality | `Assessment` | timeline, findings, metrics, gates | Evaluate quality signals, regressions, heatmaps, and harness metrics. |
-| Runtime Improvement | `Proposal` | assessment, observation, affected runtime material | Manage proposal, review, apply, reject, observe, and rollback lifecycle. |
+| Bounded context       | Root aggregate       | Participating material                                                           | Collaboration responsibility                                                                |
+| --------------------- | -------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Runtime Preparation   | `RuntimePreparation` | `Plan`, `ContextPackage`, `HandoffPackage`, `Configuration`, `Gate`, `Clearance` | Decide whether a task can become a runtime package and record preparation state.            |
+| Runtime Material      | `ContextPackage`     | `ContextPackage`, `HandoffPackage`                                               | Load, reuse, reload, revise, and continue execution material.                               |
+| Runtime Capability    | `Configuration`      | `CapabilityManifest`, tool/skill/MCP/hook/sandbox material                       | Express provider-neutral capability and execution configuration.                            |
+| Runtime Collaboration | `Collaboration`      | participants, steps, checkpoints, capability coverage, gates                     | Represent single-agent, companion, and multi-agent workflow collaboration.                  |
+| Runtime Governance    | `Gate`               | `Gate`, `Clearance`, confidence, consensus, assessment signals                   | Decide proceed, block, approval, revision, or review outcomes.                              |
+| Runtime Execution     | `Run`                | configuration, gate result, execution events                                     | Represent provider-neutral execution lifecycle, validation, failure, retry, and completion. |
+| Runtime Observation   | `Timeline`           | normalized runtime events and evidence trail                                     | Normalize execution/preparation events into inspectable observation history.                |
+| Runtime Quality       | `Assessment`         | timeline, findings, metrics, gates                                               | Evaluate quality signals, regressions, heatmaps, and harness metrics.                       |
+| Runtime Improvement   | `Proposal`           | assessment, observation, affected runtime material                               | Manage proposal, review, apply, reject, observe, and rollback lifecycle.                    |
 
 The refactor should not force all participating objects into one large aggregate.
 Cross-aggregate collaboration must use refs, snapshots, domain events, or
@@ -185,7 +185,7 @@ class ContextPackage {
   }
 
   private hasItem(itemRef: ContextItemRef): boolean {
-    return this.items.some((item) => item.ref().equals(itemRef));
+    return this.items.some(item => item.ref().equals(itemRef));
   }
 }
 ```
@@ -369,4 +369,3 @@ Stop implementation and explain the model change before coding if:
   coordinated?
 - Does the use-case remain load/delegate/persist/project after the change?
 - What focused test proves behavior did not change?
-

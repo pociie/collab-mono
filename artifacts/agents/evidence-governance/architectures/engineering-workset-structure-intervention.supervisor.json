@@ -1,0 +1,141 @@
+{
+  "kind": "agent-architecture-profile/v1",
+  "schemaVersion": 1,
+  "id": "agent-architecture:engineering-workset-structure-intervention-supervisor",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:engineering-workset-simulation",
+  "purpose": "Observe, diagnose, research, represent, resume, and independently evaluate one run-private structural intervention while the selected Subject Agent Architecture and Agent Swarm remain autonomous and separately identified and reusable-source enrichment remains a post-settlement orchestrator responsibility.",
+  "primaryPattern": "supervisor",
+  "nestedPatterns": ["pipeline", "generator_validator"],
+  "roleBindings": [
+    {
+      "id": "controller",
+      "responsibilityClass": "orchestrator",
+      "profileRef": "artifacts/agents/evidence-governance/agents/engineering-workset-structure-intervention-controller.yaml",
+      "activation": "required",
+      "parentRoleId": null,
+      "validatorRoleId": "intervention-validator",
+      "outputContract": "engineering-workset-structure-intervention-control/v1"
+    },
+    {
+      "id": "structure-observer",
+      "responsibilityClass": "specialist",
+      "profileRef": "artifacts/agents/evidence-governance/agents/structural-operability-observer.yaml",
+      "activation": "required_at_route_pre_execution_material_change_pre_aggregation_recovery_and_post_execution_checkpoints",
+      "parentRoleId": "controller",
+      "validatorRoleId": "intervention-validator",
+      "outputContract": "structural-operability-observation/v1"
+    },
+    {
+      "id": "gap-diagnostician",
+      "responsibilityClass": "specialist",
+      "profileRef": "artifacts/agents/evidence-governance/agents/component-responsibility-diagnostician.yaml",
+      "activation": "required_when_observation_is_not_operable",
+      "parentRoleId": "controller",
+      "validatorRoleId": "intervention-validator",
+      "outputContract": "component-responsibility-gap-diagnosis/v1"
+    },
+    {
+      "id": "context-researcher",
+      "responsibilityClass": "specialist",
+      "profileRef": "artifacts/agents/evidence-governance/agents/intervention-context-researcher.yaml",
+      "activation": "required_when_diagnosis_has_missing_stale_conflicting_or_external_facts",
+      "parentRoleId": "controller",
+      "validatorRoleId": "intervention-validator",
+      "outputContract": "structure-intervention-context-research/v1"
+    },
+    {
+      "id": "representation-curator",
+      "responsibilityClass": "builder",
+      "profileRef": "artifacts/agents/evidence-governance/agents/run-private-representation-curator.yaml",
+      "activation": "required_for_bounded_recoverable_gap",
+      "parentRoleId": "controller",
+      "validatorRoleId": "intervention-validator",
+      "outputContract": "run-private-structure-candidate/v1"
+    },
+    {
+      "id": "intervention-validator",
+      "responsibilityClass": "validator",
+      "profileRef": "artifacts/agents/evidence-governance/agents/intervention-outcome-validator.yaml",
+      "activation": "required_before_changed_fingerprint_resume_and_after_resumed_execution",
+      "parentRoleId": "controller",
+      "validatorRoleId": null,
+      "outputContract": "structure-intervention-validation/v1"
+    }
+  ],
+  "edges": [
+    {
+      "from": "controller",
+      "to": "structure-observer",
+      "handoffContract": "subject-operation-observation-handoff/v1"
+    },
+    {
+      "from": "structure-observer",
+      "to": "gap-diagnostician",
+      "handoffContract": "observable-structure-gap-handoff/v1"
+    },
+    {
+      "from": "gap-diagnostician",
+      "to": "context-researcher",
+      "handoffContract": "bounded-structure-research-request/v1"
+    },
+    {
+      "from": "context-researcher",
+      "to": "representation-curator",
+      "handoffContract": "evidence-bound-structure-candidate-request/v1"
+    },
+    {
+      "from": "representation-curator",
+      "to": "intervention-validator",
+      "handoffContract": "run-private-candidate-validation-handoff/v1"
+    },
+    {
+      "from": "intervention-validator",
+      "to": "controller",
+      "handoffContract": "validated-resume-or-stop-disposition/v1"
+    },
+    {
+      "from": "intervention-validator",
+      "to": "structure-observer",
+      "handoffContract": "changed-fingerprint-resume-observation-handoff/v1"
+    }
+  ],
+  "aggregation": {
+    "ownerRoleId": "controller",
+    "rule": "preserve baseline diagnosis research sources reusable coverage dynamic-composition plan candidate validation resumed outcome remaining gaps native-owner enrichment observations and Subject-agent dispositions as separate digest-bound records",
+    "dissentPolicy": "retain observer diagnostician curator validator and subject-agent conflicts without majority collapse",
+    "unresolvedPolicy": "hold the exact matrix unit or stop the unchanged fingerprint without directing private subject reasoning"
+  },
+  "independence": {
+    "authorRoleIds": ["representation-curator", "controller"],
+    "validatorRoleIds": ["intervention-validator"],
+    "acceptanceOwnerExternal": true
+  },
+  "settlement": {
+    "perRoleDispositionRequired": true,
+    "requiredStates": ["not_selected", "completed", "rejected", "held", "settled"],
+    "incompletePolicy": "retain the exact matrix unit subject resource candidate and changed-fingerprint wake condition"
+  },
+  "selection": {
+    "requiredSignals": [
+      "subject_topology_identity",
+      "observable_operability_gap",
+      "bounded_run_private_candidate",
+      "changed_fingerprint_budget"
+    ],
+    "disqualifiers": [
+      "private_reasoning_required",
+      "tracked_source_mutation_required",
+      "controller_subject_identity_collapse",
+      "unchanged_rejected_fingerprint",
+      "missing_independent_validator"
+    ]
+  },
+  "nonAuthority": [
+    "the controller does not own the subject task or prescribe a private reasoning trace",
+    "a run-private candidate does not redefine or accept a reusable Artifact",
+    "resumed subject success does not prove architecture correctness or user-task acceptance",
+    "the controller cannot grant phase authority approval settlement adoption or source-edit effect"
+  ]
+}

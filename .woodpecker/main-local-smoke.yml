@@ -6,6 +6,16 @@ when:
   - event: manual
     branch: main
 
+depends_on:
+  - name: ci-branch-policy
+    optional: true
+  - ci-loop-architecture
+  - ci-governance-policy
+
+concurrency:
+  limit: 1
+  group: deploy-macbook-local
+
 labels:
   backend: local
 
@@ -57,7 +67,6 @@ steps:
         git checkout --detach FETCH_HEAD
       - node --version
       - npm --version
-      - node config/cicd/scripts/woodpecker/verify-github-woodpecker-status.mjs --strict --required-group pullRequestMerge --require-success --skip-branch-protection --wait-ms 1800000 --poll-ms 15000
       - |
         deploy_root="$${COLLAB_LOCAL_DEPLOY_ROOT}"
         case "$${deploy_root}" in

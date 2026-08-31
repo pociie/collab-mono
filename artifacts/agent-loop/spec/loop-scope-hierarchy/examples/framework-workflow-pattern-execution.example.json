@@ -1,0 +1,99 @@
+{
+  "kind": "loop-scope-binding/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "subject": {
+    "kind": "registered_loop",
+    "ref": "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml"
+  },
+  "scope": {
+    "kind": "framework",
+    "ref": "framework:loop-architecture",
+    "parentKind": null,
+    "parentRef": null
+  },
+  "owner": {
+    "ownerRef": "artifacts/loop-architecture/spec/workflow-loop-agent-responsibility-governance.md",
+    "stewardshipClass": "framework_architecture"
+  },
+  "inheritance": {
+    "policyRefs": [
+      "artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md",
+      "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/contract.md"
+    ],
+    "allowedNarrowing": ["pattern_set", "agent_bindings", "tool_allowlist", "retry_budget"],
+    "prohibitedWidening": ["authority", "tool_effect", "budget", "privacy", "retention"]
+  },
+  "ceilings": {
+    "authorityRef": "artifacts/agents/spec/agent-composition-binding-contract.md",
+    "budgetRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/policy/model-execution-cost.policy.md",
+    "privacyClass": "public_contract",
+    "retentionRef": "artifacts/loop-architecture/spec/runtime-artifact-governance.md"
+  },
+  "hierarchy": {
+    "parentLoopRefs": [],
+    "composedLoopRefs": [],
+    "escalationTargetRef": "artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md"
+  },
+  "feedback": {
+    "upstreamSignalKinds": ["reuse_evidence", "pattern_failure", "capability_drift"],
+    "downstreamPolicyKinds": ["compatibility", "promotion", "retirement"],
+    "aggregationPolicy": "sanitized_aggregate_only",
+    "rawPersonalDataAllowed": false
+  },
+  "runtime": {
+    "selectionLayer": "framework_default",
+    "stateLocation": ".collab/memory",
+    "artifactLocation": ".collab/artifacts",
+    "runtimeInstanceReusable": false
+  },
+  "componentBindings": [
+    {
+      "kind": "workflow_pattern_kernel",
+      "refs": [
+        "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/policy/workflow-pattern-kernels.json"
+      ],
+      "reuseDisposition": "reuse_as_is"
+    },
+    {
+      "kind": "agent_architecture",
+      "refs": ["artifacts/agents/spec/agent-composition-governance.md"],
+      "reuseDisposition": "compose_existing"
+    },
+    {
+      "kind": "skill",
+      "refs": [
+        "artifacts/agent-loop/work/workflow-pattern-execution/skill/execute-workflow-pattern/SKILL.md"
+      ],
+      "reuseDisposition": "reuse_as_is"
+    },
+    {
+      "kind": "tool_adapter",
+      "refs": [
+        "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md"
+      ],
+      "reuseDisposition": "compose_existing",
+      "capabilityPolicy": {
+        "selectionState": "conditional",
+        "allowedCapabilityRefs": [
+          "artifacts/agent-loop/execution-preparation/tool-capability-resolution/policy/runtime-capability.policy.json"
+        ],
+        "approvalPolicyRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/governance.md",
+        "trustPolicyRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md",
+        "readbackRequired": true,
+        "authorityEffect": "none"
+      }
+    }
+  ],
+  "evidence": {
+    "classificationRefs": [
+      "artifacts/agent-loop/management/loop-governance-management/governance.md",
+      "artifacts/agents/spec/agent-configuration-governance.md"
+    ],
+    "validationRefs": [
+      "artifacts/agent-loop/work/workflow-pattern-execution/scripts/check_workflow_pattern_execution_record.cjs"
+    ],
+    "unresolvedFacts": []
+  }
+}

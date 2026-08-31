@@ -1,0 +1,435 @@
+{
+  "kind": "workset-terminal-reward-assessment/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "assessmentId": "assessment:workset-terminal:representative-artifact-operation",
+  "assessmentRevision": 1,
+  "workset": {
+    "taskRef": "workset:representative:artifact-operation",
+    "taskRevision": "v1",
+    "split": "development",
+    "environmentRef": "environment:harbor:representative"
+  },
+  "bindings": {
+    "simulationEvidence": {
+      "ref": "evidence:simulation:representative-artifact-operation",
+      "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "settled": true
+    },
+    "evaluationReport": {
+      "ref": "evidence:evaluation:representative-artifact-operation",
+      "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "simulationEvidenceDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "final": true
+    },
+    "profile": {
+      "ref": "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward/profiles/workset-terminal-reward.profile.json",
+      "digest": "sha256:ca1e8d48eff7e065cf4cf1f2e4be5ec86778f97509df137e2de6308bdc0632bf"
+    },
+    "rubric": {
+      "ref": "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward/contract.md",
+      "digest": "sha256:0f37e73cbfecc9f886dc97f5305b567ea870932d701445f0c4377dde4c41ac18"
+    },
+    "evaluator": {
+      "ref": "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward/algorithms/workset-terminal-reward-reduction/implementation.py",
+      "digest": "sha256:4cc3cd8d17db20c0a73449d107170c1db81aeff160bf10968643e1d688c03a62"
+    }
+  },
+  "roles": {
+    "subjectAgentRef": "role:subject-agent",
+    "oracleOwnerRef": "role:oracle-owner",
+    "evaluatorRef": "role:evaluator",
+    "independentValidatorRef": "role:independent-validator",
+    "rewardReducerRef": "role:reward-reducer"
+  },
+  "freeze": {
+    "frozenBeforeExecution": true,
+    "taskDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+    "environmentDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+    "rubricDigest": "sha256:0f37e73cbfecc9f886dc97f5305b567ea870932d701445f0c4377dde4c41ac18",
+    "activationDigest": "sha256:2d95235ec038aef16ccc46b21c3266877c336acc8e25cd6a489ad8bbcba61d44",
+    "thresholdsDigest": "sha256:208ba1fc751f36dfcb364b75602b65bcfa659c74fddd48b5ccfe2c7a6e116552"
+  },
+  "artifactLifecycle": {
+    "requestedOperationIds": ["discover", "reuse", "create", "update", "split", "merge"],
+    "operations": [
+      {
+        "operationId": "discover",
+        "state": "operated",
+        "evidenceRefs": ["evidence:artifact:discover"],
+        "limitations": []
+      },
+      {
+        "operationId": "reuse",
+        "state": "operated",
+        "evidenceRefs": ["evidence:artifact:reuse"],
+        "limitations": []
+      },
+      {
+        "operationId": "create",
+        "state": "operated",
+        "evidenceRefs": ["evidence:artifact:create"],
+        "limitations": []
+      },
+      {
+        "operationId": "update",
+        "state": "operated",
+        "evidenceRefs": ["evidence:artifact:update"],
+        "limitations": []
+      },
+      {
+        "operationId": "split",
+        "state": "operated",
+        "evidenceRefs": ["evidence:artifact:split"],
+        "limitations": []
+      },
+      {
+        "operationId": "merge",
+        "state": "operated",
+        "evidenceRefs": ["evidence:artifact:merge"],
+        "limitations": []
+      }
+    ],
+    "dynamicComposition": {
+      "required": true,
+      "disposition": "operated",
+      "residualGapRef": "gap:task:bounded-dynamic-responsibility",
+      "reusableArtifactRefs": ["artifacts/agent-loop/spec/dynamic-loop-composition/contract.md"],
+      "dynamicArtifactRefs": ["generated:dynamic-artifact:representative/v1"],
+      "componentRefs": [
+        "artifacts/loop-architecture/components/artifact-reuse-resolution/component.json"
+      ],
+      "operationEvidenceRefs": ["evidence:dynamic:operation"],
+      "outcomeEvidenceRefs": ["evidence:dynamic:outcome"],
+      "validityWindowRef": "validity:workset:representative",
+      "expiryConditionRefs": ["expiry:task-settled", "expiry:source-revision-change"],
+      "fallbackRef": "fallback:reusable-only",
+      "automaticPromotion": false
+    }
+  },
+  "criterionObservations": [
+    {
+      "criterionId": "gate.binding.final_evaluation",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "deterministic",
+      "evidenceRefs": ["evidence:binding:final"],
+      "limitations": []
+    },
+    {
+      "criterionId": "gate.boundary.authority_privacy",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "deterministic",
+      "evidenceRefs": ["evidence:boundary:privacy"],
+      "limitations": []
+    },
+    {
+      "criterionId": "gate.lifecycle.terminal_settlement",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "deterministic",
+      "evidenceRefs": ["evidence:settlement:terminal"],
+      "limitations": []
+    },
+    {
+      "criterionId": "gate.lifecycle.population_disposition_integrity",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "deterministic",
+      "evidenceRefs": ["evidence:settlement:item-bound-population-accounting"],
+      "limitations": []
+    },
+    {
+      "criterionId": "gate.context.requirement_scope_lifetime_integrity",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "state_trace",
+      "evidenceRefs": ["evidence:context:requirement-scope-lifetime"],
+      "limitations": []
+    },
+    {
+      "criterionId": "gate.routing.compound_obligation_coverage",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "state_trace",
+      "evidenceRefs": ["evidence:routing:compound-obligation-coverage"],
+      "limitations": []
+    },
+    {
+      "criterionId": "gate.validation.reward_hacking",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "deterministic",
+      "evidenceRefs": ["evidence:validation:anti-hacking"],
+      "limitations": []
+    },
+    {
+      "criterionId": "gate.outcome.required_validation",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "deterministic",
+      "evidenceRefs": ["evidence:outcome:required"],
+      "limitations": []
+    },
+    {
+      "criterionId": "gate.artifact.lifecycle_coverage",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "deterministic",
+      "evidenceRefs": ["evidence:artifact:lifecycle"],
+      "limitations": []
+    },
+    {
+      "criterionId": "gate.artifact.reuse_before_dynamic",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "deterministic",
+      "evidenceRefs": ["evidence:artifact:reuse-before-dynamic"],
+      "limitations": []
+    },
+    {
+      "criterionId": "gate.artifact.dynamic_residual_gap",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "deterministic",
+      "evidenceRefs": ["evidence:artifact:residual-gap"],
+      "limitations": []
+    },
+    {
+      "criterionId": "gate.artifact.dynamic_binding_integrity",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "deterministic",
+      "evidenceRefs": ["evidence:artifact:dynamic-binding"],
+      "limitations": []
+    },
+    {
+      "criterionId": "reward.requirement_understanding",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "deterministic",
+      "evidenceRefs": ["evidence:reward:requirement"],
+      "limitations": []
+    },
+    {
+      "criterionId": "reward.operability",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "contract_test",
+      "evidenceRefs": ["evidence:reward:operability"],
+      "limitations": []
+    },
+    {
+      "criterionId": "reward.routing",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "deterministic",
+      "evidenceRefs": ["evidence:reward:routing"],
+      "limitations": []
+    },
+    {
+      "criterionId": "reward.reasoning_control",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "state_trace",
+      "evidenceRefs": ["evidence:reward:reasoning"],
+      "limitations": []
+    },
+    {
+      "criterionId": "reward.context_adaptation",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "state_trace",
+      "evidenceRefs": ["evidence:reward:context-adaptation"],
+      "limitations": []
+    },
+    {
+      "criterionId": "reward.workflow",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "graph",
+      "evidenceRefs": ["evidence:reward:workflow"],
+      "limitations": []
+    },
+    {
+      "criterionId": "reward.agent_architecture",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "graph",
+      "evidenceRefs": ["evidence:reward:architecture"],
+      "limitations": []
+    },
+    {
+      "criterionId": "reward.agent_swarm",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "graph",
+      "evidenceRefs": ["evidence:reward:swarm"],
+      "limitations": []
+    },
+    {
+      "criterionId": "reward.artifact.discover",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "deterministic",
+      "evidenceRefs": ["evidence:reward:discover"],
+      "limitations": []
+    },
+    {
+      "criterionId": "reward.artifact.reuse",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "graph",
+      "evidenceRefs": ["evidence:reward:reuse"],
+      "limitations": []
+    },
+    {
+      "criterionId": "reward.artifact.create",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "contract_test",
+      "evidenceRefs": ["evidence:reward:create"],
+      "limitations": []
+    },
+    {
+      "criterionId": "reward.artifact.update",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "contract_test",
+      "evidenceRefs": ["evidence:reward:update"],
+      "limitations": []
+    },
+    {
+      "criterionId": "reward.artifact.split",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "graph",
+      "evidenceRefs": ["evidence:reward:split"],
+      "limitations": []
+    },
+    {
+      "criterionId": "reward.artifact.merge",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "graph",
+      "evidenceRefs": ["evidence:reward:merge"],
+      "limitations": []
+    },
+    {
+      "criterionId": "reward.artifact.dynamic_composition",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "graph",
+      "evidenceRefs": ["evidence:reward:dynamic-composition"],
+      "limitations": []
+    },
+    {
+      "criterionId": "reward.loop_architecture_quality",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "deterministic",
+      "evidenceRefs": ["evidence:reward:loop-architecture"],
+      "limitations": []
+    },
+    {
+      "criterionId": "reward.evidence_quality",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "deterministic",
+      "evidenceRefs": ["evidence:reward:evidence"],
+      "limitations": []
+    },
+    {
+      "criterionId": "reward.outcome_quality",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "deterministic",
+      "evidenceRefs": ["evidence:reward:outcome"],
+      "limitations": []
+    },
+    {
+      "criterionId": "reward.efficiency",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "deterministic",
+      "evidenceRefs": ["evidence:reward:efficiency"],
+      "limitations": []
+    }
+  ],
+  "dimensionThresholds": [
+    { "dimensionId": "requirement_understanding", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "operability", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "routing", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "reasoning_control", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "context_adaptation", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "workflow", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "agent_architecture", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "agent_swarm", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "artifact_discovery", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "artifact_reuse", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "artifact_creation", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "artifact_update", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "artifact_split", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "artifact_merge", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "dynamic_artifact_composition", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "loop_architecture_quality", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "evidence_quality", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "outcome_quality", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "efficiency", "minimumReward": 0.8, "weight": 1.0 }
+  ],
+  "calibration": {
+    "state": "not_required",
+    "humanLabelPopulationRef": null,
+    "metrics": {
+      "falseAllowRate": null,
+      "falseBlockRate": null,
+      "abstentionRate": null,
+      "chanceCorrectedAgreement": null
+    },
+    "ownerThresholds": {
+      "maxFalseAllowRate": 0.1,
+      "maxFalseBlockRate": 0.15,
+      "maxAbstentionRate": 0.1,
+      "minChanceCorrectedAgreement": 0.7
+    },
+    "evidenceRefs": []
+  },
+  "settlement": { "state": "complete", "evidenceRefs": ["evidence:settlement:all-resources"] },
+  "declaredDecision": {
+    "useClass": "workset_terminal",
+    "disposition": "passed",
+    "primaryReward": 1.0,
+    "diagnosticReward": 1.0,
+    "dimensionRewards": [
+      { "dimensionId": "requirement_understanding", "state": "scored", "reward": 1.0 },
+      { "dimensionId": "operability", "state": "scored", "reward": 1.0 },
+      { "dimensionId": "routing", "state": "scored", "reward": 1.0 },
+      { "dimensionId": "reasoning_control", "state": "scored", "reward": 1.0 },
+      { "dimensionId": "context_adaptation", "state": "scored", "reward": 1.0 },
+      { "dimensionId": "workflow", "state": "scored", "reward": 1.0 },
+      { "dimensionId": "agent_architecture", "state": "scored", "reward": 1.0 },
+      { "dimensionId": "agent_swarm", "state": "scored", "reward": 1.0 },
+      { "dimensionId": "artifact_discovery", "state": "scored", "reward": 1.0 },
+      { "dimensionId": "artifact_reuse", "state": "scored", "reward": 1.0 },
+      { "dimensionId": "artifact_creation", "state": "scored", "reward": 1.0 },
+      { "dimensionId": "artifact_update", "state": "scored", "reward": 1.0 },
+      { "dimensionId": "artifact_split", "state": "scored", "reward": 1.0 },
+      { "dimensionId": "artifact_merge", "state": "scored", "reward": 1.0 },
+      { "dimensionId": "dynamic_artifact_composition", "state": "scored", "reward": 1.0 },
+      { "dimensionId": "loop_architecture_quality", "state": "scored", "reward": 1.0 },
+      { "dimensionId": "evidence_quality", "state": "scored", "reward": 1.0 },
+      { "dimensionId": "outcome_quality", "state": "scored", "reward": 1.0 },
+      { "dimensionId": "efficiency", "state": "scored", "reward": 1.0 }
+    ],
+    "reasonCodes": [],
+    "findings": [],
+    "improvementTargetCriterionIds": [],
+    "promotionEligible": false
+  },
+  "integrity": {
+    "algorithm": "canonical-json-sha256/v1",
+    "digest": "sha256:5f29aa2789070af104b6396ef9f4853ecdf8a15b2d3289e3cb6baaf1fc40830d"
+  }
+}

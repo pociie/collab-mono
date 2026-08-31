@@ -1,0 +1,39 @@
+{
+  "kind": "artifact-governance-final-evaluation-work-item-binding/v1",
+  "status": "historical_example",
+  "authorityEffect": "none",
+  "refs": {
+    "plan": "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/70-evaluation-promotion-and-retirement.md",
+    "semantic_ir": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/examples/artifact-architecture-domain-semantic-ir.candidate.json",
+    "domain_catalog": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/vocabularies/architecture-domain-policy.json",
+    "coverage_index": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/vocabularies/architecture-domain-coverage-index.json",
+    "evaluation_corpus": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/examples/architecture-domain-evaluation-corpus.example.json",
+    "optimization_baseline": "artifacts/agent-loop/improvement/engineering-optimization/examples/artifact-governance-baseline.example.json",
+    "checker_execution_model": "artifacts/agent-loop/improvement/engineering-optimization/examples/checker-execution-model.phase-55.example.json",
+    "six_mode_evaluation": "artifacts/agent-loop/assessment/engineering-evaluation/six-mode-offline-evaluation/examples/six-mode-offline-evaluation.phase-40-candidate.example.json",
+    "runtime_parity": "artifacts/agent-loop/observation/execution-supervision/operational-observability/examples/runtime-parity-observation.phase-60.example.json",
+    "routing_policy": "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json",
+    "factor_catalog": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/vocabularies/artifact-governance-final-evaluation-factor-policy.json",
+    "fixtures": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/fixtures/artifact-governance-final-evaluation-fixtures.json",
+    "schema": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/schemas/artifact-governance-final-evaluation.schema.json",
+    "checker": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/scripts/check_artifact_governance_final_evaluation.cjs"
+  },
+  "expected": {
+    "phaseId": "phase-70-evaluation-promotion-and-retirement",
+    "phaseRevision": 3,
+    "planDigest": "sha256:580a133d8ff4e770c58bd438cadd40b678aa94300c274c40350894f79fe68dcc",
+    "baseCommit": "866a16dfd17bc8a6764a120233b411a55ca29bfc",
+    "baseTree": "d8ad3b4d675b94dcb41ff783613c5c42953af4ee",
+    "baseParent": "5a4a3f9824d25fa771d332832498232352dcbf8c",
+    "semanticIrRawDigest": "sha256:97305d8244bb8148a8722bbd8567cb280f03ef7aa7e0b8a4ee4587e45f82bbbf",
+    "semanticIrInternalDigest": "sha256:33dc4e18e10545bf74dae5ed40bf664e1d1b7368de21120cebc66719317756b1",
+    "catalogRawDigest": "sha256:7e71f2fb4282c20af012b1a5fc534c5418fd79cd0348a12f05ad3da93922116a",
+    "runtimeParityRawDigest": "sha256:562fde41d4e4980d1c02c3bcf0eb8bcf2b4288d3c8693cb89cb537f28a3a8874",
+    "routingPolicyRawDigest": "sha256:0758c7d3c7635c4934558e162c6614e633f4fbe98851fd8fd88a01bf89121d1b",
+    "seed": "phase70-r3-covering-array-v1",
+    "domainCount": 14,
+    "ruleCount": 112,
+    "edgeCount": 13,
+    "maximumExampleBytes": 2097152
+  }
+}

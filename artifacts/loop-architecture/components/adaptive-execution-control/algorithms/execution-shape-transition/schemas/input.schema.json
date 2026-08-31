@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestRevision",
+    "triggerFingerprint",
+    "priorTriggerFingerprint",
+    "materialChanges",
+    "allowedModeTransitionTargets",
+    "currentShape",
+    "proposedShape",
+    "qualificationEvidence",
+    "transitionPreconditions"
+  ],
+  "properties": {
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "triggerFingerprint": { "type": "string", "minLength": 1 },
+    "priorTriggerFingerprint": { "type": ["string", "null"], "minLength": 1 },
+    "materialChanges": { "$ref": "#/$defs/strings" },
+    "allowedModeTransitionTargets": { "$ref": "#/$defs/modes" },
+    "currentShape": { "$ref": "#/$defs/shape" },
+    "proposedShape": { "$ref": "#/$defs/shape" },
+    "qualificationEvidence": { "$ref": "#/$defs/qualificationEvidence" },
+    "transitionPreconditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "priorShapeDisposition",
+        "effectOwnerKnown",
+        "workflowRevisionStable",
+        "architectureCandidateQualified",
+        "swarmCandidateQualified",
+        "allResourcesClassified"
+      ],
+      "properties": {
+        "priorShapeDisposition": { "enum": ["settled", "held", "explicitly_retained", "working"] },
+        "effectOwnerKnown": { "type": "boolean" },
+        "workflowRevisionStable": { "type": "boolean" },
+        "architectureCandidateQualified": { "type": "boolean" },
+        "swarmCandidateQualified": { "type": "boolean" },
+        "allResourcesClassified": { "type": "boolean" }
+      }
+    }
+  },
+  "$defs": {
+    "strings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "modes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "communication",
+          "investigation",
+          "single_task",
+          "loop",
+          "orchestration",
+          "session_control"
+        ]
+      }
+    },
+    "nullableRef": { "type": ["string", "null"], "minLength": 1 },
+    "nullableDigest": { "type": ["string", "null"], "pattern": "^sha256:[a-f0-9]{64}$" },
+    "qualificationEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "qualificationRevision",
+        "architectureDescriptorDigest",
+        "architectureQualificationReceiptDigest",
+        "swarmDescriptorDigest",
+        "swarmQualificationReceiptDigest",
+        "operationCapabilityEvidenceDigests"
+      ],
+      "properties": {
+        "qualificationRevision": { "type": "string", "minLength": 1 },
+        "architectureDescriptorDigest": { "$ref": "#/$defs/nullableDigest" },
+        "architectureQualificationReceiptDigest": { "$ref": "#/$defs/nullableDigest" },
+        "swarmDescriptorDigest": { "$ref": "#/$defs/nullableDigest" },
+        "swarmQualificationReceiptDigest": { "$ref": "#/$defs/nullableDigest" },
+        "operationCapabilityEvidenceDigests": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+        }
+      }
+    },
+    "shape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selectedMode",
+        "topologyRequirement",
+        "workflowPatternRef",
+        "agentArchitectureRef",
+        "agentSwarmRef",
+        "coordinationPolicyRef"
+      ],
+      "properties": {
+        "selectedMode": {
+          "enum": [
+            "communication",
+            "investigation",
+            "single_task",
+            "loop",
+            "orchestration",
+            "session_control"
+          ]
+        },
+        "topologyRequirement": { "enum": ["none", "architecture_only", "architecture_and_swarm"] },
+        "workflowPatternRef": { "$ref": "#/$defs/nullableRef" },
+        "agentArchitectureRef": { "$ref": "#/$defs/nullableRef" },
+        "agentSwarmRef": { "$ref": "#/$defs/nullableRef" },
+        "coordinationPolicyRef": { "$ref": "#/$defs/nullableRef" }
+      }
+    }
+  }
+}

@@ -7,6 +7,11 @@ refactor, migration, design, documentation, and governance plans. It turns a
 broad plan or roadmap into a bounded execution contract with proportional
 context, validation, evidence, orchestration, and tool usage.
 
+It also supports phase-independent reuse of a broad plan after source structure
+changes. That entry first extracts durable plan intent, binds current native
+owners, and classifies prior phase evidence before ordinary routing and
+readiness.
+
 The package is task-neutral. It does not encode one module, framework, service,
 port, validation command, plan status, or historical run.
 
@@ -17,6 +22,10 @@ artifacts/agent-loop/document/plan-execution-readiness/
   plan-execution-readiness-governance-structure.md
   loop.yaml
   skill/
+    reusable-plan-operation-extraction/
+      SKILL.md
+      agents/
+        openai.yaml
     plan-execution-readiness-review/
       SKILL.md
       agents/
@@ -36,10 +45,18 @@ artifacts/agent-loop/document/plan-execution-readiness/
       readiness-review-v2.valid.json
   scripts/
     check_readiness_contract.cjs
+  reusable-operation-extraction/
+    contract.md
+    schemas/
+      input.schema.json
+      output.schema.json
+    scripts/
+      resolve_reusable_plan_operation.py
+      test_resolve_reusable_plan_operation.py
 ```
 
 The deterministic analyzer is provided by common loop architecture at
-`artifacts/loop-architecture/scripts/review_plan_readiness.py`.
+`artifacts/agent-loop/document/plan-execution-readiness/scripts/review_plan_readiness.py`.
 The local readiness-contract checker compiles both schemas, validates the
 minimal-entry and guarded-readiness fixtures and negative cases, and resolves
 communication methods through the canonical vocabulary.
@@ -49,6 +66,9 @@ communication methods through the canonical vocabulary.
 Use this loop when one or more of these signals are present:
 
 - a plan is about to move from planning into execution;
+- a whole plan must be reused after native source owners or paths changed;
+- prior phase implementation is being mistaken for the current operating
+  structure;
 - a roadmap contains several phases but the active branch or work order is not
   yet bounded;
 - prior execution repeatedly loaded large plans or evidence sets;
@@ -65,6 +85,21 @@ Do not use this loop to:
 - authorize tools or destructive actions;
 - treat advisory size thresholds as hard safety rules;
 - prove that a plan has been executed.
+
+### Phase-independent reusable operation entry
+
+Before phase readiness, use
+[Reusable Plan Operation Extraction](./reusable-operation-extraction/contract.md)
+when the requested work derives from durable plan intent but does not select a
+phase. Read the whole plan-wide binding, bind one bounded objective subset, and
+discover current responsibility owners. Historical phases are evidence inputs
+only; their topology, queue, capacity, provider, model, and timeout values do
+not become current defaults.
+
+`ready_for_routing` hands the bounded operation to current pre-route resolution.
+`require_current_source` stops on incomplete discovery or a missing owner. The
+resolution is report-only and does not bypass ordinary readiness for material
+execution.
 
 ## Governance
 
@@ -236,6 +271,16 @@ unresolved findings, and whether another review is required. A bounded warning
 correction may use the fast path; shared-contract, tool, baseline, validation,
 or execution-shape changes return to the full review.
 
+When a new user requirement arrives during an active phase, first apply the
+[in-flight requirement scope contract](./inflight-requirement-scope/contract.md).
+Keep current-only requirements in the active phase contract, durable
+cross-phase invariants in the roadmap's plan-wide binding, successor-only work
+in an exact successor handoff, and unrelated work in a separate workstream.
+Mutable receipt and application state stays outside `docs/plan/**`. An active
+phase amendment changes its fingerprint and returns to readiness and six-mode
+reassessment before execution resumes; never retrofit the change into prior
+phase history.
+
 Plan creation and document formatting prove only that the artifact exists and
 is readable. They do not prove execution readiness.
 
@@ -332,6 +377,10 @@ Stop or re-scope when:
 
 The following references are guaranteed by this package:
 
+- [reusable plan operation extraction skill](./skill/reusable-plan-operation-extraction/SKILL.md)
+- [reusable plan operation extraction metadata](./skill/reusable-plan-operation-extraction/agents/openai.yaml)
+- [reusable plan operation extraction contract](./reusable-operation-extraction/contract.md)
+- [reusable plan operation resolver](./reusable-operation-extraction/scripts/resolve_reusable_plan_operation.py)
 - [plan execution readiness review skill](./skill/plan-execution-readiness-review/SKILL.md)
 - [plan execution readiness review metadata](./skill/plan-execution-readiness-review/agents/openai.yaml)
 - [readiness review protocol](./skill/plan-execution-readiness-review/references/readiness-review-protocol.md)
@@ -341,13 +390,13 @@ The following references are guaranteed by this package:
 - [readiness review schema](./schemas/readiness-review.schema.json)
 - [minimal phase entry template](./templates/minimal-phase-entry.md)
 - [minimal phase entry schema](./schemas/minimal-phase-entry.schema.json)
-- [plan execution efficiency governance](../../../loop-architecture/core/plan-execution-efficiency-governance.md)
-- [runtime work session governance](../../../loop-architecture/core/runtime-work-session-governance.md)
-- [slice delivery and observability governance](../../../loop-architecture/core/slice-delivery-observability-governance.md)
-- [plan readiness review hook](../../../loop-architecture/hooks/plan-readiness-review.md)
-- [session checkpoint hook](../../../loop-architecture/hooks/session-checkpoint.md)
-- [slice delivery checkpoint hook](../../../loop-architecture/hooks/slice-delivery-checkpoint.md)
-- [plan readiness analyzer](../../../loop-architecture/scripts/review_plan_readiness.py)
+- [plan execution efficiency governance](plan-execution-efficiency-governance.md)
+- [runtime work session governance](../../work/session-handoff-resume/runtime-work-session-governance.md)
+- [slice delivery and observability governance](../../work/session-slice-delivery/slice-delivery-observability-governance.md)
+- [plan readiness review hook](plan-execution-efficiency-governance.md)
+- [session checkpoint hook](../../../gates/hooks/session-checkpoint/hook.json)
+- [slice delivery checkpoint hook](../../../gates/hooks/slice-delivery-checkpoint/hook.json)
+- [plan readiness analyzer](scripts/review_plan_readiness.py)
 
 ## Discovered Source Evidence
 
@@ -355,22 +404,24 @@ Discover these at runtime rather than treating them as package dependencies:
 
 - latest user request;
 - selected plan, roadmap, checklist, and work-order documents;
+- plan-wide reusable bindings and bounded objective ids;
 - repository agent and architecture instructions;
 - current source, tests, configuration, and package scripts;
 - worktree, branch, runtime process, and mutable-resource state;
 - existing validation and baseline failures;
 - current execution tool capabilities;
-- prior run reports only when they affect the selected slice.
+- prior run reports only when they affect the selected slice, with source and
+  current-owner applicability classified before use.
 
 ## Relationship To Common Loop Architecture
 
 This package specializes:
 
-- [Loop Governance](../../../loop-architecture/core/loop-governance.md)
-- [Loop Execution Guardrails](../../../loop-architecture/core/loop-execution-guardrails.md)
-- [Plan Execution Efficiency Governance](../../../loop-architecture/core/plan-execution-efficiency-governance.md)
-- [Pre-Route Workflow Resolution](../../../loop-architecture/core/pre-route-workflow-resolution.md)
-- [Execution Provenance Governance](../../../loop-architecture/core/execution-provenance-governance.md)
+- [Loop Governance Management](../../management/loop-governance-management/governance.md)
+- [Governance-Managed Loop Inspection Workflow](../../../workflows/loop-assurance/governance-managed-loop-inspection/workflow.json)
+- [Plan Execution Efficiency Governance](plan-execution-efficiency-governance.md)
+- [Pre-Route Workflow Resolution](../../../loop-architecture/components/execution-routing/pre-route-workflow-resolution.md)
+- [Execution Provenance Governance](../../observation/execution-supervision/execution-provenance-governance.md)
 
 Common architecture owns reusable mechanics. This package owns the document
 review sequence, readiness artifact shape, and plan-oriented application of
@@ -380,6 +431,8 @@ those mechanics.
 
 When this loop is used, report:
 
+- whether phase-independent operation extraction was required, its current
+  structure digest, owner bindings, and prior-evidence dispositions;
 - whether minimal entry or guarded readiness was selected and why;
 - human decision request and resume action when information is insufficient;
 - plan and roadmap evidence inspected;

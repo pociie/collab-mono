@@ -1,0 +1,142 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:meta:semantic-context-handoff",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/meta/requirement-context-handoff/loop.yaml",
+  "appliesAt": [
+    "request_ingress",
+    "subject_assignment",
+    "subject_handoff",
+    "subject_contribution",
+    "aggregation_input",
+    "material_change",
+    "routing_reassessment",
+    "final_response"
+  ],
+  "participantKinds": ["user", "software_agent", "human_agent"],
+  "appliesTo": [
+    "requirement_candidate_extraction",
+    "bounded_context_reconciliation",
+    "semantic_boundary_consumption",
+    "receiver_acknowledgement",
+    "receiver_understanding_alignment"
+  ],
+  "rules": [
+    {
+      "id": "preserve-source-attribution-and-uncertainty",
+      "requirement": "Every material statement retains source digest ordinal category modality concern and correction lineage while unknowns and conflicts remain explicit.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "isolate-concern-and-bounded-context-language",
+      "requirement": "Statements merge only on an exact concern and target semantic coordinate; equal spelling across Bounded Contexts never establishes equal meaning.",
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "require-evidence-bound-cross-context-translation",
+      "requirement": "Cross-context consumption requires a current Context Map relationship translation evidence protected excluded meanings and non-material loss.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "require-exact-receiver-understanding-alignment",
+      "requirement": "Assignment handoff contribution and aggregation consumption remain held until the exact software Agent or human Agent projects its interpretation of the resolved digest and that projection aligns on statement coverage meaning Bounded Context excluded meanings and next action.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "bound-clarification-by-unresolved-fingerprint",
+      "requirement": "Clarification must name exact unresolved facts and stop when its round budget is exhausted or the same unresolved fingerprint repeats without material change.",
+      "failureDisposition": "stop_handoff"
+    },
+    {
+      "id": "apply-independent-of-communication-pattern",
+      "requirement": "Use the same Meta Loop and Gate for direct structured coordinated and HITL boundaries without making a coordination pattern Architecture or Swarm the semantic owner.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "preserve-privacy-and-non-authority",
+      "requirement": "Portable output stores no raw message transcript private reasoning secret runtime handle or inferred authority.",
+      "failureDisposition": "hold"
+    }
+  ],
+  "extractionBoundary": {
+    "method": "model_assisted_typed_candidate_extraction",
+    "rawMessageRetention": "runtime_private_only",
+    "candidateAuthority": "none",
+    "validation": "deterministic_resolution_then_semantic_context_fidelity_gate"
+  },
+  "requiredStatementDimensions": [
+    "category",
+    "modality",
+    "scope",
+    "concern_ref",
+    "source_ordinal",
+    "overrideability",
+    "bounded_context",
+    "vocabulary_revision",
+    "term_identity",
+    "meaning_identity",
+    "excluded_meanings",
+    "translation_evidence_when_cross_context"
+  ],
+  "sameContextPolicy": "exact_semantic_identity_or_require_context",
+  "crossContextPolicy": "declared_relationship_and_evidence_bound_translation",
+  "languageMixingPolicy": "slice_by_concern_and_bounded_context_never_merge_by_spelling",
+  "receiverPolicy": {
+    "acknowledgementRequiredFor": [
+      "subject_assignment",
+      "subject_handoff",
+      "subject_contribution",
+      "aggregation_input"
+    ],
+    "acknowledgementEvidence": "receiver_produced_projection_bound_to_exact_resolution_digest",
+    "alignmentDimensions": [
+      "statement_coverage",
+      "meaning_identity",
+      "bounded_context",
+      "context_slice",
+      "excluded_meanings",
+      "uncertainty_and_rejection",
+      "expected_next_action"
+    ],
+    "pendingDisposition": "allow_transport_but_hold_semantic_consumption",
+    "rejectedDisposition": "return_to_source_or_named_meaning_owner",
+    "humanAgentUsesSameContract": true
+  },
+  "gateEvaluation": {
+    "openWhen": "receiver_alignment_status_aligned_or_aligned_with_qualifications_and_semantic_consumption_ready",
+    "heldWhen": [
+      "status_await_acknowledgement",
+      "required_receiver_acknowledgement_pending",
+      "receiver_projection_or_next_action_alignment_pending",
+      "translation_or_meaning_evidence_temporarily_unavailable"
+    ],
+    "closedWhen": [
+      "receiver_acknowledgement_rejected",
+      "receiver_meaning_context_or_excluded_meaning_conflict",
+      "semantic_coordination_round_limit_reached",
+      "prohibited_cross_context_translation",
+      "material_semantic_loss"
+    ],
+    "requireContextWhen": [
+      "missing_requirement_class",
+      "unresolved_conflict_or_unknown",
+      "missing_concern_context_vocabulary_or_meaning_identity",
+      "missing_context_map_relationship_or_translation_evidence"
+    ],
+    "transportPolicy": "transport_may_deliver_an_eligible_pending_envelope_but_semantic_consumption_remains_held",
+    "reassessmentPolicy": "re_evaluate_only_after_a_declared_invalidation_trigger_changes"
+  },
+  "gateRef": "artifacts/gates/execution-preparation/semantic-context-fidelity/gate.json",
+  "guardrails": [
+    "no_coordination_pattern_dependency",
+    "no_agent_profile_home_domain_lock",
+    "no_same_word_same_meaning_inference",
+    "no_raw_prompt_transcript_or_private_reasoning_in_tracked_artifacts",
+    "no_message_delivery_as_acknowledgement",
+    "no_acknowledgement_without_receiver_projection_alignment_as_understanding",
+    "no_human_agent_identity_as_authority",
+    "no_context_resolution_as_acceptance_or_effect"
+  ]
+}

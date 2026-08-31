@@ -1,0 +1,26 @@
+{
+  "kind": "gate-definition/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "gate:authority_acceptance",
+  "subjectClass": "owner_decision",
+  "evaluatorRef": "evaluator:owner-acceptance-receipt/v1",
+  "policyRef": "policy:exact-positive-owner-decision/v1",
+  "normalizedStates": [
+    "unresolved",
+    "open",
+    "closed",
+    "held",
+    "routed_to_hitl",
+    "expired",
+    "unavailable",
+    "not_applicable"
+  ],
+  "lifetime": "accepted_candidate_digest",
+  "failurePolicy": "held",
+  "exceptionPolicyRef": "exception-policy:no-validation-as-acceptance/v1",
+  "requiredAuthorityClass": "authority:requirement-owner",
+  "invalidationTriggers": ["candidate_change", "owner_change", "decision_expiry"]
+}

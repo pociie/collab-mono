@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "workflow-bottleneck-diagnostic.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "recordId",
+    "status",
+    "authorityEffect",
+    "binding",
+    "observationWindow",
+    "observations",
+    "persistence",
+    "cause",
+    "affectedClosure",
+    "transitionability",
+    "disposition",
+    "rubric",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "workflow-bottleneck-diagnostic/v1" },
+    "schemaVersion": { "const": 1 },
+    "recordId": { "$ref": "#/$defs/ref" },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workloadRef",
+        "workloadDigest",
+        "objectiveDigest",
+        "acceptanceDigest",
+        "modeId",
+        "kernelId",
+        "adapterId",
+        "strategyId",
+        "metricCatalogRef"
+      ],
+      "properties": {
+        "workloadRef": { "$ref": "#/$defs/ref" },
+        "workloadDigest": { "$ref": "#/$defs/digest" },
+        "objectiveDigest": { "$ref": "#/$defs/digest" },
+        "acceptanceDigest": { "$ref": "#/$defs/digest" },
+        "modeId": {
+          "enum": [
+            "communication",
+            "investigation",
+            "single_task",
+            "loop",
+            "orchestration",
+            "session_control"
+          ]
+        },
+        "kernelId": { "$ref": "#/$defs/ref" },
+        "adapterId": { "type": "string", "pattern": "^delivery\\." },
+        "strategyId": { "type": "string", "pattern": "^strategy\\." },
+        "metricCatalogRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "observationWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end",
+        "sampleCount",
+        "minimumSampleCount",
+        "criticalJoinCoverageRatio",
+        "telemetryFreshness"
+      ],
+      "properties": {
+        "start": { "type": "string", "format": "date-time" },
+        "end": { "type": "string", "format": "date-time" },
+        "sampleCount": { "type": "integer", "minimum": 1 },
+        "minimumSampleCount": { "type": "integer", "minimum": 1 },
+        "criticalJoinCoverageRatio": { "type": "number", "minimum": 0, "maximum": 1 },
+        "telemetryFreshness": { "enum": ["current", "stale", "unknown"] }
+      }
+    },
+    "observations": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["metricId", "value", "unit", "coverage", "evidenceRef"],
+        "properties": {
+          "metricId": { "$ref": "#/$defs/ref" },
+          "value": { "type": ["number", "null"] },
+          "unit": { "$ref": "#/$defs/ref" },
+          "coverage": { "enum": ["supported", "partial", "unavailable"] },
+          "evidenceRef": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "persistence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "policyRef",
+        "entryThresholdRef",
+        "exitThresholdRef",
+        "windowsObserved",
+        "windowsRequired",
+        "persistent"
+      ],
+      "properties": {
+        "method": { "enum": ["k_of_n", "cusum", "k_of_n_and_cusum"] },
+        "policyRef": { "$ref": "#/$defs/ref" },
+        "entryThresholdRef": { "$ref": "#/$defs/ref" },
+        "exitThresholdRef": { "$ref": "#/$defs/ref" },
+        "windowsObserved": { "type": "integer", "minimum": 1 },
+        "windowsRequired": { "type": "integer", "minimum": 1 },
+        "persistent": { "type": "boolean" }
+      }
+    },
+    "cause": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "causeId",
+        "coverage",
+        "confidence",
+        "supportingEvidenceRefs",
+        "counterEvidenceRefs"
+      ],
+      "properties": {
+        "causeId": {
+          "enum": [
+            "coordinator_fan_in",
+            "worker_imbalance",
+            "review_backpressure",
+            "critical_path_serialization",
+            "capability_gap",
+            "collaboration_overhead",
+            "external_capacity",
+            "unresolved"
+          ]
+        },
+        "coverage": { "enum": ["supported", "partial", "conflicting", "unavailable"] },
+        "confidence": { "enum": ["low", "medium", "high", "unknown"] },
+        "supportingEvidenceRefs": { "$ref": "#/$defs/refs" },
+        "counterEvidenceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "affectedClosure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rootRefs", "consumerRefs", "dependencyRefs", "closureDigest", "complete"],
+      "properties": {
+        "rootRefs": { "$ref": "#/$defs/refs" },
+        "consumerRefs": { "$ref": "#/$defs/refs" },
+        "dependencyRefs": { "$ref": "#/$defs/refs" },
+        "closureDigest": { "$ref": "#/$defs/digest" },
+        "complete": { "type": "boolean" }
+      }
+    },
+    "transitionability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "targetCandidateRefs",
+        "runtimeCapabilityEvidenceRefs",
+        "safePointEvidenceRef",
+        "rollbackEvidenceRef",
+        "blockingReasonRefs"
+      ],
+      "properties": {
+        "state": { "enum": ["ready", "not_transitionable", "insufficient_evidence"] },
+        "targetCandidateRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "runtimeCapabilityEvidenceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "safePointEvidenceRef": { "type": ["string", "null"] },
+        "rollbackEvidenceRef": { "type": ["string", "null"] },
+        "blockingReasonRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "disposition": {
+      "enum": [
+        "invalid",
+        "insufficient_evidence",
+        "suspected",
+        "confirmed_not_transitionable",
+        "confirmed_transitionable"
+      ]
+    },
+    "rubric": { "$ref": "#/$defs/rubric" },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 },
+    "refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "rubric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["catalogRef", "aggregateScoreAllowed", "results", "disposition"],
+      "properties": {
+        "catalogRef": { "$ref": "#/$defs/ref" },
+        "aggregateScoreAllowed": { "const": false },
+        "results": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["criterionId", "anchor", "evidenceRefs"],
+            "properties": {
+              "criterionId": { "$ref": "#/$defs/ref" },
+              "anchor": {
+                "enum": ["passes", "partial", "fails_mandatory", "unavailable", "not_applicable"]
+              },
+              "evidenceRefs": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": { "$ref": "#/$defs/ref" }
+              }
+            }
+          }
+        },
+        "disposition": {
+          "enum": ["invalid", "blocked", "structurally_valid_only", "eligible_report_only"]
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": { "algorithm": { "const": "sha256" }, "digest": { "$ref": "#/$defs/digest" } }
+    }
+  }
+}

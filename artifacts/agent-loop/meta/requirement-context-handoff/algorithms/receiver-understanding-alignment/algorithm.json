@@ -1,0 +1,53 @@
+{
+  "kind": "agent-loop-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "agent-loop-algorithm:receiver-understanding-alignment",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "loopRef": "artifacts/agent-loop/meta/requirement-context-handoff/loop.yaml",
+  "purpose": "Compare the sender-resolved requirement set with an exact receiver-produced interpretation so delivery, acknowledgement, semantic understanding, and agreement on the next action remain distinct facts.",
+  "knowledgeRefs": [
+    "artifacts/knowledge/ai/in-context-requirement-adaptation.md",
+    "artifacts/knowledge/domain/ddd-strategic-design.md",
+    "artifacts/knowledge/governance/ubiquitous-language-governance.md"
+  ],
+  "researchRef": "artifacts/agent-loop/meta/requirement-context-handoff/research/requirement-context-handoff.research.json",
+  "inputSchemaRef": "artifacts/agent-loop/meta/requirement-context-handoff/algorithms/receiver-understanding-alignment/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/agent-loop/meta/requirement-context-handoff/algorithms/receiver-understanding-alignment/schemas/output.schema.json",
+  "invariants": [
+    "the receiver projection binds the exact resolution digest and target subject",
+    "every statement is compared by statement identity meaning identity Bounded Context context slice and excluded meanings",
+    "expected and receiver-intended next actions are compared independently of message delivery",
+    "a material failure on any mandatory rubric axis cannot be offset by another score",
+    "uncertainty rejection qualification and introduced meaning remain explicit",
+    "clarification is bounded and an unchanged unresolved fingerprint cannot create an equivalent round",
+    "the alignment decision grants no ownership authority acceptance or effect"
+  ],
+  "decisionSteps": [
+    "validate the exact source resolution receiver subject and receiver-produced projection",
+    "compare statement coverage meaning Bounded Context context slice and excluded meanings",
+    "compare sender-expected and receiver-intended next actions",
+    "classify omissions uncertainty rejection semantic conflict and qualified agreement",
+    "fingerprint unresolved facts and stop repeated or exhausted clarification",
+    "emit one digest-bound noncompensatory alignment decision"
+  ],
+  "failureStates": [
+    "the projection names another resolution or receiver",
+    "a required statement or next action is missing",
+    "meaning Bounded Context context slice or excluded meaning changes",
+    "the receiver introduces unsupported meaning or rejects the handoff",
+    "the same unresolved fingerprint repeats or the round budget is exhausted"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/agent-loop/meta/requirement-context-handoff/algorithms/receiver-understanding-alignment/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/agent-loop/meta/requirement-context-handoff/algorithms/receiver-understanding-alignment/tests/test_implementation.py"
+    ]
+  },
+  "fallbackDisposition": "require_context",
+  "runtimeStateStored": false
+}

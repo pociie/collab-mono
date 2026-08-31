@@ -19,12 +19,12 @@ role:
     - default notification policy and deterministic event-router capability receipt
     - optional provider Run, Task and Dispatch refs as non-authoritative evidence
   skills:
-    - ../../../loop-architecture/hooks/knowledge-discovery.md
-    - ../../../loop-architecture/core/pre-route-workflow-resolution.md
-    - ../../../loop-architecture/hooks/plan-readiness-review.md
-    - ../../../loop-architecture/hooks/shared-worktree-preflight.md
-    - ../../../loop-architecture/package/work-execution-binding-contract/README.md
-    - ../../../loop-architecture/package/execution-supervision-contract.md
+    - ../../../agent-loop/execution-preparation/context-resolution/governance.md
+    - ../../../loop-architecture/components/execution-routing/pre-route-workflow-resolution.md
+    - ../../../agent-loop/document/plan-execution-readiness/plan-execution-efficiency-governance.md
+    - ../../../gates/hooks/shared-worktree-preflight/hook.json
+    - ../../../agent-loop/work/issue-worktree-orchestration/work-execution-binding/contract.md
+    - ../../../agent-loop/observation/execution-supervision/contract.md
   stop_conditions:
     - pre-route intake decision is not execute_now
     - required knowledge freshness or reusable capability selection is unresolved

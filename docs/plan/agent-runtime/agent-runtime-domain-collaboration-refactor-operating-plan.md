@@ -9,7 +9,7 @@
 - [agent-runtime-responsibility-boundary.md](./agent-runtime-responsibility-boundary.md)
 - [agent-runtime-domain-collaboration-interface-draft.md](./agent-runtime-domain-collaboration-interface-draft.md)
 - [domain-collaboration-refactor skill](../../skills/domain-collaboration-refactor/SKILL.md)
-- [domain-collaboration-refactor process](../../skills/domain-collaboration-refactor/references/process.md)
+- [domain-collaboration-refactor process](../../../artifacts/agents/refactor/skill/domain-collaboration-refactor/references/process.md)
 
 이 계획의 목표는 새 기능을 추가하는 것이 아니라, 이미 제공되는 런타임 준비, 컨텍스트, 핸드오프, 도구, 동적 워크플로, 신뢰 판단, 관찰, 품질, 개선 흐름을 더 풍부한 도메인 협력으로 표현하는 것이다.
 
@@ -24,7 +24,7 @@
 후속 작업자는 다음 순서로 컨텍스트를 적재한다.
 
 1. [domain-collaboration-refactor skill](../../skills/domain-collaboration-refactor/SKILL.md)을 읽는다.
-2. [domain-collaboration-refactor process](../../skills/domain-collaboration-refactor/references/process.md)를 읽는다.
+2. [domain-collaboration-refactor process](../../../artifacts/agents/refactor/skill/domain-collaboration-refactor/references/process.md)를 읽는다.
 3. [agent-runtime-responsibility-boundary.md](./agent-runtime-responsibility-boundary.md)에서 모듈 책임과 경계 컨텍스트를 확인한다.
 4. [agent-runtime-domain-collaboration-interface-draft.md](./agent-runtime-domain-collaboration-interface-draft.md)에서 aggregate, policy, factory, domain service 코드 패턴을 확인한다.
 5. 이 문서의 작업 slice, stop condition, 검증 기준을 기준으로 실제 코드를 변경한다.
@@ -77,20 +77,20 @@ slice가 다음 조건 중 하나를 요구하면 구현을 멈추고 모델 변
 따라서 이번 작업은 대규모 폴더 이동이나 새 bounded context 도입으로 시작하지 않는다.
 먼저 현재 존재하는 도메인 경계 안에서 다음 유형의 코드를 작은 slice로 옮긴다.
 
-| 현재 application 코드에서 발견되는 형태 | 리팩토링 후 표현 |
-|---|---|
-| raw status, optional field, array length, string comparison으로 실행 가능성을 판단 | domain-named value object 또는 policy decision |
-| context, handoff, capability, confidence 결과를 use-case가 직접 조합 | domain service 또는 bounded context root collaboration |
-| manifest/read model entry를 application에서 반복적으로 map | aggregate root read method 또는 domain read material |
-| lifecycle 상태 전이를 use-case helper가 수행 | aggregate root mutating method |
-| SDK, CLI, MCP, filesystem, provider detail과 runtime 의미가 섞임 | adapter/application boundary와 domain value 분리 |
+| 현재 application 코드에서 발견되는 형태                                            | 리팩토링 후 표현                                       |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| raw status, optional field, array length, string comparison으로 실행 가능성을 판단 | domain-named value object 또는 policy decision         |
+| context, handoff, capability, confidence 결과를 use-case가 직접 조합               | domain service 또는 bounded context root collaboration |
+| manifest/read model entry를 application에서 반복적으로 map                         | aggregate root read method 또는 domain read material   |
+| lifecycle 상태 전이를 use-case helper가 수행                                       | aggregate root mutating method                         |
+| SDK, CLI, MCP, filesystem, provider detail과 runtime 의미가 섞임                   | adapter/application boundary와 domain value 분리       |
 
 ### 이번 계획의 입력 문서
 
 작업자는 다음 문서를 같은 세트로 읽고 판단한다.
 
 - [domain-collaboration-refactor skill](../../skills/domain-collaboration-refactor/SKILL.md)
-- [domain-collaboration-refactor process](../../skills/domain-collaboration-refactor/references/process.md)
+- [domain-collaboration-refactor process](../../../artifacts/agents/refactor/skill/domain-collaboration-refactor/references/process.md)
 - [agent-runtime-responsibility-boundary.md](./agent-runtime-responsibility-boundary.md)
 - [agent-runtime-domain-collaboration-interface-draft.md](./agent-runtime-domain-collaboration-interface-draft.md)
 - [agent-runtime-domain-object-relationship-map.svg](./agent-runtime-domain-object-relationship-map.svg)
@@ -248,13 +248,13 @@ features/agent-runtime/application/use-cases/evaluate-handoff-evidence-gate-use-
 
 각 파일은 다음 기준으로 분류한 뒤 하나의 작은 변경만 수행한다.
 
-| 발견되는 코드 | 이동 또는 유지 위치 |
-|---|---|
-| lifecycle 상태 전이, 불변식 보호 | aggregate root method |
-| 허용, 충분성, 위험, 신뢰, 품질, 승인 판단 | policy와 decision value object |
-| 여러 aggregate snapshot, ref, policy result 조합 | domain service |
-| aggregate root 생성 또는 rehydrate | factory |
-| domain state를 public output으로 변환 | application projector/read model |
+| 발견되는 코드                                           | 이동 또는 유지 위치               |
+| ------------------------------------------------------- | --------------------------------- |
+| lifecycle 상태 전이, 불변식 보호                        | aggregate root method             |
+| 허용, 충분성, 위험, 신뢰, 품질, 승인 판단               | policy와 decision value object    |
+| 여러 aggregate snapshot, ref, policy result 조합        | domain service                    |
+| aggregate root 생성 또는 rehydrate                      | factory                           |
+| domain state를 public output으로 변환                   | application projector/read model  |
 | SDK, CLI, MCP, filesystem, provider, framework 세부사항 | adapter 또는 application boundary |
 
 ### 첫 번째 실행 순서
@@ -519,17 +519,17 @@ workflow-declaration/
 
 리팩토링은 다음 경계 컨텍스트를 기준으로 진행한다.
 
-| Context | Root aggregate | Participating aggregates | 제공해야 하는 협력 |
-|---|---|---|---|
-| Runtime Preparation | `RuntimePreparation` | `Plan`, `CapabilityManifest`, `ContextPackage`, `HandoffPackage`, `Configuration`, `Gate`, `Clearance` | 실행 가능한 runtime package를 준비할 수 있는지 판단하고 준비 상태를 기록한다. |
-| Runtime Material | `ContextPackage` | `ContextPackage`, `HandoffPackage` | context load, reuse, reload, revision, continuation material을 다룬다. |
-| Runtime Capability | `Configuration` | `CapabilityManifest`, `Configuration` | agent/tool/skill/MCP/hook/sandbox/output contract 정합성을 표현한다. |
-| Runtime Collaboration | `Collaboration` | `Collaboration`, `CapabilityManifest`, `ContextPackage`, `HandoffPackage`, `Gate` | single-agent, companion, multi-agent, checkpoint, handoff 협력을 구성한다. |
-| Runtime Governance | `Gate` | `Gate`, `Clearance`, `Assessment` | approval, review, revision, consensus, block, proceed 결정을 표현한다. |
-| Runtime Execution | `Run` | `Run`, `Configuration`, `Gate`, `Timeline` | provider-neutral 실행 lifecycle, validation, failure, retry, completion을 표현한다. |
-| Runtime Observation | `Timeline` | `Timeline`, `Run`, `Gate`, `ContextPackage`, `HandoffPackage` | runtime event, evidence trail, trace, explanation을 정규화한다. |
-| Runtime Quality | `Assessment` | `Assessment`, `Timeline`, `Gate` | quality signal, harness metric, finding, heatmap을 판단한다. |
-| Runtime Improvement | `Proposal` | `Proposal`, `Assessment`, `Timeline`, `CapabilityManifest`, `ContextPackage`, `HandoffPackage`, `Configuration`, `Collaboration` | proposal, review, apply, observe, reject, rollback lifecycle을 제공한다. |
+| Context               | Root aggregate       | Participating aggregates                                                                                                         | 제공해야 하는 협력                                                                  |
+| --------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Runtime Preparation   | `RuntimePreparation` | `Plan`, `CapabilityManifest`, `ContextPackage`, `HandoffPackage`, `Configuration`, `Gate`, `Clearance`                           | 실행 가능한 runtime package를 준비할 수 있는지 판단하고 준비 상태를 기록한다.       |
+| Runtime Material      | `ContextPackage`     | `ContextPackage`, `HandoffPackage`                                                                                               | context load, reuse, reload, revision, continuation material을 다룬다.              |
+| Runtime Capability    | `Configuration`      | `CapabilityManifest`, `Configuration`                                                                                            | agent/tool/skill/MCP/hook/sandbox/output contract 정합성을 표현한다.                |
+| Runtime Collaboration | `Collaboration`      | `Collaboration`, `CapabilityManifest`, `ContextPackage`, `HandoffPackage`, `Gate`                                                | single-agent, companion, multi-agent, checkpoint, handoff 협력을 구성한다.          |
+| Runtime Governance    | `Gate`               | `Gate`, `Clearance`, `Assessment`                                                                                                | approval, review, revision, consensus, block, proceed 결정을 표현한다.              |
+| Runtime Execution     | `Run`                | `Run`, `Configuration`, `Gate`, `Timeline`                                                                                       | provider-neutral 실행 lifecycle, validation, failure, retry, completion을 표현한다. |
+| Runtime Observation   | `Timeline`           | `Timeline`, `Run`, `Gate`, `ContextPackage`, `HandoffPackage`                                                                    | runtime event, evidence trail, trace, explanation을 정규화한다.                     |
+| Runtime Quality       | `Assessment`         | `Assessment`, `Timeline`, `Gate`                                                                                                 | quality signal, harness metric, finding, heatmap을 판단한다.                        |
+| Runtime Improvement   | `Proposal`           | `Proposal`, `Assessment`, `Timeline`, `CapabilityManifest`, `ContextPackage`, `HandoffPackage`, `Configuration`, `Collaboration` | proposal, review, apply, observe, reject, rollback lifecycle을 제공한다.            |
 
 ## 리팩토링 원칙
 
@@ -860,7 +860,7 @@ export class ContextPackage {
   }
 
   private hasLoadedItem(itemRef: ContextItemRef): boolean {
-    return this.items.some((item) => item.matches(itemRef));
+    return this.items.some(item => item.matches(itemRef));
   }
 
   private markRelatedFindingAsReloadRequested(loadRequest: LoadRequest): void {
@@ -874,11 +874,11 @@ export class ContextPackage {
   }
 
   private findFindingFor(itemRef: ContextItemRef): ContextFinding | undefined {
-    return this.findings.find((finding) => finding.affects(itemRef));
+    return this.findings.find(finding => finding.affects(itemRef));
   }
 
   private unresolvedFindings(): readonly ContextFinding[] {
-    return this.findings.filter((finding) => !finding.resolved());
+    return this.findings.filter(finding => !finding.resolved());
   }
 }
 ```
@@ -1362,58 +1362,58 @@ export class ContextPackage {
     - runtime-session aggregate root가 agent claim과 orchestration material을 방어적으로 제공하고, context assembly는 해당 read material을 public assembly plan으로 투영한다.
     - 검증: `npm --prefix features/agent-runtime test -- runtime-execution-plan.test.ts chat-runtime-context.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
-77. Dynamic Workflow plan projector가 불필요한 handoff edge 입력을 받지 않도록 정리했다.
+83. Dynamic Workflow plan projector가 불필요한 handoff edge 입력을 받지 않도록 정리했다.
     - `DynamicWorkflowPlanProjection.project(...)`
     - `DynamicWorkflowPlanningSession`은 planned handoff edge를 `Collaboration` root에 연결한 뒤, projector에 같은 edge 배열을 다시 전달하지 않는다.
     - projector는 기존 plan output shape을 유지하되, handoff edges를 `collaboration.handoffLinks()` read value object에서만 투영한다.
     - `nodesFrom(...)` projector helper를 제거해 application session이 aggregate root read method를 직접 사용하고, projector는 public DTO projection에 집중한다.
 
-78. Dynamic Workflow handoff planning 전이가 `Collaboration` aggregate root를 통해 이루어지도록 정리했다.
+84. Dynamic Workflow handoff planning 전이가 `Collaboration` aggregate root를 통해 이루어지도록 정리했다.
     - `CollaborationHandoffPlanning`
     - `Collaboration.planHandoffsWith(...)`
     - `DynamicWorkflowPlanningSession`은 기존 plan output shape을 유지하되, workflow nodes를 꺼내 edge policy를 실행하고 edge 배열을 다시 root에 연결하는 절차를 직접 수행하지 않는다.
     - handoff edge 생성 policy는 아직 `workflow-declaration` compatibility surface에 남겨 두고, edge 연결 전이와 target invariant는 runtime-collaboration root가 소유한다.
 
-79. Dynamic Workflow primary expected output이 runtime execution aggregate read를 통해 전달되도록 정리했다.
+85. Dynamic Workflow primary expected output이 runtime execution aggregate read를 통해 전달되도록 정리했다.
     - `RuntimeExecutionPlan.outputRequirement().workflowExpectedOutput()`
     - `DynamicWorkflowPlanningSession`은 기존 plan output shape을 유지하되, assembly output contract를 `runtimeOutputContractOf(...)`로 직접 해석하지 않는다.
     - runtime-session aggregate가 runtime execution output requirement를 답하고, collaboration planning은 그 domain read 결과를 primary step expected output으로 사용한다.
 
-80. Runtime Task Profile output 해석이 runtime execution aggregate read를 사용하도록 정리했다.
+86. Runtime Task Profile output 해석이 runtime execution aggregate read를 사용하도록 정리했다.
     - `RuntimeExecutionOutput.kindLabel()`
     - `RuntimeExecutionOutput.declaresContract()`
     - `createRuntimeTaskProfileDeriver()`는 기존 profile output shape을 유지하되, `assemblyPlan.outputContract`를 `runtimeOutputContractOf(...)`로 다시 해석하지 않는다.
     - runtime-session aggregate가 output kind와 contract declaration, verification requirement를 답하고, task profile derivation은 해당 domain read 결과를 runtime evidence로 사용한다.
     - mismatch 방지 테스트를 추가해 assembly-level output contract가 drift되어도 `runtimeExecution` aggregate snapshot이 task profile의 권위 source로 유지되는지 검증했다.
 
-81. Output contract evidence 해석을 runtime-session domain value object로 모았다.
+87. Output contract evidence 해석을 runtime-session domain value object로 모았다.
     - `RuntimeOutputEvidence`
     - `WorkspaceEditPlanningRule`과 `VerificationEvidenceRule`은 기존 role need output shape을 유지하되, `runtimeOutputContractOf(...)`를 application rule에서 직접 호출하지 않는다.
     - `HandoffPackagePlanBuilder`는 기존 handoff plan output shape을 유지하되, output kind/schema projection을 `RuntimeOutputEvidence` read method로 수행한다.
     - provider-facing `RuntimeDriverSession`의 `outputFromText(...)` 변환은 execution surface adapter 성격이므로 application boundary에 남겼다.
     - `RuntimeOutputEvidence` 테스트를 추가해 workspace edit planning need, verification evidence, output descriptor read가 재사용 가능한 domain value object로 제공되는지 검증했다.
 
-82. Runtime Preparation capability manifest ref 판단을 material plan normalization으로 이동했다.
+88. Runtime Preparation capability manifest ref 판단을 material plan normalization으로 이동했다.
     - `RuntimePreparationCapabilityManifestRefInput`
     - `RuntimePreparationMaterialPlan`은 기존 material plan output shape을 유지하되, capability manifest material을 직접 받아 capability count에 따라 ref 생성 또는 생략을 결정한다.
     - `DefaultRuntimePreparationLifecyclePreparer`는 `capabilityManifest.manifestRef()`를 application에서 직접 호출하지 않고, capability manifest material을 material preparation에 전달한다.
     - runtime-preparation domain test를 추가해 capability manifest material이 material plan 안에서 optional ref로 정규화되는지 검증했다.
 
-83. Dynamic workflow review escalation이 guardrail posture source를 사용하도록 정리했다.
+89. Dynamic workflow review escalation이 guardrail posture source를 사용하도록 정리했다.
     - `ReviewEscalationGuardrailSource`
     - `ReviewEscalationGuardrail`
     - `DynamicWorkflowReviewEscalationPolicy`는 기존 decision output shape을 유지하되, raw `hasBlockingGuardrail` boolean 대신 guardrail posture source를 받아 review escalation을 판단한다.
     - `DefaultRuntimeDynamicWorkflowPreparer`는 `GateGuardrailMaterial.blocksPreparation()`을 application에서 직접 꺼내지 않고, guardrail material을 review escalation policy에 전달한다.
     - workflow-declaration policy test를 추가해 guardrail posture behavior가 raw flag 없이 review escalation을 차단하는지 검증했다.
 
-84. Runtime driver output conversion이 runtime execution output domain read를 사용하도록 정리했다.
+90. Runtime driver output conversion이 runtime execution output domain read를 사용하도록 정리했다.
     - `RuntimeExecutionOutput.outputFromText(...)`
     - `RuntimeDriverOutputProjector`는 provider-facing output conversion 역할을 application boundary에 유지하되, low-level `runtimeOutputContractOf(...)` helper를 직접 호출하지 않는다.
     - `RuntimeExecutionOutput.from(...)`은 provider/output DTO에서 `requiresVerification`이 생략된 contract도 runtime execution output contract로 정규화한다.
     - text summary, structured schema, approval flag가 정규화 과정에서 손실되지 않도록 output contract clone/normalization을 보강했다.
     - runtime execution output test를 추가해 external output contract snapshot이 runtime output projection으로 안전하게 사용되는지 검증했다.
 
-85. Runtime Capability Projection의 provider-neutral material이 tooling domain으로 이동했다.
+91. Runtime Capability Projection의 provider-neutral material이 tooling domain으로 이동했다.
     - `CapabilityProjection`
     - `SkillProjection`
     - `McpProjection`
@@ -1423,108 +1423,110 @@ export class ContextPackage {
     - tooling domain은 `ExecutionSurface`, `WorkflowAIToolPolicy`, `ChatRuntimeManifestSnapshot`, filesystem env, provider command registration을 import하지 않는다.
     - 검증: `npm --prefix features/agent-runtime test -- runtime-tool-projection.test.ts tool-capability-set.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
-85. Runtime driver session event collection이 trace 도메인 VO로 이동했다.
+92. Runtime driver session event collection이 trace 도메인 VO로 이동했다.
     - `RuntimeDriverSessionEventCollection`
     - `DefaultRuntimeDriverResultCollector`는 기존 `AgentRuntimeDriverResult` output shape을 유지하되, 이벤트 배열 복제와 마지막 `output_created` 선택을 application collector에서 직접 수행하지 않는다.
     - trace domain value object가 provider-neutral runtime event 관찰 기록과 session output selection을 소유한다.
     - output이 생성되지 않은 경우 empty output fallback은 runtime driver output projector 책임으로 application boundary에 유지했다.
     - runtime driver event projection test를 추가해 마지막 output 우선, source mutation 격리, read mutation 격리를 검증했다.
 
-86. Dynamic Workflow preparation ref 네이밍이 workflow-declaration 도메인 VO로 이동했다.
+93. Dynamic Workflow preparation ref 네이밍이 workflow-declaration 도메인 VO로 이동했다.
     - `DynamicWorkflowPreparationRefs`
     - `DefaultRuntimeDynamicWorkflowPreparer`는 기존 dynamic workflow plan/materialization id output shape을 유지하되, `${request.id}-dynwf`와 `${request.id}-dynwfmat` suffix를 application use-case에서 직접 조립하지 않는다.
     - workflow-declaration domain value object가 runtime preparation source id에서 plan id와 materialization id를 파생한다.
     - dynamic workflow materialization test를 추가해 source id trim, plan id, materialization id, empty source guard를 검증했다.
 
-87. Context Package assembly budget normalization이 context-package 도메인 VO로 이동했다.
+94. Context Package assembly budget normalization이 context-package 도메인 VO로 이동했다.
     - `ContextPackageBudget`
     - `ContextAssemblyPlanBuilder`는 기존 `ContextAssemblyPlan.budget` output shape을 유지하되, assembly input budget이 없을 때 `{ limits: {} }`를 application에서 직접 조립하지 않는다.
     - context-package root가 assembly budget material의 missing limits와 expected usage를 정규화하고 defensive copy를 제공한다.
     - context package test를 추가해 budget 생략 시 빈 limits로 정규화되고 snapshot mutation이 root 상태를 변경하지 않는지 검증했다.
 
-88. Runtime Capability MCP projection instruction line이 tooling 도메인 VO로 이동했다.
+95. Runtime Capability MCP projection instruction line이 tooling 도메인 VO로 이동했다.
     - `RuntimeMcpProjectionInstruction`
     - `RuntimeMcpProjectionItem.instructionLine()`은 기존 runtime tool projection instruction output shape을 유지하되, allowed tools length check와 approval descriptor fallback 문자열을 application projection item에서 직접 조합하지 않는다.
     - tooling domain value object가 MCP server name, projection status, allowed tool surface, approval descriptor material을 instruction line으로 표현한다.
     - tool capability test를 추가해 allowed tools, approval hash, missing approval hash fallback, source mutation 격리를 검증했다.
 
-89. Runtime Session profile summary가 runtime-session 도메인 VO로 이동했다.
+96. Runtime Session profile summary가 runtime-session 도메인 VO로 이동했다.
     - `RuntimeAgentProfileSummary`
     - `createChatRuntimeManifestSnapshot(...)`은 기존 `agentProfile` output shape을 유지하되, profile override count와 authenticated model count를 application manifest projector에서 직접 계산하지 않는다.
     - `summarizeAgentRuntimeProfile(...)`도 같은 runtime-session value object를 사용해 missing profile text, work area label, override count, authenticated model count를 표현한다.
     - chat runtime policy test를 추가해 authenticated model count, work area label, missing profile message, snapshot mutation 격리를 검증했다.
 
-90. Runtime Capability skill/native projection instruction line이 tooling 도메인 VO로 이동했다.
+97. Runtime Capability skill/native projection instruction line이 tooling 도메인 VO로 이동했다.
     - `RuntimeSkillProjectionInstruction`
     - `RuntimeNativeToolProjectionInstruction`
     - `RuntimeSkillProjectionItem.instructionLine()`과 `RuntimeNativeToolProjectionItem.instructionLine()`은 기존 runtime tool projection instruction output shape을 유지하되, skill load mode/descriptor path segment와 native tool status line 조합을 application projection item에서 직접 수행하지 않는다.
     - tooling domain value object가 skill projection material과 native tool projection material을 instruction line으로 표현한다.
     - tool capability test를 추가해 skill line, native tool line, missing optional segment, source mutation 격리를 검증했다.
 
-91. Runtime Preparation material plan clearance ref 파생이 runtime-preparation 도메인으로 이동했다.
+98. Runtime Preparation material plan clearance ref 파생이 runtime-preparation 도메인으로 이동했다.
     - `RuntimePreparationMaterialPlanInput.clearanceRef`는 명시 ref를 계속 받을 수 있으나 생략된 경우 `RuntimePreparationClearanceMaterialRef`를 통해 preparation id에서 파생한다.
     - `DefaultRuntimePreparationLifecyclePreparer`는 기존 runtime preparation output shape을 유지하되, `${preparationId}-clearance` ref 조립을 application lifecycle에서 직접 수행하지 않는다.
     - runtime-preparation material plan이 clearance ref naming rule을 소유하고, application은 gate clearance material을 material preparation에 전달하는 역할만 유지한다.
     - runtime preparation test를 추가해 missing clearance ref 정규화와 snapshot output shape을 검증했다.
 
-92. Decision Gate material id 파생이 decision-gate 도메인 material preparation으로 이동했다.
+99. Decision Gate material id 파생이 decision-gate 도메인 material preparation으로 이동했다.
     - `GateMaterialSource.id`는 명시 id를 계속 받을 수 있으나 생략된 경우 `runtimePreparationId`를 통해 `GateMaterialRef`가 gate id를 파생한다.
     - `DefaultRuntimeGatePreparer`는 기존 gate output shape을 유지하되, `${runtimePreparationId}-gate` ref 조립을 application lifecycle에서 직접 수행하지 않는다.
     - decision-gate material preparation이 gate material naming rule을 소유하고, application은 runtime preparation id와 gate evidence material을 전달하는 역할만 유지한다.
     - decision-gate test를 추가해 missing gate material id 정규화, decision preservation, missing id guard를 검증했다.
 
-93. Runtime Preparation capability manifest material 파생이 material plan 정규화로 이동했다.
-    - `RuntimePreparationMaterialPlanInput`은 기존 `capabilityManifestRef` 명시 입력을 유지하면서 `capabilityManifest` source material을 받을 수 있다.
-    - capability source가 제공되면 material plan normalization이 preparation id와 capability count를 이용해 optional capability manifest ref를 파생한다.
-    - `DefaultRuntimePreparationLifecyclePreparer`는 기존 runtime preparation output shape을 유지하되, `RuntimePreparationCapabilityManifestMaterial.fromCapabilitySources(...)`를 application lifecycle에서 직접 호출하지 않는다.
-    - runtime preparation test를 추가해 capability source material에서 manifest ref가 파생되고 capability가 없으면 ref가 생략되는지 검증했다.
+100. Runtime Preparation capability manifest material 파생이 material plan 정규화로 이동했다.
+     - `RuntimePreparationMaterialPlanInput`은 기존 `capabilityManifestRef` 명시 입력을 유지하면서 `capabilityManifest` source material을 받을 수 있다.
+     - capability source가 제공되면 material plan normalization이 preparation id와 capability count를 이용해 optional capability manifest ref를 파생한다.
+     - `DefaultRuntimePreparationLifecyclePreparer`는 기존 runtime preparation output shape을 유지하되, `RuntimePreparationCapabilityManifestMaterial.fromCapabilitySources(...)`를 application lifecycle에서 직접 호출하지 않는다.
+     - runtime preparation test를 추가해 capability source material에서 manifest ref가 파생되고 capability가 없으면 ref가 생략되는지 검증했다.
 
-94. Runtime driver provider-neutral event defensive copy가 trace 도메인 VO로 이동했다.
-    - `RuntimeDriverEventRecord`
-    - `runtime-driver-session.ts`는 기존 runtime driver event output shape을 유지하되, provider-neutral driver event 복제 방식을 application helper에서 직접 수행하지 않는다.
-    - trace domain value object가 runtime driver event record의 source mutation/read mutation 격리를 소유한다.
-    - provider output text conversion과 empty output fallback은 runtime driver output projector의 application boundary에 유지했다.
-    - runtime driver event projection test를 추가해 runtime driver event record가 source mutation과 read mutation으로부터 격리되는지 검증했다.
+101. Runtime driver provider-neutral event defensive copy가 trace 도메인 VO로 이동했다.
+     - `RuntimeDriverEventRecord`
+     - `runtime-driver-session.ts`는 기존 runtime driver event output shape을 유지하되, provider-neutral driver event 복제 방식을 application helper에서 직접 수행하지 않는다.
+     - trace domain value object가 runtime driver event record의 source mutation/read mutation 격리를 소유한다.
+     - provider output text conversion과 empty output fallback은 runtime driver output projector의 application boundary에 유지했다.
+     - runtime driver event projection test를 추가해 runtime driver event record가 source mutation과 read mutation으로부터 격리되는지 검증했다.
 
-95. Runtime assembly policy material이 runtime-session 도메인 VO로 이동했다.
-    - `RuntimeAssemblyPolicy`
-    - `ContextAssemblyPlanBuilder`는 기존 `ContextAssemblyPlan.policy` output shape을 유지하되, `toolPolicy`와 handoff confidence preparation material을 application에서 직접 spread해 조립하지 않는다.
-    - runtime-session domain value object가 provider-neutral generic tool policy와 optional confidence policy source를 assembly policy snapshot으로 정규화하고 defensive copy를 제공한다.
-    - `WorkflowAIToolPolicy` concrete 타입은 application boundary에 남기고, domain value object는 generic `toolPolicy`와 structural confidence policy source만 받는다.
-    - 검증: `npm --prefix features/agent-runtime test -- runtime-execution-plan.test.ts chat-runtime-context.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
+102. Runtime assembly policy material이 runtime-session 도메인 VO로 이동했다.
+     - `RuntimeAssemblyPolicy`
+     - `ContextAssemblyPlanBuilder`는 기존 `ContextAssemblyPlan.policy` output shape을 유지하되, `toolPolicy`와 handoff confidence preparation material을 application에서 직접 spread해 조립하지 않는다.
+     - runtime-session domain value object가 provider-neutral generic tool policy와 optional confidence policy source를 assembly policy snapshot으로 정규화하고 defensive copy를 제공한다.
+     - `WorkflowAIToolPolicy` concrete 타입은 application boundary에 남기고, domain value object는 generic `toolPolicy`와 structural confidence policy source만 받는다.
+     - 검증: `npm --prefix features/agent-runtime test -- runtime-execution-plan.test.ts chat-runtime-context.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
-95. Runtime driver handoff reload event 선택이 trace 도메인 VO로 이동했다.
-    - `RuntimeDriverHandoffEvents`
-    - `DefaultRuntimeDriverInitialEventProjector`는 기존 initial runtime driver event output shape을 유지하되, handoff package 생성, loaded reload, deferred reload event 선택을 application projector에서 직접 수행하지 않는다.
-    - trace domain value object가 handoff package snapshot과 deferred reload plan material을 provider-neutral runtime driver events로 표현한다.
-    - Handoff aggregate의 transfer observation과 reload requirement 판단은 trace 도메인 event projection 안에서 사용하고, provider/SDK output conversion은 application boundary에 유지했다.
-    - runtime driver event projection test를 추가해 handoff package reload event, deferred reload event, empty reload suppression, event material mutation 격리를 검증했다.
+103. Runtime driver handoff reload event 선택이 trace 도메인 VO로 이동했다.
+     - `RuntimeDriverHandoffEvents`
+     - `DefaultRuntimeDriverInitialEventProjector`는 기존 initial runtime driver event output shape을 유지하되, handoff package 생성, loaded reload, deferred reload event 선택을 application projector에서 직접 수행하지 않는다.
+     - trace domain value object가 handoff package snapshot과 deferred reload plan material을 provider-neutral runtime driver events로 표현한다.
+     - Handoff aggregate의 transfer observation과 reload requirement 판단은 trace 도메인 event projection 안에서 사용하고, provider/SDK output conversion은 application boundary에 유지했다.
+     - runtime driver event projection test를 추가해 handoff package reload event, deferred reload event, empty reload suppression, event material mutation 격리를 검증했다.
 
-96. Runtime Confidence runtime manifest material 조립이 confidence 도메인 VO로 이동했다.
-    - `RuntimeConfidenceRuntimeManifest`
-    - `DefaultRuntimeConfidencePreparer`는 기존 `EvaluateExecutionConfidenceInput.runtimeManifest` output shape을 유지하되, provider/model/workspacePath와 loaded context count 조합을 application use-case에서 직접 수행하지 않는다.
-    - confidence domain value object가 runtime manifest material과 loaded context inventory/count source를 confidence evaluation input snapshot으로 표현한다.
-    - runtime confidence preparation test를 추가해 loaded context array, inventory-like source, source mutation 격리를 검증했다.
+104. Runtime Confidence runtime manifest material 조립이 confidence 도메인 VO로 이동했다.
+     - `RuntimeConfidenceRuntimeManifest`
+     - `DefaultRuntimeConfidencePreparer`는 기존 `EvaluateExecutionConfidenceInput.runtimeManifest` output shape을 유지하되, provider/model/workspacePath와 loaded context count 조합을 application use-case에서 직접 수행하지 않는다.
+     - confidence domain value object가 runtime manifest material과 loaded context inventory/count source를 confidence evaluation input snapshot으로 표현한다.
+     - runtime confidence preparation test를 추가해 loaded context array, inventory-like source, source mutation 격리를 검증했다.
 
-97. Runtime Material loaded context inventory가 nested material mutation 격리를 소유한다.
-    - `RuntimeLoadedContextInventory`
-    - `DefaultRuntimeInspectionPreparer`와 `DefaultRuntimeConfidencePreparer`는 기존 inspect/confidence input shape을 유지하되, loaded context item의 nested material 방어적 복사를 application use-case에서 책임지지 않는다.
-    - context-package domain value object가 source mutation과 read mutation으로부터 loaded context material을 보호한다.
-    - runtime context inspection test를 추가해 source nested mutation, read nested mutation, Date material mutation 격리를 검증했다.
+105. Runtime Material loaded context inventory가 nested material mutation 격리를 소유한다.
+     - `RuntimeLoadedContextInventory`
+     - `DefaultRuntimeInspectionPreparer`와 `DefaultRuntimeConfidencePreparer`는 기존 inspect/confidence input shape을 유지하되, loaded context item의 nested material 방어적 복사를 application use-case에서 책임지지 않는다.
+     - context-package domain value object가 source mutation과 read mutation으로부터 loaded context material을 보호한다.
+     - runtime context inspection test를 추가해 source nested mutation, read nested mutation, Date material mutation 격리를 검증했다.
 
-98. Runtime Confidence preparation request가 agent material mutation 격리를 소유한다.
-    - `RuntimeConfidencePreparationRequest`
-    - `DefaultRuntimeConfidencePreparer`는 기존 confidence/dynamic workflow candidate input shape을 유지하되, agent candidate scope와 primary agent skill/MCP/hook material 방어적 복사를 application use-case에서 책임지지 않는다.
-    - confidence domain value object가 source mutation과 read mutation으로부터 agent candidate material과 primary agent material을 보호한다.
-    - runtime confidence preparation test를 추가해 source array mutation과 read-result array mutation 격리를 검증했다.
+106. Runtime Confidence preparation request가 agent material mutation 격리를 소유한다.
+     - `RuntimeConfidencePreparationRequest`
+     - `DefaultRuntimeConfidencePreparer`는 기존 confidence/dynamic workflow candidate input shape을 유지하되, agent candidate scope와 primary agent skill/MCP/hook material 방어적 복사를 application use-case에서 책임지지 않는다.
+     - confidence domain value object가 source mutation과 read mutation으로부터 agent candidate material과 primary agent material을 보호한다.
+     - runtime confidence preparation test를 추가해 source array mutation과 read-result array mutation 격리를 검증했다.
 
-99. Runtime Preparation material ref 정규화가 snapshot source ref를 수용한다.
-    - `RuntimePreparationMaterialPlan`
-    - `RuntimePreparationMaterialRefInput`은 기존 string, snapshot, ref source를 유지하면서 `snapshot(): { id }` source를 추가로 정규화한다.
-    - `DefaultRuntimePreparationLifecyclePreparer`는 기존 material plan output shape을 유지하되, `ConfigurationRef`와 `GateRef`를 raw string으로 직접 낮추지 않는다.
-    - runtime preparation test를 추가해 snapshot source ref가 configuration/gate material ref로 정규화되는지 검증했다.
+107. Runtime Preparation material ref 정규화가 snapshot source ref를 수용한다.
+     - `RuntimePreparationMaterialPlan`
+     - `RuntimePreparationMaterialRefInput`은 기존 string, snapshot, ref source를 유지하면서 `snapshot(): { id }` source를 추가로 정규화한다.
+     - `DefaultRuntimePreparationLifecyclePreparer`는 기존 material plan output shape을 유지하되, `ConfigurationRef`와 `GateRef`를 raw string으로 직접 낮추지 않는다.
+     - runtime preparation test를 추가해 snapshot source ref가 configuration/gate material ref로 정규화되는지 검증했다.
 
-100. Decision Gate material preparation이 confidence/guardrail material source를 직접 정규화한다.
+108. Decision Gate material preparation이 confidence/guardrail material source를 직접 정규화한다.
+
+
     - `GateMaterialPreparation`
     - `GateMaterialSource.confidence`는 기존 raw confidence source를 유지하면서 `snapshot()` source를 추가로 수용한다.
     - `GateMaterialSource.blockingGuardrail`은 기존 raw guardrail source를 유지하면서 `GateGuardrailMaterial`을 추가로 수용한다.
@@ -1532,18 +1534,24 @@ export class ContextPackage {
     - decision-gate test를 추가해 domain material source가 gate create input으로 정규화되는지 검증했다.
 
 101. Runtime Confidence preparation request가 selected agent scope material read를 소유한다.
+
+
     - `RuntimeConfidencePreparationRequest.agentScope()`
     - `DefaultRuntimeConfidencePreparer`는 기존 confidence evaluation input shape을 유지하되, task class inference와 work area id material을 위해 `input.request.agent?.scope`를 직접 읽지 않는다.
     - confidence domain value object가 selected agent scope의 source mutation과 read mutation 격리를 소유한다.
     - runtime confidence preparation test를 추가해 selected agent scope material read가 안전하게 복제되는지 검증했다.
 
 102. Runtime Confidence runtime manifest가 evaluation manifest read를 제공한다.
+
+
     - `RuntimeConfidenceRuntimeManifest.evaluationManifest()`
     - `DefaultRuntimeConfidencePreparer`는 기존 `EvaluateExecutionConfidenceInput.runtimeManifest` shape을 유지하되, `RuntimeConfidenceRuntimeManifest.from(...).snapshot()`을 spread로 다시 DTO 조립하지 않는다.
     - confidence domain value object가 confidence evaluation boundary에 전달할 runtime manifest material read를 명시적으로 제공한다.
     - runtime confidence preparation test를 추가해 evaluation manifest read가 기존 snapshot shape과 호환되는지 검증했다.
 
 103. Runtime filesystem sandbox path access 판단이 tooling 도메인 VO로 이동했다.
+
+
     - `SandboxPathAccess`
     - CLI/local AI context adapters는 기존 sandbox read block behavior를 유지하되, raw `decision === 'block'`, `reason`, `target` union field를 직접 해석하지 않는다.
     - tooling domain value object가 allowed/blocked, target, root, reason, labels read와 defensive copy를 제공한다.
@@ -1551,6 +1559,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- runtime-filesystem-sandbox.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 104. Runtime Preparation capability manifest material source 정규화를 lifecycle application에서 제거했다.
+
+
     - `RuntimePreparationMaterialPlanInput.capabilityManifest`
     - `DefaultRuntimePreparationLifecyclePreparer`는 기존 runtime preparation material output shape을 유지하되, capability card count를 직접 `RuntimePreparationCapabilityManifestMaterial.fromCapabilitySources(...)`로 변환하지 않는다.
     - runtime-preparation domain material planning이 preparation id와 capability source를 받아 optional capability manifest ref를 정규화한다.
@@ -1558,6 +1568,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- runtime-preparation.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 105. Runtime driver output defensive copy가 runtime-session 도메인 VO로 이동했다.
+
+
     - `RuntimeAgentOutputRecord`
     - `DefaultRuntimeDriverResultCollector`는 기존 driver result output shape을 유지하되, output payload의 deep clone helper를 application session collector 안에 직접 보유하지 않는다.
     - runtime-session domain value object가 runtime agent output의 source mutation과 read mutation 격리를 소유한다.
@@ -1565,6 +1577,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- agent-runtime-driver.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 106. Runtime knowledge evidence preparation read가 confidence 도메인 VO로 명명됐다.
+
+
     - `WorkflowKnowledgeEvidenceSet.preparationEvidence()`
     - `createPrepareRuntimeExecutionUseCase`는 기존 `RuntimeExecutionPreparation.runtimeKnowledgeEvidence` output shape을 유지하되, generic `evidence()` read를 직접 preparation output 조립에 사용하지 않는다.
     - confidence domain value object가 runtime preparation boundary에 전달할 knowledge evidence read와 mutation 격리를 소유한다.
@@ -1572,6 +1586,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- runtime-task-profile.test.ts chat-runtime-context.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 107. Runtime Confidence task class 추론이 confidence preparation request read로 이동했다.
+
+
     - `RuntimeConfidencePreparationRequest.taskClass()`
     - `DefaultRuntimeConfidencePreparer`는 기존 confidence evaluation input shape을 유지하되, intent, selected agent scope, context refs를 application helper로 직접 조합하지 않는다.
     - confidence domain request value object가 `ExecutionTaskClassInference`를 사용해 evaluation task class를 제공한다.
@@ -1579,6 +1595,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- runtime-confidence-preparation.test.ts chat-runtime-context.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 108. Runtime driver initial event collection defensive copy가 trace 도메인 VO로 이동했다.
+
+
     - `RuntimeDriverInitialEvents`
     - `DefaultRuntimeDriverInitialEventProjector`는 기존 initial driver event output shape과 순서를 유지하되, event collection defensive copy를 application projector에서 직접 수행하지 않는다.
     - trace domain value object가 initial provider-neutral event collection의 source mutation과 read mutation 격리를 소유한다.
@@ -1586,6 +1604,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- runtime-driver-event-projection.test.ts agent-runtime-driver.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 109. Runtime loaded context material의 inspection/confidence boundary read가 context-package 도메인 VO로 명명됐다.
+
+
     - `RuntimeLoadedContextMaterial.inspectionLoadedItems()`
     - `RuntimeLoadedContextMaterial.confidenceInventory()`
     - `DefaultRuntimeInspectionPreparer`와 `DefaultRuntimeConfidencePreparer`는 기존 inspection/confidence input shape을 유지하되, generic `loadedItems()`와 `inventory()` read를 직접 boundary output으로 선택하지 않는다.
@@ -1594,6 +1614,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- runtime-context-inspection.test.ts chat-runtime-context.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 110. Dynamic Workflow preparation material의 planning/materialization boundary read가 workflow-declaration 도메인 VO로 명명됐다.
+
+
     - `DynamicWorkflowPreparationMaterial.planningCapabilityCards()`
     - `DynamicWorkflowPreparationMaterial.materializationCapabilityCards()`
     - `DynamicWorkflowPreparationMaterial.planningCandidates()`
@@ -1604,6 +1626,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- dynamic-workflow-materialization.test.ts chat-runtime-context.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 111. Runtime output task profile material 조립이 runtime-session 도메인 read로 이동했다.
+
+
     - `RuntimeOutputEvidence.taskProfileMaterial()`
     - `RuntimeExecutionOutput.taskProfileMaterial()`
     - `RuntimeTaskProfileDeriver`는 기존 task profile derivation input shape을 유지하되, output kind, contract presence, verification evidence를 application에서 직접 object로 조립하지 않는다.
@@ -1612,6 +1636,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- runtime-output-contract.test.ts runtime-execution-plan.test.ts chat-runtime-context.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 112. Runtime Capability Projection의 runtime projection boundary read가 tooling 도메인 material로 명명됐다.
+
+
     - `RuntimeCapabilityProjectionMaterial`
     - `CapabilityProjection.runtimeMaterial()`
     - `RuntimeToolProjectionManifest`는 기존 public projection, environment, instruction helper behavior를 유지하되, capability projection snapshot을 application에서 직접 펼쳐 skill/MCP/native tool/required approval material로 선택하지 않는다.
@@ -1621,6 +1647,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- tool-capability-set.test.ts runtime-tool-projection.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 113. Companion agent turn output mutation isolation이 runtime-session 도메인 read에 귀속됐다.
+
+
     - `CompanionAgentPreparedTurn.snapshot()`
     - `CompanionAgentTurnChatInput.messages`
     - `createPrepareCompanionAgentTurnUseCase(...)`는 기존 `CompanionAgentTurnPreparation` output shape을 유지하되, prepared turn snapshot의 nested chat message 복사를 application use-case에서 반복하지 않는다.
@@ -1629,6 +1657,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- companion-agent-turn-preparation.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 114. Runtime capability handoff selection이 tooling 도메인 material로 명명됐다.
+
+
     - `ToolCapabilityHandoffSelection`
     - `RuntimeSelectedCapabilities`는 기존 application compatibility surface를 유지하되, handoff package planning에 전달할 selected capability material을 직접 계산하지 않고 tooling domain material에 위임한다.
     - `ContextAssemblyPlanBuilder`는 기존 handoff plan input shape을 유지하되, capability load material에서 handoff selection을 직접 뽑지 않고 compatibility wrapper를 통해 domain material을 사용한다.
@@ -1636,6 +1666,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- tool-capability-set.test.ts chat-runtime-context.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 115. Runtime Preparation context assembly trace summary가 trace 도메인 VO로 이동했다.
+
+
     - `RuntimePreparationContextAssemblySummary`
     - `RuntimePreparationTrace.contextAssembly(...)`는 기존 context assembly trace output shape을 유지하되, context load count, skill/MCP/hook count, handoff status, reload count를 직접 문자열로 조합하지 않는다.
     - trace domain value object가 context package material summary와 capability load counts를 받아 trace status와 summary text를 제공한다.
@@ -1643,6 +1675,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- runtime-preparation-trace.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 116. Runtime driver empty output fallback이 runtime-session 도메인 record로 이동했다.
+
+
     - `RuntimeAgentOutputRecord.emptyText()`
     - `emptyRuntimeOutput()`은 기존 `AgentRuntimeOutput` output shape과 summary text를 유지하되, empty text output 객체를 application helper에서 직접 생성하지 않는다.
     - runtime-session domain output record가 no-output fallback material과 read mutation 격리를 소유한다.
@@ -1650,6 +1684,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- runtime-output-contract.test.ts agent-runtime-driver.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 117. Runtime driver stream completion output text 판단이 trace 도메인 VO read로 명명됐다.
+
+
     - `RuntimeDriverStreamCompletion.outputText()`
     - `DefaultWorkflowAIEventRuntimeProjector`는 기존 stream event to runtime event output shape을 유지하되, completed event 여부와 text 존재 여부를 application에서 직접 조합하지 않는다.
     - trace domain value object가 completed stream event에서 runtime output으로 변환 가능한 text material을 답한다.
@@ -1657,6 +1693,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- runtime-driver-event-projection.test.ts agent-runtime-driver.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 118. Mission workflow planner prompt material이 workflow-declaration 도메인 VO로 이동했다.
+
+
     - `WorkflowPlannerPrompt`
     - `createGenerateWorkflowPlanUseCase(...)`는 기존 structured generation input shape과 retry behavior를 유지하되, team agent, harness flow, harness settings, personal override, goal summary prompt text를 application use-case에서 직접 조립하지 않는다.
     - workflow-declaration domain value object가 workflow planning input을 prompt material로 표현하고 source mutation 격리를 소유한다.
@@ -1664,6 +1702,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- mission-workflow-plan.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 119. Runtime Capability Projection material 생성 진입점이 tooling 도메인 material로 정리됐다.
+
+
     - `RuntimeCapabilityProjectionMaterial.fromLoads(...)`
     - `RuntimeToolProjectionManifest`는 기존 public projection, environment, instruction helper behavior를 유지하되, capability projection aggregate를 application에서 직접 생성한 뒤 material로 변환하는 절차를 반복하지 않는다.
     - tooling domain material이 provider-neutral capability load를 runtime projection boundary material로 생성하는 진입점을 제공한다.
@@ -1672,6 +1712,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- tool-capability-set.test.ts runtime-tool-projection.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 120. RuntimePreparation material plan 수락 흐름의 optional material attachment가 root 내부 협력 메서드로 정리됐다.
+
+
     - `RuntimePreparation.acceptMaterialPlan(...)`
     - `attachPlannedHandoffPackage(...)`
     - `attachPlannedCapabilityManifest(...)`
@@ -1680,6 +1722,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- runtime-preparation.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 121. Runtime driver session result 조립이 trace 도메인 read material로 이동했다.
+
+
     - `RuntimeDriverSessionResult`
     - `RuntimeDriverSessionEventCollection.sessionResult(...)`
     - `DefaultRuntimeDriverResultCollector`는 기존 `AgentRuntimeDriverResult` output shape을 유지하되, run id, surface, fallback output, collected event를 application에서 직접 object로 조립하지 않는다.
@@ -1688,6 +1732,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- runtime-driver-event-projection.test.ts agent-runtime-driver.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 122. ContextPackage reload request 불변식이 aggregate 내부 의도 메서드로 정리됐다.
+
+
     - `ContextPackage.requestReload(...)`
     - `ensureReloadRequestIsNew(...)`
     - `nextReloadPlan(...)`
@@ -1698,6 +1744,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- context-package.test.ts chat-runtime-context.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 123. ContextPackage finding 중복 불변식이 aggregate 내부 의도 메서드로 정리됐다.
+
+
     - `ContextPackage.recordFinding(...)`
     - `ensureFindingIsNew(...)`
     - `hasFinding(...)`
@@ -1707,6 +1755,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- context-package.test.ts chat-runtime-context.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 124. Runtime Collaboration workflow node material의 step-participant 연결이 의도 메서드로 정리됐다.
+
+
     - `CollaborationWorkflowNodes.from(...)`
     - `nodeForStep(...)`
     - `participantForStep(...)`
@@ -1716,6 +1766,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- runtime-collaboration.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 125. Execution Configuration grant/approval read VO의 approval exposure 계산이 의도 메서드로 정리됐다.
+
+
     - `ConfigurationGrants.approvalRequiredCount()`
     - `ConfigurationApprovals.openApprovalCount()`
     - `approvalRequiredGrants(...)`
@@ -1725,6 +1777,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- execution-configuration.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 126. Execution Configuration boundary fit의 rejected grant 계산이 의도 메서드로 정리됐다.
+
+
     - `ConfigurationBoundaryFit.accepted()`
     - `ConfigurationBoundaryFit.rejectedGrantRefs()`
     - `rejectedGrantFits(...)`
@@ -1733,6 +1787,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- execution-configuration.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 127. Decision Gate requirement/revision read VO의 exposure 계산이 의도 메서드로 정리됐다.
+
+
     - `GateRequirements.hasOpenBlockingRequirement()`
     - `GateRequirements.openBlockingCount()`
     - `GateRevisions.evidenceRefCount()`
@@ -1743,6 +1799,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- decision-gate.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 128. Decision Gate progress reason projection이 기존 도메인 질문을 사용하도록 정리됐다.
+
+
     - `GateClearanceReview.from(...)`
     - `GatePosture.primaryReason()`
     - `primaryProgressReason(...)`
@@ -1751,6 +1809,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- decision-gate.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 129. Decision Gate progress policy의 open blocking requirement 판단 재료가 의도 메서드로 정리됐다.
+
+
     - `GateProgress.assess(...)`
     - `DefaultGateProgressPolicy.accept(...)`
     - `openBlockingRequirements(...)`
@@ -1760,6 +1820,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- decision-gate.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 130. Decision Gate material preparation의 signal/reason 조립 흐름이 역할별 private 협력으로 분리됐다.
+
+
     - `DefaultGateMaterialPreparation.signalsFrom(...)`
     - `DefaultGateMaterialPreparation.interruptionReason(...)`
     - `confidenceSignal(...)`
@@ -1773,6 +1835,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- decision-gate.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 131. Runtime Preparation issue/readiness/material presence 계산이 의도 메서드로 정리됐다.
+
+
     - `RuntimePreparationIssues.hasBlockingIssue()`
     - `RuntimePreparationIssues.blockingIssueCount()`
     - `RuntimePreparationIssues.primaryBlockingSummary()`
@@ -1788,6 +1852,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- runtime-preparation.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 132. Runtime Driver trace projection의 source event 변환이 타입별 역할 메서드로 분리됐다.
+
+
     - `RuntimeDriverToolCallProfile.from(...)`
     - `RuntimeDriverEventProjection.fromStreamEvent(...)`
     - `toolEventProfile(...)`
@@ -1806,6 +1872,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- runtime-driver-event-projection.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 133. Runtime Tool Projection manifest의 MCP lookup 흐름이 의도 메서드로 정리됐다.
+
+
     - `RuntimeToolProjectionManifest.mcpFor(...)`
     - `findMcpProjection(...)`
     - `mcpProjectionItems(...)`
@@ -1814,6 +1882,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- runtime-tool-projection.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 134. Runtime Policy Hook dispatch의 event별 실행 흐름이 역할 메서드로 분리됐다.
+
+
     - `dispatchRuntimePolicyHooks(...)`
     - `builtinRuntimePolicyHookRefs(...)`
     - `builtinRuntimePolicyHooksFor(...)`
@@ -1828,6 +1898,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- chat-runtime-context.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 135. Agent Definition instruction inheritance plan의 update candidate 선정이 의도 메서드로 정리됐다.
+
+
     - `DefinitionInstructionInheritancePlan.forBaseDefinition(...)`
     - `updatedPersonalDefinitionsFor(...)`
     - `updatedPersonalDefinitionFor(...)`
@@ -1836,6 +1908,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- agent-definition.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 136. Agent Trace event log summary 계산이 의도 메서드로 정리됐다.
+
+
     - `AgentTraceEventLog.agentIds()`
     - `AgentTraceEventLog.toolCallCount()`
     - `AgentTraceEventLog.handoffCount()`
@@ -1847,6 +1921,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- agent-trace.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 137. Harness Metric Catalog의 enabled selection/update lookup이 의도 메서드로 정리됐다.
+
+
     - `HarnessMetricCatalog.enabledMetricSelection()`
     - `HarnessMetricCatalog.updateFor(...)`
     - `enabledConfigs(...)`
@@ -1856,6 +1932,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- harness-metric-catalog.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 138. Runtime Collaboration read VO의 agent/dynamic step 계산이 의도 메서드로 정리됐다.
+
+
     - `CollaborationAgentUsage.from(...)`
     - `CollaborationWorkflowNodes.requiresDynamicAgents()`
     - `Collaboration.ensureHasAssignedStep()`
@@ -1867,6 +1945,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- runtime-collaboration.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 139. Quality Profile의 observation/signal/proposal selection이 의도 메서드로 정리됐다.
+
+
     - `QualityProfileObservationHistory.completedCount()`
     - `QualityProfileObservationHistory.errorCount()`
     - `QualityProfileSignalReview.failingMetricIds()`
@@ -1888,6 +1968,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- quality-profile.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 140. Harness Dashboard와 Auto Apply selection의 urgent/applied selection이 root 행위와 의도 메서드로 정리됐다.
+
+
     - `HarnessDashboard.raiseUrgentSignal(...)`
     - `HarnessDashboard.resolveUrgentSignal(...)`
     - `HarnessDashboard.urgentSignalsExcept(...)`
@@ -1902,6 +1984,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- harness-quality-dashboard.test.ts auto-apply-improvement-selection.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 141. Quality Heatmap의 module signal grouping과 focus 계산이 domain helper로 정리됐다.
+
+
     - `computeHeatmap(...)`
     - `signalsForModule(...)`
     - `gateBucketsFor(...)`
@@ -1915,6 +1999,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- harness-quality-assessment.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 142. Improvement Policy의 safety/cooling 판단이 정책 의도 메서드로 정리됐다.
+
+
     - `autoApplyEligibility(...)`
     - `isSafetyGateProposal(...)`
     - `isSafetyMetricId(...)`
@@ -1924,6 +2010,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- auto-apply-improvement-selection.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 143. Dynamic Workflow planning policy의 review/choice 조건이 의도 메서드로 정리됐다.
+
+
     - `DynamicWorkflowReviewEscalationPolicy.decisionFor(...)`
     - `requestsReviewAgent(...)`
     - `DynamicWorkflowDecisionPolicy.choiceForCollaboration(...)`
@@ -1936,6 +2024,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- dynamic-workflow-planning-policy.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 144. Dynamic Workflow execution preparation의 companion handoff 선택이 의도 메서드로 정리됐다.
+
+
     - `DynamicWorkflowExecutionPreparationPlan.companionNodesFor(...)`
     - `isCompanionNode(...)`
     - `incomingEdgesFor(...)`
@@ -1944,6 +2034,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- dynamic-workflow-execution-preparation.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 145. Runtime Collaboration capability coverage의 candidate scoring과 missing capability 계산이 의도 메서드로 정리됐다.
+
+
     - `DefaultCollaborationCapabilityMatcher.match(...)`
     - `availableAgents(...)`
     - `agentScoresFor(...)`
@@ -1954,6 +2046,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- runtime-collaboration.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 146. Agent Definition compatibility wrapper의 collection removal이 의도 helper로 정리됐다.
+
+
     - `agentScopeNarrowed(...)`
     - `skillRemovedFromAgent(...)`
     - `mcpDisconnected(...)`
@@ -1963,6 +2057,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- agent-definition.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 147. Runtime Agent Tool Policy의 profile/default resolution과 instruction rendering 조건이 policy question으로 정리됐다.
+
+
     - `RuntimeAgentToolPolicyResolution.from(...)`
     - `profileDefaultsFor(...)`
     - `shouldKeepGuidedBrowserFetchEnabled(...)`
@@ -1981,6 +2077,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- tool-capability-set.test.ts`, `npm --prefix features/agent-runtime test -- chat-runtime-policy.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 148. Tool Capability Provisioning의 native tool/hook load 조건이 policy question으로 정리됐다.
+
+
     - `ToolCapabilityRuntimePolicyHookRequirement.from(...)`
     - `toolPolicyUsesNetworkContext(...)`
     - `allowsWebSearch(...)`
@@ -1994,6 +2092,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- tool-capability-set.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 149. Runtime Filesystem Sandbox resolver의 workspace write/native tool/mount 구성 조건이 의도 메서드로 정리됐다.
+
+
     - `RuntimeFilesystemSandboxPolicyResolver.resolve(...)`
     - `allowsWorkspaceWrite(...)`
     - `workspaceMountAccess(...)`
@@ -2005,6 +2105,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- runtime-filesystem-sandbox.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 150. Tool Recommendation의 URL evidence selection과 policy allowance가 tooling policy question으로 정리됐다.
+
+
     - `ToolRecommendationRequestText.publicUrlTargets(...)`
     - `publicUrlMatches(...)`
     - `ToolRecommendationPolicyAllowance.from(...)`
@@ -2018,6 +2120,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- tool-capability-set.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 151. Tool Guard Policy의 result modification 판단이 의도 메서드로 정리됐다.
+
+
     - `DefaultToolGuardPolicy.validateResult(...)`
     - `promptInjectionMarkerIn(...)`
     - `exceedsResultContentLimit(...)`
@@ -2029,6 +2133,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- tool-capability-set.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 152. Runtime Material의 context package reload/support 판단이 의도 메서드로 정리됐다.
+
+
     - `ContextPackageFindings.supportBlockingFindingIds(...)`
     - `blocksContextSupport(...)`
     - `ContextPackage.ensureReloadTargetIsKnown(...)`
@@ -2042,6 +2148,8 @@ export class ContextPackage {
     - 검증: `npm --prefix features/agent-runtime test -- context-package.test.ts runtime-context-inspection.test.ts context-sufficiency-review.test.ts`, `npm --prefix features/agent-runtime run typecheck`, `npm --prefix features/agent-runtime test`.
 
 153. Runtime Preparation의 issue/readiness 판단이 의도 메서드로 정리됐다.
+
+
     - `RuntimePreparationIssues.hasBlockingIssue(...)`
     - `hasBlockingIssues(...)`
     - `blocksPreparation(...)`
@@ -2091,7 +2199,7 @@ export class ContextPackage {
 - [agent-runtime-responsibility-boundary.md](./agent-runtime-responsibility-boundary.md)
 - [agent-runtime-domain-collaboration-interface-draft.md](./agent-runtime-domain-collaboration-interface-draft.md)
 - [domain-collaboration-refactor skill](../../skills/domain-collaboration-refactor/SKILL.md)
-- [domain-collaboration-refactor process](../../skills/domain-collaboration-refactor/references/process.md)
+- [domain-collaboration-refactor process](../../../artifacts/agents/refactor/skill/domain-collaboration-refactor/references/process.md)
 
 이 계획은 위 문서의 원칙을 구현 작업으로 옮기기 위한 것이다.
 따라서 현재 source file 이름을 미래 구조로 그대로 옮기는 것이 아니라, 외부 use case를 만족하는 협력 단위가 어디에 있어야 하는지를 먼저 판단한다.
@@ -2139,14 +2247,14 @@ features/agent-runtime/application/use-cases/evaluate-execution-confidence-use-c
 
 분류 기준:
 
-| 분류 | 남겨야 하는 위치 | 판단 기준 |
-|---|---|---|
-| aggregate lifecycle transition | domain aggregate root | 상태 전이, 불변식, entity 협력 |
-| reusable read decision | domain value object 또는 root read method | 여러 곳에서 재사용되는 readiness, sufficiency, compatibility, exposure 판단 |
-| policy judgment | domain policy | threshold, preset, option, workspace/team 설정에 따라 달라질 수 있는 판단 |
-| cross-aggregate coordination | domain service | 여러 aggregate snapshot/ref/value object를 조합해야 하는 판단 |
-| assembler/projector | application | 외부 input을 domain input으로 조립하거나 domain output을 public output으로 변환 |
-| provider projection | application/adapters | SDK, CLI, MCP, filesystem, storage, env, driver event 표현 |
+| 분류                           | 남겨야 하는 위치                          | 판단 기준                                                                       |
+| ------------------------------ | ----------------------------------------- | ------------------------------------------------------------------------------- |
+| aggregate lifecycle transition | domain aggregate root                     | 상태 전이, 불변식, entity 협력                                                  |
+| reusable read decision         | domain value object 또는 root read method | 여러 곳에서 재사용되는 readiness, sufficiency, compatibility, exposure 판단     |
+| policy judgment                | domain policy                             | threshold, preset, option, workspace/team 설정에 따라 달라질 수 있는 판단       |
+| cross-aggregate coordination   | domain service                            | 여러 aggregate snapshot/ref/value object를 조합해야 하는 판단                   |
+| assembler/projector            | application                               | 외부 input을 domain input으로 조립하거나 domain output을 public output으로 변환 |
+| provider projection            | application/adapters                      | SDK, CLI, MCP, filesystem, storage, env, driver event 표현                      |
 
 ### 1차 구현 순서
 
@@ -2349,7 +2457,7 @@ class ContextPackage {
   }
 
   private hasLoadedMaterial(itemRef: ContextItemRef): boolean {
-    return this.items.some((item) => item.matches(itemRef));
+    return this.items.some(item => item.matches(itemRef));
   }
 }
 ```
@@ -4780,15 +4888,15 @@ npm --prefix features/agent-runtime test
 
 후보 객체:
 
-| 객체 | 역할 | 책임 |
-|---|---|---|
-| `PolicyHookEvent` | VO | runtime lifecycle event를 provider-neutral하게 표현한다. |
-| `PolicyHookDecision` | VO | allow/block/modify/warn 판단과 reason, trace label을 보존한다. |
-| `PolicyHookDispatch` | VO | event에 대해 실행된 hook decision 목록과 summary를 제공한다. |
-| `PolicyHookDispatchPolicy` | Policy | decision 목록을 blocked/warning/modified count로 해석한다. |
-| `SubagentStartGate` | Domain service 또는 Policy | handoff start permission을 hook decision으로 변환한다. |
-| `ToolUseGate` | Domain service 또는 Policy | tool input guard decision을 hook decision으로 변환한다. |
-| `ToolResultGate` | Domain service 또는 Policy | tool result guard decision을 hook decision으로 변환한다. |
+| 객체                       | 역할                       | 책임                                                           |
+| -------------------------- | -------------------------- | -------------------------------------------------------------- |
+| `PolicyHookEvent`          | VO                         | runtime lifecycle event를 provider-neutral하게 표현한다.       |
+| `PolicyHookDecision`       | VO                         | allow/block/modify/warn 판단과 reason, trace label을 보존한다. |
+| `PolicyHookDispatch`       | VO                         | event에 대해 실행된 hook decision 목록과 summary를 제공한다.   |
+| `PolicyHookDispatchPolicy` | Policy                     | decision 목록을 blocked/warning/modified count로 해석한다.     |
+| `SubagentStartGate`        | Domain service 또는 Policy | handoff start permission을 hook decision으로 변환한다.         |
+| `ToolUseGate`              | Domain service 또는 Policy | tool input guard decision을 hook decision으로 변환한다.        |
+| `ToolResultGate`           | Domain service 또는 Policy | tool result guard decision을 hook decision으로 변환한다.       |
 
 유지할 경계:
 
@@ -4823,12 +4931,12 @@ npm --prefix features/agent-runtime test
 
 후보 객체:
 
-| 객체 | 역할 | 책임 |
-|---|---|---|
-| `CapabilityProjection` | VO | skill, MCP, native tool projection의 provider-neutral snapshot을 제공한다. |
-| `CapabilityProjectionManifest` | Aggregate read material | assembly plan에서 capability projection과 approval refs를 만든다. |
-| `CapabilityApprovalExposure` | VO | tool/skill/MCP/handoff approval requirement를 provider-neutral하게 설명한다. |
-| `CapabilityInstructionMaterial` | VO 또는 application projector input | provider-neutral instruction line 재료를 제공한다. |
+| 객체                            | 역할                                | 책임                                                                         |
+| ------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------- |
+| `CapabilityProjection`          | VO                                  | skill, MCP, native tool projection의 provider-neutral snapshot을 제공한다.   |
+| `CapabilityProjectionManifest`  | Aggregate read material             | assembly plan에서 capability projection과 approval refs를 만든다.            |
+| `CapabilityApprovalExposure`    | VO                                  | tool/skill/MCP/handoff approval requirement를 provider-neutral하게 설명한다. |
+| `CapabilityInstructionMaterial` | VO 또는 application projector input | provider-neutral instruction line 재료를 제공한다.                           |
 
 유지할 경계:
 
@@ -4863,11 +4971,11 @@ npm --prefix features/agent-runtime test
 
 후보 객체:
 
-| 객체 | 역할 | 책임 |
-|---|---|---|
-| `HandoffPlanningSession` | Aggregate root 또는 collaboration root | handoff flow 유무, context load, continuation, reload material을 조합한다. |
-| `HandoffPlanningOutcome` | VO | plan, continuation review, filtered refs, sufficiency, budget summary를 제공한다. |
-| `HandoffMaterialization` | VO | materialize 가능한 handoff plan과 package ref를 제공한다. |
+| 객체                     | 역할                                   | 책임                                                                              |
+| ------------------------ | -------------------------------------- | --------------------------------------------------------------------------------- |
+| `HandoffPlanningSession` | Aggregate root 또는 collaboration root | handoff flow 유무, context load, continuation, reload material을 조합한다.        |
+| `HandoffPlanningOutcome` | VO                                     | plan, continuation review, filtered refs, sufficiency, budget summary를 제공한다. |
+| `HandoffMaterialization` | VO                                     | materialize 가능한 handoff plan과 package ref를 제공한다.                         |
 
 유지할 경계:
 
@@ -4902,11 +5010,11 @@ npm --prefix features/agent-runtime test
 
 후보 객체:
 
-| 객체 | 역할 | 책임 |
-|---|---|---|
-| `PreparationTraceSection` | application collaborator | 특정 preparation section을 timeline에 기록한다. |
-| `HandoffTraceSection` | application collaborator | handoff package trace, evidence gate, reload request trace, handoff summary trace를 순서대로 기록한다. |
-| `PreparationTraceTimeline` | domain material | trace item 누적과 evidence trail 생성을 제공한다. |
+| 객체                       | 역할                     | 책임                                                                                                   |
+| -------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `PreparationTraceSection`  | application collaborator | 특정 preparation section을 timeline에 기록한다.                                                        |
+| `HandoffTraceSection`      | application collaborator | handoff package trace, evidence gate, reload request trace, handoff summary trace를 순서대로 기록한다. |
+| `PreparationTraceTimeline` | domain material          | trace item 누적과 evidence trail 생성을 제공한다.                                                      |
 
 유지할 경계:
 

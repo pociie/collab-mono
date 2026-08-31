@@ -1,0 +1,7 @@
+{
+  "kind": "artifact-governance-baseline-work-item-binding/v1",
+  "status": "historical_example",
+  "authorityEffect": "none",
+  "planRef": "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/00-roadmap.md",
+  "phaseRef": "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/00-baseline-and-checker-coverage.md"
+}

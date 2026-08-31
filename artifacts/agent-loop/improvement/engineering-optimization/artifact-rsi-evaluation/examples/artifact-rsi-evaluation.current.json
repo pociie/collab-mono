@@ -1,0 +1,437 @@
+{
+  "kind": "artifact-rsi-evaluation/v1",
+  "schemaVersion": 1,
+  "status": "report_only_evaluation",
+  "authorityEffect": "none",
+  "evaluationId": "artifact-rsi-evaluation:current-contract-surface",
+  "revision": 1,
+  "subject": {
+    "artifactRef": "artifacts/agent-loop/improvement/engineering-optimization/artifact-rsi-evaluation/artifact-rsi-evaluation-governance.md",
+    "artifactDigest": "sha256:a497fc0e4a64170b6b2c1d5ccb7bf519a430ffa52a91f7ff25aae57b8fa64cc4",
+    "componentClass": "contract_checker",
+    "rsiProfileId": "artifact-rsi:contract-checker/v1",
+    "operation": "improve",
+    "baselineRevision": "baseline:unavailable",
+    "candidateRevision": "working-tree:2026-08-24",
+    "objectiveRef": "docs/plan/loop-architecture/artifact-rsi-evaluation/bounded-report-only-evaluation-system.md",
+    "acceptedOutcomeRef": null
+  },
+  "bindings": {
+    "evaluationCatalog": {
+      "ref": "artifacts/agent-loop/improvement/engineering-optimization/artifact-rsi-evaluation/vocabularies/artifact-rsi-evaluation-policy.json",
+      "digest": "sha256:7d039c85ab86662ccf23fce6113c1df1743913fca82817c588b7d2e1fedc89d7"
+    },
+    "rsiProfileCatalog": {
+      "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json",
+      "digest": "sha256:feadf325de4ebb6fc82e4cb54d617c2e227387b2dc7312f7a69e43f75dc2beaf"
+    },
+    "operationalMetricCatalog": {
+      "ref": "artifacts/agent-loop/observation/execution-supervision/operational-observability/vocabularies/operational-metric-policy.json",
+      "digest": "sha256:802082c47872afea3433761020ff9ae34bcd4ad673b459f275f27852f569464c"
+    }
+  },
+  "roleBindings": {
+    "criterionOwnerRef": "role:artifact-rsi-criterion-owner",
+    "metricOwnerRef": "role:artifact-rsi-metric-owner",
+    "evaluatorRef": "role:artifact-rsi-evaluator",
+    "independentValidatorRef": "role:artifact-rsi-independent-validator",
+    "decisionOwnerRef": "role:artifact-rsi-decision-owner",
+    "acceptanceOwnerRef": "role:artifact-rsi-acceptance-owner",
+    "effectOwnerRef": "role:artifact-rsi-effect-owner"
+  },
+  "measurementPlan": {
+    "designId": "static_contract",
+    "populationRef": "population:artifact-rsi-contract-surface",
+    "unitOfAnalysis": "artifact_revision",
+    "baselineWindowRef": null,
+    "candidateWindowRef": null,
+    "workloadIdentityRef": null,
+    "environmentRef": "environment:repository-static-contract",
+    "assignmentRef": null,
+    "baselineSampleSize": null,
+    "candidateSampleSize": null,
+    "independenceState": "unavailable",
+    "missingnessState": "partial",
+    "confounderRefs": ["confounder:no_historical_baseline", "confounder:no_runtime_join"],
+    "claimCeiling": "descriptive",
+    "stopConditionRefs": [
+      "stop:missing-representative-baseline",
+      "stop:guardrail-regression",
+      "stop:accepted-outcome-unavailable"
+    ],
+    "rollbackRef": null,
+    "frozenBeforeCandidate": true
+  },
+  "perspectiveEvaluations": [
+    {
+      "perspectiveId": "design",
+      "activated": true,
+      "criterionResults": [
+        {
+          "criterionId": "requirement_traceability",
+          "state": "supported",
+          "evidenceRefs": [
+            "docs/plan/loop-architecture/artifact-rsi-evaluation/bounded-report-only-evaluation-system.md"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "quality_scenario_realization",
+          "state": "supported",
+          "evidenceRefs": [
+            "artifacts/agent-loop/improvement/engineering-optimization/artifact-rsi-evaluation/artifact-rsi-evaluation-governance.md"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "interface_correspondence",
+          "state": "supported",
+          "evidenceRefs": [
+            "artifacts/agent-loop/improvement/engineering-optimization/artifact-rsi-evaluation/vocabularies/artifact-rsi-evaluation-policy.json"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "risk_and_tradeoff_record",
+          "state": "supported",
+          "evidenceRefs": [
+            "artifacts/agent-loop/improvement/engineering-optimization/artifact-rsi-evaluation/research-evidence.md"
+          ],
+          "limitations": []
+        }
+      ],
+      "state": "supported"
+    },
+    {
+      "perspectiveId": "development",
+      "activated": true,
+      "criterionResults": [
+        {
+          "criterionId": "same_change_definition",
+          "state": "partial",
+          "evidenceRefs": [
+            "docs/plan/loop-architecture/artifact-rsi-evaluation/bounded-report-only-evaluation-system.md"
+          ],
+          "limitations": ["No independently classified historical baseline exists."]
+        },
+        {
+          "criterionId": "validation_and_regression",
+          "state": "partial",
+          "evidenceRefs": [
+            "artifacts/agent-loop/improvement/engineering-optimization/artifact-rsi-evaluation/artifact-rsi-evaluation-governance.md"
+          ],
+          "limitations": ["The contract defines validation but has no field replay yet."]
+        },
+        {
+          "criterionId": "throughput_instability_separation",
+          "state": "unavailable",
+          "evidenceRefs": [],
+          "limitations": ["No comparable delivery population exists."]
+        },
+        {
+          "criterionId": "activity_proxy_excluded",
+          "state": "supported",
+          "evidenceRefs": [
+            "artifacts/agent-loop/improvement/engineering-optimization/artifact-rsi-evaluation/artifact-rsi-evaluation-governance.md"
+          ],
+          "limitations": []
+        }
+      ],
+      "state": "partial"
+    },
+    {
+      "perspectiveId": "operation",
+      "activated": true,
+      "criterionResults": [
+        {
+          "criterionId": "consumer_sli",
+          "state": "unavailable",
+          "evidenceRefs": [],
+          "limitations": ["No runtime consumer SLI is bound."]
+        },
+        {
+          "criterionId": "runtime_outcome_join",
+          "state": "unavailable",
+          "evidenceRefs": [],
+          "limitations": ["No validation-to-acceptance-to-settlement join is bound."]
+        },
+        {
+          "criterionId": "recovery_and_settlement",
+          "state": "unavailable",
+          "evidenceRefs": [],
+          "limitations": ["No recovery workload has been replayed."]
+        },
+        {
+          "criterionId": "field_feedback",
+          "state": "unavailable",
+          "evidenceRefs": [],
+          "limitations": ["No field feedback is available."]
+        }
+      ],
+      "state": "unavailable"
+    },
+    {
+      "perspectiveId": "optimization",
+      "activated": true,
+      "criterionResults": [
+        {
+          "criterionId": "eligible_set_only",
+          "state": "partial",
+          "evidenceRefs": [
+            "artifacts/agent-loop/improvement/engineering-optimization/artifact-rsi-evaluation/artifact-rsi-evaluation-governance.md"
+          ],
+          "limitations": ["Eligibility is specified but no candidate population was observed."]
+        },
+        {
+          "criterionId": "primary_and_guardrail_separation",
+          "state": "supported",
+          "evidenceRefs": [
+            "artifacts/agent-loop/improvement/engineering-optimization/artifact-rsi-evaluation/vocabularies/artifact-rsi-evaluation-policy.json"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "uncertainty_and_tail",
+          "state": "supported",
+          "evidenceRefs": [
+            "artifacts/agent-loop/improvement/engineering-optimization/artifact-rsi-evaluation/research-evidence.md"
+          ],
+          "limitations": []
+        },
+        {
+          "criterionId": "pareto_and_externality",
+          "state": "partial",
+          "evidenceRefs": [
+            "artifacts/agent-loop/improvement/engineering-optimization/artifact-rsi-evaluation/artifact-rsi-evaluation-governance.md"
+          ],
+          "limitations": ["No measured Pareto comparison exists."]
+        }
+      ],
+      "state": "partial"
+    },
+    {
+      "perspectiveId": "maintenance",
+      "activated": true,
+      "criterionResults": [
+        {
+          "criterionId": "semantic_consumer_closure",
+          "state": "partial",
+          "evidenceRefs": [
+            "artifacts/agent-loop/improvement/engineering-optimization/artifact-rsi-evaluation/artifact-rsi-evaluation-governance.md"
+          ],
+          "limitations": [
+            "The closure requirement exists but current consumer evidence is unavailable."
+          ]
+        },
+        {
+          "criterionId": "migration_and_rollback",
+          "state": "unavailable",
+          "evidenceRefs": [],
+          "limitations": ["No migration or rollback rehearsal is bound."]
+        },
+        {
+          "criterionId": "longitudinal_retained_benefit",
+          "state": "unavailable",
+          "evidenceRefs": [],
+          "limitations": ["No retained-benefit window exists."]
+        },
+        {
+          "criterionId": "maintenance_burden",
+          "state": "partial",
+          "evidenceRefs": [
+            "artifacts/agent-loop/improvement/engineering-optimization/artifact-rsi-evaluation/research-evidence.md"
+          ],
+          "limitations": ["The burden construct is defined but unmeasured."]
+        }
+      ],
+      "state": "partial"
+    }
+  ],
+  "metricEvaluations": [
+    {
+      "componentMetricId": "false_positive",
+      "perspective": "development",
+      "role": "guardrail",
+      "direction": "decrease",
+      "unit": "ratio",
+      "baseline": {
+        "status": "unavailable",
+        "value": null,
+        "numerator": null,
+        "denominator": null,
+        "windowRef": null,
+        "evidenceRefs": []
+      },
+      "candidate": {
+        "status": "unavailable",
+        "value": null,
+        "numerator": null,
+        "denominator": null,
+        "windowRef": null,
+        "evidenceRefs": []
+      },
+      "delta": { "status": "unavailable", "absolute": null, "relative": null, "interval": null },
+      "evidenceLevel": "E0",
+      "outcomeState": "unavailable",
+      "acceptedOutcomeJoin": "unavailable",
+      "countermetricRefs": ["false_negative", "unknown_context"],
+      "evidenceRefs": [],
+      "limitations": ["No representative baseline/candidate workload has been collected."]
+    },
+    {
+      "componentMetricId": "false_negative",
+      "perspective": "development",
+      "role": "guardrail",
+      "direction": "decrease",
+      "unit": "ratio",
+      "baseline": {
+        "status": "unavailable",
+        "value": null,
+        "numerator": null,
+        "denominator": null,
+        "windowRef": null,
+        "evidenceRefs": []
+      },
+      "candidate": {
+        "status": "unavailable",
+        "value": null,
+        "numerator": null,
+        "denominator": null,
+        "windowRef": null,
+        "evidenceRefs": []
+      },
+      "delta": { "status": "unavailable", "absolute": null, "relative": null, "interval": null },
+      "evidenceLevel": "E0",
+      "outcomeState": "unavailable",
+      "acceptedOutcomeJoin": "unavailable",
+      "countermetricRefs": ["false_positive", "unknown_context"],
+      "evidenceRefs": [],
+      "limitations": ["No representative baseline/candidate workload has been collected."]
+    },
+    {
+      "componentMetricId": "unknown_context",
+      "perspective": "development",
+      "role": "diagnostic",
+      "direction": "target_range",
+      "unit": "ratio",
+      "baseline": {
+        "status": "unavailable",
+        "value": null,
+        "numerator": null,
+        "denominator": null,
+        "windowRef": null,
+        "evidenceRefs": []
+      },
+      "candidate": {
+        "status": "unavailable",
+        "value": null,
+        "numerator": null,
+        "denominator": null,
+        "windowRef": null,
+        "evidenceRefs": []
+      },
+      "delta": { "status": "unavailable", "absolute": null, "relative": null, "interval": null },
+      "evidenceLevel": "E0",
+      "outcomeState": "unavailable",
+      "acceptedOutcomeJoin": "unavailable",
+      "countermetricRefs": ["false_positive", "false_negative"],
+      "evidenceRefs": [],
+      "limitations": ["No representative baseline/candidate workload has been collected."]
+    },
+    {
+      "componentMetricId": "deterministic_replay",
+      "perspective": "development",
+      "role": "primary_outcome",
+      "direction": "increase",
+      "unit": "ratio",
+      "baseline": {
+        "status": "unavailable",
+        "value": null,
+        "numerator": null,
+        "denominator": null,
+        "windowRef": null,
+        "evidenceRefs": []
+      },
+      "candidate": {
+        "status": "unavailable",
+        "value": null,
+        "numerator": null,
+        "denominator": null,
+        "windowRef": null,
+        "evidenceRefs": []
+      },
+      "delta": { "status": "unavailable", "absolute": null, "relative": null, "interval": null },
+      "evidenceLevel": "E0",
+      "outcomeState": "unavailable",
+      "acceptedOutcomeJoin": "unavailable",
+      "countermetricRefs": ["false_positive", "false_negative"],
+      "evidenceRefs": [],
+      "limitations": ["No representative baseline/candidate workload has been collected."]
+    },
+    {
+      "componentMetricId": "migration_breakage",
+      "perspective": "maintenance",
+      "role": "sustainability",
+      "direction": "decrease",
+      "unit": "ratio",
+      "baseline": {
+        "status": "unavailable",
+        "value": null,
+        "numerator": null,
+        "denominator": null,
+        "windowRef": null,
+        "evidenceRefs": []
+      },
+      "candidate": {
+        "status": "unavailable",
+        "value": null,
+        "numerator": null,
+        "denominator": null,
+        "windowRef": null,
+        "evidenceRefs": []
+      },
+      "delta": { "status": "unavailable", "absolute": null, "relative": null, "interval": null },
+      "evidenceLevel": "E0",
+      "outcomeState": "unavailable",
+      "acceptedOutcomeJoin": "unavailable",
+      "countermetricRefs": ["false_negative"],
+      "evidenceRefs": [],
+      "limitations": ["No representative baseline/candidate workload has been collected."]
+    }
+  ],
+  "decision": {
+    "primaryOutcomeState": "unavailable",
+    "protectedGuardrailState": "unavailable",
+    "sustainabilityState": "unavailable",
+    "efficiencyComparisonState": "unavailable",
+    "acceptedOutcomeJoin": "unavailable",
+    "independentReviewState": "unavailable",
+    "disposition": "require_context",
+    "reasonCodes": [
+      "comparative_primary_improvement_missing",
+      "guardrail_evidence_incomplete",
+      "sustainability_evidence_incomplete",
+      "accepted_outcome_join_incomplete",
+      "accepted_outcome_ref_missing",
+      "independent_review_incomplete",
+      "missingness_unresolved",
+      "measurement_comparability_incomplete",
+      "claim_ceiling_insufficient",
+      "lifecycle_perspective_incomplete"
+    ]
+  },
+  "limitations": [
+    "This record validates the evaluation contract surface, not a realized artifact improvement.",
+    "Static evidence cannot establish comparative, causal, operational or retained-benefit claims.",
+    "No execution, acceptance, promotion, retirement or removal authority is granted."
+  ],
+  "nextActions": [
+    "Collect a frozen representative baseline and same-workload candidate window.",
+    "Join validation, acceptance, consumer outcome, recovery and settlement evidence.",
+    "Run independent shadow replay before any separate effect review."
+  ],
+  "integrity": {
+    "algorithm": "sha256-canonical-json-without-integrity-digest/v1",
+    "digest": "sha256:5564840354f455e72d18990b8c2dbc49533cda723701a2a6e4e8a82490edb7ce"
+  }
+}

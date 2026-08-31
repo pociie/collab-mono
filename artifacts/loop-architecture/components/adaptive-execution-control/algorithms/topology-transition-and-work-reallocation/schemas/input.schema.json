@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestRevision",
+    "triggerFingerprint",
+    "priorTriggerFingerprint",
+    "materialChanges",
+    "currentTopology",
+    "proposedTopology",
+    "qualificationEvidence",
+    "transitionPreconditions",
+    "workItems",
+    "roles"
+  ],
+  "properties": {
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "triggerFingerprint": { "type": "string", "minLength": 1 },
+    "priorTriggerFingerprint": { "type": ["string", "null"] },
+    "materialChanges": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "currentTopology": { "type": "object" },
+    "proposedTopology": { "type": "object" },
+    "qualificationEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "qualificationRevision",
+        "architectureDescriptorDigest",
+        "architectureQualificationReceiptDigest",
+        "swarmDescriptorDigest",
+        "swarmQualificationReceiptDigest",
+        "operationCapabilityEvidenceDigests"
+      ],
+      "properties": {
+        "qualificationRevision": { "type": "string", "minLength": 1 },
+        "architectureDescriptorDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "architectureQualificationReceiptDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "swarmDescriptorDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "swarmQualificationReceiptDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "operationCapabilityEvidenceDigests": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+        }
+      }
+    },
+    "transitionPreconditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["priorTopologyDisposition", "effectOwnerKnown", "workflowRevisionStable"],
+      "properties": {
+        "priorTopologyDisposition": {
+          "enum": ["settled", "held", "explicitly_retained", "working"]
+        },
+        "effectOwnerKnown": { "type": "boolean" },
+        "workflowRevisionStable": { "type": "boolean" }
+      }
+    },
+    "workItems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "state",
+          "releasable",
+          "currentRoleId",
+          "requiredCapabilities",
+          "forbiddenRoleIds",
+          "exclusiveResourceRef"
+        ],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "state": { "enum": ["pending", "working", "completed", "held"] },
+          "releasable": { "type": "boolean" },
+          "currentRoleId": { "type": ["string", "null"] },
+          "requiredCapabilities": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "forbiddenRoleIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "exclusiveResourceRef": { "type": ["string", "null"] },
+          "obligationRefs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "roleId",
+          "agentArchitectureRef",
+          "agentSwarmRef",
+          "capabilities",
+          "available",
+          "qualified",
+          "capacity"
+        ],
+        "properties": {
+          "roleId": { "type": "string", "minLength": 1 },
+          "agentArchitectureRef": { "type": "string", "minLength": 1 },
+          "agentSwarmRef": { "type": "string", "minLength": 1 },
+          "capabilities": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "available": { "type": "boolean" },
+          "qualified": { "type": "boolean" },
+          "capacity": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

@@ -60,7 +60,7 @@ typecheck, tests, deploy validation, Woodpecker validation, fitness 동작을
 - [`artifacts/loop-architecture/core/pre-route-workflow-resolution.md`](../../../artifacts/loop-architecture/core/pre-route-workflow-resolution.md)
 - [`artifacts/loop-architecture/core/agent-composition-governance.md`](../../../artifacts/loop-architecture/core/agent-composition-governance.md)
 - [`artifacts/loop-architecture/core/execution-provenance-governance.md`](../../../artifacts/loop-architecture/core/execution-provenance-governance.md)
-- [`artifacts/loop-architecture/package/agent-role-profile-contract.md`](../../../artifacts/loop-architecture/package/agent-role-profile-contract.md)
+- [`artifacts/loop-architecture/package/agent-role-profile-contract.md`](../../../artifacts/agents/spec/agent-role-profile-contract.md)
 - [`artifacts/loop-architecture/skill/loop-plan-generation/references/plan-document-template.md`](../../../artifacts/loop-architecture/skill/loop-plan-generation/references/plan-document-template.md)
 
 ## Current Baseline

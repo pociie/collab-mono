@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://workflows/spec/workflow-composition/v1",
+  "title": "High-level Workflow Composition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "workflowId",
+    "revision",
+    "status",
+    "authorityEffect",
+    "ownerRef",
+    "purpose",
+    "requirementRefs",
+    "loopNodes",
+    "entryNodeIds",
+    "terminalNodeIds",
+    "edges",
+    "gateDefinitions",
+    "gateBindings",
+    "realizationBindings",
+    "capabilityBindings",
+    "outputMappings",
+    "completion",
+    "guardrails"
+  ],
+  "properties": {
+    "kind": { "const": "workflow-composition/v1" },
+    "schemaVersion": { "const": 1 },
+    "workflowId": { "$ref": "#/$defs/id" },
+    "revision": { "type": "string", "minLength": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "ownerRef": { "$ref": "#/$defs/ref" },
+    "purpose": { "type": "string", "minLength": 1 },
+    "requirementRefs": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+    "loopNodes": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/loopNode" }
+    },
+    "entryNodeIds": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+    "terminalNodeIds": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+    "edges": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/edge" }
+    },
+    "gateDefinitions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/gateDefinition" }
+    },
+    "gateBindings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/gateBinding" }
+    },
+    "realizationBindings": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/realizationBinding" }
+    },
+    "capabilityBindings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/capabilityBinding" }
+    },
+    "outputMappings": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/outputMapping" }
+    },
+    "completion": { "$ref": "#/$defs/completion" },
+    "guardrails": { "$ref": "#/$defs/nonEmptyUniqueStrings" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "ref": { "type": "string", "minLength": 1 },
+    "strings": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "nonEmptyUniqueStrings": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "loopNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "loopRef",
+        "purpose",
+        "ownedRequirementRefs",
+        "inputContractKinds",
+        "outputContractKinds"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "loopRef": { "$ref": "#/$defs/ref" },
+        "purpose": { "type": "string", "minLength": 1 },
+        "ownedRequirementRefs": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+        "inputContractKinds": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+        "outputContractKinds": { "$ref": "#/$defs/nonEmptyUniqueStrings" }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "from",
+        "to",
+        "condition",
+        "handoffContractRef",
+        "gateBindingRefs",
+        "failurePolicy"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "from": { "$ref": "#/$defs/id" },
+        "to": { "$ref": "#/$defs/id" },
+        "condition": { "type": "string", "minLength": 1 },
+        "handoffContractRef": { "$ref": "#/$defs/ref" },
+        "gateBindingRefs": { "$ref": "#/$defs/strings" },
+        "failurePolicy": {
+          "enum": ["stop", "hold", "route_to_hitl", "bounded_recovery", "typed_fallback"]
+        }
+      }
+    },
+    "gateDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "definitionRef"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "definitionRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "gateBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "gateDefinitionId", "edgeId", "subjectRef", "failurePolicy"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "gateDefinitionId": { "$ref": "#/$defs/id" },
+        "edgeId": { "$ref": "#/$defs/id" },
+        "subjectRef": { "$ref": "#/$defs/ref" },
+        "failurePolicy": { "enum": ["closed", "held", "route_to_hitl"] },
+        "hookAttachmentIds": { "$ref": "#/$defs/nonEmptyUniqueStrings" }
+      }
+    },
+    "realizationBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requirementRef",
+        "primaryLoopNodeId",
+        "localWorkflowRef",
+        "agentArchitectureRef",
+        "agentProfileRefs",
+        "dynamicAgentContractRefs",
+        "gateBindingRefs",
+        "contractRefs",
+        "checkerRefs",
+        "runtimeEvidenceContractRefs"
+      ],
+      "properties": {
+        "requirementRef": { "$ref": "#/$defs/ref" },
+        "primaryLoopNodeId": { "$ref": "#/$defs/id" },
+        "localWorkflowRef": { "$ref": "#/$defs/ref" },
+        "agentArchitectureRef": { "$ref": "#/$defs/ref" },
+        "agentProfileRefs": { "$ref": "#/$defs/strings" },
+        "dynamicAgentContractRefs": { "$ref": "#/$defs/strings" },
+        "gateBindingRefs": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+        "contractRefs": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+        "checkerRefs": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+        "runtimeEvidenceContractRefs": { "$ref": "#/$defs/nonEmptyUniqueStrings" }
+      },
+      "anyOf": [
+        { "properties": { "agentProfileRefs": { "minItems": 1 } } },
+        { "properties": { "dynamicAgentContractRefs": { "minItems": 1 } } }
+      ]
+    },
+    "capabilityBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "requirementRef",
+        "kind",
+        "artifactRef",
+        "applicationPortRef",
+        "qualificationRef",
+        "effectClass",
+        "fallback",
+        "failurePolicy"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "requirementRef": { "$ref": "#/$defs/ref" },
+        "kind": { "enum": ["skill", "tool", "mcp", "external_capability"] },
+        "artifactRef": { "$ref": "#/$defs/ref" },
+        "applicationPortRef": { "$ref": "#/$defs/ref" },
+        "qualificationRef": { "$ref": "#/$defs/ref" },
+        "effectClass": {
+          "enum": ["none", "read_only", "local_mutation", "external_mutation", "mixed"]
+        },
+        "fallback": { "enum": ["fail_closed", "report_only", "manual", "alternate"] },
+        "failurePolicy": { "type": "string", "minLength": 1 }
+      }
+    },
+    "outputMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requirementRef", "producerLoopNodeId", "outputContractRef"],
+      "properties": {
+        "requirementRef": { "$ref": "#/$defs/ref" },
+        "producerLoopNodeId": { "$ref": "#/$defs/id" },
+        "outputContractRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "completion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["convergenceContractRef", "settlementContractRef", "unresolvedPolicy"],
+      "properties": {
+        "convergenceContractRef": { "$ref": "#/$defs/ref" },
+        "settlementContractRef": { "$ref": "#/$defs/ref" },
+        "unresolvedPolicy": { "enum": ["stop", "hold", "route_to_hitl", "emit_report_only_gap"] }
+      }
+    }
+  }
+}

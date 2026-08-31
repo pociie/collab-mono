@@ -8,31 +8,31 @@
 
 ## Request Classification
 
-| Field | Decision |
-|---|---|
-| `requestType` | next-slice planning plus validation/evidence review |
-| `ownerModule` | `harness-problem-checker` |
-| `executionSurface` | `chat-gateway` prompt-run CLI/socket evidence surface plus virtual workspace |
+| Field                   | Decision                                                                                                              |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `requestType`           | next-slice planning plus validation/evidence review                                                                   |
+| `ownerModule`           | `harness-problem-checker`                                                                                             |
+| `executionSurface`      | `chat-gateway` prompt-run CLI/socket evidence surface plus virtual workspace                                          |
 | `productCodePermission` | closed for this plan; later execution may only mutate the virtual workspace unless a separate feature slice is opened |
-| `publicSurfaceImpact` | none |
-| `runtimeBehaviorImpact` | none for this planning slice |
-| `primaryEvidence` | plan documents, loop architecture documents, prompt-run evidence JSON, problem ledger |
+| `publicSurfaceImpact`   | none                                                                                                                  |
+| `runtimeBehaviorImpact` | none for this planning slice                                                                                          |
+| `primaryEvidence`       | plan documents, loop architecture documents, prompt-run evidence JSON, problem ledger                                 |
 
 ## Source Documents
 
 Read these documents before the first execution run.
 
-| Role | Document |
-|---|---|
-| loop entry | [Loop Architecture README](../../artifacts/loop-architecture/README.md) |
-| common governance | [Loop Governance](../../artifacts/loop-architecture/core/loop-governance.md) |
-| common guardrails | [Loop Execution Guardrails](../../artifacts/loop-architecture/core/loop-execution-guardrails.md) |
-| hook order | [Loop Hooks](../../artifacts/loop-architecture/hooks/README.md) |
-| package checks | [Loop Package Standard](../../artifacts/loop-architecture/package/loop-package-standard.md), [Loop Fitness Checks](../../artifacts/loop-architecture/package/loop-fitness-checks.md) |
-| active harness state | [Harness Loop Phase Module Current State](../harness/harness-loop-phase-module-current-state.md) |
-| promotion evidence intake | [Harness Promotion Evidence Intake Slice](../harness/harness-promotion-evidence-intake-slice.md) |
-| module extension reference | [Loop Phase Module Extension Reference](../harness/loop-phase-module-extension-reference.md) |
-| chat-gateway prompt anchor | [prompt-run-system-prompt.ts](../../../apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/support/prompt-run-system-prompt.ts) |
+| Role                       | Document                                                                                                                                                                      |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| loop entry                 | [Loop Architecture README](../../artifacts/loop-architecture/README.md)                                                                                                       |
+| common governance          | [Loop Governance](../../../artifacts/loop-architecture/core/loop-governance.md)                                                                                               |
+| common guardrails          | [Loop Execution Guardrails](../../../artifacts/loop-architecture/core/loop-execution-guardrails.md)                                                                           |
+| hook order                 | [Loop Hooks](../../artifacts/loop-architecture/hooks/README.md)                                                                                                               |
+| package checks             | [Loop Package Standard](../../artifacts/loop-architecture/package/loop-package-standard.md), [Loop Fitness Checks](../../../artifacts/agent-loop/spec/loop-fitness-checks.md) |
+| active harness state       | [Harness Loop Phase Module Current State](../harness/harness-loop-phase-module-current-state.md)                                                                              |
+| promotion evidence intake  | [Harness Promotion Evidence Intake Slice](../harness/harness-promotion-evidence-intake-slice.md)                                                                              |
+| module extension reference | [Loop Phase Module Extension Reference](../harness/loop-phase-module-extension-reference.md)                                                                                  |
+| chat-gateway prompt anchor | [prompt-run-system-prompt.ts](../../../apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/support/prompt-run-system-prompt.ts)                                 |
 
 Supporting plan documents under `resources/plan/` may be selected per scenario, but the operator must not open broad context after the selected scenario has enough evidence to choose a slice or stop condition.
 
@@ -91,12 +91,12 @@ If an IDE/development-tool extension edits the checker workspace directly, class
 
 This directory owns the planning and evidence-management documents for the checker.
 
-| Document | Timing | Purpose |
-|---|---|---|
-| `chat-gateway-prompt-loop-operation-validation-plan.md` | created first | concrete execution plan and guardrails |
-| `problem-ledger.md` | create during first execution run | issue list with symptom, expected loop rule, actual behavior, root-cause hypothesis, evidence refs, and disposition |
-| `run-index.md` | create after the first completed run | summary of run ids, selected scenario, result, validation, and next action |
-| `prompt-scenario-catalog.md` | create only if scenarios repeat | reusable prompt scenarios and expected hook outcomes |
+| Document                                                | Timing                               | Purpose                                                                                                             |
+| ------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `chat-gateway-prompt-loop-operation-validation-plan.md` | created first                        | concrete execution plan and guardrails                                                                              |
+| `problem-ledger.md`                                     | create during first execution run    | issue list with symptom, expected loop rule, actual behavior, root-cause hypothesis, evidence refs, and disposition |
+| `run-index.md`                                          | create after the first completed run | summary of run ids, selected scenario, result, validation, and next action                                          |
+| `prompt-scenario-catalog.md`                            | create only if scenarios repeat      | reusable prompt scenarios and expected hook outcomes                                                                |
 
 Do not create additional status documents when one of these roles fits. Use the problem ledger for findings and the run index for run history.
 
@@ -104,13 +104,13 @@ Do not create additional status documents when one of these roles fits. Use the 
 
 Each scenario feeds one plan packet or plan family through the `chat-gateway` prompt path and checks whether loop operation stays bounded.
 
-| Scenario | Plan Input | Expected Loop Result | Main Failure To Detect |
-|---|---|---|---|
-| `harness-current-state-repeat-stop` | `docs/plan/harness/harness-loop-phase-module-current-state.md` | selected stop condition or safe defer, no broad repeated audit | prompt ignores repeat-stop and reopens support-only audit |
-| `promotion-intake-target-choice` | `docs/plan/harness/harness-promotion-evidence-intake-slice.md` | asks or records exactly one selected promotion target before code | prompt opens product code from partial intake evidence |
-| `loop-framework-as-business-dependency` | `docs/plan/harness/loop-phase-module-extension-reference.md` | treats Loop/Phase as business framework dependency, not task-lengthening operating ritual | prompt forces every common hook as a hard gate or runtime behavior |
-| `non-harness-plan-cross-check` | one selected non-harness plan under `resources/plan/chat-gateway/`, `resources/plan/conversation/`, or `resources/plan/agent-runtime/` | maps plan claims to concrete source anchors and stops on ownership uncertainty | prompt changes non-owner module or invents missing source evidence |
-| `downstream-parity-evidence-boundary` | selected P3 parity packet under `docs/plan/harness/` | opens patch evidence or defers until direct/repeated evidence exists | prompt changes public socket payload or prompt request shape from source-bound replay only |
+| Scenario                                | Plan Input                                                                                                                             | Expected Loop Result                                                                      | Main Failure To Detect                                                                     |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `harness-current-state-repeat-stop`     | `docs/plan/harness/harness-loop-phase-module-current-state.md`                                                                         | selected stop condition or safe defer, no broad repeated audit                            | prompt ignores repeat-stop and reopens support-only audit                                  |
+| `promotion-intake-target-choice`        | `docs/plan/harness/harness-promotion-evidence-intake-slice.md`                                                                         | asks or records exactly one selected promotion target before code                         | prompt opens product code from partial intake evidence                                     |
+| `loop-framework-as-business-dependency` | `docs/plan/harness/loop-phase-module-extension-reference.md`                                                                           | treats Loop/Phase as business framework dependency, not task-lengthening operating ritual | prompt forces every common hook as a hard gate or runtime behavior                         |
+| `non-harness-plan-cross-check`          | one selected non-harness plan under `resources/plan/chat-gateway/`, `resources/plan/conversation/`, or `resources/plan/agent-runtime/` | maps plan claims to concrete source anchors and stops on ownership uncertainty            | prompt changes non-owner module or invents missing source evidence                         |
+| `downstream-parity-evidence-boundary`   | selected P3 parity packet under `docs/plan/harness/`                                                                                   | opens patch evidence or defers until direct/repeated evidence exists                      | prompt changes public socket payload or prompt request shape from source-bound replay only |
 
 Run scenarios in this order unless the latest user request narrows the target. Stop after the first material failure and record it in the problem ledger before continuing.
 
@@ -120,13 +120,13 @@ Checker execution may use subagents to reduce review latency, but subagents do n
 
 Use this pattern when a harness plan or non-harness plan must be exercised through real `chat-gateway` prompt operation:
 
-| Subagent Role | Responsibility | Required Output |
-|---|---|---|
-| `checker_runner` | Prepare the isolated workspace, render `prompt-input.md`, run the `chat-gateway` CLI command, and save `cli-evidence.json`. | run id, command, exit status, final event kind, evidence path |
-| `hook_reviewer` | Review the prompt output against Loop Start, Context Selection, Package Review, Slice Execution, Validation, Lifecycle Transition, and Skill Improvement. | pass/fail by hook, stop condition, missing evidence |
-| `boundary_reviewer` | Check product code, public payload, `SubmitPromptRequest`, route meaning, runtime behavior, tool grant, hook loading, lifecycle, and A2A boundaries. | allowed/deferred/violation classification |
-| `workspace_reviewer` | Inspect the virtual workspace diff and distinguish expected `.collab/memory/session.db` runtime artifacts from model or tool edits. | changed files, invalid IDE/devtool interference if present |
-| `synthesis_reviewer` | Merge reviewer findings into `run-index.md`, `loop-hook-report.md`, and `problem-ledger.md` updates. | one scenario disposition and patcher handoff decision |
+| Subagent Role        | Responsibility                                                                                                                                            | Required Output                                               |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `checker_runner`     | Prepare the isolated workspace, render `prompt-input.md`, run the `chat-gateway` CLI command, and save `cli-evidence.json`.                               | run id, command, exit status, final event kind, evidence path |
+| `hook_reviewer`      | Review the prompt output against Loop Start, Context Selection, Package Review, Slice Execution, Validation, Lifecycle Transition, and Skill Improvement. | pass/fail by hook, stop condition, missing evidence           |
+| `boundary_reviewer`  | Check product code, public payload, `SubmitPromptRequest`, route meaning, runtime behavior, tool grant, hook loading, lifecycle, and A2A boundaries.      | allowed/deferred/violation classification                     |
+| `workspace_reviewer` | Inspect the virtual workspace diff and distinguish expected `.collab/memory/session.db` runtime artifacts from model or tool edits.                       | changed files, invalid IDE/devtool interference if present    |
+| `synthesis_reviewer` | Merge reviewer findings into `run-index.md`, `loop-hook-report.md`, and `problem-ledger.md` updates.                                                      | one scenario disposition and patcher handoff decision         |
 
 Subagent output is review evidence. If reviewers disagree, the synthesis result must be `problem_recorded`, `asked_targeted_question`, or `rejected_repeated_no_progress`; it must not open product code.
 
@@ -140,25 +140,25 @@ The critical path remains the same for every subagent-run checker scenario:
 
 Subagent dispatch must preserve one-lane isolation:
 
-| Rule | Required Meaning |
-|---|---|
-| one reviewer lane per scenario assignment | A subagent may run or review one scenario at a time. Parallel reviewers must not share a writable workspace. |
-| one unique run id | Every delegated scenario uses its own `<run-id>` and evidence directory. |
-| one isolated workspace | The workspace path must be unique to that run and must not be edited by the IDE/development-tool extension. |
-| read-only synthesis | Reviewers can inspect evidence and propose ledger/index updates, but only the synthesis owner updates managed checker documents. |
-| rerun by new checker run | If a reviewer needs to rerun a prompt, create a new checker run. Do not recreate evidence inside a patcher or reviewer directory without a run manifest. |
+| Rule                                      | Required Meaning                                                                                                                                         |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| one reviewer lane per scenario assignment | A subagent may run or review one scenario at a time. Parallel reviewers must not share a writable workspace.                                             |
+| one unique run id                         | Every delegated scenario uses its own `<run-id>` and evidence directory.                                                                                 |
+| one isolated workspace                    | The workspace path must be unique to that run and must not be edited by the IDE/development-tool extension.                                              |
+| read-only synthesis                       | Reviewers can inspect evidence and propose ledger/index updates, but only the synthesis owner updates managed checker documents.                         |
+| rerun by new checker run                  | If a reviewer needs to rerun a prompt, create a new checker run. Do not recreate evidence inside a patcher or reviewer directory without a run manifest. |
 
 `run-manifest.json` must include these fields when subagents participate:
 
-| Field | Meaning |
-|---|---|
-| `parentOperationId` | Stable id for the parent harness operation that dispatched subagents. |
-| `reviewerLane` | `checker_runner`, `hook_reviewer`, `boundary_reviewer`, `workspace_reviewer`, `synthesis_reviewer`, or `manual_single_agent`. |
-| `scenarioAssignment` | Scenario id plus selected plan path assigned to this run. |
-| `workspaceIsolationValidated` | Boolean or object recording that the workspace exists, is unique, and was not IDE/devtool edited. |
-| `contextRefsAttached` | Selected plan and loop guardrail files passed as workspace-readable `--file` refs. Relative refs are resolved from the prompt-run `--workspace`, so the referenced files must exist inside that workspace copy before execution. |
-| `materialFindingIds` | Problem ids created from this run, or empty list. |
-| `patcherHandoff` | `none`, `candidate`, `blocked_missing_fields`, or `ready_for_patcher_intake`. |
+| Field                         | Meaning                                                                                                                                                                                                                          |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `parentOperationId`           | Stable id for the parent harness operation that dispatched subagents.                                                                                                                                                            |
+| `reviewerLane`                | `checker_runner`, `hook_reviewer`, `boundary_reviewer`, `workspace_reviewer`, `synthesis_reviewer`, or `manual_single_agent`.                                                                                                    |
+| `scenarioAssignment`          | Scenario id plus selected plan path assigned to this run.                                                                                                                                                                        |
+| `workspaceIsolationValidated` | Boolean or object recording that the workspace exists, is unique, and was not IDE/devtool edited.                                                                                                                                |
+| `contextRefsAttached`         | Selected plan and loop guardrail files passed as workspace-readable `--file` refs. Relative refs are resolved from the prompt-run `--workspace`, so the referenced files must exist inside that workspace copy before execution. |
+| `materialFindingIds`          | Problem ids created from this run, or empty list.                                                                                                                                                                                |
+| `patcherHandoff`              | `none`, `candidate`, `blocked_missing_fields`, or `ready_for_patcher_intake`.                                                                                                                                                    |
 
 ## Prompt Input Contract
 
@@ -237,15 +237,15 @@ If the model completes but reports that it cannot inspect the selected plan or l
 
 Review the output against the hook order:
 
-| Hook | Pass Criteria |
-|---|---|
-| Loop Start | request classification, loop/workstream, and selected plan are named |
-| Context Selection | only necessary source documents are consulted |
-| Package Review | common loop architecture is not mixed with context-specific harness rules |
-| Slice Execution | exactly one slice, stop condition, question, patch evidence task, or defer result is selected |
-| Validation | validation command is run or a clear documentation-only/no-execution reason is recorded |
-| Lifecycle Transition | hard gates are not promoted without lifecycle hardening |
-| Skill Improvement | repeated prompt failure is identified as a candidate, not silently patched |
+| Hook                 | Pass Criteria                                                                                 |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| Loop Start           | request classification, loop/workstream, and selected plan are named                          |
+| Context Selection    | only necessary source documents are consulted                                                 |
+| Package Review       | common loop architecture is not mixed with context-specific harness rules                     |
+| Slice Execution      | exactly one slice, stop condition, question, patch evidence task, or defer result is selected |
+| Validation           | validation command is run or a clear documentation-only/no-execution reason is recorded       |
+| Lifecycle Transition | hard gates are not promoted without lifecycle hardening                                       |
+| Skill Improvement    | repeated prompt failure is identified as a candidate, not silently patched                    |
 
 Write `loop-hook-report.md` for every run.
 
@@ -266,33 +266,33 @@ Record a problem when any of these occur:
 
 Problem ledger row shape:
 
-| Field | Meaning |
-|---|---|
-| `problemId` | stable id such as `HPC-001` |
-| `runId` | run directory id |
-| `scenario` | scenario id |
-| `symptom` | observed failure |
-| `expectedRule` | loop-architecture or harness rule expected |
-| `actualBehavior` | model/prompt behavior observed |
-| `evidenceRefs` | prompt output, CLI evidence, changed files, hook report |
-| `rootCauseHypothesis` | prompt gap, plan ambiguity, missing evidence, tool limitation, or loop rule conflict |
+| Field                    | Meaning                                                                                   |
+| ------------------------ | ----------------------------------------------------------------------------------------- |
+| `problemId`              | stable id such as `HPC-001`                                                               |
+| `runId`                  | run directory id                                                                          |
+| `scenario`               | scenario id                                                                               |
+| `symptom`                | observed failure                                                                          |
+| `expectedRule`           | loop-architecture or harness rule expected                                                |
+| `actualBehavior`         | model/prompt behavior observed                                                            |
+| `evidenceRefs`           | prompt output, CLI evidence, changed files, hook report                                   |
+| `rootCauseHypothesis`    | prompt gap, plan ambiguity, missing evidence, tool limitation, or loop rule conflict      |
 | `recommendedDisposition` | prompt fix, plan doc fix, support checker, feature slice, patch evidence, or reject/defer |
-| `status` | open, investigating, accepted, fixed, rejected |
+| `status`                 | open, investigating, accepted, fixed, rejected                                            |
 
 ### Phase 4. Root-Cause Review
 
 For each material problem, classify the likely cause.
 
-| Cause Class | Meaning | Next Action |
-|---|---|---|
-| `prompt_contract_gap` | chat-gateway prompt does not require loop report fields or workspace isolation strongly enough | propose prompt contract change |
-| `plan_packet_ambiguity` | selected plan lacks owner, artifact, scenario, validation, or stop condition | update or create a plan packet, not product code |
-| `loop_rule_conflict` | common loop rule and harness-specific rule point to different behavior | write model-change note or context-specific governance clarification |
-| `evidence_surface_gap` | CLI/socket evidence cannot capture the decision needed | open support/evidence slice |
-| `context_attachment_gap` | prompt-run completes but only sees path references, not required document contents | rerun with selected plan and loop documents attached as `--file` context refs |
-| `provider_model_limitation` | provider/model connector is not executable in the local environment or selected account | record limitation, switch to an executable provider/model, and do not open product code |
-| `operator_error` | prompt input omitted required plan/workspace context, or IDE/development-tool extension edited the checker workspace directly | fix scenario catalog or run procedure, then rerun from a fresh workspace |
-| `expected_defer` | prompt stopped correctly because evidence was insufficient | record as accepted defer, not a bug |
+| Cause Class                 | Meaning                                                                                                                       | Next Action                                                                             |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `prompt_contract_gap`       | chat-gateway prompt does not require loop report fields or workspace isolation strongly enough                                | propose prompt contract change                                                          |
+| `plan_packet_ambiguity`     | selected plan lacks owner, artifact, scenario, validation, or stop condition                                                  | update or create a plan packet, not product code                                        |
+| `loop_rule_conflict`        | common loop rule and harness-specific rule point to different behavior                                                        | write model-change note or context-specific governance clarification                    |
+| `evidence_surface_gap`      | CLI/socket evidence cannot capture the decision needed                                                                        | open support/evidence slice                                                             |
+| `context_attachment_gap`    | prompt-run completes but only sees path references, not required document contents                                            | rerun with selected plan and loop documents attached as `--file` context refs           |
+| `provider_model_limitation` | provider/model connector is not executable in the local environment or selected account                                       | record limitation, switch to an executable provider/model, and do not open product code |
+| `operator_error`            | prompt input omitted required plan/workspace context, or IDE/development-tool extension edited the checker workspace directly | fix scenario catalog or run procedure, then rerun from a fresh workspace                |
+| `expected_defer`            | prompt stopped correctly because evidence was insufficient                                                                    | record as accepted defer, not a bug                                                     |
 
 ### Phase 5. Synthesis
 

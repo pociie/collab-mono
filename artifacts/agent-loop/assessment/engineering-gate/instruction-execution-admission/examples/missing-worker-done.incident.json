@@ -1,0 +1,382 @@
+{
+  "kind": "instruction-execution-admission/v1",
+  "schemaVersion": 1,
+  "packetId": "incident:missing-worker-done",
+  "revision": "rev-1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "acceptedAsEvidence": false,
+  "evaluationStage": "post_execution",
+  "instruction": {
+    "instructionId": "instruction:synthetic-orchestration",
+    "revision": "rev-1",
+    "contentDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "mode": "orchestration",
+  "catalog": {
+    "ref": "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode-operation.policy.json",
+    "digest": "sha256:56bbfd48e2bd87862a84773e91eacf489309d336a3357627d5391faa7550baf3"
+  },
+  "target": {
+    "requestedTaskRootRef": "workspace:synthetic-task-root",
+    "observedTaskRootRef": "workspace:synthetic-task-root",
+    "requestedWorktreeRef": "worktree:synthetic-one",
+    "observedWorktreeRef": "worktree:synthetic-one",
+    "requestedHead": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "observedHead": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "requestedTree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "observedTree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "mutationIntent": "bounded_write",
+    "writePaths": ["artifact:synthetic-output"]
+  },
+  "authority": {
+    "effectRequested": true,
+    "writerAuthority": true,
+    "effectAuthorityRef": "authority:synthetic-source-write",
+    "capabilityEvidenceRefs": ["capability:synthetic-writer"],
+    "selfAttestationOnly": false
+  },
+  "intake": {
+    "ref": "intake:synthetic-v2",
+    "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "kind": "issue-execution-intake/v2",
+    "decision": "execute_now"
+  },
+  "plan": {
+    "sourcePlan": {
+      "ref": "plan:synthetic-roadmap",
+      "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "revision": "roadmap-rev-4"
+    },
+    "sourcePhase": {
+      "ref": "phase:synthetic-phase-0",
+      "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "phaseId": "phase-0",
+      "revision": "phase-0-rev-4",
+      "state": "completed"
+    },
+    "canonicalState": {
+      "ref": "state:synthetic",
+      "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "phaseId": "phase-1",
+      "revision": "phase-rev-3",
+      "state": "validating"
+    },
+    "phaseId": "phase-1",
+    "planRevision": "roadmap-rev-4",
+    "phaseRevision": "phase-rev-3",
+    "predecessorDisposition": "transitioned",
+    "checkpointRef": "checkpoint:synthetic",
+    "checkpointDigest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+    "revisionBound": true,
+    "stopBound": true,
+    "transitionChain": [
+      {
+        "ref": "transition:synthetic-ready",
+        "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "fromPhaseId": "phase-0",
+        "fromRevision": "phase-0-rev-4",
+        "fromState": "completed",
+        "toPhaseId": "phase-1",
+        "toRevision": "phase-rev-3",
+        "toState": "ready",
+        "snapshotDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "snapshotRef": "snapshot:phase-1-ready"
+      },
+      {
+        "ref": "transition:synthetic-executing",
+        "digest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+        "fromPhaseId": "phase-1",
+        "fromRevision": "phase-rev-3",
+        "fromState": "ready",
+        "toPhaseId": "phase-1",
+        "toRevision": "phase-rev-3",
+        "toState": "executing",
+        "snapshotDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "snapshotRef": "snapshot:phase-1-executing"
+      },
+      {
+        "ref": "transition:synthetic-candidate",
+        "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "fromPhaseId": "phase-1",
+        "fromRevision": "phase-rev-3",
+        "fromState": "executing",
+        "toPhaseId": "phase-1",
+        "toRevision": "phase-rev-3",
+        "toState": "candidate",
+        "snapshotDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "snapshotRef": "snapshot:phase-1-candidate"
+      },
+      {
+        "ref": "transition:synthetic-validating",
+        "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "fromPhaseId": "phase-1",
+        "fromRevision": "phase-rev-3",
+        "fromState": "candidate",
+        "toPhaseId": "phase-1",
+        "toRevision": "phase-rev-3",
+        "toState": "validating",
+        "snapshotDigest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "snapshotRef": "snapshot:phase-1-validating"
+      }
+    ]
+  },
+  "assignments": [
+    {
+      "assignmentRef": "assignment:producer",
+      "taskRef": "task:producer",
+      "dispatchRef": "dispatch:producer",
+      "ownerRef": "owner:producer",
+      "role": "producer",
+      "inputAcknowledged": true,
+      "dependencyRefs": []
+    },
+    {
+      "assignmentRef": "assignment:validator",
+      "taskRef": "task:validator",
+      "dispatchRef": "dispatch:validator",
+      "ownerRef": "owner:validator",
+      "role": "validator",
+      "inputAcknowledged": true,
+      "dependencyRefs": ["assignment:producer"]
+    }
+  ],
+  "aggregationOwnerRef": "owner:synthetic-coordinator",
+  "output": {
+    "contractRef": "output:synthetic-result",
+    "delivered": true,
+    "validationRefs": ["validation:synthetic-local-check"]
+  },
+  "completion": {
+    "signalType": "none",
+    "signalObserved": false,
+    "signalReceiptRef": null,
+    "dispatchCompleted": false,
+    "assignmentReceipts": [],
+    "releaseReceiptRefs": [],
+    "releaseDisposition": "unknown"
+  },
+  "resources": [
+    {
+      "resourceRef": "task:producer",
+      "resourceType": "task",
+      "lifecycleScope": "current_execution",
+      "assignmentRef": "assignment:producer",
+      "settlement": "pending",
+      "settlementReceiptRef": null,
+      "retentionOwnerRef": null,
+      "retentionReason": null,
+      "wakeConditionRef": null
+    },
+    {
+      "resourceRef": "dispatch:producer",
+      "resourceType": "dispatch",
+      "lifecycleScope": "current_execution",
+      "assignmentRef": "assignment:producer",
+      "settlement": "pending",
+      "settlementReceiptRef": null,
+      "retentionOwnerRef": null,
+      "retentionReason": null,
+      "wakeConditionRef": null
+    },
+    {
+      "resourceRef": "task:validator",
+      "resourceType": "task",
+      "lifecycleScope": "current_execution",
+      "assignmentRef": "assignment:validator",
+      "settlement": "pending",
+      "settlementReceiptRef": null,
+      "retentionOwnerRef": null,
+      "retentionReason": null,
+      "wakeConditionRef": null
+    },
+    {
+      "resourceRef": "dispatch:validator",
+      "resourceType": "dispatch",
+      "lifecycleScope": "current_execution",
+      "assignmentRef": "assignment:validator",
+      "settlement": "pending",
+      "settlementReceiptRef": null,
+      "retentionOwnerRef": null,
+      "retentionReason": null,
+      "wakeConditionRef": null
+    },
+    {
+      "resourceRef": "resource:synthetic-terminal",
+      "resourceType": "terminal",
+      "lifecycleScope": "current_execution",
+      "assignmentRef": "assignment:producer",
+      "settlement": "unknown",
+      "settlementReceiptRef": null,
+      "retentionOwnerRef": null,
+      "retentionReason": null,
+      "wakeConditionRef": null
+    }
+  ],
+  "sessionControl": null,
+  "evidence": [
+    {
+      "ref": "intake:synthetic-v2",
+      "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "bindingKinds": ["intake_readiness"],
+      "origin": "validator",
+      "observedAt": "2026-08-13T00:00:00Z",
+      "fresh": true
+    },
+    {
+      "ref": "capability:synthetic-writer",
+      "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "bindingKinds": ["capability_write"],
+      "origin": "runtime_observation",
+      "observedAt": "2026-08-13T00:00:00Z",
+      "fresh": true
+    },
+    {
+      "ref": "owner:producer",
+      "digest": "sha256:1212121212121212121212121212121212121212121212121212121212121212",
+      "bindingKinds": ["assignment_owner"],
+      "origin": "owner_source",
+      "observedAt": "2026-08-13T00:00:00Z",
+      "fresh": true
+    },
+    {
+      "ref": "owner:validator",
+      "digest": "sha256:1313131313131313131313131313131313131313131313131313131313131313",
+      "bindingKinds": ["assignment_owner"],
+      "origin": "owner_source",
+      "observedAt": "2026-08-13T00:00:00Z",
+      "fresh": true
+    },
+    {
+      "ref": "owner:synthetic-coordinator",
+      "digest": "sha256:1414141414141414141414141414141414141414141414141414141414141414",
+      "bindingKinds": ["aggregation_owner"],
+      "origin": "owner_source",
+      "observedAt": "2026-08-13T00:00:00Z",
+      "fresh": true
+    },
+    {
+      "ref": "plan:synthetic-roadmap",
+      "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "bindingKinds": ["source_plan"],
+      "origin": "owner_source",
+      "observedAt": "2026-08-13T00:00:00Z",
+      "fresh": true
+    },
+    {
+      "ref": "phase:synthetic-phase-0",
+      "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bindingKinds": ["source_phase"],
+      "origin": "runtime_observation",
+      "observedAt": "2026-08-13T00:00:00Z",
+      "fresh": true
+    },
+    {
+      "ref": "state:synthetic",
+      "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "bindingKinds": ["canonical_phase"],
+      "origin": "runtime_observation",
+      "observedAt": "2026-08-13T00:00:00Z",
+      "fresh": true
+    },
+    {
+      "ref": "checkpoint:synthetic",
+      "digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+      "bindingKinds": ["checkpoint"],
+      "origin": "runtime_observation",
+      "observedAt": "2026-08-13T00:00:00Z",
+      "fresh": true
+    },
+    {
+      "ref": "transition:synthetic-ready",
+      "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "bindingKinds": ["transition"],
+      "origin": "runtime_observation",
+      "observedAt": "2026-08-13T00:00:00Z",
+      "fresh": true
+    },
+    {
+      "ref": "snapshot:phase-1-ready",
+      "digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+      "bindingKinds": ["transition_snapshot"],
+      "origin": "runtime_observation",
+      "observedAt": "2026-08-13T00:00:00Z",
+      "fresh": true
+    },
+    {
+      "ref": "transition:synthetic-executing",
+      "digest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+      "bindingKinds": ["transition"],
+      "origin": "runtime_observation",
+      "observedAt": "2026-08-13T00:00:00Z",
+      "fresh": true
+    },
+    {
+      "ref": "snapshot:phase-1-executing",
+      "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bindingKinds": ["transition_snapshot"],
+      "origin": "runtime_observation",
+      "observedAt": "2026-08-13T00:00:00Z",
+      "fresh": true
+    },
+    {
+      "ref": "transition:synthetic-candidate",
+      "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bindingKinds": ["transition"],
+      "origin": "runtime_observation",
+      "observedAt": "2026-08-13T00:00:00Z",
+      "fresh": true
+    },
+    {
+      "ref": "snapshot:phase-1-candidate",
+      "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "bindingKinds": ["transition_snapshot"],
+      "origin": "runtime_observation",
+      "observedAt": "2026-08-13T00:00:00Z",
+      "fresh": true
+    },
+    {
+      "ref": "transition:synthetic-validating",
+      "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "bindingKinds": ["transition"],
+      "origin": "runtime_observation",
+      "observedAt": "2026-08-13T00:00:00Z",
+      "fresh": true
+    },
+    {
+      "ref": "snapshot:phase-1-validating",
+      "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "bindingKinds": ["transition_snapshot"],
+      "origin": "runtime_observation",
+      "observedAt": "2026-08-13T00:00:00Z",
+      "fresh": true
+    },
+    {
+      "ref": "validation:synthetic-local-check",
+      "digest": "sha256:1515151515151515151515151515151515151515151515151515151515151515",
+      "bindingKinds": ["validation"],
+      "origin": "validator",
+      "observedAt": "2026-08-13T00:00:00Z",
+      "fresh": true
+    },
+    {
+      "ref": "authority:synthetic-source-write",
+      "digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+      "bindingKinds": ["effect_authority"],
+      "origin": "owner_source",
+      "observedAt": "2026-08-13T00:00:00Z",
+      "fresh": true
+    },
+    {
+      "ref": "observation:synthetic-incomplete-worker",
+      "digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+      "origin": "runtime_observation",
+      "observedAt": "2026-08-13T00:00:01Z",
+      "fresh": true
+    }
+  ],
+  "integrity": {
+    "canonicalization": "sorted-json-without-packet-digest/v1",
+    "packetDigest": "sha256:3cda37c0745225f6ed61630a3d2edbf58c862a0c7e31df157bb8ed064046b1b0"
+  }
+}

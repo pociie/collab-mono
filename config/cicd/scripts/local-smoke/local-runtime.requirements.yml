@@ -1,0 +1,75 @@
+schemaVersion: collab-file-compliance/v1
+id: local-runtime-readiness
+requirements:
+  - kind: file_exists
+    id: loop-architecture-workflow
+    path: .woodpecker/ci-loop-architecture.yml
+    required: true
+  - kind: file_exists
+    id: governance-policy-workflow
+    path: .woodpecker/ci-governance-policy.yml
+    required: true
+  - kind: file_exists
+    id: local-smoke-workflow
+    path: .woodpecker/main-local-smoke.yml
+    required: true
+  - kind: file_exists
+    id: runtime-readiness-workflow
+    path: .woodpecker/runtime-component-readiness.yml
+    required: true
+  - kind: file_exists
+    id: woodpecker-compose
+    path: config/cicd/woodpecker/docker-compose.yml
+    required: true
+  - kind: file_exists
+    id: local-smoke-entry
+    path: config/cicd/scripts/local-smoke/run-main-local-smoke.mjs
+    required: true
+  - kind: file_exists
+    id: start-local-services
+    path: config/cicd/scripts/local-smoke/start-local-services.mjs
+    required: true
+  - kind: file_exists
+    id: stop-local-services
+    path: config/cicd/scripts/local-smoke/stop-local-services.mjs
+    required: true
+  - kind: file_exists
+    id: wait-on-http
+    path: config/cicd/scripts/core/wait-on-http.mjs
+    required: true
+  - kind: file_exists
+    id: wait-on-grpc
+    path: config/cicd/scripts/core/wait-on-grpc.mjs
+    required: true
+  - kind: file_exists
+    id: run-smoke-command
+    path: config/cicd/scripts/local-smoke/run-smoke-command.mjs
+    required: true
+  - kind: file_exists
+    id: assert-http-response
+    path: config/cicd/scripts/core/assert-http-response.mjs
+    required: true
+  - kind: file_exists
+    id: validate-woodpecker-env
+    path: config/cicd/scripts/woodpecker/validate-woodpecker-env.mjs
+    required: true
+  - kind: file_exists
+    id: validate-required-checks
+    path: config/cicd/scripts/woodpecker/validate-woodpecker-required-checks.mjs
+    required: true
+  - kind: file_exists
+    id: audit-turborepo
+    path: config/cicd/scripts/remote-cache/audit-turborepo-ci.mjs
+    required: true
+  - kind: file_exists
+    id: verify-woodpecker-repository
+    path: config/cicd/scripts/woodpecker/verify-woodpecker-repository.mjs
+    required: true
+  - kind: file_exists
+    id: verify-github-status
+    path: config/cicd/scripts/woodpecker/verify-github-woodpecker-status.mjs
+    required: true
+  - kind: file_exists
+    id: required-checks
+    path: config/cicd/woodpecker/required-checks.json
+    required: true

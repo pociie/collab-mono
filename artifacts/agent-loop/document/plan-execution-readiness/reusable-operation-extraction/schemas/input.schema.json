@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "requestRevision",
+    "planBinding",
+    "currentSourceBinding",
+    "operationScope",
+    "priorEvidence",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "reusable-plan-operation-extraction-request/v1" },
+    "schemaVersion": { "const": 1 },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "planBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "planId",
+        "roadmapRef",
+        "roadmapRevision",
+        "roadmapDigest",
+        "objectiveIds",
+        "reusableBindingRefs"
+      ],
+      "properties": {
+        "planId": { "type": "string", "minLength": 1 },
+        "roadmapRef": { "type": "string", "minLength": 1 },
+        "roadmapRevision": { "type": "string", "minLength": 1 },
+        "roadmapDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "objectiveIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "reusableBindingRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ref", "digest"],
+            "properties": {
+              "ref": { "type": "string", "minLength": 1 },
+              "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+            }
+          }
+        }
+      }
+    },
+    "currentSourceBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceRevision",
+        "structureDigest",
+        "discoveryComplete",
+        "structureEvidenceRefs",
+        "ownerBindings"
+      ],
+      "properties": {
+        "sourceRevision": { "type": "string", "minLength": 1 },
+        "structureDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "discoveryComplete": { "type": "boolean" },
+        "structureEvidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ref", "digest"],
+            "properties": {
+              "ref": { "type": "string", "minLength": 1 },
+              "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+            }
+          }
+        },
+        "ownerBindings": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["responsibilityId", "ref", "digest"],
+            "properties": {
+              "responsibilityId": { "type": "string", "minLength": 1 },
+              "ref": { "type": "string", "minLength": 1 },
+              "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+            }
+          }
+        }
+      }
+    },
+    "operationScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operationId",
+        "selectedObjectiveIds",
+        "requiredResponsibilityIds",
+        "evidenceClasses",
+        "providerClass"
+      ],
+      "properties": {
+        "operationId": { "type": "string", "minLength": 1 },
+        "selectedObjectiveIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "requiredResponsibilityIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "evidenceClasses": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "providerClass": { "type": ["string", "null"], "minLength": 1 }
+      }
+    },
+    "priorEvidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidenceRef",
+          "evidenceDigest",
+          "sourceRevision",
+          "phaseRef",
+          "claimedOwnerRefs"
+        ],
+        "properties": {
+          "evidenceRef": { "type": "string", "minLength": 1 },
+          "evidenceDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+          "sourceRevision": { "type": ["string", "null"], "minLength": 1 },
+          "phaseRef": { "type": ["string", "null"], "minLength": 1 },
+          "claimedOwnerRefs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/algorithms/agent-execution-topology-selection/output.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "requestRevision",
+    "selectedMode",
+    "targetScope",
+    "topologyRequirement",
+    "routeDecisionSha256",
+    "topologyRequirementDecisionSha256",
+    "workflowPatternId",
+    "coordinationPolicyRef",
+    "status",
+    "selectedAgentArchitectureRef",
+    "selectedAgentSwarmRef",
+    "selectedAgreementPolicySha256",
+    "operationQualificationSha256",
+    "operationAdapterRef",
+    "operationAdapterSha256",
+    "selectedOperationQualificationEvidenceRefs",
+    "requiredResponsibilityClasses",
+    "rejectedPairs",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "agent-execution-topology-selection-decision/v1" },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "selectedMode": { "enum": ["single_task", "loop", "orchestration"] },
+    "targetScope": { "enum": ["effective_primary", "segment"] },
+    "topologyRequirement": {
+      "enum": ["architecture_only", "architecture_and_swarm"]
+    },
+    "routeDecisionSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "topologyRequirementDecisionSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "workflowPatternId": { "type": "string", "minLength": 1 },
+    "coordinationPolicyRef": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["selected", "hold"] },
+    "selectedAgentArchitectureRef": { "type": ["string", "null"] },
+    "selectedAgentSwarmRef": { "type": ["string", "null"] },
+    "selectedAgreementPolicySha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+    "operationQualificationSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "operationAdapterRef": { "type": "string", "minLength": 1 },
+    "operationAdapterSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "selectedOperationQualificationEvidenceRefs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "requiredResponsibilityClasses": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "rejectedPairs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["agentArchitectureRef", "agentSwarmRef", "reasons"],
+        "properties": {
+          "agentArchitectureRef": { "type": "string", "minLength": 1 },
+          "agentSwarmRef": { "type": ["string", "null"], "minLength": 1 },
+          "reasons": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  }
+}

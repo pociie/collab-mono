@@ -1,0 +1,144 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:workflow-execution-coordination",
+  "cases": [
+    {
+      "id": "item-boundary-a",
+      "equivalenceGroup": "item-boundary-order",
+      "input": {
+        "contractRef": ".collab/runtime/run-a/phase-completion-contract.json",
+        "workflowRef": "workflow:item-a",
+        "workflowRevision": "1",
+        "terminalNodeId": "terminal_reward",
+        "terminalEvidenceKinds": [
+          "provider_execution_result",
+          "deterministic_verifier_result",
+          "reward_vector",
+          "item_settlement"
+        ],
+        "checkpointBoundary": "item_settlement",
+        "sourceBindings": [
+          {
+            "ref": "runtime:task",
+            "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "ref": "runtime:reward",
+            "sha256": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        ],
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "0c53d256fc7b5a356e7cfef4d19eaee7ed9828e70c3ef9ed5f91840c985f2148"
+    },
+    {
+      "id": "item-boundary-b",
+      "equivalenceGroup": "item-boundary-order",
+      "input": {
+        "contractRef": ".collab/runtime/run-a/phase-completion-contract.json",
+        "workflowRef": "workflow:item-a",
+        "workflowRevision": "1",
+        "terminalNodeId": "terminal_reward",
+        "terminalEvidenceKinds": [
+          "item_settlement",
+          "reward_vector",
+          "deterministic_verifier_result",
+          "provider_execution_result"
+        ],
+        "checkpointBoundary": "item_settlement",
+        "sourceBindings": [
+          {
+            "ref": "runtime:reward",
+            "sha256": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          {
+            "ref": "runtime:task",
+            "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "0c53d256fc7b5a356e7cfef4d19eaee7ed9828e70c3ef9ed5f91840c985f2148"
+    },
+    {
+      "id": "phase-boundary",
+      "input": {
+        "contractRef": ".collab/runtime/run-b/phase-completion-contract.json",
+        "workflowRef": "workflow:phase-b",
+        "workflowRevision": "2",
+        "terminalNodeId": "settle",
+        "terminalEvidenceKinds": ["deterministic_verifier_result", "item_settlement"],
+        "checkpointBoundary": "workflow_phase_settlement",
+        "sourceBindings": [
+          {
+            "ref": "runtime:workflow",
+            "sha256": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          }
+        ],
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "27e89db6b7f72596fd0c5c085f3e6e4b2d4ad6ef22bd1d0525d3329ad112d11d"
+    },
+    {
+      "id": "minimal-settlement-boundary",
+      "input": {
+        "contractRef": ".collab/runtime/run-c/phase-completion-contract.json",
+        "workflowRef": "workflow:item-c",
+        "workflowRevision": "3",
+        "terminalNodeId": "settle",
+        "terminalEvidenceKinds": ["item_settlement"],
+        "checkpointBoundary": "item_settlement",
+        "sourceBindings": [
+          {
+            "ref": "runtime:item",
+            "sha256": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        ],
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "bdecee3348219529bb90282651a370c195984304cfb229843d3bbd35070f95e0"
+    },
+    {
+      "id": "another-item-boundary",
+      "input": {
+        "contractRef": ".collab/runtime/run-d/phase-completion-contract.json",
+        "workflowRef": "workflow:item-d",
+        "workflowRevision": "4",
+        "terminalNodeId": "terminal_reward",
+        "terminalEvidenceKinds": ["reward_vector", "item_settlement"],
+        "checkpointBoundary": "item_settlement",
+        "sourceBindings": [
+          {
+            "ref": "runtime:item-d",
+            "sha256": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          }
+        ],
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "a75ee1b6c1c7d8d5ff5b9a9962ef7806305bc8268624a19c7fa063342f9900aa"
+    },
+    {
+      "id": "missing-item-settlement",
+      "input": {
+        "contractRef": ".collab/runtime/run-e/phase-completion-contract.json",
+        "workflowRef": "workflow:item-e",
+        "workflowRevision": "5",
+        "terminalNodeId": "terminal_reward",
+        "terminalEvidenceKinds": ["reward_vector"],
+        "checkpointBoundary": "item_settlement",
+        "sourceBindings": [
+          {
+            "ref": "runtime:item-e",
+            "sha256": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          }
+        ],
+        "authorityEffect": "none"
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "terminalEvidenceKinds must include item_settlement"
+      }
+    }
+  ]
+}

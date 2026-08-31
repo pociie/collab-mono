@@ -119,7 +119,7 @@ describe('DynamicWorkflow materialization domain', () => {
         assistantHookRefs: [
           {
             name: 'review',
-            path: 'artifacts/loop-architecture/hooks/validation.md',
+            path: 'artifacts/agent-loop/assessment/engineering-evaluation/engineering-evaluation-governance.md',
             trigger: 'workflow_event',
           },
         ],
@@ -154,7 +154,7 @@ describe('DynamicWorkflow materialization domain', () => {
       assistantHookRefs: [
         {
           name: 'review',
-          path: 'artifacts/loop-architecture/hooks/validation.md',
+          path: 'artifacts/agent-loop/assessment/engineering-evaluation/engineering-evaluation-governance.md',
         },
       ],
     });

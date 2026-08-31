@@ -1,0 +1,55 @@
+{
+  "kind": "loop-architecture-component-compliance/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/agentic-architecture/component.json",
+  "status": "active",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "requiredInputPortIds": [
+    "route-decision",
+    "artifact-reuse-plan",
+    "qualified-dynamic-candidate-binding",
+    "work-pattern-context-decision"
+  ],
+  "requiredOutputPortIds": [
+    "agentic-architecture-decision",
+    "selected-workflow-pattern",
+    "selected-coordination-policy"
+  ],
+  "requiredArtifactPortIds": [
+    "workflow-pattern-candidates",
+    "pattern-qualification-algorithm",
+    "pattern-trace-validator"
+  ],
+  "localAlgorithmRefs": [
+    "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/algorithm.json"
+  ],
+  "requiredAlgorithmChecks": [
+    "exact_expected_output",
+    "repeatability",
+    "input_immutability",
+    "typed_negative_cases",
+    "order_invariance",
+    "schema_conformance",
+    "research_traceability"
+  ],
+  "invariants": [
+    "candidate patterns remain independent native descriptors",
+    "the component owns Agentic Architecture selection while artifacts/workflows owns reusable inter-Loop Workflow composition",
+    "Workflow selection consumes but does not redefine the selected artifact-reuse plan",
+    "Workflow selection consumes rubric-derived work-pattern signals and preserves domain meaning unknowns conflicts and pattern gaps with their native owners",
+    "selection requires exact activation evidence and finite stop conditions",
+    "a qualified dynamic candidate binding is digest-bound, evidence-referenced, non-authoritative, and cannot compensate for a disqualifier or post-operation evidence",
+    "the least structurally expensive eligible pattern wins with a stable tie break",
+    "the selected Workflow pattern and coordination policy match"
+  ],
+  "prohibitedResponsibilities": [
+    "own or copy a reusable Workflow composition from artifacts/workflows",
+    "override a routing blocker, missing capability, or authority gap",
+    "copy Loop-local functional requirements into the Workflow pattern",
+    "activate workers or accept execution output"
+  ],
+  "failureDisposition": "hold",
+  "packageDependencyAllowed": false,
+  "runtimeStateStored": false
+}

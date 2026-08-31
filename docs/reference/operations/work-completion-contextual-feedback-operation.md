@@ -42,13 +42,13 @@ routing again for the new objective and revision.
 
 ## Sources And Provenance
 
-| Source ID                      | Authority          | Locator                                                                                                                   | Supports                                                                              | Limitations                                     |
-| ------------------------------ | ------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `source:feedback-knowledge`    | reusable knowledge | [Work-completion contextual feedback](../../../artifacts/knowledge/operations/work-completion-contextual-feedback.md)     | context, classification, rubric, metrics, RSI                                         | Portable guidance; no project effect authority. |
-| `source:feedback-contract`     | owner contract     | [Engineering Evaluation Contract](../../../artifacts/loop-architecture/package/engineering-evaluation-contract/README.md) | profile, schemas, fixture, checker, tests, dispositions                               | Report-only fixture; no live accuracy claim.    |
-| `source:completion-governance` | owner document     | [Completion And Successor Governance](../../../artifacts/loop-architecture/core/completion-and-successor-governance.md)   | completion levels, remaining-work separation, correction revision, successor boundary | Does not classify feedback.                     |
-| `source:evaluation-governance` | owner document     | [Engineering Evaluation Governance](../../../artifacts/loop-architecture/core/engineering-evaluation-governance.md)       | method selection, rubric composition, non-compensatory reduction, calibration         | Does not authorize a routed action.             |
-| `source:composition-review`    | owner hook         | [Composition Improvement Review](../../../artifacts/loop-architecture/hooks/composition-improvement-review.md)            | post-completion artifact-improvement candidate consumption                            | Cannot accept or execute an artifact operation. |
+| Source ID                      | Authority          | Locator                                                                                                                                                        | Supports                                                                              | Limitations                                     |
+| ------------------------------ | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `source:feedback-knowledge`    | reusable knowledge | [Work-completion contextual feedback](../../../artifacts/knowledge/operations/work-completion-contextual-feedback.md)                                          | context, classification, rubric, metrics, RSI                                         | Portable guidance; no project effect authority. |
+| `source:feedback-contract`     | owner contract     | [Engineering Evaluation Contract](../../../artifacts/agent-loop/assessment/engineering-evaluation/contract.md)                                                 | profile, schemas, fixture, checker, tests, dispositions                               | Report-only fixture; no live accuracy claim.    |
+| `source:completion-governance` | owner document     | [Completion And Successor Governance](../../../artifacts/agent-loop/work/successor-activation/completion-and-successor-governance.md)                          | completion levels, remaining-work separation, correction revision, successor boundary | Does not classify feedback.                     |
+| `source:evaluation-governance` | owner document     | [Engineering Evaluation Governance](../../../artifacts/agent-loop/assessment/engineering-evaluation/engineering-evaluation-governance.md)                      | method selection, rubric composition, non-compensatory reduction, calibration         | Does not authorize a routed action.             |
+| `source:composition-review`    | owner hook         | [Composition Improvement Review](../../../artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/reusable-artifact-improvement-governance.md) | post-completion artifact-improvement candidate consumption                            | Cannot accept or execute an artifact operation. |
 
 ## Verification Record
 
@@ -93,15 +93,15 @@ routing again for the new objective and revision.
 Regenerate the example only after intentional profile or example changes:
 
 ```sh
-node artifacts/loop-architecture/package/engineering-evaluation-contract/scripts/build_work_completion_feedback_example.cjs --write
+node artifacts/agent-loop/assessment/engineering-evaluation/scripts/build_work_completion_feedback_example.cjs --write
 ```
 
 Normal validation is read-only:
 
 ```sh
-node artifacts/loop-architecture/package/engineering-evaluation-contract/scripts/build_work_completion_feedback_example.cjs --check
-node artifacts/loop-architecture/package/engineering-evaluation-contract/scripts/check_work_completion_feedback.cjs --check-all --pretty
-node --test artifacts/loop-architecture/package/engineering-evaluation-contract/scripts/test_work_completion_feedback.cjs
+node artifacts/agent-loop/assessment/engineering-evaluation/scripts/build_work_completion_feedback_example.cjs --check
+node artifacts/agent-loop/assessment/engineering-evaluation/scripts/check_work_completion_feedback.cjs --check-all --pretty
+node --test artifacts/agent-loop/assessment/engineering-evaluation/scripts/test_work_completion_feedback.cjs
 ```
 
 The checker owns schema, digest, exact profile and criterion sets, protected

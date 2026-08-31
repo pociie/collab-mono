@@ -1,0 +1,57 @@
+{
+  "kind": "gate-definition/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "gate:loop-conformance-evidence",
+  "subjectClass": "loop_conformance_report",
+  "evaluatorRef": "evaluator:loop-conformance-report-checker/v1",
+  "policyRef": "policy:loop-inspection:exact-target-evidence/v1",
+  "normalizedStates": [
+    "unresolved",
+    "open",
+    "closed",
+    "held",
+    "routed_to_hitl",
+    "expired",
+    "unavailable",
+    "not_applicable"
+  ],
+  "lifetime": "target-revision-baseline-and-checker-digest",
+  "failurePolicy": "hold",
+  "exceptionPolicyRef": "exception-policy:no-missing-inspection-evidence-as-pass/v1",
+  "requiredAuthorityClass": "authority:none",
+  "invalidationTriggers": [
+    "target_revision_change",
+    "baseline_change",
+    "checker_change",
+    "report_digest_change"
+  ],
+  "hookAttachments": [
+    {
+      "id": "capture-pre-evaluation-boundary",
+      "hookRef": "artifacts/gates/hooks/harness-pre-hook/hook.json",
+      "attachmentPoint": "before_evaluation",
+      "required": true,
+      "receiptUse": "evidence_input",
+      "failurePolicy": "hold"
+    },
+    {
+      "id": "capture-inspection-checkpoint",
+      "hookRef": "artifacts/gates/hooks/session-checkpoint/hook.json",
+      "attachmentPoint": "on_checkpoint",
+      "required": true,
+      "receiptUse": "evidence_input",
+      "failurePolicy": "hold"
+    },
+    {
+      "id": "capture-post-evaluation-boundary",
+      "hookRef": "artifacts/gates/hooks/harness-post-hook/hook.json",
+      "attachmentPoint": "after_evaluation",
+      "required": true,
+      "receiptUse": "observability_only",
+      "failurePolicy": "hold"
+    }
+  ]
+}

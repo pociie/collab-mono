@@ -1,0 +1,5 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "responsibility-binding.schema.json",
+  "$ref": "semantic-rule-responsibility-policy.schema.json#/$defs/responsibilityBinding"
+}

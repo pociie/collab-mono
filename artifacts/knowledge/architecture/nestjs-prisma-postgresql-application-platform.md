@@ -210,7 +210,7 @@ when the use case owns that atomic boundary.
 - `knowledge:governance:repository-policy`
 - [Project Structure](../../../docs/architecture/project-structure.md)
 - [Module Operating Model](../../../docs/architecture/module-operating-model.md)
-- [Knowledge Context Contract](../../loop-architecture/package/knowledge-context-contract/README.md)
+- [Knowledge Context Contract](../../agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md)
 
 ## Retrieval Cues
 

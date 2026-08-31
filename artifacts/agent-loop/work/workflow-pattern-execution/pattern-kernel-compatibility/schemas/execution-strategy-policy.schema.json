@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "execution-strategy-policy.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "protectedInvariants",
+    "strategies"
+  ],
+  "properties": {
+    "kind": { "const": "execution-strategy-registry/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "protectedInvariants": { "$ref": "#/$defs/strings" },
+    "strategies": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/strategy" }
+    }
+  },
+  "$defs": {
+    "strings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "strategy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strategyId",
+        "namespace",
+        "executionSurfaceCategory",
+        "supportedKernelIds",
+        "capabilitySchemaRef",
+        "evidenceSchemaRef",
+        "budgets",
+        "fallback",
+        "runtimeTransition",
+        "preservesInvariants",
+        "providerBinding",
+        "canonicalExampleRef"
+      ],
+      "properties": {
+        "strategyId": { "type": "string", "pattern": "^strategy\\.[a-z0-9_.-]+/v1$" },
+        "namespace": { "type": "string", "minLength": 1 },
+        "executionSurfaceCategory": {
+          "enum": ["local_coordinator", "delegated_subagent", "orchestration_runtime"]
+        },
+        "supportedKernelIds": { "$ref": "#/$defs/strings" },
+        "capabilitySchemaRef": { "$ref": "#/$defs/repoRef" },
+        "evidenceSchemaRef": { "$ref": "#/$defs/repoRef" },
+        "budgets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["maxExecutionUnits", "maxConcurrentUnits", "maxRetries"],
+          "properties": {
+            "maxExecutionUnits": { "type": "integer", "minimum": 1, "maximum": 64 },
+            "maxConcurrentUnits": { "type": "integer", "minimum": 1, "maximum": 16 },
+            "maxRetries": { "type": "integer", "minimum": 0, "maximum": 4 }
+          }
+        },
+        "fallback": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["routes", "when"],
+          "properties": {
+            "routes": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["strategyId", "kernelIds"],
+                "properties": {
+                  "strategyId": { "type": "string", "minLength": 1 },
+                  "kernelIds": { "$ref": "#/$defs/strings" }
+                }
+              }
+            },
+            "when": { "enum": ["before_activation_only", "never"] }
+          }
+        },
+        "runtimeTransition": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "contractRef",
+            "safePointPolicies",
+            "candidateKernelTransitions",
+            "qualificationEvidenceRef"
+          ],
+          "properties": {
+            "status": {
+              "enum": ["unsupported", "report_only_candidate", "qualified"]
+            },
+            "contractRef": { "$ref": "#/$defs/repoRef" },
+            "safePointPolicies": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "before_activation_only",
+                  "drain_affected_closure",
+                  "checkpoint_and_fence",
+                  "provider_atomic_snapshot"
+                ]
+              }
+            },
+            "candidateKernelTransitions": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["sourceKernelId", "targetKernelId"],
+                "properties": {
+                  "sourceKernelId": { "type": "string", "minLength": 1 },
+                  "targetKernelId": { "type": "string", "minLength": 1 }
+                }
+              }
+            },
+            "qualificationEvidenceRef": { "type": ["string", "null"] }
+          }
+        },
+        "preservesInvariants": { "$ref": "#/$defs/strings" },
+        "providerBinding": { "type": ["string", "null"] },
+        "canonicalExampleRef": { "$ref": "#/$defs/repoRef" }
+      }
+    },
+    "repoRef": {
+      "type": "string",
+      "pattern": "^artifacts/(?!.*(?:^|/)\\.\\.(?:/|$)).+"
+    }
+  }
+}

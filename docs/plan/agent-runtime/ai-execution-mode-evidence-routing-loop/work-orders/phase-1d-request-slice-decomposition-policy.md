@@ -322,7 +322,7 @@ add a schema migration for this slice.
 ## A2A Communication Contract
 
 Use `a2a_policy_controlled`. Methods resolve through the canonical
-[Phase Communication Policy Vocabulary](../../../../../artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-communication-policy-vocabulary.json).
+[Phase Communication Policy Vocabulary](../../../../../artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-communication-policy-vocabulary.json).
 
 | Policy ref / phase                                                     | Source -> target                          | Method                    | Purpose / evidence                                                                  | Structured response                                                                                                                                                   | Correlation / budget or interruption                                                    | Stop                                                                 |
 | ---------------------------------------------------------------------- | ----------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |

@@ -1,0 +1,160 @@
+schema: harness-loop/v1
+id: session-slice-delivery
+purposeClass: work
+status: report_only
+authorityEffect: none
+
+frameworkRefs:
+  - artifacts/loop-architecture
+  - artifacts/agent-loop/work/session-slice-delivery
+
+entrypoint:
+  structure: artifacts/agent-loop/work/session-slice-delivery/session-slice-delivery-governance-structure.md
+  skill: artifacts/agent-loop/work/session-slice-delivery/skill/deliver-session-slice/SKILL.md
+
+fixedAgents: []
+
+agentComposition:
+  frameworkCatalogRef: artifacts/agents/spec/policy/agent-responsibility.policy.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: coordination_only
+  projectSources:
+    - artifacts/agents/engineering
+  bindings:
+    - agentId: delivery-orchestrator
+      responsibilityClass: orchestrator
+      sourceLayer: framework_default
+      activation: dynamic
+      authorityMode: coordination_only
+      outcomeContract: delivery-dag-and-escalations-coordinated
+      outputContract: delivery-coordination-ledger
+      decisionScopes: [delivery_routing, backpressure, escalation]
+      nonAuthority: [accepted_contribution_reimplementation, integration_commit, production_release]
+      delegationPolicy: { allowed: true, maxDepth: 2, maxChildren: 4, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [ownership_conflict, architecture_unresolved, production_release]
+    - agentId: integration-owner
+      responsibilityClass: integration_owner
+      sourceLayer: framework_default
+      activation: dynamic
+      authorityMode: subtree_integration
+      outcomeContract: validated-slice-contributions-integrated
+      outputContract: slice-delivery-record
+      parentAgentId: delivery-orchestrator
+      decisionScopes: [contribution_acceptance, commit_set, slice_completion]
+      nonAuthority: [product_direction, production_release, unvalidated_contribution_acceptance]
+      delegationPolicy:
+        { allowed: true, maxDepth: 1, maxChildren: 4, selfClaim: ready_unclaimed_only }
+      commitBoundary: integration
+      escalationTriggers: [validation_failure, commit_scope_conflict, public_contract_break]
+    - agentId: quality-reviewer
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/quality-reviewer.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: delivery-contribution-quality-validated
+      outputContract: quality-review-report
+      parentAgentId: integration-owner
+      decisionScopes: [quality_gate, validation_evidence]
+      nonAuthority: [source_change, commit_creation, completion_decision]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [quality_gate_failure, validation_evidence_missing]
+  humanGates:
+    [
+      destructive_operation,
+      public_contract_break,
+      production_release,
+      canonical_lifecycle_divergence,
+    ]
+  unresolvedPolicy: stop_delivery_and_return_to_pre_route_resolution
+
+workflow:
+  id: workflow:session-slice-delivery:local
+  entryStageId: bind-accepted-contribution
+  terminalStageIds: [settle-delivery]
+  stages:
+    - id: bind-accepted-contribution
+      responsibility: Bind accepted contribution, ownership transfer, target, base, adapter, and effect boundaries.
+      outputContractRefs: [accepted-candidate-handoff/v1]
+      failurePolicy: hold
+    - id: integrate-and-read-back
+      responsibility: Apply only the authorized bounded delivery and read back exact postconditions.
+      outputContractRefs: [slice-delivery-record/v1]
+      failurePolicy: bounded_recovery
+    - id: settle-delivery
+      responsibility: Reconcile delivery, canonical lifecycle, resources, recovery, and final reporting.
+      outputContractRefs:
+        [
+          artifacts/agent-loop/observation/post-completion-reconciliation/runtime-operation-convergence-contract.md,
+        ]
+      failurePolicy: hold
+  edges:
+    - { from: bind-accepted-contribution, to: integrate-and-read-back }
+    - { from: integrate-and-read-back, to: settle-delivery }
+  checkpointStageIds: [bind-accepted-contribution, integrate-and-read-back]
+  recoveryPolicy: reconcile_unknown_effect_before_retry_or_rollback
+  settlement: every_claim_effect_resource_and_delivery_axis_terminal_or_held
+
+architectureCompatibility:
+  registry: artifacts/agent-loop/work/session-slice-delivery/architecture-adapters.json
+  supportedPatterns:
+    - pipeline
+    - fan_out_fan_in
+    - expert_pool
+    - generator_validator
+    - supervisor
+    - hierarchical_delegation
+  supportsNestedPatterns: true
+  supportsExtensionAdapters: true
+  unresolvedPolicy: stop_delivery_and_return_to_pre_route_resolution
+  applicationOrder: leaf_to_root
+
+contributionKinds:
+  - source_change
+  - finding
+  - validation
+  - route_decision
+  - approval
+  - monitoring
+
+commitPolicies:
+  - automatic_after_validation
+  - approval_required
+  - manual_only
+  - no_commit
+
+dynamicDiscovery:
+  allowedAt:
+    - delivery_intake
+    - architecture_unresolved
+    - recovery
+  constraints:
+    - every_pattern_layer_resolves_to_adapter
+    - preserve_leaf_evidence_and_dissent
+    - no_commit_authority_from_role_label
+    - explicit_stage_paths_match_ownership_claims
+    - metrics_do_not_decide_completion
+    - external_completion_does_not_imply_canonical_completion
+    - canonical_completion_requires_accepted_typed_ledger_snapshot
+    - lifecycle_divergence_fences_successors
+    - no_free_form_reason_or_chain_of_thought_in_lifecycle_records
+
+outputs:
+  expected:
+    - resolved agent composition, accepted contribution bindings, and integration owner
+    - resolved architecture adapter stack
+    - accepted contribution set
+    - validation and ownership audit
+    - canonical ledger-read snapshot, lifecycle alignment, human decision, reconciliation, and projection evidence
+    - commit intent and commit set or no-commit decision
+    - slice completion summary
+    - session checkpoint and metric snapshot
+    - final session report when all slices are terminal
+
+toolBindings:
+  reportOnly:
+    - artifacts/agent-loop/work/session-slice-delivery/skill/deliver-session-slice/scripts/check_delivery_architecture_compatibility.py
+    - artifacts/agent-loop/work/session-slice-delivery/skill/deliver-session-slice/scripts/check_delivery_record.cjs

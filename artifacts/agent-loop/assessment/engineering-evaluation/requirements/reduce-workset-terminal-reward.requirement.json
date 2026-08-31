@@ -1,0 +1,36 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:engineering-evaluation:reduce-workset-terminal-reward",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml",
+  "statement": "Reduce one exact item-scoped settled Workset execution, current source-bound rubric and evaluator, and final independent evaluation into a single protected-gate-first terminal reward that separately measures Artifact lifecycle operations, reusable and dynamic Artifact composition, Loop Architecture behavior, outcome quality, and diagnostic findings.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:simulation-evidence",
+    "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:evaluation-report",
+    "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:terminal-reward-assessment"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml#port:terminal-reward-decision"
+  ],
+  "acceptanceCriteria": [
+    "the terminal assessment binds the exact settled simulation and a final evaluation derived from that simulation before reward reduction",
+    "the rubric and evaluator bindings resolve to current repository source files and match their exact file digests",
+    "the terminal result closes only its exact frozen population item and cannot be generalized from a representative or sample",
+    "discover, reuse, create, update, split, and merge applicability and evidence are complete without forcing inapplicable operations",
+    "a required dynamic Artifact is justified by a residual gap and binds reusable Artifacts, high-level Components, operation evidence, outcome evidence, expiry, and fallback",
+    "protected failures and unavailable required evidence are reduced before active reward dimensions and diagnostic comparison",
+    "the output preserves dimension rewards, noncompensatory gates, owner-routed findings, and promotion ineligibility separately",
+    "the decision neither reopens the completed Workset nor grants acceptance, source mutation, integration, promotion, or effect authority"
+  ],
+  "failureDispositions": ["blocked", "require_context", "failed", "passed"],
+  "invalidationTriggers": [
+    "simulation_change",
+    "evaluation_report_change",
+    "artifact_lifecycle_change",
+    "profile_rubric_or_threshold_change",
+    "evaluator_source_or_calibration_change",
+    "population_item_or_settlement_change"
+  ]
+}

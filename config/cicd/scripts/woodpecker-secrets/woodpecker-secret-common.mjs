@@ -1,12 +1,12 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { cicdLocalPaths, cicdManifests } from '../../script-paths.mjs';
 import { readEnvFile } from '../local-smoke/local-service-common.mjs';
 
 export const projectRoot = resolve(new URL('../../../..', import.meta.url).pathname);
-export const defaultManifestPath = cicdManifests.woodpeckerRepositorySecrets;
-export const defaultEnvFile = cicdLocalPaths.woodpeckerEnv;
+export const defaultManifestPath =
+  'config/cicd/secrets/woodpecker.repository-secrets.manifest.json';
+export const defaultEnvFile = 'config/cicd/woodpecker/woodpecker.env';
 
 export function readJson(filePath) {
   return JSON.parse(readFileSync(resolve(projectRoot, filePath), 'utf8'));

@@ -1,0 +1,32 @@
+{
+  "kind": "gate-definition/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "gate:execution_preparation:tool_readiness",
+  "subjectClass": "tool_binding_candidate",
+  "evaluatorRef": "evaluator:tool-capability-target-effect-readiness/v1",
+  "policyRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/policy/tool-capability-selection.policy.json",
+  "normalizedStates": [
+    "unresolved",
+    "open",
+    "closed",
+    "held",
+    "routed_to_hitl",
+    "expired",
+    "unavailable",
+    "not_applicable"
+  ],
+  "lifetime": "objective_target_capability_and_authority_revision",
+  "failurePolicy": "hold",
+  "exceptionPolicyRef": "exception-policy:no-capability-or-authority-inference/v1",
+  "requiredAuthorityClass": "authority:separately_resolved_for_effect",
+  "invalidationTriggers": [
+    "target_change",
+    "capability_change",
+    "adapter_change",
+    "authority_change",
+    "provider_observation_change"
+  ]
+}

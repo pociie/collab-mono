@@ -1,0 +1,47 @@
+{
+  "kind": "deterministic-algorithm-specification/v1",
+  "algorithmId": "reward-gated-artifact-improvement/v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "inputContract": "artifact-improvement-reward-assessment/v1",
+  "profileContract": "artifact-improvement-reward-profile/v1",
+  "outputContract": "artifact-improvement-reward-decision/v1",
+  "decisionOrder": [
+    "validate_closed_revision_bound_inputs",
+    "activate_conditional_criteria",
+    "validate_exact_criterion_coverage",
+    "enforce_candidate_scope_and_role_separation",
+    "enforce_algorithm_evidence_parity",
+    "reduce_protected_criteria",
+    "admit_calibrated_model_judge_evidence",
+    "compute_independent_dimension_rewards",
+    "apply_required_dimension_thresholds",
+    "compute_diagnostic_reward_only_after_protected_eligibility",
+    "select_noncompensatory_improvement_targets",
+    "emit_report_only_disposition"
+  ],
+  "dispositions": [
+    "blocked",
+    "require_context",
+    "not_eligible_report_only",
+    "eligible_report_only"
+  ],
+  "primaryRewardRule": "1 only for eligible_report_only; otherwise 0",
+  "targetPriority": [
+    "protected_failure",
+    "missing_or_conflicting_required_evidence",
+    "model_judge_calibration_gap",
+    "required_dimension_threshold_gap",
+    "comparative_dimension_gap"
+  ],
+  "invariants": [
+    "no scalar reward compensates for a protected failure",
+    "no unavailable evidence is converted to zero-quality evidence",
+    "no model judge is admitted for a criterion outside its profile allowlist",
+    "no model-judge result is admitted without accepted independent calibration",
+    "no dimension or model-judge admission threshold can differ from the frozen threshold digest",
+    "no algorithm change is complete without requirement, specification, implementation, tests, and evaluation refs",
+    "no product-runtime root is an eligible candidate root",
+    "no reward creates authority or promotion effect"
+  ]
+}

@@ -1,0 +1,185 @@
+schema: agent-loop/v2
+id: execution-preparation-context-resolution
+revision: v5-requirement-scoped-context-adaptation
+status: report_only
+authorityEffect: none
+domain: execution-preparation
+purposeClass: preparation
+purpose: Resolve one bounded, provenance-aware execution context without acquiring tools, mutating memory, or granting authority.
+governanceRef: artifacts/agent-loop/execution-preparation/context-resolution/governance.md
+
+requirementRefs:
+  - artifacts/agent-loop/execution-preparation/context-resolution/requirements/context-resolution.requirement.json
+policyRefs:
+  - artifacts/agent-loop/execution-preparation/context-resolution/policy/context-selection.policy.json
+skillRefs:
+  - artifacts/agent-loop/execution-preparation/context-resolution/skill/resolve-context/SKILL.md
+
+agentArchitectureRef: artifacts/agents/execution-preparation/architectures/focused-preparation-generator-validator.json
+agentBindings:
+  - roleId: preparation-curator
+    profileRef: artifacts/agents/execution-preparation/agents/execution-preparation-curator.yaml
+    responsibility: Select and freeze the smallest sufficient context projection with explicit omissions, conflicts, and unknowns.
+    nonAuthority: [source_truth, tool_grant, memory_mutation, acceptance]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:context-projection,
+      ]
+  - roleId: preparation-validator
+    profileRef: artifacts/agents/execution-preparation/agents/execution-preparation-validator.yaml
+    responsibility: Independently validate provenance, sufficiency, privacy, and invalidation coverage without changing the projection.
+    nonAuthority: [candidate_repair, source_truth, execution_admission, acceptance]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:context-projection,
+      ]
+
+ports:
+  inputs:
+    - id: objective-request
+      payloadKind: objective-request/v1
+      requiredFields:
+        [objective_ref, objective_revision, consumer_ref, target_ref, non_scope, context_budget]
+      privacy: runtime_private
+    - id: inflight-context-reconciliation-request
+      payloadKind: inflight-context-reconciliation-request/v1
+      requiredFields:
+        [
+          requestRevision,
+          consumerRef,
+          currentBinding,
+          successorBinding,
+          contextDelta,
+          exampleCandidates,
+          budget,
+        ]
+      privacy: runtime_private
+    - id: requirement-scoped-context-adaptation-request
+      payloadKind: requirement-scoped-context-adaptation-request/v1
+      requiredFields: [scopeDecision, claimBindings, reconciliationRequest]
+      privacy: runtime_private
+  outputs:
+    - id: inflight-context-reconciliation-decision
+      payloadKind: inflight-context-reconciliation-decision/v1
+      requiredFields:
+        [
+          requestRevision,
+          consumerRef,
+          status,
+          action,
+          successorBinding,
+          orderedClaimRefs,
+          invalidationReasons,
+          projectionRevalidationRequired,
+          modeEnvelopeSupersessionRequired,
+          authorityEffect,
+        ]
+      privacy: runtime_private
+    - id: requirement-scoped-context-adaptation-decision
+      payloadKind: requirement-scoped-context-adaptation-decision/v1
+      requiredFields:
+        [
+          requestRevision,
+          activePhaseRef,
+          activePhaseRevision,
+          status,
+          action,
+          currentClaimRefs,
+          successorClaimRefs,
+          separateWorkstreamClaimRefs,
+          unresolvedRequirementRefs,
+          contextDecision,
+          modeEnvelopeSupersessionRequired,
+          authorityEffect,
+        ]
+      privacy: runtime_private
+    - id: context-projection
+      payloadKind: context-projection/v2
+      requiredFields:
+        [
+          objective_revision,
+          included_claim_refs,
+          excluded_claim_refs,
+          conflicts,
+          unknowns,
+          freshness,
+          privacy,
+          digest,
+        ]
+      privacy: runtime_private
+
+localWorkflow:
+  entryStageId: bind-context-demand
+  terminalStageIds: [settle-context-projection]
+  stages:
+    - id: bind-context-demand
+      responsibility: Bind objective, consumer, target, non-scope, privacy, unknowns, and budget.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: reconcile-inflight-requirement
+      responsibility: Consume the separately owned requirement-scope decision, prove that active, successor, and separate-workstream claim sets do not leak across lifetimes, then compare exact objective requirement-scope active-phase-contract mode-state and Projection bindings and emit reuse recompose or require-context without mutating the predecessor.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:inflight-context-reconciliation-decision,
+          artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:requirement-scoped-context-adaptation-decision,
+        ]
+      failurePolicy: hold
+    - id: select-context
+      responsibility: Select and freeze sourced claims while preserving protected and new requirement claims, exclusions, conflicts, unknowns, and qualified example dispositions.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:context-projection,
+        ]
+      failurePolicy: bounded_recovery
+    - id: validate-context
+      responsibility: Independently validate sufficiency, provenance, freshness, and privacy.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:context-projection,
+        ]
+      failurePolicy: hold
+    - id: settle-context-projection
+      responsibility: Emit a valid projection or a typed incomplete, held, or privacy-routed disposition.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:context-projection,
+        ]
+      failurePolicy: hold
+  edges:
+    - { from: bind-context-demand, to: reconcile-inflight-requirement }
+    - { from: reconcile-inflight-requirement, to: select-context }
+    - { from: select-context, to: validate-context }
+    - { from: validate-context, to: settle-context-projection }
+  checkpointStageIds: [reconcile-inflight-requirement, select-context]
+  maxIterations: 2
+  recoveryPolicy: revise_only_after_source_or_failure_fingerprint_change
+
+gateBindings:
+  - id: context-sufficiency-after-validation
+    gateRef: artifacts/gates/execution-preparation/context-sufficiency/gate.json
+    stageId: validate-context
+    timing: after
+    subjectRef: artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:context-projection
+
+completion:
+  requiredOutputPortRefs:
+    [
+      artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:inflight-context-reconciliation-decision,
+      artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:context-projection,
+    ]
+  settlementPolicy: preserve_included_excluded_conflicting_unknown_and_rejected_context_dispositions
+  unresolvedPolicy: emit_report_only_gap
+
+guardrails:
+  - no_package_semantic_owner
+  - no_whole_repository_context_by_default
+  - no_hidden_conversation_dependency
+  - no_context_as_authority
+  - no_runtime_private_content_in_tracked_output
+
+toolBindings:
+  reportOnly:
+    - artifacts/agent-loop/execution-preparation/context-resolution/algorithms/inflight-context-reconciliation/implementation.py
+    - artifacts/agent-loop/execution-preparation/context-resolution/algorithms/inflight-context-reconciliation/tests/test_implementation.py
+    - artifacts/agent-loop/execution-preparation/context-resolution/algorithms/requirement-scoped-context-adaptation/implementation.py
+    - artifacts/agent-loop/execution-preparation/context-resolution/algorithms/requirement-scoped-context-adaptation/tests/test_implementation.py

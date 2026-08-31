@@ -131,7 +131,7 @@ cannot be met with Bake targets and OCI outputs.
 - `knowledge:tool:git`
 - [Phase 3 production container and migration delivery](../../../docs/plan/backend-platform/phases/phase-3-production-container-and-migration-delivery.md)
 - [Phase 3 HITL decision packet](../../../docs/plan/backend-platform/phase-3-hitl-decision-packet.md)
-- [Branch Operation Governance](../../loop-architecture/core/branch-operation-governance.md)
+- [Branch Operation Governance](../../agent-loop/work/shared-worktree-coordination/branch-operation-governance.md)
 
 ## Retrieval Cues
 

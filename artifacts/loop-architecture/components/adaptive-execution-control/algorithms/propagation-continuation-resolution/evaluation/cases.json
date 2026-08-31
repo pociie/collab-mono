@@ -1,0 +1,423 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:adaptive-execution-control",
+  "cases": [
+    {
+      "id": "ready-order-a",
+      "equivalenceGroup": "candidate-order",
+      "input": {
+        "kind": "propagation-continuation-request/v1",
+        "propagation": {
+          "propagationId": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "successorRevision": "work:r2",
+          "status": "awaiting_application",
+          "nextOperationRef": "operation:apply:r2",
+          "nextOperationKind": "apply_change",
+          "requiredReceiptKind": "application",
+          "impactAssessmentDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "semanticAlignment": {
+          "decisionRef": "alignment:r2",
+          "decisionDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "status": "aligned"
+        },
+        "candidateAlgorithms": [
+          {
+            "algorithmRef": "algorithm:z",
+            "role": "primary",
+            "compatibility": "qualified",
+            "inputContractRef": "schema:z",
+            "supportedOperationKinds": ["apply_change"],
+            "requiredInputRefs": ["input:change"],
+            "availableInputRefs": ["input:change"],
+            "validationEvidenceRefs": ["evidence:z"]
+          },
+          {
+            "algorithmRef": "algorithm:a",
+            "role": "primary",
+            "compatibility": "qualified",
+            "inputContractRef": "schema:a",
+            "supportedOperationKinds": ["apply_change"],
+            "requiredInputRefs": ["input:change"],
+            "availableInputRefs": ["input:change"],
+            "validationEvidenceRefs": ["evidence:a"]
+          }
+        ],
+        "attempt": {
+          "index": 0,
+          "maximumAttempts": 3,
+          "lastStatus": "not_started",
+          "previousFailureFingerprint": null,
+          "sameFingerprintCount": 0
+        },
+        "failure": { "class": "none", "evidenceRefs": [], "retryAfterRef": null },
+        "recoveryPolicy": {
+          "retryableFailureClasses": ["transient", "timeout"],
+          "failFastFailureClasses": ["contract_invalid", "semantic_conflict"],
+          "replaySafety": "idempotent",
+          "retryBudgetRemaining": 2,
+          "maximumSameFingerprintRetries": 1,
+          "backoffPolicyRef": "policy:backoff",
+          "refreshPolicyRef": "policy:refresh",
+          "compensationRef": null,
+          "retryLayerOwnerRef": "owner:adaptive-control"
+        }
+      },
+      "expectedSha256": "3c76189656e5c65154097b52e15d8f5b79ca7c970ce23c74d0e04b7108450182"
+    },
+    {
+      "id": "ready-order-b",
+      "equivalenceGroup": "candidate-order",
+      "input": {
+        "kind": "propagation-continuation-request/v1",
+        "propagation": {
+          "propagationId": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "successorRevision": "work:r2",
+          "status": "awaiting_application",
+          "nextOperationRef": "operation:apply:r2",
+          "nextOperationKind": "apply_change",
+          "requiredReceiptKind": "application",
+          "impactAssessmentDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "semanticAlignment": {
+          "decisionRef": "alignment:r2",
+          "decisionDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "status": "aligned"
+        },
+        "candidateAlgorithms": [
+          {
+            "algorithmRef": "algorithm:a",
+            "role": "primary",
+            "compatibility": "qualified",
+            "inputContractRef": "schema:a",
+            "supportedOperationKinds": ["apply_change"],
+            "requiredInputRefs": ["input:change"],
+            "availableInputRefs": ["input:change"],
+            "validationEvidenceRefs": ["evidence:a"]
+          },
+          {
+            "algorithmRef": "algorithm:z",
+            "role": "primary",
+            "compatibility": "qualified",
+            "inputContractRef": "schema:z",
+            "supportedOperationKinds": ["apply_change"],
+            "requiredInputRefs": ["input:change"],
+            "availableInputRefs": ["input:change"],
+            "validationEvidenceRefs": ["evidence:z"]
+          }
+        ],
+        "attempt": {
+          "index": 0,
+          "maximumAttempts": 3,
+          "lastStatus": "not_started",
+          "previousFailureFingerprint": null,
+          "sameFingerprintCount": 0
+        },
+        "failure": { "class": "none", "evidenceRefs": [], "retryAfterRef": null },
+        "recoveryPolicy": {
+          "retryableFailureClasses": ["transient", "timeout"],
+          "failFastFailureClasses": ["contract_invalid", "semantic_conflict"],
+          "replaySafety": "idempotent",
+          "retryBudgetRemaining": 2,
+          "maximumSameFingerprintRetries": 1,
+          "backoffPolicyRef": "policy:backoff",
+          "refreshPolicyRef": "policy:refresh",
+          "compensationRef": null,
+          "retryLayerOwnerRef": "owner:adaptive-control"
+        }
+      },
+      "expectedSha256": "3c76189656e5c65154097b52e15d8f5b79ca7c970ce23c74d0e04b7108450182"
+    },
+    {
+      "id": "alignment-pending",
+      "input": {
+        "kind": "propagation-continuation-request/v1",
+        "propagation": {
+          "propagationId": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "successorRevision": "work:r2",
+          "status": "awaiting_application",
+          "nextOperationRef": "operation:apply:r2",
+          "nextOperationKind": "apply_change",
+          "requiredReceiptKind": "application",
+          "impactAssessmentDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "semanticAlignment": {
+          "decisionRef": "alignment:r2",
+          "decisionDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "status": "clarification_required"
+        },
+        "candidateAlgorithms": [],
+        "attempt": {
+          "index": 0,
+          "maximumAttempts": 3,
+          "lastStatus": "not_started",
+          "previousFailureFingerprint": null,
+          "sameFingerprintCount": 0
+        },
+        "failure": { "class": "none", "evidenceRefs": [], "retryAfterRef": null },
+        "recoveryPolicy": {
+          "retryableFailureClasses": ["transient"],
+          "failFastFailureClasses": ["contract_invalid"],
+          "replaySafety": "idempotent",
+          "retryBudgetRemaining": 2,
+          "maximumSameFingerprintRetries": 1,
+          "backoffPolicyRef": "policy:backoff",
+          "refreshPolicyRef": "policy:refresh",
+          "compensationRef": null,
+          "retryLayerOwnerRef": "owner:adaptive-control"
+        }
+      },
+      "expectedSha256": "5fb15d6f9a1d433b7f75c1ee33fbd6226bc1a555104630a0d052bb1866260b39"
+    },
+    {
+      "id": "bounded-retry",
+      "input": {
+        "kind": "propagation-continuation-request/v1",
+        "propagation": {
+          "propagationId": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "successorRevision": "work:r2",
+          "status": "awaiting_application",
+          "nextOperationRef": "operation:apply:r2",
+          "nextOperationKind": "apply_change",
+          "requiredReceiptKind": "application",
+          "impactAssessmentDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "semanticAlignment": {
+          "decisionRef": "alignment:r2",
+          "decisionDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "status": "aligned"
+        },
+        "candidateAlgorithms": [
+          {
+            "algorithmRef": "algorithm:apply",
+            "role": "primary",
+            "compatibility": "qualified",
+            "inputContractRef": "schema:apply",
+            "supportedOperationKinds": ["apply_change"],
+            "requiredInputRefs": ["input:change"],
+            "availableInputRefs": ["input:change"],
+            "validationEvidenceRefs": ["evidence:apply"]
+          }
+        ],
+        "attempt": {
+          "index": 0,
+          "maximumAttempts": 3,
+          "lastStatus": "failed",
+          "previousFailureFingerprint": null,
+          "sameFingerprintCount": 0
+        },
+        "failure": {
+          "class": "transient",
+          "evidenceRefs": ["evidence:transient"],
+          "retryAfterRef": null
+        },
+        "recoveryPolicy": {
+          "retryableFailureClasses": ["transient", "timeout"],
+          "failFastFailureClasses": ["contract_invalid", "semantic_conflict"],
+          "replaySafety": "idempotent",
+          "retryBudgetRemaining": 2,
+          "maximumSameFingerprintRetries": 1,
+          "backoffPolicyRef": "policy:backoff",
+          "refreshPolicyRef": "policy:refresh",
+          "compensationRef": null,
+          "retryLayerOwnerRef": "owner:adaptive-control"
+        }
+      },
+      "expectedSha256": "abc2bc20e1d20c92cf08a355632f3466ea54777ab9ce80453c92ef38920f8da2"
+    },
+    {
+      "id": "effect-reconciliation",
+      "input": {
+        "kind": "propagation-continuation-request/v1",
+        "propagation": {
+          "propagationId": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "successorRevision": "work:r2",
+          "status": "awaiting_application",
+          "nextOperationRef": "operation:apply:r2",
+          "nextOperationKind": "apply_change",
+          "requiredReceiptKind": "application",
+          "impactAssessmentDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "semanticAlignment": {
+          "decisionRef": "alignment:r2",
+          "decisionDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "status": "aligned"
+        },
+        "candidateAlgorithms": [
+          {
+            "algorithmRef": "algorithm:reconcile",
+            "role": "reconciliation",
+            "compatibility": "qualified",
+            "inputContractRef": "schema:reconcile",
+            "supportedOperationKinds": ["apply_change"],
+            "requiredInputRefs": ["input:change"],
+            "availableInputRefs": ["input:change"],
+            "validationEvidenceRefs": ["evidence:reconcile"]
+          }
+        ],
+        "attempt": {
+          "index": 0,
+          "maximumAttempts": 3,
+          "lastStatus": "effect_unknown",
+          "previousFailureFingerprint": null,
+          "sameFingerprintCount": 0
+        },
+        "failure": {
+          "class": "effect_unknown",
+          "evidenceRefs": ["evidence:unknown-effect"],
+          "retryAfterRef": null
+        },
+        "recoveryPolicy": {
+          "retryableFailureClasses": ["transient"],
+          "failFastFailureClasses": ["contract_invalid"],
+          "replaySafety": "unknown",
+          "retryBudgetRemaining": 2,
+          "maximumSameFingerprintRetries": 1,
+          "backoffPolicyRef": "policy:backoff",
+          "refreshPolicyRef": "policy:refresh",
+          "compensationRef": null,
+          "retryLayerOwnerRef": "owner:adaptive-control"
+        }
+      },
+      "expectedSha256": "9c23140e54ff7b7bdf4e8b671b206ed396284ccca250fb41f86b42c666968f77"
+    },
+    {
+      "id": "success-reentry",
+      "input": {
+        "kind": "propagation-continuation-request/v1",
+        "propagation": {
+          "propagationId": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "successorRevision": "work:r2",
+          "status": "awaiting_application",
+          "nextOperationRef": "operation:apply:r2",
+          "nextOperationKind": "apply_change",
+          "requiredReceiptKind": "application",
+          "impactAssessmentDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "semanticAlignment": {
+          "decisionRef": "alignment:r2",
+          "decisionDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "status": "aligned"
+        },
+        "candidateAlgorithms": [],
+        "attempt": {
+          "index": 0,
+          "maximumAttempts": 3,
+          "lastStatus": "succeeded",
+          "previousFailureFingerprint": null,
+          "sameFingerprintCount": 0
+        },
+        "failure": { "class": "none", "evidenceRefs": [], "retryAfterRef": null },
+        "recoveryPolicy": {
+          "retryableFailureClasses": ["transient"],
+          "failFastFailureClasses": ["contract_invalid"],
+          "replaySafety": "idempotent",
+          "retryBudgetRemaining": 2,
+          "maximumSameFingerprintRetries": 1,
+          "backoffPolicyRef": "policy:backoff",
+          "refreshPolicyRef": "policy:refresh",
+          "compensationRef": null,
+          "retryLayerOwnerRef": "owner:adaptive-control"
+        }
+      },
+      "expectedSha256": "fde3527ccd1068751184f058d0d63da45814ebc7fe5144d6c4640bd4ce7b9138"
+    },
+    {
+      "id": "unsupported-kind",
+      "input": { "kind": "propagation-continuation-request/v0" },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "request has invalid fields: missing attempt, candidateAlgorithms, failure, propagation, recoveryPolicy, semanticAlignment"
+      }
+    },
+    {
+      "id": "failed-without-class",
+      "input": {
+        "kind": "propagation-continuation-request/v1",
+        "propagation": {
+          "propagationId": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "successorRevision": "work:r2",
+          "status": "awaiting_application",
+          "nextOperationRef": "operation:apply:r2",
+          "nextOperationKind": "apply_change",
+          "requiredReceiptKind": "application",
+          "impactAssessmentDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "semanticAlignment": {
+          "decisionRef": "alignment:r2",
+          "decisionDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "status": "aligned"
+        },
+        "candidateAlgorithms": [],
+        "attempt": {
+          "index": 0,
+          "maximumAttempts": 3,
+          "lastStatus": "failed",
+          "previousFailureFingerprint": null,
+          "sameFingerprintCount": 0
+        },
+        "failure": { "class": "none", "evidenceRefs": [], "retryAfterRef": null },
+        "recoveryPolicy": {
+          "retryableFailureClasses": ["transient"],
+          "failFastFailureClasses": ["contract_invalid"],
+          "replaySafety": "idempotent",
+          "retryBudgetRemaining": 2,
+          "maximumSameFingerprintRetries": 1,
+          "backoffPolicyRef": "policy:backoff",
+          "refreshPolicyRef": "policy:refresh",
+          "compensationRef": null,
+          "retryLayerOwnerRef": "owner:adaptive-control"
+        }
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "a failed attempt requires a failure class"
+      }
+    },
+    {
+      "id": "overlapping-recovery-classes",
+      "input": {
+        "kind": "propagation-continuation-request/v1",
+        "propagation": {
+          "propagationId": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "successorRevision": "work:r2",
+          "status": "awaiting_application",
+          "nextOperationRef": "operation:apply:r2",
+          "nextOperationKind": "apply_change",
+          "requiredReceiptKind": "application",
+          "impactAssessmentDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "semanticAlignment": {
+          "decisionRef": "alignment:r2",
+          "decisionDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "status": "aligned"
+        },
+        "candidateAlgorithms": [],
+        "attempt": {
+          "index": 0,
+          "maximumAttempts": 3,
+          "lastStatus": "not_started",
+          "previousFailureFingerprint": null,
+          "sameFingerprintCount": 0
+        },
+        "failure": { "class": "none", "evidenceRefs": [], "retryAfterRef": null },
+        "recoveryPolicy": {
+          "retryableFailureClasses": ["transient"],
+          "failFastFailureClasses": ["transient"],
+          "replaySafety": "idempotent",
+          "retryBudgetRemaining": 2,
+          "maximumSameFingerprintRetries": 1,
+          "backoffPolicyRef": "policy:backoff",
+          "refreshPolicyRef": "policy:refresh",
+          "compensationRef": null,
+          "retryLayerOwnerRef": "owner:adaptive-control"
+        }
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "retryable and fail-fast failure classes must be disjoint"
+      }
+    }
+  ]
+}

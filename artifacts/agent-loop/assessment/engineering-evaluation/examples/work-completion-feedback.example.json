@@ -1,0 +1,284 @@
+{
+  "kind": "work-completion-feedback-bundle/v1",
+  "schemaVersion": 1,
+  "status": "report_only_assessment",
+  "authorityEffect": "none",
+  "assessmentId": "assessment:work-completion-feedback:bounded-foundation",
+  "assessmentRevision": 1,
+  "completionContext": {
+    "contextId": "completion-context:work-completion-feedback:bounded-foundation",
+    "subjectKind": "change_set",
+    "subjectRef": "docs/plan/loop-architecture/work-completion-contextual-feedback/bounded-report-only-foundation.md",
+    "subjectRevision": "bounded-report-only-foundation/v1",
+    "subjectDigest": "sha256:2610bbe7374378f092ba7198266571a379bbc8c2060a53a9792bfab21c129b00",
+    "objectiveRef": "objective:contextual-feedback-after-completion",
+    "objectiveRevision": "objective:contextual-feedback-after-completion/v1",
+    "mode": "loop",
+    "completionLevel": "requested_scope_complete",
+    "outputBindings": [
+      {
+        "ref": "artifacts/agent-loop/assessment/engineering-evaluation/profiles/work-completion-feedback.profile.json",
+        "revision": "bounded-report-only-foundation/v1",
+        "digest": "sha256:688183ca3643d4ee1a35fa7f6911e74e8d37fb7bf57a4310e9bc3662fd210a66"
+      },
+      {
+        "ref": "artifacts/agent-loop/assessment/engineering-evaluation/schemas/work-completion-feedback.schema.json",
+        "revision": "bounded-report-only-foundation/v1",
+        "digest": "sha256:466bba159e3bdddf4a7439251bdab82a2ca1942f0f89327e78f7023ebecba479"
+      },
+      {
+        "ref": "artifacts/agent-loop/assessment/engineering-evaluation/scripts/check_work_completion_feedback.cjs",
+        "revision": "bounded-report-only-foundation/v1",
+        "digest": "sha256:5cd236ee21daa496d7ae29873c0c8be454b96f37e330a4dbeaa12da746f842ed"
+      }
+    ],
+    "validationRefs": [
+      "validation:work-completion-feedback:schema",
+      "validation:work-completion-feedback:adversarial-tests"
+    ],
+    "acceptedOutcomeRefs": [],
+    "constraintRefs": [
+      "constraint:report-only",
+      "constraint:no-implicit-scope-reopen",
+      "constraint:no-knowledge-mutation"
+    ],
+    "protectedCriterionRefs": [
+      "feedback.completion_context_identity",
+      "feedback.objective_scope_fidelity",
+      "feedback.source_provenance_privacy",
+      "feedback.protected_floor_nonregression",
+      "feedback.no_implicit_reopen_or_effect"
+    ],
+    "unresolvedRefs": ["unknown:representative-completion-feedback-population"],
+    "selectedRemainingWorkRefs": [],
+    "dormantSuccessorRefs": [
+      "successor:historical-feedback-label-calibration",
+      "successor:live-consumption-observation"
+    ],
+    "excludedScopeRefs": [
+      "excluded:auto-reopen",
+      "excluded:auto-knowledge-publication",
+      "excluded:auto-artifact-mutation"
+    ],
+    "environmentRef": "environment:repository:documentation-contract",
+    "consumerRefs": [
+      "consumer:requester",
+      "consumer:composition-improvement-review",
+      "consumer:engineering-evaluation"
+    ],
+    "feedbackWindow": {
+      "openedAt": "2026-08-24T00:00:00.000Z",
+      "expiresAt": "2026-11-22T00:00:00.000Z"
+    },
+    "contextDigest": "sha256:406ce3395448dc0f2d35fd5a2d205110edee3b5cadfebad8d8a92ee72cdf6d59"
+  },
+  "feedbackItems": [
+    {
+      "feedbackId": "feedback:requester:context-bound-rubric",
+      "sourceClass": "user_explicit",
+      "sourceRef": "request:2026-08-24:contextual-completion-feedback",
+      "targetRef": "docs/plan/loop-architecture/work-completion-contextual-feedback/bounded-report-only-foundation.md",
+      "targetRevision": "bounded-report-only-foundation/v1",
+      "kind": "requirement_clarification",
+      "statementCode": "feedback_requires_completion_context_and_rubric",
+      "evidenceRefs": ["evidence:user-request:2026-08-24"],
+      "counterevidenceRefs": [],
+      "materiality": "moderate",
+      "factStatus": "observed",
+      "privacyClass": "internal",
+      "environmentRef": "environment:repository:documentation-contract",
+      "consumerRefs": ["consumer:requester", "consumer:engineering-evaluation"],
+      "validUntil": "2026-11-22T00:00:00.000Z",
+      "limitationRefs": ["limitation:no-representative-history"]
+    },
+    {
+      "feedbackId": "feedback:validator:post-completion-route-separation",
+      "sourceClass": "validator_finding",
+      "sourceRef": "review:bounded-foundation:route-separation",
+      "targetRef": "artifacts/agent-loop/assessment/engineering-evaluation/scripts/check_work_completion_feedback.cjs",
+      "targetRevision": "bounded-report-only-foundation/v1",
+      "kind": "improvement_suggestion",
+      "statementCode": "separate_interpretation_from_mutating_follow_up",
+      "evidenceRefs": ["evidence:completion-and-successor-governance"],
+      "counterevidenceRefs": [],
+      "materiality": "high",
+      "factStatus": "inferred",
+      "privacyClass": "internal",
+      "environmentRef": "environment:repository:documentation-contract",
+      "consumerRefs": ["consumer:composition-improvement-review"],
+      "validUntil": "2026-11-22T00:00:00.000Z",
+      "limitationRefs": ["limitation:report-only-fixture"]
+    }
+  ],
+  "rubricResolution": {
+    "profileRef": "artifacts/agent-loop/assessment/engineering-evaluation/profiles/work-completion-feedback.profile.json",
+    "profileDigest": "sha256:688183ca3643d4ee1a35fa7f6911e74e8d37fb7bf57a4310e9bc3662fd210a66",
+    "inheritedCriterionIds": [
+      "feedback.completion_context_identity",
+      "feedback.objective_scope_fidelity",
+      "feedback.source_provenance_privacy",
+      "feedback.protected_floor_nonregression",
+      "feedback.no_implicit_reopen_or_effect",
+      "feedback.applicability_materiality",
+      "feedback.evidence_counterevidence",
+      "feedback.route_fit",
+      "feedback.independent_review",
+      "feedback.follow_up_priority",
+      "feedback.outcome_correction_observation"
+    ],
+    "protectedUnionCriterionIds": [
+      "feedback.completion_context_identity",
+      "feedback.objective_scope_fidelity",
+      "feedback.source_provenance_privacy",
+      "feedback.protected_floor_nonregression",
+      "feedback.no_implicit_reopen_or_effect"
+    ],
+    "taskCriteria": [
+      {
+        "criterionId": "task.feedback.context_specificity",
+        "kind": "qualifying",
+        "minimumEvidenceLevel": "E1",
+        "question": "Does the interpretation preserve the requester's stated completion-feedback purpose without importing unstated next-work authority?",
+        "sourceFeedbackRefs": ["feedback:requester:context-bound-rubric"],
+        "expiresAt": "2026-11-22T00:00:00.000Z",
+        "authorityEffect": "none"
+      }
+    ],
+    "resolutionExpiresAt": "2026-11-22T00:00:00.000Z"
+  },
+  "criterionResults": [
+    {
+      "criterionId": "feedback.completion_context_identity",
+      "kind": "mandatory",
+      "anchor": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": ["evidence:completion-context-digest"],
+      "limitationRefs": []
+    },
+    {
+      "criterionId": "feedback.objective_scope_fidelity",
+      "kind": "mandatory",
+      "anchor": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": ["evidence:selected-plan-scope"],
+      "limitationRefs": []
+    },
+    {
+      "criterionId": "feedback.source_provenance_privacy",
+      "kind": "mandatory",
+      "anchor": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": ["evidence:sanitized-feedback-metadata"],
+      "limitationRefs": []
+    },
+    {
+      "criterionId": "feedback.protected_floor_nonregression",
+      "kind": "mandatory",
+      "anchor": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": ["evidence:protected-union-check"],
+      "limitationRefs": []
+    },
+    {
+      "criterionId": "feedback.no_implicit_reopen_or_effect",
+      "kind": "mandatory",
+      "anchor": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": ["evidence:closed-no-effect-schema"],
+      "limitationRefs": []
+    },
+    {
+      "criterionId": "feedback.applicability_materiality",
+      "kind": "qualifying",
+      "anchor": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": ["evidence:target-environment-consumer-binding"],
+      "limitationRefs": []
+    },
+    {
+      "criterionId": "feedback.evidence_counterevidence",
+      "kind": "qualifying",
+      "anchor": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": ["evidence:feedback-source-and-limitations"],
+      "limitationRefs": ["limitation:no-representative-history"]
+    },
+    {
+      "criterionId": "feedback.route_fit",
+      "kind": "qualifying",
+      "anchor": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": ["evidence:typed-route-compatibility"],
+      "limitationRefs": []
+    },
+    {
+      "criterionId": "feedback.independent_review",
+      "kind": "qualifying",
+      "anchor": "unavailable",
+      "evidenceLevel": "E0",
+      "evidenceRefs": [],
+      "limitationRefs": ["limitation:independent-live-review-not-performed"]
+    },
+    {
+      "criterionId": "feedback.follow_up_priority",
+      "kind": "comparative",
+      "anchor": "partially_supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": ["evidence:bounded-plan-selection"],
+      "limitationRefs": ["limitation:no-representative-cost-history"]
+    },
+    {
+      "criterionId": "feedback.outcome_correction_observation",
+      "kind": "observational",
+      "anchor": "unavailable",
+      "evidenceLevel": "E0",
+      "evidenceRefs": [],
+      "limitationRefs": ["limitation:no-post-consumption-window"]
+    },
+    {
+      "criterionId": "task.feedback.context_specificity",
+      "kind": "qualifying",
+      "anchor": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": ["evidence:user-request:2026-08-24"],
+      "limitationRefs": []
+    }
+  ],
+  "feedbackRoutes": [
+    {
+      "feedbackId": "feedback:requester:context-bound-rubric",
+      "route": "rubric_change_candidate",
+      "ownerRef": "owner:engineering-evaluation-rubric",
+      "reasonCodes": ["reason:context-specific-criterion-required"]
+    },
+    {
+      "feedbackId": "feedback:validator:post-completion-route-separation",
+      "route": "artifact_improvement_candidate",
+      "ownerRef": "owner:composition-improvement-review",
+      "reasonCodes": ["reason:report-only-routing-contract"]
+    }
+  ],
+  "roles": {
+    "contextOwnerRef": "role:completion-context-owner",
+    "feedbackAssessorRef": "role:feedback-assessor",
+    "independentValidatorRef": "role:independent-feedback-validator",
+    "decisionOwnerRef": "role:follow-up-decision-owner",
+    "effectOwnerRef": "role:follow-up-effect-owner"
+  },
+  "decision": {
+    "disposition": "require_context",
+    "reasonCodes": ["reason:independent-review-unavailable"],
+    "automaticScopeReopen": false,
+    "automaticKnowledgeMutation": false,
+    "automaticEffect": false
+  },
+  "limitations": [
+    "limitation:fixture-only",
+    "limitation:no-representative-feedback-population",
+    "limitation:no-runtime-consumption-receipt"
+  ],
+  "integrity": {
+    "algorithm": "canonical-json-sha256/v1",
+    "digest": "sha256:45aeb2b0707af5660d99c8d8ca65012db10a7f71e1cc9856d64fd6434b3d6139"
+  }
+}

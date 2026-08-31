@@ -2,8 +2,16 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
-import { cicdLocalPaths, cicdManifests, cicdScripts } from '../../script-paths.mjs';
+import { taskById } from '../../pipeline/definition.mjs';
+import { verificationAction, verificationCommand } from '../core/verification-operation.mjs';
 import { parseOptions, readEnvFile } from '../local-smoke/local-service-common.mjs';
+
+const WOODPECKER_ENV = 'config/cicd/woodpecker/woodpecker.env';
+const REPOSITORY_SECRET_MANIFEST =
+  'config/cicd/secrets/woodpecker.repository-secrets.manifest.json';
+const VERCEL_ENV_MANIFEST = 'config/vercel/env.manifest.json';
+const VERIFY_REMOTE_CACHE = 'config/cicd/scripts/remote-cache/verify-turborepo-remote-cache.mjs';
+const RUN_LOCAL_SMOKE = 'config/cicd/scripts/local-smoke/run-main-local-smoke.mjs';
 
 function add(findings, status, id, message, evidence = []) {
   findings.push({ status, id, message, evidence: evidence.filter(Boolean) });
@@ -60,6 +68,7 @@ async function readText(filePath) {
 function hasTurboCommand(text) {
   return (
     /\b(?:npx\s+)?turbo\s+run\s+/.test(text) ||
+    /\bnpm\s+exec(?:\s+--offline)?\s+--\s+turbo\s+run\s+/.test(text) ||
     /['"]npx['"]\s*,\s*\[\s*['"]turbo['"]\s*,\s*['"]run['"]/.test(text) ||
     /['"]turbo['"]\s*,\s*\[\s*['"]run['"]/.test(text)
   );
@@ -87,7 +96,7 @@ const outputJson = Boolean(options.json);
 const strict = Boolean(options.strict);
 const requireRemoteCache = Boolean(options.require_remote_cache);
 const requireLiveRemoteCache = Boolean(options.require_live_remote_cache);
-const envFile = options.woodpecker_env || options.env_file || cicdLocalPaths.woodpeckerEnv;
+const envFile = options.woodpecker_env || options.env_file || WOODPECKER_ENV;
 const remoteCacheReportPath =
   options.remote_cache_report || '.tmp/ci-turborepo/remote-cache-verification.json';
 const findings = [];
@@ -96,11 +105,11 @@ const repoFullName = options.repo || deriveRepoFullName();
 const packageJson = JSON.parse(await readText('package.json'));
 const turboJsonText = await readText('turbo.json');
 const turboJson = turboJsonText ? JSON.parse(turboJsonText) : null;
-const woodpeckerSecretManifestText = await readText(cicdManifests.woodpeckerRepositorySecrets);
+const woodpeckerSecretManifestText = await readText(REPOSITORY_SECRET_MANIFEST);
 const woodpeckerSecretManifest = woodpeckerSecretManifestText
   ? JSON.parse(woodpeckerSecretManifestText)
   : null;
-const vercelEnvManifestText = await readText(cicdManifests.vercelEnv);
+const vercelEnvManifestText = await readText(VERCEL_ENV_MANIFEST);
 const vercelEnvManifest = vercelEnvManifestText ? JSON.parse(vercelEnvManifestText) : null;
 const vercelEnvKeys = new Set(
   Array.isArray(vercelEnvManifest?.variables)
@@ -114,24 +123,16 @@ const githubWorkflowPath = '.github/workflows/ci.yml';
 const githubWorkflowExists = existsSync(githubWorkflowPath);
 const githubWorkflow = await readText(githubWorkflowPath);
 const woodpeckerCiWorkflowPaths = [
-  '.woodpecker/ci-quality.yml',
-  '.woodpecker/ci-fitness.yml',
-  '.woodpecker/ci-typecheck.yml',
-  '.woodpecker/ci-test.yml',
-  '.woodpecker/ci-coverage.yml',
-  '.woodpecker/ci-build.yml',
+  '.woodpecker/ci-governance-policy.yml',
   '.woodpecker/ci-turborepo-remote-cache.yml',
 ];
 const woodpeckerCi = (await Promise.all(woodpeckerCiWorkflowPaths.map(readText))).join('\n');
 const remoteCacheWorkflow = await readText('.woodpecker/ci-turborepo-remote-cache.yml');
 const woodpeckerSmoke = await readText('.woodpecker/main-local-smoke.yml');
-const runQuality = await readText(cicdScripts.core.runQuality);
-const runTypecheck = await readText(cicdScripts.core.runTypecheck);
-const runTest = await readText(cicdScripts.core.runTest);
-const runBuild = await readText(cicdScripts.core.runBuild);
+const runTurboTask = await readText('config/cicd/scripts/core/run-turbo-task.mjs');
 const ciEnvTexts = await Promise.all([
-  readText(cicdManifests.cicdDevelopEnv),
-  readText(cicdManifests.cicdDaprSmokeEnv),
+  readText('config/cicd/env/develop.env'),
+  readText('config/cicd/env/dapr-smoke.env'),
 ]);
 const woodpeckerEnv = existsSync(envFile) ? await readEnvFile(envFile) : {};
 const woodpeckerServer = normalizeBaseUrl(
@@ -144,7 +145,7 @@ const woodpeckerServer = normalizeBaseUrl(
 );
 const woodpeckerToken = process.env.WOODPECKER_TOKEN || woodpeckerEnv.WOODPECKER_TOKEN || '';
 
-const turboVersion = commandOutput('npx', ['turbo', '--version']);
+const turboVersion = commandOutput('npm', ['exec', '--offline', '--', 'turbo', '--version']);
 add(
   findings,
   turboVersion ? 'pass' : 'blocker',
@@ -161,7 +162,7 @@ add(
     : 'package.json does not declare turbo.',
 );
 
-const requiredTasks = ['build', 'test', 'lint', 'fitness'];
+const requiredTasks = ['build', 'test', 'coverage', 'typecheck', 'lint', 'fitness'];
 const missingTasks = requiredTasks.filter(task => !turboJson?.tasks?.[task]);
 add(
   findings,
@@ -259,13 +260,11 @@ add(
     : `Secret/operator env keys are missing from globalPassThroughEnv: ${missingPassThroughEnv.join(', ')}`,
 );
 
-const turboBackedCiScriptEvidence = [
-  ['test', runTest],
-  ['build', runBuild],
-];
-const nonTurboScripts = turboBackedCiScriptEvidence
-  .filter(([, text]) => !hasTurboCommand(text))
-  .map(([name]) => name);
+const turboBackedActions = ['test', 'build', 'typecheck'];
+const nonTurboScripts = turboBackedActions.filter(
+  action => !verificationAction(action).steps.some(step => step.kind === 'workspace-tasks'),
+);
+if (!hasTurboCommand(runTurboTask)) nonTurboScripts.push('shared-turbo-runner');
 add(
   findings,
   nonTurboScripts.length === 0 ? 'pass' : 'blocker',
@@ -277,21 +276,24 @@ add(
 
 add(
   findings,
-  woodpeckerCi.includes(`node ${cicdScripts.core.runQuality}`) &&
-    woodpeckerCi.includes(`node ${cicdScripts.core.runTypecheck}`) &&
-    woodpeckerCi.includes(`node ${cicdScripts.core.runTest}`) &&
-    woodpeckerCi.includes(`node ${cicdScripts.core.runBuild}`)
+  woodpeckerCi.includes('node config/cicd/scripts/pipeline/run-task.mjs quality') &&
+    woodpeckerCi.includes('node config/cicd/scripts/pipeline/run-task.mjs typecheck') &&
+    woodpeckerCi.includes('node config/cicd/scripts/pipeline/run-task.mjs test') &&
+    woodpeckerCi.includes('node config/cicd/scripts/pipeline/run-task.mjs build') &&
+    turboBackedActions.every(
+      action => taskById(action)?.command.join(' ') === verificationCommand(action).join(' '),
+    )
     ? 'pass'
     : 'blocker',
   'turbo:woodpecker-ci',
-  'Woodpecker CI delegates quality/typecheck/test/build to repository scripts that run Turborepo.',
+  'Generated Woodpecker CI delegates quality/typecheck/test/build through the code-owned pipeline definition and Turborepo runners.',
 );
 
 add(
   findings,
-  woodpeckerSmoke.includes(`node ${cicdScripts.localSmoke.runMainLocalSmoke}`) ? 'pass' : 'blocker',
+  woodpeckerSmoke.includes(`node ${RUN_LOCAL_SMOKE}`) ? 'pass' : 'blocker',
   'turbo:woodpecker-smoke',
-  woodpeckerSmoke.includes(`node ${cicdScripts.localSmoke.runMainLocalSmoke}`)
+  woodpeckerSmoke.includes(`node ${RUN_LOCAL_SMOKE}`)
     ? 'main-local-smoke delegates to run-main-local-smoke, which runs npm test/build scripts through Turborepo.'
     : 'main-local-smoke does not delegate to run-main-local-smoke.',
 );
@@ -368,7 +370,7 @@ add(
     : 'Woodpecker Docker backend pipeline does not yet declare TURBO_TOKEN/TURBO_TEAM secret injection.',
 );
 
-const remoteCacheWorkflowCommand = `node ${cicdScripts.remoteCache.verifyTurborepoRemoteCache}`;
+const remoteCacheWorkflowCommand = `node ${VERIFY_REMOTE_CACHE}`;
 
 add(
   findings,

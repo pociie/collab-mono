@@ -17,8 +17,8 @@ role:
     - TypeScript paths and Vite aliases
   skills:
     - ../skill/project-structure-reorg/SKILL.md
-    - ../../../loop-architecture/core/pre-route-workflow-resolution.md
-    - ../../../loop-architecture/package/agent-role-profile-contract.md
+    - ../../../loop-architecture/components/execution-routing/pre-route-workflow-resolution.md
+    - ../../spec/README.md
   stop_conditions:
     - runtime app entrypoint or composition surface is unclear
     - package rename would change public runtime route contracts

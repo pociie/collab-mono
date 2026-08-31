@@ -1,0 +1,42 @@
+schemaVersion: collab-verification-operation/v1
+id: verification
+entry:
+  command: [node, config/cicd/scripts/core/run-verification.mjs]
+resources:
+  typecheckProject: config/cicd/tsconfig.json
+outputs: {}
+actions:
+  ci-definition:
+    steps:
+      - command: [node, config/cicd/scripts/woodpecker/validate-woodpecker-workflows.mjs]
+      - command:
+          [node, config/cicd/scripts/woodpecker/validate-woodpecker-required-checks.mjs, --strict]
+  quality:
+    steps:
+      - program: repository-quality
+  typecheck:
+    steps:
+      - workspaceTasks: [typecheck]
+        scope: all
+  typecheck-references:
+    steps:
+      - command: [npm, run, typecheck, --, --force]
+        forwardArguments: true
+  build:
+    steps:
+      - workspaceTasks: [build]
+        scope: all
+  test:
+    steps:
+      - workspaceTasks: [test]
+        scope: test-packages
+  coverage:
+    steps:
+      - command:
+          - node
+          - config/cicd/scripts/reports/audit-test-coverage-readiness.mjs
+          - --require-coverage-gate
+          - --strict
+      - workspaceTasks: [coverage]
+        scope: coverage-packages
+        continueOnError: true

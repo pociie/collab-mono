@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/work-queue/persistent-work-queue-frontier-output.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "queueId",
+    "queueRevision",
+    "eventCursor",
+    "eventHeadSha256",
+    "frameworkRevision",
+    "status",
+    "maxConcurrency",
+    "activeItemIds",
+    "runningItemIds",
+    "populationDispositionComplete",
+    "executionComplete",
+    "dispatches",
+    "revisionActions",
+    "waitingItems",
+    "heldItems",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "persistent-work-queue-decision/v2" },
+    "queueId": { "type": "string", "minLength": 1 },
+    "queueRevision": { "type": "string", "minLength": 1 },
+    "eventCursor": { "type": "integer", "minimum": 0 },
+    "eventHeadSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "frameworkRevision": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["running", "refresh_required", "awaiting_intake", "held", "converged"] },
+    "maxConcurrency": { "type": "integer", "minimum": 1 },
+    "activeItemIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "runningItemIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "populationDispositionComplete": { "type": "boolean" },
+    "executionComplete": { "type": "boolean" },
+    "dispatches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["laneId", "workerId", "itemId", "frameworkRevision", "workRef"],
+        "properties": {
+          "laneId": { "type": "string", "minLength": 1 },
+          "workerId": { "type": "string", "minLength": 1 },
+          "itemId": { "type": "string", "minLength": 1 },
+          "frameworkRevision": { "type": "string", "minLength": 1 },
+          "workRef": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "revisionActions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "laneId",
+          "workerId",
+          "action",
+          "fromFrameworkRevision",
+          "toFrameworkRevision"
+        ],
+        "properties": {
+          "laneId": { "type": "string", "minLength": 1 },
+          "workerId": { "type": "string", "minLength": 1 },
+          "action": { "enum": ["refresh_before_next", "finish_current_then_refresh"] },
+          "fromFrameworkRevision": { "type": "string", "minLength": 1 },
+          "toFrameworkRevision": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "waitingItems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["itemId", "reasonCodes"],
+        "properties": {
+          "itemId": { "type": "string", "minLength": 1 },
+          "reasonCodes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "heldItems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["itemId", "reasonCodes", "wakeConditionRef", "wakeConditionSha256"],
+        "properties": {
+          "itemId": { "type": "string", "minLength": 1 },
+          "reasonCodes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "wakeConditionRef": { "type": ["string", "null"] },
+          "wakeConditionSha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  }
+}

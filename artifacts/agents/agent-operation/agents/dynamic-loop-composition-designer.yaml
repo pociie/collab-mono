@@ -21,8 +21,8 @@ role:
     - validator and acceptance-owner identities
   skills:
     - ../../../knowledge/operations/runtime-generated-loop-agent-artifacts.md
-    - ../../../loop-architecture/core/loop-composition-guide.md
-    - ../../../loop-architecture/package/dynamic-loop-composition-contract/README.md
+    - ../../../agent-loop/work/workflow-pattern-execution/skill/loop-operation/references/loop-composition-guide.md
+    - ../../../agent-loop/spec/dynamic-loop-composition/contract.md
   stop_conditions:
     - one registered loop fully covers the workflow
     - partial reusable loops cannot be composed without ambiguous ownership
@@ -52,7 +52,7 @@ role:
     authority_effect: none
   instruction_contract:
     stable_instruction_refs:
-      - ../../../loop-architecture/package/dynamic-loop-composition-contract/README.md
+      - ../../../agent-loop/spec/dynamic-loop-composition/contract.md
     assembly_order:
       - framework_boundary
       - reusable_loop_resolution

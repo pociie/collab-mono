@@ -16,8 +16,8 @@ role:
     - focused validation and handoff contract
   skills:
     - ../skill/source-driven-development/SKILL.md
-    - ../../../loop-architecture/hooks/slice-execution.md
-    - ../../../loop-architecture/hooks/session-checkpoint.md
+    - ../../../agent-loop/management/loop-governance-management/governance.md
+    - ../../../gates/hooks/session-checkpoint/hook.json
   stop_conditions:
     - a required edit falls outside the exact claim bundle
     - source base, context capsule, or ownership claim is stale

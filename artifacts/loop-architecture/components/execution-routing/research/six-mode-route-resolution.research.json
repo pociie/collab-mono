@@ -1,0 +1,170 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/execution-routing/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Make the routing rules and evaluation method used by the execution-routing implementation explicit and testable.",
+  "sources": [
+    {
+      "id": "source:routing:native-component",
+      "ref": "artifacts/loop-architecture/components/execution-routing/component.json",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "routing normalizes purpose, effect, output, temporal, contribution, uncertainty, risk, reversibility, validation, readiness, and urgency facts",
+        "semantic operation family distinguishes information acquisition from criteria evaluation",
+        "missing or conflicting facts and non-compensatory blockers remain explicit",
+        "material fact changes invalidate the affected route",
+        "multi-turn composition preserves one effective primary mode and an active outer obligation across bounded lower-mode segments"
+      ],
+      "limitations": [
+        "the document supplies policy evidence and does not execute or authorize a route"
+      ]
+    },
+    {
+      "id": "source:routing:native-policy",
+      "ref": "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/routing-policy.json",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "six modes have distinct eligibility and disqualifier conditions",
+        "selection follows increasing structural cost after blockers are applied"
+      ],
+      "limitations": [
+        "the descriptor is an injectable policy and owns no runtime capability or authority"
+      ]
+    },
+    {
+      "id": "source:algorithm:evaluation-method",
+      "ref": "artifacts/knowledge/sources/responsibility-domain-tool-boundary-and-algorithm-evaluation.md",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "the deterministic kernel is evaluated separately from external observation fidelity",
+        "repeatability, permutation, fail-closed behavior, and counterexamples need separate evidence"
+      ],
+      "limitations": [
+        "general algorithm-engineering evidence does not define repository routing semantics"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "routing:preserve-unknown-conflicts",
+      "statement": "Return explicit missing and conflicting fact paths instead of guessing a mode.",
+      "sourceIds": ["source:routing:native-component"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["missing-fact-blocker", "invalid-request-revision"]
+    },
+    {
+      "id": "routing:apply-noncompensatory-blockers",
+      "statement": "Apply capability, authority, lifecycle, and instruction blockers before structural-cost comparison.",
+      "sourceIds": ["source:routing:native-component", "source:routing:native-policy"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["missing-fact-blocker", "bounded-multi-phase-loop"]
+    },
+    {
+      "id": "routing:select-least-cost-mode",
+      "statement": "Select exactly the least structurally expensive eligible mode with stable evidence.",
+      "sourceIds": ["source:routing:native-policy"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["immediate-communication", "bounded-multi-phase-loop"]
+    },
+    {
+      "id": "routing:preserve-request-continuity",
+      "statement": "Use a sanitized chronology projection to distinguish a standalone request, reaffirmation, bounded segment, transition candidate, and unresolved follow-up without demoting or settling an active parent by implication; scope Architecture requirements and structural signals separately to the effective primary mode and segment.",
+      "sourceIds": ["source:routing:native-component", "source:routing:native-policy"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "active-loop-explanation-segment",
+        "cross-session-active-loop-single-task-segment",
+        "partial-cross-session-history",
+        "corrected-unverified-settlement"
+      ]
+    },
+    {
+      "id": "routing:separate-execution-surface-from-contribution-shape",
+      "statement": "Treat delegation and worker count as execution-surface evidence; keep investigation to one accountable research contribution and select orchestration from multiple material contributions without selecting fan-out/fan-in or another Workflow pattern.",
+      "sourceIds": ["source:routing:native-policy"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "delegated-single-writer",
+        "multiple-material-contributions",
+        "multi-contribution-research-promotes-orchestration"
+      ]
+    },
+    {
+      "id": "routing:separate-business-aggregation-from-contribution-aggregation",
+      "statement": "Keep aggregation performed by one accountable owner distinct from synthesis of independently owned material contributions; only the latter is orchestration evidence.",
+      "sourceIds": ["source:routing:native-component", "source:routing:native-policy"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["multiple-material-contributions", "delegated-single-writer"]
+    },
+    {
+      "id": "routing:separate-information-acquisition-from-criteria-evaluation",
+      "statement": "Use investigation for information acquisition; route read-only criteria evaluation to single-task, loop, or orchestration according to boundedness, iteration, and material contribution shape.",
+      "sourceIds": ["source:routing:native-component", "source:routing:native-policy"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "read-only-validation-single-task",
+        "iterative-validation-loop",
+        "multi-contribution-validation-architecture-deferred"
+      ]
+    },
+    {
+      "id": "routing:require-explicit-loop-completion-boundary",
+      "statement": "Hold multi-phase one-owner work when bounded iteration is false, naming the missing phase completion contract instead of returning a generic no-eligible-mode result.",
+      "sourceIds": ["source:routing:native-component", "source:routing:native-policy"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["unbounded-multi-phase-requires-completion-contract"]
+    },
+    {
+      "id": "routing:split-information-acquisition-and-mutation",
+      "statement": "Hold a semantic unit that combines information acquisition with mutation and require compound-instruction obligations so each operation can receive its own mode and reasoning envelope.",
+      "sourceIds": ["source:routing:native-component", "source:routing:native-policy"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["information-acquisition-mutation-requires-compound-journey"]
+    },
+    {
+      "id": "routing:defer-agent-architecture-selection",
+      "statement": "Emit architecture-neutral contribution signals and defer Workflow-pattern, Agent Architecture and Agent Swarm, and pattern-specific coordination selection to their owning Components.",
+      "sourceIds": ["source:routing:native-component", "source:routing:native-policy"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "multiple-material-contributions",
+        "multi-contribution-validation-architecture-deferred"
+      ]
+    },
+    {
+      "id": "routing:remain-authority-neutral",
+      "statement": "Emit a report-only route and never infer execution, phase, acceptance, settlement, or effect authority.",
+      "sourceIds": ["source:routing:native-component", "source:algorithm:evaluation-method"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["immediate-communication", "bounded-multi-phase-loop"]
+    }
+  ],
+  "unresolvedQuestions": [],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

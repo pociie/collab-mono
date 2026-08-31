@@ -16,7 +16,7 @@ role:
     - conflicts between documentation and existing code
   skills:
     - ../skill/source-driven-development/SKILL.md
-    - ../../../loop-architecture/core/agent-composition-governance.md
+    - ../../spec/agent-composition-governance.md
   stop_conditions:
     - required dependency version cannot be identified
     - official source evidence conflicts with existing project patterns

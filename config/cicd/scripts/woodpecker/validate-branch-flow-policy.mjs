@@ -1,5 +1,16 @@
 #!/usr/bin/env node
+// @ts-check
 import { pathToFileURL } from 'node:url';
+
+/**
+ * @typedef {object} PullRequestObservation
+ * @property {number} [number]
+ * @property {string | null} [merged_at]
+ * @property {string | null} [merge_commit_sha]
+ * @property {{ ref?: string }} [base]
+ * @property {{ ref?: string }} [head]
+ */
+/** @typedef {Readonly<Record<string, string | undefined>>} RuntimeEnvironment */
 
 const WORK_BRANCH_PATTERNS = [
   /^agent\/[a-z0-9][a-z0-9-]*(?:\/[a-z0-9][a-z0-9-]*)*$/,
@@ -9,23 +20,36 @@ const WORK_BRANCH_PATTERNS = [
 ];
 const HOTFIX_BRANCH_PATTERN = /^hotfix\/[a-z0-9][a-z0-9-]*(?:\/[a-z0-9][a-z0-9-]*)*$/;
 
+/** @param {boolean} ok @param {string} reason @param {readonly string[]} [evidence] */
 function accepted(ok, reason, evidence = []) {
   return {
     schemaVersion: 'collab-branch-flow-policy-result/v1',
     ok,
     reason,
     evidence,
+    control: {
+      mode: 'compensating-control',
+      providerEnforced: false,
+      limitations: [
+        'cannot-block-github-merge',
+        'cannot-block-direct-push-before-ci-observation',
+        'status-checks-are-not-required-by-github',
+      ],
+    },
   };
 }
 
+/** @param {string} branch */
 export function isOrdinaryWorkBranch(branch) {
   return WORK_BRANCH_PATTERNS.some(pattern => pattern.test(branch));
 }
 
+/** @param {string} branch */
 export function isHotfixBranch(branch) {
   return HOTFIX_BRANCH_PATTERN.test(branch);
 }
 
+/** @param {{ sourceBranch: string | undefined, targetBranch: string | undefined }} input */
 export function evaluatePullRequestPolicy({ sourceBranch, targetBranch }) {
   if (!sourceBranch || !targetBranch) {
     return accepted(false, 'pull_request_branch_identity_missing');
@@ -75,6 +99,9 @@ export function evaluatePullRequestPolicy({ sourceBranch, targetBranch }) {
   ]);
 }
 
+/**
+ * @param {{ pullRequest: PullRequestObservation, branch: string, sha: string }} input
+ */
 function mergedPullRequestMatches({ pullRequest, branch, sha }) {
   if (!pullRequest?.merged_at || pullRequest?.merge_commit_sha !== sha) return false;
   if (pullRequest?.base?.ref !== branch) return false;
@@ -84,6 +111,9 @@ function mergedPullRequestMatches({ pullRequest, branch, sha }) {
     : isOrdinaryWorkBranch(sourceBranch) || sourceBranch === 'main';
 }
 
+/**
+ * @param {{ branch?: string, sha?: string, pullRequests?: readonly PullRequestObservation[], mainSha?: string | null }} input
+ */
 export function evaluatePushPolicy({ branch, sha, pullRequests = [], mainSha = null }) {
   if (!branch || !sha) return accepted(false, 'push_branch_identity_missing');
   if (!['integration', 'main'].includes(branch)) {
@@ -113,15 +143,20 @@ export function evaluatePushPolicy({ branch, sha, pullRequests = [], mainSha = n
     `branch=${branch}`,
     `sha=${sha}`,
     `pullRequest=${matchedPullRequest.number}`,
-    `source=${matchedPullRequest.head.ref}`,
-    `target=${matchedPullRequest.base.ref}`,
+    `source=${matchedPullRequest.head?.ref ?? '<missing>'}`,
+    `target=${matchedPullRequest.base?.ref ?? '<missing>'}`,
   ]);
 }
 
+/** @param {number} ms */
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+/**
+ * @param {{ repo: string, path: string, token: string }} input
+ * @returns {Promise<unknown>}
+ */
 async function githubJson({ repo, path, token }) {
   const response = await fetch(`https://api.github.com/repos/${repo}${path}`, {
     headers: {
@@ -131,30 +166,49 @@ async function githubJson({ repo, path, token }) {
       'User-Agent': 'collab-branch-flow-policy',
     },
   });
-  const body = await response.json().catch(() => null);
+  const body = /** @type {unknown} */ (await response.json().catch(() => null));
   if (!response.ok) {
-    throw new Error(`GitHub API ${response.status}: ${body?.message || 'request failed'}`);
+    const message =
+      body && typeof body === 'object' && 'message' in body && typeof body.message === 'string'
+        ? body.message
+        : 'request failed';
+    throw new Error(`GitHub API ${response.status}: ${message}`);
   }
   return body;
 }
 
+/** @param {{ repo: string, branch: string, sha: string, token: string }} input */
 async function observePushPolicy({ repo, branch, sha, token }) {
-  const pullRequests = await githubJson({
+  const pullRequestPayload = await githubJson({
     repo,
     path: `/commits/${encodeURIComponent(sha)}/pulls`,
     token,
   });
-  const main =
+  const mainPayload =
     branch === 'integration' ? await githubJson({ repo, path: '/branches/main', token }) : null;
+  const pullRequests = Array.isArray(pullRequestPayload)
+    ? /** @type {PullRequestObservation[]} */ (pullRequestPayload)
+    : [];
+  const main =
+    mainPayload && typeof mainPayload === 'object'
+      ? /** @type {{ commit?: { sha?: string } }} */ (mainPayload)
+      : null;
   return evaluatePushPolicy({
     branch,
     sha,
-    pullRequests: Array.isArray(pullRequests) ? pullRequests : [],
+    pullRequests,
     mainSha: main?.commit?.sha || null,
   });
 }
 
-export async function evaluateRuntimePolicy({ env = process.env, attempts = 6, pollMs = 5000 }) {
+/**
+ * @param {{ env?: RuntimeEnvironment, attempts?: number, pollMs?: number }} [options]
+ */
+export async function evaluateRuntimePolicy({
+  env = process.env,
+  attempts = 6,
+  pollMs = 5000,
+} = {}) {
   const event = env.CI_PIPELINE_EVENT;
   if (event === 'pull_request') {
     return evaluatePullRequestPolicy({
@@ -162,7 +216,7 @@ export async function evaluateRuntimePolicy({ env = process.env, attempts = 6, p
       targetBranch: env.CI_COMMIT_TARGET_BRANCH || env.CI_COMMIT_BRANCH,
     });
   }
-  if (event !== 'push') {
+  if (event !== 'push' && event !== 'manual') {
     return accepted(false, 'unsupported_pipeline_event', [`event=${event || '<missing>'}`]);
   }
 

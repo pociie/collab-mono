@@ -1,0 +1,177 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:artifact-reuse-resolution",
+  "cases": [
+    {
+      "id": "broad-coverage-a",
+      "equivalenceGroup": "candidate-order",
+      "input": {
+        "requestRevision": "reuse-1",
+        "selectedMode": "loop",
+        "concerns": [
+          { "id": "build", "acceptedArtifactKinds": ["loop"], "requiredCapabilityIds": ["build"] },
+          {
+            "id": "validate",
+            "acceptedArtifactKinds": ["loop"],
+            "requiredCapabilityIds": ["validate"]
+          }
+        ],
+        "candidates": [
+          {
+            "artifactRef": "artifacts/loops/broad",
+            "artifactKind": "loop",
+            "coversConcernIds": ["build", "validate"],
+            "capabilityIds": ["build", "validate"],
+            "compatibleModes": ["loop"],
+            "availability": "available",
+            "qualification": "qualified",
+            "structuralCost": 2
+          },
+          {
+            "artifactRef": "artifacts/loops/build",
+            "artifactKind": "loop",
+            "coversConcernIds": ["build"],
+            "capabilityIds": ["build"],
+            "compatibleModes": ["loop"],
+            "availability": "available",
+            "qualification": "qualified",
+            "structuralCost": 1
+          }
+        ],
+        "allowedFallbackKinds": ["skill", "tool"]
+      },
+      "expectedSha256": "07ef93a9783bfdf4435694f12e82bfea43222ce0ed1af53eca1b37bc77bd8e20"
+    },
+    {
+      "id": "broad-coverage-b",
+      "equivalenceGroup": "candidate-order",
+      "input": {
+        "requestRevision": "reuse-1",
+        "selectedMode": "loop",
+        "concerns": [
+          { "id": "build", "acceptedArtifactKinds": ["loop"], "requiredCapabilityIds": ["build"] },
+          {
+            "id": "validate",
+            "acceptedArtifactKinds": ["loop"],
+            "requiredCapabilityIds": ["validate"]
+          }
+        ],
+        "candidates": [
+          {
+            "artifactRef": "artifacts/loops/build",
+            "artifactKind": "loop",
+            "coversConcernIds": ["build"],
+            "capabilityIds": ["build"],
+            "compatibleModes": ["loop"],
+            "availability": "available",
+            "qualification": "qualified",
+            "structuralCost": 1
+          },
+          {
+            "artifactRef": "artifacts/loops/broad",
+            "artifactKind": "loop",
+            "coversConcernIds": ["build", "validate"],
+            "capabilityIds": ["build", "validate"],
+            "compatibleModes": ["loop"],
+            "availability": "available",
+            "qualification": "qualified",
+            "structuralCost": 2
+          }
+        ],
+        "allowedFallbackKinds": ["skill", "tool"]
+      },
+      "expectedSha256": "07ef93a9783bfdf4435694f12e82bfea43222ce0ed1af53eca1b37bc77bd8e20"
+    },
+    {
+      "id": "uncovered-capability-gap",
+      "input": {
+        "requestRevision": "reuse-2",
+        "selectedMode": "orchestration",
+        "concerns": [
+          {
+            "id": "external-effect",
+            "acceptedArtifactKinds": ["external_capability"],
+            "requiredCapabilityIds": ["provider-write"]
+          }
+        ],
+        "candidates": [
+          {
+            "artifactRef": "artifacts/external/unavailable",
+            "artifactKind": "external_capability",
+            "coversConcernIds": ["external-effect"],
+            "capabilityIds": ["provider-write"],
+            "compatibleModes": ["orchestration"],
+            "availability": "unavailable",
+            "qualification": "qualified",
+            "structuralCost": 1
+          }
+        ],
+        "allowedFallbackKinds": ["mcp", "tool"]
+      },
+      "expectedSha256": "e4b02cfce273f5ab7ac37da2a655b688a8588ecacdf18a3b0f12efe81feae795"
+    },
+    {
+      "id": "qualified-plugin-is-native-candidate-not-fallback",
+      "input": {
+        "requestRevision": "reuse-plugin-1",
+        "selectedMode": "orchestration",
+        "concerns": [
+          {
+            "id": "harbor-artifact-improvement",
+            "acceptedArtifactKinds": ["plugin"],
+            "requiredCapabilityIds": ["simulation", "evaluation", "improvement"]
+          }
+        ],
+        "candidates": [
+          {
+            "artifactRef": "artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json",
+            "artifactKind": "plugin",
+            "coversConcernIds": ["harbor-artifact-improvement"],
+            "capabilityIds": ["simulation", "evaluation", "improvement"],
+            "compatibleModes": ["loop", "orchestration"],
+            "availability": "available",
+            "qualification": "qualified",
+            "structuralCost": 2
+          }
+        ],
+        "allowedFallbackKinds": ["skill", "tool"]
+      },
+      "expectedSha256": "c9bf2d1efe18c57003518b904cf8505120c28a10e009ad3134062505bd065d4a"
+    },
+    {
+      "id": "duplicate-candidate-ref",
+      "input": {
+        "requestRevision": "reuse-3",
+        "selectedMode": "loop",
+        "concerns": [
+          { "id": "build", "acceptedArtifactKinds": ["loop"], "requiredCapabilityIds": [] }
+        ],
+        "candidates": [
+          {
+            "artifactRef": "duplicate",
+            "artifactKind": "loop",
+            "coversConcernIds": ["build"],
+            "capabilityIds": [],
+            "compatibleModes": ["loop"],
+            "availability": "available",
+            "qualification": "qualified",
+            "structuralCost": 1
+          },
+          {
+            "artifactRef": "duplicate",
+            "artifactKind": "loop",
+            "coversConcernIds": ["build"],
+            "capabilityIds": [],
+            "compatibleModes": ["loop"],
+            "availability": "available",
+            "qualification": "qualified",
+            "structuralCost": 2
+          }
+        ],
+        "allowedFallbackKinds": []
+      },
+      "expectedError": { "type": "ValueError", "message": "candidate artifact refs must be unique" }
+    }
+  ]
+}

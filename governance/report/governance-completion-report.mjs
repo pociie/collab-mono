@@ -2,6 +2,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { ciPipeline, taskById, taskCommand } from '../../config/cicd/pipeline/definition.mjs';
 
 const projectRoot = resolve('.');
 const outputPath = '.tmp/governance/governance-completion-report.json';
@@ -23,9 +24,12 @@ const githubPreflight = readJsonIfPresent(
   '.tmp/ci-woodpecker/github-scorecard-token-preflight.json',
 );
 const workflowText = readTextIfPresent('.woodpecker/ci-governance-policy.yml') ?? '';
-const governancePolicyRunnerCommand =
-  'node governance/ci/run-governance-policy-tooling.mjs --woodpecker --require-live-openssf';
+const governancePolicyRunnerCommand = 'node config/cicd/scripts/pipeline/run-task.mjs governance';
 const usesGovernancePolicyRunner = workflowText.includes(governancePolicyRunnerCommand);
+const governanceTask = taskById('governance');
+const promotionRequiresLiveOpenSsf =
+  governanceTask !== null &&
+  taskCommand(governanceTask, ciPipeline.profiles.promotion).includes('--require-live-openssf');
 const governancePlanText =
   readTextIfPresent('docs/plan/project-structure/governance-constraint-tooling-plan.md') ?? '';
 const lightStrictExecutionNoteText =
@@ -142,7 +146,7 @@ const criteria = [
     'woodpecker-governance-policy-workflow',
     'Woodpecker governance policy workflow runs OpenSSF, OPA, and policy tooling validation.',
     [
-      workflowText.includes("GOVERNANCE_RUN_OPENSSF: '1'"),
+      promotionRequiresLiveOpenSsf,
       workflowText.includes("GOVERNANCE_REQUIRE_POLICY_CLI: '1'"),
       workflowText.includes("GOVERNANCE_OPENSSF_RUN_CONTEXT: 'woodpecker'"),
       workflowText.includes('from_secret: github_token'),
@@ -151,7 +155,7 @@ const criteria = [
     {
       workflowPath: '.woodpecker/ci-governance-policy.yml',
       workflowPresent: Boolean(workflowText),
-      hasOpenSsfLiveEnv: workflowText.includes("GOVERNANCE_RUN_OPENSSF: '1'"),
+      promotionRequiresLiveOpenSsf,
       hasPolicyCliEnv: workflowText.includes("GOVERNANCE_REQUIRE_POLICY_CLI: '1'"),
       hasWoodpeckerRunContext: workflowText.includes(
         "GOVERNANCE_OPENSSF_RUN_CONTEXT: 'woodpecker'",

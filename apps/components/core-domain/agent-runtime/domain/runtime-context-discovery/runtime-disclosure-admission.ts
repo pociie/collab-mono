@@ -1,8 +1,8 @@
 import {
-  RuntimeCapabilityIndex,
   isRuntimeDisclosureLevel,
   runtimeDisclosureLevelPermits,
   runtimeDisclosureLevelRank,
+  type RuntimeCapabilityIndex,
   type RuntimeDisclosureLevel,
 } from './runtime-capability-index.js';
 

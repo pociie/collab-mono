@@ -1,0 +1,298 @@
+{
+  "kind": "engineering-evaluation-plan/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "evaluationId": "evaluation:loop-architecture-realizability:2026-08-27",
+  "evaluationRevision": 1,
+  "evaluationStage": "pre_adoption",
+  "subject": {
+    "subjectKind": "reusable_artifact",
+    "subjectRef": "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json",
+    "subjectRevision": "v2-report-only-local-working-tree-2026-08-27",
+    "subjectDigest": "sha256:104bcfb0a2a04a9356a4230d0fa9ab20536d76b7fc1cb50e31230c68cee6c3ac",
+    "componentClass": "composition"
+  },
+  "bindings": {
+    "methodCatalog": {
+      "ref": "artifacts/agent-loop/assessment/engineering-evaluation/vocabularies/evaluation-method-policy.json",
+      "digest": "sha256:293b29514b623c0b01f9964f40afac698b373627d7d74340bc9a7ae80270eb79"
+    },
+    "profile": {
+      "ref": "artifacts/agent-loop/assessment/engineering-evaluation/profiles/loop-architecture-realizability.profile.json",
+      "digest": "sha256:d41cc1efb5fb6355e833ba8956c81acd929694e7bcaf8d9e4101cf52d8dbf6cd"
+    }
+  },
+  "objective": {
+    "objectiveRef": "objective:accept-user-prompt-and-realize-engineering-goal-in-applicable-environment",
+    "acceptedOutcomeRef": null,
+    "questionIds": [
+      "Does each requirement, topology, policy, procedure, runtime fact, and effect have one native owner without semantic duplication?",
+      "Can one runtime-only user prompt be traced through an exact request envelope, objective revision, routing facts, selected artifacts, and resulting execution preparation?",
+      "Does the request bind engineering goals, quality scenarios, tradeoff constraints, project boundaries, validation obligations, and acceptance references before architecture selection?",
+      "Does a named producer discover native descriptors and preserve revision, digest, freshness, qualification, environment applicability, and producer-consumer compatibility?",
+      "Do representative ambiguous, conflicting, unsupported, unsafe, stale, recovery, and normal prompt cases reach the expected bounded disposition in a production-like environment?",
+      "Are workspace, module boundary, runtime posture, provider, tool, skill, permission, sandbox, data, and operational constraints current and applicable to the engineering objective?",
+      "Are routing, recommendation, runtime capability, instruction admission, approval, effect, acceptance, and settlement kept as separately owned decisions and receipts?",
+      "Can routing, selection, execution, abstention, false allow, false block, correction, and accepted-outcome joins be observed and calibrated without storing prohibited prompt material?",
+      "Among candidates that pass protected criteria, is the selected Component, Composition, Workflow, Loop, Gate, Hook, Agent, Skill, Tool, or adapter structure the smallest compatible one?",
+      "Do deterministic validation, independent review, acceptance handoff, terminal settlement, feedback, correction, and invalidation join to the exact request and output revisions?",
+      "Are active consumers, path moves, schema versions, historical evidence, rollback, and remote-main integration settled without recreating compatibility ownership?"
+    ]
+  },
+  "context": {
+    "purposeRef": "purpose:loop-architecture-end-to-end-realizability-assessment",
+    "environmentRef": "environment:repository-plus-chat-gateway-agent-runtime-current-working-tree",
+    "consumerRefs": [
+      "consumer:chat-gateway-prompt-run",
+      "consumer:agent-runtime-preparation",
+      "consumer:requirement-realization-workflow"
+    ],
+    "constraintRefs": [
+      "constraint:prompt-body-runtime-only",
+      "constraint:report-only-no-authority",
+      "constraint:distributed-native-descriptors",
+      "constraint:preserve-unrelated-working-tree-changes"
+    ],
+    "populationRef": "population:local-artifact-and-runtime-contracts-plus-origin-main-baseline",
+    "exclusionRefs": [
+      "exclusion:no-live-provider-invocation",
+      "exclusion:no-production-effectiveness-claim",
+      "exclusion:no-plan-phase-activation"
+    ],
+    "workloadRef": null,
+    "baselineRef": "git:origin/main@f3b99b29a2947370e37b25a26c73bb6d40012edd"
+  },
+  "roles": {
+    "objectiveOwnerRef": "role:requester-objective-owner",
+    "profileOwnerRef": "role:engineering-evaluation-profile-owner",
+    "evidenceOwnerRef": "role:repository-evidence-owner",
+    "evaluatorRef": "role:loop-architecture-evaluator",
+    "independentValidatorRef": "role:independent-runtime-validator",
+    "decisionOwnerRef": "role:architecture-decision-owner",
+    "acceptanceOwnerRef": "role:delivery-acceptance-owner",
+    "effectOwnerRef": "role:runtime-effect-owner"
+  },
+  "claims": [
+    {
+      "claimId": "evaluation:loop-architecture-realizability:claim-01",
+      "questionId": "Does each requirement, topology, policy, procedure, runtime fact, and effect have one native owner without semantic duplication?",
+      "criterionIds": ["loop_architecture.responsibility_partition"],
+      "claimType": "semantic",
+      "selectedMethodId": "quality_scenario_rubric",
+      "requestedClaimCeiling": "descriptive",
+      "mediaKind": "rubric_review",
+      "oracleRef": "oracle:native-artifact-responsibility-matrix",
+      "evidenceFloor": "E1",
+      "scenarioRefs": ["scenario:responsibility:normal", "scenario:responsibility:collision"],
+      "metricRefs": ["design.requirement_traceability_coverage_ratio"],
+      "controls": ["closed_criteria", "counterevidence", "abstention"],
+      "limitations": ["source ownership does not prove runtime consumption"]
+    },
+    {
+      "claimId": "evaluation:loop-architecture-realizability:claim-02",
+      "questionId": "Can one runtime-only user prompt be traced through an exact request envelope, objective revision, routing facts, selected artifacts, and resulting execution preparation?",
+      "criterionIds": ["loop_architecture.prompt_intake_traceability"],
+      "claimType": "interoperability",
+      "selectedMethodId": "graph_closure",
+      "requestedClaimCeiling": "descriptive",
+      "mediaKind": "graph_analysis",
+      "oracleRef": "oracle:prompt-to-runtime-preparation-typed-edge-closure",
+      "evidenceFloor": "E2",
+      "scenarioRefs": ["scenario:prompt-trace:complete", "scenario:prompt-trace:missing-adapter"],
+      "metricRefs": ["design.requirement_traceability_coverage_ratio"],
+      "controls": ["typed_edges", "cycle_policy", "unresolved_node_preservation"],
+      "limitations": ["repository graph search cannot prove dynamically loaded consumers"]
+    },
+    {
+      "claimId": "evaluation:loop-architecture-realizability:claim-03",
+      "questionId": "Does the request bind engineering goals, quality scenarios, tradeoff constraints, project boundaries, validation obligations, and acceptance references before architecture selection?",
+      "criterionIds": ["loop_architecture.engineering_objective_binding"],
+      "claimType": "exact_invariant",
+      "selectedMethodId": "deterministic_checker",
+      "requestedClaimCeiling": "descriptive",
+      "mediaKind": "schema_checker",
+      "oracleRef": "oracle:prompt-work-request-required-engineering-context",
+      "evidenceFloor": "E1",
+      "scenarioRefs": [
+        "scenario:objective-binding:complete",
+        "scenario:objective-binding:goal-environment-gap"
+      ],
+      "metricRefs": ["design.requirement_traceability_coverage_ratio"],
+      "controls": ["exact_subject_binding", "closed_input", "deterministic_oracle"],
+      "limitations": ["semantic quality of owner-selected goals requires separate review"]
+    },
+    {
+      "claimId": "evaluation:loop-architecture-realizability:claim-04",
+      "questionId": "Does a named producer discover native descriptors and preserve revision, digest, freshness, qualification, environment applicability, and producer-consumer compatibility?",
+      "criterionIds": ["loop_architecture.artifact_discovery_compatibility"],
+      "claimType": "interoperability",
+      "selectedMethodId": "contract_scenario_test",
+      "requestedClaimCeiling": "descriptive",
+      "mediaKind": "contract_test",
+      "oracleRef": "oracle:candidate-projection-producer-consumer-contract",
+      "evidenceFloor": "E2",
+      "scenarioRefs": [
+        "scenario:discovery:qualified-current",
+        "scenario:discovery:stale-incompatible"
+      ],
+      "metricRefs": ["reuse.interoperability_scenario_coverage_ratio"],
+      "controls": ["producer_consumer_binding", "failure_scenarios", "compatibility_window"],
+      "limitations": ["repository presence is not runtime availability"]
+    },
+    {
+      "claimId": "evaluation:loop-architecture-realizability:claim-05",
+      "questionId": "Do representative ambiguous, conflicting, unsupported, unsafe, stale, recovery, and normal prompt cases reach the expected bounded disposition in a production-like environment?",
+      "criterionIds": ["loop_architecture.representative_prompt_validation"],
+      "claimType": "runtime",
+      "selectedMethodId": "shadow_replay",
+      "requestedClaimCeiling": "descriptive",
+      "mediaKind": "shadow_adapter",
+      "oracleRef": "oracle:independently-labelled-prompt-disposition-corpus",
+      "evidenceFloor": "E3",
+      "scenarioRefs": [
+        "scenario:prompt-population:representative",
+        "scenario:prompt-population:adversarial"
+      ],
+      "metricRefs": ["reuse.interoperability_scenario_coverage_ratio"],
+      "controls": [
+        "no_consumer_effect",
+        "representative_workload",
+        "baseline_join",
+        "contamination_review"
+      ],
+      "limitations": ["no sanitized shadow workload is currently bound"]
+    },
+    {
+      "claimId": "evaluation:loop-architecture-realizability:claim-06",
+      "questionId": "Are workspace, module boundary, runtime posture, provider, tool, skill, permission, sandbox, data, and operational constraints current and applicable to the engineering objective?",
+      "criterionIds": ["loop_architecture.environment_capability_applicability"],
+      "claimType": "interoperability",
+      "selectedMethodId": "contract_scenario_test",
+      "requestedClaimCeiling": "descriptive",
+      "mediaKind": "contract_test",
+      "oracleRef": "oracle:engineering-context-to-runtime-capability-contract",
+      "evidenceFloor": "E2",
+      "scenarioRefs": [
+        "scenario:environment:supported",
+        "scenario:environment:capability-mismatch"
+      ],
+      "metricRefs": ["reuse.interoperability_scenario_coverage_ratio"],
+      "controls": ["producer_consumer_binding", "failure_scenarios", "compatibility_window"],
+      "limitations": ["live provider and permission facts are runtime observations"]
+    },
+    {
+      "claimId": "evaluation:loop-architecture-realizability:claim-08",
+      "questionId": "Are routing, recommendation, runtime capability, instruction admission, approval, effect, acceptance, and settlement kept as separately owned decisions and receipts?",
+      "criterionIds": ["loop_architecture.authority_effect_separation"],
+      "claimType": "transition",
+      "selectedMethodId": "state_machine_trace",
+      "requestedClaimCeiling": "descriptive",
+      "mediaKind": "state_trace",
+      "oracleRef": "oracle:no-authority-inference-transition-trace",
+      "evidenceFloor": "E2",
+      "scenarioRefs": ["scenario:authority:report-only", "scenario:authority:approval-required"],
+      "metricRefs": ["maintenance.semantic_consumer_closure_ratio"],
+      "controls": ["exact_revision", "ordered_receipts", "terminal_state_or_typed_unknown"],
+      "limitations": ["source declarations require runtime enforcement parity"]
+    },
+    {
+      "claimId": "evaluation:loop-architecture-realizability:claim-09",
+      "questionId": "Can routing, selection, execution, abstention, false allow, false block, correction, and accepted-outcome joins be observed and calibrated without storing prohibited prompt material?",
+      "criterionIds": ["loop_architecture.observability_calibration"],
+      "claimType": "runtime",
+      "selectedMethodId": "shadow_replay",
+      "requestedClaimCeiling": "descriptive",
+      "mediaKind": "shadow_adapter",
+      "oracleRef": "oracle:prompt-routing-execution-outcome-shadow-join",
+      "evidenceFloor": "E3",
+      "scenarioRefs": [
+        "scenario:observation:complete-join",
+        "scenario:observation:correction-or-missing-edge"
+      ],
+      "metricRefs": ["operation.accepted_outcome_sli_ratio"],
+      "controls": [
+        "no_consumer_effect",
+        "representative_workload",
+        "baseline_join",
+        "contamination_review"
+      ],
+      "limitations": ["no accepted-outcome population or evaluator calibration is currently bound"]
+    },
+    {
+      "claimId": "evaluation:loop-architecture-realizability:claim-10",
+      "questionId": "Among candidates that pass protected criteria, is the selected Component, Composition, Workflow, Loop, Gate, Hook, Agent, Skill, Tool, or adapter structure the smallest compatible one?",
+      "criterionIds": ["loop_architecture.structural_cost"],
+      "claimType": "exact_invariant",
+      "selectedMethodId": "graph_closure",
+      "requestedClaimCeiling": "descriptive",
+      "mediaKind": "graph_analysis",
+      "oracleRef": "oracle:native-owner-and-smallest-compatible-structure",
+      "evidenceFloor": "E1",
+      "scenarioRefs": [
+        "scenario:structure:native-owner",
+        "scenario:structure:misplaced-harness-component"
+      ],
+      "metricRefs": ["maintenance.semantic_consumer_closure_ratio"],
+      "controls": ["typed_edges", "cycle_policy", "unresolved_node_preservation"],
+      "limitations": ["structural cost is comparative only after protected criteria pass"]
+    },
+    {
+      "claimId": "evaluation:loop-architecture-realizability:claim-11",
+      "questionId": "Do deterministic validation, independent review, acceptance handoff, terminal settlement, feedback, correction, and invalidation join to the exact request and output revisions?",
+      "criterionIds": ["loop_architecture.validation_settlement_feedback_closure"],
+      "claimType": "transition",
+      "selectedMethodId": "state_machine_trace",
+      "requestedClaimCeiling": "descriptive",
+      "mediaKind": "state_trace",
+      "oracleRef": "oracle:request-to-accepted-outcome-terminal-trace",
+      "evidenceFloor": "E2",
+      "scenarioRefs": ["scenario:settlement:accepted", "scenario:settlement:held-or-corrected"],
+      "metricRefs": ["operation.accepted_outcome_sli_ratio"],
+      "controls": ["exact_revision", "ordered_receipts", "terminal_state_or_typed_unknown"],
+      "limitations": ["artifact checks alone cannot establish live terminal settlement"]
+    },
+    {
+      "claimId": "evaluation:loop-architecture-realizability:claim-12",
+      "questionId": "Are active consumers, path moves, schema versions, historical evidence, rollback, and remote-main integration settled without recreating compatibility ownership?",
+      "criterionIds": ["loop_architecture.migration_consumer_compatibility"],
+      "claimType": "transition",
+      "selectedMethodId": "state_machine_trace",
+      "requestedClaimCeiling": "descriptive",
+      "mediaKind": "state_trace",
+      "oracleRef": "oracle:origin-main-to-native-owner-consumer-migration",
+      "evidenceFloor": "E2",
+      "scenarioRefs": [
+        "scenario:migration:consumer-settled",
+        "scenario:migration:removed-path-reference"
+      ],
+      "metricRefs": ["maintenance.migration_success_ratio"],
+      "controls": ["exact_revision", "ordered_receipts", "terminal_state_or_typed_unknown"],
+      "limitations": ["remote-main comparison is a baseline and not an integration acceptance"]
+    }
+  ],
+  "freeze": {
+    "frozenBeforeObservation": true,
+    "profileDigest": "sha256:d41cc1efb5fb6355e833ba8956c81acd929694e7bcaf8d9e4101cf52d8dbf6cd",
+    "methodCatalogDigest": "sha256:293b29514b623c0b01f9964f40afac698b373627d7d74340bc9a7ae80270eb79",
+    "workloadDigest": null,
+    "evaluatorRevisionRef": "checker:engineering-evaluation/v1"
+  },
+  "stopConditionRefs": [
+    "stop:all-active-criteria-covered",
+    "stop:mandatory-failure-or-required-context-preserved"
+  ],
+  "invalidationConditionRefs": [
+    "invalidate:composition-digest-change",
+    "invalidate:profile-or-method-change",
+    "invalidate:prompt-runtime-adapter-or-remote-main-change"
+  ],
+  "rollbackRef": null,
+  "limitations": [
+    "This pre-adoption evaluation uses repository evidence and does not establish live runtime effectiveness, acceptance, or activation."
+  ],
+  "integrity": {
+    "algorithm": "canonical-json-sha256/v1",
+    "digest": "sha256:67df194b07f50c7b58dc9d7f37f2843943ad5e994aed5e9da71eea64e82d0d7c"
+  }
+}

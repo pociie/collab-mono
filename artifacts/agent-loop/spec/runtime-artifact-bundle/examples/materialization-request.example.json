@@ -1,0 +1,255 @@
+{
+  "kind": "runtime-artifact-materialization-request/v1",
+  "schemaVersion": 1,
+  "bundle": {
+    "bundleId": "bundle:runtime-loop-agent-artifacts:example",
+    "workId": "runtime-loop-agent-artifacts",
+    "runId": "example-run",
+    "createdAt": "2026-08-14T15:16:42+09:00",
+    "sourceSnapshot": {
+      "gitCommit": "cf72044b6d879cf9cc8e0603d85e593ecf49620a",
+      "branchRef": "refs/heads/main",
+      "worktreeRef": "worktree:task-root",
+      "cleanAtStart": true,
+      "governingRefs": ["AGENTS.md", "docs/plan/artifacts/runtime-loop-agent-artifacts-plan.md"]
+    },
+    "boundary": {
+      "reusableSourceRoots": ["artifacts/agent-loop", "artifacts/agents"],
+      "mutableStateRoot": ".collab/memory/runtime-loop-agent-artifacts/example-run",
+      "generatedArtifactRoot": ".collab/artifacts/runtime-loop-agent-artifacts/example-run",
+      "ignoredByGit": false,
+      "sanitized": true,
+      "containsRawPrompt": false,
+      "containsTranscript": false,
+      "containsPrivateReasoning": false,
+      "containsCredentials": false
+    },
+    "composition": {
+      "loopEntries": [
+        {
+          "id": "runtime-loop-agent-artifacts-loop",
+          "origin": "dynamic_blueprint",
+          "artifactPath": "loops/runtime-loop-agent-artifacts/blueprint.json",
+          "status": "validated"
+        },
+        {
+          "id": "shared-worktree-coordination",
+          "origin": "reusable_source",
+          "sourceRef": "artifacts/agent-loop/work/shared-worktree-coordination/loop.yaml",
+          "sourceDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "status": "selected"
+        }
+      ],
+      "agentEntries": [
+        {
+          "id": "dynamic-loop-composition-designer",
+          "origin": "reusable_source",
+          "sourceRef": "artifacts/agents/agent-operation/agents/dynamic-loop-composition-designer.yaml",
+          "sourceDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "status": "selected"
+        },
+        {
+          "id": "dynamic-loop-composition-validator",
+          "origin": "reusable_source",
+          "sourceRef": "artifacts/agents/agent-operation/agents/dynamic-loop-composition-validator.yaml",
+          "sourceDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "status": "selected"
+        }
+      ]
+    },
+    "executionTrace": {
+      "workExecutionBindingRef": ".collab/artifacts/runtime-loop-agent-artifacts/example-run/provenance/work-execution-binding.json",
+      "workflow": {
+        "id": "workflow:runtime-loop-agent-artifacts",
+        "ref": "docs/plan/artifacts/runtime-loop-agent-artifacts-plan.md",
+        "revision": "plan:runtime-loop-agent-artifacts:v1",
+        "rootLoopId": "runtime-loop-agent-artifacts-loop"
+      },
+      "worktrees": [
+        {
+          "worktreeRef": "worktree:task-root",
+          "branchRef": "refs/heads/main",
+          "baseCommit": "cf72044b6d879cf9cc8e0603d85e593ecf49620a",
+          "headCommit": "cf72044b6d879cf9cc8e0603d85e593ecf49620a",
+          "parentWorktreeRef": null,
+          "purpose": "single-writer integration checkout",
+          "status": "settled"
+        }
+      ],
+      "assignments": [
+        {
+          "assignmentRef": "assignment:compose-dynamic-loop",
+          "loopId": "runtime-loop-agent-artifacts-loop",
+          "agentId": "dynamic-loop-composition-designer",
+          "worktreeRef": "worktree:task-root",
+          "branchRef": "refs/heads/main",
+          "mutableStateRef": ".collab/memory/runtime-loop-agent-artifacts/example-run/assignments/compose-dynamic-loop.json",
+          "status": "completed",
+          "artifactPaths": ["loops/runtime-loop-agent-artifacts/blueprint.json"]
+        },
+        {
+          "assignmentRef": "assignment:validate-dynamic-loop",
+          "loopId": "runtime-loop-agent-artifacts-loop",
+          "agentId": "dynamic-loop-composition-validator",
+          "worktreeRef": "worktree:task-root",
+          "branchRef": "refs/heads/main",
+          "mutableStateRef": ".collab/memory/runtime-loop-agent-artifacts/example-run/assignments/validate-dynamic-loop.json",
+          "status": "validated",
+          "artifactPaths": ["validation/contracts.json"]
+        }
+      ],
+      "activities": [
+        {
+          "activityRef": "activity:execution-binding",
+          "loopId": "runtime-loop-agent-artifacts-loop",
+          "worktreeRef": "worktree:task-root",
+          "branchRef": "refs/heads/main",
+          "status": "completed",
+          "artifactPaths": ["provenance/work-execution-binding.json"]
+        },
+        {
+          "activityRef": "activity:reuse-resolution",
+          "loopId": "runtime-loop-agent-artifacts-loop",
+          "worktreeRef": "worktree:task-root",
+          "branchRef": "refs/heads/main",
+          "status": "completed",
+          "artifactPaths": ["composition/selection.json"]
+        },
+        {
+          "activityRef": "activity:worktree-settlement",
+          "loopId": "runtime-loop-agent-artifacts-loop",
+          "worktreeRef": "worktree:task-root",
+          "branchRef": "refs/heads/main",
+          "status": "settled",
+          "artifactPaths": ["settlement/resources.json"]
+        },
+        {
+          "activityRef": "activity:composition-improvement-review",
+          "loopId": "runtime-loop-agent-artifacts-loop",
+          "worktreeRef": "worktree:task-root",
+          "branchRef": "refs/heads/main",
+          "status": "completed",
+          "artifactPaths": ["improvement/composition-review.json"]
+        }
+      ]
+    },
+    "lifecycle": {
+      "state": "settled",
+      "completionRef": "artifact:validation/contracts",
+      "settlementRef": "artifact:settlement/resources",
+      "retentionDisposition": "retain_with_checkpoint",
+      "retainedUntil": "explicit local retirement after review",
+      "terminalResources": {
+        "activeCount": 0,
+        "settledRefs": ["settlement:task-root-writer"]
+      }
+    },
+    "reuseReview": {
+      "status": "completed",
+      "outputRef": "artifact:improvement/composition-review",
+      "loopCandidates": [
+        {
+          "id": "runtime-loop-agent-artifacts-loop",
+          "disposition": "retain_task_specific",
+          "evidenceRefs": ["evidence:single-run-only"],
+          "automaticPromotion": false
+        }
+      ],
+      "agentCandidates": [
+        {
+          "id": "dynamic-loop-composition-designer",
+          "disposition": "reuse_existing",
+          "evidenceRefs": ["evidence:profile-covered-output"],
+          "automaticPromotion": false
+        }
+      ],
+      "skillCandidates": [
+        {
+          "id": "no-new-skill",
+          "disposition": "no_candidate",
+          "evidenceRefs": [],
+          "automaticPromotion": false
+        }
+      ]
+    }
+  },
+  "documents": [
+    {
+      "path": "provenance/work-execution-binding.json",
+      "role": "execution_binding",
+      "producerKind": "workflow_activity",
+      "producerRef": "activity:execution-binding",
+      "sensitivity": "sanitized_public_metadata",
+      "retention": "retain_with_checkpoint",
+      "payloadRef": "artifacts/agent-loop/work/issue-worktree-orchestration/work-execution-binding/examples/work-execution-binding.example.json"
+    },
+    {
+      "path": "loops/runtime-loop-agent-artifacts/blueprint.json",
+      "role": "loop_blueprint",
+      "producerKind": "assignment",
+      "producerRef": "assignment:compose-dynamic-loop",
+      "sensitivity": "sanitized_public_metadata",
+      "retention": "retain_with_checkpoint",
+      "payloadRef": "artifacts/agent-loop/spec/dynamic-loop-composition/examples/dynamic-loop-blueprint.example.json"
+    },
+    {
+      "path": "composition/selection.json",
+      "role": "composition_selection",
+      "producerKind": "workflow_activity",
+      "producerRef": "activity:reuse-resolution",
+      "sensitivity": "sanitized_public_metadata",
+      "retention": "retain_with_checkpoint",
+      "payload": {
+        "kind": "composition-selection/v1",
+        "decision": "dynamic_loop_with_reusable_agents",
+        "dynamicAgentGap": false,
+        "authorityEffect": "none"
+      }
+    },
+    {
+      "path": "validation/contracts.json",
+      "role": "validation",
+      "producerKind": "assignment",
+      "producerRef": "assignment:validate-dynamic-loop",
+      "sensitivity": "sanitized_public_metadata",
+      "retention": "retain_with_checkpoint",
+      "payload": {
+        "kind": "runtime-artifact-validation/v1",
+        "status": "passed",
+        "acceptedAsEvidence": true,
+        "authorityEffect": "none"
+      }
+    },
+    {
+      "path": "settlement/resources.json",
+      "role": "settlement",
+      "producerKind": "workflow_activity",
+      "producerRef": "activity:worktree-settlement",
+      "sensitivity": "runtime_private_reference",
+      "retention": "retain_with_checkpoint",
+      "payload": {
+        "kind": "runtime-artifact-settlement/v1",
+        "status": "settled",
+        "activeResources": 0,
+        "authorityEffect": "none"
+      }
+    },
+    {
+      "path": "improvement/composition-review.json",
+      "role": "improvement_review",
+      "producerKind": "workflow_activity",
+      "producerRef": "activity:composition-improvement-review",
+      "sensitivity": "sanitized_public_metadata",
+      "retention": "retain_with_checkpoint",
+      "payload": {
+        "kind": "composition-improvement-review/v1",
+        "status": "completed",
+        "automaticPromotion": false,
+        "loopDisposition": "retain_task_specific",
+        "agentDisposition": "reuse_existing",
+        "skillDisposition": "no_candidate",
+        "authorityEffect": "none"
+      }
+    }
+  ]
+}

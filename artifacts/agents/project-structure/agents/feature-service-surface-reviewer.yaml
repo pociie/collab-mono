@@ -17,8 +17,8 @@ role:
     - source import graph signals
   skills:
     - ../skill/project-structure-reorg/SKILL.md
-    - ../../../loop-architecture/core/agent-composition-governance.md
-    - ../../../loop-architecture/package/agent-role-profile-contract.md
+    - ../../spec/agent-composition-governance.md
+    - ../../spec/README.md
   stop_conditions:
     - a public import depends on a surface proposed for removal
     - dependency ownership crosses multiple package roles without a clear owner

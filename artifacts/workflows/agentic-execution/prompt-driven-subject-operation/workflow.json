@@ -1,0 +1,295 @@
+{
+  "kind": "workflow-composition/v2",
+  "schemaVersion": 2,
+  "workflowId": "workflow:agentic-execution:prompt-driven-subject-operation",
+  "revision": "v3-dynamic-artifact-context",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "domain": "agentic-execution",
+  "purpose": "Compose one accepted Loop Architecture decision bundle, including reusable and validated residual-gap dynamic Artifact bindings, through the native mode reasoning Meta Loop into provider-neutral Subject topology operation and an independent content-bound observation.",
+  "requirementRefs": [
+    "artifacts/agent-loop/meta/mode-aware-prompt-assistance/requirements/resolve-mode-reasoning-assistance.requirement.json",
+    "artifacts/agent-loop/work/workflow-pattern-execution/requirements/operate-selected-workflow-pattern.requirement.json",
+    "artifacts/agent-loop/observation/subject-topology-operation/requirements/observe-subject-topology-operation.requirement.json"
+  ],
+  "componentCompositionRefs": [
+    "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json"
+  ],
+  "executionTopologyBindings": [
+    {
+      "id": "mode-reasoning-generator-validator",
+      "nodeId": "mode-reasoning-assistance",
+      "bindingScope": "loop_operation",
+      "componentCompositionRef": "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json",
+      "eligibleTopologies": [
+        {
+          "workflowPatternRef": "artifacts/loop-architecture/components/agentic-architecture/patterns/generator-validator/workflow-pattern.json",
+          "workflowPatternId": "generator_validator",
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/bounded-revision/coordination-policy.json",
+          "agentArchitectureRef": "artifacts/agents/execution-preparation/architectures/focused-preparation-generator-validator.json",
+          "topologyRequirement": "architecture_only",
+          "agentSwarmRef": null
+        }
+      ],
+      "requiredComponentOutputIds": [
+        "route-decision",
+        "mode-reasoning-control-decision",
+        "artifact-reuse-plan",
+        "dynamic-artifact-composition-plan",
+        "topology-requirement-decision",
+        "reusable-agent-swarm-candidates",
+        "selected-workflow-pattern",
+        "agentic-architecture-decision",
+        "topology-selection-decision",
+        "subject-operation-scope-binding",
+        "selected-agent-architecture",
+        "selected-agent-swarm",
+        "coordination-result",
+        "coordination-plan",
+        "swarm-agreement-decision",
+        "role-context-projection",
+        "workflow-orchestration-decision",
+        "execution-structure-admission-decision",
+        "reassessment-decision",
+        "topology-transition-decision",
+        "execution-shape-transition-decision"
+      ],
+      "activationPolicy": "select_qualified_compatible_topology_before_node_activation",
+      "closureRequirement": "topology_requirement_satisfied_and_required_coordination_closed",
+      "failurePolicy": "hold"
+    },
+    {
+      "id": "operation-control-supervisor",
+      "nodeId": "subject-operation",
+      "bindingScope": "loop_operation",
+      "componentCompositionRef": "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json",
+      "eligibleTopologies": [
+        {
+          "workflowPatternRef": "artifacts/loop-architecture/components/agentic-architecture/patterns/supervisor/workflow-pattern.json",
+          "workflowPatternId": "supervisor",
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/adaptive-supervision/coordination-policy.json",
+          "agentArchitectureRef": "artifacts/agents/agent-operation/architectures/workflow-pattern-operation.supervisor.json",
+          "topologyRequirement": "architecture_only",
+          "agentSwarmRef": null
+        }
+      ],
+      "requiredComponentOutputIds": [
+        "route-decision",
+        "mode-reasoning-control-decision",
+        "artifact-reuse-plan",
+        "dynamic-artifact-composition-plan",
+        "topology-requirement-decision",
+        "reusable-agent-swarm-candidates",
+        "selected-workflow-pattern",
+        "agentic-architecture-decision",
+        "topology-selection-decision",
+        "subject-operation-scope-binding",
+        "selected-agent-architecture",
+        "selected-agent-swarm",
+        "coordination-result",
+        "coordination-plan",
+        "swarm-agreement-decision",
+        "role-context-projection",
+        "workflow-orchestration-decision",
+        "execution-structure-admission-decision",
+        "reassessment-decision",
+        "topology-transition-decision",
+        "execution-shape-transition-decision"
+      ],
+      "activationPolicy": "select_qualified_compatible_topology_before_node_activation",
+      "closureRequirement": "topology_requirement_satisfied_and_required_coordination_closed",
+      "failurePolicy": "hold"
+    }
+  ],
+  "workflowInputs": [
+    {
+      "id": "accepted-composition-binding",
+      "payloadKind": "default-ai-execution-control-decision-bundle/v1",
+      "privacy": "metadata_only"
+    },
+    {
+      "id": "mode-reasoning-control-decision",
+      "payloadKind": "mode-reasoning-control-decision/v1",
+      "privacy": "metadata_only"
+    },
+    {
+      "id": "mode-reasoning-assistance-request",
+      "payloadKind": "mode-reasoning-assistance-request/v1",
+      "privacy": "metadata_only"
+    },
+    {
+      "id": "runtime-capability-binding",
+      "payloadKind": "subject-operation-runtime-capability-binding/v1",
+      "privacy": "runtime_private"
+    }
+  ],
+  "loopNodes": [
+    {
+      "id": "mode-reasoning-assistance",
+      "loopRef": "artifacts/agent-loop/meta/mode-aware-prompt-assistance/loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/meta/mode-aware-prompt-assistance/requirements/resolve-mode-reasoning-assistance.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/meta/mode-aware-prompt-assistance/loop.yaml#port:mode-reasoning-control-decision",
+        "artifacts/agent-loop/meta/mode-aware-prompt-assistance/loop.yaml#port:mode-reasoning-assistance-request"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/meta/mode-aware-prompt-assistance/loop.yaml#port:mode-reasoning-envelope"
+      ]
+    },
+    {
+      "id": "subject-operation",
+      "loopRef": "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/work/workflow-pattern-execution/requirements/operate-selected-workflow-pattern.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:accepted-composition-binding",
+        "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:runtime-capability-binding",
+        "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:mode-reasoning-envelope"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:subject-operation-request",
+        "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:workflow-pattern-execution-record",
+        "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:subject-topology-operation-receipt"
+      ]
+    },
+    {
+      "id": "operation-observation",
+      "loopRef": "artifacts/agent-loop/observation/subject-topology-operation/loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/observation/subject-topology-operation/requirements/observe-subject-topology-operation.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/observation/subject-topology-operation/loop.yaml#port:subject-topology-operation-receipt"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/observation/subject-topology-operation/loop.yaml#port:subject-topology-operation-observation"
+      ]
+    }
+  ],
+  "inputBindings": [
+    {
+      "id": "reasoning-control-to-meta-loop",
+      "workflowInputId": "mode-reasoning-control-decision",
+      "toNodeId": "mode-reasoning-assistance",
+      "toPortRef": "artifacts/agent-loop/meta/mode-aware-prompt-assistance/loop.yaml#port:mode-reasoning-control-decision"
+    },
+    {
+      "id": "reasoning-request-to-meta-loop",
+      "workflowInputId": "mode-reasoning-assistance-request",
+      "toNodeId": "mode-reasoning-assistance",
+      "toPortRef": "artifacts/agent-loop/meta/mode-aware-prompt-assistance/loop.yaml#port:mode-reasoning-assistance-request"
+    },
+    {
+      "id": "composition-to-operation",
+      "workflowInputId": "accepted-composition-binding",
+      "toNodeId": "subject-operation",
+      "toPortRef": "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:accepted-composition-binding"
+    },
+    {
+      "id": "runtime-to-operation",
+      "workflowInputId": "runtime-capability-binding",
+      "toNodeId": "subject-operation",
+      "toPortRef": "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:runtime-capability-binding"
+    }
+  ],
+  "entryNodeIds": ["mode-reasoning-assistance"],
+  "terminalNodeIds": ["operation-observation"],
+  "edges": [
+    {
+      "id": "mode-reasoning-to-subject-operation",
+      "fromNodeId": "mode-reasoning-assistance",
+      "fromPortRef": "artifacts/agent-loop/meta/mode-aware-prompt-assistance/loop.yaml#port:mode-reasoning-envelope",
+      "toNodeId": "subject-operation",
+      "toPortRef": "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:mode-reasoning-envelope",
+      "condition": "the exact selected-mode envelope is eligible current independently validated and bound to the same route mode state consumer and runtime owner",
+      "gateRefs": ["artifacts/gates/execution-preparation/semantic-context-fidelity/gate.json"],
+      "failurePolicy": "hold"
+    },
+    {
+      "id": "operation-to-observation",
+      "fromNodeId": "subject-operation",
+      "fromPortRef": "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:subject-topology-operation-receipt",
+      "toNodeId": "operation-observation",
+      "toPortRef": "artifacts/agent-loop/observation/subject-topology-operation/loop.yaml#port:subject-topology-operation-receipt",
+      "condition": "the exact Subject receipt is emitted as operated partial not-operated or not-required evidence",
+      "gateRefs": ["artifacts/gates/execution-preparation/semantic-context-fidelity/gate.json"],
+      "failurePolicy": "hold"
+    }
+  ],
+  "joins": [
+    {
+      "id": "mode-control-and-assistance-request",
+      "nodeId": "mode-reasoning-assistance",
+      "requiredEdgeIds": [],
+      "requiredInputBindingIds": [
+        "reasoning-control-to-meta-loop",
+        "reasoning-request-to-meta-loop"
+      ],
+      "policy": "all_required",
+      "unresolvedPolicy": "hold"
+    },
+    {
+      "id": "composition-runtime-and-mode-envelope",
+      "nodeId": "subject-operation",
+      "requiredEdgeIds": ["mode-reasoning-to-subject-operation"],
+      "requiredInputBindingIds": ["composition-to-operation", "runtime-to-operation"],
+      "policy": "all_required",
+      "unresolvedPolicy": "hold"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "mode-reasoning-envelope",
+      "producerNodeId": "mode-reasoning-assistance",
+      "portRef": "artifacts/agent-loop/meta/mode-aware-prompt-assistance/loop.yaml#port:mode-reasoning-envelope"
+    },
+    {
+      "id": "subject-operation-request",
+      "producerNodeId": "subject-operation",
+      "portRef": "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:subject-operation-request"
+    },
+    {
+      "id": "subject-topology-operation-receipt",
+      "producerNodeId": "subject-operation",
+      "portRef": "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:subject-topology-operation-receipt"
+    },
+    {
+      "id": "subject-topology-operation-observation",
+      "producerNodeId": "operation-observation",
+      "portRef": "artifacts/agent-loop/observation/subject-topology-operation/loop.yaml#port:subject-topology-operation-observation"
+    }
+  ],
+  "convergence": {
+    "requiredNodeIds": ["mode-reasoning-assistance", "subject-operation", "operation-observation"],
+    "requiredOutputIds": [
+      "mode-reasoning-envelope",
+      "subject-operation-request",
+      "subject-topology-operation-receipt",
+      "subject-topology-operation-observation"
+    ],
+    "terminalPolicy": "the exact mode envelope Subject receipt and independent observation are present or terminally held while routing acceptance and provider effects remain external",
+    "unresolvedPolicy": "emit_report_only_gap"
+  },
+  "guardrails": [
+    "no_runtime_state",
+    "no_implicit_authority",
+    "one_primary_loop_owner_per_requirement",
+    "no_package_semantic_owner",
+    "no_subject_operation_without_current_validated_mode_reasoning_envelope",
+    "no_prompt_body_private_reasoning_transcript_secret_or_runtime_handle",
+    "no_controller_provider_adapter_or_benchmark_verifier_as_subject_actor",
+    "no_coverage_ambient_or_controller_topology_as_subject_operation_scope",
+    "no_provider_reconstructed_role_context_outside_the_native_projection",
+    "no_runtime_fabricated_subject_communication_packet_without_actor_declaration",
+    "no_user_software_agent_or_human_agent_semantic_boundary_consumption_without_exact_requirement_context_decision_receiver_acknowledgement_and_open_semantic_context_fidelity_gate",
+    "no_coordination_transport_or_session_acknowledgement_as_semantic_context_acknowledgement_without_an_explicit_typed_join",
+    "no_addressed_handoff_without_target_role_consumption_evidence",
+    "no_selected_or_successful_claim_as_operated_without_content_bound_subject_packets",
+    "no_observation_as_acceptance_or_provider_effect",
+    "no_workflow_level_unbounded_retry"
+  ]
+}

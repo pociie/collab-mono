@@ -7,7 +7,7 @@
   },
   "selectedPlan": "docs/plan/agent-operation/six-mode-transition-governance/six-mode-transition-governance-roadmap.md",
   "selectedPhase": "phase-1-transition-contract-and-deterministic-evaluation",
-  "contract": "artifacts/loop-architecture/package/ai-execution-mode-transition-contract/README.md",
+  "contract": "artifacts/agent-loop/meta/mode-aware-prompt-assistance/mode-transition/contract.md",
   "knowledge": "knowledge:operation:ai-execution-mode-transition-governance",
   "scope": "report_only_six_mode_operating_shape_transition",
   "excluded": [

@@ -63,7 +63,7 @@
       "publicSocketPayloadImpact": "unchanged",
       "evidenceRefs": [
         "docs/plan/harness/harness-loop-phase-lifecycle-hardening-acceptance-review.md",
-        "artifacts/loop-architecture/package/harness-phase-contract/examples/lifecycle-hardening-transition-decision-example.json"
+        "artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/examples/lifecycle-hardening-transition-decision-example.json"
       ]
     },
     {

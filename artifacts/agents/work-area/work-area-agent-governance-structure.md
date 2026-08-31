@@ -91,12 +91,12 @@ declarations. Boilerplate scripts remain inert source assets.
 ## Validation
 
 ```sh
-python3 artifacts/loop-architecture/package/agent-capability-package/scripts/check_agent_capability_package.py \
+python3 artifacts/agents/spec/capability-package/scripts/check_agent_capability_package.py \
   --package artifacts/agents/work-area --strict
-node artifacts/loop-architecture/scripts/check_agent_composition.cjs --json
+node artifacts/agents/spec/scripts/check_agent_composition.cjs --json
 ```
 
 Changes require review of the common
-[capability package contract](../../loop-architecture/package/agent-capability-package/README.md),
-[agent configuration governance](../../loop-architecture/core/agent-configuration-governance.md),
-and [tool integration governance](../../loop-architecture/core/tool-integration-governance.md).
+[capability package contract](../spec/capability-package/contract.md),
+[agent configuration governance](../spec/agent-configuration-governance.md),
+and [tool capability resolution governance](../../agent-loop/execution-preparation/tool-capability-resolution/governance.md).

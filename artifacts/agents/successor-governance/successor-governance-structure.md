@@ -25,10 +25,10 @@ Persona shapes stance, communication, evidence selection, and bounded task
 preferences. It never becomes an identity, participant response, competence
 credential, permission, approval, or acceptance receipt.
 
-For the current one-person environment, a projection may name
-`engineering-user:judangs` and retain declared single-user preferences. A
+For a one-person environment, an instance projection may name one
+`engineering-user:*` subject and retain explicitly declared single-user preferences. A
 synthetic persona supports only synthetic scenario testing. A descriptive
-self-pilot claim requires an actual response from judangs, a current consent
+self-pilot claim requires an actual response from that participant, a current consent
 and data-treatment decision, and a distinct facilitator record.
 
 ## Package Layout
@@ -74,7 +74,7 @@ lifecycle transition.
 ## Relationships
 
 - [Successor Agent Operation](./references/successor-agent-operation.md)
-- [Successor Activation Contract](../../loop-architecture/package/successor-activation-contract/README.md)
-- [Completion And Successor Governance](../../loop-architecture/core/completion-and-successor-governance.md)
+- [Successor Activation Contract](../../agent-loop/work/successor-activation/contract.md)
+- [Completion And Successor Governance](../../agent-loop/work/successor-activation/completion-and-successor-governance.md)
 - [Agent Role, Persona, And Dynamic Composition](../../knowledge/operations/agent-role-persona-and-dynamic-composition.md)
-- [Prompt Engineering Contract](../../loop-architecture/package/prompt-engineering-contract/README.md)
+- [Prompt Engineering Contract](../../agent-loop/execution-preparation/prompt-assistance/README.md)

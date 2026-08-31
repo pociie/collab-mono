@@ -1,0 +1,71 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:reusable-agent-swarm-extraction",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/component.json",
+  "purpose": "Extract qualified reusable Agent Swarm candidates and normalized pattern-local agreement-policy digests from distributed native descriptors before topology pair selection.",
+  "researchRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/research/reusable-agent-swarm-extraction.research.json",
+  "requirementRefs": [
+    "swarm:source-integrity",
+    "swarm:pattern-compatibility",
+    "swarm:runtime-qualification",
+    "swarm:non-authority"
+  ],
+  "mechanismClass": "exact_constraint_filter",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/reusable-agent-swarm-extraction/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/reusable-agent-swarm-extraction/schemas/output.schema.json",
+  "invariants": [
+    "candidate meaning comes from one native Agent Swarm and its referenced Agent Architecture",
+    "supported Agent Swarm descriptor generations v1 v2 and v3 remain explicit candidate metadata rather than being silently omitted by discovery",
+    "each Workflow-pattern coordination-policy and normalized agreement-policy digest remains intact and is checked before cost",
+    "qualification evidence references survive candidate projection",
+    "repository presence never proves availability or qualification",
+    "the projection creates no assignment authority or runtime worker"
+  ],
+  "decisionSteps": [
+    "validate exact descriptor, architecture, availability, and qualification observations",
+    "derive activatable responsibility classes from the coordinator and bounded member roles",
+    "reject stale, unqualified, mismatched, uncovered, or pattern-incompatible descriptors",
+    "emit normalized candidates and agreement-policy digests in stable artifact-reference order for topology selection"
+  ],
+  "failureStates": [
+    "descriptor and Agent Architecture references do not match",
+    "declared responsibilities differ from the activatable architecture roles",
+    "Workflow pattern lacks its exact matching coordination policy binding",
+    "availability or qualification is unknown"
+  ],
+  "stopConditions": [
+    "one or more qualified candidates are projected",
+    "every descriptor is rejected with typed reasons",
+    "input identity or shape is invalid"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/reusable-agent-swarm-extraction/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/reusable-agent-swarm-extraction/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/reusable-agent-swarm-extraction/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 5
+  },
+  "fallbackDisposition": "require_context",
+  "promotionBoundary": "A runtime adapter must still discover exact descriptors, run family checkers, and prove current availability and qualification.",
+  "runtimeStateStored": false
+}

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/algorithms/population-settlement-accounting/output.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "queueId",
+    "queueRevision",
+    "eventCursor",
+    "eventHeadSha256",
+    "populationPlanRef",
+    "populationPlanSha256",
+    "populationCount",
+    "pendingItemIds",
+    "activeItemIds",
+    "terminalItemIds",
+    "executedItemIds",
+    "heldWithoutAttemptItemIds",
+    "terminalCounts",
+    "populationDispositionComplete",
+    "executionComplete",
+    "populationComplete",
+    "nextAction",
+    "diagnosticCodes",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "population-settlement-accounting-decision/v1" },
+    "queueId": { "type": "string", "minLength": 1 },
+    "queueRevision": { "type": "string", "minLength": 1 },
+    "eventCursor": { "type": "integer", "minimum": 0 },
+    "eventHeadSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "populationPlanRef": { "type": "string", "minLength": 1 },
+    "populationPlanSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "populationCount": { "type": "integer", "minimum": 1 },
+    "pendingItemIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "activeItemIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "terminalItemIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "executedItemIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "heldWithoutAttemptItemIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "terminalCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cancelled", "completed", "failed", "held"],
+      "properties": {
+        "cancelled": { "type": "integer", "minimum": 0 },
+        "completed": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "held": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "populationDispositionComplete": { "type": "boolean" },
+    "executionComplete": { "type": "boolean" },
+    "populationComplete": { "type": "boolean" },
+    "nextAction": {
+      "enum": [
+        "continue_claiming",
+        "await_active_settlement",
+        "await_reentry",
+        "population_complete"
+      ]
+    },
+    "diagnosticCodes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "authorityEffect": { "const": "none" }
+  }
+}

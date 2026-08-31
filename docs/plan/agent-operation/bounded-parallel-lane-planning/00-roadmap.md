@@ -16,7 +16,7 @@ placement but does not create either one.
 - `artifacts/loop-architecture/core/distributed-work-coordination-governance.md`
 - `artifacts/loop-architecture/core/plan-execution-efficiency-governance.md`
 - `artifacts/loop-architecture/core/semantic-contribution-integration-governance.md`
-- `artifacts/agent-loop/operation/issue-worktree-orchestration/loop.yaml`
+- `artifacts/agent-loop/work/issue-worktree-orchestration/loop.yaml`
 
 ## Phase Order
 

@@ -1,5 +1,6 @@
 schema: harness-loop/v1
 id: plan-execution-readiness
+purposeClass: document
 status: report_only
 readinessContractVersion: plan-execution-readiness/v2
 
@@ -33,11 +34,12 @@ frameworkRefs:
 entrypoint:
   structure: artifacts/agent-loop/document/plan-execution-readiness/plan-execution-readiness-governance-structure.md
   skill: artifacts/agent-loop/document/plan-execution-readiness/skill/plan-execution-readiness-review/SKILL.md
+  reusableOperationSkill: artifacts/agent-loop/document/plan-execution-readiness/skill/reusable-plan-operation-extraction/SKILL.md
 
 fixedAgents: []
 
 agentComposition:
-  frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
+  frameworkCatalogRef: artifacts/agents/spec/policy/agent-responsibility.policy.json
   projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
   contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
   coordinatorMode: coordination_and_integration
@@ -126,7 +128,7 @@ collaborationContract:
     freshnessRequired: true
     broaderDiscovery: context_request_only
   communicationPolicies:
-    vocabularyRef: artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-communication-policy-vocabulary.json
+    vocabularyRef: artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-communication-policy-vocabulary.json
     expectedResponseRequired: true
     causalEventTraceRequired: true
   handoffPolicies:
@@ -167,6 +169,7 @@ phaseInference:
 dynamicDiscovery:
   allowedAt:
     - loop_start
+    - reusable_plan_operation_extraction
     - readiness_review
     - active_slice_uncertain
     - baseline_failure
@@ -176,6 +179,8 @@ dynamicDiscovery:
   skillDiscovery: allowed
   constraints:
     - derive_one_active_slice_before_execution
+    - phase_independent_plan_reuse_binds_current_native_owners_before_routing
+    - phase_history_cannot_select_current_structure
     - no_full_history_propagation_by_default
     - no_parallelism_without_distinct_outputs
     - one_canonical_execution_ledger
@@ -191,14 +196,17 @@ dynamicDiscovery:
     - commit_authority_is_explicit
     - preserve_rejection_dissent_and_non_selection
     - validation_retries_use_smallest_invalidated_scope
+    - in_flight_requirements_are_classified_as_phase_local_plan_wide_successor_or_separate_before_document_update
+    - active_phase_contract_changes_replace_the_phase_fingerprint_and_return_to_readiness_and_six_mode_reassessment
     - report_only_until_lifecycle_hardening
 
 sourceEvidence:
   discoveredAtRuntime:
     - latest user request
     - selected plan and related roadmap documents
+    - reusable plan-wide bindings and bounded objective ids
     - governing repository and module instructions
-    - current worktree and branch state
+    - current worktree branch structure digest and native responsibility owners
     - relevant source, test, configuration, and validation commands
     - existing baseline failures and mutable resource ownership
     - required execution tool capability and completion semantics
@@ -206,11 +214,14 @@ sourceEvidence:
 
 toolBindings:
   reportOnly:
-    - artifacts/loop-architecture/scripts/review_plan_readiness.py
+    - artifacts/agent-loop/document/plan-execution-readiness/reusable-operation-extraction/scripts/resolve_reusable_plan_operation.py
+    - artifacts/agent-loop/document/plan-execution-readiness/scripts/review_plan_readiness.py
     - artifacts/agent-loop/document/plan-execution-readiness/scripts/check_readiness_contract.cjs
+    - artifacts/agent-loop/document/plan-execution-readiness/inflight-requirement-scope/scripts/classify_inflight_requirement_scope.py
 
 outputs:
   expected:
+    - phase-independent reusable plan operation resolution with current owner bindings and prior-evidence dispositions
     - generation handoff verification
     - source evidence index
     - analyzer signal report
@@ -231,4 +242,5 @@ outputs:
     - coordinator readiness decision
     - readiness artifact ref for the plan or active work order
     - revision feedback when the decision is rescope
+    - in-flight requirement scope decision separating active phase plan-wide successor and separate-workstream document actions
     - workflow candidate when parallel work is justified

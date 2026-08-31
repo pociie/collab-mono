@@ -160,7 +160,7 @@ and current constraint model.
 | `source:bazel:skyframe`                | owner-document   | [Bazel Skyframe](https://bazel.build/reference/skyframe)                                                                                                                                     | official Bazel documentation observed 2026-08-14  | immutable keyed dependency DAG and incremental evaluation | build graph semantics differ from work assignment               |
 | `source:git:commit-graph`              | owner-document   | [Git commit-graph format](https://git-scm.com/docs/commit-graph-format.html)                                                                                                                 | official Git documentation observed 2026-08-14    | parent graph, generation and changed-path Bloom filters   | acceleration data can be incomplete or false-positive           |
 | `source:google:or-tools`               | owner-document   | [OR-Tools constraint optimization](https://developers.google.com/optimization/cp/) and [job-shop scheduling](https://developers.google.com/optimization/scheduling/job_shop)                 | official Google documentation observed 2026-08-14 | precedence, no-overlap and richer constraint scheduling   | solver result is only as complete as the model                  |
-| `source:local:request-contract`        | owner-document   | [Worktree Request Coordination Contract](../../loop-architecture/package/worktree-request-coordination-contract.md)                                                                          | repository candidate 2026-08-14                   | current conflict, intent and candidate semantics          | report-only and under revision                                  |
+| `source:local:request-contract`        | owner-document   | [Worktree Request Coordination Contract](../../agent-loop/work/shared-worktree-coordination/worktree-request-coordination-contract.md)                                                       | repository candidate 2026-08-14                   | current conflict, intent and candidate semantics          | report-only and under revision                                  |
 
 ## Verification Record
 
@@ -203,7 +203,7 @@ and current constraint model.
 - `knowledge:source:network-control-plane-conflict-propagation-models`
 - `knowledge:operation:worktree-multi-session-request-coordination`
 - `knowledge:operation:event-driven-orchestration`
-- [Work Coordination Graph Contract](../../loop-architecture/package/work-coordination-graph-contract.md)
+- [Work Coordination Graph Contract](../../agent-loop/work/issue-worktree-orchestration/work-coordination-graph-contract.md)
 - [Graph Coordination Operating Model Plan](../../../docs/plan/agent-operation/worktree-request-coordination/graph-coordination-operating-model-plan.md)
 
 ## Retrieval Cues

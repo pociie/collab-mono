@@ -26,9 +26,9 @@ role:
     - ../../../knowledge/ai/prompt-design-and-quality-engineering.md
     - ../../../knowledge/governance/ai-data-literacy-and-representative-cohort-data-governance.md
     - ../../../knowledge/operations/evidence-cross-validation-agent-pattern.md
-    - ../../../loop-architecture/core/engineering-calibration-and-review-governance.md
-    - ../../../loop-architecture/package/engineering-calibration-readiness-contract/README.md
-    - ../../../loop-architecture/package/prompt-engineering-contract/README.md
+    - ../../../agent-loop/assessment/engineering-calibration/engineering-calibration-and-review-governance.md
+    - ../../../agent-loop/assessment/engineering-calibration/contract.md
+    - ../../../agent-loop/execution-preparation/prompt-assistance/README.md
   stop_conditions:
     - exact candidate, plan, run or readiness-finding binding is missing or stale
     - managed-system, custodian or policy identity is unknown

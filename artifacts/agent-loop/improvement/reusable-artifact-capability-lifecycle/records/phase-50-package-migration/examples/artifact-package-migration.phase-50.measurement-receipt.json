@@ -1,0 +1,361 @@
+{
+  "kind": "artifact-package-migration-measurement-receipt/v1",
+  "status": "derived_report_only",
+  "authorityEffect": "none",
+  "subject": {
+    "baseCommit": "e935166f969a0d39a287bfbad4bd1a636166c721",
+    "baseTree": "72cf3b9c3a65103c7fe8020335e4cc721c835314",
+    "targetCommit": "d4c59de9e975d70ca55f3f3322f04dc8adbf5a1a",
+    "targetTree": "38129267437e4ef7b0177da71786f9a9071934bd"
+  },
+  "candidateStorage": {
+    "candidateRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/records/phase-50-package-migration/examples/artifact-package-migration.phase-50.candidate.json",
+    "contentDigest": "sha256:cbc75235ab1c3ddb8e9c250e26543b61fd478c1fa08903e0fc1209438927a722",
+    "bytes": 362755,
+    "recursivePropertyCount": 5969,
+    "generatedOutputCount": 3,
+    "budget": {
+      "maximumBytes": 375000,
+      "maximumRecursivePropertyCount": 6000,
+      "baselineBytes": 490298,
+      "baselineRecursivePropertyCount": 8055
+    }
+  },
+  "relocationSlices": {
+    "slice:documentation-progressive-disclosure": {
+      "derivation": {
+        "baseCommit": "e935166f969a0d39a287bfbad4bd1a636166c721",
+        "targetCommit": "d4c59de9e975d70ca55f3f3322f04dc8adbf5a1a",
+        "scanRoots": ["artifacts", "config", "docs", "governance"],
+        "exactPathNeedles": [
+          "artifacts/loop-architecture/evidence/documentation-progressive-disclosure/architecture-review.md",
+          "artifacts/loop-architecture/evidence/documentation-progressive-disclosure/improvement-plan.md"
+        ],
+        "readerDefinition": "unique tracked files containing an exact path, excluding the referenced source/destination file itself"
+      },
+      "before": {
+        "files": 2,
+        "bytes": 11748,
+        "recursiveObjectProperties": 0,
+        "payloadBytes": 11748,
+        "exactReferenceReaderCount": 5,
+        "exactReferenceReaderRefs": [
+          "artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json",
+          "artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-overrides.json",
+          "artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/deprecated-artifact-root-baseline.json",
+          "artifacts/loop-architecture/registry/by-admission.md",
+          "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/00-roadmap.md"
+        ],
+        "legacyRootPresence": true
+      },
+      "after": {
+        "files": 2,
+        "bytes": 11748,
+        "recursiveObjectProperties": 0,
+        "payloadBytes": 11748,
+        "exactReferenceReaderCount": 6,
+        "exactReferenceReaderRefs": [
+          "artifacts/loop-architecture/package/artifact-package-migration-contract/examples/artifact-package-migration.phase-50.candidate.json",
+          "artifacts/loop-architecture/package/artifact-package-migration-contract/scripts/artifact_package_migration_model.cjs",
+          "artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json",
+          "artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-overrides.json",
+          "artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/deprecated-artifact-root-baseline.json",
+          "artifacts/loop-architecture/registry/by-lifecycle.md"
+        ],
+        "legacyRootPresence": false,
+        "liveLegacyReferenceCount": 0,
+        "allowedHistoricalAndGuardExceptions": [
+          {
+            "ref": "artifacts/loop-architecture/package/artifact-package-migration-contract/examples/artifact-package-migration.phase-50.candidate.json",
+            "classification": "migration_contract_guard",
+            "targetBlobSha1": "41466f250875a7ccc43d75bf844e40c04fb2adeb",
+            "targetContentDigest": "sha256:d4180e7d8836149d3f80b4f526d70f77a423d51594a97860917c552b78e68614"
+          },
+          {
+            "ref": "artifacts/loop-architecture/package/artifact-package-migration-contract/scripts/artifact_package_migration_model.cjs",
+            "classification": "migration_contract_guard",
+            "targetBlobSha1": "bb54745ed297d6f6fe3cd13299900ed54fc3907b",
+            "targetContentDigest": "sha256:b25ecf2499be7a481c61a8be7c184ef7c0940197084a702dba7fc81fb12cb04e"
+          },
+          {
+            "ref": "artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/deprecated-artifact-root-baseline.json",
+            "classification": "historical_state_guard",
+            "targetBlobSha1": "befa7b4e060dba915932f49e8cd453d7ab89562b",
+            "targetContentDigest": "sha256:d34165e991df73f580e4ce877269529f5b37979a662f61c4a81037a6e2f12c12"
+          },
+          {
+            "ref": "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/00-roadmap.md",
+            "classification": "historical_plan",
+            "targetBlobSha1": "e37e5e6027dda5674fb58ab3f6ac48acfb3125e1",
+            "targetContentDigest": "sha256:b35118eb95ad56965eab01bcc9d85134b60a8995710f391232c3dd3212b2181a"
+          }
+        ]
+      },
+      "contentDigestDeduplication": {
+        "status": "observed",
+        "relocationPairCount": 2,
+        "byteIdenticalPairCount": 2,
+        "uniqueContentDigestCount": 2,
+        "runtimeCacheClaimed": false
+      }
+    },
+    "slice:project-knowledge-review-evidence": {
+      "derivation": {
+        "baseCommit": "e935166f969a0d39a287bfbad4bd1a636166c721",
+        "targetCommit": "d4c59de9e975d70ca55f3f3322f04dc8adbf5a1a",
+        "scanRoots": ["artifacts", "config", "docs", "governance"],
+        "exactPathNeedles": [
+          "artifacts/review/project-knowledge-operation/non-runtime-candidate-v1.metadata.json",
+          "artifacts/review/project-knowledge-operation/non-runtime-candidate-v1.sha256",
+          "artifacts/review/project-knowledge-operation/non-runtime-candidate-v2.metadata.json",
+          "artifacts/review/project-knowledge-operation/non-runtime-candidate-v2.sha256",
+          "artifacts/review/project-knowledge-operation/non-runtime-candidate-v3.metadata.json",
+          "artifacts/review/project-knowledge-operation/non-runtime-candidate-v3.sha256"
+        ],
+        "readerDefinition": "unique tracked files containing an exact path, excluding the referenced source/destination file itself"
+      },
+      "before": {
+        "files": 6,
+        "bytes": 36569,
+        "recursiveObjectProperties": 43,
+        "payloadBytes": 36569,
+        "exactReferenceReaderCount": 10,
+        "exactReferenceReaderRefs": [
+          "artifacts/knowledge/operations/knowledge-catalog-corpus-lifecycle.md",
+          "artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json",
+          "artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/deprecated-artifact-root-baseline.json",
+          "artifacts/loop-architecture/registry/by-admission.md",
+          "artifacts/review/project-knowledge-operation/non-runtime-candidate-v1.metadata.json",
+          "artifacts/review/project-knowledge-operation/non-runtime-candidate-v2.metadata.json",
+          "artifacts/review/project-knowledge-operation/non-runtime-candidate-v3.metadata.json",
+          "docs/reference/systems/project-knowledge-retrieval-baseline.md",
+          "docs/report/project-knowledge-operation/independent-review-results-v2.md",
+          "docs/report/project-knowledge-operation/non-runtime-candidate-review-packet.md"
+        ],
+        "legacyRootPresence": true
+      },
+      "after": {
+        "files": 6,
+        "bytes": 36569,
+        "recursiveObjectProperties": 43,
+        "payloadBytes": 36569,
+        "exactReferenceReaderCount": 5,
+        "exactReferenceReaderRefs": [
+          "artifacts/knowledge/operations/knowledge-catalog-corpus-lifecycle.md",
+          "artifacts/loop-architecture/package/artifact-package-migration-contract/examples/artifact-package-migration.phase-50.candidate.json",
+          "artifacts/loop-architecture/package/artifact-package-migration-contract/scripts/artifact_package_migration_model.cjs",
+          "artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/deprecated-artifact-root-baseline.json",
+          "docs/reference/systems/project-knowledge-retrieval-baseline.md"
+        ],
+        "legacyRootPresence": false,
+        "liveLegacyReferenceCount": 0,
+        "allowedHistoricalAndGuardExceptions": [
+          {
+            "ref": "artifacts/loop-architecture/package/artifact-package-migration-contract/examples/artifact-package-migration.phase-50.candidate.json",
+            "classification": "migration_contract_guard",
+            "targetBlobSha1": "41466f250875a7ccc43d75bf844e40c04fb2adeb",
+            "targetContentDigest": "sha256:d4180e7d8836149d3f80b4f526d70f77a423d51594a97860917c552b78e68614"
+          },
+          {
+            "ref": "artifacts/loop-architecture/package/artifact-package-migration-contract/scripts/artifact_package_migration_model.cjs",
+            "classification": "migration_contract_guard",
+            "targetBlobSha1": "bb54745ed297d6f6fe3cd13299900ed54fc3907b",
+            "targetContentDigest": "sha256:b25ecf2499be7a481c61a8be7c184ef7c0940197084a702dba7fc81fb12cb04e"
+          },
+          {
+            "ref": "artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/deprecated-artifact-root-baseline.json",
+            "classification": "historical_state_guard",
+            "targetBlobSha1": "befa7b4e060dba915932f49e8cd453d7ab89562b",
+            "targetContentDigest": "sha256:d34165e991df73f580e4ce877269529f5b37979a662f61c4a81037a6e2f12c12"
+          },
+          {
+            "ref": "docs/report/project-knowledge-operation/review-evidence/non-runtime-candidate-v1.metadata.json",
+            "classification": "immutable_relocated_subject",
+            "targetBlobSha1": "ff6e31d5f003a40bff0b51b630485448a6a9fd1f",
+            "targetContentDigest": "sha256:82e2b8c588449172c037d0dca24cdf2829ff04ef29fe15be4b417703b02539c9"
+          },
+          {
+            "ref": "docs/report/project-knowledge-operation/review-evidence/non-runtime-candidate-v2.metadata.json",
+            "classification": "immutable_relocated_subject",
+            "targetBlobSha1": "13512e9b632064e2fbbae47e0c114f84ac795129",
+            "targetContentDigest": "sha256:37632f848a2cd7bcca878f5546cf9618ec2e9fd4f7f0211adc0c4a531593a983"
+          },
+          {
+            "ref": "docs/report/project-knowledge-operation/review-evidence/non-runtime-candidate-v3.metadata.json",
+            "classification": "immutable_relocated_subject",
+            "targetBlobSha1": "d960419632c4afff8c81b83812491775abd8ca0e",
+            "targetContentDigest": "sha256:edafbe51e4de7ecd09adae62fac0e895ac8e0fe2356244b5aded90243bb7a66f"
+          }
+        ]
+      },
+      "contentDigestDeduplication": {
+        "status": "observed",
+        "relocationPairCount": 6,
+        "byteIdenticalPairCount": 6,
+        "uniqueContentDigestCount": 6,
+        "runtimeCacheClaimed": false
+      }
+    }
+  },
+  "unavailableMeasurements": [
+    {
+      "sliceId": "slice:documentation-progressive-disclosure",
+      "metricId": "lookupHops",
+      "status": "unavailable",
+      "value": null,
+      "limitation": "no runtime lookup trace was executed for the frozen historical readers"
+    },
+    {
+      "sliceId": "slice:documentation-progressive-disclosure",
+      "metricId": "parseOperations",
+      "status": "unavailable",
+      "value": null,
+      "limitation": "static repository evidence does not observe runtime parse operations"
+    },
+    {
+      "sliceId": "slice:documentation-progressive-disclosure",
+      "metricId": "hashOperations",
+      "status": "unavailable",
+      "value": null,
+      "limitation": "static repository evidence does not observe consumer hash operations"
+    },
+    {
+      "sliceId": "slice:documentation-progressive-disclosure",
+      "metricId": "checkOperations",
+      "status": "unavailable",
+      "value": null,
+      "limitation": "no comparable before-and-after operation trace exists"
+    },
+    {
+      "sliceId": "slice:documentation-progressive-disclosure",
+      "metricId": "generatedOutputCount",
+      "status": "unavailable",
+      "value": null,
+      "limitation": "the historical slices do not declare a comparable generated-output boundary"
+    },
+    {
+      "sliceId": "slice:documentation-progressive-disclosure",
+      "metricId": "compatibilityBranches",
+      "status": "unavailable",
+      "value": null,
+      "limitation": "source references do not prove executed compatibility branches"
+    },
+    {
+      "sliceId": "slice:documentation-progressive-disclosure",
+      "metricId": "operatorMaintenance",
+      "status": "unavailable",
+      "value": null,
+      "limitation": "no bounded operator task/observation population was collected"
+    },
+    {
+      "sliceId": "slice:documentation-progressive-disclosure",
+      "metricId": "adapterCost",
+      "status": "unavailable",
+      "value": null,
+      "limitation": "no accepted unit or bounded adapter observation exists"
+    },
+    {
+      "sliceId": "slice:documentation-progressive-disclosure",
+      "metricId": "legacyCost",
+      "status": "unavailable",
+      "value": null,
+      "limitation": "no accepted unit or bounded legacy-reader observation exists"
+    },
+    {
+      "sliceId": "slice:documentation-progressive-disclosure",
+      "metricId": "rollbackCost",
+      "status": "unavailable",
+      "value": null,
+      "limitation": "Git recoverability is proven but rollback effort was not executed or measured"
+    },
+    {
+      "sliceId": "slice:documentation-progressive-disclosure",
+      "metricId": "coldWarmWallCpuRss",
+      "status": "unavailable",
+      "value": null,
+      "limitation": "no bounded cold/warm execution receipt was collected for this static relocation"
+    },
+    {
+      "sliceId": "slice:project-knowledge-review-evidence",
+      "metricId": "lookupHops",
+      "status": "unavailable",
+      "value": null,
+      "limitation": "no runtime lookup trace was executed for the frozen historical readers"
+    },
+    {
+      "sliceId": "slice:project-knowledge-review-evidence",
+      "metricId": "parseOperations",
+      "status": "unavailable",
+      "value": null,
+      "limitation": "static repository evidence does not observe runtime parse operations"
+    },
+    {
+      "sliceId": "slice:project-knowledge-review-evidence",
+      "metricId": "hashOperations",
+      "status": "unavailable",
+      "value": null,
+      "limitation": "static repository evidence does not observe consumer hash operations"
+    },
+    {
+      "sliceId": "slice:project-knowledge-review-evidence",
+      "metricId": "checkOperations",
+      "status": "unavailable",
+      "value": null,
+      "limitation": "no comparable before-and-after operation trace exists"
+    },
+    {
+      "sliceId": "slice:project-knowledge-review-evidence",
+      "metricId": "generatedOutputCount",
+      "status": "unavailable",
+      "value": null,
+      "limitation": "the historical slices do not declare a comparable generated-output boundary"
+    },
+    {
+      "sliceId": "slice:project-knowledge-review-evidence",
+      "metricId": "compatibilityBranches",
+      "status": "unavailable",
+      "value": null,
+      "limitation": "source references do not prove executed compatibility branches"
+    },
+    {
+      "sliceId": "slice:project-knowledge-review-evidence",
+      "metricId": "operatorMaintenance",
+      "status": "unavailable",
+      "value": null,
+      "limitation": "no bounded operator task/observation population was collected"
+    },
+    {
+      "sliceId": "slice:project-knowledge-review-evidence",
+      "metricId": "adapterCost",
+      "status": "unavailable",
+      "value": null,
+      "limitation": "no accepted unit or bounded adapter observation exists"
+    },
+    {
+      "sliceId": "slice:project-knowledge-review-evidence",
+      "metricId": "legacyCost",
+      "status": "unavailable",
+      "value": null,
+      "limitation": "no accepted unit or bounded legacy-reader observation exists"
+    },
+    {
+      "sliceId": "slice:project-knowledge-review-evidence",
+      "metricId": "rollbackCost",
+      "status": "unavailable",
+      "value": null,
+      "limitation": "Git recoverability is proven but rollback effort was not executed or measured"
+    },
+    {
+      "sliceId": "slice:project-knowledge-review-evidence",
+      "metricId": "coldWarmWallCpuRss",
+      "status": "unavailable",
+      "value": null,
+      "limitation": "no bounded cold/warm execution receipt was collected for this static relocation"
+    }
+  ],
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "sorted-json-without-integrity-digest/v1",
+    "digest": "sha256:8ec5ecce8b19f1919dc9019b1c71635e9be4fe55438a539f7275ee84c2cf2f7b"
+  }
+}

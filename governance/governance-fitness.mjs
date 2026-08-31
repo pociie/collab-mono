@@ -226,7 +226,7 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/team-work-admission-contract/tests/test_team_work_admission.py',
+      'artifacts/agent-loop/work/issue-worktree-orchestration/team-work-admission/tests/test_team_work_admission.py',
     ],
   },
   {
@@ -235,7 +235,7 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/knowledge-context-contract/scripts/test_check_knowledge_contract.py',
+      'artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/scripts/test_check_knowledge_contract.py',
     ],
   },
   {
@@ -244,11 +244,11 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/knowledge-context-contract/scripts/check_knowledge_contract.py',
+      'artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/scripts/check_knowledge_contract.py',
       '--context',
-      'artifacts/loop-architecture/package/knowledge-context-contract/examples/task-context-v2.example.json',
+      'artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/examples/task-context-v2.example.json',
       '--change-set',
-      'artifacts/loop-architecture/package/knowledge-context-contract/examples/knowledge-change-set.example.json',
+      'artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/examples/knowledge-change-set.example.json',
       '--strict',
     ],
   },
@@ -258,9 +258,9 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/knowledge-context-contract/scripts/check_knowledge_contract.py',
+      'artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/scripts/check_knowledge_contract.py',
       '--context',
-      'artifacts/loop-architecture/package/knowledge-context-contract/examples/knowledge-projection.example.json',
+      'artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/examples/knowledge-projection.example.json',
       '--strict',
     ],
   },
@@ -270,11 +270,11 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/knowledge-context-contract/scripts/check_knowledge_contract.py',
+      'artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/scripts/check_knowledge_contract.py',
       '--projection',
-      'artifacts/loop-architecture/package/knowledge-context-contract/examples/knowledge-projection.example.json',
+      'artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/examples/knowledge-projection.example.json',
       '--context',
-      'artifacts/loop-architecture/package/knowledge-context-contract/examples/execution-context.example.json',
+      'artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/examples/execution-context.example.json',
       '--strict',
     ],
   },
@@ -284,8 +284,8 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/dynamic-agent-composition-contract/scripts/check_dynamic_agent_blueprint.cjs',
-      'artifacts/loop-architecture/package/dynamic-agent-composition-contract/examples/dynamic-agent-blueprint.example.json',
+      'artifacts/agents/spec/dynamic-agent-composition/scripts/check_dynamic_agent_blueprint.cjs',
+      'artifacts/agents/spec/dynamic-agent-composition/examples/dynamic-agent-blueprint.example.json',
     ],
   },
   {
@@ -295,7 +295,7 @@ const checks = [
     command: [
       'node',
       '--test',
-      'artifacts/loop-architecture/package/dynamic-agent-composition-contract/scripts/test_check_dynamic_agent_blueprint.cjs',
+      'artifacts/agents/spec/dynamic-agent-composition/scripts/test_check_dynamic_agent_blueprint.cjs',
     ],
   },
   {
@@ -304,8 +304,8 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/prompt-engineering-contract/scripts/check_prompt_engineering_contract.py',
-      'artifacts/loop-architecture/package/prompt-engineering-contract/examples/prompt-engineering-contract.example.json',
+      'artifacts/agent-loop/execution-preparation/prompt-assistance/scripts/check_prompt_engineering_contract.py',
+      'artifacts/agent-loop/execution-preparation/prompt-assistance/examples/prompt-engineering-contract.example.json',
     ],
   },
   {
@@ -314,7 +314,7 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/prompt-engineering-contract/scripts/test_check_prompt_engineering_contract.py',
+      'artifacts/agent-loop/execution-preparation/prompt-assistance/scripts/test_check_prompt_engineering_contract.py',
     ],
   },
   {
@@ -324,7 +324,7 @@ const checks = [
     command: [
       'node',
       '--test',
-      'artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/test_check_agent_review_architecture.cjs',
+      'artifacts/agent-loop/assessment/agent-review/scripts/test_check_agent_review_architecture.cjs',
     ],
   },
   {
@@ -333,8 +333,8 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/check_agent_review_architecture.cjs',
-      'artifacts/loop-architecture/package/agent-review-architecture-contract/examples/multi-lens-review.example.json',
+      'artifacts/agent-loop/assessment/agent-review/scripts/check_agent_review_architecture.cjs',
+      'artifacts/agent-loop/assessment/agent-review/examples/multi-lens-review.example.json',
     ],
   },
   {
@@ -343,8 +343,8 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/check_agent_review_architecture.cjs',
-      'artifacts/loop-architecture/package/agent-review-architecture-contract/examples/panel-quorum.example.json',
+      'artifacts/agent-loop/assessment/agent-review/scripts/check_agent_review_architecture.cjs',
+      'artifacts/agent-loop/assessment/agent-review/examples/panel-quorum.example.json',
     ],
   },
   {
@@ -354,7 +354,7 @@ const checks = [
     command: [
       'node',
       '--test',
-      'artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/scripts/test_check_six_mode_offline_evaluation.cjs',
+      'artifacts/agent-loop/assessment/engineering-evaluation/six-mode-offline-evaluation/scripts/test_check_six_mode_offline_evaluation.cjs',
     ],
   },
   {
@@ -363,9 +363,9 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/scripts/check_six_mode_offline_evaluation.cjs',
+      'artifacts/agent-loop/assessment/engineering-evaluation/six-mode-offline-evaluation/scripts/check_six_mode_offline_evaluation.cjs',
       '--input',
-      'artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/examples/six-mode-offline-evaluation.example.json',
+      'artifacts/agent-loop/assessment/engineering-evaluation/six-mode-offline-evaluation/examples/six-mode-offline-evaluation.example.json',
     ],
   },
   {
@@ -375,7 +375,7 @@ const checks = [
     command: [
       'node',
       '--test',
-      'artifacts/loop-architecture/package/six-mode-hitl-feedback-contract/scripts/test_check_six_mode_hitl_feedback.cjs',
+      'artifacts/agent-loop/meta/six-mode-hitl-feedback/scripts/test_check_six_mode_hitl_feedback.cjs',
     ],
   },
   {
@@ -384,9 +384,9 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/six-mode-hitl-feedback-contract/scripts/check_six_mode_hitl_feedback.cjs',
+      'artifacts/agent-loop/meta/six-mode-hitl-feedback/scripts/check_six_mode_hitl_feedback.cjs',
       '--input',
-      'artifacts/loop-architecture/package/six-mode-hitl-feedback-contract/examples/six-mode-hitl-feedback.example.json',
+      'artifacts/agent-loop/meta/six-mode-hitl-feedback/examples/six-mode-hitl-feedback.example.json',
     ],
   },
   {
@@ -395,7 +395,7 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/harness-phase-contract/scripts/test_phase_plan_documents.py',
+      'artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/scripts/test_phase_plan_documents.py',
     ],
   },
   {
@@ -404,7 +404,7 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/scripts/test_check_completion_successor_reconciliation.py',
+      'artifacts/agent-loop/work/successor-activation/scripts/test_check_completion_successor_reconciliation.py',
     ],
   },
   {
@@ -414,7 +414,7 @@ const checks = [
     command: [
       'node',
       '--test',
-      'artifacts/loop-architecture/package/six-mode-follow-up-loop-routing-contract/scripts/test_check_six_mode_follow_up_loop_routing.cjs',
+      'artifacts/agent-loop/meta/six-mode-hitl-feedback/follow-up-routing/scripts/test_check_six_mode_follow_up_loop_routing.cjs',
     ],
   },
   {
@@ -423,9 +423,9 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/six-mode-follow-up-loop-routing-contract/scripts/check_six_mode_follow_up_loop_routing.cjs',
+      'artifacts/agent-loop/meta/six-mode-hitl-feedback/follow-up-routing/scripts/check_six_mode_follow_up_loop_routing.cjs',
       '--input',
-      'artifacts/loop-architecture/package/six-mode-follow-up-loop-routing-contract/examples/six-mode-follow-up-loop-routing.example.json',
+      'artifacts/agent-loop/meta/six-mode-hitl-feedback/follow-up-routing/examples/six-mode-follow-up-loop-routing.example.json',
     ],
   },
   {
@@ -434,8 +434,8 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/scripts/check_loop_package.py',
-      'artifacts/agent-loop/operation/six-mode-hitl-feedback',
+      'artifacts/agent-loop/spec/scripts/check_loop_package.py',
+      'artifacts/agent-loop/meta/six-mode-hitl-feedback',
       '--strict',
     ],
   },
@@ -446,7 +446,7 @@ const checks = [
     command: [
       'node',
       '--test',
-      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/scripts/test_check_engineering_decision_rubric.cjs',
+      'artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/scripts/test_check_engineering_decision_rubric.cjs',
     ],
   },
   {
@@ -455,9 +455,9 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/scripts/check_engineering_decision_rubric.cjs',
+      'artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/scripts/check_engineering_decision_rubric.cjs',
       '--input',
-      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/vocabularies/engineering-rubric-definition.json',
+      'artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/vocabularies/engineering-rubric-definition.json',
     ],
   },
   {
@@ -466,9 +466,9 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/scripts/check_engineering_decision_rubric.cjs',
+      'artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/scripts/check_engineering_decision_rubric.cjs',
       '--input',
-      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/profiles/six-mode-follow-up.profile.json',
+      'artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/profiles/six-mode-follow-up.profile.json',
     ],
   },
   {
@@ -477,9 +477,9 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/scripts/check_engineering_decision_rubric.cjs',
+      'artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/scripts/check_engineering_decision_rubric.cjs',
       '--input',
-      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessment.example.json',
+      'artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/examples/engineering-rubric-assessment.example.json',
     ],
   },
   {
@@ -488,8 +488,8 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/prompt-engineering-contract/scripts/check_prompt_engineering_contract.py',
-      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-assessor-prompt-contract.example.json',
+      'artifacts/agent-loop/execution-preparation/prompt-assistance/scripts/check_prompt_engineering_contract.py',
+      'artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/examples/engineering-rubric-assessor-prompt-contract.example.json',
     ],
   },
   {
@@ -498,9 +498,9 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/scripts/check_engineering_decision_rubric.cjs',
+      'artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/scripts/check_engineering_decision_rubric.cjs',
       '--input',
-      'artifacts/loop-architecture/package/engineering-decision-rubric-contract/examples/engineering-rubric-evaluation-cases.json',
+      'artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/examples/engineering-rubric-evaluation-cases.json',
     ],
   },
   {
@@ -509,7 +509,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/human-decision-loop-contract/scripts/test_check_human_decision_loop.cjs',
+      'artifacts/agent-loop/work/human-decision/scripts/test_check_human_decision_loop.cjs',
     ],
   },
   {
@@ -518,7 +518,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-optimization-contract/scripts/test_check_engineering_optimization.cjs',
+      'artifacts/agent-loop/improvement/engineering-optimization/scripts/test_check_engineering_optimization.cjs',
     ],
   },
   {
@@ -527,7 +527,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-gate-contract/scripts/test_check_engineering_gate.cjs',
+      'artifacts/agent-loop/assessment/engineering-gate/scripts/test_check_engineering_gate.cjs',
     ],
   },
   {
@@ -536,8 +536,8 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/scripts/check_loop_package.py',
-      'artifacts/agent-loop/operation/human-decision',
+      'artifacts/agent-loop/spec/scripts/check_loop_package.py',
+      'artifacts/agent-loop/work/human-decision',
       '--strict',
     ],
   },
@@ -547,8 +547,8 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/scripts/check_loop_package.py',
-      'artifacts/agent-loop/operation/engineering-optimization',
+      'artifacts/agent-loop/spec/scripts/check_loop_package.py',
+      'artifacts/agent-loop/improvement/engineering-optimization',
       '--strict',
     ],
   },
@@ -558,8 +558,8 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/scripts/check_loop_package.py',
-      'artifacts/agent-loop/operation/engineering-gate',
+      'artifacts/agent-loop/spec/scripts/check_loop_package.py',
+      'artifacts/agent-loop/assessment/engineering-gate',
       '--strict',
     ],
   },
@@ -569,8 +569,8 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/scripts/check_loop_package.py',
-      'artifacts/agent-loop/operation/engineering-calibration',
+      'artifacts/agent-loop/spec/scripts/check_loop_package.py',
+      'artifacts/agent-loop/assessment/engineering-calibration',
       '--strict',
     ],
   },
@@ -578,13 +578,13 @@ const checks = [
     id: 'GOV-DOC-036B',
     label: 'agent composition contract tests',
     mode: 'strict',
-    command: ['node', 'artifacts/loop-architecture/scripts/test_check_agent_composition.cjs'],
+    command: ['node', 'artifacts/agents/spec/scripts/test_check_agent_composition.cjs'],
   },
   {
     id: 'GOV-DOC-036C',
     label: 'agent composition repository check',
     mode: 'strict',
-    command: ['node', 'artifacts/loop-architecture/scripts/check_agent_composition.cjs'],
+    command: ['node', 'artifacts/agents/spec/scripts/check_agent_composition.cjs'],
   },
   {
     id: 'GOV-DOC-036D',
@@ -592,8 +592,8 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/scripts/check_loop_package.py',
-      'artifacts/agent-loop/operation/successor-activation',
+      'artifacts/agent-loop/spec/scripts/check_loop_package.py',
+      'artifacts/agent-loop/work/successor-activation',
       '--strict',
     ],
   },
@@ -603,7 +603,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/successor-activation-contract/scripts/test_check_successor_activation.cjs',
+      'artifacts/agent-loop/work/successor-activation/scripts/test_check_successor_activation.cjs',
     ],
   },
   {
@@ -612,8 +612,8 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/successor-activation-contract/scripts/check_successor_activation.cjs',
-      'artifacts/loop-architecture/package/successor-activation-contract/examples/successor-activation.example.json',
+      'artifacts/agent-loop/work/successor-activation/scripts/check_successor_activation.cjs',
+      'artifacts/agent-loop/work/successor-activation/examples/successor-activation.example.json',
     ],
   },
   {
@@ -622,7 +622,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/successor-activation-contract/scripts/check_successor_activation.cjs',
+      'artifacts/agent-loop/work/successor-activation/scripts/check_successor_activation.cjs',
       'docs/report/hitl-optimization-gates-architecture/phase-50-successor-activation.json',
     ],
   },
@@ -632,7 +632,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/test_check_engineering_calibration_readiness.cjs',
+      'artifacts/agent-loop/assessment/engineering-calibration/scripts/test_check_engineering_calibration_readiness.cjs',
     ],
   },
   {
@@ -641,7 +641,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/check_engineering_calibration_readiness.cjs',
+      'artifacts/agent-loop/assessment/engineering-calibration/scripts/check_engineering_calibration_readiness.cjs',
       '--input',
       'docs/report/hitl-optimization-gates-architecture/phase-50-calibration-manifest.json',
     ],
@@ -652,7 +652,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/test_check_engineering_independent_review_input.cjs',
+      'artifacts/agent-loop/assessment/engineering-calibration/scripts/test_check_engineering_independent_review_input.cjs',
     ],
   },
   {
@@ -661,9 +661,9 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/check_engineering_independent_review_input.cjs',
+      'artifacts/agent-loop/assessment/engineering-calibration/scripts/check_engineering_independent_review_input.cjs',
       '--input',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/examples/engineering-independent-review-input.example.json',
+      'artifacts/agent-loop/assessment/engineering-calibration/examples/engineering-independent-review-input.example.json',
     ],
   },
   {
@@ -672,7 +672,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/test_check_engineering_representative_calibration_plan.cjs',
+      'artifacts/agent-loop/assessment/engineering-calibration/scripts/test_check_engineering_representative_calibration_plan.cjs',
     ],
   },
   {
@@ -681,9 +681,9 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/check_engineering_representative_calibration_plan.cjs',
+      'artifacts/agent-loop/assessment/engineering-calibration/scripts/check_engineering_representative_calibration_plan.cjs',
       '--input',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/examples/engineering-representative-calibration-plan.example.json',
+      'artifacts/agent-loop/assessment/engineering-calibration/examples/engineering-representative-calibration-plan.example.json',
     ],
   },
   {
@@ -692,7 +692,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/check_engineering_representative_calibration_plan.cjs',
+      'artifacts/agent-loop/assessment/engineering-calibration/scripts/check_engineering_representative_calibration_plan.cjs',
       '--input',
       'docs/report/hitl-optimization-gates-architecture/phase-50-representative-calibration-plan.json',
     ],
@@ -703,7 +703,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/test_check_engineering_calibration_bundle.cjs',
+      'artifacts/agent-loop/assessment/engineering-calibration/scripts/test_check_engineering_calibration_bundle.cjs',
     ],
   },
   {
@@ -712,7 +712,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/test_check_engineering_representative_calibration_run.cjs',
+      'artifacts/agent-loop/assessment/engineering-calibration/scripts/test_check_engineering_representative_calibration_run.cjs',
     ],
   },
   {
@@ -721,11 +721,11 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/check_engineering_representative_calibration_run.cjs',
+      'artifacts/agent-loop/assessment/engineering-calibration/scripts/check_engineering_representative_calibration_run.cjs',
       '--input',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/examples/engineering-representative-calibration-run.example.json',
+      'artifacts/agent-loop/assessment/engineering-calibration/examples/engineering-representative-calibration-run.example.json',
       '--plan',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/examples/engineering-representative-calibration-plan.example.json',
+      'artifacts/agent-loop/assessment/engineering-calibration/examples/engineering-representative-calibration-plan.example.json',
     ],
   },
   {
@@ -734,7 +734,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/check_engineering_representative_calibration_run.cjs',
+      'artifacts/agent-loop/assessment/engineering-calibration/scripts/check_engineering_representative_calibration_run.cjs',
       '--input',
       'docs/report/hitl-optimization-gates-architecture/phase-50-representative-calibration-run.json',
       '--plan',
@@ -747,7 +747,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/test_check_engineering_single_user_self_pilot_operation.cjs',
+      'artifacts/agent-loop/assessment/engineering-calibration/scripts/test_check_engineering_single_user_self_pilot_operation.cjs',
     ],
   },
   {
@@ -756,13 +756,13 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/check_engineering_single_user_self_pilot_operation.cjs',
+      'artifacts/agent-loop/assessment/engineering-calibration/scripts/check_engineering_single_user_self_pilot_operation.cjs',
       '--input',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/examples/engineering-single-user-self-pilot-operation.example.json',
+      'artifacts/agent-loop/assessment/engineering-calibration/examples/engineering-single-user-self-pilot-operation.example.json',
       '--plan',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/examples/engineering-representative-calibration-plan.example.json',
+      'artifacts/agent-loop/assessment/engineering-calibration/examples/engineering-representative-calibration-plan.example.json',
       '--run',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/examples/engineering-representative-calibration-run.example.json',
+      'artifacts/agent-loop/assessment/engineering-calibration/examples/engineering-representative-calibration-run.example.json',
     ],
   },
   {
@@ -771,7 +771,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/check_engineering_single_user_self_pilot_operation.cjs',
+      'artifacts/agent-loop/assessment/engineering-calibration/scripts/check_engineering_single_user_self_pilot_operation.cjs',
       '--input',
       'docs/report/hitl-optimization-gates-architecture/phase-50-single-user-self-pilot-operation.json',
       '--plan',
@@ -786,7 +786,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/test_check_engineering_managed_record_custody_readiness.cjs',
+      'artifacts/agent-loop/assessment/engineering-calibration/scripts/test_check_engineering_managed_record_custody_readiness.cjs',
     ],
   },
   {
@@ -795,15 +795,15 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/check_engineering_managed_record_custody_readiness.cjs',
+      'artifacts/agent-loop/assessment/engineering-calibration/scripts/check_engineering_managed_record_custody_readiness.cjs',
       '--input',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/examples/engineering-managed-record-custody-readiness.example.json',
+      'artifacts/agent-loop/assessment/engineering-calibration/examples/engineering-managed-record-custody-readiness.example.json',
       '--plan',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/examples/engineering-representative-calibration-plan.example.json',
+      'artifacts/agent-loop/assessment/engineering-calibration/examples/engineering-representative-calibration-plan.example.json',
       '--run',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/examples/engineering-representative-calibration-run.example.json',
+      'artifacts/agent-loop/assessment/engineering-calibration/examples/engineering-representative-calibration-run.example.json',
       '--operation',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/examples/engineering-single-user-self-pilot-operation.example.json',
+      'artifacts/agent-loop/assessment/engineering-calibration/examples/engineering-single-user-self-pilot-operation.example.json',
     ],
   },
   {
@@ -812,7 +812,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/check_engineering_managed_record_custody_readiness.cjs',
+      'artifacts/agent-loop/assessment/engineering-calibration/scripts/check_engineering_managed_record_custody_readiness.cjs',
       '--input',
       'docs/report/hitl-optimization-gates-architecture/phase-50-managed-record-custody-readiness.json',
       '--plan',
@@ -829,7 +829,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/engineering-calibration-readiness-contract/scripts/check_engineering_calibration_bundle.cjs',
+      'artifacts/agent-loop/assessment/engineering-calibration/scripts/check_engineering_calibration_bundle.cjs',
       '--repo-root',
       '.',
       '--readiness',
@@ -846,7 +846,7 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/scripts/check_completion_successor_reconciliation.py',
+      'artifacts/agent-loop/work/successor-activation/scripts/check_completion_successor_reconciliation.py',
       '--plan-directory',
       'docs/plan/agent-operation/hitl-optimization-gates-architecture',
       '--readiness',
@@ -865,7 +865,7 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/knowledge-store-projection-contract/scripts/test_check_knowledge_store_projection.py',
+      'artifacts/agent-loop/execution-preparation/context-resolution/knowledge-store-projection/scripts/test_check_knowledge_store_projection.py',
     ],
   },
   {
@@ -874,13 +874,13 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/knowledge-store-projection-contract/scripts/check_knowledge_store_projection.py',
+      'artifacts/agent-loop/execution-preparation/context-resolution/knowledge-store-projection/scripts/check_knowledge_store_projection.py',
       '--catalog',
-      'artifacts/loop-architecture/package/knowledge-store-projection-contract/examples/knowledge-source-catalog.example.json',
+      'artifacts/agent-loop/execution-preparation/context-resolution/knowledge-store-projection/examples/knowledge-source-policy.example.json',
       '--projection',
-      'artifacts/loop-architecture/package/knowledge-store-projection-contract/examples/knowledge-corpus-projection.example.json',
+      'artifacts/agent-loop/execution-preparation/context-resolution/knowledge-store-projection/examples/knowledge-corpus-projection.example.json',
       '--sync',
-      'artifacts/loop-architecture/package/knowledge-store-projection-contract/examples/knowledge-corpus-sync-observation.example.json',
+      'artifacts/agent-loop/execution-preparation/context-resolution/knowledge-store-projection/examples/knowledge-corpus-sync-observation.example.json',
       '--strict',
     ],
   },
@@ -890,7 +890,7 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/knowledge-context-assessment-contract/scripts/test_check_knowledge_context_assessment.py',
+      'artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context-assessment/scripts/test_check_knowledge_context_assessment.py',
     ],
   },
   {
@@ -899,9 +899,9 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/knowledge-context-assessment-contract/scripts/check_knowledge_context_assessment.py',
+      'artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context-assessment/scripts/check_knowledge_context_assessment.py',
       '--input',
-      'artifacts/loop-architecture/package/knowledge-context-assessment-contract/examples/knowledge-context-assessment.example.json',
+      'artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context-assessment/examples/knowledge-context-assessment.example.json',
       '--strict',
     ],
   },
@@ -911,7 +911,7 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/knowledge-offline-gate-evaluation-contract/scripts/test_check_knowledge_offline_gate_evaluation.py',
+      'artifacts/agent-loop/assessment/engineering-evaluation/knowledge-offline-evaluation/scripts/test_check_knowledge_offline_gate_evaluation.py',
     ],
   },
   {
@@ -920,9 +920,9 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/knowledge-offline-gate-evaluation-contract/scripts/check_knowledge_offline_gate_evaluation.py',
+      'artifacts/agent-loop/assessment/engineering-evaluation/knowledge-offline-evaluation/scripts/check_knowledge_offline_gate_evaluation.py',
       '--input',
-      'artifacts/loop-architecture/package/knowledge-offline-gate-evaluation-contract/examples/knowledge-offline-gate-evaluation.example.json',
+      'artifacts/agent-loop/assessment/engineering-evaluation/knowledge-offline-evaluation/examples/knowledge-offline-gate-evaluation.example.json',
       '--strict',
     ],
   },
@@ -932,7 +932,7 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/agent-knowledge-consumption-contract/scripts/test_check_agent_knowledge_consumption.py',
+      'artifacts/agent-loop/execution-preparation/context-resolution/knowledge-consumption/scripts/test_check_agent_knowledge_consumption.py',
     ],
   },
   {
@@ -941,9 +941,9 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/agent-knowledge-consumption-contract/scripts/check_agent_knowledge_consumption.py',
+      'artifacts/agent-loop/execution-preparation/context-resolution/knowledge-consumption/scripts/check_agent_knowledge_consumption.py',
       '--input',
-      'artifacts/loop-architecture/package/agent-knowledge-consumption-contract/examples/agent-knowledge-consumption-receipt.example.json',
+      'artifacts/agent-loop/execution-preparation/context-resolution/knowledge-consumption/examples/agent-knowledge-consumption-receipt.example.json',
       '--strict',
     ],
   },
@@ -953,7 +953,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/knowledge-store-projection-contract/scripts/test_knowledge_contract_schemas.cjs',
+      'artifacts/agent-loop/execution-preparation/context-resolution/knowledge-store-projection/scripts/test_knowledge_contract_schemas.cjs',
     ],
   },
   {
@@ -962,7 +962,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/test_artifact_improvement_cycle.cjs',
+      'artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/scripts/test_artifact_improvement_cycle.cjs',
     ],
   },
   {
@@ -971,9 +971,9 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/check_artifact_improvement_cycle.cjs',
+      'artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/scripts/check_artifact_improvement_cycle.cjs',
       '--input',
-      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-improvement-cycle.split.example.json',
+      'artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/examples/artifact-improvement-cycle.split.example.json',
     ],
   },
   {
@@ -982,7 +982,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/collect_artifact_portfolio.cjs',
+      'artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/scripts/collect_artifact_portfolio.cjs',
       '--check',
     ],
   },
@@ -992,9 +992,9 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/check_artifact_portfolio.cjs',
+      'artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/scripts/check_artifact_portfolio.cjs',
       '--input',
-      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/examples/artifact-portfolio.current.snapshot.json',
+      'artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/examples/artifact-portfolio.current.snapshot.json',
     ],
   },
   {
@@ -1003,7 +1003,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/evaluate_artifact_operation_shadow.cjs',
+      'artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/scripts/evaluate_artifact_operation_shadow.cjs',
       '--check',
     ],
   },
@@ -1013,7 +1013,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/test_artifact_portfolio_rsi.cjs',
+      'artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/scripts/test_artifact_portfolio_rsi.cjs',
     ],
   },
   {
@@ -1022,7 +1022,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/collect_artifact_history_candidates.cjs',
+      'artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/scripts/collect_artifact_history_candidates.cjs',
       '--check',
     ],
   },
@@ -1032,7 +1032,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/check_artifact_history_labels.cjs',
+      'artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/scripts/check_artifact_history_labels.cjs',
     ],
   },
   {
@@ -1041,7 +1041,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/collect_artifact_semantic_graph.cjs',
+      'artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/scripts/collect_artifact_semantic_graph.cjs',
       '--check',
     ],
   },
@@ -1051,7 +1051,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/evaluate_artifact_historical_replay.cjs',
+      'artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/scripts/evaluate_artifact_historical_replay.cjs',
       '--check',
     ],
   },
@@ -1061,7 +1061,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/generate_artifact_evolution_candidate.cjs',
+      'artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/scripts/generate_artifact_evolution_candidate.cjs',
       '--check',
     ],
   },
@@ -1071,7 +1071,7 @@ const checks = [
     mode: 'strict',
     command: [
       'node',
-      'artifacts/loop-architecture/package/artifact-improvement-cycle-contract/scripts/test_artifact_evolution_readiness.cjs',
+      'artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/scripts/test_artifact_evolution_readiness.cjs',
     ],
   },
   {
@@ -1080,7 +1080,7 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/loop-scope-hierarchy-contract/scripts/test_check_loop_scope_hierarchy.py',
+      'artifacts/agent-loop/spec/loop-scope-hierarchy/scripts/test_check_loop_scope_hierarchy.py',
     ],
   },
   {
@@ -1089,7 +1089,7 @@ const checks = [
     mode: 'report-only',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/loop-scope-hierarchy-contract/scripts/check_loop_scope_hierarchy.py',
+      'artifacts/agent-loop/spec/loop-scope-hierarchy/scripts/check_loop_scope_hierarchy.py',
       '--json',
     ],
   },
@@ -1099,9 +1099,9 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/operational-observability-contract/scripts/check_operational_observation.py',
+      'artifacts/agent-loop/observation/execution-supervision/operational-observability/scripts/check_operational_observation.py',
       '--input',
-      'artifacts/loop-architecture/package/operational-observability-contract/examples/loop-scope-reuse-observation.example.json',
+      'artifacts/agent-loop/observation/execution-supervision/operational-observability/examples/loop-scope-reuse-observation.example.json',
       '--format',
       'markdown',
       '--strict',
@@ -1113,7 +1113,7 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/reusable-artifact-assessment-contract/scripts/test_reusable_artifact_assessment.py',
+      'artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/scripts/test_reusable_artifact_assessment.py',
     ],
   },
   {
@@ -1122,7 +1122,7 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/reusable-artifact-assessment-contract/scripts/test_reusable_artifact_inventory.py',
+      'artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/scripts/test_reusable_artifact_inventory.py',
     ],
   },
   {
@@ -1131,7 +1131,7 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/reusable-artifact-assessment-contract/scripts/test_reusable_artifact_pilot.py',
+      'artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/scripts/test_reusable_artifact_pilot.py',
     ],
   },
   {
@@ -1140,7 +1140,7 @@ const checks = [
     mode: 'strict',
     command: [
       'python3',
-      'artifacts/loop-architecture/package/reusable-artifact-capability-lifecycle-contract/scripts/test_reusable_artifact_capability_lifecycle.py',
+      'artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/scripts/test_reusable_artifact_capability_lifecycle.py',
     ],
   },
   {
@@ -1312,6 +1312,7 @@ function sourceFiles(root, predicate) {
         entry.name === 'node_modules' ||
         entry.name === 'dist' ||
         entry.name === '.git' ||
+        entry.name === '.collab' ||
         entry.name === '.tmp'
       )
         continue;

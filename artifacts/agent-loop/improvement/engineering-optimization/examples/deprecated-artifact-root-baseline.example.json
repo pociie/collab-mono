@@ -1,0 +1,188 @@
+{
+  "kind": "deprecated-artifact-root-baseline/v2",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "recordClassification": "historical_example",
+  "sourceSnapshot": {
+    "head": "e935166f969a0d39a287bfbad4bd1a636166c721",
+    "capturedAt": "2026-08-22T22:06:10+09:00"
+  },
+  "roots": [
+    {
+      "rootRef": "artifacts/loop-architecture/evidence",
+      "writePolicy": "retired_absent_no_recreation",
+      "entries": [
+        {
+          "path": "artifacts/loop-architecture/evidence/documentation-progressive-disclosure/architecture-review.md",
+          "digest": "sha256:c60e021dfce79a39f17ffb0e4ee8314db39071aa1e5dfd28f4b6b244b0e71ee2",
+          "canonicalDestination": "docs/report/documentation-progressive-disclosure/architecture-review.md",
+          "destinationDigest": "sha256:c60e021dfce79a39f17ffb0e4ee8314db39071aa1e5dfd28f4b6b244b0e71ee2",
+          "classification": "human_reviewed_history",
+          "inboundConsumerRefs": [
+            "artifacts/agent-loop/document/documentation-surface/vocabularies/documentation-surface-policy.json",
+            "artifacts/agent-loop/document/documentation-surface/vocabularies/documentation-surface-overrides.json",
+            "artifacts/loop-architecture/registry/by-lifecycle.md",
+            "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/00-roadmap.md"
+          ],
+          "outboundRefs": [],
+          "reconstructability": "partial",
+          "retention": "preserve_until_consumer_migration_and_accepted_relocation",
+          "proposedCanonicalDestination": "docs/report/documentation-progressive-disclosure/architecture-review.md"
+        },
+        {
+          "path": "artifacts/loop-architecture/evidence/documentation-progressive-disclosure/improvement-plan.md",
+          "digest": "sha256:8541b19b3fb25b6c90fc8a4207415d0fef9e539048b54a67298078613f0c5dc9",
+          "canonicalDestination": "docs/report/documentation-progressive-disclosure/improvement-plan.md",
+          "destinationDigest": "sha256:8541b19b3fb25b6c90fc8a4207415d0fef9e539048b54a67298078613f0c5dc9",
+          "classification": "planning_history",
+          "inboundConsumerRefs": [
+            "artifacts/agent-loop/document/documentation-surface/vocabularies/documentation-surface-policy.json",
+            "artifacts/agent-loop/document/documentation-surface/vocabularies/documentation-surface-overrides.json",
+            "artifacts/loop-architecture/registry/by-lifecycle.md",
+            "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/00-roadmap.md"
+          ],
+          "outboundRefs": [],
+          "reconstructability": "partial",
+          "retention": "preserve_until_consumer_migration_and_accepted_relocation",
+          "proposedCanonicalDestination": "docs/report/documentation-progressive-disclosure/improvement-plan.md"
+        }
+      ]
+    },
+    {
+      "rootRef": "artifacts/review",
+      "writePolicy": "retired_absent_no_recreation",
+      "entries": [
+        {
+          "path": "artifacts/review/project-knowledge-operation/non-runtime-candidate-v1.metadata.json",
+          "digest": "sha256:82e2b8c588449172c037d0dca24cdf2829ff04ef29fe15be4b417703b02539c9",
+          "canonicalDestination": "docs/report/project-knowledge-operation/review-evidence/non-runtime-candidate-v1.metadata.json",
+          "destinationDigest": "sha256:82e2b8c588449172c037d0dca24cdf2829ff04ef29fe15be4b417703b02539c9",
+          "classification": "review_subject_metadata_history",
+          "inboundConsumerRefs": [],
+          "outboundRefs": [
+            {
+              "ref": "artifacts/review/project-knowledge-operation/non-runtime-candidate-v1.sha256",
+              "state": "relocated",
+              "canonicalRef": "docs/report/project-knowledge-operation/review-evidence/non-runtime-candidate-v1.sha256"
+            },
+            {
+              "ref": "docs/report/project-knowledge-operation/independent-review-results-v1.md",
+              "state": "present"
+            }
+          ],
+          "reconstructability": "complete",
+          "retention": "preserve_until_digest_bound_review_history_relocation",
+          "proposedCanonicalDestination": "docs/report/project-knowledge-operation/review-evidence/non-runtime-candidate-v1.metadata.json"
+        },
+        {
+          "path": "artifacts/review/project-knowledge-operation/non-runtime-candidate-v1.sha256",
+          "digest": "sha256:fbd15b57bcde356a6e7c13f0ad28a0379926c38204b1d87568f678714ce462b2",
+          "canonicalDestination": "docs/report/project-knowledge-operation/review-evidence/non-runtime-candidate-v1.sha256",
+          "destinationDigest": "sha256:fbd15b57bcde356a6e7c13f0ad28a0379926c38204b1d87568f678714ce462b2",
+          "classification": "review_subject_manifest_history",
+          "inboundConsumerRefs": [
+            "artifacts/review/project-knowledge-operation/non-runtime-candidate-v1.metadata.json"
+          ],
+          "outboundRefs": [],
+          "outboundReferenceSet": {
+            "count": 74,
+            "digest": "sha256:084ba73f8ed099a59200dbbdf2fdce9fa9b32bb384691f4bc4a53b09cc523872"
+          },
+          "reconstructability": "complete",
+          "retention": "preserve_until_digest_bound_review_history_relocation",
+          "proposedCanonicalDestination": "docs/report/project-knowledge-operation/review-evidence/non-runtime-candidate-v1.sha256"
+        },
+        {
+          "path": "artifacts/review/project-knowledge-operation/non-runtime-candidate-v2.metadata.json",
+          "digest": "sha256:37632f848a2cd7bcca878f5546cf9618ec2e9fd4f7f0211adc0c4a531593a983",
+          "canonicalDestination": "docs/report/project-knowledge-operation/review-evidence/non-runtime-candidate-v2.metadata.json",
+          "destinationDigest": "sha256:37632f848a2cd7bcca878f5546cf9618ec2e9fd4f7f0211adc0c4a531593a983",
+          "classification": "review_subject_metadata_history",
+          "inboundConsumerRefs": [],
+          "outboundRefs": [
+            {
+              "ref": "artifacts/review/project-knowledge-operation/non-runtime-candidate-v2.sha256",
+              "state": "relocated",
+              "canonicalRef": "docs/report/project-knowledge-operation/review-evidence/non-runtime-candidate-v2.sha256"
+            },
+            {
+              "ref": "docs/report/project-knowledge-operation/independent-review-results-v2.md",
+              "state": "present"
+            }
+          ],
+          "reconstructability": "complete",
+          "retention": "preserve_until_digest_bound_review_history_relocation",
+          "proposedCanonicalDestination": "docs/report/project-knowledge-operation/review-evidence/non-runtime-candidate-v2.metadata.json"
+        },
+        {
+          "path": "artifacts/review/project-knowledge-operation/non-runtime-candidate-v2.sha256",
+          "digest": "sha256:5aef22d1f82d67756bc95bcdc5b2d364bbedc3e739f04da6e0aa981e4156c4dd",
+          "canonicalDestination": "docs/report/project-knowledge-operation/review-evidence/non-runtime-candidate-v2.sha256",
+          "destinationDigest": "sha256:5aef22d1f82d67756bc95bcdc5b2d364bbedc3e739f04da6e0aa981e4156c4dd",
+          "classification": "review_subject_manifest_history",
+          "inboundConsumerRefs": [
+            "artifacts/knowledge/operations/knowledge-catalog-corpus-lifecycle.md",
+            "artifacts/review/project-knowledge-operation/non-runtime-candidate-v2.metadata.json",
+            "docs/reference/systems/project-knowledge-retrieval-baseline.md",
+            "docs/report/project-knowledge-operation/independent-review-results-v2.md",
+            "docs/report/project-knowledge-operation/non-runtime-candidate-review-packet.md"
+          ],
+          "outboundRefs": [],
+          "outboundReferenceSet": {
+            "count": 74,
+            "digest": "sha256:084ba73f8ed099a59200dbbdf2fdce9fa9b32bb384691f4bc4a53b09cc523872"
+          },
+          "reconstructability": "complete",
+          "retention": "preserve_until_digest_bound_review_history_relocation",
+          "proposedCanonicalDestination": "docs/report/project-knowledge-operation/review-evidence/non-runtime-candidate-v2.sha256"
+        },
+        {
+          "path": "artifacts/review/project-knowledge-operation/non-runtime-candidate-v3.metadata.json",
+          "digest": "sha256:edafbe51e4de7ecd09adae62fac0e895ac8e0fe2356244b5aded90243bb7a66f",
+          "canonicalDestination": "docs/report/project-knowledge-operation/review-evidence/non-runtime-candidate-v3.metadata.json",
+          "destinationDigest": "sha256:edafbe51e4de7ecd09adae62fac0e895ac8e0fe2356244b5aded90243bb7a66f",
+          "classification": "review_subject_metadata_history",
+          "inboundConsumerRefs": [],
+          "outboundRefs": [
+            {
+              "ref": "artifacts/review/project-knowledge-operation/non-runtime-candidate-v3.sha256",
+              "state": "relocated",
+              "canonicalRef": "docs/report/project-knowledge-operation/review-evidence/non-runtime-candidate-v3.sha256"
+            },
+            {
+              "ref": "docs/report/project-knowledge-operation/independent-review-results-v3.md",
+              "state": "missing"
+            }
+          ],
+          "reconstructability": "partial",
+          "retention": "preserve_until_missing_review_result_is_dispositioned_and_history_relocated",
+          "proposedCanonicalDestination": "docs/report/project-knowledge-operation/review-evidence/non-runtime-candidate-v3.metadata.json"
+        },
+        {
+          "path": "artifacts/review/project-knowledge-operation/non-runtime-candidate-v3.sha256",
+          "digest": "sha256:8cc13e3ec4525f9f6415eb73b4249a8f12847cb83bddfe56318c92521014f597",
+          "canonicalDestination": "docs/report/project-knowledge-operation/review-evidence/non-runtime-candidate-v3.sha256",
+          "destinationDigest": "sha256:8cc13e3ec4525f9f6415eb73b4249a8f12847cb83bddfe56318c92521014f597",
+          "classification": "review_subject_manifest_history",
+          "inboundConsumerRefs": [
+            "artifacts/review/project-knowledge-operation/non-runtime-candidate-v3.metadata.json",
+            "docs/report/project-knowledge-operation/non-runtime-candidate-review-packet.md"
+          ],
+          "outboundRefs": [],
+          "outboundReferenceSet": {
+            "count": 74,
+            "digest": "sha256:084ba73f8ed099a59200dbbdf2fdce9fa9b32bb384691f4bc4a53b09cc523872"
+          },
+          "reconstructability": "complete",
+          "retention": "preserve_until_digest_bound_review_history_relocation",
+          "proposedCanonicalDestination": "docs/report/project-knowledge-operation/review-evidence/non-runtime-candidate-v3.sha256"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "proposed destinations are migration candidates and do not authorize relocation",
+    "the v3 review result is missing and no acceptance or completion is inferred",
+    "runtime-memory content was not inspected"
+  ]
+}

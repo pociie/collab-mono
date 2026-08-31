@@ -5,7 +5,7 @@
     "tree": "02efb0f04a50c6f53ad0a11ecb0180af39ee70e3"
   },
   "governingContract": {
-    "ref": "artifacts/loop-architecture/package/assurance-authority-transition-contract/schemas/assurance-authority-transition.schema.json",
+    "ref": "artifacts/agent-loop/assessment/engineering-gate/assurance-authority-transition/schemas/assurance-authority-transition.schema.json",
     "digest": "sha256:6efacafef992192ed24bdf8cce1e914a54f1cd143312e664eb137278b7fc29e3"
   },
   "reviewerEligibilityPolicy": {

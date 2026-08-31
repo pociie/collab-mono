@@ -18,7 +18,7 @@ infer acceptance from provider status.
 - `docs/operations/agent-workflow.md`
 - `config/project-structure/module-boundary-map.mjs`
 - `governance/governance-fitness.mjs`
-- `artifacts/loop-architecture/core/ubiquitous-language-governance.md`
+- `artifacts/knowledge/governance/ubiquitous-language-governance.md`
 
 ## Vocabulary And Invariant Cues
 

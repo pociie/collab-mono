@@ -1,0 +1,82 @@
+{
+  "kind": "six-mode-follow-up-loop-routing/v1",
+  "schemaVersion": 1,
+  "decisionId": "follow-up-route:synthetic-pattern-gap",
+  "revision": "revision:1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeChangesProhibited": true,
+  "rubricAssessment": {
+    "rubricRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/vocabularies/engineering-rubric-definition.json",
+    "rubricDigest": "sha256:f2194fe2b631339c7261dd4f1156f50cbe719fc6162169dff461db99a798d2cf",
+    "profileRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/profiles/six-mode-follow-up.profile.json",
+    "profileDigest": "sha256:62f7aa81c59e436a9f4268554a6391a72be52d2c2a62658dcb99764cbd6fc08c",
+    "assessmentRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/examples/engineering-rubric-assessment.example.json",
+    "assessmentDigest": "sha256:1b3cc48707aefaaab91baaff65e5b09f94104ef2b0a6d5ee5d06b12fcb967676",
+    "promptContractRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/examples/engineering-rubric-assessor-prompt-contract.example.json",
+    "promptContractDigest": "sha256:c452340acae32aaad3a98516ff1f33f855d6e0458864f732d3985de4defa45d2",
+    "outcome": "eligible_for_separate_selection",
+    "valid": true,
+    "authorityEffect": "none"
+  },
+  "sourceLoop": {
+    "loopRef": "plan:engineering-decision-rubric-governance",
+    "loopRevision": "revision:1",
+    "objectiveRef": "objective:report-only-rubric-adoption",
+    "state": "completed",
+    "acceptanceState": "accepted",
+    "settlementState": "settled",
+    "declaredSuccessor": "none",
+    "completionDecisionRef": "decision:source-phase-50-completed",
+    "settlementRef": "settlement:source-child-settled",
+    "evidenceRefs": ["evidence:accepted-offline-candidate", "evidence:source-loop-limitations"]
+  },
+  "goalClassification": {
+    "primaryGoalId": "architecture_pattern_qualification",
+    "impactedGoalIds": ["architecture_pattern_qualification"],
+    "basisRefs": ["gap-inventory:pattern-activation-ambiguity"]
+  },
+  "gaps": [
+    {
+      "gapId": "gap:pattern-activation-user-need",
+      "goalId": "architecture_pattern_qualification",
+      "targetClass": "pattern_activation",
+      "ownerClass": "user_intent_owner",
+      "discoverability": "user_only",
+      "materiality": "observation_only",
+      "expectedCandidateSurface": "pattern_case_set",
+      "validationFamilyIds": ["pattern_activation", "pattern_non_activation"],
+      "fingerprintState": "new",
+      "evidenceRefs": ["case:ambiguous-collaboration-need"]
+    }
+  ],
+  "privacyReadiness": {
+    "state": "ready",
+    "collectionPurposeReady": true,
+    "noticeReady": true,
+    "recourseReady": true,
+    "rawContentRetained": false
+  },
+  "selectionBoundary": {
+    "runtimeChangeRequested": false,
+    "planSelectionRequired": true,
+    "activationAuthority": "none",
+    "selectedLoopCandidateRef": "artifacts/agent-loop/meta/six-mode-hitl-feedback/loop.yaml",
+    "selectedPlanCandidateRef": null
+  },
+  "decision": {
+    "outcome": "select_hitl_feedback_loop",
+    "reasonCodes": ["eligible_user_owned_gap"],
+    "selectedGoalIds": ["architecture_pattern_qualification"],
+    "selectedLoopRef": "artifacts/agent-loop/meta/six-mode-hitl-feedback/loop.yaml",
+    "selectedPlanRef": null,
+    "requiresHumanDecision": true,
+    "allowedTaskKinds": [],
+    "successorActivation": "none",
+    "nextActionCode": "obtain_plan_selection_and_readiness"
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:fc048228a4edb46d76e9dbff98be23ddce869175f020845716e495aec97a0bad"
+  }
+}

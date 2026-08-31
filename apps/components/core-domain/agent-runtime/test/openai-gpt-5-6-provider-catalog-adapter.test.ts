@@ -59,7 +59,7 @@ const sourceCatalog = JSON.parse(
   readFileSync(
     resolve(
       repositoryRoot,
-      'artifacts/loop-architecture/package/openai-gpt-5-6-provider-catalog.json',
+      'artifacts/external/model-provider/openai-gpt-5-6/provider-catalog.json',
     ),
     'utf8',
   ),

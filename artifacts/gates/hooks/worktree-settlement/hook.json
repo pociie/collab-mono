@@ -1,0 +1,22 @@
+{
+  "kind": "gate-hook/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "hook:worktree-settlement",
+  "ownerRef": "owner:gate-hook-protocol",
+  "protocolClass": "gate_evidence_adapter",
+  "protocolRef": "artifacts/gates/hooks/worktree-settlement/protocol.md",
+  "allowedAttachmentPoints": ["before_evaluation", "on_settlement"],
+  "semanticOwnerRefs": ["artifacts/agent-loop/work/shared-worktree-coordination/contract.md"],
+  "receiptKind": "worktree-settlement-receipt/v1",
+  "failurePolicies": ["stop", "hold", "route_to_hitl", "bounded_recovery"],
+  "sideEffectPolicy": "none",
+  "guardrails": [
+    "no_resource_settlement_claim",
+    "no_git_or_worktree_mutation",
+    "no_gate_resolution"
+  ]
+}

@@ -44,7 +44,7 @@
       "phaseRef": "phase:readiness",
       "sourceBindingRef": "binding:validator",
       "targetBindingRefs": ["binding:owner"],
-      "vocabularyRef": "artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-communication-policy-vocabulary.json",
+      "vocabularyRef": "artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-communication-policy-vocabulary.json",
       "methodRef": "direct_handoff",
       "purpose": "publish the bounded verdict",
       "evidenceRefs": ["evidence:plan"],
@@ -80,7 +80,7 @@
   },
   "agentComposition": {
     "compositionRef": "composition:readiness",
-    "frameworkCatalogRef": "artifacts/loop-architecture/package/agent-responsibility-catalog.json",
+    "frameworkCatalogRef": "artifacts/agents/spec/policy/agent-responsibility.policy.json",
     "projectAuthorityMapRef": "artifacts/agents/agent-authority-map.json",
     "coordinatorMode": "coordination_only",
     "bindings": [

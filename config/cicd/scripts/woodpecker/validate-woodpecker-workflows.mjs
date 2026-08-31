@@ -1,19 +1,27 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
-import { cicdScripts } from '../../script-paths.mjs';
+import { ciPipeline } from '../../pipeline/definition.mjs';
+import { renderWoodpeckerPipeline } from '../../pipeline/render-woodpecker.mjs';
 
-const TURBOREPO_REMOTE_CACHE_WORKFLOW_COMMAND = `node ${cicdScripts.remoteCache.verifyTurborepoRemoteCache} --woodpecker --require-remote-cache`;
-const GITHUB_WOODPECKER_STATUS_COMMAND = `node ${cicdScripts.woodpecker.verifyGithubStatus} --strict --required-group pullRequestMerge --require-success --skip-branch-protection --wait-ms 1800000 --poll-ms 15000`;
+const TURBOREPO_REMOTE_CACHE_WORKFLOW_COMMAND =
+  'node config/cicd/scripts/remote-cache/verify-turborepo-remote-cache.mjs --woodpecker --require-remote-cache';
+const LEGACY_GITHUB_WOODPECKER_STATUS_POLL_COMMAND =
+  'node config/cicd/scripts/woodpecker/verify-github-woodpecker-status.mjs --strict --required-group pullRequestMerge --require-success --skip-branch-protection --wait-ms 1800000 --poll-ms 15000';
 const GOVERNANCE_POLICY_WORKFLOW_COMMAND =
-  'node governance/ci/run-governance-policy-tooling.mjs --woodpecker --require-live-openssf';
-const BRANCH_POLICY_WORKFLOW_COMMAND = `node ${cicdScripts.woodpecker.validateBranchFlowPolicy}`;
+  'node config/cicd/scripts/pipeline/run-task.mjs governance';
+const BRANCH_POLICY_WORKFLOW_COMMAND =
+  'node config/cicd/scripts/woodpecker/validate-branch-flow-policy.mjs';
 const CATEGORY_WORKFLOW_CONDITION = `when:
   - event: pull_request
     branch: [integration, main]
   - event: push
     branch: main
   - event: manual`;
+const REMOTE_CACHE_WORKFLOW_CONDITION = `when:
+  - event: manual
+    branch: main
+  - event: cron`;
 const BRANCH_POLICY_WORKFLOW_CONDITION = `when:
   - event: pull_request
     branch: [integration, main]
@@ -30,84 +38,28 @@ const CATEGORY_WORKFLOWS = [
     file: '.woodpecker/ci-loop-architecture.yml',
     step: 'loop-architecture',
     image: 'node:22.22.0-bookworm',
-    command: 'python3 artifacts/loop-architecture/scripts/check_loop_architecture.py',
+    command: 'node artifacts/agent-loop/spec/scripts/check_agent_loops.cjs',
+    condition: CATEGORY_WORKFLOW_CONDITION,
     needsTurboEnv: false,
     needsNpmCi: true,
-    cloneIncludes: ['partial: false', 'depth: 0'],
+    cloneIncludes: ['partial: false', 'depth: 64'],
     stepIncludes: [
       'node --version',
       'python3 --version',
       '- npm ci --ignore-scripts',
-      'python3 artifacts/loop-architecture/scripts/check_loop_links.py artifacts/loop-architecture',
-      'python3 artifacts/loop-architecture/scripts/check_loop_registry.py',
+      'python3 artifacts/agent-loop/document/documentation-surface/scripts/check_loop_links.py artifacts/loop-architecture',
+      'python3 artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/scripts/check_loop_registry.py',
     ],
-  },
-  {
-    file: '.woodpecker/ci-quality.yml',
-    step: 'quality',
-    image: 'node:22',
-    command: 'node config/cicd/scripts/core/run-quality.mjs',
-    needsTurboEnv: true,
-    needsNpmCi: true,
-  },
-  {
-    file: '.woodpecker/ci-fitness.yml',
-    step: 'fitness',
-    image: 'node:22',
-    command: 'npm run fitness',
-    needsTurboEnv: true,
-    needsNpmCi: true,
-  },
-  {
-    file: '.woodpecker/ci-typecheck.yml',
-    step: 'typecheck',
-    image: 'node:22',
-    command: 'node config/cicd/scripts/core/run-typecheck.mjs',
-    needsTurboEnv: true,
-    needsNpmCi: true,
-  },
-  {
-    file: '.woodpecker/ci-test.yml',
-    step: 'test',
-    image: 'node:22',
-    command: 'node config/cicd/scripts/core/run-test.mjs',
-    needsTurboEnv: true,
-    needsNpmCi: true,
-  },
-  {
-    file: '.woodpecker/ci-coverage.yml',
-    step: 'coverage',
-    image: 'node:22',
-    command:
-      'node config/cicd/scripts/reports/audit-test-coverage-readiness.mjs --require-coverage-gate --strict',
-    needsTurboEnv: true,
-    needsNpmCi: true,
-  },
-  {
-    file: '.woodpecker/ci-build.yml',
-    step: 'build',
-    image: 'node:22',
-    command: 'node config/cicd/scripts/core/run-build.mjs',
-    needsTurboEnv: true,
-    needsNpmCi: true,
   },
   {
     file: '.woodpecker/ci-turborepo-remote-cache.yml',
     step: 'turborepo-remote-cache',
-    image: 'node:22',
+    image: 'node:22.22.0-bookworm',
     command: TURBOREPO_REMOTE_CACHE_WORKFLOW_COMMAND,
+    condition: REMOTE_CACHE_WORKFLOW_CONDITION,
     needsTurboEnv: true,
     needsNpmCi: true,
     turborepoRemoteCache: true,
-  },
-  {
-    file: '.woodpecker/ci-governance-policy.yml',
-    step: 'governance-policy',
-    image: 'node:22',
-    command: GOVERNANCE_POLICY_WORKFLOW_COMMAND,
-    needsTurboEnv: true,
-    needsNpmCi: true,
-    governancePolicy: true,
   },
 ];
 
@@ -117,10 +69,16 @@ function assertIncludes(text, needle, label, failures) {
   }
 }
 
+function assertNotIncludes(text, needle, label, failures) {
+  if (text.includes(needle)) {
+    failures.push(`${label} must not include: ${needle}`);
+  }
+}
+
 function stepBlock(text, stepName) {
   const escapedStepName = stepName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const pattern = new RegExp(
-    `(^|\\n)\\s*- name: ${escapedStepName}\\n([\\s\\S]*?)(?=\\n\\s*- name: |\\n\\S|$)`,
+    `(^|\\n)  - name: ${escapedStepName}\\n([\\s\\S]*?)(?=\\n  - name: |\\n\\S|$)`,
   );
   return text.match(pattern)?.[0] ?? '';
 }
@@ -185,7 +143,7 @@ function lintWithWoodpeckerCli(filePath, failures, warnings, requireCliLint) {
     return;
   }
 
-  const result = spawnSync('woodpecker-cli', ['lint', filePath], {
+  const result = spawnSync('woodpecker-cli', ['lint', '--strict', filePath], {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -212,7 +170,7 @@ async function readWorkflow(filePath) {
 
 for (const workflow of CATEGORY_WORKFLOWS) {
   const text = await readWorkflow(workflow.file);
-  assertIncludes(text, CATEGORY_WORKFLOW_CONDITION, workflow.file, failures);
+  assertIncludes(text, workflow.condition, workflow.file, failures);
   assertIncludes(text, 'image: woodpeckerci/plugin-git', workflow.file, failures);
   assertIncludes(text, 'lfs: false', workflow.file, failures);
   assertIncludes(text, 'merge-pull-request: true', workflow.file, failures);
@@ -241,6 +199,42 @@ for (const workflow of CATEGORY_WORKFLOWS) {
   }
   lintWithWoodpeckerCli(workflow.file, failures, warnings, requireCliLint);
 }
+
+const governedPipelineText = await readWorkflow(ciPipeline.workflowPath);
+const generatedPipelineText = renderWoodpeckerPipeline(ciPipeline);
+if (governedPipelineText !== generatedPipelineText) {
+  failures.push(
+    `${ciPipeline.workflowPath} must be regenerated from config/cicd/pipeline/definition.mjs`,
+  );
+}
+assertIncludes(
+  governedPipelineText,
+  CATEGORY_WORKFLOW_CONDITION,
+  ciPipeline.workflowPath,
+  failures,
+);
+assertStepCommandSequence(
+  governedPipelineText,
+  'install',
+  ['node --version', 'npm --version', 'npm ci', 'prepare-pipeline.mjs'],
+  ciPipeline.workflowPath,
+  failures,
+);
+assertGovernancePolicyStep(governedPipelineText, 'governance', ciPipeline.workflowPath, failures);
+assertNotIncludes(
+  governedPipelineText,
+  'GOVERNANCE_RUN_OPENSSF:',
+  ciPipeline.workflowPath,
+  failures,
+);
+assertStepIncludes(
+  governedPipelineText,
+  ciPipeline.finalStep.id,
+  ciPipeline.finalStep.command.join(' '),
+  ciPipeline.workflowPath,
+  failures,
+);
+lintWithWoodpeckerCli(ciPipeline.workflowPath, failures, warnings, requireCliLint);
 
 const branchPolicyWorkflowPath = '.woodpecker/ci-branch-policy.yml';
 const branchPolicyWorkflow = await readWorkflow(branchPolicyWorkflowPath);
@@ -279,7 +273,7 @@ assertIncludes(branchPolicyWorkflow, 'backend: docker', branchPolicyWorkflowPath
 assertStepIncludes(
   branchPolicyWorkflow,
   'branch-policy',
-  'image: node:22',
+  'image: node:22.22.0-bookworm',
   branchPolicyWorkflowPath,
   failures,
 );
@@ -310,6 +304,24 @@ const smokeWorkflowPath = '.woodpecker/main-local-smoke.yml';
 const smokeWorkflow = await readWorkflow(smokeWorkflowPath);
 assertIncludes(smokeWorkflow, MAIN_WORKFLOW_CONDITION, smokeWorkflowPath, failures);
 assertIncludes(smokeWorkflow, 'skip_clone: true', smokeWorkflowPath, failures);
+assertIncludes(
+  smokeWorkflow,
+  `depends_on:
+  - name: ci-branch-policy
+    optional: true
+  - ci-loop-architecture
+  - ci-governance-policy`,
+  smokeWorkflowPath,
+  failures,
+);
+assertIncludes(
+  smokeWorkflow,
+  `concurrency:
+  limit: 1
+  group: deploy-macbook-local`,
+  smokeWorkflowPath,
+  failures,
+);
 assertStepIncludes(smokeWorkflow, 'main-local-smoke', 'when:', smokeWorkflowPath, failures);
 assertStepIncludes(
   smokeWorkflow,
@@ -420,10 +432,9 @@ assertStepIncludes(
   smokeWorkflowPath,
   failures,
 );
-assertStepIncludes(
+assertNotIncludes(
   smokeWorkflow,
-  'main-local-smoke',
-  GITHUB_WOODPECKER_STATUS_COMMAND,
+  LEGACY_GITHUB_WOODPECKER_STATUS_POLL_COMMAND,
   smokeWorkflowPath,
   failures,
 );
@@ -510,8 +521,6 @@ function assertGovernancePolicyStep(text, stepName, label, failures) {
   for (const needle of [
     'GITHUB_AUTH_TOKEN:',
     'from_secret: github_token',
-    'GOVERNANCE_RUN_OPENSSF:',
-    "GOVERNANCE_RUN_OPENSSF: '1'",
     'GOVERNANCE_REQUIRE_POLICY_CLI:',
     "GOVERNANCE_REQUIRE_POLICY_CLI: '1'",
     'GOVERNANCE_OPENSSF_RUN_CONTEXT:',

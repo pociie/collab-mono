@@ -40,12 +40,12 @@ a GitHub webhook service or replace domain ownership decisions.
 
 ## Sources And Provenance
 
-| Source ID                           | Authority      | Locator                                                                      | Supports                                      | Limitations                         |
-| ----------------------------------- | -------------- | ---------------------------------------------------------------------------- | --------------------------------------------- | ----------------------------------- |
-| `source:local:assignment-policy`    | owner-document | `config/github/team-responsibility-registry.json`                            | command boundary and bootstrap candidates     | mutable assignments remain external |
-| `source:local:assignment-operation` | owner-document | `docs/project-management/task-assignment-and-local-execution.md`             | decision and manual operating procedure       | does not prove a current execution  |
-| `source:local:capacity-policy`      | owner-document | `docs/project-management/capacity-and-scheduling.md`                         | scheduling axes and forecast semantics        | capacity must be refreshed          |
-| `source:local:loop-governance`      | owner-document | `artifacts/loop-architecture/package/team-work-admission-contract/README.md` | deterministic decisions and effect separation | project-specific provider mapping   |
+| Source ID                           | Authority      | Locator                                                                                  | Supports                                      | Limitations                         |
+| ----------------------------------- | -------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------- | ----------------------------------- |
+| `source:local:assignment-policy`    | owner-document | `config/github/team-responsibility-registry.json`                                        | command boundary and bootstrap candidates     | mutable assignments remain external |
+| `source:local:assignment-operation` | owner-document | `docs/project-management/task-assignment-and-local-execution.md`                         | decision and manual operating procedure       | does not prove a current execution  |
+| `source:local:capacity-policy`      | owner-document | `docs/project-management/capacity-and-scheduling.md`                                     | scheduling axes and forecast semantics        | capacity must be refreshed          |
+| `source:local:loop-governance`      | owner-document | `artifacts/agent-loop/work/issue-worktree-orchestration/team-work-admission/contract.md` | deterministic decisions and effect separation | project-specific provider mapping   |
 
 ## Verification Record
 

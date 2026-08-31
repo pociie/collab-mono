@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "requestRevision",
+    "modes",
+    "workflowPatterns",
+    "subjectSwarms",
+    "controllerTopologyRef"
+  ],
+  "properties": {
+    "kind": { "const": "engineering-workset-combination-plan-request/v1" },
+    "schemaVersion": { "const": 1 },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "modes": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "communication",
+          "investigation",
+          "single_task",
+          "loop",
+          "orchestration",
+          "session_control"
+        ]
+      }
+    },
+    "workflowPatterns": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "ref"],
+        "properties": {
+          "id": {
+            "enum": [
+              "pipeline",
+              "generator_validator",
+              "fan_out_fan_in",
+              "expert_pool",
+              "supervisor",
+              "hierarchical_delegation"
+            ]
+          },
+          "ref": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "subjectSwarms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "ref",
+          "agentArchitectureRef",
+          "compatibleModes",
+          "workflowPatternBindings"
+        ],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "ref": { "type": "string", "minLength": 1 },
+          "agentArchitectureRef": { "type": "string", "minLength": 1 },
+          "compatibleModes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "communication",
+                "investigation",
+                "single_task",
+                "loop",
+                "orchestration",
+                "session_control"
+              ]
+            }
+          },
+          "workflowPatternBindings": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["patternId", "compatibleModes", "coordinationPolicyRef"],
+              "properties": {
+                "patternId": {
+                  "enum": [
+                    "pipeline",
+                    "generator_validator",
+                    "fan_out_fan_in",
+                    "expert_pool",
+                    "supervisor",
+                    "hierarchical_delegation"
+                  ]
+                },
+                "compatibleModes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": { "enum": ["single_task", "loop", "orchestration"] }
+                },
+                "coordinationPolicyRef": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "controllerTopologyRef": { "type": "string", "minLength": 1 }
+  }
+}

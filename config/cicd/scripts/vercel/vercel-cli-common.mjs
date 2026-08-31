@@ -1,10 +1,9 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { cicdManifests } from '../../script-paths.mjs';
 
 export const projectRoot = resolve(new URL('../../../..', import.meta.url).pathname);
-export const defaultManifestPath = cicdManifests.vercelEnv;
+export const defaultManifestPath = 'config/vercel/env.manifest.json';
 
 export function readVercelManifest(manifestPath = defaultManifestPath) {
   const absolutePath = resolve(projectRoot, manifestPath);

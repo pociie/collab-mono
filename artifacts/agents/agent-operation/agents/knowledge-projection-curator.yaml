@@ -21,8 +21,8 @@ role:
   skills:
     - ../references/knowledge-role-agent-instructions.md
     - ../../../knowledge/operations/agent-role-persona-and-dynamic-composition.md
-    - ../../../loop-architecture/core/agent-knowledge-role-governance.md
-    - ../../../loop-architecture/core/knowledge-contextualization-governance.md
+    - ../../spec/agent-knowledge-role-governance.md
+    - ../../../agent-loop/execution-preparation/context-resolution/governance.md
   stop_conditions:
     - task semantic or phase is unresolved
     - Projection identity, digest or acceptance cannot be verified

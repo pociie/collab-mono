@@ -42,6 +42,6 @@ artifacts/agents/agent-operation/
 
 - Add a report-only checker for `agents/*.yaml` profile shape.
 - Convert `using-agent-skills` only after confirming it does not duplicate
-  [Agent Composition Governance](../../../loop-architecture/core/agent-composition-governance.md).
+  [Agent Composition Governance](../../spec/agent-composition-governance.md).
 - Map remaining code-oriented migration records into refactor or engineering
   contexts without moving design/template skills.

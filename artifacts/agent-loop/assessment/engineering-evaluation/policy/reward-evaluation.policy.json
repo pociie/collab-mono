@@ -1,0 +1,16 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:engineering-evaluation:artifact-improvement-reward",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml",
+  "rules": [
+    "Bind the reward assessment to exact settled simulation evidence before reduction.",
+    "Evaluate protected criteria before named dimensions and diagnostic reward.",
+    "Preserve unavailable, conflicting, partial, uncalibrated, and failed evidence as typed states.",
+    "Do not treat Harbor, model, or benchmark reward as reusable Artifact quality by itself.",
+    "Emit only a report-only reward decision; acceptance, source mutation, integration, promotion, and effect remain external."
+  ],
+  "failurePolicy": "hold_or_emit_typed_report_only_gap"
+}

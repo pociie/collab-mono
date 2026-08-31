@@ -164,12 +164,12 @@ Only the existing shared-worktree owner package and its direct documentation
 may change:
 
 - `artifacts/loop-architecture/package/shared-worktree-coordination-contract.md`;
-- `artifacts/agent-loop/operation/shared-worktree-coordination/loop.yaml`;
-- `artifacts/agent-loop/operation/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md`;
-- `artifacts/agent-loop/operation/shared-worktree-coordination/schemas/generation-fenced-write-baton.schema.json`;
-- `artifacts/agent-loop/operation/shared-worktree-coordination/scripts/{check_generation_fenced_write_baton,test_check_generation_fenced_write_baton}.py`;
+- `artifacts/agent-loop/work/shared-worktree-coordination/loop.yaml`;
+- `artifacts/agent-loop/work/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md`;
+- `artifacts/agent-loop/work/shared-worktree-coordination/schemas/generation-fenced-write-baton.schema.json`;
+- `artifacts/agent-loop/work/shared-worktree-coordination/scripts/{check_generation_fenced_write_baton,test_check_generation_fenced_write_baton}.py`;
 - the valid and stale-generation examples under
-  `artifacts/agent-loop/operation/shared-worktree-coordination/examples/`;
+  `artifacts/agent-loop/work/shared-worktree-coordination/examples/`;
 - `artifacts/loop-architecture/hooks/{shared-worktree-preflight,worktree-settlement}.md`;
 - the existing worktree coordination knowledge, report, and this plan only
   when implementation evidence changes their conclusions.
@@ -305,7 +305,7 @@ Run the additive focused schema/checker tests, existing shared-worktree
 preflight and settlement tests, strict package and link checks, knowledge
 fitness, formatting, repository fitness, and `git diff --check`. The new
 focused command is
-`python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/test_check_generation_fenced_write_baton.py`.
+`python3 artifacts/agent-loop/work/shared-worktree-coordination/scripts/test_check_generation_fenced_write_baton.py`.
 No current command may be cited as proof of runtime fencing or integration
 authority.
 

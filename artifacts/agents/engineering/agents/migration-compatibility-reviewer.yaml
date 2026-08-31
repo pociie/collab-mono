@@ -17,7 +17,7 @@ role:
     - migration notes and validation output
   skills:
     - ../skill/deprecation-and-migration/SKILL.md
-    - ../../../loop-architecture/core/agent-composition-governance.md
+    - ../../spec/agent-composition-governance.md
   stop_conditions:
     - replacement does not cover known critical consumers
     - public API is removed without compatibility path

@@ -1,0 +1,19 @@
+{
+  "kind": "agent-loop-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "agent-loop-algorithm:combination-workset-unit-qualification",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml",
+  "purpose": "Qualify one mode-pattern-subject-Swarm candidate against exact native route topology and operation evidence before model-token admission.",
+  "mechanismClass": "deterministic_rule_engine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/algorithms/combination-workset-unit-qualification/schemas/request.schema.json",
+  "outputSchemaRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/algorithms/combination-workset-unit-qualification/schemas/decision.schema.json",
+  "implementationRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/algorithms/combination-workset-unit-qualification/implementation.py",
+  "entrypoint": "resolve",
+  "validationRefs": [
+    "artifacts/agent-loop/assessment/engineering-workset-simulation/algorithms/combination-workset-unit-qualification/tests/test_implementation.py"
+  ],
+  "runtimeStateStored": false
+}

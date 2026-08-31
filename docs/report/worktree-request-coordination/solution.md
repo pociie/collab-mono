@@ -293,8 +293,8 @@ positive prepare path를 열었다. 따라서 peel 성공은 declared object의 
 새 phase는 schema의 exact 40/64 lowercase hex 구조 검사를 유지한다. Future
 implementation write set은 다음 두 파일로 고정한다.
 
-- `artifacts/agent-loop/operation/shared-worktree-coordination/scripts/check_private_overlay_preparation.py`
-- `artifacts/agent-loop/operation/shared-worktree-coordination/scripts/test_check_private_overlay_preparation.py`
+- `artifacts/agent-loop/work/shared-worktree-coordination/scripts/check_private_overlay_preparation.py`
+- `artifacts/agent-loop/work/shared-worktree-coordination/scripts/test_check_private_overlay_preparation.py`
 
 Evaluator는 full object ID의 direct Git type을 먼저 읽는다. Object가 없으면
 `*_object_missing`, 존재하지만 declared commit/tree/blob 역할과 다르면

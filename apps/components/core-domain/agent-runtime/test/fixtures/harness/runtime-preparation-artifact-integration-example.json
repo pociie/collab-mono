@@ -8,7 +8,7 @@
       "artifactId": "loop-package-standard",
       "artifactKind": "loop_package",
       "source": "resources_artifacts",
-      "path": "artifacts/loop-architecture/package/loop-package-standard.md",
+      "path": "artifacts/agent-loop/spec/legacy-loop-package-standard.md",
       "purpose": "Provide reusable package structure criteria for phase evidence.",
       "fitnessEvidence": {
         "status": "accepted",
@@ -20,7 +20,7 @@
       "artifactId": "loop-fitness-checks",
       "artifactKind": "fitness_script",
       "source": "resources_artifacts",
-      "path": "artifacts/loop-architecture/package/loop-fitness-checks.md",
+      "path": "artifacts/agent-loop/spec/loop-fitness-checks.md",
       "purpose": "Describe report-only package fitness evidence before hardening.",
       "fitnessEvidence": {
         "status": "accepted",

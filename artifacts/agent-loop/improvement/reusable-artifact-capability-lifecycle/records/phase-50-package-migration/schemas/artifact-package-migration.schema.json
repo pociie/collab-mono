@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact-package-migration.schema.json",
+  "title": "Phase 50 Artifact Package Migration Record Candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "integrityV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "canonicalization", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "canonicalization": { "const": "sorted-json-without-integrity-digest/v1" },
+        "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+      }
+    }
+  },
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "candidateId",
+    "objectiveBinding",
+    "routingDecision",
+    "normalizedProjections",
+    "inventories",
+    "reusableResolution",
+    "representativeCompositions",
+    "relocation",
+    "measurements",
+    "storageBudget",
+    "requirementEvidence",
+    "validation",
+    "limitations",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "artifact-package-migration-candidate/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only_candidate" },
+    "authorityEffect": { "const": "none" },
+    "candidateId": { "type": "string", "minLength": 1 },
+    "objectiveBinding": { "type": "object" },
+    "routingDecision": { "type": "object" },
+    "normalizedProjections": { "type": "object" },
+    "inventories": { "type": "object" },
+    "reusableResolution": { "type": "object" },
+    "representativeCompositions": { "type": "array", "minItems": 6, "maxItems": 6 },
+    "relocation": { "type": "object" },
+    "measurements": { "type": "array", "minItems": 2 },
+    "storageBudget": { "type": "object" },
+    "requirementEvidence": { "type": "array", "minItems": 2 },
+    "validation": { "type": "object" },
+    "limitations": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "integrity": { "$ref": "#/$defs/integrityV1" }
+  }
+}

@@ -1,0 +1,220 @@
+{
+  "kind": "rubric-rsi-review/v1",
+  "schemaVersion": 1,
+  "reviewId": "review:component-interoperability-rubric-rsi:2026-08-24",
+  "revision": "report-only-foundation-v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "subject": {
+    "rubricDefinition": {
+      "ref": "artifacts/agent-loop/assessment/engineering-evaluation/component-interoperability/vocabularies/component-interoperability-rubric-policy.json",
+      "digest": "sha256:e44062ddc01496a54cd1f9f8c084f7edfb492bee724841b4e2b0abc1cbd89679"
+    },
+    "rubricProfiles": [
+      {
+        "ref": "artifacts/agent-loop/assessment/engineering-evaluation/component-interoperability/vocabularies/component-interoperability-rubric-policy.json",
+        "digest": "sha256:e44062ddc01496a54cd1f9f8c084f7edfb492bee724841b4e2b0abc1cbd89679"
+      }
+    ],
+    "consumerPopulationRef": "population:component-interoperability:current-static-contracts"
+  },
+  "catalogBinding": {
+    "ref": "artifacts/agent-loop/assessment/engineering-evaluation/component-interoperability/vocabularies/component-interoperability-rubric-policy.json",
+    "digest": "sha256:e44062ddc01496a54cd1f9f8c084f7edfb492bee724841b4e2b0abc1cbd89679"
+  },
+  "baseline": {
+    "populationRef": "population:component-interoperability:current-static-contracts",
+    "windowRef": "window:pre-runtime-pilot:2026-08-24",
+    "acceptedOutcomeJoin": "unavailable",
+    "independentlyLabeled": false,
+    "metrics": [
+      {
+        "metricId": "false_allow_rate",
+        "status": "unavailable",
+        "value": null,
+        "unit": "ratio",
+        "evidenceRefs": []
+      },
+      {
+        "metricId": "false_block_rate",
+        "status": "unavailable",
+        "value": null,
+        "unit": "ratio",
+        "evidenceRefs": []
+      },
+      {
+        "metricId": "abstention_rate",
+        "status": "unavailable",
+        "value": null,
+        "unit": "ratio",
+        "evidenceRefs": []
+      },
+      {
+        "metricId": "assessor_disagreement_rate",
+        "status": "unavailable",
+        "value": null,
+        "unit": "ratio",
+        "evidenceRefs": []
+      },
+      {
+        "metricId": "accepted_outcome_join_rate",
+        "status": "unavailable",
+        "value": null,
+        "unit": "ratio",
+        "evidenceRefs": []
+      },
+      {
+        "metricId": "drift_detection_delay",
+        "status": "unavailable",
+        "value": null,
+        "unit": "duration_ms",
+        "evidenceRefs": []
+      },
+      {
+        "metricId": "assessment_latency",
+        "status": "unavailable",
+        "value": null,
+        "unit": "duration_ms",
+        "evidenceRefs": []
+      },
+      {
+        "metricId": "assessment_cost",
+        "status": "unavailable",
+        "value": null,
+        "unit": "currency_or_compute_unit",
+        "evidenceRefs": []
+      }
+    ]
+  },
+  "metaAssessment": [
+    {
+      "criterionId": "purpose_fit",
+      "anchor": "supported",
+      "evidenceRefs": ["evidence:rubric-meta:purpose_fit"],
+      "limitations": []
+    },
+    {
+      "criterionId": "responsibility_boundary",
+      "anchor": "supported",
+      "evidenceRefs": ["evidence:rubric-meta:responsibility_boundary"],
+      "limitations": []
+    },
+    {
+      "criterionId": "construct_coverage",
+      "anchor": "supported",
+      "evidenceRefs": ["evidence:rubric-meta:construct_coverage"],
+      "limitations": []
+    },
+    {
+      "criterionId": "interoperability_coverage",
+      "anchor": "supported",
+      "evidenceRefs": ["evidence:rubric-meta:interoperability_coverage"],
+      "limitations": []
+    },
+    {
+      "criterionId": "noncompensatory_integrity",
+      "anchor": "supported",
+      "evidenceRefs": ["evidence:rubric-meta:noncompensatory_integrity"],
+      "limitations": []
+    },
+    {
+      "criterionId": "evidence_traceability",
+      "anchor": "supported",
+      "evidenceRefs": ["evidence:rubric-meta:evidence_traceability"],
+      "limitations": []
+    },
+    {
+      "criterionId": "anchor_clarity",
+      "anchor": "supported",
+      "evidenceRefs": ["evidence:rubric-meta:anchor_clarity"],
+      "limitations": []
+    },
+    {
+      "criterionId": "independent_reliability",
+      "anchor": "partially_supported",
+      "evidenceRefs": [],
+      "limitations": [
+        "limitation:rubric-meta:independent_reliability:holdout-or-outcome-unavailable"
+      ]
+    },
+    {
+      "criterionId": "outcome_validity",
+      "anchor": "partially_supported",
+      "evidenceRefs": [],
+      "limitations": ["limitation:rubric-meta:outcome_validity:holdout-or-outcome-unavailable"]
+    },
+    {
+      "criterionId": "drift_sensitivity",
+      "anchor": "partially_supported",
+      "evidenceRefs": [],
+      "limitations": ["limitation:rubric-meta:drift_sensitivity:holdout-or-outcome-unavailable"]
+    },
+    {
+      "criterionId": "operational_value",
+      "anchor": "partially_supported",
+      "evidenceRefs": [],
+      "limitations": ["limitation:rubric-meta:operational_value:holdout-or-outcome-unavailable"]
+    },
+    {
+      "criterionId": "privacy_accessibility_fairness",
+      "anchor": "partially_supported",
+      "evidenceRefs": [],
+      "limitations": [
+        "limitation:rubric-meta:privacy_accessibility_fairness:holdout-or-outcome-unavailable"
+      ]
+    },
+    {
+      "criterionId": "lifecycle_maintainability",
+      "anchor": "partially_supported",
+      "evidenceRefs": [],
+      "limitations": [
+        "limitation:rubric-meta:lifecycle_maintainability:holdout-or-outcome-unavailable"
+      ]
+    }
+  ],
+  "candidate": {
+    "operation": "improve",
+    "targetRefs": [
+      "artifacts/agent-loop/assessment/engineering-evaluation/component-interoperability/vocabularies/component-interoperability-rubric-policy.json"
+    ],
+    "proposedRefs": ["candidate:component-interoperability-rubric-runtime-calibration"],
+    "evidenceRefs": [
+      "evidence:static-contract-coverage",
+      "evidence:missing-runtime-outcome-baseline"
+    ],
+    "migrationRef": "plan:rubric-rsi-runtime-calibration:migration",
+    "rollbackRef": "plan:rubric-rsi-runtime-calibration:rollback",
+    "candidateAuthorRef": "role:rubric-candidate-author",
+    "independentValidatorRef": "role:independent-rubric-validator",
+    "decisionOwnerRef": "role:rubric-decision-owner",
+    "effectOwnerRef": "role:rubric-effect-owner"
+  },
+  "replay": {
+    "historicalLabelCorpus": "partial",
+    "temporalHoldout": "unavailable",
+    "componentFamilyHoldout": "partial",
+    "relationFailureHoldout": "partial",
+    "status": "partial"
+  },
+  "disposition": {
+    "decision": "require_context",
+    "reasonCodes": [
+      "reason:accepted-outcome-join-unavailable",
+      "reason:independent-labels-unavailable",
+      "reason:temporal-and-relation-holdout-incomplete"
+    ]
+  },
+  "limitations": [
+    "limitation:static-design-review-cannot-estimate-false-allow-or-false-block",
+    "limitation:proposed-migration-and-rollback-refs-are-plans-not-settled-evidence"
+  ],
+  "nextActions": [
+    "action:build-independent-historical-label-corpus",
+    "action:shadow-replay-component-family-and-relation-failure-holdouts",
+    "action:join-rubric-decisions-to-accepted-outcomes-and-corrections"
+  ],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:5fefebc5d78033416c52663af3a14d9a5cbce071fdea2a43fe00cbdf1e227543"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:artifact-reuse-resolution",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/artifact-reuse-resolution/component.json",
+  "purpose": "Cover functional concerns with qualified mode-compatible reusable artifacts and explicit fallback gaps.",
+  "researchRef": "artifacts/loop-architecture/components/artifact-reuse-resolution/research/artifact-reuse-resolution.research.json",
+  "requirementRefs": [
+    "reuse:require-qualified-coverage",
+    "reuse:prefer-broad-low-cost-coverage",
+    "reuse:preserve-uncovered-concerns",
+    "reuse:keep-capability-fallback-nonauthoritative"
+  ],
+  "mechanismClass": "exact_constraint_filter",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/schemas/output.schema.json",
+  "invariants": [
+    "unqualified, unavailable, and mode-incompatible candidates cannot satisfy a concern",
+    "selected coverage and uncovered concerns are disjoint and exhaustive",
+    "a qualified Plugin is a native reusable artifact candidate and never an allowedFallbackKind",
+    "candidate ordering cannot change the result",
+    "a repository artifact ref grants no runtime capability or authority"
+  ],
+  "decisionSteps": [
+    "normalize functional concerns, accepted artifact kinds, required capabilities, and candidates",
+    "exclude unavailable, unqualified, mode-incompatible, kind-incompatible, and capability-incomplete candidates",
+    "select maximum remaining concern coverage, then minimum structural cost, then lexical artifact ref",
+    "emit explicit uncovered concerns and allowed Skill, Tool, MCP, external-capability, or construction gaps",
+    "return a report-only reuse plan"
+  ],
+  "failureStates": [
+    "functional concern identity is duplicated",
+    "candidate artifact ref is duplicated",
+    "no candidate covers a required concern",
+    "fallback capability kind is unavailable or unspecified"
+  ],
+  "stopConditions": [
+    "stop selected when every concern is covered",
+    "require context when uncovered concerns permit a declared fallback",
+    "hold when uncovered concerns have no admitted fallback"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 4
+  },
+  "fallbackDisposition": "require_context",
+  "promotionBoundary": "The resolver qualifies immutable candidates only; discovery, construction, invocation, and effects require separate admitted adapters.",
+  "runtimeStateStored": false
+}

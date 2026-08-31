@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "requestRevision",
+    "subject",
+    "controller",
+    "gap",
+    "candidate",
+    "resume"
+  ],
+  "properties": {
+    "kind": { "const": "engineering-workset-structure-intervention-request/v1" },
+    "schemaVersion": { "const": 1 },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "matrixUnitId",
+        "mode",
+        "workflowPatternId",
+        "agentArchitectureRef",
+        "agentSwarmRef",
+        "topologyRequirement",
+        "identityDigest"
+      ],
+      "properties": {
+        "matrixUnitId": { "type": "string", "minLength": 1 },
+        "mode": {
+          "enum": [
+            "communication",
+            "investigation",
+            "single_task",
+            "loop",
+            "orchestration",
+            "session_control"
+          ]
+        },
+        "workflowPatternId": { "type": ["string", "null"] },
+        "agentArchitectureRef": { "type": ["string", "null"] },
+        "agentSwarmRef": { "type": ["string", "null"] },
+        "topologyRequirement": { "enum": ["none", "architecture_only", "architecture_and_swarm"] },
+        "identityDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "controller": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agentArchitectureRef", "identityDigest", "privateReasoningAccess"],
+      "properties": {
+        "agentArchitectureRef": { "type": "string", "minLength": 1 },
+        "identityDigest": { "$ref": "#/$defs/digest" },
+        "privateReasoningAccess": { "const": false }
+      }
+    },
+    "gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observed", "classes", "nativeOwnerRefs", "evidenceRefs", "dissentRefs"],
+      "properties": {
+        "observed": { "type": "boolean" },
+        "classes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/gapClass" }
+        },
+        "nativeOwnerRefs": { "$ref": "#/$defs/strings" },
+        "evidenceRefs": { "$ref": "#/$defs/strings" },
+        "dissentRefs": { "$ref": "#/$defs/strings" }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "interventionKind",
+        "targetGapClasses",
+        "ref",
+        "digest",
+        "sourceScope",
+        "managedFileRefs",
+        "changedRepresentationKinds",
+        "validatorState",
+        "validatorEvidenceRefs"
+      ],
+      "properties": {
+        "status": { "enum": ["absent", "proposed"] },
+        "interventionKind": {
+          "enum": [
+            "none",
+            "communication_contract",
+            "managed_file_binding",
+            "workflow_binding",
+            "topology_overlay",
+            "algorithm_candidate",
+            "environment_adapter"
+          ]
+        },
+        "targetGapClasses": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/gapClass" }
+        },
+        "ref": { "type": ["string", "null"] },
+        "digest": { "type": ["string", "null"], "pattern": "^sha256:[a-f0-9]{64}$" },
+        "sourceScope": { "enum": ["none", "run_private"] },
+        "managedFileRefs": { "$ref": "#/$defs/strings" },
+        "changedRepresentationKinds": { "$ref": "#/$defs/strings" },
+        "validatorState": { "enum": ["not_run", "passed", "failed", "unknown"] },
+        "validatorEvidenceRefs": { "$ref": "#/$defs/strings" }
+      }
+    },
+    "resume": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baselineFingerprint",
+        "candidateFingerprint",
+        "priorRejectedFingerprints",
+        "interventionsUsed",
+        "maxInterventions"
+      ],
+      "properties": {
+        "baselineFingerprint": { "$ref": "#/$defs/digest" },
+        "candidateFingerprint": { "type": ["string", "null"], "pattern": "^sha256:[a-f0-9]{64}$" },
+        "priorRejectedFingerprints": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/digest" }
+        },
+        "interventionsUsed": { "type": "integer", "minimum": 0 },
+        "maxInterventions": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "strings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "gapClass": {
+      "enum": [
+        "component_responsibility_gap",
+        "ambiguous_representation",
+        "communication_gap",
+        "coordination_gap",
+        "operation_capability_gap",
+        "environment_gap",
+        "algorithm_gap",
+        "settlement_gap"
+      ]
+    }
+  }
+}

@@ -1,0 +1,1155 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:agent-execution-topology-selection",
+  "cases": [
+    {
+      "id": "complete-architecture-only",
+      "equivalenceGroup": "complete-no-swarm",
+      "input": {
+        "worksetRef": "workset:harbor:test",
+        "worksetRevision": "r1",
+        "worksetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "modes": [
+          { "modeId": "communication", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "investigation", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "single_task", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "loop", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "orchestration", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "session_control", "qualification": "eligible", "reasonCodes": [] }
+        ],
+        "architectures": [
+          {
+            "architectureRef": "agent:pipeline",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "pipeline",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:generator-validator",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "generator_validator",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:fan-in",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "fan_out_fan_in",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:expert-pool",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "expert_pool",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:supervisor",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "supervisor",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:hierarchy",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "hierarchical_delegation",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          }
+        ],
+        "agreementPolicies": [
+          {
+            "policyRef": "policy:pipeline",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "pipeline",
+            "agreementMechanism": "not_required",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:generator-validator",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "generator_validator",
+            "agreementMechanism": "negotiated_revision",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:fan-in",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "fan_out_fan_in",
+            "agreementMechanism": "evidence_adjudication",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:expert-pool",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "expert_pool",
+            "agreementMechanism": "owner_decides_after_advice",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:supervisor",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "supervisor",
+            "agreementMechanism": "owner_decides_after_advice",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:hierarchy",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "hierarchical_delegation",
+            "agreementMechanism": "evidence_adjudication",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          }
+        ],
+        "expectedSwarmRefs": [],
+        "swarmCandidates": [],
+        "selectedCombination": null
+      },
+      "expectedSha256": "09a810f40849adb56113b8f5470fbd32fe5f7d909f03763be072697b9aeab466"
+    },
+    {
+      "id": "order-invariant",
+      "equivalenceGroup": "complete-no-swarm",
+      "input": {
+        "worksetRef": "workset:harbor:test",
+        "worksetRevision": "r1",
+        "worksetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "modes": [
+          { "modeId": "session_control", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "orchestration", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "loop", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "single_task", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "investigation", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "communication", "qualification": "eligible", "reasonCodes": [] }
+        ],
+        "architectures": [
+          {
+            "architectureRef": "agent:hierarchy",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "hierarchical_delegation",
+            "compatibleModes": [
+              "session_control",
+              "orchestration",
+              "loop",
+              "single_task",
+              "investigation",
+              "communication"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:supervisor",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "supervisor",
+            "compatibleModes": [
+              "session_control",
+              "orchestration",
+              "loop",
+              "single_task",
+              "investigation",
+              "communication"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:expert-pool",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "expert_pool",
+            "compatibleModes": [
+              "session_control",
+              "orchestration",
+              "loop",
+              "single_task",
+              "investigation",
+              "communication"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:fan-in",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "fan_out_fan_in",
+            "compatibleModes": [
+              "session_control",
+              "orchestration",
+              "loop",
+              "single_task",
+              "investigation",
+              "communication"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:generator-validator",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "generator_validator",
+            "compatibleModes": [
+              "session_control",
+              "orchestration",
+              "loop",
+              "single_task",
+              "investigation",
+              "communication"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:pipeline",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "pipeline",
+            "compatibleModes": [
+              "session_control",
+              "orchestration",
+              "loop",
+              "single_task",
+              "investigation",
+              "communication"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          }
+        ],
+        "agreementPolicies": [
+          {
+            "policyRef": "policy:hierarchy",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "hierarchical_delegation",
+            "agreementMechanism": "evidence_adjudication",
+            "compatibleModes": [
+              "session_control",
+              "orchestration",
+              "loop",
+              "single_task",
+              "investigation",
+              "communication"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:supervisor",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "supervisor",
+            "agreementMechanism": "owner_decides_after_advice",
+            "compatibleModes": [
+              "session_control",
+              "orchestration",
+              "loop",
+              "single_task",
+              "investigation",
+              "communication"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:expert-pool",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "expert_pool",
+            "agreementMechanism": "owner_decides_after_advice",
+            "compatibleModes": [
+              "session_control",
+              "orchestration",
+              "loop",
+              "single_task",
+              "investigation",
+              "communication"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:fan-in",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "fan_out_fan_in",
+            "agreementMechanism": "evidence_adjudication",
+            "compatibleModes": [
+              "session_control",
+              "orchestration",
+              "loop",
+              "single_task",
+              "investigation",
+              "communication"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:generator-validator",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "generator_validator",
+            "agreementMechanism": "negotiated_revision",
+            "compatibleModes": [
+              "session_control",
+              "orchestration",
+              "loop",
+              "single_task",
+              "investigation",
+              "communication"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:pipeline",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "pipeline",
+            "agreementMechanism": "not_required",
+            "compatibleModes": [
+              "session_control",
+              "orchestration",
+              "loop",
+              "single_task",
+              "investigation",
+              "communication"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          }
+        ],
+        "expectedSwarmRefs": [],
+        "swarmCandidates": [],
+        "selectedCombination": null
+      },
+      "expectedSha256": "09a810f40849adb56113b8f5470fbd32fe5f7d909f03763be072697b9aeab466"
+    },
+    {
+      "id": "complete-with-swarm",
+      "input": {
+        "worksetRef": "workset:harbor:test",
+        "worksetRevision": "r1",
+        "worksetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "modes": [
+          { "modeId": "communication", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "investigation", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "single_task", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "loop", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "orchestration", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "session_control", "qualification": "eligible", "reasonCodes": [] }
+        ],
+        "architectures": [
+          {
+            "architectureRef": "agent:pipeline",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "pipeline",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:generator-validator",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "generator_validator",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:fan-in",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "fan_out_fan_in",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:expert-pool",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "expert_pool",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:supervisor",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "supervisor",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:hierarchy",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "hierarchical_delegation",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          }
+        ],
+        "agreementPolicies": [
+          {
+            "policyRef": "policy:pipeline",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "pipeline",
+            "agreementMechanism": "not_required",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:generator-validator",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "generator_validator",
+            "agreementMechanism": "negotiated_revision",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:fan-in",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "fan_out_fan_in",
+            "agreementMechanism": "evidence_adjudication",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:expert-pool",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "expert_pool",
+            "agreementMechanism": "owner_decides_after_advice",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:supervisor",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "supervisor",
+            "agreementMechanism": "owner_decides_after_advice",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:hierarchy",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "hierarchical_delegation",
+            "agreementMechanism": "evidence_adjudication",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          }
+        ],
+        "expectedSwarmRefs": ["swarm:pipeline"],
+        "swarmCandidates": [
+          {
+            "swarmRef": "swarm:pipeline",
+            "swarmSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "compatibleArchitectureRefs": ["agent:pipeline"],
+            "compatiblePolicyRefs": ["policy:pipeline"],
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          }
+        ],
+        "selectedCombination": null
+      },
+      "expectedSha256": "5b338eccc3dc31aa62c1512e90d38409110c2bb7096a34f1d11e3a56f3cea3ce"
+    },
+    {
+      "id": "require-context-mode",
+      "input": {
+        "worksetRef": "workset:harbor:test",
+        "worksetRevision": "r1",
+        "worksetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "modes": [
+          {
+            "modeId": "communication",
+            "qualification": "require_context",
+            "reasonCodes": ["missing_user_fact"]
+          },
+          { "modeId": "investigation", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "single_task", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "loop", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "orchestration", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "session_control", "qualification": "eligible", "reasonCodes": [] }
+        ],
+        "architectures": [
+          {
+            "architectureRef": "agent:pipeline",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "pipeline",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:generator-validator",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "generator_validator",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:fan-in",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "fan_out_fan_in",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:expert-pool",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "expert_pool",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:supervisor",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "supervisor",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:hierarchy",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "hierarchical_delegation",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          }
+        ],
+        "agreementPolicies": [
+          {
+            "policyRef": "policy:pipeline",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "pipeline",
+            "agreementMechanism": "not_required",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:generator-validator",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "generator_validator",
+            "agreementMechanism": "negotiated_revision",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:fan-in",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "fan_out_fan_in",
+            "agreementMechanism": "evidence_adjudication",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:expert-pool",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "expert_pool",
+            "agreementMechanism": "owner_decides_after_advice",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:supervisor",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "supervisor",
+            "agreementMechanism": "owner_decides_after_advice",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:hierarchy",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "hierarchical_delegation",
+            "agreementMechanism": "evidence_adjudication",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          }
+        ],
+        "expectedSwarmRefs": [],
+        "swarmCandidates": [],
+        "selectedCombination": null
+      },
+      "expectedSha256": "50681aa367c03120b13bdaf3d5774783e07b0670e009596c48659ce6d27340dd"
+    },
+    {
+      "id": "selected-arm",
+      "input": {
+        "worksetRef": "workset:harbor:test",
+        "worksetRevision": "r1",
+        "worksetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "modes": [
+          { "modeId": "communication", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "investigation", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "single_task", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "loop", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "orchestration", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "session_control", "qualification": "eligible", "reasonCodes": [] }
+        ],
+        "architectures": [
+          {
+            "architectureRef": "agent:pipeline",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "pipeline",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:generator-validator",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "generator_validator",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:fan-in",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "fan_out_fan_in",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:expert-pool",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "expert_pool",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:supervisor",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "supervisor",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "architectureRef": "agent:hierarchy",
+            "architectureSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "hierarchical_delegation",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          }
+        ],
+        "agreementPolicies": [
+          {
+            "policyRef": "policy:pipeline",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "pipeline",
+            "agreementMechanism": "not_required",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:generator-validator",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "generator_validator",
+            "agreementMechanism": "negotiated_revision",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:fan-in",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "fan_out_fan_in",
+            "agreementMechanism": "evidence_adjudication",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:expert-pool",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "expert_pool",
+            "agreementMechanism": "owner_decides_after_advice",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:supervisor",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "supervisor",
+            "agreementMechanism": "owner_decides_after_advice",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          },
+          {
+            "policyRef": "policy:hierarchy",
+            "policySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "patternId": "hierarchical_delegation",
+            "agreementMechanism": "evidence_adjudication",
+            "compatibleModes": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ],
+            "qualification": "eligible",
+            "reasonCodes": []
+          }
+        ],
+        "expectedSwarmRefs": [],
+        "swarmCandidates": [],
+        "selectedCombination": {
+          "modeId": "single_task",
+          "architectureRef": "agent:generator-validator",
+          "policyRef": "policy:generator-validator",
+          "swarmRef": null
+        }
+      },
+      "expectedSha256": "ab9dba75e85653693b2f65043a2b73be217e335d354a5b96e1bf6096d42aba5f"
+    },
+    {
+      "id": "missing-mode-rejected",
+      "input": {
+        "worksetRef": "workset:test",
+        "worksetRevision": "r1",
+        "worksetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "modes": [],
+        "architectures": [],
+        "agreementPolicies": [],
+        "expectedSwarmRefs": [],
+        "swarmCandidates": [],
+        "selectedCombination": null
+      },
+      "expectedError": { "type": "ValueError", "message": "modes must be the exact six-mode set" }
+    },
+    {
+      "id": "duplicate-pattern-rejected",
+      "input": {
+        "worksetRef": "workset:test",
+        "worksetRevision": "r1",
+        "worksetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "modes": [
+          { "modeId": "communication", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "investigation", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "single_task", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "loop", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "orchestration", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "session_control", "qualification": "eligible", "reasonCodes": [] }
+        ],
+        "architectures": [],
+        "agreementPolicies": [],
+        "expectedSwarmRefs": [],
+        "swarmCandidates": [],
+        "selectedCombination": null
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "architectures must be the exact six-pattern set"
+      }
+    },
+    {
+      "id": "ineligible-selection-rejected",
+      "input": {
+        "worksetRef": "workset:test",
+        "worksetRevision": "r1",
+        "worksetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "modes": [
+          { "modeId": "communication", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "investigation", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "single_task", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "loop", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "orchestration", "qualification": "eligible", "reasonCodes": [] },
+          { "modeId": "session_control", "qualification": "eligible", "reasonCodes": [] }
+        ],
+        "architectures": [],
+        "agreementPolicies": [],
+        "expectedSwarmRefs": [],
+        "swarmCandidates": [],
+        "selectedCombination": {
+          "modeId": "single_task",
+          "architectureRef": "agent:missing",
+          "policyRef": "policy:missing",
+          "swarmRef": null
+        }
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "architectures must be the exact six-pattern set"
+      }
+    }
+  ]
+}

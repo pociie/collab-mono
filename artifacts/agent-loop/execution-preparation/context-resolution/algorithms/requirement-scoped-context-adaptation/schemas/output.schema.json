@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "requestRevision",
+    "activePhaseRef",
+    "activePhaseRevision",
+    "status",
+    "action",
+    "claimDispositionBindings",
+    "currentClaimRefs",
+    "successorClaimRefs",
+    "separateWorkstreamClaimRefs",
+    "unresolvedRequirementRefs",
+    "contextDecision",
+    "modeEnvelopeSupersessionRequired",
+    "phaseLocalLeakageDetected",
+    "planWideOmissionDetected",
+    "reasonCodes",
+    "promptBodyStored",
+    "privateReasoningStored",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "requirement-scoped-context-adaptation-decision/v1" },
+    "schemaVersion": { "const": 1 },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "activePhaseRef": { "type": "string", "minLength": 1 },
+    "activePhaseRevision": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["eligible_report_only", "require_context", "no_change"] },
+    "action": { "enum": ["reuse_projection", "recompose_projection", "hold"] },
+    "claimDispositionBindings": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/dispositionBinding" }
+    },
+    "currentClaimRefs": { "$ref": "#/$defs/refs" },
+    "successorClaimRefs": { "$ref": "#/$defs/refs" },
+    "separateWorkstreamClaimRefs": { "$ref": "#/$defs/refs" },
+    "unresolvedRequirementRefs": { "$ref": "#/$defs/refs" },
+    "contextDecision": { "type": ["object", "null"] },
+    "modeEnvelopeSupersessionRequired": { "type": "boolean" },
+    "phaseLocalLeakageDetected": { "const": false },
+    "planWideOmissionDetected": { "const": false },
+    "reasonCodes": { "$ref": "#/$defs/refs" },
+    "promptBodyStored": { "const": false },
+    "privateReasoningStored": { "const": false },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "refs": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "dispositionBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requirementId", "disposition", "claimRefs"],
+      "properties": {
+        "requirementId": { "type": "string", "minLength": 1 },
+        "disposition": {
+          "enum": [
+            "phase_local",
+            "plan_wide",
+            "successor_handoff",
+            "current_and_successor",
+            "separate_workstream",
+            "require_context"
+          ]
+        },
+        "claimRefs": { "$ref": "#/$defs/refs" }
+      }
+    }
+  }
+}

@@ -1,0 +1,220 @@
+{
+  "kind": "loop-architecture-component/v1",
+  "schemaVersion": 1,
+  "id": "loop-architecture-component:agent-execution-topology-selection",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "ownerRef": "owner:loop-architecture-agent-topology-selection",
+  "complianceRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/compliance/requirements.json",
+  "purpose": "Select the least costly compatible Architecture-only or Architecture-plus-Swarm topology for the routed Workflow and artifact-reuse plan.",
+  "inputPorts": [
+    {
+      "id": "execution-combination-space-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/execution-combination-space-materialization/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "subject-operation-scope-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "agentic-architecture-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "subject-operation-capability-qualification",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/schemas/input.schema.json#/$defs/operationQualification"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "route-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "topology-requirement-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "artifact-reuse-plan",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "selected-workflow-pattern",
+      "valueKind": "artifact_ref",
+      "contractRefs": ["artifacts/loop-architecture/components/spec/patterns/README.md"],
+      "artifactKinds": ["architecture-pattern/v1"]
+    }
+  ],
+  "outputPorts": [
+    {
+      "id": "execution-combination-space-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/execution-combination-space-materialization/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "reusable-agent-swarm-candidates",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/reusable-agent-swarm-extraction/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "topology-selection-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "subject-operation-scope-binding",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "selected-agent-architecture",
+      "valueKind": "artifact_ref",
+      "contractRefs": ["artifacts/agents/spec/README.md"],
+      "artifactKinds": ["agent-architecture-profile/v1"]
+    },
+    {
+      "id": "selected-agent-swarm",
+      "valueKind": "artifact_ref",
+      "contractRefs": ["artifacts/agent-swarms/spec/README.md"],
+      "artifactKinds": ["agent-swarm/v1", "agent-swarm/v2", "agent-swarm/v3"]
+    }
+  ],
+  "artifactPorts": [
+    {
+      "id": "agent-architecture-candidates",
+      "role": "agent_architecture",
+      "acceptedRoots": ["artifacts/agents/"],
+      "expectedKinds": ["agent-architecture-profile/v1"],
+      "cardinality": "one_or_more",
+      "defaultArtifactRefs": [
+        "artifacts/agents/engineering/architectures/bounded-source-change.generator-validator.json",
+        "artifacts/agents/agent-operation/architectures/workflow-pattern-operation.supervisor.json",
+        "artifacts/agents/execution-preparation/architectures/focused-preparation-generator-validator.json",
+        "artifacts/agents/evidence-governance/architectures/subject-topology-operation-observation.generator-validator.json",
+        "artifacts/agents/evidence-governance/architectures/engineering-workset-structure-intervention.supervisor.json",
+        "artifacts/agents/evidence-governance/architectures/engineering-workset-simulation.pipeline.json",
+        "artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json",
+        "artifacts/agents/research/architectures/component-algorithm-research.pipeline.json"
+      ],
+      "unavailableDisposition": "require_context"
+    },
+    {
+      "id": "agent-swarm-candidates",
+      "role": "agent_swarm",
+      "acceptedRoots": ["artifacts/agent-swarms/"],
+      "expectedKinds": ["agent-swarm/v1", "agent-swarm/v2", "agent-swarm/v3"],
+      "cardinality": "one_or_more",
+      "defaultArtifactRefs": [
+        "artifacts/agent-swarms/requirement-realization/functional-requirement-realization/swarm.json",
+        "artifacts/agent-swarms/evidence-governance/engineering-workset-simulation/swarm.json",
+        "artifacts/agent-swarms/evidence-governance/persistent-engineering-workset-lanes/swarm.json",
+        "artifacts/agent-swarms/research/component-algorithm-research/swarm.json"
+      ],
+      "unavailableDisposition": "require_context"
+    },
+    {
+      "id": "execution-combination-space-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/execution-combination-space-materialization/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "topology-selection-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "subject-operation-scope-binding-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "agent-swarm-extraction-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/reusable-agent-swarm-extraction/algorithm.json"
+      ],
+      "unavailableDisposition": "require_context"
+    },
+    {
+      "id": "topology-selection-validator",
+      "role": "contract_checker",
+      "acceptedRoots": ["artifacts/loop-architecture/components/spec/tools/"],
+      "expectedKinds": ["source"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py"
+      ],
+      "unavailableDisposition": "hold"
+    }
+  ],
+  "failureDisposition": "require_context",
+  "runtimeStateStored": false
+}

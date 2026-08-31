@@ -12,9 +12,6 @@ import type { WorkspaceWriteAccessEvidence } from '../../../../ports/outbound/wo
 import { PromptRunPreparedRouteExecution } from '../prepared/prompt-run-prepared-route-execution.js';
 import { PromptRunRouteAnswering } from '../route/prompt-run-route-answering.js';
 import { InMemoryPromptRunCancellationSessionRegistry } from '../../../../../adapters/outbound/memory/in-memory-prompt-run-cancellation-session-registry.js';
-import { consumeUnifiedRuntimeTextStream } from '../../runtime-text/unified-runtime-text-stream.js';
-import { RunCancellationWorkflowService } from '../../run/run-cancellation-workflow.service.js';
-import type { AgentRuntimeDriverEvent } from '@collab/feature-agent-runtime/runtime-orchestration';
 
 type Client = {
   readonly id: string;

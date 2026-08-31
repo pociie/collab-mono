@@ -29,7 +29,7 @@ runtime activation and authority outside the phase.
 
 - `artifacts/loop-architecture/core/distributed-work-coordination-governance.md`;
 - `artifacts/loop-architecture/package/agent-coordination-policy-contract/**`;
-- `artifacts/agent-loop/operation/agent-coordination-policy/**` and its index;
+- `artifacts/agent-loop/meta/agent-coordination-policy/**` and its index;
 - `artifacts/knowledge/operations/agent-consensus-communication-and-coordination.md`
   and the knowledge index;
 - this plan package.

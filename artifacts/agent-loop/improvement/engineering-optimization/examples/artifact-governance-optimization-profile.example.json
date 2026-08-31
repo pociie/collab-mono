@@ -1,0 +1,98 @@
+{
+  "kind": "artifact-governance-optimization-profile/v1",
+  "schemaVersion": 1,
+  "profileId": "loop-architecture-default",
+  "authorityEffect": "none",
+  "selection": {
+    "strategy": "changed_path_bidirectional_dependency_closure",
+    "emptyChangeBehavior": "full",
+    "fullCanaryEvery": 20
+  },
+  "parallelism": {
+    "maxWorkers": 4,
+    "deterministicOrder": "checker_id_lexicographic",
+    "conflictPolicy": "exclusive_resource_and_group_limit",
+    "groupLimits": { "cpu": 2, "io": 3, "state": 1 }
+  },
+  "cache": {
+    "mode": "content_addressed_result_cache",
+    "keyDimensions": [
+      "checker_implementation",
+      "tool_runtime",
+      "schema",
+      "source",
+      "configuration",
+      "owner_rule",
+      "route_catalog",
+      "dependency_closure"
+    ],
+    "excludedDimensions": [
+      "authority",
+      "capability",
+      "effect_outcome",
+      "acknowledgement",
+      "readback",
+      "worktree_ownership",
+      "settlement"
+    ],
+    "mutableFreshnessClasses": [
+      "mutable_authority",
+      "mutable_capability",
+      "mutable_effect",
+      "mutable_settlement"
+    ]
+  },
+  "noWrite": {
+    "localObservation": "tracked_and_visible_untracked_digest",
+    "ciEnforcement": "read_only_mount_or_equivalent_sandbox",
+    "temporaryOutputRoot": ".collab/runtime/loop-architecture-checks",
+    "trackedOutputAllowed": false
+  },
+  "propertyBudget": {
+    "maxTopLevelProperties": 32,
+    "maxRecursiveProperties": 256,
+    "maxDepth": 12,
+    "maxInlineBytes": 262144,
+    "maxMetricDimensions": 6,
+    "maxMetricSeriesPerWorkloadCell": 256,
+    "overflowPolicy": "externalize_content_addressed_subject"
+  },
+  "checkers": [
+    {
+      "id": "artifact-index",
+      "command": ["node", "scripts/check-artifact-index.cjs"],
+      "dependencies": [],
+      "readSelectors": ["artifacts/loop-architecture/**"],
+      "parallelGroup": "io",
+      "exclusiveResources": [],
+      "cacheable": true,
+      "freshnessClass": "immutable_source",
+      "costClass": "medium"
+    },
+    {
+      "id": "bundle-currentness",
+      "command": ["node", "scripts/check-bundle-currentness.cjs"],
+      "dependencies": ["artifact-index"],
+      "readSelectors": [
+        ".collab/artifacts/**",
+        "artifacts/agent-loop/spec/runtime-artifact-bundle/**"
+      ],
+      "parallelGroup": "io",
+      "exclusiveResources": ["artifact-index-snapshot"],
+      "cacheable": false,
+      "freshnessClass": "mutable_settlement",
+      "costClass": "small"
+    },
+    {
+      "id": "documentation-surface",
+      "command": ["python3", "scripts/check-documentation-surface.py"],
+      "dependencies": ["artifact-index"],
+      "readSelectors": ["artifacts/loop-architecture/**", "docs/**"],
+      "parallelGroup": "cpu",
+      "exclusiveResources": [],
+      "cacheable": true,
+      "freshnessClass": "immutable_source",
+      "costClass": "medium"
+    }
+  ]
+}

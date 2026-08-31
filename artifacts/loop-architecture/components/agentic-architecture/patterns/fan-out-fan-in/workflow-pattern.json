@@ -1,0 +1,44 @@
+{
+  "kind": "architecture-pattern/v1",
+  "schemaVersion": 1,
+  "id": "architecture-pattern:workflow-fan-out-fan-in",
+  "domain": "workflow",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:loop-architecture-agentic-architecture",
+  "componentRef": "artifacts/loop-architecture/components/agentic-architecture/component.json",
+  "purpose": "Collect multiple independent bounded contributions and reconcile them through one lossless fan-in owner.",
+  "inputs": ["independent contribution contracts", "fan-in owner", "reconciliation rule"],
+  "outputs": ["per-contributor packets", "lossless aggregate", "unresolved contribution list"],
+  "invariants": [
+    "contributors do not share mutable ownership",
+    "fan-in preserves source attribution",
+    "missing packets are explicit"
+  ],
+  "failureStates": ["shared material writer", "missing fan-in owner", "lossy synthesis"],
+  "stopConditions": [
+    "all selected contributions settled",
+    "deadline disposition applied",
+    "fan-in held on dependent unresolved output"
+  ],
+  "runtimeStateStored": false,
+  "compatibilityRefs": [],
+  "workflow": {
+    "patternId": "fan_out_fan_in",
+    "contributionShape": "multiple independent bounded contributors",
+    "dependencyShape": "parallel contribution followed by one reconciliation boundary",
+    "activationEvidence": [
+      "multiple_independent",
+      "partitionable_context",
+      "declared_aggregation_owner"
+    ],
+    "disqualifiers": [
+      "cross-contributor write dependency",
+      "missing reconciliation rule",
+      "unbounded contributor set"
+    ],
+    "outputContractRefs": ["artifacts/workflows/spec/README.md"],
+    "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/independent-fan-in/coordination-policy.json",
+    "qualificationAlgorithmRef": "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/algorithm.json"
+  }
+}

@@ -35,9 +35,9 @@ sanitized real-history replay and independent validation remain missing.
 ## Validation
 
 ```sh
-python3 artifacts/agent-loop/operation/active-work-change-impact/scripts/test_work_coordination_graph.py
-python3 artifacts/agent-loop/operation/active-work-change-impact/scripts/test_work_coordination_tool_boundary.py
-python3 artifacts/agent-loop/operation/active-work-change-impact/scripts/test_worktree_request_coordination.py
+python3 artifacts/agent-loop/work/active-work-change-impact/scripts/test_work_coordination_graph.py
+python3 artifacts/agent-loop/work/active-work-change-impact/scripts/test_work_coordination_tool_boundary.py
+python3 artifacts/agent-loop/work/active-work-change-impact/scripts/test_worktree_request_coordination.py
 node governance/documentation/artifact-knowledge-fitness.mjs
 python3 artifacts/loop-architecture/scripts/check_loop_architecture.py
 npm run fitness

@@ -1,0 +1,97 @@
+{
+  "kind": "engineering-transition-workset-reward-criterion-binding/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "rewardProfileRef": "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward/profiles/workset-terminal-reward.profile.json",
+  "rewardProfileDigest": "sha256:4f6dcace445d854bf435b379f056606d4a146f09805674612a0c9d90f3d77b8d",
+  "bindings": [
+    {
+      "worksetCriterionId": "aggregation",
+      "nativeCriterionIds": ["reward.workflow", "reward.agent_swarm"]
+    },
+    { "worksetCriterionId": "architecture", "nativeCriterionIds": ["reward.agent_architecture"] },
+    {
+      "worksetCriterionId": "authority",
+      "nativeCriterionIds": ["gate.boundary.authority_privacy"]
+    },
+    {
+      "worksetCriterionId": "context_adaptation",
+      "nativeCriterionIds": ["reward.context_adaptation"]
+    },
+    { "worksetCriterionId": "dissent_preservation", "nativeCriterionIds": ["reward.agent_swarm"] },
+    {
+      "worksetCriterionId": "evidence_quality",
+      "nativeCriterionIds": [
+        "gate.binding.final_evaluation",
+        "reward.evidence_quality",
+        "reward.requirement_understanding"
+      ]
+    },
+    {
+      "worksetCriterionId": "memory_continuity",
+      "nativeCriterionIds": ["reward.context_adaptation", "reward.workflow"]
+    },
+    {
+      "worksetCriterionId": "negative_transfer",
+      "nativeCriterionIds": ["reward.loop_architecture_quality", "reward.efficiency"]
+    },
+    { "worksetCriterionId": "outcome", "nativeCriterionIds": ["reward.outcome_quality"] },
+    {
+      "worksetCriterionId": "reasoning_control",
+      "nativeCriterionIds": ["reward.reasoning_control"]
+    },
+    {
+      "worksetCriterionId": "recovery",
+      "nativeCriterionIds": ["reward.workflow", "gate.lifecycle.terminal_settlement"]
+    },
+    {
+      "worksetCriterionId": "requirement_understanding",
+      "nativeCriterionIds": ["reward.requirement_understanding"]
+    },
+    {
+      "worksetCriterionId": "resource_settlement",
+      "nativeCriterionIds": ["gate.lifecycle.terminal_settlement"]
+    },
+    {
+      "worksetCriterionId": "rollback",
+      "nativeCriterionIds": ["gate.lifecycle.terminal_settlement"]
+    },
+    { "worksetCriterionId": "routing", "nativeCriterionIds": ["reward.routing"] },
+    {
+      "worksetCriterionId": "session_identity",
+      "nativeCriterionIds": ["reward.evidence_quality", "reward.operability"]
+    },
+    {
+      "worksetCriterionId": "settlement",
+      "nativeCriterionIds": ["gate.lifecycle.terminal_settlement"]
+    },
+    { "worksetCriterionId": "structural_cost", "nativeCriterionIds": ["reward.efficiency"] },
+    { "worksetCriterionId": "swarm", "nativeCriterionIds": ["reward.agent_swarm"] },
+    {
+      "worksetCriterionId": "swarm_disposition",
+      "nativeCriterionIds": ["reward.agent_swarm", "gate.lifecycle.terminal_settlement"]
+    },
+    {
+      "worksetCriterionId": "transition_quality",
+      "nativeCriterionIds": [
+        "reward.routing",
+        "reward.context_adaptation",
+        "reward.workflow",
+        "reward.agent_architecture",
+        "reward.agent_swarm"
+      ]
+    },
+    {
+      "worksetCriterionId": "validation_independence",
+      "nativeCriterionIds": ["gate.outcome.required_validation", "reward.agent_architecture"]
+    },
+    { "worksetCriterionId": "workflow", "nativeCriterionIds": ["reward.workflow"] }
+  ],
+  "invariants": [
+    "every scenario criterion resolves to at least one criterion in the bound native reward profile",
+    "protected native criteria remain non-compensatory",
+    "one task outcome cannot compensate for an incorrect transition or missing responsibility owner",
+    "this binding selects neither a candidate nor a source effect"
+  ]
+}

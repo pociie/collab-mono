@@ -1,0 +1,126 @@
+{
+  "kind": "workflow-composition/v2",
+  "schemaVersion": 2,
+  "workflowId": "workflow:loop-assurance:governance-managed-loop-inspection",
+  "revision": "v2-report-only",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "domain": "loop-assurance",
+  "purpose": "Resolve an applicability-aware governance baseline and use it to diagnose one exact reusable Loop revision without mutation or authority effects.",
+  "requirementRefs": [
+    "artifacts/agent-loop/management/loop-governance-management/requirements/manage-loop-governance.requirement.json",
+    "artifacts/agent-loop/inspection/loop-conformance-inspection/requirements/inspect-loop-conformance.requirement.json"
+  ],
+  "workflowInputs": [
+    {
+      "id": "management-request",
+      "payloadKind": "loop-governance-management-request/v1",
+      "privacy": "repository"
+    },
+    {
+      "id": "inspection-request",
+      "payloadKind": "loop-conformance-inspection-request/v1",
+      "privacy": "repository"
+    }
+  ],
+  "loopNodes": [
+    {
+      "id": "manage-governance",
+      "loopRef": "artifacts/agent-loop/management/loop-governance-management/loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/management/loop-governance-management/requirements/manage-loop-governance.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/management/loop-governance-management/loop.yaml#port:management-request"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/management/loop-governance-management/loop.yaml#port:governance-baseline"
+      ]
+    },
+    {
+      "id": "inspect-loop",
+      "loopRef": "artifacts/agent-loop/inspection/loop-conformance-inspection/loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/inspection/loop-conformance-inspection/requirements/inspect-loop-conformance.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/inspection/loop-conformance-inspection/loop.yaml#port:inspection-request",
+        "artifacts/agent-loop/inspection/loop-conformance-inspection/loop.yaml#port:governance-baseline"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/inspection/loop-conformance-inspection/loop.yaml#port:conformance-report"
+      ]
+    }
+  ],
+  "inputBindings": [
+    {
+      "id": "management-request-to-management",
+      "workflowInputId": "management-request",
+      "toNodeId": "manage-governance",
+      "toPortRef": "artifacts/agent-loop/management/loop-governance-management/loop.yaml#port:management-request"
+    },
+    {
+      "id": "inspection-request-to-inspection",
+      "workflowInputId": "inspection-request",
+      "toNodeId": "inspect-loop",
+      "toPortRef": "artifacts/agent-loop/inspection/loop-conformance-inspection/loop.yaml#port:inspection-request"
+    }
+  ],
+  "entryNodeIds": ["manage-governance"],
+  "terminalNodeIds": ["inspect-loop"],
+  "edges": [
+    {
+      "id": "baseline-to-inspection",
+      "fromNodeId": "manage-governance",
+      "fromPortRef": "artifacts/agent-loop/management/loop-governance-management/loop.yaml#port:governance-baseline",
+      "toNodeId": "inspect-loop",
+      "toPortRef": "artifacts/agent-loop/inspection/loop-conformance-inspection/loop.yaml#port:governance-baseline",
+      "condition": "the baseline is bound to the exact inspection target and unresolved rules remain explicit",
+      "gateRefs": ["artifacts/gates/loop-assurance/governance-baseline/gate.json"],
+      "gateHookSelections": [
+        {
+          "gateRef": "artifacts/gates/loop-assurance/governance-baseline/gate.json",
+          "hookAttachmentIds": [
+            "capture-pre-evaluation-boundary",
+            "capture-post-evaluation-boundary"
+          ]
+        }
+      ],
+      "failurePolicy": "hold"
+    }
+  ],
+  "joins": [
+    {
+      "id": "inspection-baseline-fan-in",
+      "nodeId": "inspect-loop",
+      "requiredEdgeIds": ["baseline-to-inspection"],
+      "requiredInputBindingIds": ["inspection-request-to-inspection"],
+      "policy": "all_required",
+      "unresolvedPolicy": "emit_report_only_gap"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "loop-conformance-report",
+      "producerNodeId": "inspect-loop",
+      "portRef": "artifacts/agent-loop/inspection/loop-conformance-inspection/loop.yaml#port:conformance-report"
+    }
+  ],
+  "convergence": {
+    "requiredNodeIds": ["manage-governance", "inspect-loop"],
+    "requiredOutputIds": ["loop-conformance-report"],
+    "terminalPolicy": "the exact target has one validated governance baseline and one portable report-only conformance disposition",
+    "unresolvedPolicy": "emit_report_only_gap"
+  },
+  "guardrails": [
+    "no_runtime_state",
+    "no_implicit_authority",
+    "one_primary_loop_owner_per_requirement",
+    "no_package_semantic_owner",
+    "no_loop_local_stage_copy",
+    "no_framework_wide_inspection_owner",
+    "no_target_mutation_or_repair",
+    "no_management_or_inspection_as_acceptance"
+  ]
+}

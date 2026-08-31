@@ -1,0 +1,68 @@
+{
+  "kind": "agent-context/v1",
+  "schemaVersion": 1,
+  "contextId": "requirement-realization",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:requirement-realization-agents",
+  "governanceRef": "artifacts/agents/requirement-realization/requirement-realization-governance-structure.md",
+  "profileRefs": [
+    "artifacts/agents/requirement-realization/agents/requirement-orchestrator.yaml",
+    "artifacts/agents/requirement-realization/agents/requirement-domain-lead.yaml",
+    "artifacts/agents/requirement-realization/agents/artifact-builder.yaml",
+    "artifacts/agents/requirement-realization/agents/capability-specialist.yaml",
+    "artifacts/agents/requirement-realization/agents/independent-validator.yaml",
+    "artifacts/agents/requirement-realization/agents/integration-owner.yaml"
+  ],
+  "architectureRefs": [
+    "artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json"
+  ],
+  "supportingArtifactRefs": [
+    {
+      "kind": "requirement",
+      "ref": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/requirements/route-requirement.requirement.json"
+    },
+    {
+      "kind": "loop",
+      "ref": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/loop.yaml"
+    },
+    {
+      "kind": "workflow",
+      "ref": "artifacts/workflows/requirement-realization/functional-requirement-realization/workflow.json"
+    },
+    {
+      "kind": "agent_swarm",
+      "ref": "artifacts/agent-swarms/requirement-realization/functional-requirement-realization/swarm.json"
+    },
+    {
+      "kind": "gate_set",
+      "ref": "artifacts/gates/requirement-realization/functional-requirement-realization/gate-set.json"
+    },
+    { "kind": "validation", "ref": "artifacts/agents/spec/scripts/check_agent_spec.cjs" },
+    {
+      "kind": "validation",
+      "ref": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/scripts/check_requirements.cjs"
+    },
+    {
+      "kind": "validation",
+      "ref": "artifacts/gates/requirement-realization/functional-requirement-realization/scripts/check_gates.cjs"
+    },
+    {
+      "kind": "validation",
+      "ref": "artifacts/agent-swarms/spec/scripts/check_agent_swarms.cjs"
+    },
+    { "kind": "external", "ref": "artifacts/external" }
+  ],
+  "validationRefs": [
+    "artifacts/agents/spec/scripts/check_agent_spec.cjs",
+    "artifacts/agent-loop/meta/loop-architecture-requirement-realization/scripts/check_requirements.cjs",
+    "artifacts/gates/requirement-realization/functional-requirement-realization/scripts/check_gates.cjs",
+    "artifacts/agent-swarms/spec/scripts/check_agent_swarms.cjs",
+    "artifacts/agents/spec/scripts/check_agent_composition.cjs"
+  ],
+  "nonAuthority": [
+    "composition_does_not_activate_a_loop_or_workflow",
+    "profile_selection_does_not_create_an_assignment",
+    "gate_definition_or_check_result_does_not_create_acceptance_or_effect_authority"
+  ]
+}

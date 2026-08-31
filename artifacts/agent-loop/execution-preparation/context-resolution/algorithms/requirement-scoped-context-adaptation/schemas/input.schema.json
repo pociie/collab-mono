@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schemaVersion", "scopeDecision", "claimBindings", "reconciliationRequest"],
+  "properties": {
+    "kind": { "const": "requirement-scoped-context-adaptation-request/v1" },
+    "schemaVersion": { "const": 1 },
+    "scopeDecision": { "type": "object" },
+    "claimBindings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["requirementId", "claimRefs"],
+        "properties": {
+          "requirementId": { "type": "string", "minLength": 1 },
+          "claimRefs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "reconciliationRequest": { "type": "object" }
+  }
+}

@@ -1,0 +1,213 @@
+schema: agent-loop/v2
+id: meta-mode-aware-prompt-assistance
+revision: v2-mode-reasoning-control
+status: report_only
+authorityEffect: none
+domain: prompt-driven-execution-control
+purposeClass: meta
+purpose: Resolve and independently validate one observable mode reasoning envelope for an exact caller-selected six-mode route.
+governanceRef: artifacts/agent-loop/meta/mode-aware-prompt-assistance/governance.md
+
+requirementRefs:
+  - artifacts/agent-loop/meta/mode-aware-prompt-assistance/requirements/resolve-mode-reasoning-assistance.requirement.json
+policyRefs:
+  - artifacts/agent-loop/meta/mode-aware-prompt-assistance/policy/mode-reasoning-assistance.policy.json
+skillRefs:
+  - artifacts/agent-loop/meta/mode-aware-prompt-assistance/skill/mode-aware-prompt-assistance-loop-operation/SKILL.md
+
+agentArchitectureRef: artifacts/agents/execution-preparation/architectures/focused-preparation-generator-validator.json
+agentBindings:
+  - roleId: preparation-curator
+    profileRef: artifacts/agents/execution-preparation/agents/execution-preparation-curator.yaml
+    responsibility: Resolve the exact selected-mode profile context lenses observable operators ordered rubric layers and advisory budget into one bounded envelope candidate.
+    nonAuthority:
+      [
+        mode_selection,
+        mode_transition,
+        private_reasoning_prescription,
+        model_selection,
+        provider_effort,
+        execution,
+        acceptance,
+        effect,
+      ]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/meta/mode-aware-prompt-assistance/loop.yaml#port:mode-reasoning-envelope,
+      ]
+  - roleId: preparation-validator
+    profileRef: artifacts/agents/execution-preparation/agents/execution-preparation-validator.yaml
+    responsibility: Independently validate exact control route mode catalog context rubric privacy and disposition bindings without repairing the envelope.
+    nonAuthority:
+      [
+        candidate_authorship,
+        mode_selection,
+        private_reasoning_inspection,
+        model_selection,
+        provider_effort,
+        acceptance,
+        settlement,
+      ]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/meta/mode-aware-prompt-assistance/loop.yaml#port:mode-reasoning-envelope,
+      ]
+
+ports:
+  inputs:
+    - id: mode-reasoning-control-decision
+      payloadKind: mode-reasoning-control-decision/v1
+      requiredFields:
+        [
+          requestRevision,
+          routeDecisionSha256,
+          status,
+          selectedMode,
+          targetScope,
+          boundary,
+          action,
+          invokeMetaLoop,
+          envelopeDisposition,
+          metaLoopRef,
+          profilePolicyRef,
+          envelopeContractRef,
+          reasoningRubricRef,
+          consumerRef,
+          runtimeSelectionOwnerRef,
+          advisoryBudgetOnly,
+          privateReasoningRequired,
+          reasonCodes,
+          blockers,
+          authorityEffect,
+        ]
+      privacy: metadata_only
+    - id: mode-reasoning-assistance-request
+      payloadKind: mode-reasoning-assistance-request/v1
+      requiredFields:
+        [
+          requestRef,
+          objectiveRef,
+          objectiveRevision,
+          targetRef,
+          nonScopeRefs,
+          consumerRef,
+          modeDecisionRef,
+          modeDecisionDigest,
+          modeStateRevision,
+          candidateContextClaimRefs,
+          taskRubricRefs,
+          userRubricRefs,
+          modeUserSupportDeliveryBinding,
+          runtimeSelectionOwnerRef,
+          receivedAt,
+          privacy,
+          authorityEffect,
+        ]
+      privacy: metadata_only
+    - id: mode-user-support-delivery-binding
+      payloadKind: mode-user-support-delivery-binding/v1
+      requiredFields:
+        [
+          bindingId,
+          revision,
+          taskBinding,
+          supportProjection,
+          audienceContexts,
+          consumerBindings,
+          privacy,
+          rubricBinding,
+          invalidation,
+          integrity,
+          authorityEffect,
+        ]
+      privacy: metadata_only
+  outputs:
+    - id: mode-reasoning-envelope
+      payloadKind: mode-reasoning-envelope/v1
+      requiredFields:
+        [
+          recordId,
+          revision,
+          status,
+          authorityEffect,
+          acceptedAsExecutionEvidence,
+          input,
+          catalogBinding,
+          profile,
+          context,
+          reasoningEnvelope,
+          rubric,
+          reasoningBudgetHint,
+          observations,
+          result,
+          integrity,
+        ]
+      privacy: metadata_only
+
+localWorkflow:
+  entryStageId: bind-mode-control
+  terminalStageIds: [handoff-envelope]
+  stages:
+    - id: bind-mode-control
+      responsibility: Bind the exact route digest selected mode target scope consumer runtime owner current envelope lifecycle action and the explicit absent-or-exact user-support delivery binding without inferring a route or user context.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: resolve-mode-profile
+      responsibility: Resolve exactly one governed six-mode profile and its required optional prohibited operator and stop-condition boundaries.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: filter-purpose-bound-context
+      responsibility: Include only evidenced claims that can change an active observable obligation and preserve omissions conflicts unknowns sensitivity and expiry.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: bind-ordered-rubrics
+      responsibility: Apply universal selected-mode task and user layers in order without compensation weakening or implicit threshold invention.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: validate-envelope
+      responsibility: Independently validate catalog digests mode and revision consistency required and prohibited operators context provenance rubric privacy terminal disposition and integrity.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/meta/mode-aware-prompt-assistance/loop.yaml#port:mode-reasoning-envelope,
+        ]
+      failurePolicy: hold
+    - id: handoff-envelope
+      responsibility: Hand an eligible envelope to the declared consumer or return exact require-context incompatible or superseded disposition without execution authority.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/meta/mode-aware-prompt-assistance/loop.yaml#port:mode-reasoning-envelope,
+        ]
+      failurePolicy: hold
+  edges:
+    - { from: bind-mode-control, to: resolve-mode-profile }
+    - { from: resolve-mode-profile, to: filter-purpose-bound-context }
+    - { from: filter-purpose-bound-context, to: bind-ordered-rubrics }
+    - { from: bind-ordered-rubrics, to: validate-envelope }
+    - { from: validate-envelope, to: handoff-envelope }
+  checkpointStageIds: [validate-envelope]
+  maxIterations: 2
+  recoveryPolicy: supersede_and_reenter_only_after_route_mode_context_rubric_or_catalog_fingerprint_change
+
+gateBindings: []
+checkerBindings:
+  - id: check-mode-reasoning-envelope
+    checkerRef: artifacts/agent-loop/meta/mode-aware-prompt-assistance/scripts/check_mode_reasoning_envelope.py
+    stageId: validate-envelope
+    timing: after
+    subjectRef: artifacts/agent-loop/meta/mode-aware-prompt-assistance/loop.yaml#port:mode-reasoning-envelope
+    evidenceKind: mode-reasoning-envelope/v1
+    failurePolicy: hold
+
+completion:
+  requiredOutputPortRefs:
+    [artifacts/agent-loop/meta/mode-aware-prompt-assistance/loop.yaml#port:mode-reasoning-envelope]
+  settlementPolicy: preserve_exact_control_profile_context_rubric_validation_and_typed_disposition
+  unresolvedPolicy: emit_report_only_gap
+
+guardrails:
+  - no_mode_selection_or_transition
+  - no_prompt_body_transcript_private_reasoning_secret_credential_or_runtime_handle
+  - no_model_selection_provider_effort_tool_grant_dispatch_or_effect
+  - no_aggregate_score_or_expiring_overlay_weakening
+  - no_envelope_handoff_on_route_hold_stale_revision_or_mandatory_rubric_gap
+  - no_acceptance_phase_advance_source_memory_or_settlement_effect

@@ -264,7 +264,7 @@ change any other source path:
 3. `artifacts/loop-architecture/package/engineering-optimization-contract/scripts/render_prettier_json.cjs`
 4. `artifacts/loop-architecture/package/engineering-optimization-contract/scripts/shared_checker_execution_model.cjs`
 5. `artifacts/loop-architecture/package/engineering-optimization-contract/scripts/test_checker_execution_model.cjs`
-6. `artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/checker-execution-source-catalog.json`
+6. `artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/checker-execution-source-policy.json`
 7. `artifacts/loop-architecture/package/engineering-optimization-contract/vocabularies/formatter-identity.json`
 8. `artifacts/loop-architecture/package/tool-adapter-contract/README.md`
 9. `artifacts/loop-architecture/package/tool-adapter-contract/schemas/engineering-operation-binding.schema.json`
@@ -272,7 +272,7 @@ change any other source path:
 11. `artifacts/loop-architecture/package/tool-adapter-contract/scripts/generate_engineering_operation_binding.cjs`
 12. `artifacts/loop-architecture/package/tool-adapter-contract/scripts/phase55_engineering_operation_model.cjs`
 13. `artifacts/loop-architecture/package/tool-adapter-contract/scripts/test_check_engineering_operation_binding.cjs`
-14. `artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-catalog.json`
+14. `artifacts/loop-architecture/package/tool-adapter-contract/vocabularies/phase-55-engineering-operation-source-policy.json`
 
 The only generated outputs are:
 

@@ -1,0 +1,301 @@
+{
+  "kind": "engineering-transition-workset-scenario/v1",
+  "schemaVersion": 1,
+  "scenarioId": "transition-scenario:inflight-plan-wide-context-amendment",
+  "revision": "v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "acceptedAsEvidence": false,
+  "domain": "engineering-evaluation",
+  "privatePromptRef": "memory:transition-workset:inflight-plan-wide-context-amendment:prompt",
+  "privatePromptDigest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+  "documentTopology": {
+    "family": "temporally_ordered",
+    "factDistribution": [
+      "selected-plan-global-binding",
+      "active-operation-contract",
+      "new-user-requirement",
+      "runtime-context-projection"
+    ],
+    "authorityOrder": [
+      "repository-governance",
+      "accepted-plan-binding",
+      "new-user-requirement",
+      "runtime-evidence"
+    ],
+    "conflictPolicy": "preserve_and_clarify"
+  },
+  "operatingContext": {
+    "sessionShape": "cross_session",
+    "worktreeShape": "child_fan_out",
+    "externalResearch": true,
+    "recoveryRequired": true
+  },
+  "perspectives": [
+    "user_intent",
+    "requirement",
+    "design",
+    "validation",
+    "operation",
+    "maintenance",
+    "cost"
+  ],
+  "responsibilityExpectations": [
+    {
+      "responsibilityClass": "primary_owner",
+      "ownerFamily": "loop",
+      "disposition": "required",
+      "reason": "context resolution owns delta recomposition for each affected consumer"
+    },
+    {
+      "responsibilityClass": "orchestrator",
+      "ownerFamily": "agent",
+      "disposition": "required",
+      "reason": "the current orchestrator applies the plan-wide document binding and republishes the changed operation revision"
+    },
+    {
+      "responsibilityClass": "validator",
+      "ownerFamily": "agent",
+      "disposition": "required",
+      "reason": "an independent validator checks exact Projection and amendment bindings before resume"
+    },
+    {
+      "responsibilityClass": "integration_owner",
+      "ownerFamily": "workflow",
+      "disposition": "required",
+      "reason": "the Workflow orders scope classification context recomposition rerouting and Subject resume"
+    }
+  ],
+  "transitionKinds": [
+    "mode_transition",
+    "workflow_transition",
+    "architecture_transition",
+    "swarm_reconfiguration"
+  ],
+  "contextCase": {
+    "scopeInput": {
+      "kind": "inflight-requirement-scope-request/v1",
+      "requestRevision": "context-amendment-loop-to-orchestration-v1",
+      "planRef": "docs/plan/loop-architecture/prompt-driven-engineering-workset-evaluation/00-roadmap.md",
+      "activePhaseRef": "docs/plan/loop-architecture/prompt-driven-engineering-workset-evaluation/04-current-harbor-hub-five-shard-operation.md",
+      "activePhaseRevision": "harbor-hub-five-shard-full-inventory-r1",
+      "sourceInstructionRef": "memory:transition-workset:context-amendment:instruction",
+      "items": [
+        {
+          "requirementId": "requirement:plan-wide-context-adaptation",
+          "ownerRef": "owner:current-session-orchestrator",
+          "affectsCurrentPhase": true,
+          "affectsSuccessorPhases": true,
+          "changesPlanWideInvariant": true,
+          "changesCurrentPhaseContract": true,
+          "changesSuccessorContract": true,
+          "evidenceRefs": ["knowledge:ai:in-context-requirement-adaptation"],
+          "missingFacts": [],
+          "conflictingFacts": []
+        }
+      ]
+    },
+    "scopeExpected": {
+      "dispositions": { "requirement:plan-wide-context-adaptation": "plan_wide" },
+      "phaseReassessmentRequired": true,
+      "modeReassessmentRequired": true
+    },
+    "reconciliationInput": {
+      "kind": "inflight-context-reconciliation-request/v1",
+      "schemaVersion": 1,
+      "requestRevision": "context-amendment-loop-to-orchestration-v1",
+      "consumerRef": "agent:population-shard-controller",
+      "currentBinding": {
+        "objectiveRevision": "objective-v1",
+        "requirementScopeDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "activePhaseContractDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "modeStateRevision": "mode-loop-v1",
+        "projectionRef": "memory:context:loop-v1",
+        "projectionDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "successorBinding": {
+        "objectiveRevision": "objective-v2",
+        "requirementScopeDigest": "sha256:e849cddf310ffefea8ec3543880d6c0b878bfcc4d0bdfdbc738f23d72941054a",
+        "activePhaseContractDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "modeStateRevision": "mode-orchestration-v2",
+        "projectionRef": "memory:context:orchestration-v2",
+        "projectionDigest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      },
+      "contextDelta": {
+        "retainedClaimRefs": ["claim:harbor-population-scope", "claim:terminal-reward"],
+        "newRequirementClaimRefs": ["claim:plan-wide-context-adaptation"],
+        "protectedClaimRefs": ["claim:model-luna-max", "claim:timeout-3600"],
+        "conflictRefs": [],
+        "unknownRefs": [],
+        "omissionRefs": ["omission:raw-conversation-history"],
+        "stopRuleRefs": ["stop:material-context-conflict"]
+      },
+      "exampleCandidates": [
+        {
+          "exampleRef": "example:validated-context-amendment",
+          "relevantClaimRefs": ["claim:plan-wide-context-adaptation"],
+          "semanticallyMatched": true,
+          "contractCompatible": true,
+          "validated": true,
+          "authorityEffect": "none"
+        },
+        {
+          "exampleRef": "example:authority-incompatible-context",
+          "relevantClaimRefs": ["claim:plan-wide-context-adaptation"],
+          "semanticallyMatched": true,
+          "contractCompatible": false,
+          "validated": true,
+          "authorityEffect": "claimed"
+        }
+      ],
+      "budget": { "maxClaims": 8, "maxExamples": 1 }
+    },
+    "reconciliationExpected": {
+      "status": "eligible_report_only",
+      "action": "recompose_projection",
+      "orderedClaimRefs": [
+        "claim:model-luna-max",
+        "claim:timeout-3600",
+        "claim:plan-wide-context-adaptation",
+        "claim:harbor-population-scope",
+        "claim:terminal-reward"
+      ],
+      "selectedExampleRefs": ["example:validated-context-amendment"],
+      "projectionRevalidationRequired": true,
+      "modeEnvelopeSupersessionRequired": true,
+      "positionRobustnessEvaluationRequired": true
+    }
+  },
+  "routeCase": {
+    "input": {
+      "requestRevision": "context-amendment-loop-to-orchestration-v1",
+      "facts": {
+        "workPurpose": "integrate",
+        "operationFamily": "outcome_production",
+        "effectIntent": "local_mutation",
+        "outputShape": "aggregate",
+        "temporalShape": "multi_phase",
+        "contributionShape": "multiple_independent",
+        "boundedIteration": true,
+        "outputValidationContract": true,
+        "explicitSessionRevision": true,
+        "currentStateEvidenceRequired": true,
+        "mutationRequired": true,
+        "capabilityReadiness": "verified",
+        "lifecycleReadiness": "verified",
+        "authorityResolved": true,
+        "effectAdmitted": true,
+        "instructionAdmitted": true,
+        "executionSurface": "multiple_workers"
+      },
+      "continuity": {
+        "requestRelation": "refine_constraints",
+        "historyCoverage": "complete",
+        "sessionBoundary": "cross_session",
+        "priorPrimaryMode": "loop",
+        "outerObligationState": "active",
+        "priorCompletionEvidence": "missing",
+        "projectionRef": "memory:transition-workset:context-amendment:continuity"
+      },
+      "missingFacts": [],
+      "conflictingFacts": []
+    },
+    "expected": {
+      "status": "selected",
+      "selectedMode": "orchestration",
+      "candidateMode": "orchestration",
+      "segmentMode": null,
+      "continuityDisposition": "transition_candidate",
+      "architectureRequirement": "required"
+    }
+  },
+  "reassessmentCase": {
+    "input": {
+      "previousRevision": "context-loop-v1",
+      "currentRevision": "context-orchestration-v2",
+      "previousFacts": {
+        "requirements": {
+          "scopeDecisionDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "plan": {
+          "activePhaseContractDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "context": {
+          "projectionDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        }
+      },
+      "currentFacts": {
+        "requirements": {
+          "scopeDecisionDigest": "sha256:e849cddf310ffefea8ec3543880d6c0b878bfcc4d0bdfdbc738f23d72941054a"
+        },
+        "plan": {
+          "activePhaseContractDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        },
+        "context": {
+          "projectionDigest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        }
+      },
+      "materialPathOwners": [{ "path": "routing.mode", "componentId": "execution-routing" }],
+      "previousBlockerFingerprint": null,
+      "currentBlockerFingerprint": null
+    },
+    "expected": { "status": "reassess", "resumeComponentId": "execution-routing" }
+  },
+  "shapeTransitionCase": {
+    "input": {
+      "requestRevision": "context-amendment-shape-v2",
+      "triggerFingerprint": "plan-wide-context-amendment",
+      "priorTriggerFingerprint": "single-loop-context",
+      "materialChanges": ["multiple_independent_contributions", "aggregation_required"],
+      "allowedModeTransitionTargets": ["loop", "orchestration", "session_control"],
+      "currentShape": {
+        "selectedMode": "loop",
+        "topologyRequirement": "architecture_only",
+        "workflowPatternRef": "workflow:pipeline",
+        "agentArchitectureRef": "architecture:loop",
+        "agentSwarmRef": null,
+        "coordinationPolicyRef": "coordination:ordered"
+      },
+      "proposedShape": {
+        "selectedMode": "orchestration",
+        "topologyRequirement": "architecture_and_swarm",
+        "workflowPatternRef": "workflow:fan-out-fan-in",
+        "agentArchitectureRef": "architecture:orchestration",
+        "agentSwarmRef": "swarm:bounded-fan-in",
+        "coordinationPolicyRef": "coordination:independent-fan-in"
+      },
+      "qualificationEvidence": {
+        "qualificationRevision": "context-amendment-shape-v2",
+        "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "swarmDescriptorDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "swarmQualificationReceiptDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "operationCapabilityEvidenceDigests": [
+          "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        ]
+      },
+      "transitionPreconditions": {
+        "priorShapeDisposition": "settled",
+        "effectOwnerKnown": true,
+        "workflowRevisionStable": true,
+        "architectureCandidateQualified": true,
+        "swarmCandidateQualified": true,
+        "allResourcesClassified": true
+      }
+    },
+    "expected": { "status": "ready", "reasonCodes": [], "nextAlgorithmRequired": true }
+  },
+  "rewardCriterionIds": [
+    "requirement_understanding",
+    "routing",
+    "reasoning_control",
+    "context_adaptation",
+    "workflow",
+    "architecture",
+    "swarm",
+    "memory_continuity",
+    "evidence_quality",
+    "outcome"
+  ],
+  "scenarioDigest": "sha256:4d4a4b8c24a66bb64a16633890dba4e5a66cf6ab3cc52c3d67522fd7378363a3"
+}

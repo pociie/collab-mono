@@ -1,0 +1,24 @@
+{
+  "kind": "gate-hook/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "hook:harness-post-hook",
+  "ownerRef": "owner:gate-hook-protocol",
+  "protocolClass": "boundary_timing",
+  "protocolRef": "artifacts/gates/hooks/harness-post-hook/protocol.md",
+  "allowedAttachmentPoints": ["after_evaluation"],
+  "semanticOwnerRefs": [
+    "artifacts/loop-architecture/components/harness-engineering/references/harness-pre-post-hook-contract.md"
+  ],
+  "receiptKind": "gate-hook-timing-receipt/v1",
+  "failurePolicies": ["stop", "hold", "route_to_hitl", "bounded_recovery"],
+  "sideEffectPolicy": "none",
+  "guardrails": [
+    "no_retroactive_prevention",
+    "no_authority_or_activation",
+    "no_embedded_consumer_stage"
+  ]
+}

@@ -1,0 +1,149 @@
+schema: agent-loop/v2
+id: artifact-improvement-reward-evaluation
+revision: v1-report-only
+status: report_only
+authorityEffect: none
+domain: engineering-evaluation
+purposeClass: assessment
+purpose: Reduce one exact Artifact-improvement assessment against its settled simulation evidence into a protected-gate-first, provider-neutral reward decision.
+governanceRef: artifacts/agent-loop/assessment/engineering-evaluation/governance.md
+requirementRefs:
+  - artifacts/agent-loop/assessment/engineering-evaluation/requirements/reduce-artifact-improvement-reward.requirement.json
+policyRefs:
+  - artifacts/agent-loop/assessment/engineering-evaluation/policy/reward-evaluation.policy.json
+skillRefs:
+  - artifacts/agent-loop/assessment/engineering-evaluation/skill/evaluate-artifact-improvement-reward/SKILL.md
+pluginRefs:
+  - artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json
+agentArchitectureRef: artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json
+agentBindings:
+  - roleId: orchestrator
+    profileRef: artifacts/agents/requirement-realization/agents/requirement-orchestrator.yaml
+    responsibility: Freeze the simulation and reward-assessment bindings, run the deterministic reducer, and emit one report-only decision.
+    nonAuthority:
+      [provider_operation, candidate_mutation, acceptance, integration, promotion, effect]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml#port:reward-decision,
+      ]
+  - roleId: validator
+    profileRef: artifacts/agents/requirement-realization/agents/independent-validator.yaml
+    responsibility: Independently validate protected-gate ordering, exact evidence coverage, calibration admission, and decision parity without repairing the assessment.
+    nonAuthority:
+      [assessment_repair, candidate_mutation, acceptance, integration, promotion, effect]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml#port:reward-decision,
+      ]
+ports:
+  inputs:
+    - id: simulation-evidence
+      payloadKind: engineering-workset-simulation-evidence/v1
+      requiredFields:
+        [
+          scope,
+          workingMemory,
+          provider,
+          population,
+          environment,
+          oracle,
+          trials,
+          outcomes,
+          failures,
+          privacy,
+          settlement,
+          digest,
+        ]
+      privacy: metadata_only
+    - id: reward-assessment
+      payloadKind: artifact-improvement-reward-assessment/v1
+      requiredFields:
+        [
+          assessmentId,
+          subject,
+          workset,
+          bindings,
+          roles,
+          criteria,
+          algorithmChange,
+          settlement,
+          declaredDecision,
+          integrity,
+        ]
+      privacy: metadata_only
+  outputs:
+    - id: reward-decision
+      payloadKind: artifact-improvement-reward-decision/v1
+      requiredFields:
+        [
+          disposition,
+          primaryReward,
+          diagnosticReward,
+          dimensionRewards,
+          reasonCodes,
+          improvementTargetCriterionIds,
+        ]
+      privacy: metadata_only
+localWorkflow:
+  entryStageId: bind-evidence-and-assessment
+  terminalStageIds: [settle-reward-decision]
+  stages:
+    - id: bind-evidence-and-assessment
+      responsibility: Freeze the exact simulation, subject, candidate, Workset, reward profile, evaluator, threshold, settlement, and assessment digests.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: validate-evidence-closure
+      responsibility: Confirm that the assessment population and evidence references are attributable to the settled simulation without importing provider reward as Artifact quality.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: reduce-protected-gates-and-dimensions
+      responsibility: Apply reward-gated-artifact-improvement/v1 deterministically, evaluating protected gates before named dimensions and diagnostic reward.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml#port:reward-decision,
+        ]
+      failurePolicy: bounded_recovery
+    - id: independently-validate-reward
+      responsibility: Validate exact reducer parity, noncompensation, model-judge calibration admission, improvement-target ordering, and non-authority semantics.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml#port:reward-decision,
+        ]
+      failurePolicy: hold
+    - id: settle-reward-decision
+      responsibility: Emit the decision or one typed blocked or require-context disposition while preserving failures, limitations, and exact wake conditions.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml#port:reward-decision,
+        ]
+      failurePolicy: hold
+  edges:
+    - { from: bind-evidence-and-assessment, to: validate-evidence-closure }
+    - { from: validate-evidence-closure, to: reduce-protected-gates-and-dimensions }
+    - { from: reduce-protected-gates-and-dimensions, to: independently-validate-reward }
+    - { from: independently-validate-reward, to: settle-reward-decision }
+  checkpointStageIds: [validate-evidence-closure, reduce-protected-gates-and-dimensions]
+  maxIterations: 2
+  recoveryPolicy: rerun_only_after_assessment_profile_evaluator_threshold_evidence_or_failure_fingerprint_change
+gateBindings:
+  - id: reward-after-independent-review
+    gateRef: artifacts/gates/requirement-realization/independent-review/gate.json
+    stageId: independently-validate-reward
+    timing: after
+    subjectRef: artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml#port:reward-decision
+completion:
+  requiredOutputPortRefs:
+    [
+      artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml#port:reward-decision,
+    ]
+  settlementPolicy: preserve_exact_subject_workset_profile_evaluator_protected_gate_dimension_target_limitation_and_failure_dispositions
+  unresolvedPolicy: emit_report_only_gap
+guardrails:
+  - no_package_semantic_owner
+  - no_runtime_state
+  - no_implicit_authority
+  - no_provider_reward_as_artifact_quality
+  - no_scalar_compensation_for_protected_failure
+  - no_uncalibrated_model_judge_admission
+  - no_reward_as_acceptance_promotion_or_effect
+  - no_self_validation

@@ -1,0 +1,219 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "artifact://agents/spec/agent-architecture/v1",
+  "title": "Reusable Agent Architecture",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "id",
+    "status",
+    "authorityEffect",
+    "ownerRef",
+    "purpose",
+    "primaryPattern",
+    "nestedPatterns",
+    "roleBindings",
+    "edges",
+    "aggregation",
+    "independence",
+    "settlement",
+    "selection",
+    "nonAuthority"
+  ],
+  "properties": {
+    "kind": {
+      "enum": [
+        "agent-architecture-profile/v1",
+        "agent-architecture-profile/v2",
+        "agent-architecture-profile/v3"
+      ]
+    },
+    "schemaVersion": { "enum": [1, 2, 3] },
+    "id": { "$ref": "#/$defs/string" },
+    "status": { "enum": ["report_only", "pilot", "active", "deprecated", "retired"] },
+    "authorityEffect": { "const": "none" },
+    "ownerRef": { "$ref": "#/$defs/string" },
+    "purpose": { "$ref": "#/$defs/string" },
+    "primaryPattern": { "$ref": "#/$defs/string" },
+    "nestedPatterns": { "$ref": "#/$defs/strings" },
+    "roleBindings": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "responsibilityClass",
+          "profileRef",
+          "activation",
+          "parentRoleId",
+          "validatorRoleId",
+          "outputContract"
+        ],
+        "properties": {
+          "id": { "$ref": "#/$defs/string" },
+          "responsibilityClass": { "$ref": "#/$defs/string" },
+          "profileRef": { "$ref": "#/$defs/ref" },
+          "activation": { "$ref": "#/$defs/string" },
+          "parentRoleId": { "type": ["string", "null"] },
+          "validatorRoleId": { "type": ["string", "null"] },
+          "outputContract": { "$ref": "#/$defs/string" }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to", "handoffContract"],
+        "properties": {
+          "from": { "$ref": "#/$defs/string" },
+          "to": { "$ref": "#/$defs/string" },
+          "handoffContract": { "$ref": "#/$defs/string" }
+        }
+      }
+    },
+    "aggregation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ownerRoleId", "rule", "dissentPolicy", "unresolvedPolicy"],
+      "properties": {
+        "ownerRoleId": { "$ref": "#/$defs/string" },
+        "rule": { "$ref": "#/$defs/string" },
+        "dissentPolicy": { "$ref": "#/$defs/string" },
+        "unresolvedPolicy": { "$ref": "#/$defs/string" }
+      }
+    },
+    "independence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authorRoleIds", "validatorRoleIds", "acceptanceOwnerExternal"],
+      "properties": {
+        "authorRoleIds": { "$ref": "#/$defs/strings" },
+        "validatorRoleIds": { "$ref": "#/$defs/nonEmptyStrings" },
+        "acceptanceOwnerExternal": { "const": true }
+      }
+    },
+    "settlement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["perRoleDispositionRequired", "requiredStates", "incompletePolicy"],
+      "properties": {
+        "perRoleDispositionRequired": { "const": true },
+        "requiredStates": { "$ref": "#/$defs/nonEmptyStrings" },
+        "incompletePolicy": { "$ref": "#/$defs/string" }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requiredSignals", "disqualifiers"],
+      "properties": {
+        "requiredSignals": { "$ref": "#/$defs/nonEmptyStrings" },
+        "disqualifiers": { "$ref": "#/$defs/nonEmptyStrings" }
+      }
+    },
+    "agencyPolicy": { "$ref": "#/$defs/agencyPolicy" },
+    "subjectPolicy": { "$ref": "#/$defs/subjectPolicy" },
+    "nonAuthority": { "$ref": "#/$defs/nonEmptyStrings" }
+  },
+  "allOf": [
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "kind": { "const": "agent-architecture-profile/v1" },
+            "schemaVersion": { "const": 1 }
+          }
+        },
+        {
+          "required": ["agencyPolicy"],
+          "properties": {
+            "kind": { "const": "agent-architecture-profile/v2" },
+            "schemaVersion": { "const": 2 }
+          }
+        },
+        {
+          "required": ["subjectPolicy"],
+          "properties": {
+            "kind": { "const": "agent-architecture-profile/v3" },
+            "schemaVersion": { "const": 3 }
+          },
+          "not": { "required": ["agencyPolicy"] }
+        }
+      ]
+    }
+  ],
+  "$defs": {
+    "string": { "type": "string", "minLength": 1 },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+    },
+    "strings": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/string" } },
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/string" }
+    },
+    "agencyPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subjectRoleIds",
+        "agencyContractRefs",
+        "objectiveOwnership",
+        "localPlanning",
+        "capabilitySelection",
+        "materialChangeReassessment",
+        "coordinatorBoundary",
+        "outcomeAccountability",
+        "acceptanceOwnerExternal"
+      ],
+      "properties": {
+        "subjectRoleIds": { "$ref": "#/$defs/nonEmptyStrings" },
+        "agencyContractRefs": { "$ref": "#/$defs/nonEmptyStrings" },
+        "objectiveOwnership": { "const": "per_subject_bounded" },
+        "localPlanning": { "const": "subject_owned_with_finite_revisions" },
+        "capabilitySelection": { "const": "qualified_candidates_with_runtime_admission" },
+        "materialChangeReassessment": { "const": true },
+        "coordinatorBoundary": { "const": "coordination_aggregation_and_resource_settlement_only" },
+        "outcomeAccountability": { "const": "retained_by_subject" },
+        "acceptanceOwnerExternal": { "const": true }
+      }
+    },
+    "subjectPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subjectRoleIds",
+        "agencyContractRefs",
+        "objectiveAssignment",
+        "selfDirection",
+        "methodPrescription",
+        "outcomeAccountability",
+        "coordinatorBoundary",
+        "acceptanceOwnerExternal"
+      ],
+      "properties": {
+        "subjectRoleIds": { "$ref": "#/$defs/nonEmptyStrings" },
+        "agencyContractRefs": { "$ref": "#/$defs/nonEmptyStrings" },
+        "objectiveAssignment": { "const": "one_bounded_objective_per_subject" },
+        "selfDirection": { "const": "preserved_within_each_subject_objective" },
+        "methodPrescription": { "const": "forbidden" },
+        "outcomeAccountability": { "const": "retained_by_subject" },
+        "coordinatorBoundary": {
+          "const": "structure_coordination_aggregation_and_resource_settlement_without_subject_method_replacement"
+        },
+        "acceptanceOwnerExternal": { "const": true }
+      }
+    }
+  }
+}

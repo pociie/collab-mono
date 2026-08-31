@@ -1,0 +1,37 @@
+{
+  "kind": "deterministic-algorithm-specification/v1",
+  "algorithmId": "adaptive-engineering-workset-structure-intervention/v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "inputContract": "engineering-workset-structure-intervention-request/v1",
+  "outputContract": "engineering-workset-structure-intervention-decision/v1",
+  "decisionOrder": [
+    "validate_controller_subject_separation",
+    "stop_unchanged_or_exhausted_intervention",
+    "classify_gap_and_native_owner",
+    "constrain_run_private_control_kind",
+    "require_changed_candidate_fingerprint",
+    "require_independent_candidate_validation",
+    "preserve_unresolved_gap_classes",
+    "emit_resume_or_stop_disposition"
+  ],
+  "dispositions": [
+    "continue_subject",
+    "propose_run_private",
+    "validate_candidate",
+    "resume_changed",
+    "require_context",
+    "hold",
+    "stop_unchanged",
+    "stop_budget"
+  ],
+  "invariants": [
+    "controller and subject topology identities remain separate",
+    "private reasoning is never an input or output",
+    "temporary candidates remain run private and report only",
+    "a resumed subject keeps autonomous role and Swarm responsibilities",
+    "an unchanged rejected fingerprint is never resumed",
+    "original failure dissent candidate and resumed outcome remain distinct",
+    "the decision creates no source authority acceptance or runtime effect"
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/algorithms/subject-operation-scope-binding/output.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "requestRevision",
+    "effectivePrimaryMode",
+    "segmentMode",
+    "targetScope",
+    "scopedMode",
+    "topologyRequirement",
+    "routeDecisionSha256",
+    "topologyRequirementDecisionSha256",
+    "topologySelectionDecisionSha256",
+    "status",
+    "scopeBindings",
+    "subjectOperation",
+    "excludedScopeKinds",
+    "reasonCodes",
+    "blockers",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "subject-operation-scope-binding-decision/v1" },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "effectivePrimaryMode": { "$ref": "#/$defs/mode" },
+    "segmentMode": { "type": ["string", "null"] },
+    "targetScope": { "enum": ["effective_primary", "segment"] },
+    "scopedMode": { "$ref": "#/$defs/mode" },
+    "topologyRequirement": { "enum": ["none", "architecture_only", "architecture_and_swarm"] },
+    "routeDecisionSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "topologyRequirementDecisionSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "topologySelectionDecisionSha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+    "status": { "enum": ["ready", "not_required", "hold", "require_context"] },
+    "scopeBindings": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "$ref": "#/$defs/scopeBinding" }
+    },
+    "subjectOperation": { "$ref": "#/$defs/subjectOperation" },
+    "excludedScopeKinds": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": { "enum": ["ambient", "controller", "coverage"] }
+    },
+    "reasonCodes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "blockers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "mode": {
+      "enum": [
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ]
+    },
+    "nullableString": { "type": ["string", "null"] },
+    "nullableDigest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" },
+    "scopeBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scopeKind",
+        "scopeId",
+        "state",
+        "ref",
+        "digest",
+        "disposition",
+        "countedAsSubjectOperation"
+      ],
+      "properties": {
+        "scopeKind": { "enum": ["coverage", "ambient", "controller", "subject"] },
+        "scopeId": { "$ref": "#/$defs/nullableString" },
+        "state": { "enum": ["present", "not_present", "unknown", "selected", "held"] },
+        "ref": { "$ref": "#/$defs/nullableString" },
+        "digest": { "$ref": "#/$defs/nullableDigest" },
+        "disposition": {
+          "enum": [
+            "coverage_stimulus_only",
+            "context_only",
+            "control_plane_only",
+            "eligible_report_only",
+            "not_required",
+            "hold",
+            "require_context"
+          ]
+        },
+        "countedAsSubjectOperation": { "type": "boolean" }
+      }
+    },
+    "subjectOperation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disposition",
+        "scopeId",
+        "bindingRef",
+        "bindingDigest",
+        "workflowPatternId",
+        "workflowPatternRef",
+        "workflowPatternDigest",
+        "agentArchitectureRef",
+        "agentArchitectureDigest",
+        "agentSwarmRef",
+        "agentSwarmDigest",
+        "coordinationPolicyRef",
+        "coordinationPolicyDigest"
+      ],
+      "properties": {
+        "disposition": {
+          "enum": ["eligible_report_only", "not_required", "hold", "require_context"]
+        },
+        "scopeId": { "$ref": "#/$defs/nullableString" },
+        "bindingRef": { "$ref": "#/$defs/nullableString" },
+        "bindingDigest": { "$ref": "#/$defs/nullableDigest" },
+        "workflowPatternId": { "$ref": "#/$defs/nullableString" },
+        "workflowPatternRef": { "$ref": "#/$defs/nullableString" },
+        "workflowPatternDigest": { "$ref": "#/$defs/nullableDigest" },
+        "agentArchitectureRef": { "$ref": "#/$defs/nullableString" },
+        "agentArchitectureDigest": { "$ref": "#/$defs/nullableDigest" },
+        "agentSwarmRef": { "$ref": "#/$defs/nullableString" },
+        "agentSwarmDigest": { "$ref": "#/$defs/nullableDigest" },
+        "coordinationPolicyRef": { "$ref": "#/$defs/nullableString" },
+        "coordinationPolicyDigest": { "$ref": "#/$defs/nullableDigest" }
+      }
+    }
+  }
+}

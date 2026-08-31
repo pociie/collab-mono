@@ -1,0 +1,39 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:loop-assurance:retain-composition-operability-evidence",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml",
+  "statement": "Retain one source-namespaced, metadata-only proof of reusable Workflow, Agent Architecture, Agent Swarm, coordination, validation, and resource settlement operation without treating memory or provider control-plane state as acceptance.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:working-memory-binding",
+    "artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operation-observation"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operability-evidence"
+  ],
+  "acceptanceCriteria": [
+    "the evidence binds one workspace, source namespace, objective, session, run, worktree, Workflow revision, Component Composition revision, Agent Architecture, and Agent Swarm",
+    "selected and rejected reusable Artifact refs and every contributor packet retain exact source attribution",
+    "pattern qualification, Swarm extraction, topology selection, coordination planning, coordination closure, Workflow frontier, deterministic validation, and per-resource settlement are evidenced or explicitly failed",
+    "the root reward is one only when every mandatory dimension passes; diagnostic dimensions never compensate for a mandatory failure",
+    "tracked evidence contains metadata and opaque refs only and excludes prompts, transcripts, private reasoning, secrets, credentials, replayable handles, and absolute local paths",
+    "memory, worker completion, Git state, provider state, or file presence alone never proves acceptance or settlement"
+  ],
+  "failureDispositions": [
+    "hold_for_scope_or_digest_gap",
+    "emit_noncompensatory_zero_reward",
+    "reject_private_or_unscoped_evidence",
+    "route_unsettled_resources_to_native_owner"
+  ],
+  "invalidationTriggers": [
+    "objective_revision_change",
+    "memory_namespace_or_cursor_change",
+    "workflow_or_composition_revision_change",
+    "agent_architecture_or_swarm_revision_change",
+    "participant_or_settlement_change",
+    "checker_or_rubric_revision_change",
+    "privacy_classification_change"
+  ]
+}

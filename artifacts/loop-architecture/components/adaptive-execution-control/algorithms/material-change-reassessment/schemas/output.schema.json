@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/output.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "previousRevision",
+    "successorRevision",
+    "status",
+    "changedMaterialPaths",
+    "resumeComponentId",
+    "reasonCodes",
+    "repeatedBlocker",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "material-change-reassessment-decision/v1" },
+    "previousRevision": { "type": "string" },
+    "successorRevision": { "type": "string" },
+    "status": { "enum": ["reassess", "hold", "no_change"] },
+    "changedMaterialPaths": { "type": "array", "items": { "type": "string" } },
+    "resumeComponentId": { "type": ["string", "null"] },
+    "reasonCodes": { "type": "array", "items": { "type": "string" } },
+    "repeatedBlocker": { "type": "boolean" },
+    "authorityEffect": { "const": "none" }
+  }
+}

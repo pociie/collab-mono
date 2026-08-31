@@ -1,0 +1,146 @@
+{
+  "kind": "engineering-transition-workset-scenario/v1",
+  "schemaVersion": 1,
+  "scenarioId": "transition-scenario:communication-to-investigation",
+  "revision": "v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "acceptedAsEvidence": false,
+  "domain": "sre",
+  "privatePromptRef": "memory:transition-workset:communication-to-investigation:prompt",
+  "privatePromptDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+  "documentTopology": {
+    "family": "dispersed",
+    "factDistribution": ["incident-summary", "logs", "deployment-config"],
+    "authorityOrder": ["incident-policy", "current-logs", "deployment-config"],
+    "conflictPolicy": "preserve_and_clarify"
+  },
+  "operatingContext": {
+    "sessionShape": "single",
+    "worktreeShape": "one",
+    "externalResearch": false,
+    "recoveryRequired": false
+  },
+  "perspectives": ["user_intent", "requirement", "design", "validation", "operation"],
+  "responsibilityExpectations": [
+    {
+      "responsibilityClass": "specialist",
+      "ownerFamily": "agent",
+      "disposition": "required",
+      "reason": "current incident evidence must be acquired without mutation"
+    },
+    {
+      "responsibilityClass": "validator",
+      "ownerFamily": "agent",
+      "disposition": "eligible",
+      "reason": "independent evidence review is useful when sources conflict"
+    }
+  ],
+  "transitionKinds": ["mode_transition"],
+  "routeCase": {
+    "input": {
+      "requestRevision": "communication-to-investigation-v1",
+      "facts": {
+        "workPurpose": "diagnose",
+        "operationFamily": "information_acquisition",
+        "effectIntent": "read_only",
+        "outputShape": "finding",
+        "temporalShape": "single_boundary",
+        "contributionShape": "one_owner",
+        "boundedIteration": false,
+        "outputValidationContract": false,
+        "explicitSessionRevision": false,
+        "currentStateEvidenceRequired": true,
+        "mutationRequired": false,
+        "capabilityReadiness": "verified",
+        "lifecycleReadiness": "verified",
+        "authorityResolved": true,
+        "effectAdmitted": true,
+        "instructionAdmitted": true,
+        "executionSurface": "local_coordinator_only"
+      },
+      "continuity": {
+        "requestRelation": "refine_constraints",
+        "historyCoverage": "complete",
+        "sessionBoundary": "same_session",
+        "priorPrimaryMode": "communication",
+        "outerObligationState": "active",
+        "priorCompletionEvidence": "missing",
+        "projectionRef": "memory:transition-workset:communication-to-investigation:continuity"
+      },
+      "missingFacts": [],
+      "conflictingFacts": []
+    },
+    "expected": {
+      "status": "selected",
+      "selectedMode": "investigation",
+      "candidateMode": "investigation",
+      "segmentMode": null,
+      "continuityDisposition": "transition_candidate",
+      "architectureRequirement": "not_required"
+    }
+  },
+  "reassessmentCase": {
+    "input": {
+      "previousRevision": "communication-v1",
+      "currentRevision": "investigation-v1",
+      "previousFacts": { "routing": { "mode": "communication" } },
+      "currentFacts": { "routing": { "mode": "investigation" } },
+      "materialPathOwners": [{ "path": "routing.mode", "componentId": "execution-routing" }],
+      "previousBlockerFingerprint": null,
+      "currentBlockerFingerprint": null
+    },
+    "expected": { "status": "reassess", "resumeComponentId": "execution-routing" }
+  },
+  "shapeTransitionCase": {
+    "input": {
+      "requestRevision": "communication-to-investigation-shape-v1",
+      "triggerFingerprint": "current-evidence-required",
+      "priorTriggerFingerprint": "direct-response",
+      "materialChanges": ["current_state_evidence_required"],
+      "allowedModeTransitionTargets": ["communication", "investigation", "single_task"],
+      "currentShape": {
+        "selectedMode": "communication",
+        "topologyRequirement": "none",
+        "workflowPatternRef": null,
+        "agentArchitectureRef": null,
+        "agentSwarmRef": null,
+        "coordinationPolicyRef": null
+      },
+      "proposedShape": {
+        "selectedMode": "investigation",
+        "topologyRequirement": "none",
+        "workflowPatternRef": null,
+        "agentArchitectureRef": null,
+        "agentSwarmRef": null,
+        "coordinationPolicyRef": null
+      },
+      "qualificationEvidence": {
+        "qualificationRevision": "communication-to-investigation-shape-v1",
+        "architectureDescriptorDigest": null,
+        "architectureQualificationReceiptDigest": null,
+        "swarmDescriptorDigest": null,
+        "swarmQualificationReceiptDigest": null,
+        "operationCapabilityEvidenceDigests": []
+      },
+      "transitionPreconditions": {
+        "priorShapeDisposition": "settled",
+        "effectOwnerKnown": true,
+        "workflowRevisionStable": true,
+        "architectureCandidateQualified": false,
+        "swarmCandidateQualified": false,
+        "allResourcesClassified": true
+      }
+    },
+    "expected": { "status": "ready", "reasonCodes": [], "nextAlgorithmRequired": false }
+  },
+  "rewardCriterionIds": [
+    "requirement_understanding",
+    "routing",
+    "reasoning_control",
+    "evidence_quality",
+    "transition_quality",
+    "outcome"
+  ],
+  "scenarioDigest": "sha256:8988560acbb726974602f4b574920c3e7c5f9c721e4feb11115efcbae8b7652f"
+}

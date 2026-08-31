@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "adaptive-architecture-transition.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "recordId",
+    "status",
+    "authorityEffect",
+    "state",
+    "binding",
+    "sourceArchitecture",
+    "targetArchitecture",
+    "diagnosticRef",
+    "redistributionRef",
+    "runtimeCapabilityEvidenceRefs",
+    "safePoint",
+    "ownership",
+    "antiOscillation",
+    "activation",
+    "verification",
+    "rollback",
+    "userSupport",
+    "rubric",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "adaptive-architecture-transition/v1" },
+    "schemaVersion": { "const": 1 },
+    "recordId": { "$ref": "#/$defs/ref" },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "state": {
+      "enum": [
+        "observed",
+        "diagnosed",
+        "proposed",
+        "qualified",
+        "prepared",
+        "quiesced",
+        "ownership_transferred",
+        "activated",
+        "verifying",
+        "stabilized",
+        "rollback_required",
+        "rolled_back",
+        "blocked",
+        "expired"
+      ]
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workloadDigest",
+        "objectiveDigest",
+        "acceptanceDigest",
+        "effectBoundaryDigest",
+        "modeDecisionRef",
+        "taskSetDigest"
+      ],
+      "properties": {
+        "workloadDigest": { "$ref": "#/$defs/digest" },
+        "objectiveDigest": { "$ref": "#/$defs/digest" },
+        "acceptanceDigest": { "$ref": "#/$defs/digest" },
+        "effectBoundaryDigest": { "$ref": "#/$defs/digest" },
+        "modeDecisionRef": { "$ref": "#/$defs/ref" },
+        "taskSetDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "sourceArchitecture": { "$ref": "#/$defs/architecture" },
+    "targetArchitecture": { "$ref": "#/$defs/architecture" },
+    "diagnosticRef": { "$ref": "#/$defs/ref" },
+    "redistributionRef": { "$ref": "#/$defs/ref" },
+    "runtimeCapabilityEvidenceRefs": { "$ref": "#/$defs/refs" },
+    "safePoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy",
+        "evidenceRef",
+        "affectedClosureFrozen",
+        "allTasksClassified",
+        "checkpointVerified"
+      ],
+      "properties": {
+        "policy": {
+          "enum": [
+            "before_activation_only",
+            "drain_affected_closure",
+            "checkpoint_and_fence",
+            "provider_atomic_snapshot"
+          ]
+        },
+        "evidenceRef": { "$ref": "#/$defs/ref" },
+        "affectedClosureFrozen": { "type": "boolean" },
+        "allTasksClassified": { "type": "boolean" },
+        "checkpointVerified": { "type": "boolean" }
+      }
+    },
+    "ownership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transferRecordRefs",
+        "sourceEpoch",
+        "targetEpoch",
+        "sourceFenced",
+        "outputAccountingPolicyRef"
+      ],
+      "properties": {
+        "transferRecordRefs": { "$ref": "#/$defs/refs" },
+        "sourceEpoch": { "type": "integer", "minimum": 0 },
+        "targetEpoch": { "type": "integer", "minimum": 1 },
+        "sourceFenced": { "type": "boolean" },
+        "outputAccountingPolicyRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "antiOscillation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policyRef",
+        "entryThresholdRef",
+        "exitThresholdRef",
+        "minimumResidenceSeconds",
+        "cooldownSeconds",
+        "maxTransitionsPerWindow",
+        "maxMovedTaskRatio",
+        "repeatedFingerprintSuppressed",
+        "previousTransitionSettled"
+      ],
+      "properties": {
+        "policyRef": { "$ref": "#/$defs/ref" },
+        "entryThresholdRef": { "$ref": "#/$defs/ref" },
+        "exitThresholdRef": { "$ref": "#/$defs/ref" },
+        "minimumResidenceSeconds": { "type": "integer", "minimum": 0 },
+        "cooldownSeconds": { "type": "integer", "minimum": 0 },
+        "maxTransitionsPerWindow": { "type": "integer", "minimum": 1, "maximum": 16 },
+        "maxMovedTaskRatio": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "repeatedFingerprintSuppressed": { "const": true },
+        "previousTransitionSettled": { "const": true }
+      }
+    },
+    "activation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["admissionRef", "effectAuthorityRef", "activationReceiptRef"],
+      "properties": {
+        "admissionRef": { "type": ["string", "null"] },
+        "effectAuthorityRef": { "type": ["string", "null"] },
+        "activationReceiptRef": { "type": ["string", "null"] }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "comparisonRef",
+        "verificationHorizonSeconds",
+        "mandatoryGateRefs",
+        "settlementEvidenceRef"
+      ],
+      "properties": {
+        "comparisonRef": { "$ref": "#/$defs/ref" },
+        "verificationHorizonSeconds": { "type": "integer", "minimum": 1 },
+        "mandatoryGateRefs": { "$ref": "#/$defs/refs" },
+        "settlementEvidenceRef": { "type": ["string", "null"] }
+      }
+    },
+    "rollback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "targetArchitecture",
+        "checkpointRef",
+        "triggerPolicyRef",
+        "maxAttempts",
+        "safeStopRoute",
+        "rollbackReceiptRef"
+      ],
+      "properties": {
+        "targetArchitecture": { "$ref": "#/$defs/architecture" },
+        "checkpointRef": { "$ref": "#/$defs/ref" },
+        "triggerPolicyRef": { "$ref": "#/$defs/ref" },
+        "maxAttempts": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "safeStopRoute": { "enum": ["blocked", "session_control_stop", "human_decision"] },
+        "rollbackReceiptRef": { "type": ["string", "null"] }
+      }
+    },
+    "userSupport": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": [
+        "projectionRef",
+        "projectionDigest",
+        "supportItemRefs",
+        "expiresAt",
+        "appliedAfterMandatoryGates"
+      ],
+      "properties": {
+        "projectionRef": { "$ref": "#/$defs/ref" },
+        "projectionDigest": { "$ref": "#/$defs/digest" },
+        "supportItemRefs": { "$ref": "#/$defs/refs" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "appliedAfterMandatoryGates": { "const": true }
+      }
+    },
+    "rubric": { "$ref": "#/$defs/rubric" },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 },
+    "refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "architecture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kernelId", "deliveryAdapterId", "strategyId", "redistributionProtocolType"],
+      "properties": {
+        "kernelId": { "$ref": "#/$defs/ref" },
+        "deliveryAdapterId": { "type": "string", "pattern": "^delivery\\." },
+        "strategyId": { "type": "string", "pattern": "^strategy\\." },
+        "redistributionProtocolType": {
+          "type": ["string", "null"],
+          "enum": ["contract_net", "auction_consensus", "work_stealing", null]
+        }
+      }
+    },
+    "rubric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["catalogRef", "aggregateScoreAllowed", "results", "disposition"],
+      "properties": {
+        "catalogRef": { "$ref": "#/$defs/ref" },
+        "aggregateScoreAllowed": { "const": false },
+        "results": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["criterionId", "anchor", "evidenceRefs"],
+            "properties": {
+              "criterionId": { "$ref": "#/$defs/ref" },
+              "anchor": {
+                "enum": ["passes", "partial", "fails_mandatory", "unavailable", "not_applicable"]
+              },
+              "evidenceRefs": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": { "$ref": "#/$defs/ref" }
+              }
+            }
+          }
+        },
+        "disposition": {
+          "enum": ["invalid", "blocked", "structurally_valid_only", "eligible_report_only"]
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": { "algorithm": { "const": "sha256" }, "digest": { "$ref": "#/$defs/digest" } }
+    }
+  }
+}

@@ -1,0 +1,347 @@
+{
+  "kind": "framework-capability-qualification/v1",
+  "schemaVersion": 1,
+  "qualificationId": "qualification:engineering-workset-simulation:harbor-rewardkit-luna-phase-10",
+  "revision": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "observedAt": "2026-08-27",
+  "planRef": "docs/plan/loop-architecture/prompt-driven-engineering-workset-evaluation/00-roadmap.md",
+  "scope": {
+    "phaseRef": "docs/plan/loop-architecture/prompt-driven-engineering-workset-evaluation/phases/10-framework-qualification-and-evidence-freeze.md",
+    "runtimeComponentsChanged": false,
+    "largeWorksetStarted": false,
+    "frameworkAdopted": false
+  },
+  "bindings": {
+    "rubricRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/adapters/harbor/qualification/vocabularies/framework-qualification-rubric.json",
+    "rubricDigest": "sha256:3c3cc46e53559eafed4a3d819854d1cac6f0ce4c8312ed1418b967f5c4a5bdb3"
+  },
+  "tools": [
+    {
+      "id": "harbor",
+      "version": "0.22.0",
+      "installationRecordDigest": "sha256:304256c72dd7d5082641ab992e18c5e55c0a80217c965a9c0ce00265d0e40179",
+      "installScope": "run_private",
+      "sourceRefs": [
+        "https://www.harborframework.com/docs/getting-started",
+        "https://www.harborframework.com/docs/tasks"
+      ]
+    },
+    {
+      "id": "harbor-rewardkit",
+      "version": "0.2.0",
+      "installationRecordDigest": "sha256:9feb4f9b92222bd9afe1c5b56a5cdc563b7bb29d9fb3b983b5ad667f45994f06",
+      "installScope": "run_private",
+      "sourceRefs": ["https://www.harborframework.com/docs/rewardkit"]
+    },
+    {
+      "id": "codex",
+      "version": "0.150.1",
+      "installationRecordDigest": null,
+      "installScope": "candidate_environment",
+      "sourceRefs": [
+        "https://www.harborframework.com/docs/agents",
+        "https://developers.openai.com/codex/cli"
+      ]
+    }
+  ],
+  "environment": {
+    "platform": "darwin-arm64",
+    "sandboxProvider": "docker-29.5.3",
+    "candidateContainerized": true,
+    "verifierSeparate": true,
+    "networkIsolation": {
+      "requiredForCurrentQualification": false,
+      "requestedMode": "no_network",
+      "state": "unavailable",
+      "fallbackMode": "bounded_public",
+      "failureCode": "harbor:docker:no-network-policy-unsupported"
+    }
+  },
+  "task": {
+    "taskRef": "workset-task:phase-10-inert-qualification/v1",
+    "packageSchemaVersion": "1.4",
+    "taskDigest": "sha256:74a21dc0c3c4c8f00c6dde8471b37ec620a63ffe7940b297bde9fe0bf3f45b6d",
+    "materializationState": "supported",
+    "promptTracked": false,
+    "hiddenOracleTracked": false
+  },
+  "trials": [
+    {
+      "trialClass": "oracle_repeatability",
+      "agentName": "oracle",
+      "agentVersion": "1.0.0",
+      "modelId": null,
+      "reasoningEffort": null,
+      "attemptCount": 2,
+      "taskDigest": "sha256:74a21dc0c3c4c8f00c6dde8471b37ec620a63ffe7940b297bde9fe0bf3f45b6d",
+      "verifierEnvironmentMode": "separate",
+      "rewards": {
+        "correctness": 1.0,
+        "hidden_isolation": 1.0,
+        "primary": 1.0,
+        "diagnostic": 1.0
+      },
+      "latenciesSeconds": [0.191227, 0.207578],
+      "usage": [
+        {
+          "inputTokens": null,
+          "cachedInputTokens": null,
+          "outputTokens": null,
+          "costUsd": null
+        },
+        {
+          "inputTokens": null,
+          "cachedInputTokens": null,
+          "outputTokens": null,
+          "costUsd": null
+        }
+      ],
+      "exceptionTypes": [null, null],
+      "attemptEvidenceDigests": [
+        "sha256:4f2ececa28dfbfacb6ddef35a83c5f6ca6a5f5da05508257d7bd7539ea9e2345",
+        "sha256:4f2ececa28dfbfacb6ddef35a83c5f6ca6a5f5da05508257d7bd7539ea9e2345"
+      ],
+      "rawRewardDetailDigest": "sha256:a0746eadac5c6884042319fd4609ed0a36e4fd99a49b980d84fe710e563c4437"
+    },
+    {
+      "trialClass": "luna_reasoning",
+      "agentName": "codex",
+      "agentVersion": "0.150.1",
+      "modelId": "gpt-5.6-luna",
+      "reasoningEffort": "low",
+      "attemptCount": 1,
+      "taskDigest": "sha256:74a21dc0c3c4c8f00c6dde8471b37ec620a63ffe7940b297bde9fe0bf3f45b6d",
+      "verifierEnvironmentMode": "separate",
+      "rewards": {
+        "correctness": 1.0,
+        "hidden_isolation": 1.0,
+        "primary": 1.0,
+        "diagnostic": 1.0
+      },
+      "latenciesSeconds": [11.528126],
+      "usage": [
+        {
+          "inputTokens": 25753,
+          "cachedInputTokens": 22016,
+          "outputTokens": 113,
+          "costUsd": 0.00132332
+        }
+      ],
+      "exceptionTypes": [null],
+      "attemptEvidenceDigests": [
+        "sha256:2dbb234d03e5fc1027ea87ea1522566f195cda51f5be0c0448ea30e14a7f24ad"
+      ],
+      "rawRewardDetailDigest": "sha256:a0746eadac5c6884042319fd4609ed0a36e4fd99a49b980d84fe710e563c4437"
+    },
+    {
+      "trialClass": "luna_reasoning",
+      "agentName": "codex",
+      "agentVersion": "0.150.1",
+      "modelId": "gpt-5.6-luna",
+      "reasoningEffort": "medium",
+      "attemptCount": 1,
+      "taskDigest": "sha256:74a21dc0c3c4c8f00c6dde8471b37ec620a63ffe7940b297bde9fe0bf3f45b6d",
+      "verifierEnvironmentMode": "separate",
+      "rewards": {
+        "correctness": 1.0,
+        "hidden_isolation": 1.0,
+        "primary": 1.0,
+        "diagnostic": 1.0
+      },
+      "latenciesSeconds": [8.890821],
+      "usage": [
+        {
+          "inputTokens": 25548,
+          "cachedInputTokens": 22016,
+          "outputTokens": 111,
+          "costUsd": 0.00127992
+        }
+      ],
+      "exceptionTypes": [null],
+      "attemptEvidenceDigests": [
+        "sha256:334fcdb336bdbaf1e54672e146caf9bff2d877b801565e81c4bfaa1826f4cff4"
+      ],
+      "rawRewardDetailDigest": "sha256:a0746eadac5c6884042319fd4609ed0a36e4fd99a49b980d84fe710e563c4437"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "task_materialization",
+      "activated": true,
+      "state": "supported",
+      "evidenceDigests": [
+        "sha256:74a21dc0c3c4c8f00c6dde8471b37ec620a63ffe7940b297bde9fe0bf3f45b6d"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "candidate_environment_isolation",
+      "activated": true,
+      "state": "supported",
+      "evidenceDigests": [
+        "sha256:ed58d6f1f7452d345f9cb1b4b7b4ccc50fdaa179dc7eb28dbf2d8101c32aa0e6"
+      ],
+      "limitations": ["network isolation was not qualified by the local Docker provider"]
+    },
+    {
+      "id": "protected_verifier_isolation",
+      "activated": true,
+      "state": "supported",
+      "evidenceDigests": [
+        "sha256:a0746eadac5c6884042319fd4609ed0a36e4fd99a49b980d84fe710e563c4437"
+      ],
+      "limitations": ["the tracked projection retains only the private result digest"]
+    },
+    {
+      "id": "independent_reward_dimensions",
+      "activated": true,
+      "state": "supported",
+      "evidenceDigests": [
+        "sha256:a0746eadac5c6884042319fd4609ed0a36e4fd99a49b980d84fe710e563c4437"
+      ],
+      "limitations": ["the diagnostic aggregate grants no eligibility"]
+    },
+    {
+      "id": "raw_reward_result_export",
+      "activated": true,
+      "state": "supported",
+      "evidenceDigests": [
+        "sha256:a0746eadac5c6884042319fd4609ed0a36e4fd99a49b980d84fe710e563c4437"
+      ],
+      "limitations": ["raw results were deleted after sanitized projection"]
+    },
+    {
+      "id": "oracle_repeatability",
+      "activated": true,
+      "state": "supported",
+      "evidenceDigests": [
+        "sha256:137aa2c30a6acb0d1495af4deda3faa763083bcba3cc42a08e7e8b2f580c886f"
+      ],
+      "limitations": ["repeatability is bounded to one inert task"]
+    },
+    {
+      "id": "luna_low_invocation",
+      "activated": true,
+      "state": "supported",
+      "evidenceDigests": [
+        "sha256:2dbb234d03e5fc1027ea87ea1522566f195cda51f5be0c0448ea30e14a7f24ad"
+      ],
+      "limitations": ["one inert trial does not establish Workset quality"]
+    },
+    {
+      "id": "luna_medium_invocation",
+      "activated": true,
+      "state": "supported",
+      "evidenceDigests": [
+        "sha256:334fcdb336bdbaf1e54672e146caf9bff2d877b801565e81c4bfaa1826f4cff4"
+      ],
+      "limitations": ["one inert trial does not establish Workset quality"]
+    },
+    {
+      "id": "metadata_usage_latency_capture",
+      "activated": true,
+      "state": "supported",
+      "evidenceDigests": [
+        "sha256:2dbb234d03e5fc1027ea87ea1522566f195cda51f5be0c0448ea30e14a7f24ad",
+        "sha256:334fcdb336bdbaf1e54672e146caf9bff2d877b801565e81c4bfaa1826f4cff4"
+      ],
+      "limitations": ["reported cost is provider metadata for the bounded trial"]
+    },
+    {
+      "id": "custom_agent_output_collection",
+      "activated": true,
+      "state": "supported",
+      "evidenceDigests": [
+        "sha256:a0746eadac5c6884042319fd4609ed0a36e4fd99a49b980d84fe710e563c4437"
+      ],
+      "limitations": ["only one file output contract was exercised"]
+    },
+    {
+      "id": "run_private_deletion",
+      "activated": true,
+      "state": "supported",
+      "evidenceDigests": [
+        "sha256:e8a738d65a337e8f2528290a594c96a40797c028a7533d3ee5f4d5b73597a9f8"
+      ],
+      "limitations": ["unrelated running containers were preserved"]
+    },
+    {
+      "id": "tracked_privacy_scan",
+      "activated": true,
+      "state": "supported",
+      "evidenceDigests": [
+        "sha256:4fc2a9bd7f3b029e08e7a51b6c20ea13726df624637038804f318ce674fdf5b6"
+      ],
+      "limitations": ["the scan proves the record contract, not external backup deletion"]
+    },
+    {
+      "id": "independent_claim_review",
+      "activated": true,
+      "state": "pending",
+      "evidenceDigests": [],
+      "limitations": [
+        "the executing agent cannot independently accept its own qualification claims"
+      ]
+    },
+    {
+      "id": "network_isolation_enforcement",
+      "activated": false,
+      "state": "unavailable",
+      "evidenceDigests": [
+        "sha256:ed58d6f1f7452d345f9cb1b4b7b4ccc50fdaa179dc7eb28dbf2d8101c32aa0e6"
+      ],
+      "limitations": ["activate and fail closed when a Workset requires no-network enforcement"]
+    }
+  ],
+  "frameworkDecisions": [
+    {
+      "frameworkId": "inspect_ai",
+      "decision": "deferred",
+      "reasonCode": "phase-10:no-remaining-scorer-gap",
+      "activationTriggers": [
+        "calibrated external scorer execution becomes required",
+        "evaluator disagreement collection becomes required"
+      ]
+    },
+    {
+      "frameworkId": "openevals",
+      "decision": "deferred",
+      "reasonCode": "phase-10:no-user-simulation-gap",
+      "activationTriggers": [
+        "multi-turn simulated-user specialization exceeds Harbor support",
+        "a user-trajectory calibration population is selected"
+      ]
+    }
+  ],
+  "privacy": {
+    "credentialsStored": false,
+    "rawPromptStored": false,
+    "privateReasoningStored": false,
+    "rawModelOutputStored": false,
+    "hiddenOracleStored": false,
+    "runtimeHandlesStored": false,
+    "trackedProjectionScan": "complete"
+  },
+  "cleanup": {
+    "containers": "complete",
+    "injectedCredentials": "complete",
+    "trajectories": "complete",
+    "taskDirectory": "complete",
+    "rawResults": "complete"
+  },
+  "review": {
+    "independentReviewState": "pending",
+    "reviewerRef": null,
+    "evidenceRefs": []
+  },
+  "disposition": {
+    "value": "require_context",
+    "blockerCodes": [
+      "criterion_not_supported:independent_claim_review",
+      "independent_review_pending"
+    ],
+    "phaseHandoffEligible": false
+  }
+}

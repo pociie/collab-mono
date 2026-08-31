@@ -1,0 +1,44 @@
+{
+  "kind": "architecture-pattern/v1",
+  "schemaVersion": 1,
+  "id": "architecture-pattern:workflow-hierarchical-delegation",
+  "domain": "workflow",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:loop-architecture-agentic-architecture",
+  "componentRef": "artifacts/loop-architecture/components/agentic-architecture/component.json",
+  "purpose": "Decompose multi-level work along natural ownership boundaries and synthesize results upward without authority inflation.",
+  "inputs": ["declared ownership hierarchy", "delegation boundaries", "upward synthesis contracts"],
+  "outputs": ["level-scoped contributions", "preserved dissent", "root aggregate"],
+  "invariants": [
+    "delegation never exceeds parent authority",
+    "each level has a synthesis owner",
+    "source attribution survives upward aggregation"
+  ],
+  "failureStates": ["artificial hierarchy", "authority inflation", "lossy multi-level synthesis"],
+  "stopConditions": [
+    "root aggregate settled",
+    "level boundary unresolved",
+    "hierarchy no longer matches ownership"
+  ],
+  "runtimeStateStored": false,
+  "compatibilityRefs": [],
+  "workflow": {
+    "patternId": "hierarchical_delegation",
+    "contributionShape": "multiple dependent contributions across declared ownership levels",
+    "dependencyShape": "downward bounded delegation and upward lossless synthesis",
+    "activationEvidence": [
+      "multi_level_ownership",
+      "bounded_delegation",
+      "per_level_aggregation_owner"
+    ],
+    "disqualifiers": [
+      "flat_independent_work",
+      "implicit_parent_authority",
+      "missing_level_settlement"
+    ],
+    "outputContractRefs": ["artifacts/workflows/spec/README.md"],
+    "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/hierarchical-synthesis/coordination-policy.json",
+    "qualificationAlgorithmRef": "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/algorithm.json"
+  }
+}

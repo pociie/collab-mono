@@ -1,0 +1,109 @@
+schema: agent-loop/v2
+id: reusable-coverage-resolution
+revision: v2-report-only
+status: report_only
+authorityEffect: none
+domain: loop-architecture-requirement-realization
+purposeClass: improvement
+purpose: Resolve reusable artifact coverage and one finite residual gap without creating duplicate semantic ownership.
+governanceRef: artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/governance.md
+requirementRefs:
+  - artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/requirements/separate-work-item-bindings.requirement.json
+  - artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/requirements/resolve-reusable-coverage.requirement.json
+policyRefs:
+  - artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/policy/work-item-binding-separation.policy.json
+  - artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/policy/coverage-resolution.policy.json
+skillRefs:
+  [
+    artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/skill/resolve-reusable-coverage/SKILL.md,
+  ]
+pluginRefs: [artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json]
+agentArchitectureRef: artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json
+agentBindings:
+  - roleId: orchestrator
+    profileRef: artifacts/agents/requirement-realization/agents/requirement-orchestrator.yaml
+    responsibility: Coordinate the local stages and emit the exact reusable-coverage-disposition/v1 output without semantic or acceptance authority.
+    nonAuthority: [semantic_truth, acceptance, integration, effect]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/workflow.loop.yaml#port:coverage-disposition,
+      ]
+  - roleId: validator
+    profileRef: artifacts/agents/requirement-realization/agents/independent-validator.yaml
+    responsibility: Independently validate the frozen reusable-coverage-disposition/v1 result without repairing or accepting it.
+    nonAuthority: [candidate_repair, acceptance, integration, effect]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/workflow.loop.yaml#port:coverage-disposition,
+      ]
+ports:
+  inputs:
+    - id: requirement-route
+      payloadKind: loop-architecture-requirement-route/v1
+      requiredFields: [subject_ref, subject_revision, digest]
+      privacy: repository
+  outputs:
+    - id: coverage-disposition
+      payloadKind: reusable-coverage-disposition/v1
+      requiredFields:
+        [subject_ref, subject_revision, disposition, evidence_refs, unresolved, digest]
+      privacy: repository
+localWorkflow:
+  entryStageId: bind-subject
+  terminalStageIds: [settle-output]
+  stages:
+    - id: bind-subject
+      responsibility: Freeze the input subject, revision, digest, owner, and unresolved facts.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: separate-work-item-bindings
+      responsibility: Classify concrete plan, phase, repository, person, revision, and runtime bindings as examples, named records, immutable runtime evidence, or mutable runtime state before reusable coverage is resolved.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: produce-output
+      responsibility: Produce the bounded reusable-coverage-disposition/v1 candidate under the local policy.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/workflow.loop.yaml#port:coverage-disposition,
+        ]
+      failurePolicy: bounded_recovery
+    - id: validate-output
+      responsibility: Validate the exact output independently and preserve typed failures and gaps.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/workflow.loop.yaml#port:coverage-disposition,
+        ]
+      failurePolicy: hold
+    - id: settle-output
+      responsibility: Emit the output or one terminal held or report-only gap disposition.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/workflow.loop.yaml#port:coverage-disposition,
+        ]
+      failurePolicy: hold
+  edges:
+    - { from: bind-subject, to: separate-work-item-bindings }
+    - { from: separate-work-item-bindings, to: produce-output }
+    - { from: produce-output, to: validate-output }
+    - { from: validate-output, to: settle-output }
+  checkpointStageIds: [produce-output]
+  maxIterations: 2
+  recoveryPolicy: revise_only_after_subject_or_failure_fingerprint_change
+gateBindings:
+  - id: coverage-resolution-after-validation
+    gateRef: artifacts/gates/requirement-realization/reuse-resolution/gate.json
+    stageId: validate-output
+    timing: after
+    subjectRef: artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/workflow.loop.yaml#port:coverage-disposition
+completion:
+  requiredOutputPortRefs:
+    [
+      artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/workflow.loop.yaml#port:coverage-disposition,
+    ]
+  settlementPolicy: preserve_output_failure_dissent_unresolved_and_owner_handoff
+  unresolvedPolicy: emit_report_only_gap
+guardrails:
+  - no_package_semantic_owner
+  - no_runtime_state
+  - no_implicit_authority
+  - no_self_acceptance

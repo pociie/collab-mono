@@ -1,0 +1,82 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:persistent-work-queue-frontier",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/work-queue-coordination/component.json",
+  "purpose": "Resolve immediate successor dispatch proposals, safe framework-revision refreshes, waits, holds, and convergence from one immutable persistent queue snapshot without inspecting lane-local work semantics.",
+  "researchRef": "artifacts/loop-architecture/components/work-queue-coordination/research/persistent-work-queue-frontier.research.json",
+  "requirementRefs": [
+    "queue:no-global-barrier",
+    "queue:bounded-concurrency",
+    "queue:revision-safe-continuation",
+    "queue:opaque-work-binding",
+    "queue:fail-closed-integrity",
+    "queue:current-resource-observation",
+    "queue:disposition-execution-separation"
+  ],
+  "mechanismClass": "bounded_state_machine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/schemas/output.schema.json",
+  "invariants": [
+    "queue lane item and claim identities are immutable inputs",
+    "one lane has at most one active claimed item",
+    "dispatch order is priority then sequence then stable identity",
+    "stale idle lanes refresh before dispatch and stale working lanes finish their frozen item before refresh",
+    "unknown incompatible held or dependency-blocked items cannot spend execution capacity",
+    "the resource observation binds the same queue revision cursor event head active items and running items as the decision snapshot",
+    "a closed queue converges only when every item has both a terminal disposition and a terminal operation attempt",
+    "dispatch exposes one opaque work reference and no rubric reward or model-effort fields"
+  ],
+  "decisionSteps": [
+    "validate queue lane item dependency claim and revision closure",
+    "reject a stale resource observation before resolving convergence or dispatch",
+    "preserve active claimed items and reserve their concurrency capacity",
+    "derive per-lane revision adoption actions at safe boundaries",
+    "select at most one next eligible item per ready lane under remaining capacity",
+    "derive waiting held awaiting-intake running refresh-required or converged status"
+  ],
+  "failureStates": [
+    "duplicate lane item sequence or claim identity",
+    "active claim exceeds the concurrency ceiling",
+    "claim worker lane item or revision mismatch",
+    "cyclic or dangling dependency",
+    "terminal item without settlement",
+    "resource observation differs from the queue event head or active runtime set"
+  ],
+  "stopConditions": [
+    "a deterministic dispatch frontier is emitted",
+    "framework refresh is required before a successor dispatch",
+    "the closed queue converges",
+    "the queue is held with attributable reasons",
+    "input identity or shape is invalid"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 8
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "A runtime queue owner must reread provider resources and slot observations, bind them to the current queue event head, pass proposals through atomic-lane-claim-admission, compare-and-swap the queue head, append events, refresh worker context, invoke the lane-owned Workflow, and settle resources.",
+  "runtimeStateStored": false
+}

@@ -21,8 +21,8 @@ role:
     - deterministic full and change-scoped validation criteria plus independent validator ref
   skills:
     - ../skill/context-engineering/SKILL.md
-    - ../../../loop-architecture/package/architecture-domain-research-contract/README.md
-    - ../../../loop-architecture/package/prompt-engineering-contract/README.md
+    - ../../../agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/contract.md
+    - ../../../agent-loop/execution-preparation/prompt-assistance/README.md
     - ../../../knowledge/ai/prompt-design-and-quality-engineering.md
   stop_conditions:
     - source snapshot or frozen population digest changes
@@ -53,8 +53,8 @@ role:
     authority_effect: none
   instruction_contract:
     stable_instruction_refs:
-      - ../../../loop-architecture/package/architecture-domain-research-contract/README.md
-      - ../../../loop-architecture/package/prompt-engineering-contract/README.md
+      - ../../../agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/contract.md
+      - ../../../agent-loop/execution-preparation/prompt-assistance/README.md
     assembly_order:
       - framework_boundary
       - reusable_profile

@@ -9,7 +9,7 @@ role:
   name: execution-bottleneck-inspector
   purpose: 'Classify one repeated no-progress or lifecycle-divergence fingerprint from a digest-bound supervision snapshot and recommend one bounded recovery route.'
   output_contract: 'execution-bottleneck-inspection-report'
-  output_schema_ref: '../../../agent-loop/operation/execution-supervision/schemas/bottleneck-inspection-report.schema.json'
+  output_schema_ref: '../../../agent-loop/observation/execution-supervision/schemas/bottleneck-inspection-report.schema.json'
   required_evidence:
     - immutable supervision snapshot ref and digest
     - run, assignment, task and dispatch refs
@@ -19,9 +19,9 @@ role:
     - worker identity, lifecycle, gate and settlement refs
     - current objective and plan revision
   skills:
-    - ../../../agent-loop/operation/execution-supervision/skill/execution-supervision-loop-operation/SKILL.md
-    - ../../../loop-architecture/hooks/session-execution-supervision.md
-    - ../../../loop-architecture/hooks/checkpoint-recovery.md
+    - ../../../agent-loop/observation/execution-supervision/skill/execution-supervision-loop-operation/SKILL.md
+    - ../../../agent-loop/observation/execution-supervision/execution-supervision-governance-structure.md
+    - ../../../agent-loop/work/session-handoff-resume/runtime-work-session-governance.md
   stop_conditions:
     - snapshot or governing revision changed
     - inspector would need source, Git, terminal, task or gate mutation

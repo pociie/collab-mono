@@ -1,0 +1,66 @@
+{
+  "kind": "reusable-artifact-pilot/v1",
+  "schemaVersion": 1,
+  "status": "completed_report_only",
+  "authorityEffect": "none",
+  "acceptedAsEvidence": false,
+  "pilotId": "pilot:framework-contract-validation",
+  "pilotKind": "framework",
+  "objective": "Reproduce the reusable-artifact contract, inventory, and generated-view validation without external effects.",
+  "scope": {
+    "value": "framework",
+    "evidenceClassification": "exact",
+    "evidenceRefs": [
+      "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/reusable-artifact-improvement-governance.md"
+    ]
+  },
+  "components": [
+    {
+      "id": "contract:reusable-artifact-assessment-contract",
+      "digest": "2e95629743ce9ddac43e4c4c4ff0043e24fc55acfeb959f0fd6fdf159f5aea34"
+    }
+  ],
+  "bindings": {
+    "contextRefs": [
+      "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+    ],
+    "toolRefs": [
+      "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/scripts/check_reusable_artifact_inventory.py"
+    ],
+    "memoryRefs": ["artifacts/agent-loop/execution-preparation/working-memory/loop.yaml"]
+  },
+  "budgets": {
+    "attempts": 1,
+    "toolCalls": 0,
+    "externalEffects": 0
+  },
+  "scenarios": ["capability_available", "recovery"],
+  "operations": {
+    "externalEffects": 0,
+    "secretAccessed": false,
+    "personalDataCaptured": false,
+    "contentTelemetryCaptured": false
+  },
+  "outcome": {
+    "state": "validated_candidate",
+    "acceptedOutcome": false,
+    "firstPassValidation": true,
+    "recoveryObserved": false
+  },
+  "validationRefs": [
+    ".collab/artifacts/reusable-artifact-improvement-program/phase-20/validation.md"
+  ],
+  "dispositions": ["improve_existing", "reuse_as_is"],
+  "limitations": [
+    "The pilot validates deterministic local invariants only and has no independent acceptance."
+  ],
+  "settlement": {
+    "state": "settled",
+    "retainedResources": 0,
+    "unresolvedEffects": 0
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "a0dbe967f91d1a712ddfe486344884a51c33a07a67112468c0a8f1e2ef4d1547"
+  }
+}

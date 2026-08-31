@@ -1,0 +1,27 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:loop-architecture:assess-functional-requirement",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/assessment/engineering-evaluation/workflow.loop.yaml",
+  "statement": "Assess one frozen functional-requirement candidate independently and preserve failures, gaps, dissent, and limitations.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/assessment/engineering-evaluation/workflow.loop.yaml#port:realized-candidate"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/assessment/engineering-evaluation/workflow.loop.yaml#port:assessment-report"
+  ],
+  "acceptanceCriteria": [
+    "the exact subject identity revision and digest are preserved",
+    "the output contains evidence references and explicit unresolved facts",
+    "the result grants no runtime acceptance integration or effect authority"
+  ],
+  "failureDispositions": ["hold", "emit_report_only_gap", "route_to_named_owner"],
+  "invalidationTriggers": [
+    "subject_revision_change",
+    "evidence_change",
+    "owner_change",
+    "policy_change"
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "kind": "reusable-artifact-pilot/v1",
+  "schemaVersion": 1,
+  "status": "closed_with_limitation",
+  "authorityEffect": "none",
+  "acceptedAsEvidence": false,
+  "pilotId": "pilot:capability-failure-paths",
+  "pilotKind": "capability_failure",
+  "objective": "Exercise unavailable, version-drift, approval-denied, fallback, failure, and recovery decisions without external operation.",
+  "scope": {
+    "value": "framework",
+    "evidenceClassification": "exact",
+    "evidenceRefs": [
+      "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/reusable-artifact-improvement-governance.md"
+    ]
+  },
+  "components": [
+    {
+      "id": "contract:reusable-artifact-assessment-contract",
+      "digest": "2e95629743ce9ddac43e4c4c4ff0043e24fc55acfeb959f0fd6fdf159f5aea34"
+    }
+  ],
+  "bindings": {
+    "contextRefs": [
+      "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md"
+    ],
+    "toolRefs": [
+      "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/examples/external-mcp-candidate.example.json"
+    ],
+    "memoryRefs": []
+  },
+  "budgets": {
+    "attempts": 1,
+    "toolCalls": 0,
+    "externalEffects": 0
+  },
+  "scenarios": [
+    "capability_unavailable",
+    "version_drift",
+    "approval_denied",
+    "fallback",
+    "failure",
+    "recovery"
+  ],
+  "operations": {
+    "externalEffects": 0,
+    "secretAccessed": false,
+    "personalDataCaptured": false,
+    "contentTelemetryCaptured": false
+  },
+  "outcome": {
+    "state": "closed_with_limitation",
+    "acceptedOutcome": false,
+    "firstPassValidation": true,
+    "recoveryObserved": true
+  },
+  "validationRefs": [
+    ".collab/artifacts/reusable-artifact-improvement-program/phase-20/qualification-summary.md"
+  ],
+  "dispositions": ["reject", "require_context", "retain_task_specific"],
+  "limitations": [
+    "Failure paths are deterministic record simulations; no external server or tool was contacted."
+  ],
+  "settlement": {
+    "state": "settled",
+    "retainedResources": 0,
+    "unresolvedEffects": 0
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "789fe8ba34778cc4775985546e1396e8ac4d076c2cbe859b5381858660280dac"
+  }
+}

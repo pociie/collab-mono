@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "requestRevision",
+    "status",
+    "planId",
+    "roadmapRef",
+    "roadmapRevision",
+    "sourceRevision",
+    "structureDigest",
+    "operationId",
+    "selectedObjectiveIds",
+    "evidenceClasses",
+    "reusableBindingRefs",
+    "structureEvidenceRefs",
+    "currentNativeOwnerBindings",
+    "priorEvidenceDispositions",
+    "phaseBindingRequired",
+    "historicalEvidenceCannotSelectCurrentStructure",
+    "providerProjection",
+    "blockers",
+    "requiredNextSteps",
+    "authorityEffect",
+    "decisionDigest"
+  ],
+  "properties": {
+    "kind": { "const": "reusable-plan-operation-resolution/v1" },
+    "schemaVersion": { "const": 1 },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["ready_for_routing", "require_current_source"] },
+    "planId": { "type": "string", "minLength": 1 },
+    "roadmapRef": { "type": "string", "minLength": 1 },
+    "roadmapRevision": { "type": "string", "minLength": 1 },
+    "sourceRevision": { "type": "string", "minLength": 1 },
+    "structureDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "operationId": { "type": "string", "minLength": 1 },
+    "selectedObjectiveIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "evidenceClasses": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "reusableBindingRefs": { "type": "array", "minItems": 1 },
+    "structureEvidenceRefs": { "type": "array", "minItems": 1 },
+    "currentNativeOwnerBindings": { "type": "array" },
+    "priorEvidenceDispositions": { "type": "array" },
+    "phaseBindingRequired": { "const": false },
+    "historicalEvidenceCannotSelectCurrentStructure": { "const": true },
+    "providerProjection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["providerClass", "semanticOwner", "architectureSelectionEffect"],
+      "properties": {
+        "providerClass": { "type": ["string", "null"] },
+        "semanticOwner": { "const": false },
+        "architectureSelectionEffect": { "const": "none" }
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "requiredNextSteps": {
+      "type": "array",
+      "minItems": 5,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "authorityEffect": { "const": "none" },
+    "decisionDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+  }
+}

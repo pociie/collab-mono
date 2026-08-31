@@ -1,0 +1,26 @@
+{
+  "kind": "gate-definition/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "gate:scope_owner_authority",
+  "subjectClass": "classification_transition",
+  "evaluatorRef": "evaluator:scope-owner-authority/v1",
+  "policyRef": "policy:scope-owner-parent-ceiling/v1",
+  "normalizedStates": [
+    "unresolved",
+    "open",
+    "closed",
+    "held",
+    "routed_to_hitl",
+    "expired",
+    "unavailable",
+    "not_applicable"
+  ],
+  "lifetime": "owner_revision",
+  "failurePolicy": "route_to_hitl",
+  "exceptionPolicyRef": "exception-policy:no-owner-inference/v1",
+  "requiredAuthorityClass": "authority:scope-owner",
+  "invalidationTriggers": ["owner_change", "parent_change", "authority_ceiling_change"]
+}

@@ -1,0 +1,74 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:item-scoped-structure-intervention",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/adaptive-execution-control/component.json",
+  "purpose": "Resolve one bounded Controller intervention for an observed item-scoped execution-structure gap while preserving the active claim, exact role acknowledgement, and lane-local failure scope.",
+  "researchRef": "artifacts/loop-architecture/components/adaptive-execution-control/research/item-scoped-structure-intervention.research.json",
+  "requirementRefs": [
+    "adaptation:no-gap-continue",
+    "adaptation:preserve-item-failure-scope",
+    "adaptation:changed-candidate-admission",
+    "adaptation:finite-transient-retry"
+  ],
+  "mechanismClass": "bounded_state_machine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/schemas/output.schema.json",
+  "invariants": [
+    "one item failure never blocks a lane or population without shared-precondition evidence",
+    "a transient provider failure may retry only within a finite unchanged-structure budget",
+    "a structural gap resumes only with a changed run-private fingerprint, independent validation, and acknowledgement from every affected role",
+    "the current claim identity queue revision and admitted baseline remain frozen",
+    "a Controller decision grants no execution acceptance or source-mutation authority"
+  ],
+  "decisionSteps": [
+    "validate the exact claim observation candidate and finite intervention budgets",
+    "reduce unproven lane or population scope to the observed item",
+    "separate provider-transient retry from structural candidate composition",
+    "require a changed fingerprint and independent validation for a run-private candidate",
+    "require all affected roles to acknowledge the validated candidate",
+    "emit one report-only retry propose validate acknowledge resume or hold action"
+  ],
+  "failureStates": [
+    "the claim or candidate identity is incomplete",
+    "the intervention kind is incompatible with the observed gap",
+    "the candidate repeats the active fingerprint",
+    "validation or affected-role acknowledgement is incomplete",
+    "a broad failure scope lacks shared-precondition evidence",
+    "the intervention or transient retry budget is exhausted"
+  ],
+  "stopConditions": [
+    "continue when no structural gap is observed",
+    "resume only after changed candidate validation and role acknowledgement",
+    "hold only the item when required evidence or budget is unavailable"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 7
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "The decision may qualify a run-private successor for the same claim; durable reusable-source improvement remains a post-settlement orchestrator action under a new framework revision.",
+  "runtimeStateStored": false
+}

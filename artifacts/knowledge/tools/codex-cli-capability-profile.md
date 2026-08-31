@@ -43,13 +43,13 @@ their own current observations.
 
 ## Sources And Provenance
 
-| Source ID                           | Authority           | Locator                                                                                       | Revision or observation                    | Supports                                        | Limitations                                                                |
-| ----------------------------------- | ------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------- | -------------------------------------------------------------------------- |
-| `source:codex:official-reference`   | primary-external    | [OpenAI Codex CLI command reference](https://developers.openai.com/codex/cli/reference)       | official documentation observed 2026-08-13 | workspace, exec, and resume claims              | online documentation can differ from the installed binary                  |
-| `source:codex:local-help`           | runtime-observation | `codex --version`, `codex resume --help`, `codex exec --help`, and `codex exec resume --help` | Codex CLI 0.147.0, observed 2026-08-13     | exact locally installed options                 | one workstation observation; runtime adapters and configuration can differ |
-| `source:local:tool-governance`      | owner-document      | [Tool Integration Governance](../../loop-architecture/core/tool-integration-governance.md)    | current branch revision                    | authority and adapter boundary                  | provider-neutral project governance                                        |
-| `source:local:ai-execution`         | owner-document      | [AI Execution Governance](../../loop-architecture/core/ai-execution-governance.md)            | current branch revision                    | mode/configuration separation                   | report-only mode governance                                                |
-| `source:local:knowledge-governance` | owner-document      | [Knowledge Governance](../../loop-architecture/core/knowledge-governance.md)                  | current branch revision                    | minimum metadata and durable-knowledge boundary | does not define Codex storage internals                                    |
+| Source ID                           | Authority           | Locator                                                                                                                  | Revision or observation                    | Supports                                        | Limitations                                                                |
+| ----------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ | ----------------------------------------------- | -------------------------------------------------------------------------- |
+| `source:codex:official-reference`   | primary-external    | [OpenAI Codex CLI command reference](https://developers.openai.com/codex/cli/reference)                                  | official documentation observed 2026-08-13 | workspace, exec, and resume claims              | online documentation can differ from the installed binary                  |
+| `source:codex:local-help`           | runtime-observation | `codex --version`, `codex resume --help`, `codex exec --help`, and `codex exec resume --help`                            | Codex CLI 0.147.0, observed 2026-08-13     | exact locally installed options                 | one workstation observation; runtime adapters and configuration can differ |
+| `source:local:tool-governance`      | owner-document      | [Tool Capability Resolution Governance](../../agent-loop/execution-preparation/tool-capability-resolution/governance.md) | current branch revision                    | authority and adapter boundary                  | provider-neutral project governance                                        |
+| `source:local:ai-execution`         | owner-document      | [AI Execution Governance](../../agent-loop/execution-preparation/ai-execution-governance.md)                             | current branch revision                    | mode/configuration separation                   | report-only mode governance                                                |
+| `source:local:knowledge-governance` | owner-document      | [Knowledge Governance](../governance/knowledge-governance.md)                                                            | current branch revision                    | minimum metadata and durable-knowledge boundary | does not define Codex storage internals                                    |
 
 ## Verification Record
 
@@ -116,7 +116,7 @@ local help as the final source for options on the selected binary.
 - `knowledge:operation:post-completion-reconciliation`
 - `knowledge:tool:orca-cli`
 - `knowledge:tool:git`
-- [AI Execution Mode Operation Governance](../../loop-architecture/core/ai-execution-mode-operation-governance.md)
+- [AI Execution Mode Operation Governance](../../agent-loop/meta/mode-aware-prompt-assistance/ai-execution-mode-operation-governance.md)
 
 ## Retrieval Cues
 

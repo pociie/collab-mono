@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "subject-topology-operation-request.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "requestId",
+    "requestRevision",
+    "subjectRef",
+    "mode",
+    "targetScope",
+    "workflowPatternId",
+    "topologyRequirement",
+    "decisionBindings",
+    "agentArchitectureRef",
+    "agentArchitectureDigest",
+    "agentSwarmRef",
+    "agentSwarmDigest",
+    "coordinationPolicyRef",
+    "coordinationPolicyDigest",
+    "responsibilitySlots",
+    "runtimeBinding",
+    "operationContracts",
+    "controllerMaySelect",
+    "subjectOwnsActivation",
+    "status",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "subject-topology-operation-request/v1" },
+    "schemaVersion": { "const": 1 },
+    "requestId": { "type": "string", "minLength": 1 },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "subjectRef": { "type": "string", "minLength": 1 },
+    "mode": { "$ref": "#/$defs/mode" },
+    "targetScope": { "enum": ["effective_primary", "segment"] },
+    "workflowPatternId": { "oneOf": [{ "$ref": "#/$defs/pattern" }, { "type": "null" }] },
+    "topologyRequirement": { "enum": ["none", "architecture_only", "architecture_and_swarm"] },
+    "decisionBindings": {
+      "type": "array",
+      "minItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["decisionKind", "ref", "digest"],
+        "properties": {
+          "decisionKind": {
+            "enum": [
+              "route",
+              "reasoning_control",
+              "reasoning_envelope",
+              "artifact_reuse",
+              "subject_operation_scope",
+              "topology_requirement",
+              "workflow_pattern",
+              "topology_selection",
+              "coordination_plan",
+              "coordination_closure",
+              "role_context_projection"
+            ]
+          },
+          "ref": { "$ref": "#/$defs/ref" },
+          "digest": { "$ref": "#/$defs/digest" }
+        }
+      }
+    },
+    "agentArchitectureRef": {
+      "oneOf": [{ "type": "string", "pattern": "^artifacts/agents/" }, { "type": "null" }]
+    },
+    "agentArchitectureDigest": { "oneOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+    "agentSwarmRef": {
+      "oneOf": [{ "type": "string", "pattern": "^artifacts/agent-swarms/" }, { "type": "null" }]
+    },
+    "agentSwarmDigest": { "oneOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+    "coordinationPolicyRef": {
+      "oneOf": [
+        { "type": "string", "pattern": "^artifacts/loop-architecture/" },
+        { "type": "null" }
+      ]
+    },
+    "coordinationPolicyDigest": { "oneOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+    "responsibilitySlots": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["roleId", "responsibilityClass", "profileRef", "profileDigest", "required"],
+        "properties": {
+          "roleId": { "type": "string", "minLength": 1 },
+          "responsibilityClass": { "type": "string", "minLength": 1 },
+          "profileRef": { "type": "string", "pattern": "^artifacts/agents/" },
+          "profileDigest": { "$ref": "#/$defs/digest" },
+          "required": { "type": "boolean" }
+        }
+      }
+    },
+    "runtimeBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "providerRef",
+        "subjectRuntimeRef",
+        "controllerActorRef",
+        "capabilityEvidenceRef",
+        "capabilityEvidenceDigest"
+      ],
+      "properties": {
+        "providerRef": { "type": "string", "minLength": 1 },
+        "subjectRuntimeRef": { "type": "string", "minLength": 1 },
+        "controllerActorRef": { "type": "string", "minLength": 1 },
+        "capabilityEvidenceRef": { "$ref": "#/$defs/ref" },
+        "capabilityEvidenceDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "operationContracts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "packetSchemaRef",
+        "roleResultSchemaRef",
+        "executionRecordSchemaRef",
+        "receiptSchemaRef"
+      ],
+      "properties": {
+        "packetSchemaRef": {
+          "const": "artifacts/agent-loop/work/workflow-pattern-execution/schemas/subject-operation-packet.schema.json"
+        },
+        "roleResultSchemaRef": {
+          "const": "artifacts/agent-loop/work/workflow-pattern-execution/schemas/subject-role-operation-result.schema.json"
+        },
+        "executionRecordSchemaRef": {
+          "const": "artifacts/agent-loop/work/workflow-pattern-execution/schemas/workflow-pattern-execution-record-v2.schema.json"
+        },
+        "receiptSchemaRef": {
+          "const": "artifacts/agent-loop/work/workflow-pattern-execution/schemas/subject-topology-operation-receipt-v2.schema.json"
+        }
+      }
+    },
+    "controllerMaySelect": { "const": false },
+    "subjectOwnsActivation": { "const": true },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "mode": {
+      "enum": [
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ]
+    },
+    "pattern": {
+      "enum": [
+        "pipeline",
+        "generator_validator",
+        "fan_out_fan_in",
+        "expert_pool",
+        "supervisor",
+        "hierarchical_delegation"
+      ]
+    }
+  }
+}

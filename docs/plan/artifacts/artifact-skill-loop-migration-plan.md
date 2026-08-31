@@ -104,13 +104,13 @@ superseded, or recorded as intentionally not promoted.
 
 Use these references during this migration:
 
-- [Agent Composition Governance](../../artifacts/loop-architecture/core/agent-composition-governance.md)
-- [Agent Role Profile Contract](../../artifacts/loop-architecture/package/agent-role-profile-contract.md)
+- [Agent Composition Governance](../../../artifacts/loop-architecture/core/agent-composition-governance.md)
+- [Agent Role Profile Contract](../../../artifacts/agents/spec/agent-role-profile-contract.md)
 - [Pre-Route Workflow Resolution](../../artifacts/loop-architecture/core/pre-route-workflow-resolution.md)
 - [Loop Package Standard](../../artifacts/loop-architecture/package/loop-package-standard.md)
-- [Loop Context Contract](../../artifacts/loop-architecture/package/loop-context-contract.md)
-- [Agent Operation Governance Structure](../../artifacts/agents/agent-operation/agent-operation-governance-structure.md)
-- [Legacy Artifact Skill Migration](../../artifacts/agents/agent-operation/references/legacy-artifact-skill-migration.md)
+- [Loop Context Contract](../../../artifacts/agent-loop/spec/loop-context-contract.md)
+- [Agent Operation Governance Structure](../../../artifacts/agents/agent-operation/agent-operation-governance-structure.md)
+- [Legacy Artifact Skill Migration](../../../artifacts/agents/agent-operation/references/legacy-artifact-skill-migration.md)
 
 ## Migration Principles
 

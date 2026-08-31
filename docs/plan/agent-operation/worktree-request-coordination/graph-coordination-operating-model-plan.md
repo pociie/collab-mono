@@ -95,10 +95,10 @@ versioned output contract and consumer migration.
 
 ```sh
 python3 -m unittest discover \
-  -s artifacts/agent-loop/operation/active-work-change-impact/scripts \
+  -s artifacts/agent-loop/work/active-work-change-impact/scripts \
   -p 'test_*.py'
 python3 artifacts/loop-architecture/scripts/check_loop_package.py \
-  artifacts/agent-loop/operation/active-work-change-impact --strict
+  artifacts/agent-loop/work/active-work-change-impact --strict
 python3 artifacts/loop-architecture/scripts/check_loop_links.py \
   artifacts/loop-architecture/package/work-coordination-graph-contract.md
 node governance/documentation/artifact-knowledge-fitness.mjs

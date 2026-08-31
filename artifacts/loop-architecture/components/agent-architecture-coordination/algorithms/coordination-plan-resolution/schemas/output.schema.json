@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "requestRevision",
+    "status",
+    "targetScope",
+    "routeDecisionSha256",
+    "topologySelectionDecisionSha256",
+    "coordinationPlan",
+    "reasonCodes",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "agent-coordination-plan-decision/v1" },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["ready", "hold"] },
+    "targetScope": { "enum": ["effective_primary", "segment"] },
+    "routeDecisionSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "topologySelectionDecisionSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "coordinationPlan": { "type": ["object", "null"] },
+    "reasonCodes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "authorityEffect": { "const": "none" }
+  }
+}

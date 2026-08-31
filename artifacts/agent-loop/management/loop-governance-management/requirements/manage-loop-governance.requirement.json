@@ -1,0 +1,28 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:loop-assurance:manage-loop-governance",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/management/loop-governance-management/loop.yaml",
+  "statement": "Maintain one source-owned, applicability-aware governance baseline for a bounded set of reusable Loops without executing, accepting, or promoting them.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/management/loop-governance-management/loop.yaml#port:management-request"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/management/loop-governance-management/loop.yaml#port:governance-baseline"
+  ],
+  "acceptanceCriteria": [
+    "every rule has one semantic owner and an explicit applicable not-applicable or unresolved disposition",
+    "control strength Checker Hook exception drift and invalidation data remain separate",
+    "the baseline has a deterministic digest and grants no execution acceptance promotion or effect authority"
+  ],
+  "failureDispositions": ["hold", "emit_report_only_gap", "route_to_named_owner"],
+  "invalidationTriggers": [
+    "target_revision_change",
+    "rule_owner_change",
+    "applicability_change",
+    "control_strength_change",
+    "exception_expiry"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "kind": "gate-hook/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "hook:slice-delivery-checkpoint",
+  "ownerRef": "owner:gate-hook-protocol",
+  "protocolClass": "checkpoint_capture",
+  "protocolRef": "artifacts/gates/hooks/slice-delivery-checkpoint/protocol.md",
+  "allowedAttachmentPoints": ["after_evaluation", "on_checkpoint", "on_settlement"],
+  "semanticOwnerRefs": [
+    "artifacts/agent-loop/work/session-slice-delivery/session-slice-delivery-governance-structure.md"
+  ],
+  "receiptKind": "slice-delivery-checkpoint-receipt/v1",
+  "failurePolicies": ["stop", "hold", "route_to_hitl", "bounded_recovery"],
+  "sideEffectPolicy": "none",
+  "guardrails": ["no_delivery_as_acceptance", "no_gate_resolution", "no_authority_or_activation"]
+}

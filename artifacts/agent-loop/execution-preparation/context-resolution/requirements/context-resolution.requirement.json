@@ -1,0 +1,48 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:execution-preparation:resolve-context",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml",
+  "statement": "Resolve the smallest provenance-bound context projection sufficient for one objective while preserving omissions, conflicts, unknowns, freshness, and privacy.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:objective-request",
+    "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:inflight-context-reconciliation-request",
+    "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:requirement-scoped-context-adaptation-request"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:inflight-context-reconciliation-decision",
+    "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:requirement-scoped-context-adaptation-decision",
+    "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:context-projection"
+  ],
+  "acceptanceCriteria": [
+    "objective revision, consumer, target, non-scope, and context budget are explicit",
+    "included and excluded claims retain source, revision, freshness, and conflict disposition",
+    "required unknowns remain visible and protected information stays within its privacy boundary",
+    "an in-flight requirement binds exact requirement-scope active-phase-contract mode-state and predecessor Projection digests before reuse or recomposition",
+    "a separately owned requirement-scope decision is digest-bound before phase-local plan-wide successor-only and separate-workstream claims are projected",
+    "phase-local claims cannot leak to successor handoffs and successor-only or separate-workstream claims cannot leak into the active Projection",
+    "every invocation emits a no-change recompose or require-context reconciliation decision before the resulting Projection is consumed",
+    "protected and new requirement claims cannot be silently omitted to satisfy a context budget",
+    "in-context examples are semantically matched contract-compatible validated authority-neutral and position/order evaluated before repeated use",
+    "the projection grants no tool, write, effect, acceptance, or completion authority"
+  ],
+  "failureDispositions": [
+    "hold_for_required_context",
+    "emit_bounded_incomplete_projection",
+    "route_privacy_conflict_to_owner"
+  ],
+  "invalidationTriggers": [
+    "objective_change",
+    "target_change",
+    "source_revision_change",
+    "protected_claim_change",
+    "requirement_scope_change",
+    "active_phase_contract_change",
+    "inflight_requirement_scope_decision_change",
+    "mode_state_change",
+    "context_example_or_order_change",
+    "context_budget_change"
+  ]
+}

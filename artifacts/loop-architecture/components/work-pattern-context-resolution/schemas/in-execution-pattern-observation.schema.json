@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://loop-architecture/work-pattern-in-execution-observation/v1",
+  "title": "Work Pattern In-Execution Observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "worksetItem",
+    "bindings",
+    "checkpoint",
+    "criterionAssessments",
+    "declaredObservedConformance",
+    "adaptation",
+    "patternHypothesis",
+    "promotionEligible",
+    "privacy"
+  ],
+  "properties": {
+    "kind": { "const": "work-pattern-in-execution-observation/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "enum": ["applied", "unavailable", "require_context"] },
+    "authorityEffect": { "const": "none" },
+    "worksetItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["itemRef", "identityDigest", "taskDigest"],
+      "properties": {
+        "itemRef": { "$ref": "#/$defs/ref" },
+        "identityDigest": { "$ref": "#/$defs/digest" },
+        "taskDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rubricRef",
+        "rubricDigest",
+        "workPatternContextDigest",
+        "operationResolutionDigest",
+        "subjectBindingDigest",
+        "activeAttemptRevisionDigest"
+      ],
+      "properties": {
+        "rubricRef": { "$ref": "#/$defs/ref" },
+        "rubricDigest": { "$ref": "#/$defs/digest" },
+        "workPatternContextDigest": { "$ref": "#/$defs/digest" },
+        "operationResolutionDigest": { "$ref": "#/$defs/digest" },
+        "subjectBindingDigest": { "$ref": "#/$defs/digest" },
+        "activeAttemptRevisionDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["boundary", "checkpointRef", "checkpointDigest", "observedAt"],
+      "properties": {
+        "boundary": {
+          "enum": [
+            "role_operation",
+            "handoff",
+            "pre_aggregation",
+            "reallocation",
+            "recovery",
+            "settlement_preparation"
+          ]
+        },
+        "checkpointRef": { "$ref": "#/$defs/ref" },
+        "checkpointDigest": { "$ref": "#/$defs/digest" },
+        "observedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "criterionAssessments": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "$ref": "#/$defs/criterionAssessment" }
+    },
+    "declaredObservedConformance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disposition",
+        "declaredResponsibilityRefs",
+        "observedRoleEvidenceRefs",
+        "declaredDependencyRefs",
+        "observedHandoffEvidenceRefs",
+        "deviationIds"
+      ],
+      "properties": {
+        "disposition": {
+          "enum": ["conforming", "partial", "deviating", "unavailable"]
+        },
+        "declaredResponsibilityRefs": { "$ref": "#/$defs/refs" },
+        "observedRoleEvidenceRefs": { "$ref": "#/$defs/refs" },
+        "declaredDependencyRefs": { "$ref": "#/$defs/refs" },
+        "observedHandoffEvidenceRefs": { "$ref": "#/$defs/refs" },
+        "deviationIds": { "$ref": "#/$defs/ids" }
+      }
+    },
+    "adaptation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disposition",
+        "affectedResponsibilityClassIds",
+        "amendmentRef",
+        "amendmentDigest",
+        "dynamicArtifactRef",
+        "dynamicArtifactDigest",
+        "resumeConditionRefs"
+      ],
+      "properties": {
+        "disposition": {
+          "enum": [
+            "continue_existing_operation",
+            "amend_run_private_context",
+            "reallocate_within_selected_topology",
+            "request_operation_reselection",
+            "require_context"
+          ]
+        },
+        "affectedResponsibilityClassIds": { "$ref": "#/$defs/ids" },
+        "amendmentRef": { "$ref": "#/$defs/nullableRef" },
+        "amendmentDigest": { "$ref": "#/$defs/nullableDigest" },
+        "dynamicArtifactRef": { "$ref": "#/$defs/nullableRef" },
+        "dynamicArtifactDigest": { "$ref": "#/$defs/nullableDigest" },
+        "resumeConditionRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "patternHypothesis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "taskLocal",
+        "structuralNeedIds",
+        "supportingEvidenceRefs",
+        "counterexampleRefs",
+        "independentCrossContextRecurrence"
+      ],
+      "properties": {
+        "taskLocal": { "const": true },
+        "structuralNeedIds": { "$ref": "#/$defs/ids" },
+        "supportingEvidenceRefs": { "$ref": "#/$defs/refs" },
+        "counterexampleRefs": { "$ref": "#/$defs/refs" },
+        "independentCrossContextRecurrence": { "const": false }
+      }
+    },
+    "promotionEligible": { "const": false },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metadataOnly",
+        "rawTaskBodyStored",
+        "rawInteractionStored",
+        "privateReasoningStored",
+        "transcriptsStored",
+        "secretsStored",
+        "runtimeHandlesStored"
+      ],
+      "properties": {
+        "metadataOnly": { "const": true },
+        "rawTaskBodyStored": { "const": false },
+        "rawInteractionStored": { "const": false },
+        "privateReasoningStored": { "const": false },
+        "transcriptsStored": { "const": false },
+        "secretsStored": { "const": false },
+        "runtimeHandlesStored": { "const": false }
+      }
+    }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "nullableDigest": {
+      "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }]
+    },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 700,
+      "pattern": "^(?!.*(^|/)\\.\\.(/|$)).+$"
+    },
+    "nullableRef": {
+      "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+    },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9._:-]*$" },
+    "ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "criterionId": {
+      "enum": [
+        "execution.declared_observed_shape_conformance",
+        "execution.architecture_swarm_coordination_fitness",
+        "execution.dynamic_artifact_adoption_and_effect",
+        "discovery.repeated_deviation_and_pattern_signal"
+      ]
+    },
+    "criterionAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "criterionId",
+        "applicationStage",
+        "anchor",
+        "evidenceRefs",
+        "counterexampleRefs",
+        "unknowns"
+      ],
+      "properties": {
+        "criterionId": { "$ref": "#/$defs/criterionId" },
+        "applicationStage": { "const": "in_execution_adaptation" },
+        "anchor": {
+          "enum": [
+            "not_applicable",
+            "unavailable",
+            "conflicting",
+            "fails_mandatory",
+            "partially_supported",
+            "supported",
+            "independently_verified"
+          ]
+        },
+        "evidenceRefs": { "$ref": "#/$defs/refs" },
+        "counterexampleRefs": { "$ref": "#/$defs/refs" },
+        "unknowns": { "$ref": "#/$defs/ids" }
+      }
+    }
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "handoffId": "handoff:task_8d7e19e54dd1:trial-1",
+  "handoffMode": "full_ownership_transfer",
+  "state": "offered",
+  "purpose": "Exercise the accepted provider-independent session handoff runtime in report-only shadow mode",
+  "source": {
+    "sessionRef": "session:trial-source",
+    "runRef": "run:trial-source",
+    "recoveryEpoch": 3,
+    "coordinatorRef": "coordinator:trial-source",
+    "workspaceRef": "workspace:issue42-session-handoff-runtime-r2",
+    "sourceRevision": "629eeaa502c198869f7ee37a1c107e47924e462a"
+  },
+  "targetIntent": {
+    "requiresDistinctSession": true,
+    "providerIndependent": true,
+    "workspaceRef": "workspace:issue42-session-handoff-runtime-r2",
+    "targetConstraintRefs": [
+      "constraint:report-only",
+      "constraint:no-enforcement-switch",
+      "constraint:approved-output-surface-only"
+    ]
+  },
+  "checkpoint": {
+    "checkpointRef": "checkpoint:trial-source:22",
+    "canonicalEventOffset": 22,
+    "sessionRevision": 7,
+    "projectionRevision": 7,
+    "stateDigest": "sha256:d6021166cbf8519b778d4c9b8998de2414497aba3166488d8afb389edce41e38",
+    "continuationRef": "continuation:trial-source:1"
+  },
+  "work": {
+    "settledTaskRefs": ["task:trial-settled"],
+    "settledOutputRefs": ["output:accepted-runtime-validator"],
+    "validationRefs": ["validation:task_f77ef4c6b40c:accepted"],
+    "pendingAttempts": [
+      {
+        "taskRef": "task:trial-unfinished",
+        "attemptRef": "attempt:trial-source",
+        "outcomeState": "failed_retryable"
+      }
+    ],
+    "blockerRefs": [],
+    "nextActions": ["Re-evaluate the unfinished task through the report-only target plan"],
+    "stopConditions": ["Stop on digest, target, ownership, lifecycle, expiry, or authority drift"]
+  },
+  "ownershipClaims": [
+    {
+      "claimRef": "claim:trial-source-release",
+      "resourceRef": "resource:trial-source-checkpoint",
+      "disposition": "release_on_acceptance",
+      "expectedDigest": "sha256:3e317565176923bae29ad747f706fb790ac00d770aefd9e1a7e33a1440a0ec8f"
+    },
+    {
+      "claimRef": "claim:trial-target-reacquire",
+      "resourceRef": "resource:trial-unfinished-task",
+      "disposition": "target_reacquire",
+      "expectedDigest": "sha256:a410a48728a62655d199cc097525e7b199e035d34ca06f97a6fc59fb3fcb3be6"
+    }
+  ],
+  "contentEvidenceRefs": [
+    {
+      "kind": "free_form_reason",
+      "availability": "captured",
+      "contentRef": "records/2026-08-10-accepted-cross-session-handoff-shadow-trial/content/free-form-reason.txt",
+      "contentDigest": "sha256:c031ebc537d78ebd019ffd14512b01d3e08624e4d32e8c1e8267c7b1b57c8fc3",
+      "classification": "internal",
+      "accessPolicyRef": "access:session-handoff-trial-owner",
+      "retentionPolicyRef": "retention:operation-evidence"
+    },
+    {
+      "kind": "natural_language_rationale",
+      "availability": "captured",
+      "contentRef": "records/2026-08-10-accepted-cross-session-handoff-shadow-trial/content/natural-language-rationale.txt",
+      "contentDigest": "sha256:ef32bfa0a5e7b895e26d4984ea077f52106c4dcc3c3f2056f12009909f3e9031",
+      "classification": "public",
+      "accessPolicyRef": "access:session-handoff-trial-owner",
+      "retentionPolicyRef": "retention:operation-evidence"
+    },
+    {
+      "kind": "provider_exposed_chain_of_thought",
+      "availability": "not_exposed",
+      "classification": "restricted",
+      "accessPolicyRef": "access:session-handoff-trial-owner",
+      "retentionPolicyRef": "retention:availability-only"
+    },
+    {
+      "kind": "raw_prompt",
+      "availability": "captured",
+      "contentRef": "records/2026-08-10-accepted-cross-session-handoff-shadow-trial/content/raw-prompt.txt",
+      "contentDigest": "sha256:546e8f55abdeaa3da16413e1c3fc903887d3a4981adc0d0031a91e743aa546a6",
+      "classification": "confidential",
+      "accessPolicyRef": "access:session-handoff-trial-owner",
+      "retentionPolicyRef": "retention:short"
+    },
+    {
+      "kind": "provider_exposed_internal_judgment",
+      "availability": "redacted",
+      "classification": "restricted",
+      "accessPolicyRef": "access:session-handoff-trial-owner",
+      "retentionPolicyRef": "retention:availability-only"
+    },
+    {
+      "kind": "lifecycle_narrative",
+      "availability": "captured",
+      "contentRef": "records/2026-08-10-accepted-cross-session-handoff-shadow-trial/content/lifecycle-narrative.txt",
+      "contentDigest": "sha256:2d6c13855e31538e7ca60a92c3f05e27a72cefca9467a49a36e34fc17db41e00",
+      "classification": "internal",
+      "accessPolicyRef": "access:session-handoff-trial-owner",
+      "retentionPolicyRef": "retention:operation-evidence"
+    }
+  ],
+  "externalControlPlaneRefs": [
+    {
+      "system": "orca",
+      "kind": "task_fixture",
+      "ref": "task:trial-unfinished:completed-stale",
+      "authoritative": false
+    },
+    {
+      "system": "runtime_ledger",
+      "kind": "canonical_task_fixture",
+      "ref": "task:trial-unfinished:dispatched",
+      "authoritative": false
+    }
+  ],
+  "humanGateRefs": ["gate:stale-orca-runtime-facts"],
+  "executionRefs": ["execution:report-only", "execution:sequential-six-mode-re-evaluation"],
+  "budgetRefs": ["budget:no-runtime-delta-observed"],
+  "freshness": {
+    "sealedAt": "2026-08-10T08:55:00.000Z",
+    "expiresAt": "2026-08-10T10:30:00.000Z",
+    "preconditionDigest": "sha256:e87bb094d277b9728583919687d67abd2a98f7656b165f904311865e97bc26a3"
+  }
+}

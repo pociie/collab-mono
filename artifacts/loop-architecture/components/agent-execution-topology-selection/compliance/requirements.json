@@ -1,0 +1,82 @@
+{
+  "kind": "loop-architecture-component-compliance/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/component.json",
+  "status": "active",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "requiredInputPortIds": [
+    "execution-combination-space-request",
+    "subject-operation-scope-request",
+    "agentic-architecture-decision",
+    "subject-operation-capability-qualification",
+    "route-decision",
+    "topology-requirement-decision",
+    "artifact-reuse-plan",
+    "selected-workflow-pattern"
+  ],
+  "requiredOutputPortIds": [
+    "execution-combination-space-decision",
+    "reusable-agent-swarm-candidates",
+    "topology-selection-decision",
+    "subject-operation-scope-binding",
+    "selected-agent-architecture",
+    "selected-agent-swarm"
+  ],
+  "requiredArtifactPortIds": [
+    "agent-architecture-candidates",
+    "agent-swarm-candidates",
+    "execution-combination-space-algorithm",
+    "subject-operation-scope-binding-algorithm",
+    "agent-swarm-extraction-algorithm",
+    "topology-selection-algorithm",
+    "topology-selection-validator"
+  ],
+  "localAlgorithmRefs": [
+    "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/execution-combination-space-materialization/algorithm.json",
+    "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/reusable-agent-swarm-extraction/algorithm.json",
+    "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/algorithm.json",
+    "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/algorithm.json"
+  ],
+  "requiredAlgorithmChecks": [
+    "exact_expected_output",
+    "repeatability",
+    "input_immutability",
+    "typed_negative_cases",
+    "order_invariance",
+    "schema_conformance",
+    "research_traceability"
+  ],
+  "invariants": [
+    "each Workset can materialize the complete six-mode by six-Architecture-pattern by every injected agreement-policy space before bounded selection and token admission",
+    "Architecture-only and every injected reusable Swarm variant receive one explicit selected eligible rejected not-applicable or require-context disposition",
+    "every discovered Agent Swarm descriptor generation supported by the reusable Agent Swarm specification is either projected with its exact kind or rejected with a typed source error; unsupported or missing descriptors are never silently dropped",
+    "complete combination review remains separate from selection execution topology operation reward and authority",
+    "effective-primary and segment topology bindings remain distinct and bind the exact route scope",
+    "coverage ambient and Controller topology identities have explicit non-Subject dispositions and cannot count as Subject operation",
+    "only exact selected Architecture Pattern coordination and optional Swarm content can become a Subject-operation candidate",
+    "every Component-backed Workflow node consumes the complete route reasoning Artifact reuse dynamic-composition topology Subject-scope agreement role-context orchestration reassessment and transition decision bundle before activation",
+    "a topology-bearing operation is not attributable to the selected Architecture or Swarm until the exact Subject scope and native Subject-operation receipt are content-bound; Controller intervention and provider success are never substitutes",
+    "the explicit topology requirement distinguishes Architecture-only from Architecture-plus-Swarm selection",
+    "the topology requirement is consumed as an exact revision-bound upstream decision rather than reconstructed from labels",
+    "Architecture-only selection emits no Agent Swarm ref and requires no Swarm candidate",
+    "the selected swarm references the selected Agent Architecture",
+    "the selected topology uses an explicit all-roles or author-roles coverage basis, covers every required material responsibility under that basis, preserves validator roles as separate structural assurance when author-role coverage is selected, and covers the selected Workflow pattern",
+    "when a Swarm is required it supports the exact Workflow-pattern and coordination-policy pair without cross-product reconstruction and preserves the normalized agreement-policy digest",
+    "native descriptor presence is separated from runtime availability and qualification",
+    "topology selection requires a digest-bound current-runtime qualification for the exact mode Workflow-pattern coordination-policy Architecture and optional Swarm binding",
+    "generic provider success cannot qualify or substitute for a native Subject topology operation capability",
+    "topology selection consumes the exact upstream Agentic Architecture decision",
+    "selection applies disqualifiers before structural cost",
+    "selection creates no live assignment, capability, or authority"
+  ],
+  "prohibitedResponsibilities": [
+    "copy Agent role or Agent Swarm member definitions",
+    "invent a missing architecture-to-swarm relationship",
+    "invent or weaken a selected Swarm agreement policy",
+    "activate, dispatch, accept, or settle runtime workers"
+  ],
+  "failureDisposition": "require_context",
+  "packageDependencyAllowed": false,
+  "runtimeStateStored": false
+}

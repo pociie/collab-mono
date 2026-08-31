@@ -1,0 +1,26 @@
+{
+  "kind": "gate-definition/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "gate:responsibility_boundary",
+  "subjectClass": "composition_candidate",
+  "evaluatorRef": "evaluator:component-responsibility-boundary/v1",
+  "policyRef": "policy:loop-workflow-agent-gate-separation/v1",
+  "normalizedStates": [
+    "unresolved",
+    "open",
+    "closed",
+    "held",
+    "routed_to_hitl",
+    "expired",
+    "unavailable",
+    "not_applicable"
+  ],
+  "lifetime": "composition_revision",
+  "failurePolicy": "closed",
+  "exceptionPolicyRef": "exception-policy:no-semantic-owner-collapse/v1",
+  "requiredAuthorityClass": "authority:none",
+  "invalidationTriggers": ["owner_ref_change", "artifact_kind_change", "composition_change"]
+}

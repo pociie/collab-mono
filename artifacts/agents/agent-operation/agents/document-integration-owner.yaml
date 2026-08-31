@@ -16,9 +16,9 @@ role:
     - exclusive target claim
     - declared validation and commit policy
   skills:
-    - ../../../loop-architecture/core/shared-document-publication-governance.md
-    - ../../../loop-architecture/hooks/session-checkpoint.md
-    - ../../../loop-architecture/hooks/slice-delivery-checkpoint.md
+    - ../../../agent-loop/document/documentation-surface/shared-document-publication-governance.md
+    - ../../../gates/hooks/session-checkpoint/hook.json
+    - ../../../gates/hooks/slice-delivery-checkpoint/hook.json
   stop_conditions:
     - handoff or validation is not accepted
     - target claim conflicts or expected base digest changed

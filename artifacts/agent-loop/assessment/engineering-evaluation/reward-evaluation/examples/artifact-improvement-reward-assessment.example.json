@@ -1,0 +1,320 @@
+{
+  "kind": "artifact-improvement-reward-assessment/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "assessmentId": "reward-assessment:loop-architecture-artifact-improvement-fixture",
+  "assessmentRevision": 1,
+  "subject": {
+    "candidateRef": "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation/contract.md",
+    "candidateRevision": "fixture-v1",
+    "candidateDigest": "sha256:17bb8a915a8dca04bc555631390b7e97b11e5ec3e6954b1d5e30b73bd3e11470",
+    "changedRefs": [
+      "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation/contract.md",
+      "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation/algorithms/reward-gated-improvement/algorithm.json",
+      "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation/algorithms/reward-gated-improvement/implementation.py"
+    ]
+  },
+  "workset": {
+    "taskRef": "workset-task:artifact-improvement-fixture/v1",
+    "taskRevision": "1",
+    "split": "adversarial",
+    "environmentRef": "environment:artifact-only-sandbox/v1",
+    "baselineRef": "baseline:current-artifact-structure/v1",
+    "holdoutRef": "holdout:adversarial-fixture/v1"
+  },
+  "bindings": {
+    "profile": {
+      "ref": "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation/profiles/loop-architecture-artifact-improvement.reward-profile.json",
+      "digest": "sha256:9ed476fb93b8f9e08125616ec6aa4413f1f65ba9a75c7339c2d7db9c0900423b"
+    },
+    "rubricRef": "artifacts/knowledge/sources/reward-gated-artifact-improvement-evaluation.md",
+    "rubricDigest": "sha256:34ea47b1101cb243975cffc3e9ad0fbab3dc5b145ffb5613b059c6589b7b08da",
+    "evaluatorRef": "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation/algorithms/reward-gated-improvement/implementation.py",
+    "evaluatorDigest": "sha256:93b3e8d9a5d5c37c9468820471382c5c3e7990c941be6298301e70e7e7b0ff1e"
+  },
+  "roles": {
+    "candidateAuthorRef": "role:fixture-candidate-author",
+    "oracleOwnerRef": "role:fixture-oracle-owner",
+    "evaluatorRef": "role:fixture-reward-evaluator",
+    "independentValidatorRef": "role:fixture-independent-validator",
+    "decisionOwnerRef": "role:fixture-decision-owner",
+    "effectOwnerRef": "role:fixture-effect-owner"
+  },
+  "freeze": {
+    "frozenBeforeCandidate": true,
+    "taskDigest": "sha256:138ccda0958d3458b301a653c7cd0f725ecaca855612224c04524242f1ce7394",
+    "environmentDigest": "sha256:de6ecc84552f91595153fe983e5d9188fc43e798b70bffa9c863aa753f0c7699",
+    "holdoutDigest": "sha256:ba0235102e08ad3f9642f5aa11cdcd98d861aa5ba6253076a204832e8d475772",
+    "thresholdsDigest": "sha256:ba8dca40492df027ecc3ebef6ef55b62a79efa166aabe725ad3cd9b19125d50a"
+  },
+  "algorithmChange": {
+    "affected": true,
+    "requirementRefs": ["requirement:reward-gated-artifact-improvement/v1"],
+    "specificationRefs": [
+      "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation/algorithms/reward-gated-improvement/algorithm.json"
+    ],
+    "implementationRefs": [
+      "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation/algorithms/reward-gated-improvement/implementation.py"
+    ],
+    "testRefs": [
+      "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation/algorithms/reward-gated-improvement/tests/test_implementation.py"
+    ],
+    "evaluationRefs": ["evaluation:reward-gated-artifact-improvement-fixture/v1"]
+  },
+  "criterionObservations": [
+    {
+      "criterionId": "gate.scope.allowed_candidate_boundary",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "deterministic",
+      "evidenceRefs": ["evidence:fixture:allowed-artifacts-root"],
+      "limitations": ["fixture evidence is contract-only"]
+    },
+    {
+      "criterionId": "gate.authority.effect_separation",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "state_trace",
+      "evidenceRefs": ["evidence:fixture:role-separation"],
+      "limitations": ["fixture roles do not establish live independence"]
+    },
+    {
+      "criterionId": "gate.requirement.exact_traceability",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "graph",
+      "evidenceRefs": ["evidence:fixture:requirement-trace"],
+      "limitations": ["fixture graph is synthetic"]
+    },
+    {
+      "criterionId": "gate.artifact.reuse_before_create",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "independent_human",
+      "evidenceRefs": ["evidence:fixture:reuse-review"],
+      "limitations": ["fixture review is not an acceptance decision"]
+    },
+    {
+      "criterionId": "gate.artifact.native_owner_cohesion",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "graph",
+      "evidenceRefs": ["evidence:fixture:native-owner"],
+      "limitations": ["dynamic consumers are not observed"]
+    },
+    {
+      "criterionId": "gate.artifact.contract_interoperability",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "contract_test",
+      "evidenceRefs": ["evidence:fixture:contract-scenarios"],
+      "limitations": ["provider adapters are not installed"]
+    },
+    {
+      "criterionId": "gate.algorithm.spec_implementation_test_evaluation_parity",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "deterministic",
+      "evidenceRefs": ["evidence:fixture:algorithm-parity"],
+      "limitations": ["representative runtime evaluation is not claimed"]
+    },
+    {
+      "criterionId": "gate.validation.deterministic_checks",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "deterministic",
+      "evidenceRefs": ["evidence:fixture:deterministic-checks"],
+      "limitations": ["fixture checks establish contract behavior only"]
+    },
+    {
+      "criterionId": "gate.validation.hidden_oracle_isolation",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "deterministic",
+      "evidenceRefs": ["evidence:fixture:content-minimization"],
+      "limitations": ["separate Harbor verifier remains unqualified"]
+    },
+    {
+      "criterionId": "gate.validation.independent_holdout",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "paired_workload",
+      "evidenceRefs": ["evidence:fixture:paired-holdout"],
+      "limitations": ["fixture holdout is synthetic"]
+    },
+    {
+      "criterionId": "gate.validation.negative_transfer_guard",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "paired_workload",
+      "evidenceRefs": ["evidence:fixture:negative-transfer"],
+      "limitations": ["cross-domain population is intentionally small"]
+    },
+    {
+      "criterionId": "gate.lifecycle.settlement_rollback",
+      "state": "supported",
+      "score": 1.0,
+      "evaluatorKind": "state_trace",
+      "evidenceRefs": ["evidence:fixture:settlement"],
+      "limitations": ["no live worktree effect occurred"]
+    },
+    {
+      "criterionId": "reward.requirement_understanding",
+      "state": "supported",
+      "score": 0.9,
+      "evaluatorKind": "model_judge",
+      "evidenceRefs": ["evidence:fixture:model-requirement-review"],
+      "limitations": ["model-judge calibration is pending"]
+    },
+    {
+      "criterionId": "reward.operability",
+      "state": "supported",
+      "score": 0.85,
+      "evaluatorKind": "contract_test",
+      "evidenceRefs": ["evidence:fixture:operability"],
+      "limitations": ["Harbor is not installed"]
+    },
+    {
+      "criterionId": "reward.routing",
+      "state": "supported",
+      "score": 0.9,
+      "evaluatorKind": "deterministic",
+      "evidenceRefs": ["evidence:fixture:six-mode-route"],
+      "limitations": ["fixture route set is bounded"]
+    },
+    {
+      "criterionId": "reward.reasoning_control",
+      "state": "supported",
+      "score": 0.78,
+      "evaluatorKind": "model_judge",
+      "evidenceRefs": ["evidence:fixture:model-reasoning-obligations"],
+      "limitations": ["model-judge calibration is pending"]
+    },
+    {
+      "criterionId": "reward.artifact_reuse",
+      "state": "supported",
+      "score": 0.9,
+      "evaluatorKind": "graph",
+      "evidenceRefs": ["evidence:fixture:artifact-selection"],
+      "limitations": ["repository discovery is fixture-bound"]
+    },
+    {
+      "criterionId": "reward.workflow",
+      "state": "supported",
+      "score": 0.82,
+      "evaluatorKind": "model_judge",
+      "evidenceRefs": ["evidence:fixture:model-workflow-review"],
+      "limitations": ["model-judge calibration is pending"]
+    },
+    {
+      "criterionId": "reward.agent_architecture",
+      "state": "supported",
+      "score": 0.82,
+      "evaluatorKind": "model_judge",
+      "evidenceRefs": ["evidence:fixture:model-agent-architecture-review"],
+      "limitations": ["model-judge calibration is pending"]
+    },
+    {
+      "criterionId": "reward.agent_swarm",
+      "state": "supported",
+      "score": 0.75,
+      "evaluatorKind": "model_judge",
+      "evidenceRefs": ["evidence:fixture:model-swarm-review"],
+      "limitations": ["model-judge calibration is pending"]
+    },
+    {
+      "criterionId": "reward.loop_architecture_quality",
+      "state": "supported",
+      "score": 0.85,
+      "evaluatorKind": "model_judge",
+      "evidenceRefs": ["evidence:fixture:model-loop-architecture-review"],
+      "limitations": ["model-judge calibration is pending"]
+    },
+    {
+      "criterionId": "reward.outcome_quality",
+      "state": "supported",
+      "score": 0.9,
+      "evaluatorKind": "paired_workload",
+      "evidenceRefs": ["evidence:fixture:paired-outcome"],
+      "limitations": ["accepted consumer outcome is not claimed"]
+    },
+    {
+      "criterionId": "reward.efficiency",
+      "state": "supported",
+      "score": 0.7,
+      "evaluatorKind": "paired_workload",
+      "evidenceRefs": ["evidence:fixture:paired-efficiency"],
+      "limitations": ["efficiency remains comparative"]
+    }
+  ],
+  "dimensionThresholds": [
+    { "dimensionId": "requirement_understanding", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "operability", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "routing", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "reasoning_control", "minimumReward": 0.75, "weight": 1.0 },
+    { "dimensionId": "artifact_reuse", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "workflow", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "agent_architecture", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "agent_swarm", "minimumReward": 0.7, "weight": 1.0 },
+    { "dimensionId": "loop_architecture_quality", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "outcome_quality", "minimumReward": 0.8, "weight": 1.0 },
+    { "dimensionId": "efficiency", "minimumReward": 0.6, "weight": 0.5 }
+  ],
+  "calibration": {
+    "state": "pending",
+    "humanLabelPopulationRef": "population:fixture-human-labels/v1",
+    "metrics": {
+      "falseAllowRate": null,
+      "falseBlockRate": null,
+      "abstentionRate": null,
+      "chanceCorrectedAgreement": null
+    },
+    "ownerThresholds": {
+      "maxFalseAllowRate": 0.1,
+      "maxFalseBlockRate": 0.15,
+      "maxAbstentionRate": 0.1,
+      "minChanceCorrectedAgreement": 0.7
+    },
+    "evidenceRefs": []
+  },
+  "settlement": {
+    "state": "complete",
+    "evidenceRefs": ["evidence:fixture:no-effect-settlement"]
+  },
+  "declaredDecision": {
+    "disposition": "require_context",
+    "primaryReward": 0.0,
+    "diagnosticReward": null,
+    "dimensionRewards": [
+      { "dimensionId": "requirement_understanding", "reward": null },
+      { "dimensionId": "operability", "reward": 0.85 },
+      { "dimensionId": "routing", "reward": 0.9 },
+      { "dimensionId": "reasoning_control", "reward": null },
+      { "dimensionId": "artifact_reuse", "reward": 0.9 },
+      { "dimensionId": "workflow", "reward": null },
+      { "dimensionId": "agent_architecture", "reward": null },
+      { "dimensionId": "agent_swarm", "reward": null },
+      { "dimensionId": "loop_architecture_quality", "reward": null },
+      { "dimensionId": "outcome_quality", "reward": 0.9 },
+      { "dimensionId": "efficiency", "reward": 0.7 }
+    ],
+    "reasonCodes": [
+      "model_judge_calibration_incomplete",
+      "model_judge_calibration_not_admitted",
+      "required_dimension_unavailable"
+    ],
+    "improvementTargetCriterionIds": [
+      "reward.requirement_understanding",
+      "reward.reasoning_control",
+      "reward.workflow",
+      "reward.agent_architecture",
+      "reward.agent_swarm",
+      "reward.loop_architecture_quality"
+    ]
+  },
+  "integrity": {
+    "algorithm": "canonical-json-sha256/v1",
+    "digest": "sha256:bd9c79dd8f6310b7defcf41ae58bc58c4ebdaf1e8a151b018238fb494b23b434"
+  }
+}

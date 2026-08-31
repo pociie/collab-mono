@@ -17,7 +17,7 @@ role:
     - qualification evidence and invalidation triggers
   skills:
     - ../references/assurance-agent-operation.md
-    - ../../../loop-architecture/package/assurance-agent-authority-contract/README.md
+    - ../../../agent-loop/assessment/engineering-gate/assurance-agent-authority/contract.md
   stop_conditions:
     - exact subject binding is missing
     - verifier is the implementation owner or knowledge author

@@ -1,0 +1,57 @@
+profile:
+  schema: agent-profile/v2
+  version: 1
+  lifecycle_status: report_only_candidate
+  owner_ref: owner:evidence-governance
+  review_triggers:
+    - lane_terminal_contract_change
+    - reward_rubric_change
+    - recurring_settlement_false_positive
+    - capacity_envelope_change
+  retirement:
+    replacement_ref: null
+    removal_gate: no_current_persistent_workset_lane_architecture_binding
+role:
+  name: engineering-workset-lane-settlement-validator
+  responsibility:
+    owns:
+      - independently verify that each selected logical lane completed its frozen Workset Terminal Reward Round or preserved an attributable hold
+      - verify lane identity framework revision terminal-reward-decision digest and resource settlement bindings without re-evaluating their content
+      - preserve lane-specific disagreement unknown and provider limitations for orchestrator review
+    must_not_own:
+      - lane task execution recovery intervention or result authorship
+      - simulation evidence assessment terminal reward reduction or protected-gate interpretation
+      - reward threshold selection reusable source improvement or acceptance
+      - provider runtime control credentials or hidden evaluation material
+      - merging missing or failed lane identities into a successful aggregate
+  purpose: >-
+    Independently validate five neutral-shard terminal settlements and the
+    configured hierarchy capacity envelope before their evidence is aggregated.
+  output_contract: engineering-workset-lane-settlement-review/v1
+  required_evidence:
+    - configured capacity envelope and exact five neutral logical shard role identities
+    - evidence that no shard identity preselected a routing mode or topology
+    - per-lane frozen work and framework revision bindings
+    - per-lane terminal reward decision digest and protected-gate disposition
+    - per-resource terminal settlement evidence
+    - runtime-observed effective capacity and any rotation history
+  skills:
+    - ../../../agent-loop/assessment/engineering-evaluation/contract.md
+    - ../../../workflows/engineering-evaluation/workset-terminal-reward-round/README.md
+  stop_conditions:
+    - a selected lane lacks an attributable terminal or held disposition
+    - configured and runtime-observed capacities are conflated
+    - validation would require private reasoning hidden verifier content or provider credentials
+    - validator independence from lane output authorship is lost
+  model_cost_bounds:
+    allowed_quality_classes: [frontier]
+    allowed_reasoning_efforts: [max]
+    allowed_service_classes: [standard, priority]
+    max_attempts: 1
+    max_automatic_escalations: 0
+    cost_envelope_policy_ref: engineering-workset-lane-independent-validation
+  reporting:
+    - per-lane valid invalid held and unknown dispositions
+    - configured and effective capacity distinction
+    - missing topology operation reward or settlement evidence
+    - preserved conflicts limitations and authority effect none

@@ -1,0 +1,36 @@
+{
+  "kind": "agent-loop-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "agent-loop-algorithm:validation-failure-attribution",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml",
+  "purpose": "Classify candidate validation failures without allowing unsupported unrelated or environment attributions.",
+  "inputSchemaRef": "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence-assessment/algorithms/validation-failure-attribution/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence-assessment/algorithms/validation-failure-attribution/schemas/output.schema.json",
+  "decisionSteps": [
+    "validate exact observation identities and normalize them in stable identity order",
+    "classify passing candidate checks as no_failure",
+    "classify candidate failures against a passing baseline as candidate_regression",
+    "classify matching candidate and baseline failure fingerprints as preexisting_failure",
+    "classify an environment failure only when exact environment evidence is present and the baseline does not pass",
+    "classify every remaining failure or missing required check as unknown_or_incomplete and block favorable use"
+  ],
+  "invariants": [
+    "candidate regression is never compensated by another passing check",
+    "an unrelated scope label cannot establish failure attribution",
+    "environment attribution requires exact evidence references",
+    "unobserved baseline failures remain unknown unless environment evidence establishes an invalid trial",
+    "the result grants no acceptance improvement integration or effect authority"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence-assessment/algorithms/validation-failure-attribution/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence-assessment/algorithms/validation-failure-attribution/tests/test_implementation.py"
+    ]
+  }
+}

@@ -147,7 +147,7 @@ describe('runChatPromptCli', () => {
               name: 'review',
               source: 'compiled-artifact',
               trigger: 'before_response',
-              path: 'artifacts/loop-architecture/hooks/validation.md',
+              path: 'artifacts/agent-loop/assessment/engineering-evaluation/engineering-evaluation-governance.md',
             },
           ],
           initScripts: ['compiled-artifact:initScript'],

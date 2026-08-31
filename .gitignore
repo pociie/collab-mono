@@ -19,6 +19,10 @@ out/
 *.tsbuildinfo
 tsconfig.tsbuildinfo
 
+# Python bytecode and interpreter caches are runtime outputs.
+__pycache__/
+*.py[cod]
+
 # ── Turborepo ─────────────────────────────────────────────────────────────────
 .turbo/
 turbo-build-summary.json
@@ -102,6 +106,12 @@ governance/toolchain/*/bin/*
 .collab/runtime/
 .collab/cache/
 .collab/archive/
+.collab/worktrees/
+
+# Prompt-driven workset runs contain run-private tasks, prompts, provider
+# handles, and unreviewed execution evidence. Publish only an explicitly
+# sanitized projection outside this runtime-owned tree.
+.collab/artifacts/prompt-driven-engineering-workset-evaluation/
 
 # Turborepo
 .turbo

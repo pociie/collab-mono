@@ -1,0 +1,360 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "artifact://agent-swarms/spec/agent-swarm/v1",
+  "title": "Reusable Agent Swarm",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "id",
+    "domain",
+    "status",
+    "authorityEffect",
+    "ownerRef",
+    "purpose",
+    "agentArchitectureRef",
+    "profileRefs",
+    "coordinator",
+    "memberPolicy",
+    "dispatchPolicy",
+    "topologyCompatibility",
+    "aggregationPolicy",
+    "stopConditions",
+    "settlement",
+    "nonAuthority"
+  ],
+  "properties": {
+    "kind": { "enum": ["agent-swarm/v1", "agent-swarm/v2", "agent-swarm/v3"] },
+    "schemaVersion": { "enum": [1, 2, 3] },
+    "id": { "type": "string", "pattern": "^agent-swarm:[a-z][a-z0-9-]*$" },
+    "domain": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "status": { "enum": ["report_only", "pilot", "active", "deprecated", "retired"] },
+    "authorityEffect": { "const": "none" },
+    "ownerRef": { "$ref": "#/$defs/string" },
+    "purpose": { "$ref": "#/$defs/string" },
+    "agentArchitectureRef": { "$ref": "#/$defs/ref" },
+    "profileRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+    "coordinator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["roleId", "profileRef", "mode"],
+      "properties": {
+        "roleId": { "$ref": "#/$defs/id" },
+        "profileRef": { "$ref": "#/$defs/ref" },
+        "mode": { "const": "coordination_only" }
+      }
+    },
+    "memberPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selectionMode",
+        "eligibleRoleIds",
+        "minimumActiveMembers",
+        "maximumActiveMembers",
+        "maximumConcurrency",
+        "qualificationRefs",
+        "activationEvidence"
+      ],
+      "properties": {
+        "selectionMode": { "enum": ["static", "bounded_dynamic"] },
+        "eligibleRoleIds": { "$ref": "#/$defs/nonEmptyIds" },
+        "minimumActiveMembers": { "type": "integer", "minimum": 1 },
+        "maximumActiveMembers": { "type": "integer", "minimum": 1 },
+        "maximumConcurrency": { "type": "integer", "minimum": 1 },
+        "capacityEnvelope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "configuredAgentCeiling",
+            "logicalLaneRoleIds",
+            "scope",
+            "effectiveCapacitySource",
+            "shortfallPolicy"
+          ],
+          "properties": {
+            "configuredAgentCeiling": { "type": "integer", "minimum": 1 },
+            "logicalLaneRoleIds": { "$ref": "#/$defs/nonEmptyIds" },
+            "scope": {
+              "enum": ["topology_only", "hierarchy_including_nested_subjects"]
+            },
+            "effectiveCapacitySource": { "const": "runtime_observation" },
+            "shortfallPolicy": { "enum": ["rotate_without_role_collapse", "hold"] }
+          }
+        },
+        "qualificationRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "activationEvidence": { "$ref": "#/$defs/nonEmptyStrings" }
+      }
+    },
+    "dispatchPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scheduling",
+        "inputContractRefs",
+        "outputContractKinds",
+        "maximumRevisions",
+        "unchangedFailurePolicy",
+        "unchangedFailureScope",
+        "sharedFailureScopeEvidenceRequired"
+      ],
+      "properties": {
+        "scheduling": { "enum": ["dependency_ordered", "bounded_parallel"] },
+        "inputContractRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "outputContractKinds": { "$ref": "#/$defs/nonEmptyStrings" },
+        "maximumRevisions": { "type": "integer", "minimum": 0 },
+        "unchangedFailurePolicy": { "enum": ["hold", "replan", "route_to_hitl"] },
+        "unchangedFailureScope": {
+          "enum": [
+            "same_work_item_and_capability",
+            "same_lane_revision",
+            "same_population_revision"
+          ]
+        },
+        "sharedFailureScopeEvidenceRequired": { "const": true }
+      }
+    },
+    "topologyCompatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "compatibleModes",
+        "workflowPatternBindings",
+        "responsibilityClasses",
+        "requiredSignals",
+        "disqualifiers",
+        "structuralCost"
+      ],
+      "properties": {
+        "compatibleModes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["single_task", "loop", "orchestration"] }
+        },
+        "workflowPatternBindings": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "patternId",
+              "compatibleModes",
+              "coordinationPolicyRef",
+              "agreementPolicy"
+            ],
+            "properties": {
+              "patternId": {
+                "enum": [
+                  "pipeline",
+                  "fan_out_fan_in",
+                  "expert_pool",
+                  "generator_validator",
+                  "supervisor",
+                  "hierarchical_delegation"
+                ]
+              },
+              "compatibleModes": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "enum": ["single_task", "loop", "orchestration"] }
+              },
+              "coordinationPolicyRef": { "$ref": "#/$defs/ref" },
+              "agreementPolicy": { "$ref": "#/$defs/agreementPolicy" }
+            }
+          }
+        },
+        "responsibilityClasses": { "$ref": "#/$defs/nonEmptyStrings" },
+        "requiredSignals": { "$ref": "#/$defs/nonEmptyStrings" },
+        "disqualifiers": { "$ref": "#/$defs/nonEmptyStrings" },
+        "structuralCost": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "aggregationPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ownerRoleId", "requiredPacketStates", "dissentPolicy", "unresolvedPolicy"],
+      "properties": {
+        "ownerRoleId": { "$ref": "#/$defs/id" },
+        "requiredPacketStates": { "$ref": "#/$defs/nonEmptyStrings" },
+        "dissentPolicy": { "enum": ["preserve", "route_to_independent_review"] },
+        "unresolvedPolicy": { "enum": ["hold", "route_to_hitl"] }
+      }
+    },
+    "memberAgencyPolicy": { "$ref": "#/$defs/memberAgencyPolicy" },
+    "memberSubjectPolicy": { "$ref": "#/$defs/memberSubjectPolicy" },
+    "stopConditions": { "$ref": "#/$defs/nonEmptyStrings" },
+    "settlement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["perResource", "requiredStates", "retentionPolicy"],
+      "properties": {
+        "perResource": { "const": true },
+        "requiredStates": { "$ref": "#/$defs/nonEmptyStrings" },
+        "retentionPolicy": { "enum": ["release_or_explicitly_retain", "release_all"] }
+      }
+    },
+    "nonAuthority": { "$ref": "#/$defs/nonEmptyStrings" }
+  },
+  "allOf": [
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "kind": { "const": "agent-swarm/v1" },
+            "schemaVersion": { "const": 1 }
+          }
+        },
+        {
+          "required": ["memberAgencyPolicy"],
+          "properties": {
+            "kind": { "const": "agent-swarm/v2" },
+            "schemaVersion": { "const": 2 }
+          }
+        },
+        {
+          "required": ["memberSubjectPolicy"],
+          "properties": {
+            "kind": { "const": "agent-swarm/v3" },
+            "schemaVersion": { "const": 3 }
+          },
+          "not": { "required": ["memberAgencyPolicy"] }
+        }
+      ]
+    }
+  ],
+  "$defs": {
+    "string": { "type": "string", "minLength": 1 },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/string" }
+    },
+    "nonEmptyIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "memberAgencyPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subjectRoleIds",
+        "agencyContractRefs",
+        "pluginRefs",
+        "objectiveAssignment",
+        "localPlanning",
+        "capabilitySelection",
+        "materialChangeReassessment",
+        "coordinatorBoundary",
+        "outcomeAccountability",
+        "acceptanceOwnerExternal"
+      ],
+      "properties": {
+        "subjectRoleIds": { "$ref": "#/$defs/nonEmptyIds" },
+        "agencyContractRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "pluginRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "objectiveAssignment": { "const": "one_bounded_objective_per_subject" },
+        "localPlanning": { "const": "subject_owned_with_finite_revisions" },
+        "capabilitySelection": { "const": "subject_selects_qualified_candidates_runtime_admits" },
+        "materialChangeReassessment": { "const": true },
+        "coordinatorBoundary": { "const": "coordination_aggregation_and_resource_settlement_only" },
+        "outcomeAccountability": { "const": "retained_by_subject" },
+        "acceptanceOwnerExternal": { "const": true }
+      }
+    },
+    "memberSubjectPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subjectRoleIds",
+        "agencyContractRefs",
+        "objectiveAssignment",
+        "selfDirection",
+        "methodPrescription",
+        "outcomeAccountability",
+        "coordinatorBoundary",
+        "acceptanceOwnerExternal"
+      ],
+      "properties": {
+        "subjectRoleIds": { "$ref": "#/$defs/nonEmptyIds" },
+        "agencyContractRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "objectiveAssignment": { "const": "one_bounded_objective_per_subject" },
+        "selfDirection": { "const": "preserved_within_each_subject_objective" },
+        "methodPrescription": { "const": "forbidden" },
+        "outcomeAccountability": { "const": "retained_by_subject" },
+        "coordinatorBoundary": {
+          "const": "dispatch_coordination_aggregation_and_resource_settlement_without_subject_method_replacement"
+        },
+        "acceptanceOwnerExternal": { "const": true }
+      }
+    },
+    "agreementPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mechanism",
+        "participantRoleIds",
+        "requiredRoleIds",
+        "decisionOwnerRoleId",
+        "minimumApprovals",
+        "vetoRoleIds",
+        "abstentionPolicy",
+        "evidenceRequired",
+        "dissentDisposition",
+        "timeoutDisposition"
+      ],
+      "properties": {
+        "mechanism": {
+          "enum": [
+            "not_required",
+            "all_required",
+            "quorum_with_veto",
+            "consent_no_material_objection",
+            "evidence_adjudication",
+            "owner_decides_after_advice",
+            "negotiated_revision",
+            "human_mediation"
+          ]
+        },
+        "participantRoleIds": { "$ref": "#/$defs/nonEmptyIds" },
+        "requiredRoleIds": { "$ref": "#/$defs/nonEmptyIds" },
+        "decisionOwnerRoleId": {
+          "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }]
+        },
+        "minimumApprovals": { "type": "integer", "minimum": 0 },
+        "vetoRoleIds": { "$ref": "#/$defs/ids" },
+        "abstentionPolicy": {
+          "enum": ["exclude", "count_as_not_approved", "hold_required"]
+        },
+        "evidenceRequired": { "type": "boolean" },
+        "dissentDisposition": {
+          "enum": ["preserve", "route_to_independent_review"]
+        },
+        "timeoutDisposition": { "enum": ["hold", "replan", "route_to_hitl"] }
+      }
+    }
+  }
+}

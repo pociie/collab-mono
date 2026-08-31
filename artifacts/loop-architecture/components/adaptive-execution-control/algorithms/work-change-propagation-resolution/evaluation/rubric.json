@@ -1,0 +1,202 @@
+{
+  "kind": "work-change-propagation-rubric/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "aggregationPolicy": "non_compensatory_before_comparative_no_scalar_total",
+  "unknownPolicy": "hold_when_mandatory_evidence_is_unknown",
+  "stageSelection": {
+    "no_change": "impact_assessment",
+    "hold": "blocked_evidence_review",
+    "awaiting_structure_resolution": "structure_resolution",
+    "ready_for_runtime": "owner_acceptance",
+    "awaiting_application": "application",
+    "awaiting_verification": "verification",
+    "awaiting_outcome_join": "accepted_outcome_join",
+    "complete": "post_application_observation"
+  },
+  "criteria": [
+    {
+      "id": "understanding.propagated_work_content",
+      "stage": "impact_assessment",
+      "kind": "mandatory",
+      "question": "Is the propagated work bound to its exact revision and described through the applicable objective, outcome, requirement, concern, Bounded Context, responsibility, dependency, contract, capability, effect, acceptance, structure, lifecycle-state, and evidence references?",
+      "requiredEvidence": ["revision-bound-propagated-work", "applicable-semantic-dimension-refs"],
+      "blockerReasonCodes": ["propagated_work_revision_mismatch", "propagated_work_content_empty"]
+    },
+    {
+      "id": "understanding.current_work_state_freshness",
+      "stage": "impact_assessment",
+      "kind": "mandatory",
+      "question": "Was current work state observed at the previous revision with each work item's current state, responsibility-bearing Components, semantic references, and evidence preserved?",
+      "requiredEvidence": ["current-work-state-snapshot", "work-item-revisions"],
+      "blockerReasonCodes": ["current_work_revision_stale", "current_work_state_incomplete"]
+    },
+    {
+      "id": "impact.relation_and_dimension_coverage",
+      "stage": "impact_assessment",
+      "kind": "mandatory",
+      "question": "For every current work item, were exact overlaps and declared depends-on, blocking, invalidation, supersession, conflict, unknown, or unaffected relations evaluated across every applicable semantic dimension?",
+      "requiredEvidence": ["work-item-relation-decisions", "relation-source-refs"],
+      "blockerReasonCodes": ["work_impact_not_established", "work_relation_requires_resolution"]
+    },
+    {
+      "id": "impact.disposition_fit",
+      "stage": "impact_assessment",
+      "kind": "mandatory",
+      "question": "Does each affected work item receive a justified continue, context-rebind, replan, admission, revalidation, supersession, or hold disposition without changing unaffected work?",
+      "requiredEvidence": ["per-work-item-disposition", "affected-and-unaffected-work-item-sets"],
+      "blockerReasonCodes": ["work_disposition_unjustified", "unaffected_work_changed"]
+    },
+    {
+      "id": "impact.affected_component_closure",
+      "stage": "impact_assessment",
+      "kind": "mandatory",
+      "question": "Does the affected Component closure begin at the earliest of the prior resume owner and the Components discovered from affected work, include active downstream Components, and avoid architecture expansion?",
+      "requiredEvidence": [
+        "active-component-set",
+        "per-work-item-component-refs",
+        "component-order-revision"
+      ],
+      "blockerReasonCodes": [
+        "resume_component_not_active",
+        "affected_work_component_not_active",
+        "affected_component_closure_incomplete"
+      ]
+    },
+    {
+      "id": "blocked.missing_or_conflicting_evidence",
+      "stage": "blocked_evidence_review",
+      "kind": "mandatory",
+      "question": "Does the hold identify the exact stale, missing, conflicting, unknown, blocked, or repeated fact instead of producing an equivalent successor operation?",
+      "requiredEvidence": ["reason-code", "blocking-work-item-or-receipt-ref"],
+      "blockerReasonCodes": ["hold_without_specific_evidence", "equivalent_blocker_reissued"]
+    },
+    {
+      "id": "structure.view_activation_and_freshness",
+      "stage": "structure_resolution",
+      "kind": "mandatory",
+      "question": "Was structure resolution activated only because affected work has a structural relation or the observed environment structure changed, and does the successor bind the exact current structure revision?",
+      "requiredEvidence": [
+        "derived-structure-assessment",
+        "environment-structure-revision",
+        "successor-structure-revision"
+      ],
+      "blockerReasonCodes": [
+        "current_structure_state_unknown",
+        "successor_candidate_structure_revision_stale"
+      ]
+    },
+    {
+      "id": "structure.current_work_binding",
+      "stage": "structure_resolution",
+      "kind": "mandatory",
+      "question": "Are only affected work items rebound to their actual current structure references, with stale structure assumptions excluded and unrelated work left unchanged?",
+      "requiredEvidence": ["affected-work-item-structure-refs", "structure-resolution-receipt"],
+      "blockerReasonCodes": [
+        "current_work_structure_binding_missing",
+        "structure_resolution_current_refs_mismatch"
+      ]
+    },
+    {
+      "id": "handoff.boundary_and_control_fit",
+      "stage": "owner_acceptance",
+      "kind": "mandatory",
+      "question": "Does the direct, structured, or HITL boundary use an explicit compatible Component-successor, coordination-plan, or Workflow-frontier control surface without assuming a fixed transport or Agent Architecture?",
+      "requiredEvidence": ["selected-propagation-path", "control-surface-ref-when-required"],
+      "blockerReasonCodes": [
+        "structured_control_plan_required",
+        "control_surface_ref_required",
+        "human_decision_required"
+      ]
+    },
+    {
+      "id": "handoff.semantic_owner_acceptance",
+      "stage": "owner_acceptance",
+      "kind": "mandatory",
+      "question": "Did the exact runtime owner accept the same propagation identity, successor revision, semantic-context resolution digest, receiver-understanding alignment digest, and affected-work assessment?",
+      "requiredEvidence": [
+        "owner-acceptance-receipt",
+        "semantic-context-decision",
+        "receiver-understanding-alignment-decision",
+        "impact-assessment"
+      ],
+      "blockerReasonCodes": [
+        "runtime_owner_required",
+        "owner_acceptance_semantic_digest_mismatch",
+        "owner_acceptance_alignment_digest_mismatch"
+      ]
+    },
+    {
+      "id": "application.disposition_and_predecessor_safety",
+      "stage": "application",
+      "kind": "mandatory",
+      "question": "Were the accepted per-work-item dispositions applied against current bindings while preserving or settling predecessors and maintaining separate capability and effect admission?",
+      "requiredEvidence": [
+        "application-receipt",
+        "predecessor-settlement",
+        "admission-evidence-when-required"
+      ],
+      "blockerReasonCodes": [
+        "application_failed",
+        "predecessor_state_unresolved",
+        "required_admission_missing"
+      ]
+    },
+    {
+      "id": "verification.changed_scope_quality",
+      "stage": "verification",
+      "kind": "mandatory",
+      "question": "Does verification cover the changed work dimensions and actual direct, structured, or HITL semantic boundaries, including Bounded Context fidelity, receiver-projection alignment, intended-next-action fidelity, and post-handoff misses?",
+      "requiredEvidence": ["verification-receipt", "changed-scope-case-evidence"],
+      "blockerReasonCodes": ["verification_inconclusive", "changed_scope_coverage_incomplete"]
+    },
+    {
+      "id": "outcome.exact_accepted_join",
+      "stage": "accepted_outcome_join",
+      "kind": "mandatory",
+      "question": "Is the verified application joined to the exact accepted outcome without inferring success from transport, worker completion, owner acknowledgement, or application alone?",
+      "requiredEvidence": ["accepted-outcome-join-receipt"],
+      "blockerReasonCodes": ["accepted_outcome_join_missing", "accepted_outcome_join_rejected"]
+    },
+    {
+      "id": "observation.propagation_effectiveness",
+      "stage": "post_application_observation",
+      "kind": "comparative",
+      "question": "Among already eligible paths and dispositions, which minimizes false impact, stale rebinds, clarification, rework, unnecessary coordination, and post-handoff misses while preserving semantic fidelity?",
+      "requiredEvidence": ["bounded-alternative-comparison", "post-application-metrics"],
+      "blockerReasonCodes": []
+    }
+  ],
+  "metrics": [
+    "propagated_work_dimension_coverage_ratio",
+    "current_work_snapshot_staleness_count",
+    "declared_relation_evidence_coverage_ratio",
+    "affected_work_item_false_positive_count",
+    "affected_work_item_false_negative_count",
+    "unaffected_work_item_mutation_count",
+    "disposition_count_by_kind",
+    "invalidated_evidence_revalidation_coverage_ratio",
+    "structure_view_activation_without_structural_impact_count",
+    "stale_structure_candidate_hold_count",
+    "current_structure_binding_coverage_ratio",
+    "owner_acceptance_latency_by_boundary_kind",
+    "application_receipt_coverage_ratio",
+    "verification_receipt_coverage_ratio",
+    "accepted_outcome_join_coverage_ratio",
+    "post_handoff_requirement_miss_count",
+    "translation_caused_rework_count",
+    "unnecessary_coordination_path_count"
+  ],
+  "prohibitedInferences": [
+    "transport_delivery_means_owner_acceptance",
+    "owner_acceptance_means_application",
+    "application_means_verification",
+    "verification_means_accepted_outcome",
+    "path_or_component_relocation_alone_defines_work_impact",
+    "same_component_id_means_same_structure_or_responsibility",
+    "structure_change_means_every_current_work_item_is_affected",
+    "high_average_score_compensates_for_a_mandatory_failure",
+    "coordination_plan_is_required_for_every_propagation"
+  ]
+}

@@ -24,7 +24,7 @@ artifacts/agents/assurance/
     governance-delegation-policy.md
 ```
 
-The profiles consume the [Reviewer Competence Evaluation Contract](../../loop-architecture/package/reviewer-competence-evaluation-contract/README.md).
+The profiles consume the [Reviewer Competence Evaluation Contract](../../agent-loop/assessment/agent-review/reviewer-competence/contract.md).
 It evaluates whether the selected runtime demonstrated the applicable lens for
 the exact subject; it neither appoints that runtime nor issues eligibility.
 The same package's baseline, assignment-observation, and reviewer-pair records
@@ -103,6 +103,6 @@ truth.
 - [Assurance Agent Operation](./references/assurance-agent-operation.md)
 - [Reviewer Eligibility Authority Policy](./references/reviewer-eligibility-authority-policy.md)
 - [Governance Delegation Policy](./references/governance-delegation-policy.md)
-- [Agent Assurance Authority Contract](../../loop-architecture/package/assurance-agent-authority-contract/README.md)
+- [Agent Assurance Authority Contract](../../agent-loop/assessment/engineering-gate/assurance-agent-authority/contract.md)
 - [Agent Assurance Authority And Delegation](../../knowledge/governance/agent-assurance-authority-and-delegation.md)
 - [Scope-Aware Assurance Reviewer Competence](../../knowledge/governance/scope-aware-assurance-reviewer-competence.md)

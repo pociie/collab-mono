@@ -1,0 +1,495 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:execution-topology-requirement",
+  "cases": [
+    {
+      "id": "single-owner-none",
+      "input": {
+        "requestRevision": "shape-1",
+        "selectedMode": "single_task",
+        "contributionShape": "one_owner",
+        "executionSurface": "local_coordinator_only",
+        "requiredResponsibilityClasses": ["implementer"],
+        "separableRoleCount": 1,
+        "independentValidationRequired": false,
+        "dynamicMembershipRequired": false,
+        "operationCapabilities": {
+          "agentArchitecture": false,
+          "agentSwarm": false
+        },
+        "constraints": [],
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "shape-1",
+          "status": "selected",
+          "selectedMode": "single_task",
+          "continuityDecision": {
+            "effectivePrimaryMode": "single_task",
+            "segmentMode": null,
+            "disposition": "standalone"
+          },
+          "architectureSelection": {
+            "targetScope": "effective_primary",
+            "effectivePrimaryMode": "single_task",
+            "segmentMode": null
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        }
+      },
+      "expectedSha256": "299f86e6db1732155d2fe91bf918497b969bff9acec65084009a945cb7fe9014"
+    },
+    {
+      "id": "communication-none",
+      "input": {
+        "requestRevision": "shape-2",
+        "selectedMode": "communication",
+        "contributionShape": "one_owner",
+        "executionSurface": "local_coordinator_only",
+        "requiredResponsibilityClasses": [],
+        "separableRoleCount": 1,
+        "independentValidationRequired": false,
+        "dynamicMembershipRequired": false,
+        "operationCapabilities": {
+          "agentArchitecture": true,
+          "agentSwarm": true
+        },
+        "constraints": [],
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "shape-2",
+          "status": "selected",
+          "selectedMode": "communication",
+          "continuityDecision": {
+            "effectivePrimaryMode": "communication",
+            "segmentMode": null,
+            "disposition": "standalone"
+          },
+          "architectureSelection": {
+            "targetScope": "effective_primary",
+            "effectivePrimaryMode": "communication",
+            "segmentMode": null
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        }
+      },
+      "expectedSha256": "6510ccfacf4d168ffad989e89521361afe5d78fc613e598974c7d2e0c8722e56"
+    },
+    {
+      "id": "static-architecture",
+      "equivalenceGroup": "role-order",
+      "input": {
+        "requestRevision": "shape-3",
+        "selectedMode": "loop",
+        "contributionShape": "multiple_dependent",
+        "executionSurface": "delegated_single_writer",
+        "requiredResponsibilityClasses": ["implementer", "validator"],
+        "separableRoleCount": 2,
+        "independentValidationRequired": true,
+        "dynamicMembershipRequired": false,
+        "operationCapabilities": {
+          "agentArchitecture": true,
+          "agentSwarm": false
+        },
+        "constraints": [],
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "shape-3",
+          "status": "selected",
+          "selectedMode": "loop",
+          "continuityDecision": {
+            "effectivePrimaryMode": "loop",
+            "segmentMode": null,
+            "disposition": "standalone"
+          },
+          "architectureSelection": {
+            "targetScope": "effective_primary",
+            "effectivePrimaryMode": "loop",
+            "segmentMode": null
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        }
+      },
+      "expectedSha256": "2f8f5ee6d3bce73b2b9e225fc1633429e381bffde223a2013c25ed8e5ea6855e"
+    },
+    {
+      "id": "static-architecture-reordered",
+      "equivalenceGroup": "role-order",
+      "input": {
+        "requestRevision": "shape-3",
+        "selectedMode": "loop",
+        "contributionShape": "multiple_dependent",
+        "executionSurface": "delegated_single_writer",
+        "requiredResponsibilityClasses": ["validator", "implementer"],
+        "separableRoleCount": 2,
+        "independentValidationRequired": true,
+        "dynamicMembershipRequired": false,
+        "operationCapabilities": {
+          "agentArchitecture": true,
+          "agentSwarm": false
+        },
+        "constraints": [],
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "shape-3",
+          "status": "selected",
+          "selectedMode": "loop",
+          "continuityDecision": {
+            "effectivePrimaryMode": "loop",
+            "segmentMode": null,
+            "disposition": "standalone"
+          },
+          "architectureSelection": {
+            "targetScope": "effective_primary",
+            "effectivePrimaryMode": "loop",
+            "segmentMode": null
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        }
+      },
+      "expectedSha256": "2f8f5ee6d3bce73b2b9e225fc1633429e381bffde223a2013c25ed8e5ea6855e"
+    },
+    {
+      "id": "dynamic-swarm",
+      "input": {
+        "requestRevision": "shape-4",
+        "selectedMode": "loop",
+        "contributionShape": "dynamic",
+        "executionSurface": "multiple_workers",
+        "requiredResponsibilityClasses": ["coordinator", "worker"],
+        "separableRoleCount": 2,
+        "independentValidationRequired": false,
+        "dynamicMembershipRequired": true,
+        "operationCapabilities": {
+          "agentArchitecture": true,
+          "agentSwarm": true
+        },
+        "constraints": [],
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "shape-4",
+          "status": "selected",
+          "selectedMode": "loop",
+          "continuityDecision": {
+            "effectivePrimaryMode": "loop",
+            "segmentMode": null,
+            "disposition": "standalone"
+          },
+          "architectureSelection": {
+            "targetScope": "effective_primary",
+            "effectivePrimaryMode": "loop",
+            "segmentMode": null
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        }
+      },
+      "expectedSha256": "44c73c5dd342a0da350c6190cc2e0e11545f169156ec00c1e052ba71bc6b2d33"
+    },
+    {
+      "id": "orchestration-operable",
+      "input": {
+        "requestRevision": "shape-5",
+        "selectedMode": "orchestration",
+        "contributionShape": "multiple_independent",
+        "executionSurface": "multiple_workers",
+        "requiredResponsibilityClasses": ["coordinator", "worker", "validator"],
+        "separableRoleCount": 3,
+        "independentValidationRequired": true,
+        "dynamicMembershipRequired": false,
+        "operationCapabilities": {
+          "agentArchitecture": true,
+          "agentSwarm": true
+        },
+        "constraints": [],
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "shape-5",
+          "status": "selected",
+          "selectedMode": "orchestration",
+          "continuityDecision": {
+            "effectivePrimaryMode": "orchestration",
+            "segmentMode": null,
+            "disposition": "standalone"
+          },
+          "architectureSelection": {
+            "targetScope": "effective_primary",
+            "effectivePrimaryMode": "orchestration",
+            "segmentMode": null
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        }
+      },
+      "expectedSha256": "faa3715c886de482efc1a9566d5787702a6dd54d72ace03d35d75c94752a3be6"
+    },
+    {
+      "id": "static-capability-hold",
+      "input": {
+        "requestRevision": "shape-6",
+        "selectedMode": "single_task",
+        "contributionShape": "one_owner",
+        "executionSurface": "local_coordinator_only",
+        "requiredResponsibilityClasses": ["implementer", "validator"],
+        "separableRoleCount": 2,
+        "independentValidationRequired": true,
+        "dynamicMembershipRequired": false,
+        "operationCapabilities": {
+          "agentArchitecture": false,
+          "agentSwarm": false
+        },
+        "constraints": [],
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "shape-6",
+          "status": "selected",
+          "selectedMode": "single_task",
+          "continuityDecision": {
+            "effectivePrimaryMode": "single_task",
+            "segmentMode": null,
+            "disposition": "standalone"
+          },
+          "architectureSelection": {
+            "targetScope": "effective_primary",
+            "effectivePrimaryMode": "single_task",
+            "segmentMode": null
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        }
+      },
+      "expectedSha256": "786036b02fff58952cb10da72cf164555b8345685947c373bbcee0fec25f696a"
+    },
+    {
+      "id": "orchestration-capability-hold",
+      "input": {
+        "requestRevision": "shape-7",
+        "selectedMode": "orchestration",
+        "contributionShape": "multiple_independent",
+        "executionSurface": "multiple_workers",
+        "requiredResponsibilityClasses": ["coordinator", "worker"],
+        "separableRoleCount": 2,
+        "independentValidationRequired": false,
+        "dynamicMembershipRequired": false,
+        "operationCapabilities": {
+          "agentArchitecture": true,
+          "agentSwarm": false
+        },
+        "constraints": [],
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "shape-7",
+          "status": "selected",
+          "selectedMode": "orchestration",
+          "continuityDecision": {
+            "effectivePrimaryMode": "orchestration",
+            "segmentMode": null,
+            "disposition": "standalone"
+          },
+          "architectureSelection": {
+            "targetScope": "effective_primary",
+            "effectivePrimaryMode": "orchestration",
+            "segmentMode": null
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        }
+      },
+      "expectedSha256": "e1ad3e6e496170c4fdcce8cb746fd2c32b1fe7e0570ef0b088e99437786d7bd9"
+    },
+    {
+      "id": "investigation-multi-contribution-hold",
+      "input": {
+        "requestRevision": "shape-multi-investigation",
+        "selectedMode": "investigation",
+        "contributionShape": "multiple_independent",
+        "executionSurface": "multiple_workers",
+        "requiredResponsibilityClasses": [],
+        "separableRoleCount": 1,
+        "independentValidationRequired": false,
+        "dynamicMembershipRequired": false,
+        "operationCapabilities": {
+          "agentArchitecture": true,
+          "agentSwarm": true
+        },
+        "constraints": [],
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "shape-multi-investigation",
+          "status": "selected",
+          "selectedMode": "investigation",
+          "continuityDecision": {
+            "effectivePrimaryMode": "investigation",
+            "segmentMode": null,
+            "disposition": "standalone"
+          },
+          "architectureSelection": {
+            "targetScope": "effective_primary",
+            "effectivePrimaryMode": "investigation",
+            "segmentMode": null
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        }
+      },
+      "expectedSha256": "60fa423dc63bc9bb2a49ec28382d3df5528f68ca71ee0a33ca6a8499786f651e"
+    },
+    {
+      "id": "invalid-role-count",
+      "input": {
+        "requestRevision": "shape-invalid",
+        "selectedMode": "loop",
+        "contributionShape": "one_owner",
+        "executionSurface": "local_coordinator_only",
+        "requiredResponsibilityClasses": ["implementer"],
+        "separableRoleCount": 0,
+        "independentValidationRequired": false,
+        "dynamicMembershipRequired": false,
+        "operationCapabilities": {
+          "agentArchitecture": false,
+          "agentSwarm": false
+        },
+        "constraints": [],
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "shape-invalid",
+          "status": "selected",
+          "selectedMode": "loop",
+          "continuityDecision": {
+            "effectivePrimaryMode": "loop",
+            "segmentMode": null,
+            "disposition": "standalone"
+          },
+          "architectureSelection": {
+            "targetScope": "effective_primary",
+            "effectivePrimaryMode": "loop",
+            "segmentMode": null
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        }
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "separableRoleCount must be a positive integer"
+      }
+    },
+    {
+      "id": "delegated-single-writer-none",
+      "input": {
+        "requestRevision": "shape-1",
+        "selectedMode": "single_task",
+        "contributionShape": "one_owner",
+        "executionSurface": "delegated_single_writer",
+        "requiredResponsibilityClasses": ["implementer"],
+        "separableRoleCount": 1,
+        "independentValidationRequired": false,
+        "dynamicMembershipRequired": false,
+        "operationCapabilities": {
+          "agentArchitecture": false,
+          "agentSwarm": false
+        },
+        "constraints": [],
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "shape-1",
+          "status": "selected",
+          "selectedMode": "single_task",
+          "continuityDecision": {
+            "effectivePrimaryMode": "single_task",
+            "segmentMode": null,
+            "disposition": "standalone"
+          },
+          "architectureSelection": {
+            "targetScope": "effective_primary",
+            "effectivePrimaryMode": "single_task",
+            "segmentMode": null
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        }
+      },
+      "expectedSha256": "299f86e6db1732155d2fe91bf918497b969bff9acec65084009a945cb7fe9014"
+    },
+    {
+      "id": "route-scope-mismatch",
+      "input": {
+        "requestRevision": "shape-1",
+        "selectedMode": "loop",
+        "contributionShape": "one_owner",
+        "executionSurface": "local_coordinator_only",
+        "requiredResponsibilityClasses": ["implementer"],
+        "separableRoleCount": 1,
+        "independentValidationRequired": false,
+        "dynamicMembershipRequired": false,
+        "operationCapabilities": {
+          "agentArchitecture": false,
+          "agentSwarm": false
+        },
+        "constraints": [],
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "shape-1",
+          "status": "selected",
+          "selectedMode": "single_task",
+          "continuityDecision": {
+            "effectivePrimaryMode": "single_task",
+            "segmentMode": null,
+            "disposition": "standalone"
+          },
+          "architectureSelection": {
+            "targetScope": "effective_primary",
+            "effectivePrimaryMode": "single_task",
+            "segmentMode": null
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        }
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "selectedMode does not match the requested route scope"
+      }
+    }
+  ]
+}

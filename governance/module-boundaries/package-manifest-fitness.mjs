@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 
 const projectRoot = resolve('.');
-const ignoredSegments = new Set(['.git', '.turbo', 'coverage', 'dist', 'node_modules']);
+const ignoredSegments = new Set(['.collab', '.git', '.turbo', 'coverage', 'dist', 'node_modules']);
 const failures = [];
 
 const rootManifest = readJson('package.json');

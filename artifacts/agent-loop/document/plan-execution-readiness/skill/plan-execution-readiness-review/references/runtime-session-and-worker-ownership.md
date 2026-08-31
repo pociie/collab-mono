@@ -7,7 +7,7 @@ Use this reference when a readiness review will activate execution through
 session in a workspace.
 
 It specializes the common
-[Runtime Work Session Governance](../../../../../../loop-architecture/core/runtime-work-session-governance.md)
+[Runtime Work Session Governance](../../../../../work/session-handoff-resume/runtime-work-session-governance.md)
 for plan readiness. It defines the contract to freeze before execution; it does
 not store live runtime state inside the plan review.
 
@@ -108,4 +108,3 @@ The readiness artifact stores the proposed binding and policy. Live
 heartbeats, claim renewals, event offsets, metrics, tool results, and lifecycle
 transitions belong to `.collab/memory`. The plan and review reference those
 facts by stable id; they do not duplicate the live session ledger.
-
