@@ -91,6 +91,20 @@ export function resolveAffectedContext({
     return fullContext('pull request merge base ancestry is unavailable', head);
   }
 
+  if (env.CI_PIPELINE_EVENT === 'push') {
+    const firstParent = resolveCommit('HEAD^1', cwd);
+    const secondParent = resolveCommit('HEAD^2', cwd);
+    if (firstParent && secondParent) {
+      return affectedContext(
+        firstParent,
+        head,
+        'push merge commit first parent',
+        cwd,
+        globalImpactMode,
+      );
+    }
+  }
+
   const previousCommit = env.CI_PREV_COMMIT_SHA?.trim();
   if (previousCommit) {
     const base = resolveCommit(previousCommit, cwd);

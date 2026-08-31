@@ -59,6 +59,40 @@ test('does not mistake a feature commit parent for the pull request merge base',
   assert.match(context.reason, /merge base ancestry is unavailable/);
 });
 
+test('uses the first parent for a pushed merge instead of the previous PR pipeline head', () => {
+  const repo = createRepository();
+  commit(repo, 'base.txt', 'base\n', 'base');
+  git(repo, ['checkout', '-b', 'feature']);
+  const featureHead = commit(repo, 'feature.txt', 'feature\n', 'feature');
+  git(repo, ['checkout', 'integration']);
+  const firstParent = commit(repo, 'mainline.txt', 'mainline\n', 'mainline');
+  git(repo, [
+    '-c',
+    'user.name=CI Test',
+    '-c',
+    'user.email=ci-test@example.invalid',
+    'merge',
+    '--no-ff',
+    'feature',
+    '-m',
+    'merge feature',
+  ]);
+
+  const context = resolveAffectedContext({
+    cwd: repo,
+    env: {
+      CI_PIPELINE_EVENT: 'push',
+      CI_PREV_COMMIT_SHA: featureHead,
+    },
+    globalImpactMode: 'preserve',
+  });
+
+  assert.equal(context.mode, 'affected');
+  assert.equal(context.base, firstParent);
+  assert.equal(context.reason, 'push merge commit first parent');
+  assert.deepEqual(context.changedFiles, ['feature.txt']);
+});
+
 test('global CI and build-graph changes escalate affected verification to full', () => {
   assert.deepEqual(classifyVerificationImpact(['apps/example/src/index.ts']), {
     classification: 'local',
