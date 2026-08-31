@@ -20,6 +20,7 @@ test('committed Woodpecker workflow is generated from the pipeline definition', 
   assert.doesNotMatch(rendered, /depth: 0/);
   assert.match(rendered, /- name: test[\s\S]*?depends_on:\n      - build/);
   assert.match(rendered, /- name: coverage[\s\S]*?depends_on:\n      - build/);
+  assert.match(rendered, /- name: typecheck[\s\S]*?depends_on:\n      - build/);
   assert.match(rendered, /- name: governance[\s\S]*?depends_on:\n      - build/);
   assert.match(
     rendered,

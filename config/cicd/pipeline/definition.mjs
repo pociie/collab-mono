@@ -108,6 +108,7 @@ export const ciPipeline = Object.freeze({
     task('fitness', ['npm', 'run', 'fitness']),
     task('typecheck', verificationCommand('typecheck'), {
       affected: true,
+      dependsOn: ['build'],
     }),
     task('typecheck-references', verificationCommand('typecheck-references'), {
       profiles: ['promotion', 'local'],
