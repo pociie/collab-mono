@@ -1,0 +1,187 @@
+{
+  "kind": "loop-architecture-component/v1",
+  "schemaVersion": 1,
+  "id": "loop-architecture-component:agent-architecture-coordination",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "ownerRef": "owner:loop-architecture-coordination",
+  "complianceRef": "artifacts/loop-architecture/components/agent-architecture-coordination/compliance/requirements.json",
+  "purpose": "Bind a selected coordination policy to an Architecture-only or Architecture-plus-Swarm topology, resolve bounded pattern-specific agreement, and close collaboration without copying reusable roles or members.",
+  "inputPorts": [
+    {
+      "id": "workflow-qualification-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "selected-workflow-pattern",
+      "valueKind": "artifact_ref",
+      "contractRefs": ["artifacts/loop-architecture/components/spec/patterns/README.md"],
+      "artifactKinds": ["architecture-pattern/v1"]
+    },
+    {
+      "id": "selected-coordination-policy",
+      "valueKind": "artifact_ref",
+      "contractRefs": ["artifacts/loop-architecture/components/spec/patterns/README.md"],
+      "artifactKinds": ["architecture-pattern/v1"]
+    },
+    {
+      "id": "topology-selection-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "swarm-agreement-snapshot",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    }
+  ],
+  "outputPorts": [
+    {
+      "id": "coordination-plan",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "coordination-result",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "role-context-projection",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "swarm-agreement-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "runtime-evidence",
+      "valueKind": "evidence",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    }
+  ],
+  "artifactPorts": [
+    {
+      "id": "coordination-policy",
+      "role": "coordination_pattern",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/"
+      ],
+      "expectedKinds": ["architecture-pattern/v1"],
+      "cardinality": "selected_one",
+      "defaultArtifactRefs": [],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "agent-architecture",
+      "role": "agent_architecture",
+      "acceptedRoots": ["artifacts/agents/"],
+      "expectedKinds": ["agent-architecture-profile/v1"],
+      "cardinality": "selected_one",
+      "defaultArtifactRefs": [],
+      "unavailableDisposition": "require_context"
+    },
+    {
+      "id": "agent-swarm",
+      "role": "agent_swarm",
+      "acceptedRoots": ["artifacts/agent-swarms/"],
+      "expectedKinds": ["agent-swarm/v1"],
+      "cardinality": "zero_or_one",
+      "defaultArtifactRefs": [],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "coordination-plan-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "coordination-closure-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "swarm-agreement-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "role-context-projection-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "coordination-trace-validator",
+      "role": "contract_checker",
+      "acceptedRoots": ["artifacts/loop-architecture/components/spec/tools/"],
+      "expectedKinds": ["source"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py"
+      ],
+      "unavailableDisposition": "hold"
+    }
+  ],
+  "failureDisposition": "hold",
+  "runtimeStateStored": false
+}

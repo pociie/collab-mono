@@ -12,7 +12,7 @@
 - Routing contract: `artifacts/loop-architecture/package/six-mode-follow-up-loop-routing-contract`
 - Engineering rubric knowledge: `knowledge:architecture:engineering-decision-rubrics-reuse`
 - Engineering rubric profile: `engineering-rubric-profile:six-mode-follow-up/v1`
-- Operation loop: `artifacts/agent-loop/operation/six-mode-hitl-feedback/loop.yaml`
+- Operation loop: `artifacts/agent-loop/meta/six-mode-hitl-feedback/loop.yaml`
 - Predecessor successor effect: `none`
 - Canonical state namespace: `.collab/memory/six-mode-hitl-feedback-and-improvement/`
 - Authority effect: `none`
@@ -211,7 +211,7 @@ orchestration, supervision, hierarchy, or review independence.
 
 Allowed source changes are limited to:
 
-- `artifacts/agent-loop/operation/six-mode-hitl-feedback/**`;
+- `artifacts/agent-loop/meta/six-mode-hitl-feedback/**`;
 - `artifacts/loop-architecture/package/six-mode-follow-up-loop-routing-contract/**`;
 - `artifacts/loop-architecture/package/six-mode-hitl-feedback-contract/**`;
 - `docs/plan/agent-operation/six-mode-hitl-feedback-and-improvement/**`;

@@ -9,7 +9,7 @@ const fixture = (): Record<string, unknown> =>
   JSON.parse(
     readFileSync(
       resolve(
-        '../../../artifacts/loop-architecture/package/tool-adapter-contract/examples/orca-orchestration-qualification.failed.example.json',
+        '../../../artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/examples/orca-orchestration-qualification.failed.example.json',
       ),
       'utf8',
     ),

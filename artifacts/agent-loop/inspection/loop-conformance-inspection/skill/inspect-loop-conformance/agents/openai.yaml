@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Inspect Loop Conformance'
+  short_description: 'Diagnose one exact reusable Loop revision'
+  default_prompt: 'Use $inspect-loop-conformance to bind one exact Agent Loop revision and governance baseline, run deterministic source checks, preserve findings and limitations, and emit a report-only conformance result.'

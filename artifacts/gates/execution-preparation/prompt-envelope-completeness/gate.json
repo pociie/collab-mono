@@ -1,0 +1,33 @@
+{
+  "kind": "gate-definition/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "gate:execution_preparation:prompt_envelope_completeness",
+  "subjectClass": "instruction_envelope_candidate",
+  "evaluatorRef": "evaluator:prompt-envelope-outcome-context-tool-stop/v1",
+  "policyRef": "artifacts/agent-loop/execution-preparation/prompt-assistance/policy/instruction-envelope.policy.json",
+  "normalizedStates": [
+    "unresolved",
+    "open",
+    "closed",
+    "held",
+    "routed_to_hitl",
+    "expired",
+    "unavailable",
+    "not_applicable"
+  ],
+  "lifetime": "objective_mode_context_memory_and_tool_revision",
+  "failurePolicy": "closed",
+  "exceptionPolicyRef": "exception-policy:no-prompt-body-private-reasoning-or-authority/v1",
+  "requiredAuthorityClass": "authority:none",
+  "invalidationTriggers": [
+    "objective_change",
+    "mode_change",
+    "context_change",
+    "working_memory_change",
+    "tool_binding_change",
+    "evaluation_change"
+  ]
+}

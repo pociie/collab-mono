@@ -1,0 +1,103 @@
+schema: agent-loop/v2
+id: functional-requirement-assessment
+revision: v2-report-only
+status: report_only
+authorityEffect: none
+domain: loop-architecture-requirement-realization
+purposeClass: assessment
+purpose: Assess one frozen functional-requirement candidate independently and preserve failures, gaps, dissent, and limitations.
+governanceRef: artifacts/agent-loop/assessment/engineering-evaluation/governance.md
+requirementRefs:
+  [
+    artifacts/agent-loop/assessment/engineering-evaluation/requirements/assess-functional-requirement.requirement.json,
+  ]
+policyRefs:
+  [artifacts/agent-loop/assessment/engineering-evaluation/policy/candidate-assessment.policy.json]
+skillRefs:
+  [
+    artifacts/agent-loop/assessment/engineering-evaluation/skill/assess-functional-requirement/SKILL.md,
+  ]
+agentArchitectureRef: artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json
+agentBindings:
+  - roleId: orchestrator
+    profileRef: artifacts/agents/requirement-realization/agents/requirement-orchestrator.yaml
+    responsibility: Coordinate the local stages and emit the exact functional-requirement-assessment/v1 output without semantic or acceptance authority.
+    nonAuthority: [semantic_truth, acceptance, integration, effect]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/assessment/engineering-evaluation/workflow.loop.yaml#port:assessment-report,
+      ]
+  - roleId: validator
+    profileRef: artifacts/agents/requirement-realization/agents/independent-validator.yaml
+    responsibility: Independently validate the frozen functional-requirement-assessment/v1 result without repairing or accepting it.
+    nonAuthority: [candidate_repair, acceptance, integration, effect]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/assessment/engineering-evaluation/workflow.loop.yaml#port:assessment-report,
+      ]
+ports:
+  inputs:
+    - id: realized-candidate
+      payloadKind: functional-requirement-candidate/v1
+      requiredFields: [subject_ref, subject_revision, digest]
+      privacy: repository
+  outputs:
+    - id: assessment-report
+      payloadKind: functional-requirement-assessment/v1
+      requiredFields:
+        [subject_ref, subject_revision, disposition, evidence_refs, unresolved, digest]
+      privacy: repository
+localWorkflow:
+  entryStageId: bind-subject
+  terminalStageIds: [settle-output]
+  stages:
+    - id: bind-subject
+      responsibility: Freeze the input subject, revision, digest, owner, and unresolved facts.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: produce-output
+      responsibility: Produce the bounded functional-requirement-assessment/v1 candidate under the local policy.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/assessment/engineering-evaluation/workflow.loop.yaml#port:assessment-report,
+        ]
+      failurePolicy: bounded_recovery
+    - id: validate-output
+      responsibility: Validate the exact output independently and preserve typed failures and gaps.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/assessment/engineering-evaluation/workflow.loop.yaml#port:assessment-report,
+        ]
+      failurePolicy: hold
+    - id: settle-output
+      responsibility: Emit the output or one terminal held or report-only gap disposition.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/assessment/engineering-evaluation/workflow.loop.yaml#port:assessment-report,
+        ]
+      failurePolicy: hold
+  edges:
+    - { from: bind-subject, to: produce-output }
+    - { from: produce-output, to: validate-output }
+    - { from: validate-output, to: settle-output }
+  checkpointStageIds: [produce-output]
+  maxIterations: 2
+  recoveryPolicy: revise_only_after_subject_or_failure_fingerprint_change
+gateBindings:
+  - id: candidate-assessment-after-validation
+    gateRef: artifacts/gates/requirement-realization/independent-review/gate.json
+    stageId: validate-output
+    timing: after
+    subjectRef: artifacts/agent-loop/assessment/engineering-evaluation/workflow.loop.yaml#port:assessment-report
+completion:
+  requiredOutputPortRefs:
+    [
+      artifacts/agent-loop/assessment/engineering-evaluation/workflow.loop.yaml#port:assessment-report,
+    ]
+  settlementPolicy: preserve_output_failure_dissent_unresolved_and_owner_handoff
+  unresolvedPolicy: emit_report_only_gap
+guardrails:
+  - no_package_semantic_owner
+  - no_runtime_state
+  - no_implicit_authority
+  - no_self_acceptance

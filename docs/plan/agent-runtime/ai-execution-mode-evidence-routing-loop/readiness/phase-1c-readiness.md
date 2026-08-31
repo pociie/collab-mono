@@ -196,7 +196,7 @@ The integration owner may stage, validate, and commit but cannot edit content.
   revision, binding/assignment, evidence/freshness, include/exclude, output,
   discovery, budget, and stop rules.
 - A2A policy: canonical vocabulary
-  [Phase Communication Policy Vocabulary](../../../../../artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-communication-policy-vocabulary.json);
+  [Phase Communication Policy Vocabulary](../../../../../artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-communication-policy-vocabulary.json);
   permitted edges and exact response contracts are frozen in the work order.
 - Handoff gates: curator-to-generator, generator-to-validator,
   validator-correction-to-generator, accepted-validator-to-integration, and

@@ -79,8 +79,8 @@ deployment, permission widening, and production activation.
 ## Sources And Provenance
 
 - [`knowledge:source:harness-lifecycle-hook-models`](../../../artifacts/knowledge/sources/harness-lifecycle-hook-models.md), source comparison observed 2026-08-13.
-- [Harness PreHook/PostHook Contract](../../../artifacts/loop-architecture/package/harness-engineering/references/harness-pre-post-hook-contract.md), project owner contract.
-- [GitHub work-item hook set](../../../artifacts/agent-loop/operation/github-issue-planning/hooks/github-work-item-hook-set.json), current project bindings.
+- [Harness PreHook/PostHook Contract](../../../artifacts/loop-architecture/components/harness-engineering/references/harness-pre-post-hook-contract.md), project owner contract.
+- [GitHub work-item hook set](../../../artifacts/agent-loop/work/github-issue-planning/hooks/github-work-item-hook-set.json), current project bindings.
 - [Engineering Operating Model](../../architecture/engineering-operating-model.md), authority and promotion boundary.
 - [GitHub Issue Planning And Handoff](../../operations/github-issue-operations.md), consuming operation.
 
@@ -125,7 +125,7 @@ sensitive content. Phase 40 must measure missed triggers, false holds, timeout
 behavior, duplicate suppression, operator load, and post-effect drift before an
 owner accepts, narrows, rejects, or defers adoption.
 
-The [GitHub shadow pilot protocol](../../../artifacts/agent-loop/operation/github-issue-planning/references/github-shadow-pilot-protocol.md)
+The [GitHub shadow pilot protocol](../../../artifacts/agent-loop/work/github-issue-planning/references/github-shadow-pilot-protocol.md)
 turns those measures into `github-shadow-pilot-record/v1`. Its checker keeps
 evidence validity separate from executability and completion: the current
 pre-entry record is valid evidence but cannot open Phase 40 while PR #75 is an
@@ -145,8 +145,8 @@ mutable terminal/worktree handles must never be persisted here.
 
 - Parent architecture: [Engineering Operating Model](../../architecture/engineering-operating-model.md)
 - Reusable source: [`knowledge:source:harness-lifecycle-hook-models`](../../../artifacts/knowledge/sources/harness-lifecycle-hook-models.md)
-- Contract: [Harness PreHook/PostHook Contract](../../../artifacts/loop-architecture/package/harness-engineering/references/harness-pre-post-hook-contract.md)
-- Consumer: [GitHub issue-planning loop](../../../artifacts/agent-loop/operation/github-issue-planning/github-issue-planning-governance-structure.md)
+- Contract: [Harness PreHook/PostHook Contract](../../../artifacts/loop-architecture/components/harness-engineering/references/harness-pre-post-hook-contract.md)
+- Consumer: [GitHub issue-planning loop](../../../artifacts/agent-loop/work/github-issue-planning/github-issue-planning-governance-structure.md)
 - Plan: [Phase 30](../../plan/github-work-item-standardization/phases/30-repository-enforcement-and-migration.md) and [Phase 40](../../plan/github-work-item-standardization/phases/40-shadow-pilot-and-promotion.md)
 - Report: [GitHub standardization harness-hook implementation report](../../report/github-work-item-standardization-harness-hooks.md)
 - Pre-entry report: [GitHub work-item shadow pilot pre-entry](../../report/github-work-item-shadow-pilot-pre-entry.md)

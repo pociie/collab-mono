@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/algorithms/execution-combination-space-materialization/output.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "worksetRef",
+    "worksetRevision",
+    "worksetSha256",
+    "modeCount",
+    "architectureCount",
+    "agreementPolicyCount",
+    "swarmVariantCount",
+    "combinationCount",
+    "coverageComplete",
+    "statusCounts",
+    "combinations",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "execution-combination-space-decision/v1" },
+    "worksetRef": { "type": "string", "minLength": 1 },
+    "worksetRevision": { "type": "string", "minLength": 1 },
+    "worksetSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "modeCount": { "const": 6 },
+    "architectureCount": { "const": 6 },
+    "agreementPolicyCount": { "const": 6 },
+    "swarmVariantCount": { "type": "integer", "minimum": 0 },
+    "combinationCount": { "type": "integer", "minimum": 216 },
+    "coverageComplete": { "const": true },
+    "statusCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selected", "eligible", "rejected", "not_applicable", "require_context"],
+      "properties": {
+        "selected": { "type": "integer", "minimum": 0, "maximum": 1 },
+        "eligible": { "type": "integer", "minimum": 0 },
+        "rejected": { "type": "integer", "minimum": 0 },
+        "not_applicable": { "type": "integer", "minimum": 0 },
+        "require_context": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "combinations": {
+      "type": "array",
+      "minItems": 216,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "combinationId",
+          "modeId",
+          "agentArchitectureRef",
+          "architectureSha256",
+          "coordinationPolicyRef",
+          "coordinationPolicySha256",
+          "agreementMechanism",
+          "agentSwarmRef",
+          "agentSwarmSha256",
+          "status",
+          "reasonCodes"
+        ],
+        "properties": {
+          "combinationId": { "type": "string", "pattern": "^combination:sha256:[0-9a-f]{64}$" },
+          "modeId": {
+            "enum": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ]
+          },
+          "agentArchitectureRef": { "type": "string", "minLength": 1 },
+          "architectureSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "coordinationPolicyRef": { "type": "string", "minLength": 1 },
+          "coordinationPolicySha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "agreementMechanism": { "type": "string", "minLength": 1 },
+          "agentSwarmRef": { "type": ["string", "null"] },
+          "agentSwarmSha256": {
+            "oneOf": [{ "type": "string", "pattern": "^[0-9a-f]{64}$" }, { "type": "null" }]
+          },
+          "status": {
+            "enum": ["selected", "eligible", "rejected", "not_applicable", "require_context"]
+          },
+          "reasonCodes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  }
+}

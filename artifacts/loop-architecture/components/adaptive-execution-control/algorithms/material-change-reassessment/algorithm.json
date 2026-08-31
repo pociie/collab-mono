@@ -1,0 +1,71 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:material-change-reassessment",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/adaptive-execution-control/component.json",
+  "purpose": "Detect material execution changes, including in-flight requirement-scope and active-phase-contract revisions, and decide whether the route, reasoning envelope, workflow pattern, agent architecture, or swarm binding must be reassessed.",
+  "researchRef": "artifacts/loop-architecture/components/adaptive-execution-control/research/material-change-reassessment.research.json",
+  "requirementRefs": [
+    "adaptation:detect-material-path-change",
+    "adaptation:reject-equivalent-retry",
+    "adaptation:select-earliest-owner",
+    "adaptation:emit-successor-only"
+  ],
+  "mechanismClass": "material_change_detector",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/schemas/output.schema.json",
+  "invariants": [
+    "only a material fact change permits a successor routing revision",
+    "requirement-scope and active-phase-contract digests have fixed routing ownership and cannot be reassigned by a caller",
+    "the prior decision and failure fingerprint remain immutable",
+    "reassessment never creates phase or effect authority",
+    "an unchanged blocker cannot create an equivalent retry"
+  ],
+  "decisionSteps": [
+    "compare exact prior and current requirement-scope, active-phase-contract, routing, reasoning-envelope, dependency, capability, lifecycle, and settlement facts",
+    "classify each difference as material, non-material, missing, or conflicting",
+    "preserve the previous failure fingerprint and reject equivalent retries",
+    "identify the earliest affected component boundary",
+    "emit a successor-revision reassessment request or retain the current binding"
+  ],
+  "failureStates": [
+    "prior revision or fingerprint is unavailable",
+    "change classification is ambiguous",
+    "an unchanged external blocker remains",
+    "the proposed transition exceeds accepted authority"
+  ],
+  "stopConditions": [
+    "stop with no change when all differences are non-material",
+    "hold when a material difference is missing or conflicting",
+    "emit one successor revision when the earliest affected boundary is known"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 4
+  },
+  "fallbackDisposition": "require_context",
+  "promotionBoundary": "The comparator is qualified for immutable snapshots; transition execution still requires digest-bound evidence and separate authority.",
+  "runtimeStateStored": false
+}

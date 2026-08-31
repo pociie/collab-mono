@@ -1,0 +1,44 @@
+{
+  "kind": "architecture-pattern/v1",
+  "schemaVersion": 1,
+  "id": "architecture-pattern:workflow-pipeline",
+  "domain": "workflow",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:loop-architecture-agentic-architecture",
+  "componentRef": "artifacts/loop-architecture/components/agentic-architecture/component.json",
+  "purpose": "Move one bounded output through an ordered dependency chain with explicit handoffs and one aggregation owner.",
+  "inputs": ["ordered stages", "exact handoff contracts", "stage owner bindings"],
+  "outputs": ["ordered stage results", "final aggregate", "settlement report"],
+  "invariants": [
+    "a successor consumes only the declared predecessor output",
+    "each stage has one owner",
+    "handoffs preserve exact revision"
+  ],
+  "failureStates": [
+    "missing predecessor output",
+    "ambiguous stage owner",
+    "cycle outside an explicit bounded feedback edge"
+  ],
+  "stopConditions": ["terminal stage settled", "dependent stage held", "owner-directed replan"],
+  "runtimeStateStored": false,
+  "compatibilityRefs": [],
+  "workflow": {
+    "patternId": "pipeline",
+    "contributionShape": "one ordered contribution owner per stage",
+    "dependencyShape": "linear dependency chain with optional bounded feedback",
+    "activationEvidence": [
+      "ordered_dependency",
+      "exact_output_contract",
+      "single_aggregation_owner"
+    ],
+    "disqualifiers": [
+      "independent parallel contributions",
+      "missing handoff contract",
+      "unbounded feedback"
+    ],
+    "outputContractRefs": ["artifacts/workflows/spec/README.md"],
+    "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+    "qualificationAlgorithmRef": "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/algorithm.json"
+  }
+}

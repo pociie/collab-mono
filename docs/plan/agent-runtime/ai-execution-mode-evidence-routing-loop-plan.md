@@ -333,7 +333,7 @@ configuration boundaries. Plan generation does not make any phase executable.
 - [Agent Configuration Governance](../../../artifacts/loop-architecture/core/agent-configuration-governance.md)
 - [Runtime Work Session Governance](../../../artifacts/loop-architecture/core/runtime-work-session-governance.md)
 - [Agent Composition Governance](../../../artifacts/loop-architecture/core/agent-composition-governance.md)
-- [Agent Composition Binding Contract](../../../artifacts/loop-architecture/package/agent-composition-binding-contract.md)
+- [Agent Composition Binding Contract](../../../artifacts/agents/spec/agent-composition-binding-contract.md)
 - [Pre-Route Workflow Resolution](../../../artifacts/loop-architecture/core/pre-route-workflow-resolution.md)
 - [Execution Provenance Governance](../../../artifacts/loop-architecture/core/execution-provenance-governance.md)
 - [Slice Delivery And Observability Governance](../../../artifacts/loop-architecture/core/slice-delivery-observability-governance.md)
@@ -1178,7 +1178,7 @@ silently widen scope.
 ### A2A, handoff, and ownership transfer
 
 The readiness package freezes each permitted A2A edge against the canonical
-[Phase Communication Policy Vocabulary](../../../artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-communication-policy-vocabulary.json).
+[Phase Communication Policy Vocabulary](../../../artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-communication-policy-vocabulary.json).
 Each policy names source/target bindings, phase, purpose, evidence, expected
 response, correlation scope, budget/revision/deadline when applicable,
 interruption/resume material, and stop conditions. The canonical session event

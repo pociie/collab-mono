@@ -1,10 +1,11 @@
 schema: harness-loop/v1
 id: evidence-validation-reuse
+purposeClass: assessment
 status: report_only
 
 planMatching:
   pathHints:
-    - .collab.artifact/**/_shared
+    - .collab/artifacts/**/_shared
     - artifacts/**/validation
     - resources/plan/**/evidence
   titleHints:
@@ -31,7 +32,7 @@ entrypoint:
 fixedAgents: []
 
 agentComposition:
-  frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
+  frameworkCatalogRef: artifacts/agents/spec/policy/agent-responsibility.policy.json
   projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
   contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
   coordinatorMode: local_owner

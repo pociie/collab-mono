@@ -8,7 +8,7 @@
     "evidenceBundleDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
   },
   "catalog": {
-    "ref": "artifacts/loop-architecture/package/reviewer-competence-evaluation-contract/vocabularies/review-objective-catalog.json",
+    "ref": "artifacts/agent-loop/assessment/agent-review/reviewer-competence/vocabularies/review-objective-policy.json",
     "digest": "sha256:06dad34a88c03bfa602fe8e1ffb4dc6cdc43ec029a6077f41541b8796cd625cb"
   },
   "baseline": {

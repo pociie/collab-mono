@@ -1,0 +1,934 @@
+{
+  "kind": "runtime-parity-observation/v1",
+  "observationId": "phase-60-offline-runtime-parity",
+  "observedAt": "2026-08-23T08:10:00Z",
+  "scope": {
+    "objectiveRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "phaseId": "phase-60-runtime-parity-and-operating-handoff",
+    "phaseRevision": 4,
+    "observationWindow": {
+      "startedAt": "2026-08-23T08:00:00Z",
+      "endedAt": "2026-08-23T08:05:00Z"
+    },
+    "workloadFingerprint": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "evidenceClass": "offline_fixture"
+  },
+  "bindings": {
+    "schemaRef": "artifacts/agent-loop/observation/execution-supervision/operational-observability/schemas/runtime-parity-observation.schema.json",
+    "schemaDigest": "sha256:c53badf60727d103645841284f8a34e560884a6f130a4acd266c93d32f7a50bf",
+    "metricCatalogRef": "artifacts/agent-loop/observation/execution-supervision/operational-observability/vocabularies/operational-metric-policy.json",
+    "metricCatalogDigest": "sha256:802082c47872afea3433761020ff9ae34bcd4ad673b459f275f27852f569464c",
+    "architectureDomainCatalogRef": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/vocabularies/architecture-domain-policy.json",
+    "architectureDomainCatalogDigest": "sha256:c7cb7d1e195db6e073633cb63e3fd67f0a6cb571d5b45ad829e1b711f9875cbc",
+    "sourcePlanRef": "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/60-runtime-parity-and-operating-handoff.md",
+    "sourcePlanDigest": "sha256:918a7293d9f6dd666f8cab4779e0b935ceca52ffe1432eda731a6e066e97a310",
+    "candidateCommit": "6a2e86291202d866a050da9743dfda25ed158d52",
+    "candidateTree": "e8e33b2a3c034c21da6c7235ef79b6584e3d8642",
+    "candidateDocumentDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+  },
+  "composedEvidence": [
+    {
+      "kind": "phase_55_tool_qualification",
+      "ref": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/examples/engineering-operation-binding.phase-55.candidate.json",
+      "digest": "sha256:4175a81b168342c8a960f7c0a486dd0915fa6cd3bdfa1f22681da008a67521e3"
+    },
+    {
+      "kind": "workflow_pattern_observation",
+      "ref": "artifacts/agent-loop/observation/execution-supervision/operational-observability/examples/workflow-pattern-observation.example.json",
+      "digest": "sha256:f2ffa5edc0a2f8dc277d0d957fc8760b7ce0ca8bc488e43d9e56f87f144663ba"
+    },
+    {
+      "kind": "operational_observation",
+      "ref": "artifacts/agent-loop/observation/execution-supervision/operational-observability/examples/orca-history-baseline.example.json",
+      "digest": "sha256:82c79105ceb6fb53b4c335a6250052013ef7da018560a63e9a1b16fe2cb84127"
+    },
+    {
+      "kind": "architecture_domain_catalog",
+      "ref": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/vocabularies/architecture-domain-policy.json",
+      "digest": "sha256:c7cb7d1e195db6e073633cb63e3fd67f0a6cb571d5b45ad829e1b711f9875cbc"
+    }
+  ],
+  "modeRequirements": [
+    {
+      "modeId": "communication",
+      "requirementRef": "sha256:b2781604df7153365f6fdb0dfefe40cb41190f8a6243155b88b4e17237e5be57",
+      "requirementDigest": "sha256:b2781604df7153365f6fdb0dfefe40cb41190f8a6243155b88b4e17237e5be57",
+      "result": "exact",
+      "evidenceRefs": ["sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
+    },
+    {
+      "modeId": "single_task",
+      "requirementRef": "sha256:b2781604df7153365f6fdb0dfefe40cb41190f8a6243155b88b4e17237e5be57",
+      "requirementDigest": "sha256:b2781604df7153365f6fdb0dfefe40cb41190f8a6243155b88b4e17237e5be57",
+      "result": "exact",
+      "evidenceRefs": ["sha256:abababababababababababababababababababababababababababababababab"]
+    },
+    {
+      "modeId": "iteration",
+      "requirementRef": "sha256:b2781604df7153365f6fdb0dfefe40cb41190f8a6243155b88b4e17237e5be57",
+      "requirementDigest": "sha256:b2781604df7153365f6fdb0dfefe40cb41190f8a6243155b88b4e17237e5be57",
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:acacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacac"]
+    },
+    {
+      "modeId": "parallel_execution",
+      "requirementRef": "sha256:b2781604df7153365f6fdb0dfefe40cb41190f8a6243155b88b4e17237e5be57",
+      "requirementDigest": "sha256:b2781604df7153365f6fdb0dfefe40cb41190f8a6243155b88b4e17237e5be57",
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:adadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadad"]
+    },
+    {
+      "modeId": "complex_task",
+      "requirementRef": "sha256:b2781604df7153365f6fdb0dfefe40cb41190f8a6243155b88b4e17237e5be57",
+      "requirementDigest": "sha256:b2781604df7153365f6fdb0dfefe40cb41190f8a6243155b88b4e17237e5be57",
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:aeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeae"]
+    },
+    {
+      "modeId": "long_time_orchestration",
+      "requirementRef": "sha256:b2781604df7153365f6fdb0dfefe40cb41190f8a6243155b88b4e17237e5be57",
+      "requirementDigest": "sha256:b2781604df7153365f6fdb0dfefe40cb41190f8a6243155b88b4e17237e5be57",
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:afafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafaf"]
+    }
+  ],
+  "domainParity": [
+    {
+      "domainId": "architecture_language_and_boundaries",
+      "requiredRuleRevision": "sha256:b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1",
+      "requiredContextRevision": "sha256:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+      "providedContractRefs": [
+        "sha256:d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1"
+      ],
+      "consumedContractRefs": [
+        "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+      ],
+      "expectedConsumer": "runtime_adapter",
+      "observedConsumer": null,
+      "applicationDecisionRef": null,
+      "outputRef": null,
+      "validationRef": null,
+      "acceptanceRef": null,
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1"]
+    },
+    {
+      "domainId": "knowledge_context_and_evidence",
+      "requiredRuleRevision": "sha256:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+      "requiredContextRevision": "sha256:c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2",
+      "providedContractRefs": [
+        "sha256:d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2"
+      ],
+      "consumedContractRefs": [
+        "sha256:e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2"
+      ],
+      "expectedConsumer": "runtime_adapter",
+      "observedConsumer": null,
+      "applicationDecisionRef": null,
+      "outputRef": null,
+      "validationRef": null,
+      "acceptanceRef": null,
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2"]
+    },
+    {
+      "domainId": "routing_and_pattern_selection",
+      "requiredRuleRevision": "sha256:b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3",
+      "requiredContextRevision": "sha256:c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+      "providedContractRefs": [
+        "sha256:d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3"
+      ],
+      "consumedContractRefs": [
+        "sha256:e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3"
+      ],
+      "expectedConsumer": "runtime_adapter",
+      "observedConsumer": null,
+      "applicationDecisionRef": null,
+      "outputRef": null,
+      "validationRef": null,
+      "acceptanceRef": null,
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3"]
+    },
+    {
+      "domainId": "workflow_loop_and_dynamic_composition",
+      "requiredRuleRevision": "sha256:b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4",
+      "requiredContextRevision": "sha256:c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4",
+      "providedContractRefs": [
+        "sha256:d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+      ],
+      "consumedContractRefs": [
+        "sha256:e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4"
+      ],
+      "expectedConsumer": "runtime_adapter",
+      "observedConsumer": null,
+      "applicationDecisionRef": null,
+      "outputRef": null,
+      "validationRef": null,
+      "acceptanceRef": null,
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4"]
+    },
+    {
+      "domainId": "agent_responsibility_and_instruction_quality",
+      "requiredRuleRevision": "sha256:b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5",
+      "requiredContextRevision": "sha256:c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5",
+      "providedContractRefs": [
+        "sha256:d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5"
+      ],
+      "consumedContractRefs": [
+        "sha256:e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5"
+      ],
+      "expectedConsumer": "runtime_adapter",
+      "observedConsumer": null,
+      "applicationDecisionRef": null,
+      "outputRef": null,
+      "validationRef": null,
+      "acceptanceRef": null,
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5"]
+    },
+    {
+      "domainId": "authority_admission_and_assurance",
+      "requiredRuleRevision": "sha256:b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6",
+      "requiredContextRevision": "sha256:c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6",
+      "providedContractRefs": [
+        "sha256:d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6"
+      ],
+      "consumedContractRefs": [
+        "sha256:e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6"
+      ],
+      "expectedConsumer": "runtime_adapter",
+      "observedConsumer": null,
+      "applicationDecisionRef": null,
+      "outputRef": null,
+      "validationRef": null,
+      "acceptanceRef": null,
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6"]
+    },
+    {
+      "domainId": "runtime_capability_tools_and_environment",
+      "requiredRuleRevision": "sha256:b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7",
+      "requiredContextRevision": "sha256:c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7",
+      "providedContractRefs": [
+        "sha256:d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7"
+      ],
+      "consumedContractRefs": [
+        "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      ],
+      "expectedConsumer": "runtime_adapter",
+      "observedConsumer": null,
+      "applicationDecisionRef": null,
+      "outputRef": null,
+      "validationRef": null,
+      "acceptanceRef": null,
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7"]
+    },
+    {
+      "domainId": "work_coordination_and_phase_control",
+      "requiredRuleRevision": "sha256:b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8",
+      "requiredContextRevision": "sha256:c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8",
+      "providedContractRefs": [
+        "sha256:d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8"
+      ],
+      "consumedContractRefs": [
+        "sha256:e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8"
+      ],
+      "expectedConsumer": "runtime_adapter",
+      "observedConsumer": null,
+      "applicationDecisionRef": null,
+      "outputRef": null,
+      "validationRef": null,
+      "acceptanceRef": null,
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8"]
+    },
+    {
+      "domainId": "execution_handoff_synthesis_and_review",
+      "requiredRuleRevision": "sha256:b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9",
+      "requiredContextRevision": "sha256:c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9",
+      "providedContractRefs": [
+        "sha256:d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9"
+      ],
+      "consumedContractRefs": [
+        "sha256:e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9"
+      ],
+      "expectedConsumer": "runtime_adapter",
+      "observedConsumer": null,
+      "applicationDecisionRef": null,
+      "outputRef": null,
+      "validationRef": null,
+      "acceptanceRef": null,
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9"]
+    },
+    {
+      "domainId": "runtime_state_lifecycle_and_recovery",
+      "requiredRuleRevision": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "requiredContextRevision": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "providedContractRefs": [
+        "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      ],
+      "consumedContractRefs": [
+        "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      ],
+      "expectedConsumer": "runtime_adapter",
+      "observedConsumer": null,
+      "applicationDecisionRef": null,
+      "outputRef": null,
+      "validationRef": null,
+      "acceptanceRef": null,
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"]
+    },
+    {
+      "domainId": "worktree_source_control_and_delivery",
+      "requiredRuleRevision": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "requiredContextRevision": "sha256:cbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcb",
+      "providedContractRefs": [
+        "sha256:dbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdb"
+      ],
+      "consumedContractRefs": [
+        "sha256:ebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebeb"
+      ],
+      "expectedConsumer": "runtime_adapter",
+      "observedConsumer": null,
+      "applicationDecisionRef": null,
+      "outputRef": null,
+      "validationRef": null,
+      "acceptanceRef": null,
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:fbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfb"]
+    },
+    {
+      "domainId": "artifact_memory_privacy_and_retention",
+      "requiredRuleRevision": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "requiredContextRevision": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "providedContractRefs": [
+        "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      ],
+      "consumedContractRefs": [
+        "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      ],
+      "expectedConsumer": "runtime_adapter",
+      "observedConsumer": null,
+      "applicationDecisionRef": null,
+      "outputRef": null,
+      "validationRef": null,
+      "acceptanceRef": null,
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"]
+    },
+    {
+      "domainId": "quality_gates_evaluation_and_promotion",
+      "requiredRuleRevision": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "requiredContextRevision": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "providedContractRefs": [
+        "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      ],
+      "consumedContractRefs": [
+        "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      ],
+      "expectedConsumer": "runtime_adapter",
+      "observedConsumer": null,
+      "applicationDecisionRef": null,
+      "outputRef": null,
+      "validationRef": null,
+      "acceptanceRef": null,
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"]
+    },
+    {
+      "domainId": "observability_feedback_and_improvement",
+      "requiredRuleRevision": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "requiredContextRevision": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "providedContractRefs": [
+        "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      ],
+      "consumedContractRefs": [
+        "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      ],
+      "expectedConsumer": "runtime_adapter",
+      "observedConsumer": null,
+      "applicationDecisionRef": null,
+      "outputRef": null,
+      "validationRef": null,
+      "acceptanceRef": null,
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"]
+    }
+  ],
+  "edgeParity": [
+    {
+      "from": "architecture_language_and_boundaries",
+      "relation": "constrains",
+      "to": "knowledge_context_and_evidence",
+      "providedContractRefs": [
+        "sha256:0101010101010101010101010101010101010101010101010101010101010101"
+      ],
+      "consumedContractRefs": [
+        "sha256:0202020202020202020202020202020202020202020202020202020202020202"
+      ],
+      "translationOwner": null,
+      "adapterRevision": null,
+      "requiredJoins": ["contract_translation"],
+      "observedJoins": [],
+      "missingJoins": ["contract_translation"],
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:0303030303030303030303030303030303030303030303030303030303030303"]
+    },
+    {
+      "from": "knowledge_context_and_evidence",
+      "relation": "informs",
+      "to": "routing_and_pattern_selection",
+      "providedContractRefs": [
+        "sha256:0404040404040404040404040404040404040404040404040404040404040404"
+      ],
+      "consumedContractRefs": [
+        "sha256:0505050505050505050505050505050505050505050505050505050505050505"
+      ],
+      "translationOwner": null,
+      "adapterRevision": null,
+      "requiredJoins": ["contract_translation"],
+      "observedJoins": [],
+      "missingJoins": ["contract_translation"],
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:0606060606060606060606060606060606060606060606060606060606060606"]
+    },
+    {
+      "from": "routing_and_pattern_selection",
+      "relation": "selects_candidate",
+      "to": "workflow_loop_and_dynamic_composition",
+      "providedContractRefs": [
+        "sha256:0707070707070707070707070707070707070707070707070707070707070707"
+      ],
+      "consumedContractRefs": [
+        "sha256:0808080808080808080808080808080808080808080808080808080808080808"
+      ],
+      "translationOwner": null,
+      "adapterRevision": null,
+      "requiredJoins": ["contract_translation"],
+      "observedJoins": [],
+      "missingJoins": ["contract_translation"],
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:0909090909090909090909090909090909090909090909090909090909090909"]
+    },
+    {
+      "from": "workflow_loop_and_dynamic_composition",
+      "relation": "binds",
+      "to": "agent_responsibility_and_instruction_quality",
+      "providedContractRefs": [
+        "sha256:1010101010101010101010101010101010101010101010101010101010101010"
+      ],
+      "consumedContractRefs": [
+        "sha256:1110111011101110111011101110111011101110111011101110111011101110"
+      ],
+      "translationOwner": null,
+      "adapterRevision": null,
+      "requiredJoins": ["contract_translation"],
+      "observedJoins": [],
+      "missingJoins": ["contract_translation"],
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:1212121212121212121212121212121212121212121212121212121212121212"]
+    },
+    {
+      "from": "authority_admission_and_assurance",
+      "relation": "gates",
+      "to": "runtime_capability_tools_and_environment",
+      "providedContractRefs": [
+        "sha256:1313131313131313131313131313131313131313131313131313131313131313"
+      ],
+      "consumedContractRefs": [
+        "sha256:1414141414141414141414141414141414141414141414141414141414141414"
+      ],
+      "translationOwner": null,
+      "adapterRevision": null,
+      "requiredJoins": ["contract_translation"],
+      "observedJoins": [],
+      "missingJoins": ["contract_translation"],
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:1515151515151515151515151515151515151515151515151515151515151515"]
+    },
+    {
+      "from": "work_coordination_and_phase_control",
+      "relation": "orders",
+      "to": "execution_handoff_synthesis_and_review",
+      "providedContractRefs": [
+        "sha256:1616161616161616161616161616161616161616161616161616161616161616"
+      ],
+      "consumedContractRefs": [
+        "sha256:1717171717171717171717171717171717171717171717171717171717171717"
+      ],
+      "translationOwner": null,
+      "adapterRevision": null,
+      "requiredJoins": ["contract_translation"],
+      "observedJoins": [],
+      "missingJoins": ["contract_translation"],
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:1818181818181818181818181818181818181818181818181818181818181818"]
+    },
+    {
+      "from": "runtime_capability_tools_and_environment",
+      "relation": "enables",
+      "to": "execution_handoff_synthesis_and_review",
+      "providedContractRefs": [
+        "sha256:1919191919191919191919191919191919191919191919191919191919191919"
+      ],
+      "consumedContractRefs": [
+        "sha256:2020202020202020202020202020202020202020202020202020202020202020"
+      ],
+      "translationOwner": null,
+      "adapterRevision": null,
+      "requiredJoins": ["contract_translation"],
+      "observedJoins": [],
+      "missingJoins": ["contract_translation"],
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:2121212121212121212121212121212121212121212121212121212121212121"]
+    },
+    {
+      "from": "execution_handoff_synthesis_and_review",
+      "relation": "produces_evidence",
+      "to": "runtime_state_lifecycle_and_recovery",
+      "providedContractRefs": [
+        "sha256:2221222122212221222122212221222122212221222122212221222122212221"
+      ],
+      "consumedContractRefs": [
+        "sha256:2323232323232323232323232323232323232323232323232323232323232323"
+      ],
+      "translationOwner": null,
+      "adapterRevision": null,
+      "requiredJoins": ["contract_translation"],
+      "observedJoins": [],
+      "missingJoins": ["contract_translation"],
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:2424242424242424242424242424242424242424242424242424242424242424"]
+    },
+    {
+      "from": "worktree_source_control_and_delivery",
+      "relation": "isolates",
+      "to": "execution_handoff_synthesis_and_review",
+      "providedContractRefs": [
+        "sha256:2525252525252525252525252525252525252525252525252525252525252525"
+      ],
+      "consumedContractRefs": [
+        "sha256:2626262626262626262626262626262626262626262626262626262626262626"
+      ],
+      "translationOwner": null,
+      "adapterRevision": null,
+      "requiredJoins": ["contract_translation"],
+      "observedJoins": [],
+      "missingJoins": ["contract_translation"],
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:2727272727272727272727272727272727272727272727272727272727272727"]
+    },
+    {
+      "from": "artifact_memory_privacy_and_retention",
+      "relation": "constrains",
+      "to": "knowledge_context_and_evidence",
+      "providedContractRefs": [
+        "sha256:2828282828282828282828282828282828282828282828282828282828282828"
+      ],
+      "consumedContractRefs": [
+        "sha256:2929292929292929292929292929292929292929292929292929292929292929"
+      ],
+      "translationOwner": null,
+      "adapterRevision": null,
+      "requiredJoins": ["contract_translation"],
+      "observedJoins": [],
+      "missingJoins": ["contract_translation"],
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:3030303030303030303030303030303030303030303030303030303030303030"]
+    },
+    {
+      "from": "quality_gates_evaluation_and_promotion",
+      "relation": "validates",
+      "to": "workflow_loop_and_dynamic_composition",
+      "providedContractRefs": [
+        "sha256:3131313131313131313131313131313131313131313131313131313131313131"
+      ],
+      "consumedContractRefs": [
+        "sha256:3232323232323232323232323232323232323232323232323232323232323232"
+      ],
+      "translationOwner": null,
+      "adapterRevision": null,
+      "requiredJoins": ["contract_translation"],
+      "observedJoins": [],
+      "missingJoins": ["contract_translation"],
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:3332333233323332333233323332333233323332333233323332333233323332"]
+    },
+    {
+      "from": "runtime_state_lifecycle_and_recovery",
+      "relation": "observed_by",
+      "to": "observability_feedback_and_improvement",
+      "providedContractRefs": [
+        "sha256:3434343434343434343434343434343434343434343434343434343434343434"
+      ],
+      "consumedContractRefs": [
+        "sha256:3535353535353535353535353535353535353535353535353535353535353535"
+      ],
+      "translationOwner": null,
+      "adapterRevision": null,
+      "requiredJoins": ["contract_translation"],
+      "observedJoins": [],
+      "missingJoins": ["contract_translation"],
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:3636363636363636363636363636363636363636363636363636363636363636"]
+    },
+    {
+      "from": "observability_feedback_and_improvement",
+      "relation": "feeds",
+      "to": "quality_gates_evaluation_and_promotion",
+      "providedContractRefs": [
+        "sha256:3737373737373737373737373737373737373737373737373737373737373737"
+      ],
+      "consumedContractRefs": [
+        "sha256:3838383838383838383838383838383838383838383838383838383838383838"
+      ],
+      "translationOwner": null,
+      "adapterRevision": null,
+      "requiredJoins": ["contract_translation"],
+      "observedJoins": [],
+      "missingJoins": ["contract_translation"],
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:3939393939393939393939393939393939393939393939393939393939393939"]
+    }
+  ],
+  "joinInventory": [
+    {
+      "joinId": "assessment_mode",
+      "critical": true,
+      "required": ["assessment_mode"],
+      "observed": ["assessment_mode"],
+      "missing": [],
+      "result": "exact",
+      "evidenceRefs": ["sha256:4141414141414141414141414141414141414141414141414141414141414141"]
+    },
+    {
+      "joinId": "mode_context",
+      "critical": true,
+      "required": ["mode_context"],
+      "observed": ["mode_context"],
+      "missing": [],
+      "result": "exact",
+      "evidenceRefs": ["sha256:4242424242424242424242424242424242424242424242424242424242424242"]
+    },
+    {
+      "joinId": "context_rule_materialization",
+      "critical": true,
+      "required": ["context_rule_materialization"],
+      "observed": [],
+      "missing": ["context_rule_materialization"],
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:4343434343434343434343434343434343434343434343434343434343434343"]
+    },
+    {
+      "joinId": "rule_effective_route",
+      "critical": true,
+      "required": ["rule_effective_route"],
+      "observed": [],
+      "missing": ["rule_effective_route"],
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:4443444344434443444344434443444344434443444344434443444344434443"]
+    },
+    {
+      "joinId": "effective_route_provider_write",
+      "critical": true,
+      "required": ["effective_route_provider_write"],
+      "observed": [],
+      "missing": ["effective_route_provider_write"],
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:4545454545454545454545454545454545454545454545454545454545454545"]
+    },
+    {
+      "joinId": "provider_write_readback",
+      "critical": true,
+      "required": ["provider_write_readback"],
+      "observed": [],
+      "missing": ["provider_write_readback"],
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:4646464646464646464646464646464646464646464646464646464646464646"]
+    },
+    {
+      "joinId": "provider_readback_output",
+      "critical": true,
+      "required": ["provider_readback_output"],
+      "observed": [],
+      "missing": ["provider_readback_output"],
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:4747474747474747474747474747474747474747474747474747474747474747"]
+    },
+    {
+      "joinId": "output_validation",
+      "critical": true,
+      "required": ["output_validation"],
+      "observed": ["output_validation"],
+      "missing": [],
+      "result": "exact",
+      "evidenceRefs": ["sha256:4848484848484848484848484848484848484848484848484848484848484848"]
+    },
+    {
+      "joinId": "validation_acceptance",
+      "critical": true,
+      "required": ["validation_acceptance"],
+      "observed": [],
+      "missing": ["validation_acceptance"],
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:4949494949494949494949494949494949494949494949494949494949494949"]
+    },
+    {
+      "joinId": "acceptance_handoff",
+      "critical": true,
+      "required": ["acceptance_handoff"],
+      "observed": [],
+      "missing": ["acceptance_handoff"],
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:5050505050505050505050505050505050505050505050505050505050505050"]
+    },
+    {
+      "joinId": "handoff_delivery",
+      "critical": true,
+      "required": ["handoff_delivery"],
+      "observed": [],
+      "missing": ["handoff_delivery"],
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:5151515151515151515151515151515151515151515151515151515151515151"]
+    },
+    {
+      "joinId": "delivery_settlement",
+      "critical": true,
+      "required": ["delivery_settlement"],
+      "observed": [],
+      "missing": ["delivery_settlement"],
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:5252525252525252525252525252525252525252525252525252525252525252"]
+    }
+  ],
+  "attribution": {
+    "causal": {
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:5353535353535353535353535353535353535353535353535353535353535353"]
+    },
+    "acceptedOutcome": {
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:5454545454545454545454545454545454545454545454545454545454545454"]
+    },
+    "efficiency": {
+      "result": "unavailable",
+      "evidenceRefs": ["sha256:5554555455545554555455545554555455545554555455545554555455545554"]
+    }
+  },
+  "liveFacts": [
+    {
+      "surface": "real_ingress",
+      "result": "real_ingress_unavailable",
+      "evidenceClass": "typed_unavailable",
+      "adapterRevision": null,
+      "eventIdentity": null,
+      "evidenceRefs": ["sha256:5656565656565656565656565656565656565656565656565656565656565656"]
+    },
+    {
+      "surface": "agent_runtime",
+      "result": "agent_runtime_unavailable",
+      "evidenceClass": "typed_unavailable",
+      "adapterRevision": null,
+      "eventIdentity": null,
+      "evidenceRefs": ["sha256:5757575757575757575757575757575757575757575757575757575757575757"]
+    },
+    {
+      "surface": "chat_gateway",
+      "result": "chat_gateway_unavailable",
+      "evidenceClass": "typed_unavailable",
+      "adapterRevision": null,
+      "eventIdentity": null,
+      "evidenceRefs": ["sha256:5858585858585858585858585858585858585858585858585858585858585858"]
+    },
+    {
+      "surface": "provider_write",
+      "result": "provider_write_unavailable",
+      "evidenceClass": "typed_unavailable",
+      "adapterRevision": null,
+      "eventIdentity": null,
+      "evidenceRefs": ["sha256:5959595959595959595959595959595959595959595959595959595959595959"]
+    },
+    {
+      "surface": "provider_readback",
+      "result": "provider_readback_unavailable",
+      "evidenceClass": "typed_unavailable",
+      "adapterRevision": null,
+      "eventIdentity": null,
+      "evidenceRefs": ["sha256:6060606060606060606060606060606060606060606060606060606060606060"]
+    },
+    {
+      "surface": "runtime_ledger",
+      "result": "runtime_ledger_unavailable",
+      "evidenceClass": "typed_unavailable",
+      "adapterRevision": null,
+      "eventIdentity": null,
+      "evidenceRefs": ["sha256:6161616161616161616161616161616161616161616161616161616161616161"]
+    },
+    {
+      "surface": "effective_route",
+      "result": "effective_route_unavailable",
+      "evidenceClass": "typed_unavailable",
+      "adapterRevision": null,
+      "eventIdentity": null,
+      "evidenceRefs": ["sha256:6262626262626262626262626262626262626262626262626262626262626262"]
+    },
+    {
+      "surface": "adjacent_plan_state",
+      "result": "adjacent_plan_state_unavailable",
+      "evidenceClass": "typed_unavailable",
+      "adapterRevision": null,
+      "eventIdentity": null,
+      "evidenceRefs": ["sha256:6363636363636363636363636363636363636363636363636363636363636363"]
+    },
+    {
+      "surface": "runtime_hold_disposition",
+      "result": "runtime_hold_disposition_unavailable",
+      "evidenceClass": "typed_unavailable",
+      "adapterRevision": null,
+      "eventIdentity": null,
+      "evidenceRefs": ["sha256:6464646464646464646464646464646464646464646464646464646464646464"]
+    }
+  ],
+  "providerEvidence": {
+    "result": "provider_write_unavailable",
+    "evidenceRefs": ["sha256:6565656565656565656565656565656565656565656565656565656565656565"]
+  },
+  "metricObservations": [
+    {
+      "metricId": "quality.runtime_parity_join_coverage_ratio",
+      "workloadCellRef": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "seriesRef": "sha256:6665666566656665666566656665666566656665666566656665666566656665",
+      "attributes": {
+        "observation_role": "candidate",
+        "source_kind": "fixture",
+        "outcome": "unavailable"
+      },
+      "value": 0.25,
+      "quality": "derived",
+      "evidenceRefs": ["sha256:6767676767676767676767676767676767676767676767676767676767676767"]
+    }
+  ],
+  "dataQualityFailures": [],
+  "comparableLoad": {
+    "comparisonResult": "exact",
+    "claim": "unavailable",
+    "baseline": {
+      "workloadFingerprint": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "requestCount": 8,
+      "observationWindow": {
+        "startedAt": "2026-08-23T08:00:00Z",
+        "endedAt": "2026-08-23T08:05:00Z"
+      },
+      "samplingPolicyRef": "sha256:6868686868686868686868686868686868686868686868686868686868686868",
+      "sourcePopulationRef": "sha256:6969696969696969696969696969696969696969696969696969696969696969",
+      "metricPayloadBytes": 4096,
+      "traceEvidencePayloadBytes": 8192,
+      "exporterCpuMs": 12.5,
+      "peakRssBytes": 1048576,
+      "writeLatencyMs": {
+        "result": "provider_write_unavailable"
+      },
+      "readbackLatencyMs": {
+        "result": "provider_readback_unavailable"
+      },
+      "operatorQueryCount": 5,
+      "operatorQueryStepCount": 12,
+      "operatorQueryElapsedMs": 40.5,
+      "observedSeries": 1,
+      "attributeCount": 3,
+      "maximumValuesPerAttribute": 1,
+      "requiredJoinCount": 12,
+      "observedJoinCount": 3,
+      "missingJoinCount": 9,
+      "overflowCount": 0,
+      "droppedCriticalJoinCount": 0,
+      "criticalJoinIds": [
+        "assessment_mode",
+        "mode_context",
+        "context_rule_materialization",
+        "rule_effective_route",
+        "effective_route_provider_write",
+        "provider_write_readback",
+        "provider_readback_output",
+        "output_validation",
+        "validation_acceptance",
+        "acceptance_handoff",
+        "handoff_delivery",
+        "delivery_settlement"
+      ]
+    },
+    "candidate": {
+      "workloadFingerprint": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "requestCount": 8,
+      "observationWindow": {
+        "startedAt": "2026-08-23T08:00:00Z",
+        "endedAt": "2026-08-23T08:05:00Z"
+      },
+      "samplingPolicyRef": "sha256:6868686868686868686868686868686868686868686868686868686868686868",
+      "sourcePopulationRef": "sha256:6969696969696969696969696969696969696969696969696969696969696969",
+      "metricPayloadBytes": 4608,
+      "traceEvidencePayloadBytes": 8448,
+      "exporterCpuMs": 13.0,
+      "peakRssBytes": 1114112,
+      "writeLatencyMs": {
+        "result": "provider_write_unavailable"
+      },
+      "readbackLatencyMs": {
+        "result": "provider_readback_unavailable"
+      },
+      "operatorQueryCount": 4,
+      "operatorQueryStepCount": 10,
+      "operatorQueryElapsedMs": 36.0,
+      "observedSeries": 1,
+      "attributeCount": 3,
+      "maximumValuesPerAttribute": 1,
+      "requiredJoinCount": 12,
+      "observedJoinCount": 3,
+      "missingJoinCount": 9,
+      "overflowCount": 0,
+      "droppedCriticalJoinCount": 0,
+      "criticalJoinIds": [
+        "assessment_mode",
+        "mode_context",
+        "context_rule_materialization",
+        "rule_effective_route",
+        "effective_route_provider_write",
+        "provider_write_readback",
+        "provider_readback_output",
+        "output_validation",
+        "validation_acceptance",
+        "acceptance_handoff",
+        "handoff_delivery",
+        "delivery_settlement"
+      ]
+    }
+  },
+  "limitations": [
+    "offline_fixture_only",
+    "runtime_hold_preserved",
+    "provider_unavailable",
+    "effective_route_unavailable"
+  ],
+  "stopFindings": ["live_runtime_observation_not_authorized", "runtime_hold_preserved"],
+  "handoffRefs": ["sha256:7070707070707070707070707070707070707070707070707070707070707070"],
+  "privacy": {
+    "classification": "content_free_opaque_refs",
+    "containsSensitiveData": false,
+    "highCardinalityRefsExternalized": true,
+    "excludedContent": [
+      "prompt_bodies",
+      "transcripts",
+      "private_reasoning",
+      "credentials",
+      "secrets",
+      "source_contents",
+      "runtime_handles"
+    ]
+  },
+  "authorityEffect": "none"
+}

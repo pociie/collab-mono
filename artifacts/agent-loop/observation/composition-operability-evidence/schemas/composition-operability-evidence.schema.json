@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://agent-loop/observation/composition-operability-evidence/v1",
+  "title": "Composition Operability Evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "evidenceId",
+    "status",
+    "authorityEffect",
+    "scope",
+    "workingMemory",
+    "artifactSelection",
+    "topology",
+    "contributors",
+    "evaluation",
+    "settlement",
+    "privacy",
+    "sourceRefs",
+    "createdAt",
+    "digest"
+  ],
+  "properties": {
+    "kind": { "const": "composition-operability-evidence/v1" },
+    "schemaVersion": { "const": 1 },
+    "evidenceId": { "$ref": "#/$defs/ref" },
+    "status": { "enum": ["passed", "failed", "held"] },
+    "authorityEffect": { "const": "none" },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workspaceRef",
+        "sourceNamespaceRef",
+        "objectiveRevision",
+        "sessionRef",
+        "runRef",
+        "worktreeRef",
+        "workflowRef",
+        "workflowRevision",
+        "componentCompositionRef",
+        "componentCompositionRevision"
+      ],
+      "properties": {
+        "workspaceRef": { "$ref": "#/$defs/ref" },
+        "sourceNamespaceRef": { "$ref": "#/$defs/ref" },
+        "objectiveRevision": { "$ref": "#/$defs/string" },
+        "sessionRef": { "$ref": "#/$defs/ref" },
+        "runRef": { "$ref": "#/$defs/ref" },
+        "worktreeRef": { "$ref": "#/$defs/ref" },
+        "workflowRef": { "$ref": "#/$defs/ref" },
+        "workflowRevision": { "$ref": "#/$defs/string" },
+        "componentCompositionRef": { "$ref": "#/$defs/ref" },
+        "componentCompositionRevision": { "$ref": "#/$defs/string" }
+      }
+    },
+    "workingMemory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bindingRef",
+        "namespaceRef",
+        "sessionCursor",
+        "checkpointRefs",
+        "retention",
+        "invalidation",
+        "digest"
+      ],
+      "properties": {
+        "bindingRef": { "$ref": "#/$defs/ref" },
+        "namespaceRef": { "$ref": "#/$defs/ref" },
+        "sessionCursor": { "$ref": "#/$defs/ref" },
+        "checkpointRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "retention": { "$ref": "#/$defs/string" },
+        "invalidation": { "$ref": "#/$defs/nonEmptyStrings" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "artifactSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selectorRef", "selectedRefs", "rejectedRefs", "residualGapRefs", "digest"],
+      "properties": {
+        "selectorRef": { "$ref": "#/$defs/ref" },
+        "selectedRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "rejectedRefs": { "$ref": "#/$defs/refs" },
+        "residualGapRefs": { "$ref": "#/$defs/refs" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "topology": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workflowPatternRef",
+        "workflowPatternId",
+        "coordinationPolicyRef",
+        "agentArchitectureRef",
+        "agentSwarmRef",
+        "patternQualificationRef",
+        "swarmExtractionRef",
+        "topologySelectionRef",
+        "coordinationPlanRef",
+        "coordinationClosureRef",
+        "workflowFrontierRef"
+      ],
+      "properties": {
+        "workflowPatternRef": { "$ref": "#/$defs/ref" },
+        "workflowPatternId": {
+          "enum": [
+            "pipeline",
+            "fan_out_fan_in",
+            "expert_pool",
+            "generator_validator",
+            "supervisor",
+            "hierarchical_delegation"
+          ]
+        },
+        "coordinationPolicyRef": { "$ref": "#/$defs/ref" },
+        "agentArchitectureRef": { "$ref": "#/$defs/ref" },
+        "agentSwarmRef": { "$ref": "#/$defs/ref" },
+        "patternQualificationRef": { "$ref": "#/$defs/ref" },
+        "swarmExtractionRef": { "$ref": "#/$defs/ref" },
+        "topologySelectionRef": { "$ref": "#/$defs/ref" },
+        "coordinationPlanRef": { "$ref": "#/$defs/ref" },
+        "coordinationClosureRef": { "$ref": "#/$defs/ref" },
+        "workflowFrontierRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "contributors": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "taskRef",
+          "dispatchRef",
+          "roleId",
+          "profileRef",
+          "packetState",
+          "settlementState",
+          "evidenceRefs",
+          "digest"
+        ],
+        "properties": {
+          "taskRef": { "$ref": "#/$defs/ref" },
+          "dispatchRef": { "$ref": "#/$defs/ref" },
+          "roleId": { "$ref": "#/$defs/id" },
+          "profileRef": { "$ref": "#/$defs/ref" },
+          "packetState": {
+            "enum": ["accepted", "rejected", "deferred", "dissenting", "unresolved"]
+          },
+          "settlementState": { "enum": ["settled", "held"] },
+          "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+          "digest": { "$ref": "#/$defs/digest" }
+        }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profileRef", "dimensions", "aggregation", "rootReward", "failureClasses"],
+      "properties": {
+        "profileRef": { "$ref": "#/$defs/ref" },
+        "dimensions": {
+          "type": "array",
+          "minItems": 7,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "status", "evidenceRefs"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "status": { "enum": ["pass", "fail", "unknown"] },
+              "evidenceRefs": { "$ref": "#/$defs/refs" }
+            }
+          }
+        },
+        "aggregation": { "const": "all_pass" },
+        "rootReward": { "enum": [0, 1] },
+        "failureClasses": { "$ref": "#/$defs/strings" }
+      }
+    },
+    "settlement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resourceRefs", "reconciliationRef", "state"],
+      "properties": {
+        "resourceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "reconciliationRef": { "$ref": "#/$defs/ref" },
+        "state": { "enum": ["complete", "held"] }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["metadataOnly", "prohibitedContentAbsent", "contentEvidenceRefs"],
+      "properties": {
+        "metadataOnly": { "const": true },
+        "prohibitedContentAbsent": { "const": true },
+        "contentEvidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "sourceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "digest": { "$ref": "#/$defs/digest" },
+    "supersedesEvidenceRef": { "$ref": "#/$defs/ref" }
+  },
+  "$defs": {
+    "string": { "type": "string", "minLength": 1 },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*\\\\).+$"
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "strings": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/string" } },
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/string" }
+    },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    }
+  }
+}

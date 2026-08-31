@@ -1,0 +1,28 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:loop-assurance:inspect-loop-conformance",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/inspection/loop-conformance-inspection/loop.yaml",
+  "statement": "Diagnose one exact reusable Loop revision and emit a reproducible conformance report without mutation, repair, acceptance, promotion, or runtime effect.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/inspection/loop-conformance-inspection/loop.yaml#port:inspection-request",
+    "artifacts/agent-loop/inspection/loop-conformance-inspection/loop.yaml#port:governance-baseline"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/inspection/loop-conformance-inspection/loop.yaml#port:conformance-report"
+  ],
+  "acceptanceCriteria": [
+    "the exact target Loop ref revision and governance baseline remain frozen",
+    "structure owner port role Gate Checker Hook settlement and limitation findings remain attributable",
+    "the report is deterministic report-only and grants no repair acceptance promotion or effect authority"
+  ],
+  "failureDispositions": ["hold", "emit_report_only_gap", "route_to_named_owner"],
+  "invalidationTriggers": [
+    "target_revision_change",
+    "governance_baseline_change",
+    "checker_change",
+    "report_digest_change"
+  ]
+}

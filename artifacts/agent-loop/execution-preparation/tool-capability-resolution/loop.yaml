@@ -1,0 +1,121 @@
+schema: agent-loop/v2
+id: execution-preparation-tool-capability-resolution
+revision: v2-report-only
+status: report_only
+authorityEffect: none
+domain: execution-preparation
+purposeClass: preparation
+purpose: Produce one least-capability tool binding candidate with exact effect and reconciliation boundaries, without invoking a capability or granting authority.
+governanceRef: artifacts/agent-loop/execution-preparation/tool-capability-resolution/governance.md
+
+requirementRefs:
+  - artifacts/agent-loop/execution-preparation/tool-capability-resolution/requirements/tool-capability-resolution.requirement.json
+policyRefs:
+  - artifacts/agent-loop/execution-preparation/tool-capability-resolution/policy/tool-capability-selection.policy.json
+skillRefs:
+  - artifacts/agent-loop/execution-preparation/tool-capability-resolution/skill/resolve-tool-capability/SKILL.md
+
+agentArchitectureRef: artifacts/agents/execution-preparation/architectures/focused-preparation-generator-validator.json
+agentBindings:
+  - roleId: preparation-curator
+    profileRef: artifacts/agents/execution-preparation/agents/execution-preparation-curator.yaml
+    responsibility: Resolve least capability, exact target, effect, adapter observation, authority demand, reconciliation, and fallback.
+    nonAuthority: [tool_invocation, permission, approval, effect, provider_guarantee]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml#port:tool-binding-candidate,
+      ]
+  - roleId: preparation-validator
+    profileRef: artifacts/agents/execution-preparation/agents/execution-preparation-validator.yaml
+    responsibility: Independently validate capability sufficiency, exact target, effect controls, freshness, fallback, and authority separation.
+    nonAuthority: [candidate_repair, tool_invocation, permission, acceptance]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml#port:tool-binding-candidate,
+      ]
+
+ports:
+  inputs:
+    - id: context-projection
+      payloadKind: context-projection/v2
+      requiredFields: [objective_revision, target_ref, included_claim_refs, unknowns, digest]
+      privacy: runtime_private
+  outputs:
+    - id: tool-binding-candidate
+      payloadKind: tool-binding-candidate/v1
+      requiredFields:
+        [
+          capability_ref,
+          target_ref,
+          effect_class,
+          owner_ref,
+          observation_ref,
+          freshness,
+          pre_read,
+          post_read,
+          idempotency,
+          authority_requirement,
+          fallback,
+          failure_policy,
+          digest,
+        ]
+      privacy: metadata_only
+
+localWorkflow:
+  entryStageId: classify-capability-demand
+  terminalStageIds: [settle-tool-binding]
+  stages:
+    - id: classify-capability-demand
+      responsibility: Bind required capability, exact target, effect intent, risk, and authority ceiling.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: resolve-tool-surface
+      responsibility: Select the least sufficient current tool surface and bind reconciliation and fallback behavior.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml#port:tool-binding-candidate,
+        ]
+      failurePolicy: typed_fallback
+    - id: validate-tool-binding
+      responsibility: Independently validate target, freshness, effect, idempotency, fallback, and authority separation.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml#port:tool-binding-candidate,
+        ]
+      failurePolicy: hold
+    - id: settle-tool-binding
+      responsibility: Emit an eligible, fallback, unavailable, held, or stopped binding candidate without invocation.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml#port:tool-binding-candidate,
+        ]
+      failurePolicy: hold
+  edges:
+    - { from: classify-capability-demand, to: resolve-tool-surface }
+    - { from: resolve-tool-surface, to: validate-tool-binding }
+    - { from: validate-tool-binding, to: settle-tool-binding }
+  checkpointStageIds: [resolve-tool-surface]
+  maxIterations: 2
+  recoveryPolicy: re_resolve_only_after_target_capability_authority_or_observation_change
+
+gateBindings:
+  - id: tool-readiness-after-validation
+    gateRef: artifacts/gates/execution-preparation/tool-readiness/gate.json
+    stageId: validate-tool-binding
+    timing: after
+    subjectRef: artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml#port:tool-binding-candidate
+
+completion:
+  requiredOutputPortRefs:
+    [
+      artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml#port:tool-binding-candidate,
+    ]
+  settlementPolicy: preserve_selected_rejected_unavailable_and_fallback_capability_dispositions_without_effect_attempts
+  unresolvedPolicy: hold
+
+guardrails:
+  - no_package_semantic_owner
+  - no_capability_as_authority
+  - no_availability_as_permission
+  - no_unknown_effect_retry
+  - no_provider_command_secret_or_runtime_handle_in_source

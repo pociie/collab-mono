@@ -1,0 +1,60 @@
+{
+  "kind": "loop-architecture-component-compliance/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/execution-routing/component.json",
+  "status": "active",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "requiredInputPortIds": ["requirement-context-decision", "work-request", "compound-work-request"],
+  "requiredOutputPortIds": ["route-decision", "mode-journey-decision"],
+  "requiredArtifactPortIds": [
+    "routing-pattern",
+    "route-resolution-algorithm",
+    "compound-mode-journey-algorithm",
+    "route-trace-validator"
+  ],
+  "localAlgorithmRefs": [
+    "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/algorithm.json",
+    "artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/algorithm.json"
+  ],
+  "requiredAlgorithmChecks": [
+    "exact_expected_output",
+    "repeatability",
+    "input_immutability",
+    "typed_negative_cases",
+    "schema_conformance",
+    "research_traceability"
+  ],
+  "invariants": [
+    "routing consumes one resolved requirement-context decision digest and does not own raw-message interpretation",
+    "the requirement-context decision is produced by the pattern-independent Meta Loop and remains applicable at direct Agent, human-Agent, assignment, handoff, contribution, aggregation, reassessment, and final-response boundaries outside routing",
+    "route selection precedes Agent Architecture and Agent Swarm selection",
+    "missing and conflicting facts remain explicit",
+    "non-compensatory blockers cannot be offset by structural cost",
+    "follow-up routing preserves an active parent obligation across same-session and cross-session boundaries",
+    "lower-scope follow-ups are emitted as bounded segment candidates instead of implicit demotions",
+    "execution surface and worker count do not replace semantic contribution evidence",
+    "business-data aggregation does not become execution-topology aggregate without separately owned material contributions",
+    "responsibility classes, validation activities, input files, and implementation steps do not become contribution owners",
+    "investigation requires information acquisition rather than read-only effect alone",
+    "criteria evaluation routes by bounded, iterative, or multi-contribution structure rather than to investigation",
+    "orchestration defers Workflow-pattern, Agent Architecture and Agent Swarm, and coordination-policy selection to their owning Components",
+    "a compound user instruction is routed as bounded requirement scopes with one effective primary mode rather than a blended multi-mode authority",
+    "every typed obligation in an ordered compound instruction receives an exact route or dependency hold and a selected scope receives its own Mode Reasoning envelope requirement",
+    "compatible lower-mode responsibilities remain explicit nested segment candidates while a higher or incompatible responsibility requires an evidence-backed sequential transition",
+    "continuity evidence is a sanitized portable projection and never a tracked prompt or transcript",
+    "routing grants no execution or effect authority"
+  ],
+  "prohibitedResponsibilities": [
+    "extract or reconcile requirements, Ubiquitous Language, Bounded Context, Context Map translation, or receiver acknowledgement from a raw message",
+    "act as the universal semantic-boundary owner for Agent-to-Agent or human-Agent communication",
+    "select or define Agent roles and Agent Swarm members",
+    "select fan-out/fan-in or any other Workflow pattern from the orchestration mode label alone",
+    "admit instructions, capabilities, authority, or effects",
+    "call providers or retain runtime request state",
+    "store raw prompts, transcripts, local session paths, or replayable provider handles"
+  ],
+  "failureDisposition": "require_context",
+  "packageDependencyAllowed": false,
+  "runtimeStateStored": false
+}

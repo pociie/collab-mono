@@ -41,7 +41,7 @@ If the implementation requires a public contract change, aggregate ownership cha
 작업을 시작할 때에는 다음 순서를 고정한다.
 
 1. [domain-collaboration-refactor skill](../../skills/domain-collaboration-refactor/SKILL.md)을 읽는다.
-2. [domain-collaboration-refactor process](../../skills/domain-collaboration-refactor/references/process.md)를 읽는다.
+2. [domain-collaboration-refactor process](../../../artifacts/agents/refactor/skill/domain-collaboration-refactor/references/process.md)를 읽는다.
 3. [agent-runtime-responsibility-boundary.md](./agent-runtime-responsibility-boundary.md)에서 책임 경계와 bounded context 후보를 확인한다.
 4. [agent-runtime-domain-collaboration-interface-draft.md](./agent-runtime-domain-collaboration-interface-draft.md)에서 aggregate, policy, domain service, factory 코드 패턴을 확인한다.
 5. 현재 변경하려는 application/use-case/helper가 어떤 externally visible runtime capability를 만족하는지 먼저 분류한다.
@@ -55,20 +55,20 @@ If the implementation requires a public contract change, aggregate ownership cha
 리팩토링 대상은 현재 source object와 1대1로 매핑하지 않는다.
 먼저 `agent-runtime`이 외부에 제공해야 하는 runtime capability로 분류한다.
 
-| Capability | Meaning |
-|---|---|
-| Determine execution readiness | 현재 작업이 즉시 실행 가능한지, context, handoff, capability, trust, gate 측면에서 차단 요소가 있는지 판단한다. |
-| Prepare runtime execution package | 모델, SDK, CLI, workflow executor가 사용할 provider-neutral execution package를 준비한다. |
-| Resolve context deficiency | 실행 전 부족하거나 위험하거나 stale한 context를 reload, revision, reuse 관점에서 설명한다. |
-| Continue work across handoff | 이전 세션, 이전 context, 다른 agent handoff를 runtime material로 이어받는다. |
-| Establish execution configuration | agent capability, tool, skill, MCP, hook, sandbox, approval, output contract를 실행 설정으로 정합화한다. |
-| Choose collaboration shape | single-agent, companion-agent, dynamic multi-agent workflow 중 어떤 협력이 필요한지 evidence로 판단한다. |
-| Prepare workflow execution | dynamic workflow materialization, companion turn, sub-agent work package를 준비한다. |
-| Judge trust and governance | confidence, consensus, approval, review, negotiation, revision, block 여부를 gate로 표현한다. |
-| Execute provider-neutral run | provider detail과 분리된 run lifecycle, result validation, failure, retry, completion을 표현한다. |
-| Record runtime observation | SDK/CLI/driver event를 normalized timeline, trace, evidence trail로 기록한다. |
-| Evaluate quality | harness metric, heatmap, regression, finding, quality gate를 평가한다. |
-| Propose improvement | observation과 quality result를 바탕으로 proposal, apply, reject, rollback lifecycle을 표현한다. |
+| Capability                        | Meaning                                                                                                         |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Determine execution readiness     | 현재 작업이 즉시 실행 가능한지, context, handoff, capability, trust, gate 측면에서 차단 요소가 있는지 판단한다. |
+| Prepare runtime execution package | 모델, SDK, CLI, workflow executor가 사용할 provider-neutral execution package를 준비한다.                       |
+| Resolve context deficiency        | 실행 전 부족하거나 위험하거나 stale한 context를 reload, revision, reuse 관점에서 설명한다.                      |
+| Continue work across handoff      | 이전 세션, 이전 context, 다른 agent handoff를 runtime material로 이어받는다.                                    |
+| Establish execution configuration | agent capability, tool, skill, MCP, hook, sandbox, approval, output contract를 실행 설정으로 정합화한다.        |
+| Choose collaboration shape        | single-agent, companion-agent, dynamic multi-agent workflow 중 어떤 협력이 필요한지 evidence로 판단한다.        |
+| Prepare workflow execution        | dynamic workflow materialization, companion turn, sub-agent work package를 준비한다.                            |
+| Judge trust and governance        | confidence, consensus, approval, review, negotiation, revision, block 여부를 gate로 표현한다.                   |
+| Execute provider-neutral run      | provider detail과 분리된 run lifecycle, result validation, failure, retry, completion을 표현한다.               |
+| Record runtime observation        | SDK/CLI/driver event를 normalized timeline, trace, evidence trail로 기록한다.                                   |
+| Evaluate quality                  | harness metric, heatmap, regression, finding, quality gate를 평가한다.                                          |
+| Propose improvement               | observation과 quality result를 바탕으로 proposal, apply, reject, rollback lifecycle을 표현한다.                 |
 
 작업자는 현재 application helper가 위 capability 중 무엇을 지원하는지 먼저 적고, 그 다음 DDD 요소를 선택한다.
 
@@ -124,15 +124,15 @@ features/agent-runtime/application/use-cases/evaluate-handoff-evidence-gate-use-
 
 분류 결과는 다음 중 하나여야 한다.
 
-| Classification | Move direction |
-|---|---|
-| Aggregate lifecycle or invariant | Aggregate root method |
-| Owned entity behavior | Aggregate root method delegating to entity |
-| Permission, sufficiency, compatibility, trust, quality judgment | Policy returning a decision value object |
-| Multiple aggregate snapshots or policy results coordination | Domain service |
-| Root creation or rehydration | Factory |
-| Domain state to public output conversion | Application projector or read model |
-| Provider, SDK, CLI, MCP, filesystem, framework detail | Adapter, application projection, or composition |
+| Classification                                                  | Move direction                                  |
+| --------------------------------------------------------------- | ----------------------------------------------- |
+| Aggregate lifecycle or invariant                                | Aggregate root method                           |
+| Owned entity behavior                                           | Aggregate root method delegating to entity      |
+| Permission, sufficiency, compatibility, trust, quality judgment | Policy returning a decision value object        |
+| Multiple aggregate snapshots or policy results coordination     | Domain service                                  |
+| Root creation or rehydration                                    | Factory                                         |
+| Domain state to public output conversion                        | Application projector or read model             |
+| Provider, SDK, CLI, MCP, filesystem, framework detail           | Adapter, application projection, or composition |
 
 분류가 애매하면 코드를 옮기지 않고 classification note를 먼저 남긴다.
 
@@ -242,17 +242,17 @@ If a change is required, stop and describe:
 The current responsibility design is expressed through these bounded-context targets.
 They are ownership targets, not a command to move files mechanically.
 
-| Bounded context | Root aggregate | Main collaboration |
-|---|---|---|
-| Runtime Preparation | `RuntimePreparation` | Decide whether runtime work can become a prepared execution package. |
-| Runtime Material | `ContextPackage` | Load, inspect, reuse, reload, and revise runtime context or continuation material. |
-| Runtime Capability | `Configuration` | Establish safe tools, skills, MCP, hooks, sandbox, approval, output contract, and provider-neutral projection. |
-| Runtime Collaboration | `Collaboration` | Shape single-agent, companion-agent, or multi-agent cooperation. |
-| Runtime Governance | `Gate` | Decide proceed, pause, approval, review, revision, negotiation, or block states. |
-| Runtime Execution | `Run` | Represent provider-neutral execution lifecycle, result validation, failure, retry, and completion. |
-| Runtime Observation | `Timeline` | Normalize runtime events, trace records, evidence trails, and explanations. |
-| Runtime Quality | `Assessment` | Evaluate context engineering, workflow, tool use, output contract, handoff, and harness quality. |
-| Runtime Improvement | `Proposal` | Propose, review, apply, observe, reject, or roll back runtime engineering improvements. |
+| Bounded context       | Root aggregate       | Main collaboration                                                                                             |
+| --------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Runtime Preparation   | `RuntimePreparation` | Decide whether runtime work can become a prepared execution package.                                           |
+| Runtime Material      | `ContextPackage`     | Load, inspect, reuse, reload, and revise runtime context or continuation material.                             |
+| Runtime Capability    | `Configuration`      | Establish safe tools, skills, MCP, hooks, sandbox, approval, output contract, and provider-neutral projection. |
+| Runtime Collaboration | `Collaboration`      | Shape single-agent, companion-agent, or multi-agent cooperation.                                               |
+| Runtime Governance    | `Gate`               | Decide proceed, pause, approval, review, revision, negotiation, or block states.                               |
+| Runtime Execution     | `Run`                | Represent provider-neutral execution lifecycle, result validation, failure, retry, and completion.             |
+| Runtime Observation   | `Timeline`           | Normalize runtime events, trace records, evidence trails, and explanations.                                    |
+| Runtime Quality       | `Assessment`         | Evaluate context engineering, workflow, tool use, output contract, handoff, and harness quality.               |
+| Runtime Improvement   | `Proposal`           | Propose, review, apply, observe, reject, or roll back runtime engineering improvements.                        |
 
 ## Code Pattern Rules
 
@@ -292,7 +292,7 @@ private hasLoadedItem(itemRef: ContextItemRef): boolean {
 Avoid:
 
 ```ts
-if (!this.items.some((item) => item.ref().equals(loadRequest.itemRef()))) {
+if (!this.items.some(item => item.ref().equals(loadRequest.itemRef()))) {
   throw new Error('...');
 }
 ```
@@ -397,7 +397,7 @@ Before changing code, read the current modeling documents and use them as the re
 - [agent-runtime-responsibility-boundary.md](./agent-runtime-responsibility-boundary.md)
 - [agent-runtime-domain-collaboration-interface-draft.md](./agent-runtime-domain-collaboration-interface-draft.md)
 - [domain-collaboration-refactor skill](../../skills/domain-collaboration-refactor/SKILL.md)
-- [domain-collaboration-refactor process](../../skills/domain-collaboration-refactor/references/process.md)
+- [domain-collaboration-refactor process](../../../artifacts/agents/refactor/skill/domain-collaboration-refactor/references/process.md)
 
 The refactor should start from externally visible runtime use cases, not from the current source file names.
 When a current helper or application function is inspected, first ask which runtime capability it supports:
@@ -421,16 +421,16 @@ Inspect `features/agent-runtime/application` and `features/agent-runtime/domain`
 
 Classify each candidate:
 
-| Current behavior | Target |
-|---|---|
-| Owns lifecycle transition or invariant | Aggregate root method |
-| Mutates child state | Aggregate root method delegating to owned entity |
-| Judges sufficiency, compatibility, permission, risk, trust, quality, or eligibility | Policy |
-| Combines multiple aggregate snapshots or decisions | Domain service |
-| Creates or rehydrates a root | Factory |
-| Converts application DTOs into domain input | Application assembler |
-| Converts domain state into public output | Application projector/read model |
-| Touches SDK, CLI, MCP, filesystem, storage, provider, or framework details | Adapter or composition |
+| Current behavior                                                                    | Target                                           |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Owns lifecycle transition or invariant                                              | Aggregate root method                            |
+| Mutates child state                                                                 | Aggregate root method delegating to owned entity |
+| Judges sufficiency, compatibility, permission, risk, trust, quality, or eligibility | Policy                                           |
+| Combines multiple aggregate snapshots or decisions                                  | Domain service                                   |
+| Creates or rehydrates a root                                                        | Factory                                          |
+| Converts application DTOs into domain input                                         | Application assembler                            |
+| Converts domain state into public output                                            | Application projector/read model                 |
+| Touches SDK, CLI, MCP, filesystem, storage, provider, or framework details          | Adapter or composition                           |
 
 Current first-pass inspection should prioritize these files because they are known to contain runtime collaboration logic:
 

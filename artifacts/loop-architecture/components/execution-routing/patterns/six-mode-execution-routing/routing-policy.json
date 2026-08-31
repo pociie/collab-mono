@@ -1,0 +1,105 @@
+{
+  "kind": "architecture-pattern/v1",
+  "schemaVersion": 1,
+  "id": "architecture-pattern:six-mode-execution-routing",
+  "domain": "routing",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:loop-architecture-routing",
+  "componentRef": "artifacts/loop-architecture/components/execution-routing/component.json",
+  "purpose": "Classify a work request before selecting an execution architecture, preserving cross-turn and cross-session objective continuity for reassessment.",
+  "inputs": [
+    "exact request revision",
+    "known routing facts",
+    "sanitized request-continuity projection when the request is a follow-up",
+    "missing and conflicting facts"
+  ],
+  "outputs": [
+    "candidate segment mode and effective primary mode",
+    "continuity disposition",
+    "disqualified modes",
+    "reassessment triggers"
+  ],
+  "invariants": [
+    "routing precedes agent architecture selection",
+    "routing cannot grant authority or admit instructions",
+    "missing and conflicting facts remain explicit",
+    "a lower-scope follow-up does not demote or settle an active parent obligation",
+    "executor count does not substitute for semantic contribution shape",
+    "orchestration records the need to coordinate multiple material contributions but never selects fan-out/fan-in or another Agentic Architecture pattern",
+    "Workflow-pattern, Agent Architecture and Agent Swarm, and coordination-policy selection remain with their downstream Components",
+    "tracked routing evidence contains no raw prompt, transcript, local session path, or runtime handle"
+  ],
+  "failureStates": ["non-compensatory blocker", "no eligible mode", "untraceable request revision"],
+  "stopConditions": [
+    "one mode selected",
+    "context required",
+    "material change requires reassessment"
+  ],
+  "runtimeStateStored": false,
+  "compatibilityRefs": [
+    "artifacts/agent-loop/meta/mode-aware-prompt-assistance/ai-execution-mode-operation-governance.md"
+  ],
+  "routing": {
+    "dimensionIds": [
+      "work_purpose",
+      "request_relation",
+      "history_coverage",
+      "session_boundary",
+      "prior_primary_mode",
+      "outer_obligation_state",
+      "prior_completion_evidence",
+      "effect_intent",
+      "output_shape",
+      "temporal_shape",
+      "contribution_shape",
+      "execution_surface",
+      "uncertainty",
+      "novelty",
+      "risk",
+      "reversibility",
+      "validation_separability",
+      "context_partitionability",
+      "capability_readiness",
+      "lifecycle_readiness"
+    ],
+    "decisionOrder": [
+      "resolve exact request, objective relation, and chronology coverage",
+      "resolve prior primary mode, completion evidence, and outer obligation",
+      "resolve effect and output boundary",
+      "resolve temporal and contribution shape",
+      "separate execution surface from material contribution shape",
+      "apply authority, capability, lifecycle, and instruction-admission blockers",
+      "select the smallest eligible candidate mode",
+      "preserve an active higher primary mode when the candidate is a legal bounded segment",
+      "record reassessment triggers"
+    ],
+    "nonCompensatoryBlockers": [
+      "missing ownership",
+      "missing capability",
+      "missing lifecycle readiness",
+      "incomplete or conflicting follow-up chronology",
+      "unverified prior settlement",
+      "unauthorized effect",
+      "unadmitted instruction"
+    ],
+    "eligibleOutcomeIds": [
+      "communication",
+      "investigation",
+      "single_task",
+      "loop",
+      "orchestration",
+      "session_control"
+    ],
+    "reassessmentTriggers": [
+      "purpose or requested effect changes",
+      "request relation or chronology coverage changes",
+      "prior completion evidence or outer obligation changes",
+      "dependency or contribution shape changes",
+      "execution surface changes the material contribution shape",
+      "capability or lifecycle readiness changes",
+      "risk, reversibility, or validation boundary changes"
+    ],
+    "algorithmRef": "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/algorithm.json"
+  }
+}

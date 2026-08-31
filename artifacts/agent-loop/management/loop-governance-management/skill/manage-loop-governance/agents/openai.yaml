@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Manage Loop Governance'
+  short_description: 'Resolve governance applicability and drift for reusable Loops'
+  default_prompt: 'Use $manage-loop-governance to bind exact Loop revisions, resolve source-owned rules and control strength, validate the governance baseline, and preserve exceptions and unresolved owners.'

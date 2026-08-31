@@ -1,0 +1,316 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:work-queue-coordination",
+  "cases": [
+    {
+      "id": "all-pending-a",
+      "equivalenceGroup": "all-pending",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 9,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "populationPlanRef": "evidence:population-plan",
+        "populationPlanSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "populationItemIds": ["item-1", "item-2", "item-3"],
+        "activeClaims": [],
+        "terminalReceipts": []
+      },
+      "expectedSha256": "42a1fe33e8f213999fc4f0abb706f15b45261e89c80dba971af4c0c3331442d0"
+    },
+    {
+      "id": "all-pending-b",
+      "equivalenceGroup": "all-pending",
+      "input": {
+        "terminalReceipts": [],
+        "activeClaims": [],
+        "populationItemIds": ["item-3", "item-1", "item-2"],
+        "populationPlanSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "populationPlanRef": "evidence:population-plan",
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eventCursor": 9,
+        "queueRevision": "queue-r1",
+        "queueId": "queue:hub"
+      },
+      "expectedSha256": "42a1fe33e8f213999fc4f0abb706f15b45261e89c80dba971af4c0c3331442d0"
+    },
+    {
+      "id": "one-terminal",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 9,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "populationPlanRef": "evidence:population-plan",
+        "populationPlanSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "populationItemIds": ["item-1", "item-2", "item-3"],
+        "activeClaims": [],
+        "terminalReceipts": [
+          {
+            "itemId": "item-1",
+            "laneId": "lane-1",
+            "claimWorkerRef": "worker-1",
+            "claimFrameworkRevision": "framework-r1",
+            "terminalReceiptRef": "evidence:terminal-1",
+            "terminalReceiptSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "itemTerminalStatus": "held",
+            "operationAttempted": false,
+            "attemptState": "admitted_not_started",
+            "wakeConditionRef": "evidence:wake",
+            "wakeConditionSha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          }
+        ]
+      },
+      "expectedSha256": "eacab9c0065a2489b9e09e4263572478563bb22a09cb4d630637179d42b55be0"
+    },
+    {
+      "id": "active-and-terminal",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 9,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "populationPlanRef": "evidence:population-plan",
+        "populationPlanSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "populationItemIds": ["item-1", "item-2", "item-3"],
+        "activeClaims": [
+          {
+            "itemId": "item-2",
+            "laneId": "lane-2",
+            "claimWorkerRef": "worker-2",
+            "claimFrameworkRevision": "framework-r1"
+          }
+        ],
+        "terminalReceipts": [
+          {
+            "itemId": "item-1",
+            "laneId": "lane-1",
+            "claimWorkerRef": "worker-1",
+            "claimFrameworkRevision": "framework-r1",
+            "terminalReceiptRef": "evidence:terminal-1",
+            "terminalReceiptSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "itemTerminalStatus": "completed",
+            "operationAttempted": true,
+            "attemptState": "finished",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          }
+        ]
+      },
+      "expectedSha256": "3de7f2ec880e14a4f94c5aab375c32cd08d58c7607e8df778043f56b4bc3fddb"
+    },
+    {
+      "id": "only-active-remains",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 9,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "populationPlanRef": "evidence:population-plan",
+        "populationPlanSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "populationItemIds": ["item-1", "item-2"],
+        "activeClaims": [
+          {
+            "itemId": "item-2",
+            "laneId": "lane-2",
+            "claimWorkerRef": "worker-2",
+            "claimFrameworkRevision": "framework-r1"
+          }
+        ],
+        "terminalReceipts": [
+          {
+            "itemId": "item-1",
+            "laneId": "lane-1",
+            "claimWorkerRef": "worker-1",
+            "claimFrameworkRevision": "framework-r1",
+            "terminalReceiptRef": "evidence:terminal-1",
+            "terminalReceiptSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "itemTerminalStatus": "completed",
+            "operationAttempted": true,
+            "attemptState": "finished",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          }
+        ]
+      },
+      "expectedSha256": "886f0f60375848ec0707a6355f53986ccccc29197a81b27b2a3a0cb348b8b458"
+    },
+    {
+      "id": "population-complete",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 9,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "populationPlanRef": "evidence:population-plan",
+        "populationPlanSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "populationItemIds": ["item-1", "item-2"],
+        "activeClaims": [],
+        "terminalReceipts": [
+          {
+            "itemId": "item-1",
+            "laneId": "lane-1",
+            "claimWorkerRef": "worker-1",
+            "claimFrameworkRevision": "framework-r1",
+            "terminalReceiptRef": "evidence:terminal-1",
+            "terminalReceiptSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "itemTerminalStatus": "completed",
+            "operationAttempted": true,
+            "attemptState": "finished",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          },
+          {
+            "itemId": "item-2",
+            "laneId": "lane-2",
+            "claimWorkerRef": "worker-2",
+            "claimFrameworkRevision": "framework-r1",
+            "terminalReceiptRef": "evidence:terminal-2",
+            "terminalReceiptSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "itemTerminalStatus": "failed",
+            "operationAttempted": true,
+            "attemptState": "aborted",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          }
+        ]
+      },
+      "expectedSha256": "1e70e5030903f46f6fd458ed659fac9c302e1f7580db5d1977c6f88a81a31daa"
+    },
+    {
+      "id": "receipt-outside-population-rejected",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 9,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "populationPlanRef": "evidence:population-plan",
+        "populationPlanSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "populationItemIds": ["item-1"],
+        "activeClaims": [],
+        "terminalReceipts": [
+          {
+            "itemId": "item-9",
+            "laneId": "lane-1",
+            "claimWorkerRef": "worker-1",
+            "claimFrameworkRevision": "framework-r1",
+            "terminalReceiptRef": "evidence:terminal-1",
+            "terminalReceiptSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "itemTerminalStatus": "held",
+            "operationAttempted": false,
+            "attemptState": "admitted_not_started",
+            "wakeConditionRef": "evidence:wake",
+            "wakeConditionSha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          }
+        ]
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "terminal receipt item is outside population"
+      }
+    },
+    {
+      "id": "receipt-reuse-rejected",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 9,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "populationPlanRef": "evidence:population-plan",
+        "populationPlanSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "populationItemIds": ["item-1", "item-2"],
+        "activeClaims": [],
+        "terminalReceipts": [
+          {
+            "itemId": "item-1",
+            "laneId": "lane-1",
+            "claimWorkerRef": "worker-1",
+            "claimFrameworkRevision": "framework-r1",
+            "terminalReceiptRef": "evidence:terminal-1",
+            "terminalReceiptSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "itemTerminalStatus": "completed",
+            "operationAttempted": true,
+            "attemptState": "finished",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          },
+          {
+            "itemId": "item-2",
+            "laneId": "lane-2",
+            "claimWorkerRef": "worker-2",
+            "claimFrameworkRevision": "framework-r1",
+            "terminalReceiptRef": "evidence:terminal-1",
+            "terminalReceiptSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "itemTerminalStatus": "held",
+            "operationAttempted": false,
+            "attemptState": "admitted_not_started",
+            "wakeConditionRef": "evidence:wake",
+            "wakeConditionSha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          }
+        ]
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "terminal receipt ref must be unique"
+      }
+    },
+    {
+      "id": "active-terminal-overlap-rejected",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 9,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "populationPlanRef": "evidence:population-plan",
+        "populationPlanSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "populationItemIds": ["item-1"],
+        "activeClaims": [
+          {
+            "itemId": "item-1",
+            "laneId": "lane-1",
+            "claimWorkerRef": "worker-1",
+            "claimFrameworkRevision": "framework-r1"
+          }
+        ],
+        "terminalReceipts": [
+          {
+            "itemId": "item-1",
+            "laneId": "lane-1",
+            "claimWorkerRef": "worker-1",
+            "claimFrameworkRevision": "framework-r1",
+            "terminalReceiptRef": "evidence:terminal-1",
+            "terminalReceiptSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "itemTerminalStatus": "held",
+            "operationAttempted": false,
+            "attemptState": "admitted_not_started",
+            "wakeConditionRef": "evidence:wake",
+            "wakeConditionSha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          }
+        ]
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "an item cannot be both active and terminal"
+      }
+    },
+    {
+      "id": "duplicate-population-rejected",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 9,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "populationPlanRef": "evidence:population-plan",
+        "populationPlanSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "populationItemIds": ["item-1", "item-1"],
+        "activeClaims": [],
+        "terminalReceipts": []
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "populationItemIds must be unique"
+      }
+    }
+  ]
+}

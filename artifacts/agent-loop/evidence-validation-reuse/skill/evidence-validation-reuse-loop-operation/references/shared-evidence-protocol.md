@@ -75,7 +75,7 @@ Run from the repository root with caller-owned paths:
 ```bash
 python3 artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/build_shared_evidence.py \
   --config path/to/source-config.json \
-  --output-root .collab.artifact/example-workstream \
+  --output-root .collab/artifacts/example-workstream \
   --run-id run-001 \
   --previous-snapshot path/to/previous-evidence-snapshot.json
 ```

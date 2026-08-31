@@ -135,8 +135,8 @@ non-authoritative review input.
 node artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/test_check_agent_review_architecture.cjs
 node artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/check_agent_review_architecture.cjs --pretty artifacts/loop-architecture/package/agent-review-architecture-contract/examples/multi-lens-review.example.json
 node artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/check_agent_review_architecture.cjs --pretty artifacts/loop-architecture/package/agent-review-architecture-contract/examples/panel-quorum.example.json
-python3 artifacts/loop-architecture/scripts/check_loop_package.py artifacts/agent-loop/operation/agent-review --strict
-python3 artifacts/loop-architecture/scripts/check_loop_skills.py artifacts/agent-loop/operation/agent-review --strict
+python3 artifacts/loop-architecture/scripts/check_loop_package.py artifacts/agent-loop/meta/agent-review --strict
+python3 artifacts/loop-architecture/scripts/check_loop_skills.py artifacts/agent-loop/meta/agent-review --strict
 python3 artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_operational_observation.py
 python3 artifacts/loop-architecture/package/harness-phase-contract/scripts/check_phase_plan_documents.py docs/plan/agent-operation/six-mode-prompt-routing-agent-architecture
 python3 artifacts/loop-architecture/scripts/check_loop_links.py docs/reference/operations/six-mode-prompt-routing-agent-architecture.md --strict

@@ -1,0 +1,40 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:execution-preparation:prepare-prompt-assistance",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml",
+  "statement": "Prepare a reference-only instruction envelope that binds one outcome, selected mode, minimal context, working-memory and tool boundaries, evaluation, budgets, retry, stop, privacy, and downstream owner without storing prompt text.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml#port:context-projection",
+    "artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml#port:working-memory-binding",
+    "artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml#port:tool-binding-candidate",
+    "artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml#port:mode-decision"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml#port:instruction-envelope"
+  ],
+  "acceptanceCriteria": [
+    "one objective and selected mode revision are bound with ordered instruction-layer refs",
+    "context, working-memory, tool, evaluation, budget, retry, stop, privacy, and downstream-owner refs are complete",
+    "the simplest eligible method is selected and every added method has activation and failure evidence",
+    "prompt bodies, messages, transcripts, private reasoning, credentials, and runtime handles are absent",
+    "the envelope grants no model, tool, execution, effect, acceptance, or settlement authority"
+  ],
+  "failureDispositions": [
+    "hold_for_missing_mode_or_input",
+    "emit_reference_only_gap",
+    "stop_on_privacy_or_authority_violation",
+    "replan_on_repeated_fingerprint"
+  ],
+  "invalidationTriggers": [
+    "objective_change",
+    "mode_change",
+    "context_change",
+    "working_memory_change",
+    "tool_binding_change",
+    "evaluation_change",
+    "budget_change"
+  ]
+}

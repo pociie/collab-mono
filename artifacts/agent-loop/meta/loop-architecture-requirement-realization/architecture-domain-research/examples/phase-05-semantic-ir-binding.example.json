@@ -1,0 +1,25 @@
+{
+  "kind": "architecture-domain-semantic-ir-work-item-binding/v1",
+  "status": "historical_example",
+  "authorityEffect": "none",
+  "expectedCommit": "7c2f509c844252f4850586c9d383ced76cf8617c",
+  "expectedTree": "d0f3fafe429ae3a6abc9503127f689d89f192637",
+  "expectedPhase00Digest": "sha256:fd6307d533ce88e4a276f06eff3878faacf24a374b3e1ad135f387beacedfcdf",
+  "expectedRuleSetDigest": "sha256:ff9fd11538055d6f09d9a671600bc8adfbdbb87ace9227d1e5fb6da5bf7024ab",
+  "expectedEdgeSetDigest": "sha256:258d22eb01ff7d38ceb7bacec81ceefe0eba1a5e731a4dbe1036948c0baddb63",
+  "expectedPhase00InventoryDigest": "sha256:b634dc175bd91600ef755a3b9e7738ffd903f0f8eb7bf43cc4c0a1684196099d",
+  "expectedPhase05AuthorizationDigest": "sha256:e0f2aaaa1ed7a39d2445a40ce3a142cb82d40f37d99fd60c08124318104b3fa0",
+  "expectedPhase05ReassessmentDigest": "sha256:2e6d9da323071db5f28b89562393dcf9019b2a56052eb1dedf543ae0128a2e69",
+  "expectedPhase05TransitionDigest": "sha256:646c0aad81af634d1a06cf6f5c0b0b151e41f3b659d1ec1f62d1b2b513db4f53",
+  "expectedCandidateRawDigest": "sha256:97305d8244bb8148a8722bbd8567cb280f03ef7aa7e0b8a4ee4587e45f82bbbf",
+  "expectedCandidateInternalDigest": "sha256:33dc4e18e10545bf74dae5ed40bf664e1d1b7368de21120cebc66719317756b1",
+  "acceptedPhase05Commit": "2fcf9c55723ca5bbc1e00756ed88c7ff749326c9",
+  "acceptedCheckerRef": "artifacts/loop-architecture/package/architecture-domain-research-contract/scripts/check_architecture_domain_semantic_ir.cjs",
+  "acceptedSchemaRef": "artifacts/loop-architecture/package/architecture-domain-research-contract/schemas/architecture-domain-semantic-ir.schema.json",
+  "requiredBindings": {
+    "catalog": "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-catalog.json",
+    "coverage": "artifacts/loop-architecture/package/architecture-domain-research-contract/vocabularies/architecture-domain-coverage-index.json",
+    "registry": "artifacts/loop-architecture/registry/loop-artifact-index.md",
+    "documentation": "artifacts/loop-architecture/package/documentation-surface-contract/vocabularies/documentation-surface-catalog.json"
+  }
+}

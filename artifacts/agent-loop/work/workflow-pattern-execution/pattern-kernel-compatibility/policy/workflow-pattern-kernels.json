@@ -1,0 +1,321 @@
+{
+  "kind": "workflow-pattern-kernel-registry/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "closedKernelSet": true,
+  "protectedInvariants": [
+    "authority_non_effect",
+    "selection_precedes_activation",
+    "validation_independence",
+    "acceptance_separation",
+    "monotonic_lifecycle",
+    "state_conditional_output_accounting",
+    "delivery_identity",
+    "resource_settlement"
+  ],
+  "kernels": [
+    {
+      "kernelId": "pipeline",
+      "label": "Pipeline",
+      "summary": "Ordered stages preserve output-to-input dependency and stop at the first invalid boundary.",
+      "configSchemaRef": "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/schemas/pattern-configs.schema.json#/$defs/pipeline",
+      "semanticValidatorId": "kernel.pipeline/v1",
+      "selectionProfile": {
+        "positiveSignals": ["ordered_dependency", "single_terminal_output"],
+        "disqualifiers": ["independent_lanes_serialized_without_reason"]
+      },
+      "lifecycleSemantics": {
+        "activation": "two_ordered_stages_and_explicit_edges",
+        "completion": "all_stages_terminal_stage_contract_satisfied",
+        "interruption": "checkpoint_completed_prefix",
+        "resume": "earliest_invalidated_stage"
+      },
+      "outputAccounting": {
+        "policyId": "accounting.pipeline/v1",
+        "requiredStates": ["present"],
+        "classificationStates": ["blocked", "failed"],
+        "requiresPresentOutputFor": ["completed", "accepted", "converged"]
+      },
+      "compatibleModeIds": [
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ],
+      "baselineDeliveryAdapterId": "delivery.pipeline.v2",
+      "responsibilitySlots": [
+        {
+          "slotId": "stage_owner",
+          "responsibilityClass": "contribution",
+          "cardinality": "one_or_more",
+          "separateFromSlotIds": ["validator"]
+        },
+        {
+          "slotId": "validator",
+          "responsibilityClass": "validation",
+          "cardinality": "exactly_one",
+          "separateFromSlotIds": ["stage_owner"]
+        },
+        {
+          "slotId": "delivery_owner",
+          "responsibilityClass": "integration",
+          "cardinality": "exactly_one",
+          "separateFromSlotIds": ["validator"]
+        }
+      ],
+      "canonicalV2ExampleRef": "artifacts/agent-loop/work/workflow-pattern-execution/examples/v2/pipeline.example.json"
+    },
+    {
+      "kernelId": "fan_out_fan_in",
+      "label": "Fan-out/Fan-in",
+      "summary": "Static independent lanes share immutable input and reconcile through one lossless fan-in.",
+      "configSchemaRef": "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/schemas/pattern-configs.schema.json#/$defs/fan_out_fan_in",
+      "semanticValidatorId": "kernel.fan_out_fan_in/v1",
+      "selectionProfile": {
+        "positiveSignals": ["multiple_independent", "shared_immutable_input", "aggregation_ready"],
+        "disqualifiers": ["missing_fan_in_owner", "semantic_write_conflict"]
+      },
+      "lifecycleSemantics": {
+        "activation": "two_independent_lanes_shared_input_and_rule",
+        "completion": "every_lane_classified_and_synthesis_present",
+        "interruption": "freeze_received_and_missing_lane_state",
+        "resume": "retry_invalid_lanes_then_replay_fan_in"
+      },
+      "outputAccounting": {
+        "policyId": "accounting.fan_out_fan_in/v1",
+        "requiredStates": ["present", "classified"],
+        "classificationStates": [
+          "rejected",
+          "deferred",
+          "blocked",
+          "failed",
+          "unresolved",
+          "undispatched"
+        ],
+        "requiresPresentOutputFor": ["synthesis"]
+      },
+      "compatibleModeIds": ["investigation", "orchestration"],
+      "baselineDeliveryAdapterId": "delivery.fan_out_fan_in.v2",
+      "responsibilitySlots": [
+        {
+          "slotId": "lane_owner",
+          "responsibilityClass": "contribution",
+          "cardinality": "two_or_more",
+          "separateFromSlotIds": ["fan_in_owner", "validator"]
+        },
+        {
+          "slotId": "fan_in_owner",
+          "responsibilityClass": "synthesis",
+          "cardinality": "exactly_one",
+          "separateFromSlotIds": ["lane_owner", "validator"]
+        },
+        {
+          "slotId": "validator",
+          "responsibilityClass": "validation",
+          "cardinality": "exactly_one",
+          "separateFromSlotIds": ["lane_owner", "fan_in_owner"]
+        }
+      ],
+      "canonicalV2ExampleRef": "artifacts/agent-loop/work/workflow-pattern-execution/examples/v2/fan-out-fan-in.example.json"
+    },
+    {
+      "kernelId": "expert_pool",
+      "label": "Expert Pool",
+      "summary": "A router selects one capability-distinct specialist and retains rejected route evidence.",
+      "configSchemaRef": "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/schemas/pattern-configs.schema.json#/$defs/expert_pool",
+      "semanticValidatorId": "kernel.expert_pool/v1",
+      "selectionProfile": {
+        "positiveSignals": ["capability_specific_branching", "specialist_route_needed"],
+        "disqualifiers": ["fake_specialization", "equivalent_parallel_work"]
+      },
+      "lifecycleSemantics": {
+        "activation": "two_candidates_and_selected_route_reason",
+        "completion": "selected_specialist_output_or_typed_route_failure",
+        "interruption": "preserve_route_and_fallback_state",
+        "resume": "router_or_selected_specialist_smallest_scope"
+      },
+      "outputAccounting": {
+        "policyId": "accounting.expert_pool/v1",
+        "requiredStates": ["present"],
+        "classificationStates": ["blocked", "failed"],
+        "requiresPresentOutputFor": ["completed", "accepted", "converged"]
+      },
+      "compatibleModeIds": [
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ],
+      "baselineDeliveryAdapterId": "delivery.expert_pool.v2",
+      "responsibilitySlots": [
+        {
+          "slotId": "router",
+          "responsibilityClass": "routing",
+          "cardinality": "exactly_one",
+          "separateFromSlotIds": ["specialist", "validator"]
+        },
+        {
+          "slotId": "specialist",
+          "responsibilityClass": "contribution",
+          "cardinality": "exactly_one",
+          "separateFromSlotIds": ["router", "validator"]
+        },
+        {
+          "slotId": "validator",
+          "responsibilityClass": "validation",
+          "cardinality": "exactly_one",
+          "separateFromSlotIds": ["router", "specialist"]
+        }
+      ],
+      "canonicalV2ExampleRef": "artifacts/agent-loop/work/workflow-pattern-execution/examples/v2/expert-pool.example.json"
+    },
+    {
+      "kernelId": "generator_validator",
+      "label": "Generator-Validator",
+      "summary": "A generator produces bounded revisions and a separate validator accepts or stops them.",
+      "configSchemaRef": "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/schemas/pattern-configs.schema.json#/$defs/generator_validator",
+      "semanticValidatorId": "kernel.generator_validator/v1",
+      "selectionProfile": {
+        "positiveSignals": ["independent_validation", "bounded_revision", "exact_criteria"],
+        "disqualifiers": ["self_validation", "unbounded_revision"]
+      },
+      "lifecycleSemantics": {
+        "activation": "separate_generator_validator_criteria_and_budget",
+        "completion": "accepted_attempt_or_bounded_rejected_or_blocked_close",
+        "interruption": "checkpoint_revision_budget_and_latest_decision",
+        "resume": "latest_accepted_base_and_bounded_feedback"
+      },
+      "outputAccounting": {
+        "policyId": "accounting.generator_validator/v1",
+        "requiredStates": ["present", "classified"],
+        "classificationStates": ["rejected", "blocked", "failed"],
+        "requiresPresentOutputFor": ["accepted", "converged"]
+      },
+      "compatibleModeIds": ["single_task", "loop", "orchestration", "session_control"],
+      "baselineDeliveryAdapterId": "delivery.generator_validator.v2",
+      "responsibilitySlots": [
+        {
+          "slotId": "generator",
+          "responsibilityClass": "contribution",
+          "cardinality": "exactly_one",
+          "separateFromSlotIds": ["validator"]
+        },
+        {
+          "slotId": "validator",
+          "responsibilityClass": "validation",
+          "cardinality": "exactly_one",
+          "separateFromSlotIds": ["generator", "delivery_owner"]
+        },
+        {
+          "slotId": "delivery_owner",
+          "responsibilityClass": "integration",
+          "cardinality": "exactly_one",
+          "separateFromSlotIds": ["validator"]
+        }
+      ],
+      "canonicalV2ExampleRef": "artifacts/agent-loop/work/workflow-pattern-execution/examples/v2/generator-validator.example.json"
+    },
+    {
+      "kernelId": "supervisor",
+      "label": "Supervisor",
+      "summary": "A supervisor dynamically assigns bounded work and freezes the discovered task set.",
+      "configSchemaRef": "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/schemas/pattern-configs.schema.json#/$defs/supervisor",
+      "semanticValidatorId": "kernel.supervisor/v1",
+      "selectionProfile": {
+        "positiveSignals": ["runtime_discovery", "dynamic_assignment"],
+        "disqualifiers": ["static_known_lanes", "unbounded_worker_creation"]
+      },
+      "lifecycleSemantics": {
+        "activation": "dynamic_rule_caps_interruption_and_aggregation_owner",
+        "completion": "frozen_task_set_fully_accounted_and_synthesized",
+        "interruption": "freeze_dynamic_task_set",
+        "resume": "recover_failed_tasks_then_replay_synthesis"
+      },
+      "outputAccounting": {
+        "policyId": "accounting.supervisor/v1",
+        "requiredStates": ["present", "classified"],
+        "classificationStates": ["cancelled", "blocked", "failed", "undispatched"],
+        "requiresPresentOutputFor": ["synthesis"]
+      },
+      "compatibleModeIds": ["orchestration"],
+      "baselineDeliveryAdapterId": "delivery.supervisor.v2",
+      "responsibilitySlots": [
+        {
+          "slotId": "supervisor",
+          "responsibilityClass": "coordination",
+          "cardinality": "exactly_one",
+          "separateFromSlotIds": ["worker", "validator"]
+        },
+        {
+          "slotId": "worker",
+          "responsibilityClass": "contribution",
+          "cardinality": "one_or_more",
+          "separateFromSlotIds": ["supervisor", "validator"]
+        },
+        {
+          "slotId": "validator",
+          "responsibilityClass": "validation",
+          "cardinality": "exactly_one",
+          "separateFromSlotIds": ["supervisor", "worker"]
+        }
+      ],
+      "canonicalV2ExampleRef": "artifacts/agent-loop/work/workflow-pattern-execution/examples/v2/supervisor.example.json"
+    },
+    {
+      "kernelId": "hierarchical_delegation",
+      "label": "Hierarchical Delegation",
+      "summary": "Nested non-overlapping ownership synthesizes locally before parent synthesis.",
+      "configSchemaRef": "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/schemas/pattern-configs.schema.json#/$defs/hierarchical_delegation",
+      "semanticValidatorId": "kernel.hierarchical_delegation/v1",
+      "selectionProfile": {
+        "positiveSignals": ["multi_level_ownership", "local_synthesis_required"],
+        "disqualifiers": ["lineage_only_hierarchy", "missing_escalation_rule"]
+      },
+      "lifecycleSemantics": {
+        "activation": "two_levels_non_overlapping_subareas_and_escalation",
+        "completion": "local_synthesis_each_level_then_root_synthesis",
+        "interruption": "checkpoint_leaf_subtree_parent_chain",
+        "resume": "smallest_invalid_subtree_then_ancestors"
+      },
+      "outputAccounting": {
+        "policyId": "accounting.hierarchical_delegation/v1",
+        "requiredStates": ["present"],
+        "classificationStates": ["blocked", "failed"],
+        "requiresPresentOutputFor": [
+          "local_synthesis",
+          "root_synthesis",
+          "completed",
+          "accepted",
+          "converged"
+        ]
+      },
+      "compatibleModeIds": ["orchestration"],
+      "baselineDeliveryAdapterId": "delivery.hierarchical_delegation.v2",
+      "responsibilitySlots": [
+        {
+          "slotId": "parent_lead",
+          "responsibilityClass": "synthesis",
+          "cardinality": "exactly_one",
+          "separateFromSlotIds": ["child_lead", "validator"]
+        },
+        {
+          "slotId": "child_lead",
+          "responsibilityClass": "contribution",
+          "cardinality": "one_or_more",
+          "separateFromSlotIds": ["parent_lead", "validator"]
+        },
+        {
+          "slotId": "validator",
+          "responsibilityClass": "validation",
+          "cardinality": "exactly_one",
+          "separateFromSlotIds": ["parent_lead", "child_lead"]
+        }
+      ],
+      "canonicalV2ExampleRef": "artifacts/agent-loop/work/workflow-pattern-execution/examples/v2/hierarchical-delegation.example.json"
+    }
+  ]
+}

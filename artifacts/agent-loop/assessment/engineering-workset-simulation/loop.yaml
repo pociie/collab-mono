@@ -1,0 +1,529 @@
+schema: agent-loop/v2
+id: assessment-engineering-workset-simulation
+revision: v1-report-only
+status: report_only
+authorityEffect: none
+domain: engineering-evaluation
+purposeClass: assessment
+purpose: Qualify and operate one bounded external engineering workset simulation while keeping provider mechanics outside reusable Artifact and Loop Architecture meaning.
+governanceRef: artifacts/agent-loop/assessment/engineering-workset-simulation/governance.md
+
+requirementRefs:
+  - artifacts/agent-loop/assessment/engineering-workset-simulation/requirements/operate-engineering-workset-simulation.requirement.json
+policyRefs:
+  - artifacts/agent-loop/assessment/engineering-workset-simulation/policy/engineering-workset-simulation.policy.json
+skillRefs:
+  - artifacts/agent-loop/assessment/engineering-workset-simulation/skill/operate-engineering-workset-simulation/SKILL.md
+pluginRefs:
+  - artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json
+
+agentArchitectureRef: artifacts/agents/evidence-governance/architectures/engineering-workset-structure-intervention.supervisor.json
+agentBindings:
+  - roleId: controller
+    profileRef: artifacts/agents/evidence-governance/agents/engineering-workset-structure-intervention-controller.yaml
+    responsibility: Coordinate the provider-neutral observe diagnose research reuse-first dynamic-compose validate resume and evaluate cycle while Subject agents retain their selected Architecture Swarm roles and task ownership.
+    nonAuthority:
+      [
+        subject_task_ownership,
+        private_reasoning_direction,
+        artifact_meaning,
+        benchmark_interpretation,
+        acceptance,
+        source_effect,
+      ]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:structure-intervention-decision,
+        artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-evidence,
+      ]
+  - roleId: structure-observer
+    profileRef: artifacts/agents/evidence-governance/agents/structural-operability-observer.yaml
+    responsibility: Observe whether the routed subject topology can express and operate communication aggregation recovery reassignment and settlement responsibilities.
+    nonAuthority:
+      [subject_direction, private_reasoning_access, gap_repair, acceptance, source_effect]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:structure-intervention-decision,
+      ]
+  - roleId: gap-diagnostician
+    profileRef: artifacts/agents/evidence-governance/agents/component-responsibility-diagnostician.yaml
+    responsibility: Classify observed responsibility representation communication coordination environment algorithm and settlement gaps and bind probable native owners.
+    nonAuthority:
+      [fact_invention, candidate_application, subject_direction, acceptance, source_effect]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:structure-intervention-decision,
+      ]
+  - roleId: context-researcher
+    profileRef: artifacts/agents/evidence-governance/agents/intervention-context-researcher.yaml
+    responsibility: Acquire a bounded current evidence packet for one typed gap while separating task-specific support from reusable-owner enrichment observations.
+    nonAuthority:
+      [
+        candidate_authorship,
+        source_mutation,
+        semantic_acceptance,
+        external_effect,
+        topology_evidence,
+      ]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:structure-intervention-decision,
+      ]
+  - roleId: representation-curator
+    profileRef: artifacts/agents/evidence-governance/agents/run-private-representation-curator.yaml
+    responsibility: Materialize one bounded run-private communication managed-file Workflow topology algorithm or environment candidate for independent validation.
+    nonAuthority:
+      [
+        tracked_source_mutation,
+        native_owner_redefinition,
+        subject_task_ownership,
+        acceptance,
+        promotion,
+      ]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:structure-intervention-decision,
+      ]
+  - roleId: intervention-validator
+    profileRef: artifacts/agents/evidence-governance/agents/intervention-outcome-validator.yaml
+    responsibility: Independently validate changed fingerprints protected criteria and baseline-versus-resumed operability before a subject retry is admitted.
+    nonAuthority:
+      [candidate_authorship, subject_execution, artifact_improvement, acceptance, promotion]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-evidence,
+      ]
+
+ports:
+  inputs:
+    - id: simulation-request
+      payloadKind: engineering-workset-simulation-request/v1
+      requiredFields:
+        [
+          objectiveRevision,
+          provider,
+          source,
+          license,
+          population,
+          environment,
+          verifier,
+          arms,
+          budget,
+          privacy,
+          digest,
+        ]
+      privacy: runtime_private
+    - id: working-memory-binding
+      payloadKind: working-memory-binding/v1
+      requiredFields:
+        [
+          objective_revision,
+          namespace_ref,
+          session_cursor,
+          memory_class_refs,
+          checkpoint_refs,
+          retention,
+          expiry,
+          invalidation,
+          digest,
+        ]
+      privacy: metadata_only
+    - id: subject-topology-operation-receipt
+      payloadKind: subject-topology-operation-receipt/v2
+      requiredFields:
+        [
+          receiptId,
+          requestRef,
+          requestDigest,
+          activation,
+          controller,
+          packets,
+          operation,
+          workflowExecutionRecordRef,
+          workflowExecutionRecordDigest,
+          settlement,
+          validation,
+          status,
+          authorityEffect,
+        ]
+      privacy: metadata_only
+  outputs:
+    - id: population-shard-plan
+      payloadKind: engineering-workset-population-shard-plan/v1
+      requiredFields:
+        [
+          populationRevision,
+          algorithm,
+          itemCount,
+          shardCount,
+          shardCounts,
+          assignments,
+          routingEffect,
+          topologySelectionEffect,
+          authorityEffect,
+        ]
+      privacy: metadata_only
+    - id: combination-workset-plan
+      payloadKind: engineering-workset-combination-plan/v1
+      requiredFields:
+        [
+          modeCount,
+          workflowPatternCount,
+          subjectSwarmCount,
+          unitCount,
+          classificationCounts,
+          laneCounts,
+          units,
+          controllerTopologySeparate,
+          authorityEffect,
+        ]
+      privacy: metadata_only
+    - id: workset-unit-qualification
+      payloadKind: engineering-workset-unit-qualification-decision/v1
+      requiredFields:
+        [
+          matrixUnitId,
+          classification,
+          topologyRequirement,
+          effectiveWorkflowPatternId,
+          selectedAgentArchitectureRef,
+          selectedAgentSwarmRef,
+          operationCapability,
+          modelTokenEligible,
+          sourceDecisionDigests,
+          controllerTopologySeparate,
+          authorityEffect,
+        ]
+      privacy: metadata_only
+    - id: provider-qualification
+      payloadKind: framework-capability-qualification/v1
+      requiredFields:
+        [qualificationId, tools, environment, criteria, privacy, cleanup, review, disposition]
+      privacy: metadata_only
+    - id: artifact-trial-observation
+      payloadKind: artifact-aware-harbor-trial-observation/v4
+      requiredFields:
+        [route, topology, consideredArtifacts, workflowSummary, validationSummary, authorityEffect]
+      privacy: metadata_only
+    - id: subject-topology-operation-observation
+      payloadKind: subject-topology-operation-observation/v1
+      requiredFields:
+        [
+          receiptRef,
+          receiptDigest,
+          receiptValidation,
+          activationStatus,
+          operationStatus,
+          observedEventFamilies,
+          controllerExcluded,
+          benchmarkVerifierExcluded,
+          contentBound,
+          limitationRefs,
+          authorityEffect,
+        ]
+      privacy: metadata_only
+    - id: quality-intervention-decision
+      payloadKind: engineering-workset-quality-intervention-decision/v1
+      requiredFields:
+        [
+          checkpoint,
+          trialFingerprint,
+          status,
+          topologyDisposition,
+          diagnosticCodes,
+          interventionTargetRefs,
+          privateReasoningRequired,
+          authorityEffect,
+        ]
+      privacy: metadata_only
+    - id: structure-intervention-decision
+      payloadKind: engineering-workset-structure-intervention-decision/v1
+      requiredFields:
+        [
+          matrixUnitId,
+          status,
+          nextAction,
+          interventionKind,
+          targetGapClasses,
+          remainingGapClasses,
+          nativeOwnerRefs,
+          controllerTopologySeparate,
+          subjectTopologyPreserved,
+          subjectAutonomyPreserved,
+          trackedSourceMutationAllowed,
+          privateReasoningRequired,
+          authorityEffect,
+        ]
+      privacy: metadata_only
+    - id: quality-obligation-amendment
+      payloadKind: engineering-workset-quality-obligation-amendment/v1
+      requiredFields:
+        [
+          amendmentId,
+          requestRevision,
+          subject,
+          trigger,
+          obligations,
+          delivery,
+          revision,
+          status,
+          authorityEffect,
+        ]
+      privacy: runtime_private
+    - id: simulation-evidence
+      payloadKind: engineering-workset-simulation-evidence/v1
+      requiredFields:
+        [
+          scope,
+          workingMemory,
+          provider,
+          population,
+          environment,
+          oracle,
+          arms,
+          trials,
+          outcomes,
+          failures,
+          privacy,
+          settlement,
+          digest,
+        ]
+      privacy: metadata_only
+
+localWorkflow:
+  entryStageId: freeze-request-and-population
+  terminalStageIds: [settle-simulation]
+  stages:
+    - id: freeze-request-and-population
+      responsibility: Bind the objective-scoped working-memory namespace and freeze the source license revision population task comparison budget and privacy identities before outcomes.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: qualify-provider-and-platform
+      responsibility: Qualify the selected provider adapter, installed versions, host architecture, every effective environment Agent verifier and step network policy, isolation, resource, and cleanup capabilities before environment construction.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:provider-qualification,
+        ]
+      failurePolicy: hold
+    - id: materialize-run-private-workset
+      responsibility: Materialize one operation-level digest-bound case-preserving population plan, deterministic tasks, neutral population-shard assignments, read-only reusable Artifact projections, and any validated non-topology run-private dynamic Artifact plan without allowing individual lanes to recanonicalize the population or infer routing or topology operation.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:population-shard-plan,
+          artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:combination-workset-plan,
+        ]
+      failurePolicy: hold
+    - id: qualify-workset-units
+      responsibility: Consume exact native route topology-requirement topology-selection operation-capability and semantic evidence for every candidate matrix unit; only an eligible decision may admit model tokens.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:workset-unit-qualification,
+        ]
+      failurePolicy: hold
+    - id: qualify-oracle-and-verifier
+      responsibility: Run every frozen Oracle and stop later model arms on any reward, error, timeout, leakage, or settlement failure.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: evaluate-observable-execution-readiness
+      responsibility: Apply protected-first route effort topology-operation and task-specific rubric checks at route resolution and before model execution without requesting private reasoning; the decision is diagnostic and grants no Subject-task authority.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:quality-intervention-decision,
+        ]
+      failurePolicy: bounded_recovery
+    - id: execute-admitted-arms
+      responsibility: Execute only predeclared model, requested-and-allowed reasoning profile, instruction, and projection arms under exact comparable environments; retain observed effective effort, token usage, cost, latency, or typed unavailability.
+      outputPortRefs: []
+      failurePolicy: bounded_recovery
+    - id: evaluate-in-flight-quality-and-transition
+      responsibility: At the first actual topology transition pre-aggregation or recovery boundary, apply the protected-first observable rubric, invoke native material-change and execution-shape decisions, and pass only a ready Architecture-plus-Swarm successor to bounded reallocation; if no material boundary occurs continue to post-execution without fabricating one.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:quality-intervention-decision,
+        ]
+      failurePolicy: bounded_recovery
+    - id: observe-structural-operability
+      responsibility: Consume and validate the native Work Loop Subject operation receipt after material mode topology membership frontier pre-aggregation recovery or reassignment changes, then project whether Component responsibilities were expressed and operated without creating Subject actors packets or private-reasoning instructions.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:subject-topology-operation-observation,
+        ]
+      failurePolicy: bounded_recovery
+    - id: represent-run-private-intervention
+      responsibility: When a gap is evidenced diagnose current provision, perform bounded research, exhaust qualified reusable coverage, resolve the residual gap through the Artifact Reuse Resolution Component, and independently validate one bounded run-private quality-obligation amendment communication managed-file Workflow topology algorithm or environment candidate while keeping Controller and Subject identities separate.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:structure-intervention-decision,
+          artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:quality-obligation-amendment,
+        ]
+      failurePolicy: bounded_recovery
+    - id: resume-changed-fingerprint-workset
+      responsibility: Resume autonomous subject agents only after an admitted recipient acknowledgement and independent validation of a changed quality-obligation or structural-intervention fingerprint while preserving the original failure candidate dissent and remaining gaps.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:structure-intervention-decision,
+        ]
+      failurePolicy: bounded_recovery
+    - id: evaluate-post-execution-quality
+      responsibility: Reapply the observable rubric after execution and require digest-bound operation evidence for every operated Architecture or Swarm claim.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:quality-intervention-decision,
+        ]
+      failurePolicy: bounded_recovery
+    - id: normalize-and-independently-review
+      responsibility: Normalize outcomes and classify failures while preserving benchmark and architecture evidence separation.
+      outputPortRefs:
+        - artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:artifact-trial-observation
+        - artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-evidence
+      failurePolicy: hold
+    - id: settle-simulation
+      responsibility: Sanitize portable evidence, bind the terminal result only to its exact frozen population item, derive remaining population progress through the Work Queue Coordination population-settlement algorithm, and reconcile every provider job trial container volume credential and temporary workset.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-evidence,
+        ]
+      failurePolicy: hold
+  edges:
+    - { from: freeze-request-and-population, to: qualify-provider-and-platform }
+    - { from: qualify-provider-and-platform, to: materialize-run-private-workset }
+    - { from: materialize-run-private-workset, to: qualify-workset-units }
+    - { from: qualify-workset-units, to: qualify-oracle-and-verifier }
+    - { from: qualify-oracle-and-verifier, to: evaluate-observable-execution-readiness }
+    - { from: evaluate-observable-execution-readiness, to: execute-admitted-arms }
+    - { from: execute-admitted-arms, to: evaluate-in-flight-quality-and-transition }
+    - { from: evaluate-in-flight-quality-and-transition, to: observe-structural-operability }
+    - { from: observe-structural-operability, to: represent-run-private-intervention }
+    - { from: represent-run-private-intervention, to: resume-changed-fingerprint-workset }
+    - { from: resume-changed-fingerprint-workset, to: evaluate-post-execution-quality }
+    - { from: evaluate-post-execution-quality, to: normalize-and-independently-review }
+    - { from: normalize-and-independently-review, to: settle-simulation }
+  checkpointStageIds:
+    [
+      qualify-provider-and-platform,
+      qualify-workset-units,
+      qualify-oracle-and-verifier,
+      evaluate-observable-execution-readiness,
+      evaluate-in-flight-quality-and-transition,
+      observe-structural-operability,
+      represent-run-private-intervention,
+      resume-changed-fingerprint-workset,
+      evaluate-post-execution-quality,
+      normalize-and-independently-review,
+    ]
+  maxIterations: 2
+  recoveryPolicy: retry_only_after_source_provider_platform_task_verifier_or_failure_fingerprint_change
+
+gateBindings: []
+checkerBindings:
+  - id: check-population-shard-plan
+    checkerRef: artifacts/agent-loop/assessment/engineering-workset-simulation/scripts/check_population_shard_plan.py
+    stageId: materialize-run-private-workset
+    timing: after
+    subjectRef: artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:population-shard-plan
+    evidenceKind: engineering-workset-population-shard-plan/v1
+    failurePolicy: hold
+  - id: check-combination-workset-plan
+    checkerRef: artifacts/agent-loop/assessment/engineering-workset-simulation/scripts/check_combination_workset_plan.py
+    stageId: materialize-run-private-workset
+    timing: after
+    subjectRef: artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:combination-workset-plan
+    evidenceKind: engineering-workset-combination-plan/v1
+    failurePolicy: hold
+  - id: check-workset-unit-qualification
+    checkerRef: artifacts/agent-loop/assessment/engineering-workset-simulation/scripts/check_workset_unit_qualification.py
+    stageId: qualify-workset-units
+    timing: after
+    subjectRef: artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:workset-unit-qualification
+    evidenceKind: engineering-workset-unit-qualification-decision/v1
+    failurePolicy: hold
+  - id: check-simulation-request
+    checkerRef: artifacts/agent-loop/assessment/engineering-workset-simulation/scripts/check_simulation_request.py
+    stageId: freeze-request-and-population
+    timing: before
+    subjectRef: artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-request
+    evidenceKind: engineering-workset-simulation-request/v1
+    failurePolicy: hold
+  - id: check-simulation-evidence
+    checkerRef: artifacts/agent-loop/assessment/engineering-workset-simulation/scripts/check_simulation_evidence.py
+    stageId: settle-simulation
+    timing: after
+    subjectRef: artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-evidence
+    evidenceKind: engineering-workset-simulation-evidence/v1
+    failurePolicy: hold
+  - id: check-observable-quality-intervention
+    checkerRef: artifacts/agent-loop/assessment/engineering-workset-simulation/scripts/check_quality_intervention.py
+    stageId: evaluate-post-execution-quality
+    timing: after
+    subjectRef: artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:quality-intervention-decision
+    evidenceKind: engineering-workset-quality-intervention-decision/v1
+    failurePolicy: hold
+  - id: check-pre-execution-quality-intervention
+    checkerRef: artifacts/agent-loop/assessment/engineering-workset-simulation/scripts/check_quality_intervention.py
+    stageId: evaluate-observable-execution-readiness
+    timing: after
+    subjectRef: artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:quality-intervention-decision
+    evidenceKind: engineering-workset-quality-intervention-decision/v1
+    failurePolicy: hold
+  - id: check-in-flight-quality-intervention
+    checkerRef: artifacts/agent-loop/assessment/engineering-workset-simulation/scripts/check_quality_intervention.py
+    stageId: evaluate-in-flight-quality-and-transition
+    timing: after
+    subjectRef: artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:quality-intervention-decision
+    evidenceKind: engineering-workset-quality-intervention-decision/v1
+    failurePolicy: hold
+  - id: check-adaptive-structure-intervention
+    checkerRef: artifacts/agent-loop/assessment/engineering-workset-simulation/scripts/check_structure_intervention.py
+    stageId: resume-changed-fingerprint-workset
+    timing: after
+    subjectRef: artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:structure-intervention-decision
+    evidenceKind: engineering-workset-structure-intervention-decision/v1
+    failurePolicy: hold
+  - id: check-quality-obligation-amendment
+    checkerRef: artifacts/agent-loop/assessment/engineering-workset-simulation/scripts/check_quality_obligation_amendment.py
+    stageId: represent-run-private-intervention
+    timing: after
+    subjectRef: artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:quality-obligation-amendment
+    evidenceKind: engineering-workset-quality-obligation-amendment/v1
+    failurePolicy: hold
+  - id: check-subject-topology-operation-receipt
+    checkerRef: artifacts/agent-loop/assessment/engineering-workset-simulation/scripts/check_subject_topology_operation_observation.py
+    stageId: observe-structural-operability
+    timing: before
+    subjectRef: artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:subject-topology-operation-receipt
+    evidenceKind: subject-topology-operation-receipt/v2
+    failurePolicy: hold
+
+completion:
+  requiredOutputPortRefs:
+    - artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:workset-unit-qualification
+    - artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:quality-intervention-decision
+    - artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:structure-intervention-decision
+    - artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-evidence
+  settlementPolicy: preserve_exact_provider_population_trial_failure_privacy_and_per_resource_dispositions
+  unresolvedPolicy: emit_report_only_gap
+
+guardrails:
+  - no_provider_as_artifact_or_architecture_owner
+  - no_lane_identity_or_stress_perspective_as_six_mode_route_evidence
+  - no_external_tool_context_as_harbor_provider_admission
+  - no_benchmark_reward_as_artifact_quality_or_acceptance
+  - no_post_outcome_population_filtering
+  - no_representative_sample_or_single_receipt_as_shard_or_population_disposition
+  - no_population_completion_without_one_exact_terminal_receipt_per_frozen_item
+  - no_model_arm_before_oracle_qualification
+  - no_environment_construction_before_platform_and_network_policy_preflight
+  - no_topology_model_arm_without_exact_selected_architecture_policy_optional_swarm_and_operation_capability_evidence
+  - no_model_arm_before_observable_quality_checkpoint
+  - no_private_reasoning_as_quality_checkpoint_input
+  - no_unbound_controller_message_as_subject_quality_obligation
+  - no_operated_topology_claim_without_digest_bound_operation_evidence
+  - no_simulation_owned_subject_actor_instantiation_or_packet_generation
+  - no_controller_event_as_subject_topology_operation_evidence
+  - no_controller_subject_topology_identity_collapse
+  - no_controller_prescribed_private_reasoning_trace
+  - no_resume_without_changed_validated_run_private_intervention_fingerprint
+  - no_runtime_or_authority_effect
+  - no_product_agent_runtime_or_chat_gateway_dependency
+  - no_prompt_transcript_hidden_verifier_private_reasoning_secret_credential_or_runtime_handle
+  - no_unsettled_provider_resource

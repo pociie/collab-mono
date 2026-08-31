@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/compositions/default-ai-execution-control/artifact-candidate-projection.schema.json",
+  "title": "Distributed reusable artifact candidate projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "requestRevision",
+    "discovery",
+    "candidates",
+    "authorityEffect",
+    "runtimeStateStored"
+  ],
+  "properties": {
+    "kind": { "const": "artifact-candidate-projection/v1" },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "discovery": { "const": "distributed_native_descriptors" },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "artifactRef",
+          "artifactKind",
+          "family",
+          "coversConcernIds",
+          "capabilityIds",
+          "compatibleModes",
+          "availability",
+          "qualification",
+          "qualificationEvidenceRefs",
+          "structuralCost"
+        ],
+        "properties": {
+          "artifactRef": { "type": "string", "minLength": 3 },
+          "artifactKind": { "type": "string", "minLength": 1 },
+          "family": {
+            "enum": [
+              "loop",
+              "workflow",
+              "gate",
+              "agent",
+              "agent_swarm",
+              "knowledge",
+              "external",
+              "skill",
+              "tool",
+              "mcp"
+            ]
+          },
+          "coversConcernIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "capabilityIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "compatibleModes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "communication",
+                "investigation",
+                "single_task",
+                "loop",
+                "orchestration",
+                "session_control"
+              ]
+            }
+          },
+          "availability": { "enum": ["available", "unavailable", "unknown"] },
+          "qualification": { "enum": ["qualified", "unqualified", "unknown"] },
+          "qualificationEvidenceRefs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 3 }
+          },
+          "structuralCost": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "authorityEffect": { "const": "none" },
+    "runtimeStateStored": { "const": false }
+  }
+}

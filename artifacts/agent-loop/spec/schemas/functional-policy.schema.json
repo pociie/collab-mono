@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://agent-loop/spec/functional-policy/v1",
+  "title": "Agent Loop Functional Policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "id",
+    "ownerLoopRef",
+    "status",
+    "authorityEffect",
+    "appliesTo",
+    "rules",
+    "invalidationTriggers"
+  ],
+  "properties": {
+    "kind": { "const": "agent-loop-functional-policy/v1" },
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "#/$defs/id" },
+    "ownerLoopRef": { "$ref": "#/$defs/ref" },
+    "status": { "enum": ["report_only", "pilot", "active", "deprecated", "retired"] },
+    "authorityEffect": { "const": "none" },
+    "appliesTo": { "$ref": "#/$defs/nonEmptyStrings" },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "requirement", "failureDisposition"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "requirement": { "$ref": "#/$defs/string" },
+          "failureDisposition": { "$ref": "#/$defs/id" }
+        }
+      }
+    },
+    "invalidationTriggers": { "$ref": "#/$defs/nonEmptyStrings" }
+  },
+  "$defs": {
+    "string": { "type": "string", "minLength": 1 },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*\\\\).+$"
+    },
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/string" }
+    }
+  }
+}

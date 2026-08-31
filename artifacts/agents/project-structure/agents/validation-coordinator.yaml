@@ -16,8 +16,8 @@ role:
     - recorded validation limitations
   skills:
     - ../skill/project-structure-reorg/SKILL.md
-    - ../../../loop-architecture/core/agent-composition-governance.md
-    - ../../../loop-architecture/package/agent-role-profile-contract.md
+    - ../../spec/agent-composition-governance.md
+    - ../../spec/README.md
   stop_conditions:
     - required selected role packet is missing without declared_not_executed status
     - accepted findings conflict without a recorded resolution

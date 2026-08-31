@@ -1,0 +1,75 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:coordination-plan-resolution",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/agent-architecture-coordination/component.json",
+  "purpose": "Resolve a finite coordination protocol for each supported Workflow pattern over an exact Architecture-only or Architecture-plus-Swarm binding.",
+  "researchRef": "artifacts/loop-architecture/components/agent-architecture-coordination/research/coordination-plan-resolution.research.json",
+  "requirementRefs": [
+    "coordination:exact-binding",
+    "coordination:workflow-qualification-binding",
+    "coordination:pattern-invariants",
+    "coordination:finite-closure",
+    "coordination:non-authority"
+  ],
+  "mechanismClass": "deterministic_rule_engine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/schemas/output.schema.json",
+  "invariants": [
+    "the exact selected topology decision is revision-bound and its canonical digest, route digest, and target scope survive in the plan",
+    "Workflow pattern and coordination policy identifiers match exactly",
+    "a digest-bound Workflow qualification decision may replace only a missing raw pattern signal and cannot replace policy topology role authority closure or settlement checks",
+    "Architecture-only binding carries null Swarm refs",
+    "when present the Agent Swarm references the selected Agent Architecture",
+    "selected participants are currently available and qualified",
+    "pattern-specific independence ownership depth and revision bounds fail closed",
+    "the plan grants no assignment acceptance settlement or effect authority"
+  ],
+  "decisionSteps": [
+    "validate the exact Workflow qualification decision, selected-topology receipt, pattern, policy, Architecture, optional-Swarm, and participant binding",
+    "apply pattern-specific structural and independence constraints",
+    "derive the provider-neutral communication and agreement mechanism",
+    "emit a finite plan or typed hold reasons in stable role order"
+  ],
+  "failureStates": [
+    "selected-topology revision or identity mismatch",
+    "pattern and coordination policy mismatch",
+    "selected participant unavailable or unqualified",
+    "missing aggregation supervision validation or hierarchy owner",
+    "unbounded revision concurrency or hierarchy"
+  ],
+  "stopConditions": [
+    "one finite coordination plan is ready",
+    "one or more typed hold reasons remain",
+    "input identity or shape is invalid"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 7
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "A runtime adapter must still qualify participants deliver packets observe acknowledgements and settle resources.",
+  "runtimeStateStored": false
+}

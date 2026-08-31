@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "artifact://gates/spec/gate-definition/v1",
+  "title": "Reusable Gate Definition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "baseContractRef",
+    "id",
+    "subjectClass",
+    "evaluatorRef",
+    "policyRef",
+    "normalizedStates",
+    "lifetime",
+    "failurePolicy",
+    "exceptionPolicyRef",
+    "requiredAuthorityClass",
+    "invalidationTriggers"
+  ],
+  "properties": {
+    "kind": { "const": "gate-definition/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "enum": ["report_only", "pilot", "active", "deprecated", "retired"] },
+    "authorityEffect": { "const": "none" },
+    "baseContractRef": { "const": "artifacts/gates/spec/README.md" },
+    "id": { "$ref": "#/$defs/string" },
+    "subjectClass": { "$ref": "#/$defs/string" },
+    "evaluatorRef": { "$ref": "#/$defs/string" },
+    "policyRef": { "$ref": "#/$defs/string" },
+    "normalizedStates": {
+      "const": [
+        "unresolved",
+        "open",
+        "closed",
+        "held",
+        "routed_to_hitl",
+        "expired",
+        "unavailable",
+        "not_applicable"
+      ]
+    },
+    "lifetime": { "$ref": "#/$defs/string" },
+    "failurePolicy": { "enum": ["open", "closed", "hold", "held", "route_to_hitl"] },
+    "exceptionPolicyRef": { "$ref": "#/$defs/string" },
+    "requiredAuthorityClass": { "$ref": "#/$defs/string" },
+    "invalidationTriggers": { "$ref": "#/$defs/nonEmptyStrings" },
+    "hookAttachments": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "hookRef", "attachmentPoint", "required", "receiptUse", "failurePolicy"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+          "hookRef": { "$ref": "#/$defs/string" },
+          "attachmentPoint": {
+            "enum": ["before_evaluation", "after_evaluation", "on_checkpoint", "on_settlement"]
+          },
+          "required": { "type": "boolean" },
+          "receiptUse": {
+            "enum": ["evidence_input", "observability_only", "settlement_input"]
+          },
+          "failurePolicy": {
+            "enum": ["stop", "hold", "route_to_hitl", "bounded_recovery"]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "string": { "type": "string", "minLength": 1 },
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/string" }
+    }
+  }
+}

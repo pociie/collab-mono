@@ -548,7 +548,7 @@ worktree에서 수행했다. 기존 dirty path를 수정하거나 P0 worktree/te
 
 ### owner contract
 
-- `artifacts/loop-architecture/core/pre-route-workflow-resolution.md`
+- `artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md`
 - operational observability README, schema, metric catalog, checker, test,
   example
 - loop architecture registry와 required-file/check documentation

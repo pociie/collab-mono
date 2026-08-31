@@ -1,0 +1,89 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/workflow-execution-coordination/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/workflow-frontier-resolution/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Trace explicit Workflow graph and provider task lifecycle evidence to deterministic ready-frontier and convergence requirements.",
+  "sources": [
+    {
+      "id": "source:workflow:native-contract",
+      "ref": "artifacts/workflows/spec/README.md",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "Workflow owns inter-Loop ordering joins and convergence",
+        "topology binding cannot replace Loop or Workflow semantics"
+      ],
+      "limitations": ["the descriptor does not observe runtime task state"]
+    },
+    {
+      "id": "source:workflow:orchestration-research",
+      "ref": "artifacts/knowledge/sources/agent-workflow-orchestration-transition-and-reallocation.md",
+      "role": "implementation_method",
+      "extractedFacts": [
+        "typed graph execution supports explicit frontier and checkpoint reasoning",
+        "unknown input-required and authorization-required task states do not prove completion"
+      ],
+      "limitations": ["provider protocols do not grant repository authority"]
+    },
+    {
+      "id": "source:workflow:evaluation-method",
+      "ref": "artifacts/knowledge/sources/responsibility-domain-tool-boundary-and-algorithm-evaluation.md",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "graph kernels require exact repeatable order-invariant and counterexample evaluation"
+      ],
+      "limitations": ["general evaluation guidance does not define Workflow semantics"]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "workflow:preserve-graph-ownership",
+      "statement": "Consume the exact Workflow graph without adding removing or reordering nodes and joins.",
+      "sourceIds": ["source:workflow:native-contract", "source:workflow:orchestration-research"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/workflow-frontier-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["parallel-frontier-a", "parallel-frontier-b", "cycle-rejected"]
+    },
+    {
+      "id": "workflow:require-settled-predecessors",
+      "statement": "Require declared predecessor output and settlement before a dependent node becomes ready.",
+      "sourceIds": ["source:workflow:native-contract", "source:workflow:orchestration-research"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/workflow-frontier-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["parallel-frontier-a", "join-waits", "converged"]
+    },
+    {
+      "id": "workflow:require-topology-readiness",
+      "statement": "Require the exact route and topology-requirement receipt for every node; when topology is required, hold or wait until selection, coordination-plan, and operation-qualification evidence are also bound before node readiness.",
+      "sourceIds": ["source:workflow:native-contract"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/workflow-frontier-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["topology-hold", "parallel-frontier-b", "topology-receipt-gap-rejected"]
+    },
+    {
+      "id": "workflow:fail-closed-lifecycle",
+      "statement": "Treat failed canceled held input-required authorization-required and unsettled completion as non-success.",
+      "sourceIds": ["source:workflow:orchestration-research", "source:workflow:evaluation-method"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/workflow-frontier-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "join-waits",
+        "topology-hold",
+        "authorization-required-hold",
+        "converged",
+        "cycle-rejected"
+      ]
+    }
+  ],
+  "unresolvedQuestions": [
+    "Provider status observations still require adapter-specific authenticity delivery and freshness checks."
+  ],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

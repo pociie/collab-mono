@@ -64,7 +64,7 @@ and adds explicit digest-mismatch regression coverage.
 - publish a project-purpose review architecture comparison and gap analysis;
 - define a closed report-only `agent-review-architecture/v1` selection record;
 - add deterministic schema, semantic checks, example, and regression tests;
-- add a reusable `artifacts/agent-loop/operation/agent-review/` package and
+- add a reusable `artifacts/agent-loop/meta/agent-review/` package and
   loop-operation skill;
 - route the package through loop and knowledge indexes;
 - define Phase 20 pilot, calibration, observability, and promotion evidence.
@@ -161,11 +161,11 @@ Bind results to the exact candidate commit/tree and run:
 node artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/test_check_agent_review_architecture.cjs
 node artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/check_agent_review_architecture.cjs --pretty artifacts/loop-architecture/package/agent-review-architecture-contract/examples/multi-lens-review.example.json
 node artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/check_agent_review_architecture.cjs --pretty artifacts/loop-architecture/package/agent-review-architecture-contract/examples/panel-quorum.example.json
-python3 artifacts/loop-architecture/scripts/check_loop_package.py artifacts/agent-loop/operation/agent-review --strict
-python3 artifacts/loop-architecture/scripts/check_loop_skills.py artifacts/agent-loop/operation/agent-review --strict
+python3 artifacts/loop-architecture/scripts/check_loop_package.py artifacts/agent-loop/meta/agent-review --strict
+python3 artifacts/loop-architecture/scripts/check_loop_skills.py artifacts/agent-loop/meta/agent-review --strict
 node artifacts/loop-architecture/scripts/check_agent_composition.cjs --json
 python3 artifacts/loop-architecture/scripts/check_loop_architecture.py
-python3 artifacts/loop-architecture/scripts/check_loop_links.py artifacts/agent-loop/operation/agent-review --strict
+python3 artifacts/loop-architecture/scripts/check_loop_links.py artifacts/agent-loop/meta/agent-review --strict
 python3 artifacts/loop-architecture/scripts/check_loop_links.py artifacts/loop-architecture/package/agent-review-architecture-contract --strict
 python3 artifacts/loop-architecture/scripts/check_loop_links.py docs/reference/operations/agent-review-architecture.md --strict
 python3 artifacts/loop-architecture/scripts/check_loop_links.py docs/plan/agent-operation/agent-review-architecture --strict

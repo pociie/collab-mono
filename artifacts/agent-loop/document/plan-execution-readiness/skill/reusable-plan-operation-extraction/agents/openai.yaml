@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Reusable Plan Operation Extraction'
+  short_description: 'Bind plan intent to current source owners'
+  default_prompt: 'Use $reusable-plan-operation-extraction to derive one phase-independent current-structure operation from this plan and classify prior phase evidence without reusing it as the current baseline.'

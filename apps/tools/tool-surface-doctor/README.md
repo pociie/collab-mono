@@ -11,7 +11,7 @@ npm --prefix apps/tools/tool-surface-doctor run build
 node apps/tools/tool-surface-doctor/dist/adapters/inbound/cli.js capabilities --json
 
 node apps/tools/tool-surface-doctor/dist/adapters/inbound/cli.js evaluate \
-  --input artifacts/loop-architecture/package/tool-adapter-contract/examples/orca-orchestration-qualification.failed.example.json \
+  --input artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/examples/orca-orchestration-qualification.failed.example.json \
   --json
 
 node apps/tools/tool-surface-doctor/dist/adapters/inbound/cli.js inspect \

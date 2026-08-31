@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "requestRevision",
+    "modeCount",
+    "workflowPatternCount",
+    "subjectSwarmCount",
+    "unitCount",
+    "classificationCounts",
+    "laneCounts",
+    "units",
+    "controllerTopologySeparate",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "engineering-workset-combination-plan/v1" },
+    "schemaVersion": { "const": 1 },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "modeCount": { "const": 6 },
+    "workflowPatternCount": { "const": 6 },
+    "subjectSwarmCount": { "type": "integer", "minimum": 1 },
+    "unitCount": { "type": "integer", "minimum": 36 },
+    "classificationCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["eligible", "no_topology", "incompatible"],
+      "properties": {
+        "eligible": { "type": "integer", "minimum": 0 },
+        "no_topology": { "type": "integer", "minimum": 0 },
+        "incompatible": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "laneCounts": { "type": "object" },
+    "units": {
+      "type": "array",
+      "minItems": 36,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "laneId",
+          "mode",
+          "workflowPatternId",
+          "workflowPatternRef",
+          "candidateAgentArchitectureRef",
+          "candidateAgentSwarmRef",
+          "coordinationPolicyRef",
+          "bindingEffect",
+          "classification",
+          "topologyRequirement",
+          "modelTokenEligible",
+          "requiresSemanticQualification",
+          "reasonCodes",
+          "controllerTopologyRef",
+          "authorityEffect"
+        ],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "laneId": { "type": "string", "minLength": 1 },
+          "mode": {
+            "enum": [
+              "communication",
+              "investigation",
+              "single_task",
+              "loop",
+              "orchestration",
+              "session_control"
+            ]
+          },
+          "workflowPatternId": {
+            "enum": [
+              "pipeline",
+              "generator_validator",
+              "fan_out_fan_in",
+              "expert_pool",
+              "supervisor",
+              "hierarchical_delegation"
+            ]
+          },
+          "workflowPatternRef": { "type": "string", "minLength": 1 },
+          "candidateAgentArchitectureRef": { "type": "string", "minLength": 1 },
+          "candidateAgentSwarmRef": { "type": "string", "minLength": 1 },
+          "coordinationPolicyRef": { "type": ["string", "null"] },
+          "bindingEffect": { "enum": ["coverage_stimulus_only", "candidate_binding"] },
+          "classification": { "enum": ["eligible", "no_topology", "incompatible"] },
+          "topologyRequirement": { "enum": ["none", "architecture_and_swarm", null] },
+          "modelTokenEligible": { "const": false },
+          "requiresSemanticQualification": { "type": "boolean" },
+          "reasonCodes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "controllerTopologyRef": { "type": "string", "minLength": 1 },
+          "authorityEffect": { "const": "none" }
+        }
+      }
+    },
+    "controllerTopologySeparate": { "const": true },
+    "authorityEffect": { "const": "none" }
+  }
+}

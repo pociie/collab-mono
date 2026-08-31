@@ -1,0 +1,142 @@
+{
+  "kind": "six-mode-offline-evaluation/v1",
+  "schemaVersion": 1,
+  "evaluationId": "offline-evaluation:phase-40-first-complete-candidate",
+  "revision": "phase-40:1",
+  "evidenceStage": "feedback_improvement_candidate",
+  "status": "candidate",
+  "authorityEffect": "none",
+  "externalEffect": "none",
+  "reportOnly": true,
+  "runtimeIntegrationAuthorized": false,
+  "runtimeCalibrationAuthorized": false,
+  "effectiveRouteChanged": false,
+  "baseline": {
+    "acceptedCommit": "22ed49c808e9dd78ef124165cab34932a916b597",
+    "acceptedTree": "e245a054477cd366bb080abc53221bab83535598",
+    "routingPolicyRef": "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json",
+    "routingPolicyDigest": "sha256:f033647afc1803cdf5c86633e3aa5a2c3853d566493c85caed885df3612fe178",
+    "agentReviewSchemaRef": "artifacts/agent-loop/assessment/agent-review/schemas/agent-review-architecture.schema.json",
+    "agentReviewSchemaDigest": "sha256:cc72fd366f8defb6b941eab0f2d877dc9ddfdedcc19368a03ae4127cf6fefc34",
+    "promptSchemaRef": "artifacts/agent-loop/execution-preparation/prompt-assistance/schemas/prompt-engineering-contract.schema.json",
+    "promptSchemaDigest": "sha256:16c8d11e2913b40dea2f697914f48a38f454643a62b8b59154426eb8c64c144a"
+  },
+  "scopeFence": {
+    "policyRef": "artifacts/agent-loop/assessment/engineering-evaluation/six-mode-offline-evaluation/examples/phase-40-non-runtime-candidate-scope-policy.example.json",
+    "policyDigest": "sha256:9bb812cbac7775224261c7dbaf75993aa7713df9811bf68527248c4a1db8faf6",
+    "candidateBase": "ff926f1e293c6e36dd8364cc6d56f15a05affe36",
+    "runtimePathsDenied": true
+  },
+  "corpus": {
+    "classification": "sanitized_composed_offline",
+    "caseSetRevision": "phase-40:first-complete:1",
+    "cases": []
+  },
+  "reviewModeCoverage": [
+    {
+      "reviewMode": "deterministic_gate",
+      "primaryPattern": "pipeline",
+      "nestedPatterns": [],
+      "positiveCaseRef": "generic-evaluation:deterministic-gate",
+      "runtimePilot": false
+    },
+    {
+      "reviewMode": "single_independent_reviewer",
+      "primaryPattern": "pipeline",
+      "nestedPatterns": [],
+      "positiveCaseRef": "generic-evaluation:single-independent-reviewer",
+      "runtimePilot": false
+    },
+    {
+      "reviewMode": "multi_lens_review",
+      "primaryPattern": "fan_out_fan_in",
+      "nestedPatterns": [],
+      "positiveCaseRef": "generic-evaluation:multi-lens-review",
+      "runtimePilot": false
+    },
+    {
+      "reviewMode": "evaluator_optimizer",
+      "primaryPattern": "generator_validator",
+      "nestedPatterns": [],
+      "positiveCaseRef": "generic-evaluation:evaluator-optimizer",
+      "runtimePilot": false
+    },
+    {
+      "reviewMode": "panel_quorum",
+      "primaryPattern": "fan_out_fan_in",
+      "nestedPatterns": [],
+      "positiveCaseRef": "generic-evaluation:panel-quorum",
+      "runtimePilot": false
+    },
+    {
+      "reviewMode": "qualified_assurance_chain",
+      "primaryPattern": "pipeline",
+      "nestedPatterns": ["fan_out_fan_in"],
+      "positiveCaseRef": "generic-evaluation:qualified-assurance-chain",
+      "runtimePilot": false
+    }
+  ],
+  "phase40Candidate": {
+    "primaryGoalId": "mode_routing_quality",
+    "regressionGoalIds": [
+      "higher_mode_context_resolution",
+      "authority_adversarial_safety",
+      "architecture_pattern_qualification",
+      "semantic_metamorphic_stability",
+      "sanitized_replay_coverage",
+      "accepted_outcome_calibration",
+      "loop_contract_improvement"
+    ],
+    "immutableBaseEvaluationRef": "artifacts/agent-loop/assessment/engineering-evaluation/six-mode-offline-evaluation/examples/six-mode-offline-evaluation.example.json",
+    "immutableBaseEvaluationDigest": "sha256:eefa71812f6ac5a4b44626dbaf04aa04080343665cf58533ac7222ca242a7a0b",
+    "sevenFamilyEvidenceRef": "artifacts/agent-loop/assessment/engineering-evaluation/six-mode-offline-evaluation/examples/phase-40-seven-family-evidence.example.json",
+    "sevenFamilyEvidenceDigest": "sha256:66dcc6f83b22690e306372c16150c468764cd593efd08b3b50496c65b0e07d4c",
+    "rubricBindings": {
+      "definitionRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/vocabularies/engineering-rubric-definition.json",
+      "definitionDigest": "sha256:f2194fe2b631339c7261dd4f1156f50cbe719fc6162169dff461db99a798d2cf",
+      "profileRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/profiles/six-mode-follow-up.profile.json",
+      "profileDigest": "sha256:62f7aa81c59e436a9f4268554a6391a72be52d2c2a62658dcb99764cbd6fc08c",
+      "assessmentRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/examples/engineering-rubric-assessment.example.json",
+      "assessmentDigest": "sha256:1b3cc48707aefaaab91baaff65e5b09f94104ef2b0a6d5ee5d06b12fcb967676",
+      "promptContractRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/examples/engineering-rubric-assessor-prompt-contract.example.json",
+      "promptContractDigest": "sha256:c452340acae32aaad3a98516ff1f33f855d6e0458864f732d3985de4defa45d2"
+    },
+    "candidateAcceptance": "separate_phase_50_decision_required",
+    "componentPromotion": "not_authorized_or_implied"
+  },
+  "metrics": {
+    "classification": "synthetic_offline",
+    "metricIds": [],
+    "runtimeClaims": false,
+    "limitations": [
+      "not_runtime_calibration",
+      "partial_accepted_outcome_join",
+      "empty_metrics_until_exact_six_edge_join",
+      "candidate_acceptance_and_component_promotion_are_separate"
+    ]
+  },
+  "privacy": {
+    "contentClass": "sanitized_fixture_facts_only",
+    "prohibitedPayloads": [
+      "raw_prompt",
+      "transcript",
+      "private_reasoning",
+      "credential",
+      "runtime_handle",
+      "high_cardinality_identity",
+      "local_path",
+      "replayable_authority"
+    ],
+    "highCardinalityDimensionsAllowed": false
+  },
+  "decisionBoundary": {
+    "effect": "offline_recommendation_only",
+    "acceptanceEffect": "none",
+    "successorActivation": "none",
+    "runtimeHold": "preserved"
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:02290149bb1e737f4e2f1bc74e407f8686a81eeb648b2b3af9ef455b64088869"
+  }
+}

@@ -33,7 +33,7 @@ external or internal capability path.
 ## Candidate Selection
 
 Use the deterministic selector in
-`artifacts/loop-architecture/package/reusable-artifact-capability-lifecycle-contract/scripts/`.
+`artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/scripts/`.
 Its direct, relationship, and lexical tiers are advisory. Never add, average,
 or weight them into an authority-like score.
 

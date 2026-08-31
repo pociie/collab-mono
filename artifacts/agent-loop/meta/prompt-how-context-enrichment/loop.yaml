@@ -1,0 +1,147 @@
+schema: harness-loop/v1
+id: prompt-how-context-enrichment
+purposeClass: meta
+status: report_only
+
+planMatching:
+  pathHints:
+    - artifacts/agent-loop/meta/prompt-how-context-enrichment
+    - artifacts/agent-loop/execution-preparation/prompt-assistance
+    - artifacts/knowledge/ai
+  titleHints:
+    - Prompt How Context
+    - Prompt Context Enrichment
+    - Selective Clarification
+    - 프롬프트 보강
+  sourceSectionHints:
+    - Situation
+    - Background
+    - Target
+    - Constraints
+    - Evidence
+    - Avoidance
+
+frameworkRefs:
+  - artifacts/loop-architecture
+  - artifacts/agent-loop/meta/prompt-how-context-enrichment
+  - artifacts/agent-loop/execution-preparation/prompt-assistance
+
+entrypoint:
+  structure: artifacts/agent-loop/meta/prompt-how-context-enrichment/prompt-how-context-enrichment-governance-structure.md
+  skill: artifacts/agent-loop/meta/prompt-how-context-enrichment/skill/prompt-how-context-enrichment-loop-operation/SKILL.md
+
+fixedAgents: []
+
+agentComposition:
+  frameworkCatalogRef: artifacts/agents/spec/policy/agent-responsibility.policy.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: local_owner
+  projectSources: []
+  bindings:
+    - agentId: prompt-how-context-local-owner
+      responsibilityClass: orchestrator
+      sourceLayer: framework_default
+      activation: dynamic
+      authorityMode: advisory
+      outcomeContract: prompt-how-context-settled
+      outputContract: prompt-how-context/v1
+      decisionScopes:
+        [facet_mapping, gap_classification, question_ranking, projection_binding, settlement]
+      nonAuthority:
+        [
+          goal_revision,
+          mode_selection,
+          research_execution,
+          tool_grant,
+          agent_dispatch,
+          source_mutation,
+          acceptance,
+        ]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [
+          material_user_context_gap,
+          material_project_context_gap,
+          material_external_context_gap,
+          budget_exhausted,
+        ]
+  humanGates: []
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+
+phaseInference:
+  defaultCommunicationMode: local_phase_execution
+  a2a: none
+  profileDetail: explicit
+  preferredPatterns: [pipeline]
+
+modeInteroperation:
+  supportedModes: [communication, investigation, single_task, loop, orchestration, session_control]
+  selectedByCaller: true
+  modeChangeAllowed: false
+  nestedUseOnly: true
+  reassessOn:
+    [
+      new_turn,
+      user_correction,
+      objective_change,
+      mode_revision_change,
+      source_revision_change,
+      rubric_expiry,
+    ]
+
+contextBoundary:
+  facets:
+    [
+      situation,
+      background,
+      target,
+      constraints,
+      considerations,
+      execution_expectation,
+      evidence,
+      avoidance,
+    ]
+  sourceClasses: [explicit_user, project_evidence, external_evidence, model_hypothesis]
+  modelHypothesisAsFact: forbidden
+  userSpecificInference: forbidden
+  rawPromptRetention: forbidden
+  privateReasoningRetention: forbidden
+  transcriptRetention: forbidden
+
+control:
+  lifecycleMechanism: deterministic_state_machine
+  materialityMechanism: candidate_approach_divergence_with_rubric
+  questionSelectionMechanism: lexicographic_noncompensatory_ranking
+  projectionMechanism: reference_and_digest_binding
+  maximumRounds: 3
+  maximumQuestionsPerRound: 3
+  ephemeralRubricMaximumHours: 168
+  repeatedFingerprintDisposition: settle_bounded_incomplete
+
+sourceEvidence:
+  guaranteed:
+    - artifacts/agent-loop/meta/prompt-how-context-enrichment/contract.md
+    - artifacts/agent-loop/meta/prompt-how-context-enrichment/policy/how-context-facets.policy.json
+    - artifacts/agent-loop/meta/prompt-how-context-enrichment/policy/how-context-metrics.policy.json
+    - artifacts/agent-loop/meta/prompt-how-context-enrichment/policy/ephemeral-how-rubric.policy.json
+  discoveredAtRuntime:
+    - current request, objective, non-scope and consumer refs
+    - current six-mode decision and revision
+    - explicit user statements and corrections
+    - current project and external evidence selected by the caller
+    - candidate approach signatures and their decision impacts
+    - rubric assessment, metrics and accepted-outcome join state
+
+outputs:
+  expected:
+    - prompt-how-context/v1 report-only candidate
+    - exactly eight facet assessments with provenance
+    - typed material gaps and opaque approach-signature refs
+    - zero or more ranked question refs within budget
+    - expiring non-compensatory task-rubric assessment
+    - minimized context-projection ref and digest
+    - metric records with explicit unknowns and limitations
+    - terminal disposition and exact caller-owned next action
+    - authorityEffect none

@@ -183,8 +183,8 @@ private or generated boundary.
 - [Contextual knowledge representation and repository bias control](../../../artifacts/knowledge/governance/contextual-knowledge-and-repository-bias-control.md)
 - [Progressive knowledge research and graph readiness](../operations/progressive-knowledge-research-and-graph-readiness.md)
 - [Project knowledge context operation](project-knowledge-context-operation.md)
-- [Knowledge Context Contract](../../../artifacts/loop-architecture/package/knowledge-context-contract/README.md)
-- [Knowledge Graph Projection Contract](../../../artifacts/loop-architecture/package/knowledge-graph-projection-contract/README.md)
+- [Knowledge Context Contract](../../../artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md)
+- [Knowledge Graph Projection Contract](../../../artifacts/agent-loop/execution-preparation/context-resolution/knowledge-graph-projection/contract.md)
 
 ## Retrieval Cues
 

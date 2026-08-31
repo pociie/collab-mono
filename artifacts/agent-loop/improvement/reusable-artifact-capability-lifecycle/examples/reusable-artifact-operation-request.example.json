@@ -1,0 +1,31 @@
+{
+  "kind": "reusable-artifact-operation-request/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "acceptedAsEvidence": false,
+  "requestId": "request:reusable-artifact-lifecycle-support",
+  "objective": "Discover reusable artifact lifecycle agents skills tools and contracts",
+  "capabilities": ["reusable artifact", "lifecycle", "skill", "tool", "agent"],
+  "inventoryRef": "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
+  "inventoryDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "allowedBaseClasses": [
+    "agent_profile",
+    "skill",
+    "contract_checker",
+    "knowledge_reference",
+    "loop"
+  ],
+  "allowedScopes": ["framework", "team", "personal", "unresolved"],
+  "requiredFacts": [],
+  "exactArtifactIds": ["contract:reusable-artifact-assessment-contract"],
+  "relationshipDepth": 1,
+  "maxCandidates": 12,
+  "contextBudget": { "maxSourceMembers": 4, "maxConsumerRefs": 3, "maxValidationRefs": 3 },
+  "dataClassification": "internal",
+  "effectIntent": "none",
+  "externalSearchAllowed": true,
+  "constructionAllowed": true,
+  "residualGapProven": false,
+  "requestDigest": "699077f98396e6d909761b43373c4536709bc65ae382011d954b17707aa6a975"
+}

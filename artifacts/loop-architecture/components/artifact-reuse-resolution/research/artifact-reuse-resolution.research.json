@@ -1,0 +1,107 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/artifact-reuse-resolution/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Join reusable artifact ownership and capability-gap rules to deterministic concern coverage.",
+  "sources": [
+    {
+      "id": "source:reuse:composition-model",
+      "ref": "docs/architecture/loop-architecture-artifact-composition.md",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "each functional requirement keeps one primary owning Loop",
+        "Workflow, Agent, Gate, Skill, Tool, MCP, external fact, and runtime evidence retain separate ownership",
+        "composition references semantic owners rather than copying them"
+      ],
+      "limitations": ["architecture prose does not discover live candidates or execute effects"]
+    },
+    {
+      "id": "source:reuse:improvement-governance",
+      "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/reusable-artifact-improvement-governance.md",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "reuse requires exact responsibility, fitness, compatibility, evidence, and fallback",
+        "a missing reusable capability remains a gap until construction or external adoption is separately admitted"
+      ],
+      "limitations": ["reuse assessment does not grant execution or acceptance authority"]
+    },
+    {
+      "id": "source:reuse:family-contracts",
+      "ref": "artifacts/agent-loop/spec/README.md",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "Loop units own functional requirements, local lifecycle, ports, Gate bindings, and completion"
+      ],
+      "limitations": [
+        "one family contract does not define Workflow, Agent, Swarm, or external semantics"
+      ]
+    },
+    {
+      "id": "source:algorithm:evaluation-method",
+      "ref": "artifacts/knowledge/sources/responsibility-domain-tool-boundary-and-algorithm-evaluation.md",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "deterministic policy kernels need exact, repeatable, order-invariant, fail-closed evaluation"
+      ],
+      "limitations": ["general evaluation guidance does not define artifact eligibility"]
+    },
+    {
+      "id": "source:reuse:candidate-projection",
+      "ref": "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/artifact-candidate-projection.schema.json",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "candidate discovery is a runtime-only projection over distributed native descriptors",
+        "availability and qualification remain explicit evidence-backed fields"
+      ],
+      "limitations": ["the projection does not copy artifact semantics or grant capability use"]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "reuse:require-qualified-coverage",
+      "statement": "Only available, qualified, mode-compatible candidates with kind and capability coverage may satisfy a concern.",
+      "sourceIds": [
+        "source:reuse:composition-model",
+        "source:reuse:improvement-governance",
+        "source:reuse:candidate-projection"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["broad-coverage-a", "uncovered-capability-gap"]
+    },
+    {
+      "id": "reuse:prefer-broad-low-cost-coverage",
+      "statement": "Select maximum remaining concern coverage before structural cost and lexical ref tie breaks.",
+      "sourceIds": ["source:reuse:improvement-governance", "source:algorithm:evaluation-method"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["broad-coverage-a", "broad-coverage-b"]
+    },
+    {
+      "id": "reuse:preserve-uncovered-concerns",
+      "statement": "Return every uncovered concern and never infer coverage from an unavailable or incompatible artifact.",
+      "sourceIds": ["source:reuse:composition-model", "source:reuse:family-contracts"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["uncovered-capability-gap", "duplicate-candidate-ref"]
+    },
+    {
+      "id": "reuse:keep-capability-fallback-nonauthoritative",
+      "statement": "Represent Skill, Tool, MCP, external-capability, and construction fallbacks as gaps without invoking them.",
+      "sourceIds": ["source:reuse:composition-model", "source:reuse:improvement-governance"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["uncovered-capability-gap", "duplicate-candidate-ref"]
+    }
+  ],
+  "unresolvedQuestions": [],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

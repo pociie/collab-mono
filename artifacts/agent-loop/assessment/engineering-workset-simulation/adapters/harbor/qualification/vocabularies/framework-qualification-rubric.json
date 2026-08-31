@@ -1,0 +1,83 @@
+{
+  "kind": "framework-qualification-rubric/v1",
+  "schemaVersion": 1,
+  "rubricId": "rubric:engineering-workset-simulation:harbor-adapter-qualification/v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "reducer": "all-required-supported",
+  "criteria": [
+    {
+      "id": "task_materialization",
+      "requirement": "The pinned framework discovers and validates one version-bound local task package.",
+      "activation": "always"
+    },
+    {
+      "id": "candidate_environment_isolation",
+      "requirement": "The candidate executes in a disposable environment rather than the repository host.",
+      "activation": "always"
+    },
+    {
+      "id": "protected_verifier_isolation",
+      "requirement": "Protected verifier material is absent from the candidate workspace and verification runs in a separate environment.",
+      "activation": "always"
+    },
+    {
+      "id": "independent_reward_dimensions",
+      "requirement": "Protected and diagnostic dimensions remain independently observable and primary eligibility is non-compensatory.",
+      "activation": "always"
+    },
+    {
+      "id": "raw_reward_result_export",
+      "requirement": "The verifier exports machine-readable aggregate and per-criterion results in run-private storage.",
+      "activation": "always"
+    },
+    {
+      "id": "oracle_repeatability",
+      "requirement": "Two executions of the inert oracle task produce identical normalized task, isolation, exception, and reward observations.",
+      "activation": "always"
+    },
+    {
+      "id": "luna_low_invocation",
+      "requirement": "Harbor invokes the exact gpt-5.6-luna model with low reasoning effort and captures a successful structured result.",
+      "activation": "always"
+    },
+    {
+      "id": "luna_medium_invocation",
+      "requirement": "Harbor invokes the exact gpt-5.6-luna model with medium reasoning effort and captures a successful structured result.",
+      "activation": "always"
+    },
+    {
+      "id": "metadata_usage_latency_capture",
+      "requirement": "Each model trial preserves model, effort, usage, cost or explicit unavailability, latency, exception form, and task digest.",
+      "activation": "always"
+    },
+    {
+      "id": "custom_agent_output_collection",
+      "requirement": "The installed agent output is collected from the candidate environment and rematerialized for the separate verifier.",
+      "activation": "always"
+    },
+    {
+      "id": "run_private_deletion",
+      "requirement": "Candidate containers, injected credentials, trajectories, task material, and run-private results are deleted after sanitized projection.",
+      "activation": "always"
+    },
+    {
+      "id": "tracked_privacy_scan",
+      "requirement": "The tracked projection contains no raw prompt, private reasoning, credential, hidden-oracle body, runtime handle, or absolute run-private locator.",
+      "activation": "always"
+    },
+    {
+      "id": "independent_claim_review",
+      "requirement": "A reviewer independent of execution checks capability and limitation claims before a later phase treats the framework as qualified.",
+      "activation": "always"
+    },
+    {
+      "id": "network_isolation_enforcement",
+      "requirement": "The selected sandbox provider enforces no-network rather than silently accepting an unenforceable declaration.",
+      "activation": "when_workload_requires_network_isolation"
+    }
+  ],
+  "frameworkDecisionIds": ["inspect_ai", "openevals"],
+  "allowedCriterionStates": ["supported", "failed", "partial", "unavailable", "pending"],
+  "allowedDispositions": ["blocked", "require_context", "qualified_report_only"]
+}

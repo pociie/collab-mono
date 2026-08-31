@@ -11,16 +11,16 @@
 ## Source References
 
 - [Loop Plan Generation Skill](../../artifacts/loop-architecture/skill/loop-plan-generation/SKILL.md)
-- [Loop Plan Document Template](../../artifacts/loop-architecture/skill/loop-plan-generation/references/plan-document-template.md)
-- [Loop Plan Generation Hooks](../../artifacts/loop-architecture/skill/loop-plan-generation/references/plan-hooks.md)
+- [Loop Plan Document Template](../../../artifacts/loop-architecture/skill/loop-plan-generation/references/plan-document-template.md)
+- [Loop Plan Generation Hooks](../../../artifacts/loop-architecture/skill/loop-plan-generation/references/plan-hooks.md)
 - [Loop Architecture](../../artifacts/loop-architecture/README.md)
-- [Loop Governance](../../artifacts/loop-architecture/core/loop-governance.md)
-- [Loop Composition Guide](../../artifacts/loop-architecture/core/loop-composition-guide.md)
-- [Loop Execution Guardrails](../../artifacts/loop-architecture/core/loop-execution-guardrails.md)
+- [Loop Governance](../../../artifacts/loop-architecture/core/loop-governance.md)
+- [Loop Composition Guide](../../../artifacts/loop-architecture/core/loop-composition-guide.md)
+- [Loop Execution Guardrails](../../../artifacts/loop-architecture/core/loop-execution-guardrails.md)
 - Harness Loop Phase Pattern Selection Report: archived or not present in this workspace.
-- [Phase Pattern Selection Vocabulary](../../harness/phase-pattern-selection-vocabulary.json)
-- [Phase Agent Capability Vocabulary](../../harness/phase-agent-capability-vocabulary.json)
-- [Phase Communication Policy Vocabulary](../../harness/phase-communication-policy-vocabulary.json)
+- [Phase Pattern Selection Vocabulary](../../../artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-pattern-selection-vocabulary.json)
+- [Phase Agent Capability Vocabulary](../../../artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-agent-capability-vocabulary.json)
+- [Phase Communication Policy Vocabulary](../../../artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-communication-policy-vocabulary.json)
 - [Phase A2A Communication Policy Reference](./phase-a2a-communication-policy-reference.md)
 - [Loop Registry Binding Reference](./loop-registry-binding-reference.md)
 - [Agent Runtime Aggregate Collaboration Refactor Plan](../agent-runtime/agent-runtime-aggregate-collaboration-refactor-plan.md)
@@ -82,24 +82,24 @@ The whole plan document becomes one Loop profile.
 
 Use these sections to infer the Loop:
 
-| Plan section | Loop profile field |
-|---|---|
-| Title | loop name |
-| Purpose | loop purpose |
-| Source documents and skills | source refs and skill refs |
-| Artifact agent package ref | canonical agent/skill composition source |
-| Module role | owner and external capability |
-| Non-responsibilities | forbidden ownership |
-| Current pressure | problem evidence |
-| Target state | desired collaboration |
-| Capability or collaboration classification | work classification |
-| Contract placement and ownership | boundary rules |
-| Refactor rules | behavior-preservation rules |
-| Phase plan | phase candidates |
-| Stop conditions | loop interruption policy |
-| Validation commands | validation refs |
-| Governance and fitness rules | governance refs |
-| Completion criteria | loop completion evidence |
+| Plan section                               | Loop profile field                       |
+| ------------------------------------------ | ---------------------------------------- |
+| Title                                      | loop name                                |
+| Purpose                                    | loop purpose                             |
+| Source documents and skills                | source refs and skill refs               |
+| Artifact agent package ref                 | canonical agent/skill composition source |
+| Module role                                | owner and external capability            |
+| Non-responsibilities                       | forbidden ownership                      |
+| Current pressure                           | problem evidence                         |
+| Target state                               | desired collaboration                    |
+| Capability or collaboration classification | work classification                      |
+| Contract placement and ownership           | boundary rules                           |
+| Refactor rules                             | behavior-preservation rules              |
+| Phase plan                                 | phase candidates                         |
+| Stop conditions                            | loop interruption policy                 |
+| Validation commands                        | validation refs                          |
+| Governance and fitness rules               | governance refs                          |
+| Completion criteria                        | loop completion evidence                 |
 
 ## Phase Extraction
 
@@ -191,9 +191,7 @@ interface LoopPlanPhaseProfile {
   readonly patternReasons: readonly string[];
   readonly agentRoles: readonly string[];
   readonly communicationMethods: readonly string[];
-  readonly communicationMode:
-    | 'local_phase_execution'
-    | 'a2a_policy_controlled';
+  readonly communicationMode: 'local_phase_execution' | 'a2a_policy_controlled';
   readonly a2aDecisionReasons: readonly string[];
   readonly a2aRejectedReasons: readonly string[];
   readonly a2aRiskControls: readonly string[];
@@ -215,14 +213,14 @@ Pattern selection uses the plan Phase content, not current harness execution flo
 
 Use this matrix before selecting a pattern for a plan Phase.
 
-| Phase evidence signal | Primary pattern candidate | Nested pattern candidate | Decision question |
-|---|---|---|---|
-| Ordered evidence handoff | `pipeline` | `generator_validator` | Does an earlier output become the next input? |
-| Independent review across several criteria | `fan_out_fan_in` | `generator_validator` | Do distinct reviewers inspect the same evidence and need synthesis? |
-| Capability-specific branching | `expert_pool` | `pipeline` | Does the Phase select a specialist category by capability, policy, or contract type? |
-| Produce, validate, revise | `generator_validator` | `pipeline` | Is there a bounded feedback loop between output and validation? |
-| Dynamic worker assignment | `supervisor` | `fan_out_fan_in` | Does a coordinator assign bounded work and aggregate worker output? |
-| Multi-level ownership or area leads | `hierarchical_delegation` | `supervisor` | Are intermediate lead roles required to preserve evidence and responsibility boundaries? |
+| Phase evidence signal                      | Primary pattern candidate | Nested pattern candidate | Decision question                                                                        |
+| ------------------------------------------ | ------------------------- | ------------------------ | ---------------------------------------------------------------------------------------- |
+| Ordered evidence handoff                   | `pipeline`                | `generator_validator`    | Does an earlier output become the next input?                                            |
+| Independent review across several criteria | `fan_out_fan_in`          | `generator_validator`    | Do distinct reviewers inspect the same evidence and need synthesis?                      |
+| Capability-specific branching              | `expert_pool`             | `pipeline`               | Does the Phase select a specialist category by capability, policy, or contract type?     |
+| Produce, validate, revise                  | `generator_validator`     | `pipeline`               | Is there a bounded feedback loop between output and validation?                          |
+| Dynamic worker assignment                  | `supervisor`              | `fan_out_fan_in`         | Does a coordinator assign bounded work and aggregate worker output?                      |
+| Multi-level ownership or area leads        | `hierarchical_delegation` | `supervisor`             | Are intermediate lead roles required to preserve evidence and responsibility boundaries? |
 
 The selected primary pattern should explain the dominant work shape.
 Nested patterns should explain secondary mechanics that are explicitly visible in the plan evidence.
@@ -351,14 +349,14 @@ Use role requirements, not concrete agent implementations.
 
 Common role mapping:
 
-| Plan signal | Role |
-|---|---|
-| classification, scope, owner decision | coordinator |
-| code or document transformation | implementer |
-| boundary, architecture, public contract review | reviewer |
-| validation, quality, metrics | evaluator |
-| aggregation of multiple findings | synthesizer |
-| bounded technical category | specialist |
+| Plan signal                                    | Role        |
+| ---------------------------------------------- | ----------- |
+| classification, scope, owner decision          | coordinator |
+| code or document transformation                | implementer |
+| boundary, architecture, public contract review | reviewer    |
+| validation, quality, metrics                   | evaluator   |
+| aggregation of multiple findings               | synthesizer |
+| bounded technical category                     | specialist  |
 
 ### Communication Methods
 
@@ -368,24 +366,24 @@ Communication methods describe how roles may exchange evidence.
 They do not automatically mean A2A must be used.
 After selecting communication methods, choose one communication mode:
 
-| Mode | Use when |
-|---|---|
+| Mode                    | Use when                                                                                                       |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `local_phase_execution` | one execution context can preserve evidence and complete the Phase without independent role-separated messages |
-| `a2a_policy_controlled` | distinct agent roles must exchange structured evidence under a Phase communication policy |
+| `a2a_policy_controlled` | distinct agent roles must exchange structured evidence under a Phase communication policy                      |
 
 Prefer `local_phase_execution` unless A2A is justified by Phase evidence.
 Use [Phase A2A Communication Policy Reference](./phase-a2a-communication-policy-reference.md) when A2A is considered.
 
 Common mapping:
 
-| Pattern | Communication methods |
-|---|---|
-| `pipeline` | `direct_handoff`, `context_request`, `final_synthesis` |
-| `fan_out_fan_in` | `parallel_report_aggregation`, `final_synthesis`, `quorum_decision` |
-| `expert_pool` | `route_mediation`, `direct_handoff`, `context_request` |
-| `generator_validator` | `evaluator_feedback`, `direct_handoff`, `final_synthesis` |
-| `supervisor` | `orchestrator_delegation`, `parallel_report_aggregation`, `final_synthesis` |
-| `hierarchical_delegation` | `orchestrator_delegation`, `quorum_decision`, `final_synthesis` |
+| Pattern                   | Communication methods                                                       |
+| ------------------------- | --------------------------------------------------------------------------- |
+| `pipeline`                | `direct_handoff`, `context_request`, `final_synthesis`                      |
+| `fan_out_fan_in`          | `parallel_report_aggregation`, `final_synthesis`, `quorum_decision`         |
+| `expert_pool`             | `route_mediation`, `direct_handoff`, `context_request`                      |
+| `generator_validator`     | `evaluator_feedback`, `direct_handoff`, `final_synthesis`                   |
+| `supervisor`              | `orchestrator_delegation`, `parallel_report_aggregation`, `final_synthesis` |
+| `hierarchical_delegation` | `orchestrator_delegation`, `quorum_decision`, `final_synthesis`             |
 
 ### A2A Use Decision
 
@@ -414,13 +412,13 @@ If A2A is rejected, keep the selected communication methods as local execution g
 
 Trade-off controls:
 
-| Risk | Required control |
-|---|---|
-| consistency loss | shared evidence refs, explicit response contracts, final synthesis |
-| cost increase | budget, worker cap, A2A justification |
-| complexity increase | simpler local mode unless role separation is materially useful |
-| unbounded loop | maximum revision count, disagreement policy, or stop condition |
-| evidence loss | synthesis must preserve accepted, rejected, and unresolved findings |
+| Risk                | Required control                                                    |
+| ------------------- | ------------------------------------------------------------------- |
+| consistency loss    | shared evidence refs, explicit response contracts, final synthesis  |
+| cost increase       | budget, worker cap, A2A justification                               |
+| complexity increase | simpler local mode unless role separation is materially useful      |
+| unbounded loop      | maximum revision count, disagreement policy, or stop condition      |
+| evidence loss       | synthesis must preserve accepted, rejected, and unresolved findings |
 
 ### Governance
 
@@ -455,15 +453,15 @@ Use operational hooks as checkpoints.
 
 Recommended mapping:
 
-| Phase concern | Hook |
-|---|---|
-| starting from evidence | `loop-start` |
-| choosing scope and source evidence | `context-selection` |
-| validating package or plan shape | `package-review` |
-| executing a behavior-preserving change | `slice-execution` |
-| checking type/test/fitness evidence | `validation` |
-| moving from one Phase to another | `lifecycle-transition` |
-| repeated mistakes or reusable behavior | `skill-improvement` |
+| Phase concern                          | Hook                   |
+| -------------------------------------- | ---------------------- |
+| starting from evidence                 | `loop-start`           |
+| choosing scope and source evidence     | `context-selection`    |
+| validating package or plan shape       | `package-review`       |
+| executing a behavior-preserving change | `slice-execution`      |
+| checking type/test/fitness evidence    | `validation`           |
+| moving from one Phase to another       | `lifecycle-transition` |
+| repeated mistakes or reusable behavior | `skill-improvement`    |
 
 ### Skills
 
@@ -503,22 +501,22 @@ The plan:
 
 Loop profile:
 
-| Field | Value |
-|---|---|
-| Loop name | Agent Runtime Aggregate Collaboration Refactor |
-| Owner area | `agent-runtime` |
-| Purpose | Preserve behavior while moving procedural use-case judgment into aggregate roots, entities, value objects, policies, and domain services. |
-| Public contracts | inbound ports, read model, composition facade, public API output shapes |
-| Main guardrail | Stop before model changes, public contract changes, god aggregate risk, provider detail leakage, or cross-module ownership leakage. |
-| Skill source | `loop-plan-generation` |
+| Field            | Value                                                                                                                                     |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Loop name        | Agent Runtime Aggregate Collaboration Refactor                                                                                            |
+| Owner area       | `agent-runtime`                                                                                                                           |
+| Purpose          | Preserve behavior while moving procedural use-case judgment into aggregate roots, entities, value objects, policies, and domain services. |
+| Public contracts | inbound ports, read model, composition facade, public API output shapes                                                                   |
+| Main guardrail   | Stop before model changes, public contract changes, god aggregate risk, provider detail leakage, or cross-module ownership leakage.       |
+| Skill source     | `loop-plan-generation`                                                                                                                    |
 
 Example classification excerpt:
 
-| Plan Phase | Evidence signal | Primary | Nested | Why this is only an example |
-|---|---|---|---|---|
-| Phase 0. Baseline 확인 | ordered evidence collection with validation | `pipeline` | `generator_validator` | This plan requires baseline commands and public surface review before refactor work. |
-| Phase 6. Runtime Collaboration 정리 | dynamic collaboration planning and aggregation | `supervisor` | `fan_out_fan_in` | This plan explicitly discusses participant, checkpoint, handoff edge, and multi-agent collaboration language. |
-| Phase 10. Public facade와 governance 정리 | ordered facade cleanup with boundary review | `pipeline` | `fan_out_fan_in` | This plan requires ordered public facade cleanup and multiple boundary checks. |
+| Plan Phase                                | Evidence signal                                | Primary      | Nested                | Why this is only an example                                                                                   |
+| ----------------------------------------- | ---------------------------------------------- | ------------ | --------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Phase 0. Baseline 확인                    | ordered evidence collection with validation    | `pipeline`   | `generator_validator` | This plan requires baseline commands and public surface review before refactor work.                          |
+| Phase 6. Runtime Collaboration 정리       | dynamic collaboration planning and aggregation | `supervisor` | `fan_out_fan_in`      | This plan explicitly discusses participant, checkpoint, handoff edge, and multi-agent collaboration language. |
+| Phase 10. Public facade와 governance 정리 | ordered facade cleanup with boundary review    | `pipeline`   | `fan_out_fan_in`      | This plan requires ordered public facade cleanup and multiple boundary checks.                                |
 
 If another plan uses a `Phase 0` title for a different purpose, it must be classified from that plan's own evidence.
 Phase numbers and titles are not pattern selectors by themselves.
@@ -531,13 +529,7 @@ const runtimeCollaborationPhase = {
   phaseName: 'Runtime Collaboration 정리',
   primaryPattern: 'supervisor',
   nestedPatterns: ['fan_out_fan_in'],
-  agentRoles: [
-    'coordinator',
-    'specialist',
-    'reviewer',
-    'synthesizer',
-    'evaluator',
-  ],
+  agentRoles: ['coordinator', 'specialist', 'reviewer', 'synthesizer', 'evaluator'],
   communicationMethods: [
     'orchestrator_delegation',
     'parallel_report_aggregation',
@@ -560,26 +552,10 @@ const runtimeCollaborationPhase = {
     'dynamic workflow plan은 provider나 chat-gateway orchestration 세부사항을 알지 않는다',
     'application use-case는 participant 내부 관계를 직접 연결하지 않는다',
   ],
-  hookBindings: [
-    'context-selection',
-    'slice-execution',
-    'validation',
-    'lifecycle-transition',
-  ],
-  skillBindings: [
-    'loop-plan-generation',
-    'domain-collaboration-refactor',
-  ],
-  toolGrants: [
-    'source_search:allowed',
-    'focused_tests:allowed',
-    'typecheck:allowed',
-  ],
-  interruptionKinds: [
-    'boundary_uncertain',
-    'model_change_required',
-    'validation_failed',
-  ],
+  hookBindings: ['context-selection', 'slice-execution', 'validation', 'lifecycle-transition'],
+  skillBindings: ['loop-plan-generation', 'domain-collaboration-refactor'],
+  toolGrants: ['source_search:allowed', 'focused_tests:allowed', 'typecheck:allowed'],
+  interruptionKinds: ['boundary_uncertain', 'model_change_required', 'validation_failed'],
   observationKinds: [
     'agent_role_fit',
     'communication_quality',
@@ -612,27 +588,27 @@ Use this procedure when a plan document is selected.
 
 Use pattern selection findings for plan interpretation.
 
-| Finding | Meaning For Plan Documents |
-|---|---|
-| `agent_inflation` | Too many agent roles are assigned without distinct output contracts. |
-| `fake_specialization` | Specialist roles do not differ by evidence, capability, or validation responsibility. |
-| `unbounded_orchestration` | Supervisor or collaboration Phase has no worker cap, budget, or stop condition. |
-| `pattern_mismatch` | Selected pattern does not match the Phase's actual work shape. |
-| `missing_aggregation_policy` | Independent reviews exist but no synthesis rule exists. |
-| `missing_interruption_policy` | The plan does not explain when to stop or how to resume. |
-| `missing_observation_policy` | The Phase cannot leave improvement evidence. |
-| `boundary_owner_unclear` | The plan does not say which module owns the meaning. |
-| `public_contract_risk` | The Phase may change public contracts without a model-change path. |
-| `hard_gate_too_early` | Report-only checks are treated as blocking implementation. |
-| `hidden_memory_dependency` | The Phase relies on prior conversation instead of plan evidence. |
-| `technology_leak` | Provider, SDK, socket, filesystem, or adapter details enter domain planning. |
-| `a2a_not_justified` | A2A was selected without Phase evidence that requires role-separated communication. |
-| `a2a_overuse_risk` | A2A adds cost or complexity without clear quality gain. |
-| `a2a_missing_contract` | Source role, target role, evidence refs, or expected response contract is missing. |
-| `a2a_missing_budget` | Delegation or revision can repeat without a cap. |
-| `a2a_missing_aggregation_rule` | Multiple outputs exist without synthesis or disagreement policy. |
-| `a2a_consistency_risk` | Agents may interpret Phase purpose or evidence differently. |
-| `a2a_boundary_risk` | Communication may cross module or ownership boundaries without governance refs. |
+| Finding                        | Meaning For Plan Documents                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------------- |
+| `agent_inflation`              | Too many agent roles are assigned without distinct output contracts.                  |
+| `fake_specialization`          | Specialist roles do not differ by evidence, capability, or validation responsibility. |
+| `unbounded_orchestration`      | Supervisor or collaboration Phase has no worker cap, budget, or stop condition.       |
+| `pattern_mismatch`             | Selected pattern does not match the Phase's actual work shape.                        |
+| `missing_aggregation_policy`   | Independent reviews exist but no synthesis rule exists.                               |
+| `missing_interruption_policy`  | The plan does not explain when to stop or how to resume.                              |
+| `missing_observation_policy`   | The Phase cannot leave improvement evidence.                                          |
+| `boundary_owner_unclear`       | The plan does not say which module owns the meaning.                                  |
+| `public_contract_risk`         | The Phase may change public contracts without a model-change path.                    |
+| `hard_gate_too_early`          | Report-only checks are treated as blocking implementation.                            |
+| `hidden_memory_dependency`     | The Phase relies on prior conversation instead of plan evidence.                      |
+| `technology_leak`              | Provider, SDK, socket, filesystem, or adapter details enter domain planning.          |
+| `a2a_not_justified`            | A2A was selected without Phase evidence that requires role-separated communication.   |
+| `a2a_overuse_risk`             | A2A adds cost or complexity without clear quality gain.                               |
+| `a2a_missing_contract`         | Source role, target role, evidence refs, or expected response contract is missing.    |
+| `a2a_missing_budget`           | Delegation or revision can repeat without a cap.                                      |
+| `a2a_missing_aggregation_rule` | Multiple outputs exist without synthesis or disagreement policy.                      |
+| `a2a_consistency_risk`         | Agents may interpret Phase purpose or evidence differently.                           |
+| `a2a_boundary_risk`            | Communication may cross module or ownership boundaries without governance refs.       |
 
 ## Stop Conditions
 

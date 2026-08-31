@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/work-queue/framework-source-revision-admission-input.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "queueId",
+    "queueRevision",
+    "eventCursor",
+    "eventHeadSha256",
+    "laneId",
+    "itemId",
+    "claimState",
+    "externalExecutionState",
+    "claimFrameworkRevision",
+    "currentFrameworkRevision",
+    "expectedSourceSetSha256",
+    "observedSourceSetSha256"
+  ],
+  "properties": {
+    "kind": { "const": "framework-source-revision-admission-request/v1" },
+    "schemaVersion": { "const": 1 },
+    "queueId": { "type": "string", "minLength": 1 },
+    "queueRevision": { "type": "string", "minLength": 1 },
+    "eventCursor": { "type": "integer", "minimum": 0 },
+    "eventHeadSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "laneId": { "type": "string", "minLength": 1 },
+    "itemId": { "type": "string", "minLength": 1 },
+    "claimState": { "enum": ["unclaimed", "active", "settled"] },
+    "externalExecutionState": { "enum": ["not_started", "running", "terminal_settled"] },
+    "claimFrameworkRevision": { "type": ["string", "null"] },
+    "currentFrameworkRevision": { "type": "string", "minLength": 1 },
+    "expectedSourceSetSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "observedSourceSetSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

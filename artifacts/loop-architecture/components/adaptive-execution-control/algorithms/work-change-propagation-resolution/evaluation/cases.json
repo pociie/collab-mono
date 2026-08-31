@@ -1,0 +1,845 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:adaptive-execution-control",
+  "algorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/algorithm.json",
+  "cases": [
+    {
+      "id": "direct-runtime-ready-a",
+      "equivalenceGroup": "direct-ready-order-invariance",
+      "input": {
+        "kind": "work-change-propagation-request/v1",
+        "changeDecision": {
+          "kind": "material-change-reassessment-decision/v1",
+          "previousRevision": "work:revision:1",
+          "successorRevision": "work:revision:2",
+          "status": "reassess",
+          "changedMaterialPaths": [
+            "requirements.semantic-context",
+            "acceptance.accepted-outcome-join"
+          ],
+          "resumeComponentId": "workflow-execution-coordination",
+          "reasonCodes": ["material_path_changed"],
+          "repeatedBlocker": false,
+          "authorityEffect": "none"
+        },
+        "activeComponentIds": [
+          "workflow-execution-coordination",
+          "work-queue-coordination",
+          "adaptive-execution-control"
+        ],
+        "successorCandidate": {
+          "kind": "workflow_successor",
+          "candidateRef": "candidate:workflow:semantic-evaluation:r2",
+          "reallocationRef": null,
+          "structureRevision": "structure:r2"
+        },
+        "path": {
+          "boundaryKind": "direct",
+          "controlSurface": "workflow_ready_frontier",
+          "controlRef": "frontier:semantic-evaluation:r2",
+          "runtimeOwnerRef": "runtime-owner:work-evaluation",
+          "humanDecisionRef": null
+        },
+        "semanticBoundary": {
+          "decisionDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "alignmentDecisionDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "alignmentStatus": "aligned",
+          "gateDisposition": "open"
+        },
+        "workImpact": {
+          "propagatedWork": {
+            "workRef": "work:semantic-evaluation",
+            "revision": "work:revision:2",
+            "objectiveRefs": ["objective:semantic-evaluation"],
+            "outcomeRefs": ["outcome:handoff-fidelity"],
+            "requirementRefs": ["requirement:acknowledgement", "requirement:accepted-outcome-join"],
+            "concernRefs": ["concern:bounded-context-fidelity"],
+            "boundedContextRefs": ["bounded-context:loop-architecture"],
+            "responsibilityRefs": ["responsibility:workflow-evaluation"],
+            "dependencyRefs": [],
+            "contractRefs": ["contract:semantic-context-handoff"],
+            "capabilityRefs": [],
+            "effectRefs": [],
+            "acceptanceRefs": ["acceptance:exact-outcome"],
+            "structureRefs": [],
+            "lifecycleStateRefs": [],
+            "evidenceRefs": ["evidence:propagated-request:r2"],
+            "invalidatedEvidenceRefs": []
+          },
+          "currentWorkState": {
+            "revision": "work:revision:1",
+            "structureState": "unchanged",
+            "previousStructureRevision": "structure:r2",
+            "currentStructureRevision": "structure:r2",
+            "items": [
+              {
+                "workItemRef": "work-item:harbor-evaluation",
+                "revision": "work-item:harbor-evaluation:r1",
+                "state": "active",
+                "componentIds": ["workflow-execution-coordination"],
+                "objectiveRefs": ["objective:semantic-evaluation"],
+                "outcomeRefs": ["outcome:handoff-fidelity"],
+                "requirementRefs": ["requirement:acknowledgement"],
+                "concernRefs": ["concern:bounded-context-fidelity"],
+                "boundedContextRefs": ["bounded-context:loop-architecture"],
+                "responsibilityRefs": ["responsibility:workflow-evaluation"],
+                "dependencyRefs": [],
+                "contractRefs": ["contract:semantic-context-handoff"],
+                "capabilityRefs": [],
+                "effectRefs": [],
+                "acceptanceRefs": ["acceptance:exact-outcome"],
+                "structureRefs": ["component:workflow-execution-coordination:r2"],
+                "lifecycleStateRefs": ["work-state:active"],
+                "evidenceRefs": ["evidence:current-harbor-state:r1"],
+                "invalidatedEvidenceRefs": []
+              }
+            ]
+          },
+          "declaredRelations": []
+        },
+        "receipts": {
+          "structureResolution": null,
+          "ownerAcceptance": null,
+          "application": null,
+          "verification": null,
+          "acceptedOutcomeJoin": null
+        }
+      },
+      "expectedSha256": "cc7a311f67c016ab3daf6eeda32e47349ed949c41167141e1c79f24833b41745"
+    },
+    {
+      "id": "direct-runtime-ready-b",
+      "equivalenceGroup": "direct-ready-order-invariance",
+      "input": {
+        "kind": "work-change-propagation-request/v1",
+        "changeDecision": {
+          "kind": "material-change-reassessment-decision/v1",
+          "previousRevision": "work:revision:1",
+          "successorRevision": "work:revision:2",
+          "status": "reassess",
+          "changedMaterialPaths": [
+            "acceptance.accepted-outcome-join",
+            "requirements.semantic-context"
+          ],
+          "resumeComponentId": "workflow-execution-coordination",
+          "reasonCodes": ["material_path_changed"],
+          "repeatedBlocker": false,
+          "authorityEffect": "none"
+        },
+        "activeComponentIds": [
+          "adaptive-execution-control",
+          "work-queue-coordination",
+          "workflow-execution-coordination"
+        ],
+        "successorCandidate": {
+          "kind": "workflow_successor",
+          "candidateRef": "candidate:workflow:semantic-evaluation:r2",
+          "reallocationRef": null,
+          "structureRevision": "structure:r2"
+        },
+        "path": {
+          "boundaryKind": "direct",
+          "controlSurface": "workflow_ready_frontier",
+          "controlRef": "frontier:semantic-evaluation:r2",
+          "runtimeOwnerRef": "runtime-owner:work-evaluation",
+          "humanDecisionRef": null
+        },
+        "semanticBoundary": {
+          "decisionDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "alignmentDecisionDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "alignmentStatus": "aligned",
+          "gateDisposition": "open"
+        },
+        "workImpact": {
+          "propagatedWork": {
+            "workRef": "work:semantic-evaluation",
+            "revision": "work:revision:2",
+            "objectiveRefs": ["objective:semantic-evaluation"],
+            "outcomeRefs": ["outcome:handoff-fidelity"],
+            "requirementRefs": ["requirement:accepted-outcome-join", "requirement:acknowledgement"],
+            "concernRefs": ["concern:bounded-context-fidelity"],
+            "boundedContextRefs": ["bounded-context:loop-architecture"],
+            "responsibilityRefs": ["responsibility:workflow-evaluation"],
+            "dependencyRefs": [],
+            "contractRefs": ["contract:semantic-context-handoff"],
+            "capabilityRefs": [],
+            "effectRefs": [],
+            "acceptanceRefs": ["acceptance:exact-outcome"],
+            "structureRefs": [],
+            "lifecycleStateRefs": [],
+            "evidenceRefs": ["evidence:propagated-request:r2"],
+            "invalidatedEvidenceRefs": []
+          },
+          "currentWorkState": {
+            "revision": "work:revision:1",
+            "structureState": "unchanged",
+            "previousStructureRevision": "structure:r2",
+            "currentStructureRevision": "structure:r2",
+            "items": [
+              {
+                "workItemRef": "work-item:harbor-evaluation",
+                "revision": "work-item:harbor-evaluation:r1",
+                "state": "active",
+                "componentIds": ["workflow-execution-coordination"],
+                "objectiveRefs": ["objective:semantic-evaluation"],
+                "outcomeRefs": ["outcome:handoff-fidelity"],
+                "requirementRefs": ["requirement:acknowledgement"],
+                "concernRefs": ["concern:bounded-context-fidelity"],
+                "boundedContextRefs": ["bounded-context:loop-architecture"],
+                "responsibilityRefs": ["responsibility:workflow-evaluation"],
+                "dependencyRefs": [],
+                "contractRefs": ["contract:semantic-context-handoff"],
+                "capabilityRefs": [],
+                "effectRefs": [],
+                "acceptanceRefs": ["acceptance:exact-outcome"],
+                "structureRefs": ["component:workflow-execution-coordination:r2"],
+                "lifecycleStateRefs": ["work-state:active"],
+                "evidenceRefs": ["evidence:current-harbor-state:r1"],
+                "invalidatedEvidenceRefs": []
+              }
+            ]
+          },
+          "declaredRelations": []
+        },
+        "receipts": {
+          "structureResolution": null,
+          "ownerAcceptance": null,
+          "application": null,
+          "verification": null,
+          "acceptedOutcomeJoin": null
+        }
+      },
+      "expectedSha256": "cc7a311f67c016ab3daf6eeda32e47349ed949c41167141e1c79f24833b41745"
+    },
+    {
+      "id": "structured-coordination-ready",
+      "input": {
+        "kind": "work-change-propagation-request/v1",
+        "changeDecision": {
+          "kind": "material-change-reassessment-decision/v1",
+          "previousRevision": "work:revision:1",
+          "successorRevision": "work:revision:2",
+          "status": "reassess",
+          "changedMaterialPaths": ["requirements.semantic-context"],
+          "resumeComponentId": "agent-architecture-coordination",
+          "reasonCodes": ["material_path_changed"],
+          "repeatedBlocker": false,
+          "authorityEffect": "none"
+        },
+        "activeComponentIds": [
+          "agent-architecture-coordination",
+          "workflow-execution-coordination",
+          "work-queue-coordination",
+          "adaptive-execution-control"
+        ],
+        "successorCandidate": {
+          "kind": "topology_reallocation",
+          "candidateRef": "candidate:topology:semantic-evaluation:r2",
+          "reallocationRef": "reallocation:semantic-evaluation:r2",
+          "structureRevision": "structure:r2"
+        },
+        "path": {
+          "boundaryKind": "structured",
+          "controlSurface": "coordination_plan",
+          "controlRef": "coordination-plan:semantic-evaluation:r2",
+          "runtimeOwnerRef": "runtime-owner:work-evaluation",
+          "humanDecisionRef": null
+        },
+        "semanticBoundary": {
+          "decisionDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "alignmentDecisionDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "alignmentStatus": "aligned",
+          "gateDisposition": "open"
+        },
+        "workImpact": {
+          "propagatedWork": {
+            "workRef": "work:semantic-evaluation",
+            "revision": "work:revision:2",
+            "objectiveRefs": [],
+            "outcomeRefs": [],
+            "requirementRefs": ["requirement:semantic-context"],
+            "concernRefs": [],
+            "boundedContextRefs": ["bounded-context:loop-architecture"],
+            "responsibilityRefs": [],
+            "dependencyRefs": [],
+            "contractRefs": [],
+            "capabilityRefs": [],
+            "effectRefs": [],
+            "acceptanceRefs": [],
+            "structureRefs": [],
+            "lifecycleStateRefs": [],
+            "evidenceRefs": ["evidence:propagated-request:r2"],
+            "invalidatedEvidenceRefs": []
+          },
+          "currentWorkState": {
+            "revision": "work:revision:1",
+            "structureState": "unchanged",
+            "previousStructureRevision": "structure:r2",
+            "currentStructureRevision": "structure:r2",
+            "items": [
+              {
+                "workItemRef": "work-item:harbor-evaluation",
+                "revision": "work-item:harbor-evaluation:r1",
+                "state": "active",
+                "componentIds": ["agent-architecture-coordination"],
+                "objectiveRefs": [],
+                "outcomeRefs": [],
+                "requirementRefs": ["requirement:semantic-context"],
+                "concernRefs": [],
+                "boundedContextRefs": ["bounded-context:loop-architecture"],
+                "responsibilityRefs": [],
+                "dependencyRefs": [],
+                "contractRefs": [],
+                "capabilityRefs": [],
+                "effectRefs": [],
+                "acceptanceRefs": [],
+                "structureRefs": ["component:agent-architecture-coordination:r2"],
+                "lifecycleStateRefs": ["work-state:active"],
+                "evidenceRefs": ["evidence:current-harbor-state:r1"],
+                "invalidatedEvidenceRefs": []
+              }
+            ]
+          },
+          "declaredRelations": []
+        },
+        "receipts": {
+          "structureResolution": null,
+          "ownerAcceptance": null,
+          "application": null,
+          "verification": null,
+          "acceptedOutcomeJoin": null
+        }
+      },
+      "expectedSha256": "06263081d1079573d5de23c9dd82d4c00b7aaad7a9673b0d5d38ef7706676a8e"
+    },
+    {
+      "id": "hitl-decision-missing",
+      "input": {
+        "kind": "work-change-propagation-request/v1",
+        "changeDecision": {
+          "kind": "material-change-reassessment-decision/v1",
+          "previousRevision": "work:revision:1",
+          "successorRevision": "work:revision:2",
+          "status": "reassess",
+          "changedMaterialPaths": ["acceptance.human-decision"],
+          "resumeComponentId": "workflow-execution-coordination",
+          "reasonCodes": ["material_path_changed"],
+          "repeatedBlocker": false,
+          "authorityEffect": "none"
+        },
+        "activeComponentIds": [
+          "workflow-execution-coordination",
+          "work-queue-coordination",
+          "adaptive-execution-control"
+        ],
+        "successorCandidate": {
+          "kind": "workflow_successor",
+          "candidateRef": "candidate:workflow:semantic-evaluation:r2",
+          "reallocationRef": null,
+          "structureRevision": "structure:r2"
+        },
+        "path": {
+          "boundaryKind": "hitl",
+          "controlSurface": "workflow_ready_frontier",
+          "controlRef": "frontier:semantic-evaluation:r2",
+          "runtimeOwnerRef": "runtime-owner:work-evaluation",
+          "humanDecisionRef": null
+        },
+        "semanticBoundary": {
+          "decisionDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "alignmentDecisionDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "alignmentStatus": "aligned",
+          "gateDisposition": "open"
+        },
+        "workImpact": {
+          "propagatedWork": {
+            "workRef": "work:semantic-evaluation",
+            "revision": "work:revision:2",
+            "objectiveRefs": [],
+            "outcomeRefs": [],
+            "requirementRefs": [],
+            "concernRefs": [],
+            "boundedContextRefs": [],
+            "responsibilityRefs": [],
+            "dependencyRefs": [],
+            "contractRefs": [],
+            "capabilityRefs": [],
+            "effectRefs": [],
+            "acceptanceRefs": ["acceptance:human-decision"],
+            "structureRefs": [],
+            "lifecycleStateRefs": [],
+            "evidenceRefs": ["evidence:propagated-request:r2"],
+            "invalidatedEvidenceRefs": []
+          },
+          "currentWorkState": {
+            "revision": "work:revision:1",
+            "structureState": "unchanged",
+            "previousStructureRevision": "structure:r2",
+            "currentStructureRevision": "structure:r2",
+            "items": [
+              {
+                "workItemRef": "work-item:harbor-evaluation",
+                "revision": "work-item:harbor-evaluation:r1",
+                "state": "active",
+                "componentIds": ["workflow-execution-coordination"],
+                "objectiveRefs": [],
+                "outcomeRefs": [],
+                "requirementRefs": [],
+                "concernRefs": [],
+                "boundedContextRefs": [],
+                "responsibilityRefs": [],
+                "dependencyRefs": [],
+                "contractRefs": [],
+                "capabilityRefs": [],
+                "effectRefs": [],
+                "acceptanceRefs": ["acceptance:human-decision"],
+                "structureRefs": ["component:workflow-execution-coordination:r2"],
+                "lifecycleStateRefs": ["work-state:active"],
+                "evidenceRefs": ["evidence:current-harbor-state:r1"],
+                "invalidatedEvidenceRefs": []
+              }
+            ]
+          },
+          "declaredRelations": []
+        },
+        "receipts": {
+          "structureResolution": null,
+          "ownerAcceptance": null,
+          "application": null,
+          "verification": null,
+          "acceptedOutcomeJoin": null
+        }
+      },
+      "expectedSha256": "625e28064aaeb76b3e79ebc21a1ec321ad757c72d8f7d7f312e8247f65911063"
+    },
+    {
+      "id": "structure-change-awaiting-resolution",
+      "input": {
+        "kind": "work-change-propagation-request/v1",
+        "changeDecision": {
+          "kind": "material-change-reassessment-decision/v1",
+          "previousRevision": "work:revision:1",
+          "successorRevision": "work:revision:2",
+          "status": "reassess",
+          "changedMaterialPaths": ["structure.current-work-binding"],
+          "resumeComponentId": "workflow-execution-coordination",
+          "reasonCodes": ["material_path_changed"],
+          "repeatedBlocker": false,
+          "authorityEffect": "none"
+        },
+        "activeComponentIds": [
+          "workflow-execution-coordination",
+          "work-queue-coordination",
+          "adaptive-execution-control"
+        ],
+        "successorCandidate": {
+          "kind": "workflow_successor",
+          "candidateRef": "candidate:workflow:semantic-evaluation:r3",
+          "reallocationRef": "reallocation:current-work:r3",
+          "structureRevision": "structure:r3"
+        },
+        "path": {
+          "boundaryKind": "direct",
+          "controlSurface": "workflow_ready_frontier",
+          "controlRef": "frontier:semantic-evaluation:r3",
+          "runtimeOwnerRef": "runtime-owner:work-evaluation",
+          "humanDecisionRef": null
+        },
+        "semanticBoundary": {
+          "decisionDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "alignmentDecisionDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "alignmentStatus": "aligned",
+          "gateDisposition": "open"
+        },
+        "workImpact": {
+          "propagatedWork": {
+            "workRef": "work:semantic-evaluation",
+            "revision": "work:revision:2",
+            "objectiveRefs": ["objective:semantic-evaluation"],
+            "outcomeRefs": [],
+            "requirementRefs": [],
+            "concernRefs": [],
+            "boundedContextRefs": [],
+            "responsibilityRefs": ["responsibility:workflow-evaluation"],
+            "dependencyRefs": [],
+            "contractRefs": [],
+            "capabilityRefs": [],
+            "effectRefs": [],
+            "acceptanceRefs": [],
+            "structureRefs": ["structure-view:workflow-evaluation:r3"],
+            "lifecycleStateRefs": [],
+            "evidenceRefs": ["evidence:structure-observation:r3"],
+            "invalidatedEvidenceRefs": []
+          },
+          "currentWorkState": {
+            "revision": "work:revision:1",
+            "structureState": "changed",
+            "previousStructureRevision": "structure:r2",
+            "currentStructureRevision": "structure:r3",
+            "items": [
+              {
+                "workItemRef": "work-item:harbor-evaluation",
+                "revision": "work-item:harbor-evaluation:r1",
+                "state": "active",
+                "componentIds": ["workflow-execution-coordination"],
+                "objectiveRefs": ["objective:semantic-evaluation"],
+                "outcomeRefs": [],
+                "requirementRefs": [],
+                "concernRefs": [],
+                "boundedContextRefs": [],
+                "responsibilityRefs": ["responsibility:workflow-evaluation"],
+                "dependencyRefs": [],
+                "contractRefs": [],
+                "capabilityRefs": [],
+                "effectRefs": [],
+                "acceptanceRefs": [],
+                "structureRefs": ["structure-view:workflow-evaluation:r3"],
+                "lifecycleStateRefs": ["work-state:active"],
+                "evidenceRefs": ["evidence:current-harbor-state:r1"],
+                "invalidatedEvidenceRefs": []
+              },
+              {
+                "workItemRef": "work-item:unrelated-documentation",
+                "revision": "work-item:unrelated-documentation:r1",
+                "state": "planned",
+                "componentIds": ["adaptive-execution-control"],
+                "objectiveRefs": ["objective:documentation-format"],
+                "outcomeRefs": [],
+                "requirementRefs": [],
+                "concernRefs": [],
+                "boundedContextRefs": ["bounded-context:documentation"],
+                "responsibilityRefs": [],
+                "dependencyRefs": [],
+                "contractRefs": [],
+                "capabilityRefs": [],
+                "effectRefs": [],
+                "acceptanceRefs": [],
+                "structureRefs": ["structure-view:documentation:r3"],
+                "lifecycleStateRefs": ["work-state:planned"],
+                "evidenceRefs": [],
+                "invalidatedEvidenceRefs": []
+              }
+            ]
+          },
+          "declaredRelations": []
+        },
+        "receipts": {
+          "structureResolution": null,
+          "ownerAcceptance": null,
+          "application": null,
+          "verification": null,
+          "acceptedOutcomeJoin": null
+        }
+      },
+      "expectedSha256": "046028a2ee8e05a724e7977962cbe87843a3d585ce60808a81f3295269662d42"
+    },
+    {
+      "id": "conflicting-work-relation-holds",
+      "input": {
+        "kind": "work-change-propagation-request/v1",
+        "changeDecision": {
+          "kind": "material-change-reassessment-decision/v1",
+          "previousRevision": "work:revision:1",
+          "successorRevision": "work:revision:2",
+          "status": "reassess",
+          "changedMaterialPaths": ["objectives.execution-policy"],
+          "resumeComponentId": "workflow-execution-coordination",
+          "reasonCodes": ["material_path_changed"],
+          "repeatedBlocker": false,
+          "authorityEffect": "none"
+        },
+        "activeComponentIds": [
+          "workflow-execution-coordination",
+          "work-queue-coordination",
+          "adaptive-execution-control"
+        ],
+        "successorCandidate": {
+          "kind": "workflow_successor",
+          "candidateRef": "candidate:workflow:semantic-evaluation:r2",
+          "reallocationRef": null,
+          "structureRevision": "structure:r2"
+        },
+        "path": {
+          "boundaryKind": "direct",
+          "controlSurface": "workflow_ready_frontier",
+          "controlRef": "frontier:semantic-evaluation:r2",
+          "runtimeOwnerRef": "runtime-owner:work-evaluation",
+          "humanDecisionRef": null
+        },
+        "semanticBoundary": {
+          "decisionDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "alignmentDecisionDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "alignmentStatus": "aligned",
+          "gateDisposition": "open"
+        },
+        "workImpact": {
+          "propagatedWork": {
+            "workRef": "work:semantic-evaluation",
+            "revision": "work:revision:2",
+            "objectiveRefs": ["objective:new-execution-policy"],
+            "outcomeRefs": [],
+            "requirementRefs": [],
+            "concernRefs": [],
+            "boundedContextRefs": [],
+            "responsibilityRefs": [],
+            "dependencyRefs": [],
+            "contractRefs": [],
+            "capabilityRefs": [],
+            "effectRefs": [],
+            "acceptanceRefs": [],
+            "structureRefs": [],
+            "lifecycleStateRefs": [],
+            "evidenceRefs": ["evidence:objective-conflict"],
+            "invalidatedEvidenceRefs": []
+          },
+          "currentWorkState": {
+            "revision": "work:revision:1",
+            "structureState": "unchanged",
+            "previousStructureRevision": "structure:r2",
+            "currentStructureRevision": "structure:r2",
+            "items": [
+              {
+                "workItemRef": "work-item:harbor-evaluation",
+                "revision": "work-item:harbor-evaluation:r1",
+                "state": "active",
+                "componentIds": ["workflow-execution-coordination"],
+                "objectiveRefs": ["objective:existing-execution-policy"],
+                "outcomeRefs": [],
+                "requirementRefs": [],
+                "concernRefs": [],
+                "boundedContextRefs": [],
+                "responsibilityRefs": [],
+                "dependencyRefs": [],
+                "contractRefs": [],
+                "capabilityRefs": [],
+                "effectRefs": [],
+                "acceptanceRefs": [],
+                "structureRefs": ["component:workflow-execution-coordination:r2"],
+                "lifecycleStateRefs": ["work-state:active"],
+                "evidenceRefs": ["evidence:existing-objective"],
+                "invalidatedEvidenceRefs": []
+              }
+            ]
+          },
+          "declaredRelations": [
+            {
+              "workItemRef": "work-item:harbor-evaluation",
+              "dimension": "objective",
+              "relation": "conflicts",
+              "sourceRefs": ["evidence:objective-conflict"]
+            }
+          ]
+        },
+        "receipts": {
+          "structureResolution": null,
+          "ownerAcceptance": null,
+          "application": null,
+          "verification": null,
+          "acceptedOutcomeJoin": null
+        }
+      },
+      "expectedSha256": "7d0d4c7210a7b8f9490c975f13c73a15429d87511cbb998b1ae80b52743324ba"
+    },
+    {
+      "id": "no-material-change",
+      "input": {
+        "kind": "work-change-propagation-request/v1",
+        "changeDecision": {
+          "kind": "material-change-reassessment-decision/v1",
+          "previousRevision": "work:revision:1",
+          "successorRevision": "work:revision:1",
+          "status": "no_change",
+          "changedMaterialPaths": [],
+          "resumeComponentId": null,
+          "reasonCodes": ["fingerprint_unchanged"],
+          "repeatedBlocker": false,
+          "authorityEffect": "none"
+        },
+        "activeComponentIds": [
+          "workflow-execution-coordination",
+          "work-queue-coordination",
+          "adaptive-execution-control"
+        ],
+        "successorCandidate": {
+          "kind": "none",
+          "candidateRef": null,
+          "reallocationRef": null,
+          "structureRevision": "structure:r2"
+        },
+        "path": {
+          "boundaryKind": "direct",
+          "controlSurface": "component_successor",
+          "controlRef": null,
+          "runtimeOwnerRef": null,
+          "humanDecisionRef": null
+        },
+        "semanticBoundary": {
+          "decisionDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "alignmentDecisionDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "alignmentStatus": "aligned",
+          "gateDisposition": "open"
+        },
+        "workImpact": {
+          "propagatedWork": {
+            "workRef": "work:semantic-evaluation",
+            "revision": "work:revision:1",
+            "objectiveRefs": ["objective:semantic-evaluation"],
+            "outcomeRefs": [],
+            "requirementRefs": [],
+            "concernRefs": [],
+            "boundedContextRefs": [],
+            "responsibilityRefs": [],
+            "dependencyRefs": [],
+            "contractRefs": [],
+            "capabilityRefs": [],
+            "effectRefs": [],
+            "acceptanceRefs": [],
+            "structureRefs": [],
+            "lifecycleStateRefs": [],
+            "evidenceRefs": [],
+            "invalidatedEvidenceRefs": []
+          },
+          "currentWorkState": {
+            "revision": "work:revision:1",
+            "structureState": "unchanged",
+            "previousStructureRevision": "structure:r2",
+            "currentStructureRevision": "structure:r2",
+            "items": [
+              {
+                "workItemRef": "work-item:harbor-evaluation",
+                "revision": "work-item:harbor-evaluation:r1",
+                "state": "active",
+                "componentIds": ["workflow-execution-coordination"],
+                "objectiveRefs": ["objective:semantic-evaluation"],
+                "outcomeRefs": [],
+                "requirementRefs": [],
+                "concernRefs": [],
+                "boundedContextRefs": [],
+                "responsibilityRefs": [],
+                "dependencyRefs": [],
+                "contractRefs": [],
+                "capabilityRefs": [],
+                "effectRefs": [],
+                "acceptanceRefs": [],
+                "structureRefs": ["component:workflow-execution-coordination:r2"],
+                "lifecycleStateRefs": ["work-state:active"],
+                "evidenceRefs": [],
+                "invalidatedEvidenceRefs": []
+              }
+            ]
+          },
+          "declaredRelations": []
+        },
+        "receipts": {
+          "structureResolution": null,
+          "ownerAcceptance": null,
+          "application": null,
+          "verification": null,
+          "acceptedOutcomeJoin": null
+        }
+      },
+      "expectedSha256": "0846629812038439f0e88aefc81780f2b8c8498f664a3a1ea62aa0c4ac3d643d"
+    },
+    {
+      "id": "provider-field-forbidden",
+      "input": {
+        "kind": "work-change-propagation-request/v1",
+        "changeDecision": {
+          "kind": "material-change-reassessment-decision/v1",
+          "previousRevision": "work:revision:1",
+          "successorRevision": "work:revision:2",
+          "status": "reassess",
+          "changedMaterialPaths": ["requirements.semantic-context"],
+          "resumeComponentId": "workflow-execution-coordination",
+          "reasonCodes": ["material_path_changed"],
+          "repeatedBlocker": false,
+          "authorityEffect": "none"
+        },
+        "activeComponentIds": ["workflow-execution-coordination", "adaptive-execution-control"],
+        "successorCandidate": {
+          "kind": "workflow_successor",
+          "candidateRef": "candidate:workflow:r2",
+          "reallocationRef": null,
+          "structureRevision": "structure:r2"
+        },
+        "path": {
+          "boundaryKind": "direct",
+          "controlSurface": "component_successor",
+          "controlRef": null,
+          "runtimeOwnerRef": "runtime-owner:work-evaluation",
+          "humanDecisionRef": null
+        },
+        "semanticBoundary": {
+          "decisionDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+          "alignmentDecisionDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "alignmentStatus": "aligned",
+          "gateDisposition": "open"
+        },
+        "workImpact": {
+          "propagatedWork": {
+            "workRef": "work:semantic-evaluation",
+            "revision": "work:revision:2",
+            "objectiveRefs": [],
+            "outcomeRefs": [],
+            "requirementRefs": ["requirement:semantic-context"],
+            "concernRefs": [],
+            "boundedContextRefs": [],
+            "responsibilityRefs": [],
+            "dependencyRefs": [],
+            "contractRefs": [],
+            "capabilityRefs": [],
+            "effectRefs": [],
+            "acceptanceRefs": [],
+            "structureRefs": [],
+            "lifecycleStateRefs": [],
+            "evidenceRefs": [],
+            "invalidatedEvidenceRefs": []
+          },
+          "currentWorkState": {
+            "revision": "work:revision:1",
+            "structureState": "unchanged",
+            "previousStructureRevision": "structure:r2",
+            "currentStructureRevision": "structure:r2",
+            "items": [
+              {
+                "workItemRef": "work-item:harbor-evaluation",
+                "revision": "work-item:harbor-evaluation:r1",
+                "state": "active",
+                "componentIds": ["workflow-execution-coordination"],
+                "objectiveRefs": [],
+                "outcomeRefs": [],
+                "requirementRefs": ["requirement:semantic-context"],
+                "concernRefs": [],
+                "boundedContextRefs": [],
+                "responsibilityRefs": [],
+                "dependencyRefs": [],
+                "contractRefs": [],
+                "capabilityRefs": [],
+                "effectRefs": [],
+                "acceptanceRefs": [],
+                "structureRefs": ["component:workflow-execution-coordination:r2"],
+                "lifecycleStateRefs": ["work-state:active"],
+                "evidenceRefs": [],
+                "invalidatedEvidenceRefs": []
+              }
+            ]
+          },
+          "declaredRelations": []
+        },
+        "receipts": {
+          "structureResolution": null,
+          "ownerAcceptance": null,
+          "application": null,
+          "verification": null,
+          "acceptedOutcomeJoin": null
+        },
+        "mailboxRef": "provider:mailbox"
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "payload has invalid fields: unexpected mailboxRef"
+      }
+    }
+  ]
+}

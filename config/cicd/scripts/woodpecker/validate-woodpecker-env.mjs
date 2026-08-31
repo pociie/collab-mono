@@ -2,8 +2,9 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import net from 'node:net';
-import { cicdLocalPaths } from '../../script-paths.mjs';
 import { readEnvFile, parseOptions } from '../local-smoke/local-service-common.mjs';
+
+const DEFAULT_WOODPECKER_ENV = 'config/cicd/woodpecker/woodpecker.env';
 
 const REQUIRED_KEYS = [
   'WOODPECKER_HOST',
@@ -151,7 +152,7 @@ async function isReachable(url, timeoutMs = 5000) {
 }
 
 const options = parseOptions(process.argv.slice(2));
-const envFile = options.woodpecker_env || options.env_file || cicdLocalPaths.woodpeckerEnv;
+const envFile = options.woodpecker_env || options.env_file || DEFAULT_WOODPECKER_ENV;
 const failures = [];
 const envFileExists = existsSync(envFile);
 const fileEnv = envFileExists ? await readEnvFile(envFile) : {};
@@ -237,7 +238,7 @@ if (options.require_current_tunnel && gatewayPublicHost) {
     failures.push(`${PUBLIC_TUNNEL_METADATA_PATH} does not contain a valid publicUrl.`);
   } else if (tunnelPublicUrl !== woodpeckerHost) {
     failures.push(
-      `WOODPECKER_HOST (${woodpeckerHost}) does not match the active tunnel publicUrl (${tunnelPublicUrl}). Update ${cicdLocalPaths.woodpeckerEnv} and the GitHub OAuth callback URL.`,
+      `WOODPECKER_HOST (${woodpeckerHost}) does not match the active tunnel publicUrl (${tunnelPublicUrl}). Update ${DEFAULT_WOODPECKER_ENV} and the GitHub OAuth callback URL.`,
     );
   } else if (!isPidRunning(tunnelMetadata.pid)) {
     failures.push(

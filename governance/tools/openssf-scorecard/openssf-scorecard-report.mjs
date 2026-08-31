@@ -64,6 +64,14 @@ const report = {
   tool: 'OpenSSF Scorecard',
   reportOnly: true,
   repo,
+  subject: {
+    repository: repositoryIdentity(repo),
+    branch:
+      process.env.CI_COMMIT_SOURCE_BRANCH ??
+      process.env.CI_COMMIT_BRANCH ??
+      gitValue(['branch', '--show-current']),
+    gitSha: process.env.CI_COMMIT_SHA ?? gitValue(['rev-parse', 'HEAD']) ?? 'unresolved',
+  },
   status,
   ok: !missingRequiredCli && !(requireCli && executionFailed),
   cliAvailable: version.ok,
@@ -173,6 +181,15 @@ function resolveRepository() {
   return configured.startsWith('github.com/') || configured.startsWith('https://')
     ? configured
     : `github.com/${configured}`;
+}
+
+function repositoryIdentity(value) {
+  return value.replace(/^https:\/\/github\.com\//, '').replace(/^github\.com\//, '');
+}
+
+function gitValue(args) {
+  const result = spawnSync('git', args, { cwd: projectRoot, encoding: 'utf8' });
+  return result.status === 0 ? result.stdout.trim() || null : null;
 }
 
 function categorizeFailure(stderr) {

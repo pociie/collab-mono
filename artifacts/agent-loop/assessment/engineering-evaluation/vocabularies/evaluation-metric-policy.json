@@ -1,0 +1,73 @@
+{
+  "kind": "engineering-evaluation-metric-catalog/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "importedMetricCatalogRefs": [
+    "artifacts/agent-loop/improvement/engineering-optimization/artifact-rsi-evaluation/vocabularies/artifact-rsi-evaluation-policy.json"
+  ],
+  "metrics": [
+    {
+      "metricId": "reuse.context_applicability_coverage_ratio",
+      "role": "diagnostic",
+      "direction": "higher",
+      "unit": "ratio",
+      "numerator": "activated purpose, domain, environment, consumer, constraint, temporal, and cultural context facets with supported evidence",
+      "denominator": "all activated context facets for the exact adoption population",
+      "minimumEvidenceLevel": "E1",
+      "activationStages": ["pre_adoption", "shadow", "post_adoption", "periodic"],
+      "forbiddenUse": "artifact_fitness_from_ratio_alone"
+    },
+    {
+      "metricId": "reuse.interoperability_scenario_coverage_ratio",
+      "role": "guardrail",
+      "direction": "higher",
+      "unit": "ratio",
+      "numerator": "required normal, edge, failure, recovery, version, authority, and provenance scenarios with criterion-satisfying evidence",
+      "denominator": "all required scenarios frozen before observation",
+      "minimumEvidenceLevel": "E2",
+      "activationStages": ["pre_adoption", "shadow", "post_adoption", "periodic"],
+      "forbiddenUse": "scenario_count_as_semantic_correctness"
+    },
+    {
+      "metricId": "reuse.negative_transfer_ratio",
+      "role": "guardrail",
+      "direction": "lower",
+      "unit": "ratio",
+      "numerator": "comparable reuse cases in which a protected outcome regressed against the frozen current or bespoke baseline",
+      "denominator": "reuse cases with complete subject, baseline, workload, environment, evaluator, and protected-outcome joins",
+      "minimumEvidenceLevel": "E3",
+      "activationStages": ["shadow", "post_adoption", "periodic"],
+      "forbiddenUse": "unjoined_case_as_non_regression"
+    },
+    {
+      "metricId": "reuse.adaptation_cost_per_accepted_adoption",
+      "role": "efficiency",
+      "direction": "lower",
+      "unit": "currency_minor_per_accepted_adoption",
+      "numerator": "adapter, migration, validation, rollback-readiness, and bounded maintenance cost joined to the adoption",
+      "denominator": "independently accepted adoptions with complete cost and outcome joins",
+      "minimumEvidenceLevel": "E3",
+      "activationStages": ["shadow", "post_adoption", "periodic"],
+      "forbiddenUse": "cost_optimization_before_guardrail_eligibility"
+    },
+    {
+      "metricId": "reuse.retained_benefit_ratio",
+      "role": "sustainability",
+      "direction": "higher",
+      "unit": "ratio",
+      "numerator": "accepted adoptions retaining the declared primary benefit after the maintenance and correction window",
+      "denominator": "eligible accepted adoptions with complete outcome, maintenance, correction, and retirement-state joins",
+      "minimumEvidenceLevel": "E5",
+      "activationStages": ["periodic"],
+      "forbiddenUse": "initial_acceptance_as_retained_benefit"
+    }
+  ],
+  "prohibitedInferences": [
+    "reuse_count_as_context_fitness",
+    "adoption_as_accepted_outcome",
+    "missing_denominator_as_zero",
+    "activity_volume_as_value",
+    "metric_as_authority"
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "kind": "artifact-plugin-quality-rubric/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "scoringPolicy": "non_compensatory_ordered",
+  "mandatoryCriteria": [
+    {
+      "id": "native_owner_closure",
+      "question": "Does every capability bind an exact native semantic owner without copied policy or procedure?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "identity_and_integrity",
+      "question": "Are Plugin version, member refs, host manifests, and compatibility evidence exact and drift-detectable?",
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "skill_portability",
+      "question": "Do Skill bindings preserve portable Agent Skills shape, bounded triggers, progressive disclosure, and failure handling?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "tool_contract_and_effect",
+      "question": "Does each Tool declare typed input/output, invocation kind, effect class, and Tool Capability Resolution ownership?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "mcp_trust_and_authorization",
+      "question": "Are MCP discovery, annotations, trust, authorization, credentials, and effect admission kept separate?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "least_privilege_and_privacy",
+      "question": "Does the Plugin exclude secrets, runtime handles, private reasoning, prompts, transcripts, and implicit capability widening?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "host_projection_honesty",
+      "question": "Does each host projection distinguish exposed capabilities from reference-only bindings?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "execution_environment_isolation",
+      "question": "Does every execution profile declare host isolation, filesystem, network, process, secret injection, capability admission, and effect admission boundaries?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "supply_chain_provenance",
+      "question": "Are source integrity, provenance, bill of materials, distribution, and downstream verification expectations explicit?",
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "validation_and_negative_cases",
+      "question": "Are descriptor, member closure, host projection, failure, and adversarial cases validated independently?",
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "migration_rollback_retirement",
+      "question": "Are supersession, rollback, invalidation, and retirement behavior explicit?",
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "observability_semantics",
+      "question": "Do metrics use stable low-cardinality dimensions and keep acceptance joins and exact identities in trace evidence?",
+      "failureDisposition": "reject"
+    }
+  ],
+  "qualifyingEvidence": [
+    "two_or_more_compatible_consumers",
+    "representative_success_and_failure_paths",
+    "host_projection_validation_or_explicit_unavailability",
+    "native_member_validation",
+    "fallback_and_drift_behavior"
+  ],
+  "comparativeCriteria": [
+    "reuse_coverage",
+    "duplicate_binding_reduction",
+    "change_amplification",
+    "maintenance_cost",
+    "context_load_cost",
+    "time_to_qualified_capability"
+  ],
+  "observationalMetrics": [
+    "selection_count",
+    "resolution_duration",
+    "component_validation_count",
+    "invocation_outcome_count",
+    "fallback_count",
+    "drift_count",
+    "accepted_outcome_coverage_when_exact_join_exists"
+  ],
+  "metricPolicy": {
+    "namespace": "collab.plugin",
+    "allowedAttributes": [
+      "plugin_id",
+      "plugin_version",
+      "capability_kind",
+      "stage",
+      "disposition",
+      "failure_class",
+      "host_profile"
+    ],
+    "forbiddenAttributes": [
+      "prompt",
+      "user",
+      "task",
+      "run",
+      "worktree",
+      "path",
+      "branch",
+      "commit",
+      "digest"
+    ],
+    "exactJoinRequiredFor": ["accepted_outcome_coverage_when_exact_join_exists"]
+  },
+  "dispositions": [
+    "reuse_as_is",
+    "compose_existing",
+    "improve_existing",
+    "materialize_host_projection",
+    "retain_task_specific",
+    "require_context",
+    "reject"
+  ],
+  "prohibitedInferences": [
+    "plugin_selected_means_component_loaded",
+    "component_loaded_means_tool_callable",
+    "tool_callable_means_invocation_admitted",
+    "invocation_succeeded_means_outcome_accepted",
+    "accepted_outcome_means_plugin_promoted",
+    "weighted_total_compensates_mandatory_failure",
+    "metric_activity_grants_authority"
+  ]
+}

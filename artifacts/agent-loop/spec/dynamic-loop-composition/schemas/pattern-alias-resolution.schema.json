@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pattern-alias-resolution.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "kernelRegistryRef",
+    "aliases"
+  ],
+  "properties": {
+    "kind": { "const": "workflow-pattern-alias-resolution/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "compatibility_only" },
+    "authorityEffect": { "const": "none" },
+    "kernelRegistryRef": {
+      "const": "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/policy/workflow-pattern-kernels.json"
+    },
+    "aliases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["legacyAlias", "kernelId", "compositionModifiers"],
+        "properties": {
+          "legacyAlias": { "type": "string", "minLength": 1 },
+          "kernelId": { "type": "string", "minLength": 1 },
+          "compositionModifiers": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  }
+}

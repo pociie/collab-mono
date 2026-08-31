@@ -19,7 +19,7 @@
     "rawPromptStored": false
   },
   "composition": {
-    "loopRef": "artifacts/agent-loop/operation/issue-worktree-orchestration/loop.yaml",
+    "loopRef": "artifacts/agent-loop/work/issue-worktree-orchestration/loop.yaml",
     "loopRevision": "v6",
     "agentRef": "artifacts/agents/engineering/agents/bounded-source-implementer.yaml",
     "origin": "reusable",
@@ -84,7 +84,7 @@
   "acceptedAsEvidence": false,
   "evidenceRefs": [
     "docs/plan/artifacts/minimal-orchestrator-worktree-delivery-plan.md",
-    "artifacts/loop-architecture/package/execution-supervision-contract.md",
+    "artifacts/agent-loop/observation/execution-supervision/contract.md",
     "artifacts/loop-architecture/core/branch-operation-governance.md",
     "worktree-settlement:allow_current_writer"
   ],

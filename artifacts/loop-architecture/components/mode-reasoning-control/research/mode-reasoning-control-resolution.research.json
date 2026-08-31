@@ -1,0 +1,140 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/mode-reasoning-control/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/mode-reasoning-control/algorithms/mode-reasoning-control-resolution/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Trace mode reasoning lifecycle control to the native route Meta Loop adaptive transition and prompt-quality owners.",
+  "sources": [
+    {
+      "id": "source:six-mode-route",
+      "ref": "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/algorithm.json",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "routing selects one effective-primary mode and may preserve a bounded segment mode",
+        "routing grants no execution or authority effect"
+      ],
+      "limitations": ["a route decision does not define mode-specific reasoning obligations"]
+    },
+    {
+      "id": "source:mode-aware-meta-loop",
+      "ref": "artifacts/agent-loop/meta/mode-aware-prompt-assistance/contract.md",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "the caller owns mode selection while the Meta Loop owns observable reasoning obligations and rubric binding",
+        "a mode change invalidates the envelope and reasoning budgets remain advisory"
+      ],
+      "limitations": ["the Meta Loop does not choose a model effort or prove runtime adoption"]
+    },
+    {
+      "id": "source:multi-turn-mode-composition",
+      "ref": "artifacts/agent-loop/meta/mode-aware-prompt-assistance/mode-composition/multi-turn-mode-composition-governance.md",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "one objective and mode-state revision has exactly one effective primary mode rather than a blended mode",
+        "a compatible lower-mode segment receives a child envelope while a sequential primary transition supersedes the prior envelope",
+        "objective mode-state context and document revisions remain independently observable"
+      ],
+      "limitations": [
+        "the composition contract evaluates lifecycle compatibility but does not infer requirement scopes from raw prompt text"
+      ]
+    },
+    {
+      "id": "source:adaptive-control",
+      "ref": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/algorithm.json",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "material change resumes at the earliest semantic owner",
+        "equivalent fingerprints cannot be retried as progress"
+      ],
+      "limitations": ["Adaptive Control does not own a mode reasoning envelope"]
+    },
+    {
+      "id": "source:prompt-quality",
+      "ref": "artifacts/knowledge/ai/prompt-design-and-quality-engineering.md",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "prompt consumers need responsibility-scoped contracts and observable quality criteria",
+        "private reasoning and prompt bodies are not durable architecture evidence"
+      ],
+      "limitations": ["knowledge guidance grants no runtime capability"]
+    },
+    {
+      "id": "source:in-context-requirement-adaptation",
+      "ref": "artifacts/knowledge/ai/in-context-requirement-adaptation.md",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "an in-flight requirement recomposes only affected context bindings rather than appending raw history",
+        "example selection order and long-context position require workload and model-revision evaluation"
+      ],
+      "limitations": ["knowledge guidance does not select prompt text examples or a model"]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "reasoning-control:route-binding",
+      "statement": "Every selected effective-primary or segment mode must bind the exact route and mode-state revision before reasoning assistance is admitted.",
+      "sourceIds": [
+        "source:six-mode-route",
+        "source:mode-aware-meta-loop",
+        "source:multi-turn-mode-composition"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/mode-reasoning-control/algorithms/mode-reasoning-control-resolution/implementation.py"
+      ],
+      "evaluationCaseIds": [
+        "communication-create",
+        "investigation-use",
+        "segment-single-task-create",
+        "route-hold"
+      ]
+    },
+    {
+      "id": "reasoning-control:boundary-lifecycle",
+      "statement": "Observable requirement-scope phase-contract material-change topology recovery aggregation and outcome boundaries must reuse supersede or observe an envelope without manufacturing a route change.",
+      "sourceIds": [
+        "source:mode-aware-meta-loop",
+        "source:multi-turn-mode-composition",
+        "source:adaptive-control",
+        "source:in-context-requirement-adaptation"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/mode-reasoning-control/algorithms/mode-reasoning-control-resolution/implementation.py"
+      ],
+      "evaluationCaseIds": [
+        "loop-material-change",
+        "loop-material-change-reordered",
+        "loop-phase-contract-change",
+        "loop-phase-contract-change-reordered",
+        "loop-context-projection-change",
+        "loop-topology-only",
+        "orchestration-pre-aggregation",
+        "session-recovery",
+        "single-task-post-execution",
+        "pre-execution-missing-envelope"
+      ]
+    },
+    {
+      "id": "reasoning-control:meta-loop-ownership",
+      "statement": "The component must name and invoke the native Meta Loop contracts while leaving mode profiles rubric semantics prompt materialization and model effort with their existing owners.",
+      "sourceIds": ["source:mode-aware-meta-loop", "source:prompt-quality"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/mode-reasoning-control/algorithms/mode-reasoning-control-resolution/implementation.py"
+      ],
+      "evaluationCaseIds": ["communication-create", "investigation-use"]
+    },
+    {
+      "id": "reasoning-control:non-authority",
+      "statement": "Reasoning control must remain report-only and cannot create Agents choose models set provider effort or admit effects.",
+      "sourceIds": ["source:six-mode-route", "source:mode-aware-meta-loop"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/mode-reasoning-control/algorithms/mode-reasoning-control-resolution/implementation.py"
+      ],
+      "evaluationCaseIds": ["route-hold", "invalid-change-boundary"]
+    }
+  ],
+  "unresolvedQuestions": [],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

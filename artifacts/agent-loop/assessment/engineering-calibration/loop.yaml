@@ -1,0 +1,243 @@
+schema: harness-loop/v1
+id: engineering-calibration
+purposeClass: assessment
+status: report_only
+
+planMatching:
+  pathHints: [artifacts/loop-architecture, docs/report, docs/plan/agent-operation]
+  titleHints:
+    [Engineering Calibration, Representative Cohort, Collection Authorization, Independent Review]
+  sourceSectionHints:
+    [Calibration, Collection Authorization, Managed Record, Custody, Independent Review]
+
+frameworkRefs:
+  - artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md
+  - artifacts/agent-loop/assessment/engineering-calibration/engineering-calibration-and-review-governance.md
+  - artifacts/agent-loop/assessment/engineering-calibration/contract.md
+  - artifacts/agent-loop/work/human-decision/contract.md
+  - artifacts/agent-loop/assessment/engineering-gate/assurance-agent-authority/contract.md
+  - artifacts/agent-loop/execution-preparation/prompt-assistance/README.md
+  - artifacts/agent-loop/work/successor-activation/contract.md
+  - artifacts/agent-loop/work/successor-activation/loop.yaml
+  - artifacts/agent-loop/work/human-decision/loop.yaml
+  - artifacts/agent-loop/assessment/agent-review/loop.yaml
+
+entrypoint:
+  structure: artifacts/agent-loop/assessment/engineering-calibration/engineering-calibration-governance-structure.md
+
+activationPolicy:
+  completionGovernanceRef: artifacts/agent-loop/work/successor-activation/completion-and-successor-governance.md
+  currentObjectiveCompletionFirst: true
+  successorSelectionRequired: true
+  noSelectedSuccessorDisposition: close_current_objective
+  dormantSuccessorIsRemainingWork: false
+  dormantExternalConditionIsBlocker: false
+  retrospectivePhaseTransition: forbidden
+  freezeWithoutSelectedConsumer: forbidden
+
+fixedAgents:
+  - representative-collection-readiness-curator
+  - managed-record-custody-verifier
+
+agentComposition:
+  frameworkCatalogRef: artifacts/agents/spec/policy/agent-responsibility.policy.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: local_owner
+  projectSources: [artifacts/agents/evidence-governance, artifacts/agents/assurance]
+  bindings:
+    - agentId: representative-collection-readiness-curator
+      profileRef: artifacts/agents/evidence-governance/agents/representative-collection-readiness-curator.yaml
+      responsibilityClass: specialist
+      sourceLayer: project_profile
+      activation: fixed
+      authorityMode: advisory
+      outcomeContract: exact-minimized-collection-readiness-finding-or-typed-gap
+      outputContract: representative-collection-readiness-finding/v1
+      decisionScopes:
+        [planned_inventory, closed_allowlist_candidate, readiness_rubric, owner_handoff]
+      nonAuthority:
+        [
+          authorization,
+          consent,
+          custody,
+          collection,
+          publication,
+          reviewer_eligibility,
+          acceptance,
+          runtime_effect,
+        ]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [
+          missing_authority_basis,
+          prohibited_item,
+          unknown_custody,
+          invalid_validity,
+          unresolved_rights,
+        ]
+    - agentId: managed-record-custody-verifier
+      profileRef: artifacts/agents/evidence-governance/agents/managed-record-custody-verifier.yaml
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      activation: fixed
+      authorityMode: independent_validation
+      outcomeContract: exact-content-free-custody-verification-or-typed-unknown
+      outputContract: engineering-managed-record-custody-readiness/v1
+      decisionScopes: [custody_metadata, verifier_independence, payload_boundary, invalidation]
+      nonAuthority:
+        [
+          storage_provisioning,
+          payload_access,
+          authorization,
+          collection,
+          publication,
+          reviewer_eligibility,
+          acceptance,
+          runtime_effect,
+        ]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [
+          unknown_system,
+          unknown_custodian,
+          missing_policy,
+          verifier_conflict,
+          payload_access_required,
+        ]
+    - agentId: independent-knowledge-verifier
+      profileRef: artifacts/agents/assurance/agents/independent-knowledge-verifier.yaml
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: assurance-knowledge-independently-verified
+      outputContract: independent-knowledge-verification/v1
+      decisionScopes: [knowledge_claim_verification, source_set_verification]
+      nonAuthority: [reviewer_eligibility, candidate_review, risk_acceptance]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [knowledge_revision_required, correlation_unknown, candidate_changed]
+    - agentId: reviewer-eligibility-issuer
+      profileRef: artifacts/agents/assurance/agents/reviewer-eligibility-issuer.yaml
+      responsibilityClass: qualification_issuer
+      sourceLayer: project_profile
+      activation: conditional
+      authorityMode: qualification_issuance
+      outcomeContract: exact-subject-reviewer-eligibility-issued
+      outputContract: reviewer-eligibility/v1
+      decisionScopes: [competence_evidence, relationship_evidence, eligibility]
+      nonAuthority: [self_issuance, review_outcome, candidate_mutation, risk_acceptance]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [authority_stale, competence_insufficient, relationship_unknown]
+    - agentId: safety-assurance-reviewer
+      profileRef: artifacts/agents/assurance/agents/safety-assurance-reviewer.yaml
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: exact-candidate-safety-reviewed
+      outputContract: independent-safety-review/v1
+      decisionScopes: [safety_rubric, safety_findings, safety_recommendation]
+      nonAuthority: [candidate_mutation, self_qualification, architecture_verdict, risk_acceptance]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [eligibility_missing, safety_hard_gate, candidate_changed]
+    - agentId: architecture-assurance-reviewer
+      profileRef: artifacts/agents/assurance/agents/architecture-assurance-reviewer.yaml
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: exact-candidate-architecture-reviewed
+      outputContract: independent-architecture-review/v1
+      decisionScopes: [architecture_rubric, architecture_findings, architecture_recommendation]
+      nonAuthority: [candidate_mutation, self_qualification, safety_verdict, risk_acceptance]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [eligibility_missing, architecture_hard_gate, candidate_changed]
+    - agentId: bounded-governance-delegate
+      profileRef: artifacts/agents/assurance/agents/bounded-governance-delegate.yaml
+      responsibilityClass: governance_steward
+      sourceLayer: project_profile
+      activation: conditional
+      authorityMode: bounded_risk_acceptance
+      outcomeContract: report-only-residual-risk-decided-within-delegation
+      outputContract: bounded-governance-decision/v1
+      decisionScopes: [retained_limitations, residual_risk, permitted_control_envelope]
+      nonAuthority: [self_delegation, stronger_control, control_activation, integration_commit]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [delegation_missing, out_of_envelope, review_rejected]
+  humanGates: [unresolved_user_intent, authority_policy_activation, out_of_envelope_risk_acceptance]
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+
+operationComposition:
+  successorActivationOperationRef: artifacts/agent-loop/work/successor-activation/loop.yaml
+  humanDecisionOperationRef: artifacts/agent-loop/work/human-decision/loop.yaml
+  independentReviewOperationRef: artifacts/agent-loop/assessment/agent-review/loop.yaml
+  authorityEffect: none
+  handoffs:
+    - from: managed_record_custody_verification
+      to: collection_owner_human_decision
+      activation: conditional_on_verified_metadata_and_external_owner_authority
+      outputContract: engineering-managed-record-custody-readiness/v1
+      inputContract: human-decision-loop/v1
+    - from: collection_owner_human_decision
+      to: canonical_run_re_evaluation
+      activation: conditional_on_current_digest_bound_affirmative_receipt
+      outputContract: human-decision-loop/v1
+      inputContract: engineering-representative-calibration-run/v1
+    - from: exact_external_freeze
+      to: assurance_qualification_and_independent_review
+      activation: conditional_on_phase_admission_and_writer_settlement
+      outputContract: engineering-independent-review-input/v1
+      inputContract: agent-review-architecture/v1
+    - from: assurance_qualification_and_independent_review
+      to: acceptance_owner_disposition_request
+      activation: conditional_on_lossless_review_synthesis
+      outputContract: agent-review-synthesis-report
+      inputContract: human-decision-loop/v1
+
+phaseInference:
+  defaultCommunicationMode: local_phase_execution
+  a2a: disabled
+  profileDetail: inferred
+  preferredPatterns: [pipeline, generator_validator]
+
+workflow:
+  stages:
+    - pre_route_and_exact_plan_run_binding
+    - deterministic_and_repository_evidence
+    - collection_readiness_curation
+    - managed_record_custody_verification
+    - collection_owner_human_decision
+    - canonical_run_re_evaluation
+    - optional_observation_analysis_publication_and_settlement
+    - exact_external_freeze
+    - assurance_qualification_and_independent_review
+    - acceptance_owner_disposition_request
+
+outputs:
+  expected:
+    - representative-collection-readiness-finding/v1
+    - engineering-managed-record-custody-readiness/v1
+    - exact human-decision request or typed no-decision result
+    - canonical run validation and retained wake conditions
+    - assurance handoff with no inferred eligibility or verdict
+
+guardrails:
+  - no_inferred_collection_authority
+  - no_open_ended_or_prohibited_data_allowlist
+  - no_raw_payload_or_private_locator_in_tracked_artifacts
+  - no_curator_self_approval_or_verifier_self_validation
+  - no_agent_completion_as_human_decision
+  - no_profile_selection_as_reviewer_eligibility
+  - no_runtime_provider_hard_gate_integration_or_publication_effect
+  - no_dormant_successor_or_wake_condition_as_remaining_work
+  - no_freeze_edit_freeze_churn_without_selected_consumer
+
+controlStrength: report_only

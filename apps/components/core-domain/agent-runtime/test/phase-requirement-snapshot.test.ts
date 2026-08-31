@@ -44,7 +44,7 @@ describe('projectAgentRuntimePhaseRequirementSnapshot', () => {
         artifactId: 'phase-pattern-vocabulary',
         artifactKind: 'vocabulary',
         source: 'loop_architecture_artifact',
-        path: 'artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-pattern-selection-vocabulary.json',
+        path: 'artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-pattern-selection-vocabulary.json',
         purpose: 'Provide reusable pattern vocabulary.',
         fitnessEvidence: {
           status: 'accepted',

@@ -1,0 +1,15 @@
+{
+  "kind": "operation-order-lifecycle-work-item-binding/v1",
+  "status": "historical_example",
+  "authorityEffect": "none",
+  "phaseId": "phase-20-operation-order-and-lifecycle-vocabulary",
+  "phaseRevision": 2,
+  "phasePlanRef": "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/20-operation-order-and-lifecycle-vocabulary.md",
+  "phase05PlanRef": "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/05-domain-model-and-context-map-qualification.md",
+  "phase10PlanRef": "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/10-semantic-rules-and-responsibility-ownership.md",
+  "assignmentBaseCommit": "e700c134e910ea385dfee729dbd7c79f3be1c952",
+  "assignmentBaseTree": "447a41119284a70bc85f03c0b79abc244a40a7ac",
+  "rejectedCandidateCommit": "472ddbc3fe0293bcad71e64529c65a628735bed4",
+  "rejectedCandidateTree": "0f1e232adf14a8d37d222f3e23af9dd76129c658",
+  "correctionFingerprint": "sha256:d91f5654001415c8ee6662bd8f5d1c61e7dbadca1915de0358659382accaa82d"
+}

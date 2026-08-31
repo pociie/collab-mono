@@ -43,6 +43,7 @@ async function writeReport(reportPath, summary) {
 
 const options = parseOptions(process.argv.slice(2));
 const outputJson = Boolean(options.json);
+const metadataOnly = Boolean(options.metadata_only);
 const reportPath =
   options.report_path || '.tmp/ci-woodpecker/github-scorecard-token-preflight.json';
 const manifest = readManifest(options.manifest || defaultManifestPath);
@@ -68,16 +69,27 @@ addFinding(
 
 addFinding(
   findings,
-  token ? 'pass' : sourceMode === 'vercel-runtime' ? 'warn' : 'blocker',
+  token ? 'pass' : metadataOnly || sourceMode === 'vercel-runtime' ? 'warn' : 'blocker',
   'github-scorecard-token:value',
   token
     ? 'GitHub token source value is available.'
     : sourceMode === 'vercel-runtime'
       ? 'GitHub token source value is expected from Vercel runtime env, so local preflight is skipped.'
-      : 'GitHub token source value is missing from GITHUB_AUTH_TOKEN, GITHUB_TOKEN, or GH_TOKEN.',
+      : metadataOnly
+        ? 'GitHub token source value is not required by the metadata-only CI profile.'
+        : 'GitHub token source value is missing from GITHUB_AUTH_TOKEN, GITHUB_TOKEN, or GH_TOKEN.',
 );
 
-if (repoFullName && token) {
+addFinding(
+  findings,
+  'pass',
+  'github-scorecard-token:network-mode',
+  metadataOnly
+    ? 'GitHub API capability probes are disabled by the metadata-only CI profile.'
+    : 'GitHub API capability probes are required by the live promotion profile.',
+);
+
+if (!metadataOnly && repoFullName && token) {
   const { owner, repo } = repoParts(repoFullName);
   const headers = {
     accept: 'application/vnd.github+json',
@@ -160,7 +172,7 @@ if (repoFullName && token) {
 const summary = summarize({
   schemaVersion: 'collab-github-scorecard-token-preflight/v1',
   findings,
-  extra: { envSource, repoFullName, sourceMode },
+  extra: { envSource, repoFullName, sourceMode, metadataOnly },
 });
 await writeReport(reportPath, summary);
 

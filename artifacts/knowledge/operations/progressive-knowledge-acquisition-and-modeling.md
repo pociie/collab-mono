@@ -86,7 +86,7 @@ practice; it is not a standard defined by DDD.
 | `source:graphrag:query`                | primary-external | [GraphRAG query overview](https://microsoft.github.io/graphrag/query/overview/)                                                                                                                                                                                                                             | Microsoft GraphRAG documentation observed 2026-08-23         | `claim:pka:graph-derived`                                                      | Query modes have workload, model, latency, and cost dependencies.                                    |
 | `source:graphrag:byog`                 | primary-external | [GraphRAG Bring Your Own Graph](https://microsoft.github.io/graphrag/index/byog/)                                                                                                                                                                                                                           | Microsoft GraphRAG documentation observed 2026-08-23         | `claim:pka:deterministic-graph-first`                                          | Compatibility guidance, not a commitment to adopt the product.                                       |
 | `source:local:knowledge-policy`        | owner-document   | [Knowledge repository policy](../governance/knowledge-repository-policy.md)                                                                                                                                                                                                                                 | current branch revision                                      | `claim:pka:local-first-external-gap`, `claim:pka:deterministic-graph-first`    | Owns tracked publication boundaries, not external research truth.                                    |
-| `source:local:rubric-contract`         | owner-document   | [Engineering decision rubric contract](../../loop-architecture/package/engineering-decision-rubric-contract/README.md)                                                                                                                                                                                      | current branch revision                                      | `claim:pka:priority-noncompensatory`                                           | Report-only decision support; does not select research or acceptance.                                |
+| `source:local:rubric-contract`         | owner-document   | [Engineering decision rubric contract](../../agent-loop/assessment/engineering-evaluation/decision-rubric/contract.md)                                                                                                                                                                                      | current branch revision                                      | `claim:pka:priority-noncompensatory`                                           | Report-only decision support; does not select research or acceptance.                                |
 
 ## Verification Record
 
@@ -320,9 +320,9 @@ cost, and lifecycle propagation distinct.
 - `knowledge:operation:knowledge-projection-contextualization`
 - `knowledge:operation:evidence-cross-validation`
 - `knowledge:operation:agent-workflow-pattern-selection-evaluation`
-- [Progressive Knowledge Acquisition Contract](../../loop-architecture/package/progressive-knowledge-acquisition-contract/README.md)
-- [Knowledge Graph Projection Contract](../../loop-architecture/package/knowledge-graph-projection-contract/README.md)
-- [Progressive Knowledge Research Loop](../../agent-loop/operation/progressive-knowledge-research/progressive-knowledge-research-governance-structure.md)
+- [Progressive Knowledge Acquisition Contract](../../agent-loop/work/progressive-knowledge-research/contract.md)
+- [Knowledge Graph Projection Contract](../../agent-loop/execution-preparation/context-resolution/knowledge-graph-projection/contract.md)
+- [Progressive Knowledge Research Loop](../../agent-loop/work/progressive-knowledge-research/progressive-knowledge-research-governance-structure.md)
 
 ## Retrieval Cues
 

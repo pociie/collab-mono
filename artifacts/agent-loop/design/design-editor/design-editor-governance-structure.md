@@ -32,11 +32,11 @@ artifacts/agent-loop/design/design-editor/
 Runtime evidence is intentionally outside this package:
 
 ```text
-.collab.artifact/design-editor/conversational-variant-placement/
+.collab/artifacts/<work>/<run>/design-editor/
   _shared/
   <run-id>/
 
-.collab.artifact/tools/design-editor/
+.collab/artifacts/<work>/<run>/tools/design-editor/
   README.md
   run-index.json
   run-comparison-report.json
@@ -73,8 +73,8 @@ Run this loop in evidence order.
 1. Identify the current request and the relevant design-editor surface.
 2. Read the loop package entrypoint and local skill.
 3. Discover plan-run evidence from
-   `.collab.artifact/design-editor/conversational-variant-placement/` and
-   tool-owned runtime evidence from `.collab.artifact/tools/design-editor/`.
+   `.collab/artifacts/<work>/<run>/design-editor/` and tool-owned runtime
+   evidence from `.collab/artifacts/<work>/<run>/tools/design-editor/`.
 4. Start with `run-index.json` when it exists.
 5. Use the active run manifest for full cross-reference evidence.
 6. Classify evidence as current proof, stale proof, missing artifact, source
@@ -136,7 +136,7 @@ Stop or re-scope work when:
 
 This package does not define fixed agent YAML files.
 
-Use [Pre-Route Workflow Resolution](../../../loop-architecture/core/pre-route-workflow-resolution.md)
+Use [Pre-Route Workflow Resolution](../../../loop-architecture/components/execution-routing/pre-route-workflow-resolution.md)
 when a current design-editor plan needs agent architecture evidence.
 
 Default pattern:
@@ -177,21 +177,22 @@ Common loop architecture references are guaranteed by the repository artifact
 set:
 
 - [Loop Architecture](../../../loop-architecture/README.md)
-- [Loop Package Standard](../../../loop-architecture/package/loop-package-standard.md)
-- [Loop Context Contract](../../../loop-architecture/package/loop-context-contract.md)
-- [Loop Execution Guardrails](../../../loop-architecture/core/loop-execution-guardrails.md)
-- [Pre-Route Workflow Resolution](../../../loop-architecture/core/pre-route-workflow-resolution.md)
+- [Loop Package Standard](../../spec/legacy-loop-package-standard.md)
+- [Loop Context Contract](../../spec/loop-context-contract.md)
+- [Loop Governance Management](../../management/loop-governance-management/governance.md)
+- [Governance-Managed Loop Inspection Workflow](../../../workflows/loop-assurance/governance-managed-loop-inspection/README.md)
+- [Pre-Route Workflow Resolution](../../../loop-architecture/components/execution-routing/pre-route-workflow-resolution.md)
 
 ## Discovered Source Evidence
 
 The package guarantees its own loop files and local skill. The following are
 discovered at runtime and must not be treated as required package files:
 
-- `.collab.artifact/tools/design-editor/run-index.json`;
-- `.collab.artifact/design-editor/conversational-variant-placement/**`;
-- `.collab.artifact/tools/design-editor/run-comparison-report.json`;
-- `.collab.artifact/tools/design-editor/runs/**`;
-- `.collab.artifact/tools/design-editor/component-analysis/**`;
+- `.collab/artifacts/<work>/<run>/tools/design-editor/run-index.json`;
+- `.collab/artifacts/<work>/<run>/design-editor/**`;
+- `.collab/artifacts/<work>/<run>/tools/design-editor/run-comparison-report.json`;
+- `.collab/artifacts/<work>/<run>/tools/design-editor/runs/**`;
+- `.collab/artifacts/<work>/<run>/tools/design-editor/component-analysis/**`;
 - active source files for `tools/design-editor` or related tool surfaces;
 - active design plans under `resources/plan/design`;
 - current smoke output or validation logs;
@@ -245,5 +246,5 @@ handoff boundary, or reusable UI skill rule.
 
 Do not add current run status, exact screenshot scores, generated source apply
 reports, or temporary implementation notes to this package. Keep those in
-`.collab.artifact/tools/design-editor/`, active plans, or generated run
+`.collab/artifacts/<work>/<run>/tools/design-editor/`, active plans, or generated run
 artifacts.

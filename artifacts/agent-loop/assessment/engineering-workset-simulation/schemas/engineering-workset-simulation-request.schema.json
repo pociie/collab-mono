@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "engineering-workset-simulation-request.schema.json",
+  "title": "Engineering Workset Simulation Request v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "objectiveRevision",
+    "provider",
+    "source",
+    "license",
+    "population",
+    "environment",
+    "verifier",
+    "arms",
+    "budget",
+    "privacy",
+    "digest"
+  ],
+  "properties": {
+    "kind": { "const": "engineering-workset-simulation-request/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "frozen" },
+    "authorityEffect": { "const": "none" },
+    "objectiveRevision": { "$ref": "#/$defs/string" },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["class", "adapterRef", "qualificationRef", "version", "digest"],
+      "properties": {
+        "class": { "$ref": "#/$defs/id" },
+        "adapterRef": { "$ref": "#/$defs/ref" },
+        "qualificationRef": { "$ref": "#/$defs/ref" },
+        "version": { "$ref": "#/$defs/string" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["datasetRef", "datasetRevision", "datasetDigest"],
+      "properties": {
+        "datasetRef": { "$ref": "#/$defs/ref" },
+        "datasetRevision": { "$ref": "#/$defs/digest" },
+        "datasetDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["qualificationRef", "state", "limitations"],
+      "properties": {
+        "qualificationRef": { "$ref": "#/$defs/ref" },
+        "state": { "enum": ["qualified", "failed", "held"] },
+        "limitations": { "$ref": "#/$defs/strings" }
+      }
+    },
+    "population": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selectionRule", "frozenBeforeOutcome", "tasks"],
+      "properties": {
+        "selectionRule": { "$ref": "#/$defs/string" },
+        "frozenBeforeOutcome": { "const": true },
+        "tasks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["taskId", "providerTaskRef", "taskDigest"],
+            "properties": {
+              "taskId": { "$ref": "#/$defs/id" },
+              "providerTaskRef": { "$ref": "#/$defs/ref" },
+              "taskDigest": { "$ref": "#/$defs/digest" }
+            }
+          }
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hostPlatformRef", "targetPlatformRef", "environmentDigest", "emulationPolicy"],
+      "properties": {
+        "hostPlatformRef": { "$ref": "#/$defs/ref" },
+        "targetPlatformRef": { "$ref": "#/$defs/ref" },
+        "environmentDigest": { "$ref": "#/$defs/digest" },
+        "emulationPolicy": { "enum": ["native", "qualified_emulation", "prohibited"] }
+      }
+    },
+    "verifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["oracleRequired", "verifierRef", "verifierDigest"],
+      "properties": {
+        "oracleRequired": { "const": true },
+        "verifierRef": { "$ref": "#/$defs/ref" },
+        "verifierDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "arms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "armType",
+          "modelRef",
+          "requestedReasoningEffort",
+          "allowedReasoningEfforts",
+          "reasoningProfileRef",
+          "instructionProfileRef",
+          "artifactProjectionDigest"
+        ],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "armType": { "enum": ["artifact_blind", "artifact_aware", "mode_aware"] },
+          "modelRef": { "$ref": "#/$defs/ref" },
+          "requestedReasoningEffort": { "$ref": "#/$defs/reasoningEffort" },
+          "allowedReasoningEfforts": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/reasoningEffort" }
+          },
+          "reasoningProfileRef": { "$ref": "#/$defs/ref" },
+          "instructionProfileRef": { "$ref": "#/$defs/ref" },
+          "artifactProjectionDigest": { "$ref": "#/$defs/digest" }
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxTrials", "maxAttempts", "maxConcurrent"],
+      "properties": {
+        "maxTrials": { "type": "integer", "minimum": 1 },
+        "maxAttempts": { "type": "integer", "minimum": 1 },
+        "maxConcurrent": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runtimePrivateRootRef", "workingMemoryBindingRef", "prohibitedContent"],
+      "properties": {
+        "runtimePrivateRootRef": { "type": "string", "pattern": "^\\.collab/memory/" },
+        "workingMemoryBindingRef": { "$ref": "#/$defs/ref" },
+        "prohibitedContent": { "$ref": "#/$defs/nonEmptyStrings" }
+      }
+    },
+    "digest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "string": { "type": "string", "minLength": 1 },
+    "id": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:/-]+$" },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*\\\\).+$"
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "reasoningEffort": { "enum": ["none", "low", "medium", "high", "xhigh", "max"] },
+    "strings": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/string" } },
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/string" }
+    }
+  }
+}

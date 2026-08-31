@@ -43,15 +43,15 @@ owner documents, plans, validation, or delivery policy.
 
 ## Sources And Provenance
 
-| Source ID                            | Authority      | Locator                                                                                                                         | Revision or observation  | Supports                                                              | Limitations                                                  |
-| ------------------------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `source:local:mode-operation`        | owner-document | [AI Execution Mode Operation Governance](../../loop-architecture/core/ai-execution-mode-operation-governance.md)                | current branch revision  | all claims except provider behavior                                   | report-only common governance, not runtime proof             |
-| `source:local:ai-execution`          | owner-document | [AI Execution Governance](../../loop-architecture/core/ai-execution-governance.md)                                              | current branch revision  | `claim:mode:structural-selection`                                     | mode authority boundary, not a project operation guide       |
-| `source:knowledge:pattern-selection` | owner-document | [Agent workflow pattern selection and evaluation](agent-workflow-pattern-selection-and-evaluation.md)                           | current content revision | `claim:mode:pattern-activation`                                       | portable evidence procedure, not adapter activation          |
-| `source:local:knowledge-governance`  | owner-document | [Knowledge Governance](../../loop-architecture/core/knowledge-governance.md)                                                    | current branch revision  | `claim:mode:context-minimum`, `claim:mode:knowledge-responsibilities` | does not select a task mode                                  |
-| `source:local:objective-change`      | owner-document | [Work Objective Change Contract](../../loop-architecture/package/work-objective-change-contract/README.md)                      | current branch revision  | `claim:mode:adjacent-reassessment`, `claim:mode:change-recovery`      | applies after an accepted objective revision exists          |
-| `source:local:checkpoint-recovery`   | owner-document | [Work History, Checkpoint, And Recovery Contract](../../loop-architecture/package/work-history-checkpoint-recovery-contract.md) | current branch revision  | `claim:mode:change-recovery`                                          | recovery authority and live adapter evidence remain separate |
-| `source:local:instruction-admission` | owner-document | [Instruction Execution Admission Contract](../../loop-architecture/package/instruction-execution-admission-contract/README.md)  | v1 report-only contract  | `claim:mode:instruction-admission`                                    | packet and report cannot authorize or enforce execution      |
+| Source ID                            | Authority      | Locator                                                                                                                                      | Revision or observation  | Supports                                                              | Limitations                                                  |
+| ------------------------------------ | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `source:local:mode-operation`        | owner-document | [AI Execution Mode Operation Governance](../../agent-loop/meta/mode-aware-prompt-assistance/ai-execution-mode-operation-governance.md)       | current branch revision  | all claims except provider behavior                                   | report-only common governance, not runtime proof             |
+| `source:local:ai-execution`          | owner-document | [AI Execution Governance](../../agent-loop/execution-preparation/ai-execution-governance.md)                                                 | current branch revision  | `claim:mode:structural-selection`                                     | mode authority boundary, not a project operation guide       |
+| `source:knowledge:pattern-selection` | owner-document | [Agent workflow pattern selection and evaluation](agent-workflow-pattern-selection-and-evaluation.md)                                        | current content revision | `claim:mode:pattern-activation`                                       | portable evidence procedure, not adapter activation          |
+| `source:local:knowledge-governance`  | owner-document | [Knowledge Governance](../governance/knowledge-governance.md)                                                                                | current branch revision  | `claim:mode:context-minimum`, `claim:mode:knowledge-responsibilities` | does not select a task mode                                  |
+| `source:local:objective-change`      | owner-document | [Work Objective Change Contract](../../agent-loop/work/active-work-change-impact/contract.md)                                                | current branch revision  | `claim:mode:adjacent-reassessment`, `claim:mode:change-recovery`      | applies after an accepted objective revision exists          |
+| `source:local:checkpoint-recovery`   | owner-document | [Work History, Checkpoint, And Recovery Contract](../../agent-loop/work/session-handoff-resume/work-history-checkpoint-recovery-contract.md) | current branch revision  | `claim:mode:change-recovery`                                          | recovery authority and live adapter evidence remain separate |
+| `source:local:instruction-admission` | owner-document | [Instruction Execution Admission Contract](../../agent-loop/assessment/engineering-gate/instruction-execution-admission/contract.md)         | v1 report-only contract  | `claim:mode:instruction-admission`                                    | packet and report cannot authorize or enforce execution      |
 
 ## Verification Record
 
@@ -118,14 +118,14 @@ owner documents, plans, validation, or delivery policy.
 
 ## Mode And Architecture Guide
 
-| Mode              | Structural discriminator                                                    | Smallest pattern | Conditional architecture consequence                                                      |
-| ----------------- | --------------------------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------- |
-| `communication`   | response needs no execution state or effect                                 | direct response  | ordered pipeline exists only when two stages and a handoff materialize                    |
-| `investigation`   | evidence-backed inspection with no mutation                                 | `pipeline`       | material parallel reviewers plus aggregation promote the operating shape to orchestration |
-| `single_task`     | one task boundary and one output contract                                   | `pipeline`       | bounded specialist or generator-validator route; multiple contributions promote           |
-| `loop`            | checkpoint, iteration, or phases plus a bound and stop condition            | `pipeline`       | local bounded revision is valid; fan-in across assignments promotes                       |
-| `orchestration`   | at least two contribution units, explicit aggregation, and dependency shape | `pipeline`       | fan-out, routing, validation, supervisor, or hierarchy need distinct activation evidence  |
-| `session_control` | action on one explicit session and expected revision for mutation           | `pipeline`       | does not inherit the session's source or delivery authority                               |
+| Mode              | Structural discriminator                                                    | Smallest pattern | Conditional architecture consequence                                            |
+| ----------------- | --------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------- |
+| `communication`   | response needs no execution state or effect                                 | direct response  | ordered pipeline exists only when two stages and a handoff materialize          |
+| `investigation`   | bounded information acquisition with no mutation                            | `pipeline`       | criteria evaluation routes by bounded outcome, not by read-only status          |
+| `single_task`     | one task boundary and one production or evaluation output contract          | `pipeline`       | bounded specialist or generator-validator route; multiple contributions promote |
+| `loop`            | checkpoint, iteration, or phases plus a bound and stop condition            | `pipeline`       | local bounded revision is valid; multiple material contributions promote        |
+| `orchestration`   | at least two material contribution units and an explicit contribution shape | `pipeline`       | any registered pattern needs its own qualification and activation evidence      |
+| `session_control` | action on one explicit session and expected revision for mutation           | `pipeline`       | does not inherit the session's source or delivery authority                     |
 
 ## Knowledge And State Responsibilities
 
@@ -146,7 +146,7 @@ objective/plan revision, target state, owners, dependencies, validation, and
 external effects. Classify unaffected, adaptable, replannable, or invalidated
 work; preserve every contribution. Publish one successor revision, deliver a
 revision-bound change envelope, obtain acknowledgement, and fence dependent
-fan-in until all affected assignments converge.
+architecture-specific composition until all affected assignments converge.
 
 Recovery starts from an explicit digest-bound checkpoint and a safety
 checkpoint. Choose only `resume`, owned-path restoration, or a checkpoint fork

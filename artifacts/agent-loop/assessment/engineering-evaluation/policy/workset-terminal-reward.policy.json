@@ -1,0 +1,19 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:engineering-evaluation:workset-terminal-reward",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml",
+  "rules": [
+    "Run terminal reward reduction once, only after the exact Workset execution settles and its final independent evaluation report is bound.",
+    "Resolve the rubric and evaluator refs to current repository source files and reject stale file digests before reduction.",
+    "Close only the exact frozen population item named by the terminal assessment and require aggregate progress to come from item-bound population settlement accounting.",
+    "Keep protected gates, named dimensions, diagnostic reward, operational metrics, and owner-routed findings separate.",
+    "Evaluate discover, reuse, create, update, split, and merge only when activated by the frozen task, and retain every inactive operation as explicit not-applicable evidence.",
+    "Require reusable-before-dynamic evidence, a named residual gap, exact high-level Component bindings, bounded lifecycle, expiry, fallback, and outcome evidence for every required dynamic Artifact composition.",
+    "Do not let a provider score, weighted mean, successful test, or model judge compensate for a protected failure or missing required evidence.",
+    "Use terminal reward for the current Workset only; source improvement, holdout comparison, promotion, acceptance, and effects require separate successor owners and invocations."
+  ],
+  "failurePolicy": "hold_or_emit_typed_report_only_gap"
+}

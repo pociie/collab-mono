@@ -15,8 +15,8 @@ role:
     - module boundary map package role evidence
   skills:
     - ../skill/project-structure-reorg/SKILL.md
-    - ../../../loop-architecture/core/pre-route-workflow-resolution.md
-    - ../../../loop-architecture/package/agent-role-profile-contract.md
+    - ../../../loop-architecture/components/execution-routing/pre-route-workflow-resolution.md
+    - ../../spec/README.md
   stop_conditions:
     - a non-generated package manifest is outside root workspace coverage
     - generated manifests cannot be separated from source manifests

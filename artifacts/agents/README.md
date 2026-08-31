@@ -2,8 +2,9 @@
 
 ## Purpose
 
-`artifacts/agents/` contains reusable project agent profiles and supporting
-skills. These profiles may be selected by several `artifacts/agent-loop/`
+`artifacts/agents/` contains the reusable Agent artifact specification,
+project Agent Profiles, Agent Architectures, Agent Contexts, and supporting
+skills. These artifacts may be selected by several `artifacts/agent-loop/`
 packages when their output and authority contracts match the active context.
 
 This directory does not own framework responsibility classes, loop-local
@@ -11,28 +12,30 @@ specialization, concrete provider selection, or live assignment state.
 
 ## Responsibility Boundary
 
-| Component                      | Responsibility                                                            |
-| ------------------------------ | ------------------------------------------------------------------------- |
-| `artifacts/loop-architecture/` | framework responsibility classes, authority modes and binding contract    |
-| `artifacts/agents/`            | reusable project profiles, project skills and default authority mapping   |
-| `artifacts/agent-loop/`        | context loop composition, local profiles and project-profile selection    |
-| `.collab/memory`               | resolved runtime assignments, claims, decisions, outputs and validation   |
-| `.collab/artifacts`            | sanitized immutable task blueprints, outputs, settlement and reuse review |
-| user agent settings            | concrete runtime agent choice and narrower preferences                    |
+| Component                      | Responsibility                                                                                                    |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `artifacts/loop-architecture/` | framework responsibility classes, authority modes and binding contract                                            |
+| `artifacts/agents/`            | Agent artifact spec, reusable profiles/architectures/contexts, skills and compatibility classification projection |
+| `artifacts/agent-loop/`        | context loop composition, local profiles and project-profile selection                                            |
+| `.collab/memory`               | resolved runtime assignments, claims, decisions, outputs and validation                                           |
+| `.collab/artifacts`            | sanitized immutable task blueprints, outputs, settlement and reuse review                                         |
+| user agent settings            | concrete runtime agent choice and narrower preferences                                                            |
 
-Use [Agent Configuration Governance](../loop-architecture/core/agent-configuration-governance.md)
-and [Agent Composition Binding Contract](../loop-architecture/package/agent-composition-binding-contract.md)
+Use [Agent Configuration Governance](spec/agent-configuration-governance.md)
+and [Agent Composition Binding Contract](spec/agent-composition-binding-contract.md)
 before binding a profile into a loop.
 Also bind the loop's framework, team, or personal parent and ceilings through
-the [Loop Scope Hierarchy Contract](../loop-architecture/package/loop-scope-hierarchy-contract/README.md).
+the [Loop Scope Hierarchy Contract](../agent-loop/spec/loop-scope-hierarchy/contract.md).
 When a profile consumes a Knowledge Projection or a task needs dynamic
 composition, also use
-[Agent Knowledge-role Governance](../loop-architecture/core/agent-knowledge-role-governance.md)
+[Agent Knowledge-role Governance](spec/agent-knowledge-role-governance.md)
 and the
-[Dynamic Agent Composition Contract](../loop-architecture/package/dynamic-agent-composition-contract/README.md).
+[Dynamic Agent Composition Contract](spec/dynamic-agent-composition/contract.md).
 
 ## Project Packages
 
+- [spec](./spec/README.md): reusable Agent Profile, Agent Architecture, and
+  Agent Context source specification and report-only conformance checks.
 - [agent-operation](./agent-operation/agent-operation-governance-structure.md):
   context curation, atomic shared-document publication, plan slicing, skill
   routing, issue-to-worktree orchestration, semantic integration review and
@@ -51,6 +54,11 @@ and the
   safety/architecture review and bounded governance delegation.
 - [project-structure](./project-structure/project-structure-governance-structure.md):
   repository structure and manifest responsibility review.
+- [requirement-realization](./requirement-realization/requirement-realization-governance-structure.md):
+  reusable requirement classification, construction, capability review,
+  validation, and integration responsibilities plus their static Agent
+  Architecture. Requirement, Workflow, Gate, and Swarm meaning remains with
+  those artifact families.
 - [refactor](./refactor/refactor-loop-governance-structure.md): reusable
   refactor skills; it currently declares no standalone agent profiles.
 - [work-area](./work-area/work-area-agent-governance-structure.md):
@@ -58,13 +66,15 @@ and the
   design, and devops work-area profiles formerly generated under
   `.collab.artifact/agents/personal`.
 
-The [project authority map](./agent-authority-map.json) classifies every
-project profile by framework responsibility and default authority. A loop must
-still supply its own outcome, activation, decision scopes, non-authority,
-delegation budget, validator and escalation triggers.
+The [project authority map](./agent-authority-map.json) is a compatibility
+classification projection for the current shared checker. It does not own an
+Agent Profile's purpose, output, evidence, stop, or authority semantics and
+must not be used as the sole declaration point for a new reusable
+responsibility. A loop must still supply its own outcome, activation, decision
+scopes, non-authority, delegation budget, validator and escalation triggers.
 
-Every mapped project profile declares the core responsibility contract from
-the [Agent Role Profile Contract](../loop-architecture/package/agent-role-profile-contract.md):
+Every mapped project profile conforms to the
+[Reusable Agent Artifact Specification](./spec/README.md):
 lifecycle owner, review and retirement triggers, one purpose and output,
 evidence, skills, stops, provider-neutral model/cost bounds, and reporting.
 Roles that select reusable knowledge, author dynamic blueprints, validate
@@ -72,11 +82,16 @@ material output, issue qualification, or accept bounded risk also require the
 complete conditional bundle for that behavior. The report-only composition
 checker audits core shape; it does not activate a profile or grant authority.
 
+An Agent Architecture additionally conforms to the shared topology shape and
+an optional `composition.json` conforms to the Agent Context shape. These
+artifacts express reusable responsibility and collaboration; the consuming
+Loop still owns activation and exact authority narrowing.
+
 ## Use From Agent Loops
 
 An agent loop names only the project packages it needs in `projectSources` and
 binds individual profiles through `agentComposition.bindings`. Do not load the
-whole project catalog into every worker context.
+every project profile into each worker context.
 
 Project profiles are reusable configuration, not proof of execution. After
 readiness, materialize the selected binding as an explicit `.collab/memory`
@@ -93,7 +108,7 @@ A project profile may advertise bounded capabilities and the evidence output it
 can produce for an accepted binding. It must not select the request's AI
 execution mode, evidence tier, coordinator mode, architecture pattern, or
 execution surface. Those are resolved by the loop and owning policies under
-[AI Execution Governance](../loop-architecture/core/ai-execution-governance.md).
+[AI Execution Governance](../agent-loop/execution-preparation/ai-execution-governance.md).
 
 ## User Runtime Selection
 

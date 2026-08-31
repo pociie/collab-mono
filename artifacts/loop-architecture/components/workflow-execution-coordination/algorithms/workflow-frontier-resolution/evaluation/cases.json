@@ -1,0 +1,533 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:workflow-execution-coordination",
+  "cases": [
+    {
+      "id": "parallel-frontier-a",
+      "equivalenceGroup": "parallel-order",
+      "input": {
+        "workflowRef": "workflow:research",
+        "workflowRevision": "1",
+        "nodes": [
+          {
+            "id": "orient",
+            "predecessorIds": [],
+            "required": true
+          },
+          {
+            "id": "local",
+            "predecessorIds": ["orient"],
+            "required": true
+          },
+          {
+            "id": "external",
+            "predecessorIds": ["orient"],
+            "required": true
+          }
+        ],
+        "entryNodeIds": ["orient"],
+        "terminalNodeIds": ["local", "external"],
+        "joins": [],
+        "observations": [
+          {
+            "nodeId": "orient",
+            "state": "completed",
+            "outputReady": true,
+            "settled": true
+          },
+          {
+            "nodeId": "local",
+            "state": "not_started",
+            "outputReady": false,
+            "settled": false
+          },
+          {
+            "nodeId": "external",
+            "state": "not_started",
+            "outputReady": false,
+            "settled": false
+          }
+        ],
+        "topologyBindings": [
+          {
+            "nodeId": "orient",
+            "status": "not_required",
+            "topologyRequirement": "none",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "topologyRequirementDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "topologySelectionDecisionSha256": null,
+            "coordinationPlanDecisionSha256": null,
+            "operationState": "not_required",
+            "operationQualificationEvidenceRefs": []
+          },
+          {
+            "nodeId": "local",
+            "status": "ready",
+            "topologyRequirement": "architecture_only",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "topologyRequirementDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "topologySelectionDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "coordinationPlanDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "operationState": "qualified",
+            "operationQualificationEvidenceRefs": ["memory:qualification:local"]
+          },
+          {
+            "nodeId": "external",
+            "status": "ready",
+            "topologyRequirement": "architecture_only",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "topologyRequirementDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "topologySelectionDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "coordinationPlanDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "operationState": "qualified",
+            "operationQualificationEvidenceRefs": ["memory:qualification:external"]
+          }
+        ]
+      },
+      "expectedSha256": "f82986f0ebe30274da76e12489cb6582065b4f1eb71f218c2b26a2c3871e28a0"
+    },
+    {
+      "id": "parallel-frontier-b",
+      "equivalenceGroup": "parallel-order",
+      "input": {
+        "workflowRef": "workflow:research",
+        "workflowRevision": "1",
+        "nodes": [
+          {
+            "id": "external",
+            "predecessorIds": ["orient"],
+            "required": true
+          },
+          {
+            "id": "orient",
+            "predecessorIds": [],
+            "required": true
+          },
+          {
+            "id": "local",
+            "predecessorIds": ["orient"],
+            "required": true
+          }
+        ],
+        "entryNodeIds": ["orient"],
+        "terminalNodeIds": ["external", "local"],
+        "joins": [],
+        "observations": [
+          {
+            "nodeId": "external",
+            "state": "not_started",
+            "outputReady": false,
+            "settled": false
+          },
+          {
+            "nodeId": "orient",
+            "state": "completed",
+            "outputReady": true,
+            "settled": true
+          },
+          {
+            "nodeId": "local",
+            "state": "not_started",
+            "outputReady": false,
+            "settled": false
+          }
+        ],
+        "topologyBindings": [
+          {
+            "nodeId": "external",
+            "status": "ready",
+            "topologyRequirement": "architecture_only",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "topologyRequirementDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "topologySelectionDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "coordinationPlanDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "operationState": "qualified",
+            "operationQualificationEvidenceRefs": ["memory:qualification:external"]
+          },
+          {
+            "nodeId": "local",
+            "status": "ready",
+            "topologyRequirement": "architecture_only",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "topologyRequirementDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "topologySelectionDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "coordinationPlanDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "operationState": "qualified",
+            "operationQualificationEvidenceRefs": ["memory:qualification:local"]
+          },
+          {
+            "nodeId": "orient",
+            "status": "not_required",
+            "topologyRequirement": "none",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "topologyRequirementDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "topologySelectionDecisionSha256": null,
+            "coordinationPlanDecisionSha256": null,
+            "operationState": "not_required",
+            "operationQualificationEvidenceRefs": []
+          }
+        ]
+      },
+      "expectedSha256": "f82986f0ebe30274da76e12489cb6582065b4f1eb71f218c2b26a2c3871e28a0"
+    },
+    {
+      "id": "join-waits",
+      "input": {
+        "workflowRef": "workflow:research",
+        "workflowRevision": "2",
+        "nodes": [
+          {
+            "id": "local",
+            "predecessorIds": [],
+            "required": true
+          },
+          {
+            "id": "external",
+            "predecessorIds": [],
+            "required": true
+          },
+          {
+            "id": "synthesize",
+            "predecessorIds": ["local", "external"],
+            "required": true
+          }
+        ],
+        "entryNodeIds": ["local", "external"],
+        "terminalNodeIds": ["synthesize"],
+        "joins": [
+          {
+            "nodeId": "synthesize",
+            "policy": "all_required",
+            "requiredPredecessorIds": ["local", "external"]
+          }
+        ],
+        "observations": [
+          {
+            "nodeId": "local",
+            "state": "completed",
+            "outputReady": true,
+            "settled": true
+          },
+          {
+            "nodeId": "external",
+            "state": "working",
+            "outputReady": false,
+            "settled": false
+          },
+          {
+            "nodeId": "synthesize",
+            "state": "not_started",
+            "outputReady": false,
+            "settled": false
+          }
+        ],
+        "topologyBindings": [
+          {
+            "nodeId": "local",
+            "status": "ready",
+            "topologyRequirement": "architecture_only",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "topologyRequirementDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "topologySelectionDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "coordinationPlanDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "operationState": "qualified",
+            "operationQualificationEvidenceRefs": ["memory:qualification:local"]
+          },
+          {
+            "nodeId": "external",
+            "status": "ready",
+            "topologyRequirement": "architecture_only",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "topologyRequirementDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "topologySelectionDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "coordinationPlanDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "operationState": "qualified",
+            "operationQualificationEvidenceRefs": ["memory:qualification:external"]
+          },
+          {
+            "nodeId": "synthesize",
+            "status": "ready",
+            "topologyRequirement": "architecture_only",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "topologyRequirementDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "topologySelectionDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "coordinationPlanDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "operationState": "qualified",
+            "operationQualificationEvidenceRefs": ["memory:qualification:synthesize"]
+          }
+        ]
+      },
+      "expectedSha256": "20392408fa0032ae9fd7efa762c070430f99011d41eb8b2bad1d72946d825a06"
+    },
+    {
+      "id": "topology-hold",
+      "input": {
+        "workflowRef": "workflow:research",
+        "workflowRevision": "3",
+        "nodes": [
+          {
+            "id": "research",
+            "predecessorIds": [],
+            "required": true
+          }
+        ],
+        "entryNodeIds": ["research"],
+        "terminalNodeIds": ["research"],
+        "joins": [],
+        "observations": [
+          {
+            "nodeId": "research",
+            "state": "not_started",
+            "outputReady": false,
+            "settled": false
+          }
+        ],
+        "topologyBindings": [
+          {
+            "nodeId": "research",
+            "status": "hold",
+            "topologyRequirement": "architecture_only",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "topologyRequirementDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "topologySelectionDecisionSha256": null,
+            "coordinationPlanDecisionSha256": null,
+            "operationState": "held",
+            "operationQualificationEvidenceRefs": []
+          }
+        ]
+      },
+      "expectedSha256": "ca875f9dd40118fd232b4f2b2f82ca45c9201050b9acddd9b7ce9462d75a014d"
+    },
+    {
+      "id": "authorization-required-hold",
+      "input": {
+        "workflowRef": "workflow:research",
+        "workflowRevision": "4",
+        "nodes": [
+          {
+            "id": "external",
+            "predecessorIds": [],
+            "required": true
+          }
+        ],
+        "entryNodeIds": ["external"],
+        "terminalNodeIds": ["external"],
+        "joins": [],
+        "observations": [
+          {
+            "nodeId": "external",
+            "state": "authorization_required",
+            "outputReady": false,
+            "settled": false
+          }
+        ],
+        "topologyBindings": [
+          {
+            "nodeId": "external",
+            "status": "ready",
+            "topologyRequirement": "architecture_only",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "topologyRequirementDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "topologySelectionDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "coordinationPlanDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "operationState": "qualified",
+            "operationQualificationEvidenceRefs": ["memory:qualification:external"]
+          }
+        ]
+      },
+      "expectedSha256": "d7cabdf2b0a5dcf397c9a9305481533dfe0489eae405ad02cec632b06a88f1ab"
+    },
+    {
+      "id": "converged",
+      "input": {
+        "workflowRef": "workflow:research",
+        "workflowRevision": "5",
+        "nodes": [
+          {
+            "id": "research",
+            "predecessorIds": [],
+            "required": true
+          },
+          {
+            "id": "validate",
+            "predecessorIds": ["research"],
+            "required": true
+          }
+        ],
+        "entryNodeIds": ["research"],
+        "terminalNodeIds": ["validate"],
+        "joins": [],
+        "observations": [
+          {
+            "nodeId": "research",
+            "state": "completed",
+            "outputReady": true,
+            "settled": true
+          },
+          {
+            "nodeId": "validate",
+            "state": "completed",
+            "outputReady": true,
+            "settled": true
+          }
+        ],
+        "topologyBindings": [
+          {
+            "nodeId": "research",
+            "status": "ready",
+            "topologyRequirement": "architecture_only",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "topologyRequirementDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "topologySelectionDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "coordinationPlanDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "operationState": "qualified",
+            "operationQualificationEvidenceRefs": ["memory:qualification:research"]
+          },
+          {
+            "nodeId": "validate",
+            "status": "not_required",
+            "topologyRequirement": "none",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "topologyRequirementDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "topologySelectionDecisionSha256": null,
+            "coordinationPlanDecisionSha256": null,
+            "operationState": "not_required",
+            "operationQualificationEvidenceRefs": []
+          }
+        ]
+      },
+      "expectedSha256": "f6046e35bfee5e5e7513a6a5d43a5887df9afe14d61e924d8dbd1453bae33d8e"
+    },
+    {
+      "id": "cycle-rejected",
+      "input": {
+        "workflowRef": "workflow:invalid",
+        "workflowRevision": "1",
+        "nodes": [
+          {
+            "id": "a",
+            "predecessorIds": ["b"],
+            "required": true
+          },
+          {
+            "id": "b",
+            "predecessorIds": ["a"],
+            "required": true
+          }
+        ],
+        "entryNodeIds": ["a"],
+        "terminalNodeIds": ["b"],
+        "joins": [],
+        "observations": [],
+        "topologyBindings": []
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "Workflow graph must be acyclic"
+      }
+    },
+    {
+      "id": "topology-receipt-gap-rejected",
+      "input": {
+        "workflowRef": "workflow:research",
+        "workflowRevision": "1",
+        "nodes": [
+          {
+            "id": "orient",
+            "predecessorIds": [],
+            "required": true
+          },
+          {
+            "id": "local",
+            "predecessorIds": ["orient"],
+            "required": true
+          },
+          {
+            "id": "external",
+            "predecessorIds": ["orient"],
+            "required": true
+          }
+        ],
+        "entryNodeIds": ["orient"],
+        "terminalNodeIds": ["local", "external"],
+        "joins": [],
+        "observations": [
+          {
+            "nodeId": "orient",
+            "state": "completed",
+            "outputReady": true,
+            "settled": true
+          },
+          {
+            "nodeId": "local",
+            "state": "not_started",
+            "outputReady": false,
+            "settled": false
+          },
+          {
+            "nodeId": "external",
+            "state": "not_started",
+            "outputReady": false,
+            "settled": false
+          }
+        ],
+        "topologyBindings": [
+          {
+            "nodeId": "orient",
+            "status": "not_required",
+            "topologyRequirement": "none",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "topologyRequirementDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "topologySelectionDecisionSha256": null,
+            "coordinationPlanDecisionSha256": null,
+            "operationState": "not_required",
+            "operationQualificationEvidenceRefs": []
+          },
+          {
+            "nodeId": "local",
+            "status": "ready",
+            "topologyRequirement": "architecture_only",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "topologyRequirementDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "topologySelectionDecisionSha256": null,
+            "coordinationPlanDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "operationState": "qualified",
+            "operationQualificationEvidenceRefs": ["memory:qualification:local"]
+          },
+          {
+            "nodeId": "external",
+            "status": "ready",
+            "topologyRequirement": "architecture_only",
+            "targetScope": "effective_primary",
+            "routeDecisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "topologyRequirementDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "topologySelectionDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "coordinationPlanDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "operationState": "qualified",
+            "operationQualificationEvidenceRefs": ["memory:qualification:external"]
+          }
+        ]
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "ready topology must preserve selected and qualified operation receipts"
+      }
+    }
+  ]
+}

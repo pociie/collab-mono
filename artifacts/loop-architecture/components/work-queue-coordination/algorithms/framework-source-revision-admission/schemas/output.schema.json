@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/work-queue/framework-source-revision-admission-output.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "queueId",
+    "queueRevision",
+    "eventCursor",
+    "eventHeadSha256",
+    "laneId",
+    "itemId",
+    "claimState",
+    "externalExecutionState",
+    "claimFrameworkRevision",
+    "currentFrameworkRevision",
+    "sourceSetMatched",
+    "frameworkRevisionMatched",
+    "sourceRevisionMatched",
+    "status",
+    "dispatchAllowed",
+    "currentClaimEvidenceDisposition",
+    "nextAction",
+    "reasonCodes",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "framework-source-revision-admission-decision/v1" },
+    "queueId": { "type": "string", "minLength": 1 },
+    "queueRevision": { "type": "string", "minLength": 1 },
+    "eventCursor": { "type": "integer", "minimum": 0 },
+    "eventHeadSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "laneId": { "type": "string", "minLength": 1 },
+    "itemId": { "type": "string", "minLength": 1 },
+    "claimState": { "enum": ["unclaimed", "active", "settled"] },
+    "externalExecutionState": { "enum": ["not_started", "running", "terminal_settled"] },
+    "claimFrameworkRevision": { "type": ["string", "null"] },
+    "currentFrameworkRevision": { "type": "string", "minLength": 1 },
+    "sourceSetMatched": { "type": "boolean" },
+    "frameworkRevisionMatched": { "type": "boolean" },
+    "sourceRevisionMatched": { "type": "boolean" },
+    "status": { "enum": ["ready", "refresh_required", "settle_then_retry", "retry_required"] },
+    "dispatchAllowed": { "type": "boolean" },
+    "currentClaimEvidenceDisposition": { "enum": ["not_applicable", "admissible", "inadmissible"] },
+    "nextAction": {
+      "enum": [
+        "dispatch",
+        "continue_current",
+        "refresh_before_next",
+        "observe_external_settlement",
+        "retry_under_changed_revision"
+      ]
+    },
+    "reasonCodes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "authorityEffect": { "const": "none" }
+  }
+}

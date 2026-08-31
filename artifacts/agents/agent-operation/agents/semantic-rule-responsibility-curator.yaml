@@ -20,10 +20,10 @@ role:
     - canonical-root, lifecycle, retention, consumer and conformance vocabularies
     - deterministic generation, full/change-scoped equivalence and adversarial validation criteria
   skills:
-    - ../../../loop-architecture/package/semantic-rule-responsibility-contract/README.md
-    - ../../../loop-architecture/package/architecture-domain-research-contract/README.md
-    - ../../../loop-architecture/core/ubiquitous-language-governance.md
-    - ../../../loop-architecture/package/prompt-engineering-contract/README.md
+    - ../../../agent-loop/meta/loop-architecture-requirement-realization/semantic-rule-responsibility/contract.md
+    - ../../../agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/contract.md
+    - ../../../knowledge/governance/ubiquitous-language-governance.md
+    - ../../../agent-loop/execution-preparation/prompt-assistance/README.md
   stop_conditions:
     - the accepted Phase 05 input or frozen domain, rule, edge or deferment population changes
     - a material semantic owner decision is required beyond the accepted Phase 05 deferments
@@ -61,9 +61,9 @@ role:
     authority_effect: none
   instruction_contract:
     stable_instruction_refs:
-      - ../../../loop-architecture/package/semantic-rule-responsibility-contract/README.md
-      - ../../../loop-architecture/package/architecture-domain-research-contract/README.md
-      - ../../../loop-architecture/package/prompt-engineering-contract/README.md
+      - ../../../agent-loop/meta/loop-architecture-requirement-realization/semantic-rule-responsibility/contract.md
+      - ../../../agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/contract.md
+      - ../../../agent-loop/execution-preparation/prompt-assistance/README.md
     assembly_order:
       - framework_boundary
       - reusable_profile

@@ -10,7 +10,7 @@ clone:
     image: woodpeckerci/plugin-git
     settings:
       partial: false
-      depth: 0
+      depth: 64
       lfs: false
       merge-pull-request: true
       git-user-name: woodpecker-ci
@@ -26,6 +26,6 @@ steps:
       - node --version
       - python3 --version
       - npm ci --ignore-scripts
-      - python3 artifacts/loop-architecture/scripts/check_loop_architecture.py
-      - python3 artifacts/loop-architecture/scripts/check_loop_links.py artifacts/loop-architecture
-      - python3 artifacts/loop-architecture/scripts/check_loop_registry.py
+      - node artifacts/agent-loop/spec/scripts/check_agent_loops.cjs
+      - python3 artifacts/agent-loop/document/documentation-surface/scripts/check_loop_links.py artifacts/loop-architecture
+      - python3 artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/scripts/check_loop_registry.py

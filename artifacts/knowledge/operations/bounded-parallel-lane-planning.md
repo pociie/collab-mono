@@ -42,14 +42,14 @@ parallelism and provider-specific scheduling remain outside this procedure.
 
 ## Sources And Provenance
 
-| Source ID                            | Authority           | Locator                                                                                                                                      | Revision or observation     | Supports                                  | Limitations                                                |
-| ------------------------------------ | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ----------------------------------------- | ---------------------------------------------------------- |
-| `source:local:bounded-planner`       | owner-document      | [Bounded lane invariants](../../agent-loop/operation/issue-worktree-orchestration/invariants/bounded-parallel-lane-invariants.md)            | contract v1                 | inventory, budgets, waves, placement      | Report-only; creates no runtime resources.                 |
-| `source:local:boundary-map`          | owner-document      | `config/project-structure/module-boundary-map.mjs`                                                                                           | current repository baseline | component and owner discovery             | The active phase must narrow the selected components.      |
-| `source:local:distributed-work`      | owner-document      | [Distributed Work Coordination Governance](../../loop-architecture/core/distributed-work-coordination-governance.md)                         | current baseline            | ownership, conflict and fan-in            | Provider adapters own runtime effects.                     |
-| `source:local:efficiency`            | owner-document      | [Plan Execution Efficiency Governance](../../loop-architecture/core/plan-execution-efficiency-governance.md)                                 | current baseline            | context, review and retry budgets         | Budgets do not waive safety validation.                    |
-| `source:local:shared-worktree`       | owner-document      | [Shared worktree coordination](../../agent-loop/operation/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md) | current baseline            | task-root and child placement             | Exact Orca selectors remain adapter evidence.              |
-| `source:observation:orca-2026-08-12` | runtime-observation | Orca Run/Task/worker receipts observed during PR #68 amendment                                                                               | Orca 1.4.180, 2026-08-12    | placement/input/completion preflight need | One environment observation; refresh after runtime repair. |
+| Source ID                            | Authority           | Locator                                                                                                                                 | Revision or observation     | Supports                                  | Limitations                                                |
+| ------------------------------------ | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ----------------------------------------- | ---------------------------------------------------------- |
+| `source:local:bounded-planner`       | owner-document      | [Bounded lane invariants](../../agent-loop/work/issue-worktree-orchestration/invariants/bounded-parallel-lane-invariants.md)            | contract v1                 | inventory, budgets, waves, placement      | Report-only; creates no runtime resources.                 |
+| `source:local:boundary-map`          | owner-document      | `config/project-structure/module-boundary-map.mjs`                                                                                      | current repository baseline | component and owner discovery             | The active phase must narrow the selected components.      |
+| `source:local:distributed-work`      | owner-document      | [Distributed Work Coordination Governance](../../agent-loop/meta/agent-coordination-policy/distributed-work-coordination-governance.md) | current baseline            | ownership, conflict and fan-in            | Provider adapters own runtime effects.                     |
+| `source:local:efficiency`            | owner-document      | [Plan Execution Efficiency Governance](../../agent-loop/document/plan-execution-readiness/plan-execution-efficiency-governance.md)      | current baseline            | context, review and retry budgets         | Budgets do not waive safety validation.                    |
+| `source:local:shared-worktree`       | owner-document      | [Shared worktree coordination](../../agent-loop/work/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md) | current baseline            | task-root and child placement             | Exact Orca selectors remain adapter evidence.              |
+| `source:observation:orca-2026-08-12` | runtime-observation | Orca Run/Task/worker receipts observed during PR #68 amendment                                                                          | Orca 1.4.180, 2026-08-12    | placement/input/completion preflight need | One environment observation; refresh after runtime repair. |
 
 The Orca observation produced two stable failures. `current` placement resolved
 three requested workers to the coordinator terminal's main worktree instead of
@@ -84,7 +84,7 @@ attributed to those failed probes.
 - `knowledge:operation:event-driven-orchestration`
 - `knowledge:operation:post-completion-reconciliation`
 - [Repository operating reference](../../../docs/reference/operations/bounded-parallel-lane-planning.md)
-- [Issue worktree orchestration](../../agent-loop/operation/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md)
+- [Issue worktree orchestration](../../agent-loop/work/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md)
 
 ## Retrieval Cues
 

@@ -2,10 +2,9 @@
 
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { cicdScripts } from '../../config/cicd/script-paths.mjs';
 
 const projectRoot = resolve(new URL('../..', import.meta.url).pathname);
-const result = spawnSync('node', [cicdScripts.vercel.validateEnvManifest], {
+const result = spawnSync('node', ['config/cicd/scripts/vercel/validate-vercel-env-manifest.mjs'], {
   cwd: projectRoot,
   encoding: 'utf8',
   stdio: ['ignore', 'pipe', 'pipe'],

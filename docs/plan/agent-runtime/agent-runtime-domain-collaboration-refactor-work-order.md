@@ -18,7 +18,7 @@ services, value objects, and factories.
 Before changing code, read these documents together:
 
 - [domain-collaboration-refactor skill](../../skills/domain-collaboration-refactor/SKILL.md)
-- [domain-collaboration-refactor process](../../skills/domain-collaboration-refactor/references/process.md)
+- [domain-collaboration-refactor process](../../../artifacts/agents/refactor/skill/domain-collaboration-refactor/references/process.md)
 - [agent-runtime-responsibility-boundary.md](./agent-runtime-responsibility-boundary.md)
 - [agent-runtime-domain-collaboration-interface-draft.md](./agent-runtime-domain-collaboration-interface-draft.md)
 - [agent-runtime-domain-object-relationship-map.svg](./agent-runtime-domain-object-relationship-map.svg)
@@ -76,16 +76,16 @@ context.
 
 The practical collaboration contexts are:
 
-| Context | Root candidate | Participating material | Main collaboration |
-|---|---|---|---|
-| Runtime Preparation | `RuntimePreparation` | plan, material, configuration, gate, package readiness | decide whether execution can be prepared and produce runtime package material |
-| Runtime Material | `ContextPackage` with `HandoffPackage` refs | context items, budget, findings, handoff continuation, reload/revision evidence | provide usable context and continuation material |
-| Runtime Capability | `Configuration` with capability/tooling refs | model selection, tool grants, MCP/skill/hook exposure, sandbox bounds | express what execution is allowed to use |
-| Runtime Collaboration | `Collaboration` | participants, steps, checkpoints, workflow composition, capability coverage | decide single-agent vs multi-agent work shape |
-| Runtime Governance | `Gate` | signals, requirements, revisions, clearance-like decisions | block, approve, request review, request revision |
-| Runtime Execution | current runtime session/run material | execution plan, output contract, provider-neutral lifecycle events | represent execution lifecycle without provider coupling |
-| Runtime Observation | trace/timeline material | driver events, preparation trace, evidence trail | normalize runtime evidence for inspection |
-| Runtime Quality | assessment/proposal material | observations, quality signals, dashboard, improvement proposal | judge quality and propose follow-up improvement |
+| Context               | Root candidate                               | Participating material                                                          | Main collaboration                                                            |
+| --------------------- | -------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Runtime Preparation   | `RuntimePreparation`                         | plan, material, configuration, gate, package readiness                          | decide whether execution can be prepared and produce runtime package material |
+| Runtime Material      | `ContextPackage` with `HandoffPackage` refs  | context items, budget, findings, handoff continuation, reload/revision evidence | provide usable context and continuation material                              |
+| Runtime Capability    | `Configuration` with capability/tooling refs | model selection, tool grants, MCP/skill/hook exposure, sandbox bounds           | express what execution is allowed to use                                      |
+| Runtime Collaboration | `Collaboration`                              | participants, steps, checkpoints, workflow composition, capability coverage     | decide single-agent vs multi-agent work shape                                 |
+| Runtime Governance    | `Gate`                                       | signals, requirements, revisions, clearance-like decisions                      | block, approve, request review, request revision                              |
+| Runtime Execution     | current runtime session/run material         | execution plan, output contract, provider-neutral lifecycle events              | represent execution lifecycle without provider coupling                       |
+| Runtime Observation   | trace/timeline material                      | driver events, preparation trace, evidence trail                                | normalize runtime evidence for inspection                                     |
+| Runtime Quality       | assessment/proposal material                 | observations, quality signals, dashboard, improvement proposal                  | judge quality and propose follow-up improvement                               |
 
 If a context needs to merge or split aggregate roots, do not implement it as a
 small slice. Stop and write a model-change proposal first.
@@ -148,7 +148,7 @@ class ContextPackage {
   }
 
   private hasLoadedItem(itemRef: ContextItemRef): boolean {
-    return this.items.some((item) => item.ref().equals(itemRef));
+    return this.items.some(item => item.ref().equals(itemRef));
   }
 }
 ```

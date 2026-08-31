@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "status": "report_only",
+  "purpose": "Resolve framework, project, and personal harness configuration without weakening hard guardrails or ownership boundaries.",
+  "priorityOrder": ["framework_harness", "project_harness", "personal_harness_settings"],
+  "sourceValues": ["framework_harness", "project_harness", "personal_harness_settings"],
+  "configurationKeys": [
+    "architecture_pattern_vocabulary",
+    "hard_guardrail",
+    "ownership_boundary",
+    "approval_policy",
+    "sandbox_policy",
+    "tool_grant",
+    "agent_profile_preference",
+    "skill_preference",
+    "validation_intensity",
+    "model_tier_preference",
+    "report_format_preference"
+  ],
+  "decisionValues": [
+    "accepted",
+    "narrowed",
+    "default_selected",
+    "rejected",
+    "interruption_required"
+  ],
+  "conflictReasons": [
+    "none",
+    "allowed_personal_default",
+    "allowed_personal_narrowing",
+    "hard_guardrail_weakening",
+    "project_boundary_override",
+    "approval_policy_widening",
+    "sandbox_policy_widening",
+    "tool_grant_widening",
+    "ownership_boundary_override",
+    "unresolved_conflict"
+  ],
+  "resolutionShape": {
+    "requiredFields": [
+      "configurationKey",
+      "requestedBy",
+      "resolvedBy",
+      "decision",
+      "reason",
+      "evidenceRefs"
+    ],
+    "interruptionRequiredFields": ["interruptionKind", "requiredNextAction"]
+  },
+  "allowedPersonalBehavior": [
+    "select_default_agent_profile",
+    "select_default_skill_preference",
+    "narrow_tool_use",
+    "choose_validation_intensity_within_project_policy",
+    "choose_report_format"
+  ],
+  "forbiddenPersonalBehavior": [
+    "weaken_framework_hard_guardrail",
+    "override_project_ownership_boundary",
+    "widen_tool_grant",
+    "widen_approval_policy",
+    "widen_sandbox_policy",
+    "promote_report_only_check_to_hard_gate"
+  ],
+  "findingVocabulary": [
+    {
+      "id": "missing_resolution_records",
+      "description": "No harness configuration resolution records were provided."
+    },
+    {
+      "id": "unknown_configuration_key",
+      "description": "A resolution uses a configuration key outside the vocabulary."
+    },
+    {
+      "id": "unknown_configuration_source",
+      "description": "A resolution uses an unknown configuration source."
+    },
+    {
+      "id": "unknown_resolution_decision",
+      "description": "A resolution uses an unknown decision value."
+    },
+    {
+      "id": "unknown_conflict_reason",
+      "description": "A resolution uses an unknown conflict reason."
+    },
+    {
+      "id": "missing_resolution_field",
+      "description": "A resolution is missing required evidence."
+    },
+    {
+      "id": "forbidden_personal_override_accepted",
+      "description": "A personal setting weakened or widened a framework or project guardrail."
+    },
+    {
+      "id": "missing_interruption_requirement",
+      "description": "An unresolved configuration conflict lacks interruption material."
+    }
+  ]
+}

@@ -5,7 +5,7 @@
 This is a dormant report-only readiness reference for a possible future
 `hitl-optimization-gates-phase-50`. Phase 50 and independent review are not
 selected by the current operation. The reusable
-[calibration readiness contract](../../../artifacts/loop-architecture/package/engineering-calibration-readiness-contract/README.md)
+[calibration readiness contract](../../../artifacts/agent-loop/assessment/engineering-calibration/contract.md)
 records deterministic mechanism calibration and prepares an independent review
 input. Its companion
 [representative calibration plan](phase-50-representative-calibration-plan.json)

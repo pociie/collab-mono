@@ -29,7 +29,7 @@
     {
       "order": 0,
       "kind": "framework_authority",
-      "sourceRef": "artifacts/loop-architecture/core/execution-provenance-governance.md",
+      "sourceRef": "artifacts/agent-loop/observation/execution-supervision/execution-provenance-governance.md",
       "sourceDigest": "sha256:4f43f31d356c31dcf31e58a45c1f190e1eee4236944c9d6a1973163bd805aee5",
       "trusted": true,
       "mayWidenAuthority": false
@@ -53,8 +53,8 @@
     {
       "order": 3,
       "kind": "task_objective",
-      "sourceRef": "docs/plan/agent-operation/orca-orchestration-execution-adoption/phases/20-orca-adapter-and-skill.md",
-      "sourceDigest": "sha256:6d56d243c3dd0da64c26642a8cc21307bdcfd645f41b38b6b4617ba559716e7b",
+      "sourceRef": "objective:materialize-and-supervise-admitted-logical-dag-on-orca",
+      "sourceDigest": "sha256:a0914d88c2079389b55b87e0a1775508545fd1c0ab2c347fd9bf0b819b364556",
       "trusted": true,
       "mayWidenAuthority": false
     },
@@ -244,6 +244,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "2f05fe487db46943c721400418bb28ff8c3f32f87a651a196d998c840d48c38e"
+    "digest": "aaa921d1212b28622da74020979db843400857b224ba22b872e6b646d97c2387"
   }
 }

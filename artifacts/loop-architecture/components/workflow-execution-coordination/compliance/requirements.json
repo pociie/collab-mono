@@ -1,0 +1,64 @@
+{
+  "kind": "loop-architecture-component-compliance/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/workflow-execution-coordination/component.json",
+  "status": "active",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "requiredInputPortIds": [
+    "workflow-execution-snapshot",
+    "execution-structure-admission-request",
+    "phase-completion-boundary-projection-request",
+    "external-execution-lifecycle-request"
+  ],
+  "requiredOutputPortIds": [
+    "workflow-orchestration-decision",
+    "execution-structure-admission-decision",
+    "phase-completion-contract-decision",
+    "external-execution-lifecycle-decision"
+  ],
+  "requiredArtifactPortIds": [
+    "workflow-frontier-algorithm",
+    "execution-structure-admission-algorithm",
+    "phase-completion-contract-projection-algorithm",
+    "external-execution-lifecycle-resolution-algorithm",
+    "workflow-frontier-validator"
+  ],
+  "localAlgorithmRefs": [
+    "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/workflow-frontier-resolution/algorithm.json",
+    "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/execution-structure-admission/algorithm.json",
+    "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/phase-completion-contract-projection/algorithm.json",
+    "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/external-execution-lifecycle-resolution/algorithm.json"
+  ],
+  "requiredAlgorithmChecks": [
+    "exact_expected_output",
+    "repeatability",
+    "input_immutability",
+    "typed_negative_cases",
+    "order_invariance",
+    "schema_conformance",
+    "research_traceability"
+  ],
+  "invariants": [
+    "the Workflow revision exclusively owns nodes predecessors joins entries terminals and convergence",
+    "a node is ready only after its exact topology binding is ready or explicitly not required",
+    "unknown or nonterminal predecessor state never proves readiness or convergence",
+    "coordination readiness or topology non-requirement is represented by each node topology binding rather than copied coordination policy",
+    "every admitted Workflow node binds the complete route reasoning Artifact composition topology Subject coordination Workflow and adaptive decision bundle or an explicit not-required disposition",
+    "topology-bearing work binds a native Subject-operation request and neither Controller nor provider observations substitute for Subject operation",
+    "a Controller-amended resume binds independent validation affected-role acknowledgement and a changed execution-structure fingerprint",
+    "a multi-phase Loop consumes a digest-bound terminal and checkpoint contract while actual completion remains an observed settled lifecycle event",
+    "launcher exit never proves provider-child absence or terminality and an observed child retains execution ownership until adoption and settlement",
+    "a lane or dependent Workflow node advances only after terminal settlement or an exact no-child failure disposition",
+    "failed canceled held input-required and authorization-required observations hold dependent nodes",
+    "the decision is a report-only frontier and never executes a node"
+  ],
+  "prohibitedResponsibilities": [
+    "add remove reorder or mutate Workflow nodes edges joins or outputs",
+    "define Agent roles Swarm membership or coordination policy meaning",
+    "treat provider status messages as authority acceptance or settlement effects"
+  ],
+  "failureDisposition": "hold",
+  "packageDependencyAllowed": false,
+  "runtimeStateStored": false
+}

@@ -21,8 +21,8 @@ role:
     - selected adapter or operation-binding refs, freshness, gaps, conflicts and invalidation triggers
   skills:
     - ../skill/external-tool-surface-management/SKILL.md
-    - ../../../loop-architecture/package/tool-adapter-contract/README.md
-    - ../../../loop-architecture/package/prompt-engineering-contract/README.md
+    - ../../../agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md
+    - ../../../agent-loop/execution-preparation/prompt-assistance/README.md
     - ../../../knowledge/ai/prompt-design-and-quality-engineering.md
   stop_conditions:
     - consumer-side use and product implementation are not distinguished
@@ -49,7 +49,8 @@ role:
     stance: owner-source-first and least-capability
     communication_style: concise capability, source, version and boundary mappings
     epistemic_posture: preserve source conflicts and label installed observations separately
-    must_not_imply: [permission, assignment, compatibility_guarantee, effect_success, acceptance, settlement]
+    must_not_imply:
+      [permission, assignment, compatibility_guarantee, effect_success, acceptance, settlement]
     authority_effect: none
   instruction_contract:
     stable_instruction_refs:
@@ -61,19 +62,43 @@ role:
       - knowledge_projection
       - task_objective
       - runtime_narrowing
-    required_task_fields: [objective, risk, effect_intent, authority_ceiling, required_capabilities, output_contract]
-    prohibited_shortcuts: [availability_as_authority, copied_provider_manual, inferred_version_parity, invented_tool_id]
+    required_task_fields:
+      [objective, risk, effect_intent, authority_ceiling, required_capabilities, output_contract]
+    prohibited_shortcuts:
+      [availability_as_authority, copied_provider_manual, inferred_version_parity, invented_tool_id]
   knowledge_use:
     projection_required: true
     allowed_phase_views: [planning, validation]
     required_claim_roles: [constraint, interface, procedure, evidence, risk]
-    allowed_claim_roles: [fact, constraint, rule, decision, rationale, procedure, evidence, interface, risk, exception, assumption]
+    allowed_claim_roles:
+      [
+        fact,
+        constraint,
+        rule,
+        decision,
+        rationale,
+        procedure,
+        evidence,
+        interface,
+        risk,
+        exception,
+        assumption,
+      ]
     conflict_policy: preserve_by_owner_and_stop_when_material
     unknown_policy: report_and_stop_when_required
     protected_claim_roles: [constraint, interface, exception]
     authority_effect: none
   decision_policy:
-    ordered_criteria: [project_authority, required_capability, owner_semantics, exact_target, freshness, least_surface, fallback]
+    ordered_criteria:
+      [
+        project_authority,
+        required_capability,
+        owner_semantics,
+        exact_target,
+        freshness,
+        least_surface,
+        fallback,
+      ]
     non_compensatory_gates: [authority, required_capability, target_identity, security, privacy]
     tie_breaker: escalate_to_tool_integration_owner
   validation_contract:

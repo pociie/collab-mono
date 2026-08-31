@@ -1,0 +1,57 @@
+{
+  "kind": "documentation-surface-generation-evidence/v1",
+  "status": "report_only_candidate",
+  "authorityEffect": "none",
+  "catalogDigest": "sha256:7f38acd8a294b2f4fdbae274931e8619e91f0dd21cc8e5158865b85d3b7cf019",
+  "sourceBindings": [
+    {
+      "sourceId": "domain",
+      "ref": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/examples/artifact-architecture-domain-semantic-ir.candidate.json",
+      "digest": "sha256:86598c44f95d0fc93f372bfede923430843186369e5a2b7979f6a2eb88aaa406",
+      "digestKind": "canonical_route_input_projection_sha256",
+      "projectionFields": ["domains", "contextMapEdges", "conflicts"],
+      "lifecycle": "accepted_input_or_current_owner_projection",
+      "authorityEffect": "none"
+    },
+    {
+      "sourceId": "rule",
+      "ref": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/semantic-rule-responsibility/examples/artifact-semantic-rule-responsibility-policy.candidate.json",
+      "digest": "sha256:4529ed3eb0c0e6017350dd66d1e57d6e16d0c65a91cf7c33d986a30d6184b637",
+      "digestKind": "raw_sha256",
+      "projectionFields": ["$rawBytes"],
+      "lifecycle": "accepted_input_or_current_owner_projection",
+      "authorityEffect": "none"
+    },
+    {
+      "sourceId": "lifecycle",
+      "ref": "artifacts/agent-loop/work/issue-worktree-orchestration/operation-order-lifecycle/examples/operation-order-lifecycle.candidate.json",
+      "digest": "sha256:94fac090eb946c55d6dc1c1c4dbdd4b4af8e7f75592dbfb3ea68b7efd04328e9",
+      "digestKind": "raw_sha256",
+      "projectionFields": ["$rawBytes"],
+      "lifecycle": "accepted_input_or_current_owner_projection",
+      "authorityEffect": "none"
+    },
+    {
+      "sourceId": "routing",
+      "ref": "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json",
+      "digest": "sha256:2c6fdf84495d0310f971d33c79d25666f7b14affed10bc4197c220e7e34ae7db",
+      "digestKind": "raw_sha256",
+      "projectionFields": ["$rawBytes"],
+      "lifecycle": "accepted_input_or_current_owner_projection",
+      "authorityEffect": "none"
+    },
+    {
+      "sourceId": "reportIndex",
+      "ref": "docs/report/README.md",
+      "digest": "sha256:896711e17ae419042e8c5ebcdf38f3890fcc78b5de5e9b59041bf40fc37c6d77",
+      "digestKind": "raw_sha256",
+      "projectionFields": ["$rawBytes"],
+      "lifecycle": "accepted_input_or_current_owner_projection",
+      "authorityEffect": "none"
+    }
+  ],
+  "generated": [],
+  "generatedBytes": 0,
+  "candidateDigest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "deterministicTokenEstimate": 0
+}

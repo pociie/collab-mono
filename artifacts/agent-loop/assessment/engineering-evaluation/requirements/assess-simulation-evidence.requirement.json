@@ -1,0 +1,36 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:engineering-evaluation:assess-simulation-evidence",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml",
+  "statement": "Assess one exact reusable Artifact or Loop Architecture subject against settled external-workset simulation evidence without importing provider mechanics or treating benchmark reward as acceptance.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-subject",
+    "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:simulation-evidence"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-report"
+  ],
+  "acceptanceCriteria": [
+    "the subject revision objective criteria evaluator boundary and simulation evidence digest are exact",
+    "provider platform task verifier and model failures remain distinct from reusable Artifact Workflow Architecture Swarm and evaluator findings",
+    "benchmark outcome and architecture rubric criteria are independently reported",
+    "mandatory evidence gaps cannot be compensated by diagnostic or scalar reward",
+    "the report preserves limitations counterevidence disagreement privacy and settlement state",
+    "the disposition grants no acceptance adoption improvement promotion or effect authority"
+  ],
+  "failureDispositions": [
+    "blocked",
+    "require_context",
+    "emit_report_only_gap",
+    "route_to_named_owner"
+  ],
+  "invalidationTriggers": [
+    "subject_revision_change",
+    "simulation_evidence_change",
+    "rubric_or_evaluator_change",
+    "settlement_change"
+  ]
+}

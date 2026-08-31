@@ -93,6 +93,27 @@ and final policy-tooling validation. This keeps local and Woodpecker governance
 runners aligned as new report-only constraints are added without keeping a
 separate CI-log recovery bundle as policy evidence.
 
+`pipeline.rego` is the strict admission policy. The generated Woodpecker DAG
+writes one `collab-ci-task-evidence/v2` report per required lane and normalizes
+governance and OpenSSF reports as external evidence. Branch-flow is ordinary
+subject-bound task evidence produced by the compensating Woodpecker check. The
+policy exposes `merge_admission`, `promotion_admission`, and
+`verification_decision`; each entrypoint validates the exact profile evidence
+set, subject SHA, repository and branch, pipeline run, producer, contract/input
+digests, resolved execution scope, and validity interval. Missing, malformed,
+future-dated, stale, cross-subject, or failed evidence is a denial. OPA consumes
+structured evidence only and does not interpret raw CI logs. Its decision is a
+CI admission verdict; on the declared GitHub Free private repository it has no
+provider authority to block a merge or direct push.
+
+OpenSSF is modeled as repository-posture evidence rather than functional
+commit verification. Its source commit stays in the evidence, but promotion
+matches repository and branch plus the configured freshness window. Set
+`CICD_OPENSSF_EVIDENCE_PATH` to evaluate an externally retained scheduled/main
+snapshot instead of the default report path. The governance runner also skips
+its live Scorecard call when that variable is set; without it, main verification
+keeps live collection as a fail-closed migration fallback.
+
 Dependency-cruiser config mapping is also policy input. The generated OPA input
 copies `.tmp/governance/dependency-cruiser/config-fitness-report.json` to
 `reports.dependencyCruiserConfig`, and `dependency_cruiser.rego` requires that

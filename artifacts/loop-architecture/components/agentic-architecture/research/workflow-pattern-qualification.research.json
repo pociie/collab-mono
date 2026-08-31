@@ -1,0 +1,168 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/agentic-architecture/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Join reusable Workflow pattern semantics to deterministic Agentic Architecture qualification requirements and exact evaluation cases.",
+  "sources": [
+    {
+      "id": "source:workflow:selection-policy",
+      "ref": "artifacts/loop-architecture/components/agentic-architecture/component.json",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "pattern selection follows routing and compares compatible patterns with rejected alternatives",
+        "activation evidence, aggregation ownership, output contracts, finite stop rules, and recovery are mandatory",
+        "the simplest pattern that preserves the dependency and validation shape is selected"
+      ],
+      "limitations": ["selection evidence alone does not activate or complete a Workflow"]
+    },
+    {
+      "id": "source:workflow:pattern-contract",
+      "ref": "artifacts/loop-architecture/components/spec/patterns/README.md",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "each Workflow pattern is an independent native descriptor rather than a central catalog member",
+        "a Workflow pattern binds a matching coordination policy"
+      ],
+      "limitations": ["the common contract does not replace each pattern descriptor"]
+    },
+    {
+      "id": "source:workflow:pipeline",
+      "ref": "artifacts/loop-architecture/components/agentic-architecture/patterns/pipeline/workflow-pattern.json",
+      "role": "reusable_policy",
+      "extractedFacts": ["pipeline requires ordered stage handoffs and terminal-stage completion"],
+      "limitations": ["pipeline does not represent independent parallel contribution"]
+    },
+    {
+      "id": "source:workflow:fan-out-fan-in",
+      "ref": "artifacts/loop-architecture/components/agentic-architecture/patterns/fan-out-fan-in/workflow-pattern.json",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "fan-out/fan-in requires independent lanes and one explicit synthesis owner"
+      ],
+      "limitations": ["shared-write or unpartitioned work disqualifies this pattern"]
+    },
+    {
+      "id": "source:workflow:expert-pool",
+      "ref": "artifacts/loop-architecture/components/agentic-architecture/patterns/expert-pool/workflow-pattern.json",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "expert-pool selects one specialist with explicit route and rejection reasons"
+      ],
+      "limitations": ["candidate names alone do not prove specialized capability"]
+    },
+    {
+      "id": "source:workflow:generator-validator",
+      "ref": "artifacts/loop-architecture/components/agentic-architecture/patterns/generator-validator/workflow-pattern.json",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "generator-validator requires separate roles, criteria, a revision limit, and stop policy"
+      ],
+      "limitations": ["the pattern cannot provide independent validation when roles are correlated"]
+    },
+    {
+      "id": "source:workflow:supervisor",
+      "ref": "artifacts/loop-architecture/components/agentic-architecture/patterns/supervisor/workflow-pattern.json",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "supervision requires dynamic bounded assignment, interruption policy, aggregation, and settlement"
+      ],
+      "limitations": ["static coordination is not supervision"]
+    },
+    {
+      "id": "source:workflow:hierarchical",
+      "ref": "artifacts/loop-architecture/components/agentic-architecture/patterns/hierarchical-delegation/workflow-pattern.json",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "hierarchical delegation requires distinct ownership levels and synthesis at each level"
+      ],
+      "limitations": ["task ancestry alone does not prove semantic hierarchy"]
+    },
+    {
+      "id": "source:workflow:qualified-candidate-boundary",
+      "ref": "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/schemas/output.schema.json",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "a selected dynamic artifact remains report-only until independently qualified for the exact request revision",
+        "a qualification binding can prove a pre-operation pattern and descriptor fit without claiming that Subject execution or a terminal receipt already occurred",
+        "mode incompatibility, disqualifiers, authority, and post-operation evidence remain non-compensatory"
+      ],
+      "limitations": [
+        "a candidate binding does not activate workers, acknowledge delivery, verify execution, or settle output"
+      ]
+    },
+    {
+      "id": "source:algorithm:evaluation-method",
+      "ref": "artifacts/knowledge/sources/responsibility-domain-tool-boundary-and-algorithm-evaluation.md",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "determinism, permutation invariance, fail-closed behavior, and exact counterexamples are separate checks"
+      ],
+      "limitations": ["general evaluation guidance does not select a Workflow pattern"]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "workflow:require-exact-eligibility",
+      "statement": "Reject candidates with incompatible modes, matched disqualifiers, or missing activation evidence.",
+      "sourceIds": ["source:workflow:selection-policy", "source:workflow:pattern-contract"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["disqualified-hold", "duplicate-pattern-id"]
+    },
+    {
+      "id": "workflow:select-least-structural-cost",
+      "statement": "Select the least structurally expensive eligible candidate with deterministic order independence.",
+      "sourceIds": ["source:workflow:selection-policy", "source:algorithm:evaluation-method"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["least-cost-selection-a", "least-cost-selection-b"]
+    },
+    {
+      "id": "workflow:bind-matching-coordination",
+      "statement": "Return the exact coordination policy reference owned by the selected Workflow pattern.",
+      "sourceIds": ["source:workflow:pattern-contract"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["least-cost-selection-a", "least-cost-selection-b"]
+    },
+    {
+      "id": "workflow:accept-qualified-candidate-binding",
+      "statement": "Allow an exact digest-bound, evidence-referenced candidate qualification to satisfy pre-operation activation evidence without treating it as a runtime receipt or overriding a disqualifier.",
+      "sourceIds": [
+        "source:workflow:selection-policy",
+        "source:workflow:qualified-candidate-boundary",
+        "source:algorithm:evaluation-method"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["qualified-candidate-binding"]
+    },
+    {
+      "id": "workflow:preserve-rejections",
+      "statement": "Preserve rejected candidate identifiers and reason codes when selection succeeds or holds.",
+      "sourceIds": [
+        "source:workflow:selection-policy",
+        "source:workflow:pipeline",
+        "source:workflow:fan-out-fan-in",
+        "source:workflow:expert-pool",
+        "source:workflow:generator-validator",
+        "source:workflow:supervisor",
+        "source:workflow:hierarchical"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["least-cost-selection-a", "disqualified-hold"]
+    }
+  ],
+  "unresolvedQuestions": [],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

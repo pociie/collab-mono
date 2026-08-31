@@ -1,0 +1,127 @@
+schema: agent-loop/v2
+id: execution-preparation-working-memory
+revision: v2-report-only
+status: report_only
+authorityEffect: none
+domain: execution-preparation
+purposeClass: preparation
+purpose: Bind one objective-scoped working-memory view and recovery boundary without publishing private content or creating a competing memory root.
+governanceRef: artifacts/agent-loop/execution-preparation/working-memory/governance.md
+
+requirementRefs:
+  - artifacts/agent-loop/execution-preparation/working-memory/requirements/working-memory.requirement.json
+policyRefs:
+  - artifacts/agent-loop/execution-preparation/working-memory/policy/working-memory-boundary.policy.json
+skillRefs:
+  - artifacts/agent-loop/execution-preparation/working-memory/skill/bind-working-memory/SKILL.md
+
+agentArchitectureRef: artifacts/agents/execution-preparation/architectures/focused-preparation-generator-validator.json
+agentBindings:
+  - roleId: preparation-curator
+    profileRef: artifacts/agents/execution-preparation/agents/execution-preparation-curator.yaml
+    responsibility: Classify memory demand and produce a namespace-, cursor-, retention-, and checkpoint-bound metadata projection.
+    nonAuthority:
+      [memory_content_publication, peer_namespace_merge, completion_inference, acceptance]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding,
+      ]
+  - roleId: preparation-validator
+    profileRef: artifacts/agents/execution-preparation/agents/execution-preparation-validator.yaml
+    responsibility: Independently validate memory-class separation, namespace containment, sensitivity, retention, and invalidation.
+    nonAuthority: [candidate_repair, memory_mutation, publication, acceptance]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding,
+      ]
+
+ports:
+  inputs:
+    - id: context-projection
+      payloadKind: context-projection/v2
+      requiredFields: [objective_revision, included_claim_refs, unknowns, privacy, digest]
+      privacy: runtime_private
+  outputs:
+    - id: working-memory-binding
+      payloadKind: working-memory-binding/v1
+      requiredFields:
+        [
+          objective_revision,
+          namespace_ref,
+          session_cursor,
+          memory_class_refs,
+          checkpoint_refs,
+          retention,
+          expiry,
+          invalidation,
+          digest,
+        ]
+      privacy: metadata_only
+
+localWorkflow:
+  entryStageId: classify-memory-demand
+  terminalStageIds: [settle-memory-binding]
+  stages:
+    - id: classify-memory-demand
+      responsibility: Classify required working, episodic, semantic, procedural, and recovery memory without merging their owners.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: bind-memory-view
+      responsibility: Bind metadata-only namespace, cursor, checkpoint, retention, expiry, and invalidation refs.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding,
+        ]
+      failurePolicy: bounded_recovery
+    - id: validate-memory-boundary
+      responsibility: Independently validate privacy, namespace, memory-class, retention, and recovery separation.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding,
+        ]
+      failurePolicy: hold
+    - id: settle-memory-binding
+      responsibility: Emit a valid binding or typed held, unavailable, or metadata-only gap disposition.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding,
+        ]
+      failurePolicy: hold
+  edges:
+    - { from: classify-memory-demand, to: bind-memory-view }
+    - { from: bind-memory-view, to: validate-memory-boundary }
+    - { from: validate-memory-boundary, to: settle-memory-binding }
+  checkpointStageIds: [bind-memory-view]
+  maxIterations: 2
+  recoveryPolicy: rebind_only_after_cursor_namespace_or_classification_change
+
+gateBindings:
+  - id: working-memory-boundary-after-validation
+    gateRef: artifacts/gates/execution-preparation/working-memory-boundary/gate.json
+    stageId: validate-memory-boundary
+    timing: after
+    subjectRef: artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding
+
+checkerBindings:
+  - id: check-working-memory-binding
+    checkerRef: artifacts/agent-loop/execution-preparation/working-memory/scripts/check_working_memory_binding.py
+    stageId: validate-memory-boundary
+    timing: after
+    subjectRef: artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding
+    evidenceKind: working-memory-binding/v1
+    failurePolicy: hold
+
+completion:
+  requiredOutputPortRefs:
+    [
+      artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding,
+    ]
+  settlementPolicy: preserve_namespace_cursor_memory_class_retention_and_checkpoint_dispositions_without_private_content
+  unresolvedPolicy: emit_report_only_gap
+
+guardrails:
+  - no_package_semantic_owner
+  - no_peer_memory_merge
+  - no_memory_class_collapse
+  - no_file_presence_as_completion_or_truth
+  - no_private_memory_content_in_tracked_output

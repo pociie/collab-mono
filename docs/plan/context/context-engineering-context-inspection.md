@@ -41,16 +41,16 @@ interface InspectContextInput {
   runId?: string;
   agentRole: 'orchestrator' | 'sub_agent';
   model?: string;
-  toolPolicy: WorkflowAIToolPolicy;          // 기존 타입 재사용
+  toolPolicy: WorkflowAIToolPolicy; // 기존 타입 재사용
   loadedContext: readonly LoadedContextItem[];
   handoff?: { fromAgentId?: string; toAgentId?: string; trigger?: string; context?: string };
-  budgetReport?: BudgetReport;               // gateway가 full content로 계산해 주입(없으면 excerpt 근사)
+  budgetReport?: BudgetReport; // gateway가 full content로 계산해 주입(없으면 excerpt 근사)
   expectedOutputContract?: string;
-  intent?: 'workspace_edit' | 'status_query' | 'model_response';  // route 힌트
+  intent?: 'workspace_edit' | 'status_query' | 'model_response'; // route 힌트
 }
 
 interface LoadedContextItem {
-  kind: string;        // workspace_file | workspace_directory | agent_instruction | session_recall | ...
+  kind: string; // workspace_file | workspace_directory | agent_instruction | session_recall | ...
   label: string;
   path?: string;
   excerpt?: string;
@@ -69,11 +69,11 @@ interface ContextInspectionReport {
   riskyContext: ContextFinding[];
   misplacedContext: ContextFinding[];
   recommendations: string[];
-  traceSummary: string;     // 사람이 읽는 한 줄 요약 (trace summary로 사용)
+  traceSummary: string; // 사람이 읽는 한 줄 요약 (trace summary로 사용)
 }
 
 interface ContextFinding {
-  code: string;             // 예: 'edit_without_target_dir'
+  code: string; // 예: 'edit_without_target_dir'
   message: string;
   refLabel?: string;
 }
@@ -93,29 +93,34 @@ interface ContextFinding {
 
 ```typescript
 type ContextBudgetKind =
-  | 'agentInstructions' | 'explicitFileRefs' | 'directoryTree'
-  | 'toolResults' | 'gitDiff' | 'previousReplies' | 'memoryRecall';
+  | 'agentInstructions'
+  | 'explicitFileRefs'
+  | 'directoryTree'
+  | 'toolResults'
+  | 'gitDiff'
+  | 'previousReplies'
+  | 'memoryRecall';
 
 const DEFAULT_CONTEXT_BUDGET: Record<ContextBudgetKind, number> = {
   agentInstructions: 8_000,
-  explicitFileRefs:  40_000,
-  directoryTree:     12_000,
-  toolResults:       24_000,
-  gitDiff:           16_000,
-  previousReplies:   16_000,
-  memoryRecall:      8_000,
+  explicitFileRefs: 40_000,
+  directoryTree: 12_000,
+  toolResults: 24_000,
+  gitDiff: 16_000,
+  previousReplies: 16_000,
+  memoryRecall: 8_000,
 };
 ```
 
 loadedContext.kind → budget kind 매핑:
 
-| loadedContext kind | budget kind |
-|---|---|
-| `agent_instruction` | agentInstructions |
-| `workspace_file`, `mission_doc` | explicitFileRefs |
-| `workspace_directory` | directoryTree |
-| `chat_message`, `orchestrator_run`, `sub_agent_run`, `session_recall` | previousReplies |
-| `workspace_root` | (무시: 시스템 메타) |
+| loadedContext kind                                                    | budget kind         |
+| --------------------------------------------------------------------- | ------------------- |
+| `agent_instruction`                                                   | agentInstructions   |
+| `workspace_file`, `mission_doc`                                       | explicitFileRefs    |
+| `workspace_directory`                                                 | directoryTree       |
+| `chat_message`, `orchestrator_run`, `sub_agent_run`, `session_recall` | previousReplies     |
+| `workspace_root`                                                      | (무시: 시스템 메타) |
 
 ---
 
@@ -175,7 +180,7 @@ createManifestSnapshot(...)
 ### UI (필요 최소 수정 — 사용자 승인된 범위)
 
 - 계약 타입 `RunTraceEventDto.type` 유니온에 `'context_inspection'` 추가
-  ([chat-session-contract.ts](../../apps/web/react/src/lib/chat-client/chat-session-contract.ts)).
+  ([chat-session-contract.ts](../../../apps/web/react/src/lib/chat-client/chat-session-contract.ts)).
 - WorkflowAgentPanel의 `TRACE_TYPE_META`에 라벨 1줄 추가(없어도 fallback 렌더되지만 한국어 라벨 제공).
 - **레이아웃/스타일 변경 없음**: 기존 RuntimeTraceItem 렌더 경로를 그대로 사용한다.
 

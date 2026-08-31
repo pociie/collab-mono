@@ -1,9 +1,7 @@
 when:
-  - event: pull_request
-    branch: [integration, main]
-  - event: push
-    branch: main
   - event: manual
+    branch: main
+  - event: cron
 
 clone:
   git:
@@ -19,7 +17,7 @@ labels:
 
 steps:
   - name: turborepo-remote-cache
-    image: node:22
+    image: node:22.22.0-bookworm
     environment:
       TURBO_TOKEN:
         from_secret: turbo_token

@@ -5,7 +5,7 @@
 - Selected objective: make every issue-driven execution perform knowledge,
   reuse, plan-readiness, worktree/tool, validation, and supervision checks
   before writer dispatch.
-- Owner: `artifacts/agent-loop/operation/issue-worktree-orchestration`.
+- Owner: `artifacts/agent-loop/work/issue-worktree-orchestration`.
 - Active phase: `pre-route-intake-contract`.
 - Compatibility: report-only additive loop metadata and a new validation
   record; no persisted runtime entity, public application API, socket payload,
@@ -20,7 +20,7 @@
 - `artifacts/loop-architecture/hooks/knowledge-discovery.md`
 - `artifacts/loop-architecture/hooks/plan-readiness-review.md`
 - `artifacts/loop-architecture/hooks/session-execution-supervision.md`
-- `artifacts/agent-loop/operation/issue-worktree-orchestration/`
+- `artifacts/agent-loop/work/issue-worktree-orchestration/`
 - `artifacts/agents/agent-operation/agents/work-orchestration-coordinator.yaml`
 
 ## Phase: pre-route-intake-contract

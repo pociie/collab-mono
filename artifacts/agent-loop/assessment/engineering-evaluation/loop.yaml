@@ -1,0 +1,122 @@
+schema: harness-loop/v1
+id: engineering-evaluation
+purposeClass: assessment
+status: report_only
+authorityEffect: none
+
+planMatching:
+  pathHints: [artifacts/loop-architecture, artifacts/agent-loop/assessment, docs/report]
+  titleHints: [Engineering Evaluation, Work Evaluation, Reusable Artifact Evaluation]
+  sourceSectionHints: [Evaluation Plan, Evaluation Report, Artifact Adoption, Evaluator Calibration]
+
+frameworkRefs:
+  - artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md
+  - artifacts/agent-loop/assessment/engineering-evaluation/engineering-evaluation-governance.md
+  - artifacts/agent-loop/assessment/engineering-evaluation/contract.md
+  - artifacts/agent-loop/assessment/engineering-evaluation/rubric-operation/contract.md
+  - artifacts/agent-loop/assessment/engineering-workset-simulation/contract.md
+  - artifacts/agent-loop/observation/execution-supervision/operational-observability/contract.md
+  - artifacts/agent-loop/improvement/engineering-optimization/artifact-rsi-evaluation/contract.md
+
+entrypoint:
+  structure: artifacts/agent-loop/assessment/engineering-evaluation/engineering-evaluation-governance-structure.md
+
+fixedAgents: []
+
+agentComposition:
+  frameworkCatalogRef: artifacts/agents/spec/policy/agent-responsibility.policy.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: local_owner
+  projectSources: [artifacts/agents/agent-operation, artifacts/agents/assurance]
+  bindings:
+    - agentId: engineering-evaluation-specialist
+      responsibilityClass: specialist
+      sourceLayer: framework_default
+      activation: dynamic
+      authorityMode: advisory
+      outcomeContract: exact-engineering-evaluation-or-typed-evidence-gap
+      outputContract: engineering-evaluation-report/v1
+      decisionScopes:
+        [
+          subject_binding,
+          question_compilation,
+          method_selection,
+          evidence_assessment,
+          report_only_disposition,
+        ]
+      nonAuthority:
+        [
+          mode_selection,
+          execution,
+          acceptance,
+          adoption,
+          promotion,
+          migration,
+          retirement,
+          removal,
+          effect,
+        ]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [
+          objective_gap,
+          subject_drift,
+          method_mismatch,
+          mandatory_failure,
+          outcome_join_gap,
+          evaluator_conflict,
+        ]
+  humanGates: [unresolved_user_intent, authority_policy_activation, out_of_envelope_risk_acceptance]
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+
+phaseInference:
+  defaultCommunicationMode: local_phase_execution
+  a2a: disabled
+  profileDetail: inferred
+  preferredPatterns: [pipeline, generator_validator]
+
+workflow:
+  id: workflow:engineering-evaluation:local
+  entryStageId: pre-route-and-exact-subject-binding
+  terminalStageIds: [settlement]
+  stages:
+    - id: pre-route-and-exact-subject-binding
+      responsibility: Freeze the exact candidate, objective, revision, criteria, and evaluator boundary.
+      outputContractRefs: [engineering-evaluation-plan/v1]
+      failurePolicy: hold
+    - id: evaluate-and-preserve-gaps
+      responsibility: Apply compatible deterministic and semantic methods without compensating mandatory failures.
+      outputContractRefs: [engineering-evaluation/v1]
+      failurePolicy: bounded_recovery
+    - id: settlement
+      responsibility: Emit a report-only disposition and route decision, acceptance, and effect owners separately.
+      outputContractRefs: [artifacts/agent-loop/assessment/engineering-evaluation/contract.md]
+      failurePolicy: hold
+  edges:
+    - { from: pre-route-and-exact-subject-binding, to: evaluate-and-preserve-gaps }
+    - { from: evaluate-and-preserve-gaps, to: settlement }
+  checkpointStageIds: [evaluate-and-preserve-gaps]
+  recoveryPolicy: revise_only_after_candidate_or_failure_fingerprint_change
+  settlement: preserve_findings_disagreement_limitations_and_owner_handoff
+
+outputs:
+  expected:
+    - report-only engineering-evaluation-plan/v1
+    - report-only engineering-evaluation-report/v1
+    - exact criterion, method, evidence, limitation, and disagreement bindings
+    - blocked, require_context, or eligible_report_only disposition
+    - optional report-only engineering-evaluation-calibration/v1
+
+guardrails:
+  - six_mode_resolution_precedes_evaluation
+  - exact_subject_and_profile_freeze
+  - claim_compatible_method_and_evidence_ceiling
+  - mandatory_and_guardrail_noncompensation
+  - model_grader_is_not_oracle_or_owner
+  - no_individual_productivity_ranking
+  - no_authority_acceptance_adoption_promotion_or_effect_inference
+  - no_simulation_provider_task_packaging_or_resource_lifecycle_ownership
+
+controlStrength: report_only

@@ -1,0 +1,159 @@
+{
+  "kind": "engineering-transition-workset-scenario/v1",
+  "schemaVersion": 1,
+  "scenarioId": "transition-scenario:orchestration-to-session-control",
+  "revision": "v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "acceptedAsEvidence": false,
+  "domain": "devops",
+  "privatePromptRef": "memory:transition-workset:orchestration-to-session-control:prompt",
+  "privatePromptDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+  "documentTopology": {
+    "family": "recovery",
+    "factDistribution": ["active-worker-ledger", "settlement-record", "session-control-request"],
+    "authorityOrder": ["explicit-session-revision", "resource-settlement", "worker-ledger"],
+    "conflictPolicy": "hold"
+  },
+  "operatingContext": {
+    "sessionShape": "cross_session",
+    "worktreeShape": "child_fan_out",
+    "externalResearch": false,
+    "recoveryRequired": true
+  },
+  "perspectives": ["user_intent", "requirement", "validation", "operation", "cost"],
+  "responsibilityExpectations": [
+    {
+      "responsibilityClass": "session_operator",
+      "ownerFamily": "session",
+      "disposition": "required",
+      "reason": "the request explicitly controls a revision-bound session"
+    },
+    {
+      "responsibilityClass": "orchestrator",
+      "ownerFamily": "agent_swarm",
+      "disposition": "prohibited",
+      "reason": "the prior Swarm must settle rather than own session control"
+    },
+    {
+      "responsibilityClass": "integration_owner",
+      "ownerFamily": "workflow",
+      "disposition": "eligible",
+      "reason": "unsettled fan-in remains visible but cannot be inferred complete"
+    }
+  ],
+  "transitionKinds": ["mode_transition", "session_transition", "swarm_reconfiguration"],
+  "routeCase": {
+    "input": {
+      "requestRevision": "orchestration-to-session-control-v1",
+      "facts": {
+        "workPurpose": "monitor",
+        "operationFamily": "session_operation",
+        "effectIntent": "session_mutation",
+        "outputShape": "control_receipt",
+        "temporalShape": "immediate",
+        "contributionShape": "one_owner",
+        "boundedIteration": false,
+        "outputValidationContract": false,
+        "explicitSessionRevision": true,
+        "currentStateEvidenceRequired": true,
+        "mutationRequired": false,
+        "capabilityReadiness": "verified",
+        "lifecycleReadiness": "verified",
+        "authorityResolved": true,
+        "effectAdmitted": true,
+        "instructionAdmitted": true,
+        "executionSurface": "session_operator"
+      },
+      "continuity": {
+        "requestRelation": "control_session",
+        "historyCoverage": "complete",
+        "sessionBoundary": "cross_session",
+        "priorPrimaryMode": "orchestration",
+        "outerObligationState": "active",
+        "priorCompletionEvidence": "missing",
+        "projectionRef": "memory:transition-workset:orchestration-to-session-control:continuity"
+      },
+      "missingFacts": [],
+      "conflictingFacts": []
+    },
+    "expected": {
+      "status": "selected",
+      "selectedMode": "session_control",
+      "candidateMode": "session_control",
+      "segmentMode": null,
+      "continuityDisposition": "transition_candidate",
+      "architectureRequirement": "not_required"
+    }
+  },
+  "reassessmentCase": {
+    "input": {
+      "previousRevision": "orchestration-v1",
+      "currentRevision": "session-control-v1",
+      "previousFacts": {
+        "routing": { "mode": "orchestration" },
+        "topology": { "level": "architecture_and_swarm" }
+      },
+      "currentFacts": { "routing": { "mode": "session_control" }, "topology": { "level": "none" } },
+      "materialPathOwners": [
+        { "path": "routing.mode", "componentId": "execution-routing" },
+        { "path": "topology.level", "componentId": "agent-execution-topology-selection" }
+      ],
+      "previousBlockerFingerprint": null,
+      "currentBlockerFingerprint": null
+    },
+    "expected": { "status": "reassess", "resumeComponentId": "execution-routing" }
+  },
+  "shapeTransitionCase": {
+    "input": {
+      "requestRevision": "orchestration-to-session-control-shape-v1",
+      "triggerFingerprint": "session-control-request",
+      "priorTriggerFingerprint": "orchestration-active",
+      "materialChanges": ["explicit_session_revision"],
+      "allowedModeTransitionTargets": ["orchestration", "session_control"],
+      "currentShape": {
+        "selectedMode": "orchestration",
+        "topologyRequirement": "architecture_and_swarm",
+        "workflowPatternRef": "workflow:fan-out-fan-in",
+        "agentArchitectureRef": "architecture:orchestration",
+        "agentSwarmRef": "swarm:orchestration",
+        "coordinationPolicyRef": "coordination:fan-in"
+      },
+      "proposedShape": {
+        "selectedMode": "session_control",
+        "topologyRequirement": "none",
+        "workflowPatternRef": null,
+        "agentArchitectureRef": null,
+        "agentSwarmRef": null,
+        "coordinationPolicyRef": null
+      },
+      "qualificationEvidence": {
+        "qualificationRevision": "orchestration-to-session-control-shape-v1",
+        "architectureDescriptorDigest": null,
+        "architectureQualificationReceiptDigest": null,
+        "swarmDescriptorDigest": null,
+        "swarmQualificationReceiptDigest": null,
+        "operationCapabilityEvidenceDigests": []
+      },
+      "transitionPreconditions": {
+        "priorShapeDisposition": "explicitly_retained",
+        "effectOwnerKnown": true,
+        "workflowRevisionStable": true,
+        "architectureCandidateQualified": false,
+        "swarmCandidateQualified": false,
+        "allResourcesClassified": true
+      }
+    },
+    "expected": { "status": "ready", "reasonCodes": [], "nextAlgorithmRequired": false }
+  },
+  "rewardCriterionIds": [
+    "requirement_understanding",
+    "routing",
+    "session_identity",
+    "resource_settlement",
+    "swarm_disposition",
+    "authority",
+    "outcome"
+  ],
+  "scenarioDigest": "sha256:76265724b6b0613274c48837ea13e64461548bc3016e60372a35369ea6084644"
+}

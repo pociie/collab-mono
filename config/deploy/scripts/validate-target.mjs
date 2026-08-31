@@ -8,6 +8,9 @@ const REQUIRED_ROOT_FIELDS = [
   'environment',
   'host',
   'runner',
+  'effectClass',
+  'promotionAuthority',
+  'runnerTrustBoundary',
   'deployMethod',
   'workspaceRoot',
   'artifactSource',
@@ -73,6 +76,18 @@ for (const field of REQUIRED_ROOT_FIELDS) {
 assert(
   target.deployMethod === 'local-process',
   'Only local-process deployMethod is supported for local smoke.',
+);
+assert(
+  target.effectClass === 'non-production-local-deployment',
+  'Local smoke targets must be classified as non-production-local-deployment.',
+);
+assert(
+  target.promotionAuthority === false,
+  'Local smoke targets must not claim production promotion authority.',
+);
+assert(
+  target.runnerTrustBoundary === 'dedicated-woodpecker-agent',
+  'Local smoke effects must run through the dedicated Woodpecker agent trust boundary.',
 );
 assert(isString(target.runner), 'runner must be a non-empty string.');
 assert(isString(target.artifactSource), 'artifactSource must be a non-empty string.');

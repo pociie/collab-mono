@@ -2,8 +2,9 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { cicdManifests } from '../../script-paths.mjs';
 import { parseOptions } from '../local-smoke/local-service-common.mjs';
+
+const DEFAULT_MANIFEST_PATH = 'config/cicd/woodpecker/required-checks.json';
 
 function add(findings, status, id, message, evidence = []) {
   findings.push({ status, id, message, evidence });
@@ -52,7 +53,7 @@ async function readJson(filePath) {
 const options = parseOptions(process.argv.slice(2));
 const outputJson = Boolean(options.json);
 const strict = Boolean(options.strict);
-const manifestPath = options.manifest || cicdManifests.woodpeckerRequiredChecks;
+const manifestPath = options.manifest || DEFAULT_MANIFEST_PATH;
 const findings = [];
 
 let manifest = null;
@@ -64,7 +65,7 @@ try {
     findings,
     'blocker',
     'woodpecker-checks:manifest',
-    `Unable to read required checks manifest: ${manifestPath}`,
+    `Unable to read status projection manifest: ${manifestPath}`,
     [error instanceof Error ? error.message : String(error)],
   );
 }
@@ -72,9 +73,9 @@ try {
 if (manifest) {
   add(
     findings,
-    manifest.schemaVersion === 'collab-woodpecker-required-checks/v1' ? 'pass' : 'blocker',
+    manifest.schemaVersion === 'collab-woodpecker-status-projections/v3' ? 'pass' : 'blocker',
     'woodpecker-checks:schema-version',
-    manifest.schemaVersion === 'collab-woodpecker-required-checks/v1'
+    manifest.schemaVersion === 'collab-woodpecker-status-projections/v3'
       ? 'Manifest schema version is supported.'
       : 'Manifest schema version is missing or unsupported.',
     manifest.schemaVersion ? [`schemaVersion=${manifest.schemaVersion}`] : [],
@@ -87,6 +88,36 @@ if (manifest) {
     typeof manifest.branch === 'string' && manifest.branch.trim()
       ? `Manifest branch is ${manifest.branch}.`
       : 'Manifest branch must be a non-empty string.',
+  );
+
+  const providerControl = manifest.providerControl;
+  const enforcement = providerControl?.enforcement;
+  const requiredLimitations = [
+    'cannot-block-github-merge',
+    'cannot-block-direct-push-before-ci-observation',
+    'status-checks-are-not-required-by-github',
+  ];
+  const providerControlValid =
+    providerControl?.plan === 'github-free' &&
+    providerControl.repositoryVisibility === 'private' &&
+    providerControl.mode === 'compensating-control' &&
+    Array.isArray(providerControl.branches) &&
+    providerControl.branches.includes(manifest.branch) &&
+    providerControl.branches.includes('integration') &&
+    enforcement?.rulesets === false &&
+    enforcement.protectedBranches === false &&
+    enforcement.requiredStatusChecks === false &&
+    Array.isArray(providerControl.observations) &&
+    providerControl.observations.length > 0 &&
+    Array.isArray(providerControl.limitations) &&
+    requiredLimitations.every(limitation => providerControl.limitations.includes(limitation));
+  add(
+    findings,
+    providerControlValid ? 'pass' : 'blocker',
+    'woodpecker-checks:provider-control',
+    providerControlValid
+      ? 'GitHub Free private-repository limitations and compensating observations are explicit.'
+      : 'Provider control must declare the unavailable GitHub enforcement and its limitations.',
   );
 
   const groups = [
@@ -105,7 +136,7 @@ if (manifest) {
         findings,
         'blocker',
         'woodpecker-checks:pull-request-merge',
-        'pullRequestMerge must declare at least one required check.',
+        'pullRequestMerge must declare at least one expected status projection.',
       );
     }
     entries.forEach((entry, index) => {
@@ -115,7 +146,7 @@ if (manifest) {
           findings,
           'blocker',
           `woodpecker-checks:${group}:shape:${index}`,
-          'Required check entry has an invalid shape.',
+          'Status projection entry has an invalid shape.',
           shapeErrors,
         );
       } else {
@@ -132,22 +163,12 @@ if (manifest) {
     duplicateIds.length === 0 ? 'pass' : 'blocker',
     'woodpecker-checks:unique-ids',
     duplicateIds.length === 0
-      ? 'Required check ids are unique.'
-      : 'Required check ids must be unique.',
+      ? 'Status projection ids are unique.'
+      : 'Status projection ids must be unique.',
     [...new Set(duplicateIds)],
   );
 
-  const expectedPrSteps = [
-    'branch-policy',
-    'loop-architecture',
-    'quality',
-    'fitness',
-    'typecheck',
-    'test',
-    'coverage',
-    'build',
-    'governance-policy',
-  ];
+  const expectedPrSteps = ['branch-policy', 'loop-architecture', 'governance-policy'];
   const prSteps = new Set(
     allEntries.filter(entry => entry.group === 'pullRequestMerge').map(entry => entry.step),
   );
@@ -157,8 +178,8 @@ if (manifest) {
     missingPrSteps.length === 0 ? 'pass' : 'blocker',
     'woodpecker-checks:pull-request-steps',
     missingPrSteps.length === 0
-      ? 'Pull request merge checks cover the expected Woodpecker CI steps.'
-      : 'Pull request merge checks are missing expected Woodpecker CI steps.',
+      ? 'Pull request status projections cover the expected Woodpecker CI steps.'
+      : 'Pull request status projections are missing expected Woodpecker CI steps.',
     missingPrSteps,
   );
 
@@ -170,8 +191,8 @@ if (manifest) {
     smokeSteps.has('main-local-smoke') ? 'pass' : 'blocker',
     'woodpecker-checks:main-smoke-step',
     smokeSteps.has('main-local-smoke')
-      ? 'Main push smoke checks include main-local-smoke.'
-      : 'Main push smoke checks must include main-local-smoke.',
+      ? 'Main push observations include main-local-smoke.'
+      : 'Main push observations must include main-local-smoke.',
   );
 
   const workflowCache = new Map();
@@ -205,7 +226,7 @@ if (manifest) {
 }
 
 const summary = {
-  schemaVersion: 'collab-woodpecker-required-checks-validation/v1',
+  schemaVersion: 'collab-woodpecker-status-projections-validation/v2',
   ok: !findings.some(finding => finding.status === 'blocker'),
   blockers: findings.filter(finding => finding.status === 'blocker').length,
   warnings: findings.filter(finding => finding.status === 'warn').length,

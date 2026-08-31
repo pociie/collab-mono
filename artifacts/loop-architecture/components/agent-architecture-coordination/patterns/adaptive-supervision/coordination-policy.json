@@ -1,0 +1,46 @@
+{
+  "kind": "architecture-pattern/v1",
+  "schemaVersion": 1,
+  "id": "architecture-pattern:coordination-adaptive-supervision",
+  "domain": "coordination",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:loop-architecture-coordination",
+  "componentRef": "artifacts/loop-architecture/components/agent-architecture-coordination/component.json",
+  "purpose": "Coordinate a bounded dynamic member set through one supervisor and explicit redistribution and settlement policies.",
+  "inputs": ["qualified member set", "bounded queue", "redistribution policy"],
+  "outputs": ["dispatch records", "member results", "supervisor settlement report"],
+  "invariants": [
+    "member bounds are explicit",
+    "redistribution preserves contracts",
+    "supervisor has no implicit effect authority"
+  ],
+  "failureStates": ["unbounded spawning", "coordinator bottleneck", "unsettled retained member"],
+  "stopConditions": [
+    "queue terminal",
+    "capacity boundary reached",
+    "topology reassessment required"
+  ],
+  "runtimeStateStored": false,
+  "compatibilityRefs": [],
+  "coordination": {
+    "patternId": "supervisor",
+    "communicationTopology": "coordinator_brokered event-driven mailbox",
+    "deliverySemantics": "addressed revisioned dispatch with duplicate rejection",
+    "acknowledgement": "member acknowledges task, capability, and expiry",
+    "agreementMechanism": "owner_decides_after_advice",
+    "closureConditions": [
+      "all dispatched work has a terminal packet",
+      "all members are released or explicitly retained"
+    ],
+    "dissentPolicy": "member objections remain attributed and can trigger redistribution review",
+    "timeoutPolicy": "reclaim only through declared expiry and settlement rules",
+    "escalationPolicy": "reassess architecture when bottleneck or capacity evidence crosses the declared boundary",
+    "settlementRequirements": [
+      "per-task disposition",
+      "per-member settlement",
+      "queue reconciliation"
+    ],
+    "closureAlgorithmRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/algorithm.json"
+  }
+}

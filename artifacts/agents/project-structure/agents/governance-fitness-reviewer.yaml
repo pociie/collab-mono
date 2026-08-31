@@ -17,8 +17,8 @@ role:
     - current validation command outputs
   skills:
     - ../skill/project-structure-reorg/SKILL.md
-    - ../../../loop-architecture/package/loop-fitness-checks.md
-    - ../../../loop-architecture/package/agent-role-profile-contract.md
+    - ../../../agent-loop/spec/loop-fitness-checks.md
+    - ../../spec/README.md
   stop_conditions:
     - proposed strict rule catches generated or historical evidence
     - rule failure message cannot name the package role contract being enforced

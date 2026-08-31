@@ -197,7 +197,7 @@ describe('runtimeExecutionPreparationInput', () => {
         {
           name: 'review',
           source: 'compiled-artifact',
-          path: 'artifacts/loop-architecture/hooks/validation.md',
+          path: 'artifacts/agent-loop/assessment/engineering-evaluation/engineering-evaluation-governance.md',
           trigger: 'workflow_event',
         },
       ],
@@ -251,7 +251,7 @@ describe('runtimeExecutionPreparationInput', () => {
           {
             name: 'review',
             source: 'compiled-artifact',
-            path: 'artifacts/loop-architecture/hooks/validation.md',
+            path: 'artifacts/agent-loop/assessment/engineering-evaluation/engineering-evaluation-governance.md',
             trigger: 'workflow_event',
           },
         ],

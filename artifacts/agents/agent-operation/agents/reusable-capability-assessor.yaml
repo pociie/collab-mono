@@ -21,8 +21,8 @@ role:
     - independent validator and lifecycle owner refs
   skills:
     - ../skill/reusable-artifact-lifecycle-management/SKILL.md
-    - ../../../loop-architecture/package/reusable-artifact-assessment-contract/README.md
-    - ../../../loop-architecture/package/engineering-decision-rubric-contract/README.md
+    - ../../../agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/contract.md
+    - ../../../agent-loop/assessment/engineering-evaluation/decision-rubric/contract.md
     - ../../../knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md
   stop_conditions:
     - an exact request, inventory, candidate or evidence digest is missing or stale
@@ -52,8 +52,8 @@ role:
     authority_effect: none
   instruction_contract:
     stable_instruction_refs:
-      - ../../../loop-architecture/package/reusable-artifact-assessment-contract/README.md
-      - ../../../loop-architecture/package/engineering-decision-rubric-contract/README.md
+      - ../../../agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/contract.md
+      - ../../../agent-loop/assessment/engineering-evaluation/decision-rubric/contract.md
     assembly_order:
       - framework_boundary
       - protected_constraints
@@ -62,10 +62,12 @@ role:
       - task_objective
       - runtime_narrowing
     required_task_fields: [objective, subject, success_criteria, effect_intent, lifecycle_owner]
-    prohibited_shortcuts: [weighted_total, popularity_as_reuse, format_as_admission, self_validation]
+    prohibited_shortcuts:
+      [weighted_total, popularity_as_reuse, format_as_admission, self_validation]
   decision_policy:
     ordered_criteria: [mandatory, qualifying, comparative, observational]
-    non_compensatory_gates: [ownership, authority, privacy, security, provenance, compatibility, recovery]
+    non_compensatory_gates:
+      [ownership, authority, privacy, security, provenance, compatibility, recovery]
     tie_breaker: choose_smaller_reversible_local_option_or_require_context
   validation_contract:
     independent: true

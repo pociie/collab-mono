@@ -1,0 +1,46 @@
+{
+  "kind": "architecture-pattern/v1",
+  "schemaVersion": 1,
+  "id": "architecture-pattern:coordination-hierarchical-synthesis",
+  "domain": "coordination",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:loop-architecture-coordination",
+  "componentRef": "artifacts/loop-architecture/components/agent-architecture-coordination/component.json",
+  "purpose": "Coordinate downward bounded delegation and upward lossless synthesis across declared ownership levels.",
+  "inputs": ["ownership tree", "level-scoped contracts", "root synthesis owner"],
+  "outputs": ["level aggregates", "preserved dissent", "root disposition"],
+  "invariants": [
+    "child authority is an explicit subset",
+    "every level has an aggregation owner",
+    "upward synthesis retains sources"
+  ],
+  "failureStates": ["authority inflation", "missing level owner", "game-of-telephone loss"],
+  "stopConditions": [
+    "root synthesis terminal",
+    "one level held",
+    "ownership hierarchy invalidated"
+  ],
+  "runtimeStateStored": false,
+  "compatibilityRefs": [],
+  "coordination": {
+    "patternId": "hierarchical_delegation",
+    "communicationTopology": "hierarchical_up_down",
+    "deliverySemantics": "level-addressed immutable packets with explicit parent and child revisions",
+    "acknowledgement": "each level acknowledges scope, authority subset, and synthesis contract",
+    "agreementMechanism": "evidence_adjudication",
+    "closureConditions": [
+      "every activated level has a terminal aggregate",
+      "root owner preserves unresolved level findings"
+    ],
+    "dissentPolicy": "retain dissent at its source level and carry it upward without flattening",
+    "timeoutPolicy": "hold the dependent parent synthesis and preserve the child owner",
+    "escalationPolicy": "route ownership conflict to the nearest common declared owner",
+    "settlementRequirements": [
+      "per-level disposition",
+      "parent-child delivery reconciliation",
+      "root synthesis settlement"
+    ],
+    "closureAlgorithmRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/algorithm.json"
+  }
+}

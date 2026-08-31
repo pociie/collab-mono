@@ -43,14 +43,14 @@ report-only assessment.
 
 ## Sources And Provenance
 
-| Source ID                       | Authority          | Locator                                                                                                                               | Supports                                                        | Limitations                                         |
-| ------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------- |
-| `source:rubric-knowledge`       | reusable knowledge | [Knowledge and reference lifecycle rubric](../../../artifacts/knowledge/operations/knowledge-reference-lifecycle-rubric.md)           | stages, criteria, mechanism separation, observations, RSI       | Portable model; no project effect authority.        |
-| `source:assessment-contract`    | owner contract     | [Knowledge Context Assessment Contract](../../../artifacts/loop-architecture/package/knowledge-context-assessment-contract/README.md) | profile, schema, example, checker, report-only disposition      | Structural fixtures do not prove semantic accuracy. |
-| `source:knowledge-readme`       | owner document     | [Artifact Knowledge Repository](../../../artifacts/knowledge/README.md)                                                               | reusable-store responsibility and authoring flow                | Does not own project-reference publication.         |
-| `source:reference-readme`       | owner document     | [Project Reference Wiki](../README.md)                                                                                                | project-purpose Projection responsibility                       | Does not own reusable theory.                       |
-| `source:repository-policy`      | owner document     | [Knowledge Repository Policy](../../../artifacts/knowledge/governance/knowledge-repository-policy.md)                                 | publication, provenance, privacy, bias and authority boundaries | Does not select a runtime consumer.                 |
-| `source:repository-gate-policy` | owner contract     | [Knowledge Repository Gate Policy](../../../artifacts/loop-architecture/package/knowledge-repository-gate-policy.json)                | strict versus report-only rule strengths and promotion evidence | Policy is initially report-only for semantic rules. |
+| Source ID                       | Authority          | Locator                                                                                                                                                  | Supports                                                        | Limitations                                         |
+| ------------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------- |
+| `source:rubric-knowledge`       | reusable knowledge | [Knowledge and reference lifecycle rubric](../../../artifacts/knowledge/operations/knowledge-reference-lifecycle-rubric.md)                              | stages, criteria, mechanism separation, observations, RSI       | Portable model; no project effect authority.        |
+| `source:assessment-contract`    | owner contract     | [Knowledge Context Assessment Contract](../../../artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context-assessment/contract.md) | profile, schema, example, checker, report-only disposition      | Structural fixtures do not prove semantic accuracy. |
+| `source:knowledge-readme`       | owner document     | [Artifact Knowledge Repository](../../../artifacts/knowledge/README.md)                                                                                  | reusable-store responsibility and authoring flow                | Does not own project-reference publication.         |
+| `source:reference-readme`       | owner document     | [Project Reference Wiki](../README.md)                                                                                                                   | project-purpose Projection responsibility                       | Does not own reusable theory.                       |
+| `source:repository-policy`      | owner document     | [Knowledge Repository Policy](../../../artifacts/knowledge/governance/knowledge-repository-policy.md)                                                    | publication, provenance, privacy, bias and authority boundaries | Does not select a runtime consumer.                 |
+| `source:repository-gate-policy` | owner contract     | [Knowledge Repository Gate Policy](../../../artifacts/agent-loop/execution-preparation/context-resolution/policy/knowledge-repository-gate.policy.json)  | strict versus report-only rule strengths and promotion evidence | Policy is initially report-only for semantic rules. |
 
 ## Verification Record
 
@@ -118,15 +118,15 @@ Regenerate the fixture after an intentional target, profile, catalog, or
 example change:
 
 ```sh
-node artifacts/loop-architecture/package/knowledge-context-assessment-contract/scripts/build_knowledge_lifecycle_rubric_example.cjs --write
+node artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context-assessment/scripts/build_knowledge_lifecycle_rubric_example.cjs --write
 ```
 
 Normal checks are read-only:
 
 ```sh
-node artifacts/loop-architecture/package/knowledge-context-assessment-contract/scripts/build_knowledge_lifecycle_rubric_example.cjs --check
-node artifacts/loop-architecture/package/knowledge-context-assessment-contract/scripts/check_knowledge_lifecycle_rubric.cjs --check-all --pretty
-node --test artifacts/loop-architecture/package/knowledge-context-assessment-contract/scripts/test_check_knowledge_lifecycle_rubric.cjs
+node artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context-assessment/scripts/build_knowledge_lifecycle_rubric_example.cjs --check
+node artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context-assessment/scripts/check_knowledge_lifecycle_rubric.cjs --check-all --pretty
+node --test artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context-assessment/scripts/test_check_knowledge_lifecycle_rubric.cjs
 node governance/documentation/artifact-knowledge-fitness.mjs
 node governance/documentation/reference-knowledge-fitness.mjs
 node governance/documentation/knowledge-repository-boundary-fitness.mjs

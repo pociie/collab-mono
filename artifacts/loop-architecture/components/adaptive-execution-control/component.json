@@ -1,0 +1,212 @@
+{
+  "kind": "loop-architecture-component/v1",
+  "schemaVersion": 1,
+  "id": "loop-architecture-component:adaptive-execution-control",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "ownerRef": "owner:loop-architecture-adaptation",
+  "complianceRef": "artifacts/loop-architecture/components/adaptive-execution-control/compliance/requirements.json",
+  "purpose": "Compare immutable execution evidence, request material reassessment, and resolve a compatible successor-topology and bounded work-reallocation candidate without executing it.",
+  "inputPorts": [
+    {
+      "id": "runtime-evidence",
+      "valueKind": "evidence",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "workflow-orchestration-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/workflow-frontier-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "execution-shape-transition-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "topology-transition-and-work-reallocation-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "item-scoped-structure-intervention-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "work-change-propagation-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "propagation-continuation-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    }
+  ],
+  "outputPorts": [
+    {
+      "id": "reassessment-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "topology-transition-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "execution-shape-transition-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "item-scoped-structure-intervention-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "work-change-propagation-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "propagation-continuation-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    }
+  ],
+  "artifactPorts": [
+    {
+      "id": "material-change-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/algorithm.json"
+      ],
+      "unavailableDisposition": "require_context"
+    },
+    {
+      "id": "topology-transition-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "execution-shape-transition-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "item-scoped-structure-intervention-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "work-change-propagation-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "propagation-continuation-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "transition-trace-validator",
+      "role": "contract_checker",
+      "acceptedRoots": ["artifacts/loop-architecture/components/spec/tools/"],
+      "expectedKinds": ["source"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py"
+      ],
+      "unavailableDisposition": "hold"
+    }
+  ],
+  "failureDisposition": "require_context",
+  "runtimeStateStored": false
+}

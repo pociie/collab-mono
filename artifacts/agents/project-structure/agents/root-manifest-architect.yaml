@@ -17,8 +17,8 @@ role:
     - shared manifest inventory packet
   skills:
     - ../skill/project-structure-reorg/SKILL.md
-    - ../../../loop-architecture/core/agent-composition-governance.md
-    - ../../../loop-architecture/package/agent-role-profile-contract.md
+    - ../../spec/agent-composition-governance.md
+    - ../../spec/README.md
   stop_conditions:
     - a root script is externally called and no replacement contract is identified
     - a script removal would hide an owning module entrypoint

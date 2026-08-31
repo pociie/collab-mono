@@ -85,7 +85,7 @@ const requiredRouting = {
   'docs/reference/README.md': [
     '# Project Reference Wiki',
     '## Cross-Session And Cross-Worktree Operation',
-    'knowledge-context-contract',
+    'context-resolution/knowledge-context',
     'not limited to GitHub issue research',
     '## Projection And Execution-context Operation',
     'knowledge-projection/v1',

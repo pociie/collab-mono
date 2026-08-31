@@ -1,0 +1,53 @@
+{
+  "kind": "loop-architecture-component-compliance/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/work-pattern-context-resolution/component.json",
+  "status": "active",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "requiredInputPortIds": ["route-decision", "work-pattern-assessment", "artifact-reuse-plan"],
+  "requiredOutputPortIds": [
+    "work-pattern-context-decision",
+    "in-execution-pattern-observation",
+    "post-outcome-pattern-observation"
+  ],
+  "requiredArtifactPortIds": [
+    "domain-work-pattern-rubric",
+    "work-pattern-context-algorithm",
+    "work-pattern-context-validator"
+  ],
+  "localAlgorithmRefs": [
+    "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/algorithm.json"
+  ],
+  "requiredAlgorithmChecks": [
+    "exact_expected_output",
+    "repeatability",
+    "input_immutability",
+    "typed_negative_cases",
+    "order_invariance",
+    "schema_conformance",
+    "research_traceability"
+  ],
+  "invariants": [
+    "rubric assessment and deterministic projection remain separate responsibilities",
+    "every applied rubric criterion preserves a stage anchor evidence refs and bounded unknowns; rubric presence alone proves no quality dimension",
+    "domain meaning is referenced rather than copied or accepted by the Component",
+    "unknown or conflicting material facts cannot become favorable pattern-selection signals",
+    "existing Workflow Architecture Swarm and coordination coverage is evaluated before a residual pattern hypothesis",
+    "in-execution rubric evidence compares declared and observed responsibility dependency handoff coordination recovery and dynamic Artifact use without selecting a replacement topology",
+    "an in-execution amendment remains run-private and cannot mutate a reusable owner or prove recurrence",
+    "post-outcome classification keeps business domain Workflow Architecture Swarm coordination engineering mechanism Plugin and task-local responsibilities distinct",
+    "one Workset item cannot establish independent cross-context recurrence or reusable-pattern promotion",
+    "a pattern hypothesis remains task-local and non-authoritative until its native owner independently qualifies and promotes it",
+    "the decision creates no pattern selection assignment capability effect acceptance or promotion authority"
+  ],
+  "prohibitedResponsibilities": [
+    "own a business-domain pattern catalog or product-domain model",
+    "select a Workflow Pattern Agent Architecture Agent Swarm or coordination policy",
+    "promote a dynamic Artifact or pattern hypothesis",
+    "store prompts transcripts private reasoning secrets or runtime handles"
+  ],
+  "failureDisposition": "require_context",
+  "packageDependencyAllowed": false,
+  "runtimeStateStored": false
+}

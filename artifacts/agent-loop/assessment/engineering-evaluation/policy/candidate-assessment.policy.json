@@ -1,0 +1,14 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:loop-architecture:candidate-assessment",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/assessment/engineering-evaluation/workflow.loop.yaml",
+  "rules": [
+    "Keep validation, acceptance, integration, and effect authority separate and never treat missing evidence as passing.",
+    "Preserve exact subject revisions, evidence gaps, dissent, and invalidation triggers.",
+    "Do not infer acceptance, integration, lifecycle transition, or effect authority."
+  ],
+  "failurePolicy": "hold_or_emit_typed_report_only_gap"
+}

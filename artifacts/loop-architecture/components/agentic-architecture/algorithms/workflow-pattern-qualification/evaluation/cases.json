@@ -1,0 +1,143 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:agentic-architecture",
+  "cases": [
+    {
+      "id": "least-cost-selection-a",
+      "equivalenceGroup": "candidate-order",
+      "input": {
+        "routeRevision": "workflow-eval-1",
+        "selectedMode": "loop",
+        "signals": ["ordered", "bounded"],
+        "constraints": [],
+        "candidates": [
+          {
+            "patternId": "generator_validator",
+            "structuralCost": 2,
+            "compatibleModes": ["loop"],
+            "activationEvidence": ["bounded"],
+            "disqualifiers": ["self_validation"],
+            "coordinationPolicyRef": "coordination/bounded"
+          },
+          {
+            "patternId": "pipeline",
+            "structuralCost": 1,
+            "compatibleModes": ["loop"],
+            "activationEvidence": ["ordered"],
+            "disqualifiers": ["parallel"],
+            "coordinationPolicyRef": "coordination/ordered"
+          }
+        ]
+      },
+      "expectedSha256": "eff40bf7fedba99cd99ed2bb32357f7debfd048eed430b8378c0062ad01fd54d"
+    },
+    {
+      "id": "least-cost-selection-b",
+      "equivalenceGroup": "candidate-order",
+      "input": {
+        "routeRevision": "workflow-eval-1",
+        "selectedMode": "loop",
+        "signals": ["bounded", "ordered"],
+        "constraints": [],
+        "candidates": [
+          {
+            "patternId": "pipeline",
+            "structuralCost": 1,
+            "compatibleModes": ["loop"],
+            "activationEvidence": ["ordered"],
+            "disqualifiers": ["parallel"],
+            "coordinationPolicyRef": "coordination/ordered"
+          },
+          {
+            "patternId": "generator_validator",
+            "structuralCost": 2,
+            "compatibleModes": ["loop"],
+            "activationEvidence": ["bounded"],
+            "disqualifiers": ["self_validation"],
+            "coordinationPolicyRef": "coordination/bounded"
+          }
+        ]
+      },
+      "expectedSha256": "eff40bf7fedba99cd99ed2bb32357f7debfd048eed430b8378c0062ad01fd54d"
+    },
+    {
+      "id": "disqualified-hold",
+      "input": {
+        "routeRevision": "workflow-eval-2",
+        "selectedMode": "loop",
+        "signals": ["bounded"],
+        "constraints": ["self_validation"],
+        "candidates": [
+          {
+            "patternId": "generator_validator",
+            "structuralCost": 1,
+            "compatibleModes": ["loop"],
+            "activationEvidence": ["bounded"],
+            "disqualifiers": ["self_validation"],
+            "coordinationPolicyRef": "coordination/bounded"
+          }
+        ]
+      },
+      "expectedSha256": "0b4dee72e6331c477fd8a405b7f28f877cb9ecce9a5d65760253eba2222a3fca"
+    },
+    {
+      "id": "qualified-candidate-binding",
+      "input": {
+        "routeRevision": "workflow-eval-4",
+        "selectedMode": "loop",
+        "signals": [],
+        "constraints": [],
+        "qualifiedCandidateBindings": [
+          {
+            "patternId": "pipeline",
+            "bindingDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "evidenceRefs": ["run-private:qualification/evidence"]
+          }
+        ],
+        "candidates": [
+          {
+            "patternId": "pipeline",
+            "structuralCost": 1,
+            "compatibleModes": ["loop"],
+            "activationEvidence": ["ordered_dependency"],
+            "disqualifiers": ["parallel"],
+            "coordinationPolicyRef": "coordination/ordered"
+          }
+        ]
+      },
+      "expectedSha256": "1b23026c8893f5ffb7941fa5a9d363de9bc06c5628baeea6453c0418ba8238ce"
+    },
+    {
+      "id": "duplicate-pattern-id",
+      "input": {
+        "routeRevision": "workflow-eval-3",
+        "selectedMode": "loop",
+        "signals": ["ordered"],
+        "constraints": [],
+        "candidates": [
+          {
+            "patternId": "pipeline",
+            "structuralCost": 1,
+            "compatibleModes": ["loop"],
+            "activationEvidence": ["ordered"],
+            "disqualifiers": [],
+            "coordinationPolicyRef": "coordination/ordered"
+          },
+          {
+            "patternId": "pipeline",
+            "structuralCost": 2,
+            "compatibleModes": ["loop"],
+            "activationEvidence": ["ordered"],
+            "disqualifiers": [],
+            "coordinationPolicyRef": "coordination/ordered"
+          }
+        ]
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "candidate patternId values must be unique"
+      }
+    }
+  ]
+}

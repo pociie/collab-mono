@@ -1,0 +1,79 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:topology-transition-and-work-reallocation",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/adaptive-execution-control/component.json",
+  "purpose": "Resolve a successor Agent Architecture and Agent Swarm transition plus maximum compatible coverage for pending or explicitly releasable work while preserving bound quality obligations.",
+  "researchRef": "artifacts/loop-architecture/components/adaptive-execution-control/research/topology-transition-and-work-reallocation.research.json",
+  "requirementRefs": [
+    "adaptation:require-compatible-successor",
+    "adaptation:dispose-prior-topology",
+    "adaptation:bind-qualified-topology-evidence",
+    "adaptation:maximize-compatible-coverage",
+    "adaptation:protect-owned-work",
+    "adaptation:preserve-bound-obligations"
+  ],
+  "mechanismClass": "material_change_detector",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/schemas/output.schema.json",
+  "invariants": [
+    "only a new material fingerprint can create a successor transition candidate",
+    "the proposed Architecture Swarm Workflow pattern and coordination policy are exactly compatible",
+    "the successor Architecture and Swarm descriptors qualification receipts and operation capability evidence are bound to the same request revision",
+    "prior topology and in-flight ownership are settled held or explicitly retained",
+    "only pending or explicitly releasable held work is matched",
+    "quality obligation refs follow retained or reallocated work without changing their meaning",
+    "matching maximizes compatible coverage without granting assignment authority"
+  ],
+  "decisionSteps": [
+    "suppress unchanged fingerprints and non-material observations",
+    "validate successor topology compatibility and prior disposition",
+    "validate digest-bound Architecture Swarm qualification and operation-capability evidence",
+    "retain working and completed ownership bound quality obligations and fenced exclusive resources",
+    "build a capability-and-independence bipartite graph with finite role capacity",
+    "emit deterministic maximum-cardinality reallocation candidates and unmatched reasons"
+  ],
+  "failureStates": [
+    "incompatible successor topology",
+    "prior topology still working",
+    "in-flight owner unavailable",
+    "exclusive resource conflict",
+    "insufficient compatible capacity",
+    "qualification evidence is invalid or belongs to another request revision"
+  ],
+  "stopConditions": [
+    "no material change exists",
+    "a complete transition candidate is ready",
+    "a partial or unsafe transition is held",
+    "input identity or shape is invalid"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 8
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "An authorized runtime owner must still release prior assignments activate successors execute dispatch and verify terminal settlement.",
+  "runtimeStateStored": false
+}

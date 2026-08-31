@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/output.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "requestRevision",
+    "status",
+    "selectedMode",
+    "continuityDecision",
+    "architectureSelection",
+    "eligibleModes",
+    "rejectedModes",
+    "blockers",
+    "missingFacts",
+    "conflictingFacts",
+    "reassessmentTriggers",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "six-mode-route-decision/v1" },
+    "requestRevision": { "type": "string" },
+    "status": { "enum": ["selected", "require_context", "no_eligible_mode"] },
+    "selectedMode": { "type": ["string", "null"] },
+    "continuityDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requestRelation",
+        "objectiveRelation",
+        "historyCoverage",
+        "sessionBoundary",
+        "priorPrimaryMode",
+        "outerObligationState",
+        "priorCompletionEvidence",
+        "projectionRef",
+        "executionSurface",
+        "candidateMode",
+        "effectivePrimaryMode",
+        "segmentMode",
+        "disposition",
+        "outerObligationAction",
+        "modeCompositionRequired"
+      ],
+      "properties": {
+        "requestRelation": {
+          "enum": [
+            "new_objective",
+            "continue_objective",
+            "explain_within_objective",
+            "inspect_within_objective",
+            "validate_current_outcome",
+            "correct_prior_outcome",
+            "refine_constraints",
+            "change_execution_surface",
+            "replace_objective",
+            "control_session"
+          ]
+        },
+        "objectiveRelation": {
+          "enum": ["new", "unchanged", "refined", "replaced", "control_action"]
+        },
+        "historyCoverage": {
+          "enum": ["not_applicable", "complete", "partial", "unavailable", "conflicting"]
+        },
+        "sessionBoundary": {
+          "enum": ["not_applicable", "same_session", "cross_session", "unknown"]
+        },
+        "priorPrimaryMode": { "type": ["string", "null"] },
+        "outerObligationState": { "enum": ["none", "active", "settled", "unknown"] },
+        "priorCompletionEvidence": {
+          "enum": ["not_applicable", "verified", "missing", "conflicting"]
+        },
+        "projectionRef": { "type": ["string", "null"] },
+        "executionSurface": {
+          "enum": [
+            "local_coordinator_only",
+            "delegated_single_writer",
+            "multiple_workers",
+            "session_operator"
+          ]
+        },
+        "candidateMode": { "type": ["string", "null"] },
+        "effectivePrimaryMode": { "type": ["string", "null"] },
+        "segmentMode": { "type": ["string", "null"] },
+        "disposition": {
+          "enum": [
+            "standalone",
+            "reaffirm",
+            "nested_segment",
+            "transition_candidate",
+            "require_context"
+          ]
+        },
+        "outerObligationAction": { "enum": ["none", "preserve", "settlement_required"] },
+        "modeCompositionRequired": { "type": "boolean" }
+      }
+    },
+    "architectureSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requirement",
+        "selectionStatus",
+        "targetScope",
+        "effectivePrimaryMode",
+        "structuralSignals",
+        "segmentMode",
+        "segmentRequirement",
+        "segmentSelectionStatus",
+        "segmentStructuralSignals",
+        "workflowPatternOwnerRef",
+        "agentTopologyOwnerRef",
+        "coordinationOwnerRef",
+        "patternSelectedByRouting"
+      ],
+      "properties": {
+        "requirement": {
+          "enum": ["required", "eligible", "not_required", "unresolved"]
+        },
+        "selectionStatus": {
+          "enum": ["deferred_to_architecture_components", "not_applicable", "not_started"]
+        },
+        "targetScope": { "const": "effective_primary" },
+        "effectivePrimaryMode": { "type": ["string", "null"] },
+        "structuralSignals": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "one_material_contribution",
+              "multiple_independent_contributions",
+              "multiple_dependent_contributions",
+              "dynamic_contributions",
+              "multi_level_contributions"
+            ]
+          }
+        },
+        "segmentMode": { "type": ["string", "null"] },
+        "segmentRequirement": {
+          "type": ["string", "null"],
+          "enum": ["required", "eligible", "not_required", "unresolved", null]
+        },
+        "segmentSelectionStatus": {
+          "type": ["string", "null"],
+          "enum": ["deferred_to_architecture_components", "not_applicable", "not_started", null]
+        },
+        "segmentStructuralSignals": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "one_material_contribution",
+              "multiple_independent_contributions",
+              "multiple_dependent_contributions",
+              "dynamic_contributions",
+              "multi_level_contributions"
+            ]
+          }
+        },
+        "workflowPatternOwnerRef": {
+          "const": "artifacts/loop-architecture/components/agentic-architecture/component.json"
+        },
+        "agentTopologyOwnerRef": {
+          "const": "artifacts/loop-architecture/components/agent-execution-topology-selection/component.json"
+        },
+        "coordinationOwnerRef": {
+          "const": "artifacts/loop-architecture/components/agent-architecture-coordination/component.json"
+        },
+        "patternSelectedByRouting": {
+          "const": false
+        }
+      }
+    },
+    "eligibleModes": { "type": "array", "items": { "type": "string" } },
+    "rejectedModes": { "type": "array", "items": { "type": "object" } },
+    "blockers": { "type": "array", "items": { "type": "string" } },
+    "missingFacts": { "type": "array", "items": { "type": "string" } },
+    "conflictingFacts": { "type": "array", "items": { "type": "string" } },
+    "reassessmentTriggers": { "type": "array", "items": { "type": "string" } },
+    "authorityEffect": { "const": "none" }
+  }
+}

@@ -45,9 +45,9 @@ Produce portable readiness evidence for one bounded consumer objective.
 Read [Owner Surface Protocol](references/owner-surface-protocol.md) for the
 source and document convention. Compose against the project
 [Agent Engineering External Tool Surfaces](../../../../../docs/reference/operations/agent-engineering-external-tool-surfaces.md)
-reference, [Tool Integration Governance](../../../../loop-architecture/core/tool-integration-governance.md),
-[Tool Adapter Contract](../../../../loop-architecture/package/tool-adapter-contract/README.md),
-and [Prompt Engineering Contract](../../../../loop-architecture/package/prompt-engineering-contract/README.md).
+reference, [Tool Capability Resolution Governance](../../../../agent-loop/execution-preparation/tool-capability-resolution/governance.md),
+[Tool Adapter Contract](../../../../agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md),
+and [Prompt Engineering Contract](../../../../agent-loop/execution-preparation/prompt-assistance/README.md).
 
 ## Reporting
 

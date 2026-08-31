@@ -1,0 +1,70 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:workflow-frontier-resolution",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/workflow-execution-coordination/component.json",
+  "purpose": "Resolve a safe ready frontier and convergence disposition without copying or mutating reusable Workflow semantics.",
+  "researchRef": "artifacts/loop-architecture/components/workflow-execution-coordination/research/workflow-frontier-resolution.research.json",
+  "requirementRefs": [
+    "workflow:preserve-graph-ownership",
+    "workflow:require-settled-predecessors",
+    "workflow:require-topology-readiness",
+    "workflow:fail-closed-lifecycle"
+  ],
+  "mechanismClass": "bounded_state_machine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/workflow-frontier-resolution/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/workflow-frontier-resolution/schemas/output.schema.json",
+  "invariants": [
+    "Workflow nodes predecessors joins entries and terminals are immutable inputs",
+    "ready nodes satisfy predecessor settlement and an exact route-to-requirement-to-selection-to-plan receipt chain when topology is required",
+    "cycles and unknown references are rejected",
+    "nonterminal failed or authorization-dependent state cannot prove convergence"
+  ],
+  "decisionSteps": [
+    "validate exact Workflow graph observation and route-bound topology receipt coverage",
+    "reject cycles and dangling node or join references",
+    "classify each node as ready active waiting completed or held",
+    "derive running hold or converged status from required terminal settlement"
+  ],
+  "failureStates": [
+    "cyclic or dangling Workflow graph",
+    "missing node observation or incomplete topology receipt chain",
+    "unsettled predecessor",
+    "held or authorization-dependent node"
+  ],
+  "stopConditions": [
+    "a deterministic frontier is emitted",
+    "the Workflow is converged",
+    "the Workflow is held with attributable reasons",
+    "input identity or shape is invalid"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/workflow-frontier-resolution/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/workflow-frontier-resolution/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/workflow-frontier-resolution/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 6
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "A runtime adapter must still observe provider task state verify outputs execute nodes and settle effects.",
+  "runtimeStateStored": false
+}

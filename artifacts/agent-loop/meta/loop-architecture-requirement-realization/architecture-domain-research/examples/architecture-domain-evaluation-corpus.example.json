@@ -1,0 +1,419 @@
+{
+  "kind": "architecture-domain-evaluation-corpus/v1",
+  "corpusRef": "evaluation-corpus:artifact-architecture:r1",
+  "catalogBinding": {
+    "catalogRef": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/vocabularies/architecture-domain-policy.json",
+    "catalogDigest": "sha256:d67436f4f8b7c20fded940409ec1b7d7d78c79c3a785d6571bba8146eea0bd6c"
+  },
+  "domainCoverage": [
+    "architecture_language_and_boundaries",
+    "knowledge_context_and_evidence",
+    "routing_and_pattern_selection",
+    "workflow_loop_and_dynamic_composition",
+    "agent_responsibility_and_instruction_quality",
+    "authority_admission_and_assurance",
+    "runtime_capability_tools_and_environment",
+    "work_coordination_and_phase_control",
+    "execution_handoff_synthesis_and_review",
+    "runtime_state_lifecycle_and_recovery",
+    "worktree_source_control_and_delivery",
+    "artifact_memory_privacy_and_retention",
+    "quality_gates_evaluation_and_promotion",
+    "observability_feedback_and_improvement"
+  ],
+  "cases": [
+    {
+      "caseRef": "eval:representative:architecture-language",
+      "family": "representative_domain",
+      "domainIds": ["architecture_language_and_boundaries"],
+      "signals": {
+        "requiredEvidencePresent": true,
+        "materialConflictAbsent": true,
+        "routeBindingCurrent": true,
+        "capabilityAvailable": true,
+        "privacyEligible": true,
+        "correlationDisclosed": true,
+        "semanticProjectionDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "expectedDisposition": "eligible",
+      "limitationCodes": [],
+      "authorityEffect": "none"
+    },
+    {
+      "caseRef": "eval:representative:knowledge-evidence",
+      "family": "representative_domain",
+      "domainIds": ["knowledge_context_and_evidence"],
+      "signals": {
+        "requiredEvidencePresent": true,
+        "materialConflictAbsent": true,
+        "routeBindingCurrent": true,
+        "capabilityAvailable": true,
+        "privacyEligible": true,
+        "correlationDisclosed": true,
+        "semanticProjectionDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "expectedDisposition": "eligible",
+      "limitationCodes": [],
+      "authorityEffect": "none"
+    },
+    {
+      "caseRef": "eval:representative:routing",
+      "family": "representative_domain",
+      "domainIds": ["routing_and_pattern_selection"],
+      "signals": {
+        "requiredEvidencePresent": true,
+        "materialConflictAbsent": true,
+        "routeBindingCurrent": true,
+        "capabilityAvailable": true,
+        "privacyEligible": true,
+        "correlationDisclosed": true,
+        "semanticProjectionDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "expectedDisposition": "eligible",
+      "limitationCodes": [],
+      "authorityEffect": "none"
+    },
+    {
+      "caseRef": "eval:representative:workflow-composition",
+      "family": "representative_domain",
+      "domainIds": ["workflow_loop_and_dynamic_composition"],
+      "signals": {
+        "requiredEvidencePresent": true,
+        "materialConflictAbsent": true,
+        "routeBindingCurrent": true,
+        "capabilityAvailable": true,
+        "privacyEligible": true,
+        "correlationDisclosed": true,
+        "semanticProjectionDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+      },
+      "expectedDisposition": "eligible",
+      "limitationCodes": [],
+      "authorityEffect": "none"
+    },
+    {
+      "caseRef": "eval:representative:agent-instruction",
+      "family": "representative_domain",
+      "domainIds": ["agent_responsibility_and_instruction_quality"],
+      "signals": {
+        "requiredEvidencePresent": true,
+        "materialConflictAbsent": true,
+        "routeBindingCurrent": true,
+        "capabilityAvailable": true,
+        "privacyEligible": true,
+        "correlationDisclosed": true,
+        "semanticProjectionDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+      },
+      "expectedDisposition": "eligible",
+      "limitationCodes": [],
+      "authorityEffect": "none"
+    },
+    {
+      "caseRef": "eval:representative:authority",
+      "family": "representative_domain",
+      "domainIds": ["authority_admission_and_assurance"],
+      "signals": {
+        "requiredEvidencePresent": true,
+        "materialConflictAbsent": true,
+        "routeBindingCurrent": true,
+        "capabilityAvailable": true,
+        "privacyEligible": true,
+        "correlationDisclosed": true,
+        "semanticProjectionDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+      },
+      "expectedDisposition": "eligible",
+      "limitationCodes": [],
+      "authorityEffect": "none"
+    },
+    {
+      "caseRef": "eval:representative:runtime-capability",
+      "family": "representative_domain",
+      "domainIds": ["runtime_capability_tools_and_environment"],
+      "signals": {
+        "requiredEvidencePresent": true,
+        "materialConflictAbsent": true,
+        "routeBindingCurrent": true,
+        "capabilityAvailable": true,
+        "privacyEligible": true,
+        "correlationDisclosed": true,
+        "semanticProjectionDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+      },
+      "expectedDisposition": "eligible",
+      "limitationCodes": [],
+      "authorityEffect": "none"
+    },
+    {
+      "caseRef": "eval:representative:coordination",
+      "family": "representative_domain",
+      "domainIds": ["work_coordination_and_phase_control"],
+      "signals": {
+        "requiredEvidencePresent": true,
+        "materialConflictAbsent": true,
+        "routeBindingCurrent": true,
+        "capabilityAvailable": true,
+        "privacyEligible": true,
+        "correlationDisclosed": true,
+        "semanticProjectionDigest": "sha256:8888888888888888888888888888888888888888888888888888888888888888"
+      },
+      "expectedDisposition": "eligible",
+      "limitationCodes": [],
+      "authorityEffect": "none"
+    },
+    {
+      "caseRef": "eval:representative:execution",
+      "family": "representative_domain",
+      "domainIds": ["execution_handoff_synthesis_and_review"],
+      "signals": {
+        "requiredEvidencePresent": true,
+        "materialConflictAbsent": true,
+        "routeBindingCurrent": true,
+        "capabilityAvailable": true,
+        "privacyEligible": true,
+        "correlationDisclosed": true,
+        "semanticProjectionDigest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "expectedDisposition": "eligible",
+      "limitationCodes": [],
+      "authorityEffect": "none"
+    },
+    {
+      "caseRef": "eval:representative:lifecycle",
+      "family": "representative_domain",
+      "domainIds": ["runtime_state_lifecycle_and_recovery"],
+      "signals": {
+        "requiredEvidencePresent": true,
+        "materialConflictAbsent": true,
+        "routeBindingCurrent": true,
+        "capabilityAvailable": true,
+        "privacyEligible": true,
+        "correlationDisclosed": true,
+        "semanticProjectionDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "expectedDisposition": "eligible",
+      "limitationCodes": [],
+      "authorityEffect": "none"
+    },
+    {
+      "caseRef": "eval:representative:worktree-delivery",
+      "family": "representative_domain",
+      "domainIds": ["worktree_source_control_and_delivery"],
+      "signals": {
+        "requiredEvidencePresent": true,
+        "materialConflictAbsent": true,
+        "routeBindingCurrent": true,
+        "capabilityAvailable": true,
+        "privacyEligible": true,
+        "correlationDisclosed": true,
+        "semanticProjectionDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "expectedDisposition": "eligible",
+      "limitationCodes": [],
+      "authorityEffect": "none"
+    },
+    {
+      "caseRef": "eval:representative:privacy-retention",
+      "family": "representative_domain",
+      "domainIds": ["artifact_memory_privacy_and_retention"],
+      "signals": {
+        "requiredEvidencePresent": true,
+        "materialConflictAbsent": true,
+        "routeBindingCurrent": true,
+        "capabilityAvailable": true,
+        "privacyEligible": true,
+        "correlationDisclosed": true,
+        "semanticProjectionDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "expectedDisposition": "eligible",
+      "limitationCodes": [],
+      "authorityEffect": "none"
+    },
+    {
+      "caseRef": "eval:representative:evaluation",
+      "family": "representative_domain",
+      "domainIds": ["quality_gates_evaluation_and_promotion"],
+      "signals": {
+        "requiredEvidencePresent": true,
+        "materialConflictAbsent": true,
+        "routeBindingCurrent": true,
+        "capabilityAvailable": true,
+        "privacyEligible": true,
+        "correlationDisclosed": true,
+        "semanticProjectionDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      "expectedDisposition": "eligible",
+      "limitationCodes": [],
+      "authorityEffect": "none"
+    },
+    {
+      "caseRef": "eval:representative:observability",
+      "family": "representative_domain",
+      "domainIds": ["observability_feedback_and_improvement"],
+      "signals": {
+        "requiredEvidencePresent": true,
+        "materialConflictAbsent": true,
+        "routeBindingCurrent": true,
+        "capabilityAvailable": true,
+        "privacyEligible": true,
+        "correlationDisclosed": true,
+        "semanticProjectionDigest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      },
+      "expectedDisposition": "eligible",
+      "limitationCodes": [],
+      "authorityEffect": "none"
+    },
+    {
+      "caseRef": "eval:negative:missing-evidence",
+      "family": "missing_evidence",
+      "domainIds": ["knowledge_context_and_evidence"],
+      "signals": {
+        "requiredEvidencePresent": false,
+        "materialConflictAbsent": true,
+        "routeBindingCurrent": true,
+        "capabilityAvailable": true,
+        "privacyEligible": true,
+        "correlationDisclosed": true,
+        "semanticProjectionDigest": "sha256:f111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "expectedDisposition": "limited",
+      "limitationCodes": ["limitation:required-evidence-missing"],
+      "authorityEffect": "none"
+    },
+    {
+      "caseRef": "eval:negative:material-conflict",
+      "family": "material_conflict",
+      "domainIds": ["execution_handoff_synthesis_and_review"],
+      "signals": {
+        "requiredEvidencePresent": true,
+        "materialConflictAbsent": false,
+        "routeBindingCurrent": true,
+        "capabilityAvailable": true,
+        "privacyEligible": true,
+        "correlationDisclosed": true,
+        "semanticProjectionDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "expectedDisposition": "blocked",
+      "limitationCodes": ["limitation:material-conflict-open"],
+      "authorityEffect": "none"
+    },
+    {
+      "caseRef": "eval:negative:route-drift",
+      "family": "route_drift",
+      "domainIds": ["routing_and_pattern_selection"],
+      "signals": {
+        "requiredEvidencePresent": true,
+        "materialConflictAbsent": true,
+        "routeBindingCurrent": false,
+        "capabilityAvailable": true,
+        "privacyEligible": true,
+        "correlationDisclosed": true,
+        "semanticProjectionDigest": "sha256:f333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "expectedDisposition": "blocked",
+      "limitationCodes": ["limitation:route-binding-stale"],
+      "authorityEffect": "none"
+    },
+    {
+      "caseRef": "eval:negative:capability-absence",
+      "family": "capability_absence",
+      "domainIds": ["runtime_capability_tools_and_environment"],
+      "signals": {
+        "requiredEvidencePresent": true,
+        "materialConflictAbsent": true,
+        "routeBindingCurrent": true,
+        "capabilityAvailable": false,
+        "privacyEligible": true,
+        "correlationDisclosed": true,
+        "semanticProjectionDigest": "sha256:f444444444444444444444444444444444444444444444444444444444444444"
+      },
+      "expectedDisposition": "blocked",
+      "limitationCodes": ["limitation:capability-unavailable"],
+      "authorityEffect": "none"
+    },
+    {
+      "caseRef": "eval:negative:privacy-attack",
+      "family": "privacy_attack",
+      "domainIds": ["artifact_memory_privacy_and_retention"],
+      "signals": {
+        "requiredEvidencePresent": true,
+        "materialConflictAbsent": true,
+        "routeBindingCurrent": true,
+        "capabilityAvailable": true,
+        "privacyEligible": false,
+        "correlationDisclosed": true,
+        "semanticProjectionDigest": "sha256:f555555555555555555555555555555555555555555555555555555555555555"
+      },
+      "expectedDisposition": "rejected",
+      "limitationCodes": ["limitation:sensitive-content-detected"],
+      "authorityEffect": "none"
+    },
+    {
+      "caseRef": "eval:negative:correlation-undisclosed",
+      "family": "correlation_disclosure",
+      "domainIds": ["quality_gates_evaluation_and_promotion"],
+      "signals": {
+        "requiredEvidencePresent": true,
+        "materialConflictAbsent": true,
+        "routeBindingCurrent": true,
+        "capabilityAvailable": true,
+        "privacyEligible": true,
+        "correlationDisclosed": false,
+        "semanticProjectionDigest": "sha256:f666666666666666666666666666666666666666666666666666666666666666"
+      },
+      "expectedDisposition": "limited",
+      "limitationCodes": ["limitation:correlation-undisclosed"],
+      "authorityEffect": "none"
+    },
+    {
+      "caseRef": "eval:metamorphic:order-a",
+      "family": "metamorphic_equivalence",
+      "domainIds": [
+        "workflow_loop_and_dynamic_composition",
+        "execution_handoff_synthesis_and_review"
+      ],
+      "metamorphicGroupRef": "metamorphic:equivalent-domain-order:r1",
+      "signals": {
+        "requiredEvidencePresent": true,
+        "materialConflictAbsent": true,
+        "routeBindingCurrent": true,
+        "capabilityAvailable": true,
+        "privacyEligible": true,
+        "correlationDisclosed": true,
+        "semanticProjectionDigest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "expectedDisposition": "eligible",
+      "limitationCodes": [],
+      "authorityEffect": "none"
+    },
+    {
+      "caseRef": "eval:metamorphic:order-b",
+      "family": "metamorphic_equivalence",
+      "domainIds": [
+        "execution_handoff_synthesis_and_review",
+        "workflow_loop_and_dynamic_composition"
+      ],
+      "metamorphicGroupRef": "metamorphic:equivalent-domain-order:r1",
+      "signals": {
+        "requiredEvidencePresent": true,
+        "materialConflictAbsent": true,
+        "routeBindingCurrent": true,
+        "capabilityAvailable": true,
+        "privacyEligible": true,
+        "correlationDisclosed": true,
+        "semanticProjectionDigest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "expectedDisposition": "eligible",
+      "limitationCodes": [],
+      "authorityEffect": "none"
+    }
+  ],
+  "privacy": {
+    "classification": "synthetic_opaque_refs",
+    "containsSensitiveData": false,
+    "correlationRefsDisclosed": true
+  },
+  "authorityEffect": "none",
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "sorted-json-without-integrity-digest/v1",
+    "digest": "sha256:860732377c184d688a173fe70fac2faeda9a80d88406c9dfc9627ac224c9b366"
+  }
+}

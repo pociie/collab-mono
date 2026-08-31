@@ -275,14 +275,14 @@ feature branch cannot rely on a closing keyword for final completion.
 
 ## Sources And Provenance
 
-- [GitHub Work Item Governance](../../../artifacts/loop-architecture/core/github-work-item-governance.md)
-- [GitHub Issue Work Item Contract](../../../artifacts/loop-architecture/package/github-work-item-contract/README.md)
-- [GitHub Issue Planning](../../../artifacts/agent-loop/operation/github-issue-planning/github-issue-planning-governance-structure.md)
+- [GitHub Work Item Governance](../../../artifacts/agent-loop/work/github-issue-planning/github-work-item-governance.md)
+- [GitHub Issue Work Item Contract](../../../artifacts/agent-loop/work/github-issue-planning/contract.md)
+- [GitHub Issue Planning](../../../artifacts/agent-loop/work/github-issue-planning/github-issue-planning-governance-structure.md)
 - [Harness PreHook/PostHook management](harness-pre-post-hook-management.md)
 - [Harness-hook implementation report](../../report/github-work-item-standardization-harness-hooks.md)
-- [GitHub shadow pilot protocol](../../../artifacts/agent-loop/operation/github-issue-planning/references/github-shadow-pilot-protocol.md)
+- [GitHub shadow pilot protocol](../../../artifacts/agent-loop/work/github-issue-planning/references/github-shadow-pilot-protocol.md)
 - [Shadow pilot pre-entry report](../../report/github-work-item-shadow-pilot-pre-entry.md)
-- [Issue Worktree Orchestration](../../../artifacts/agent-loop/operation/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md)
+- [Issue Worktree Orchestration](../../../artifacts/agent-loop/work/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md)
 - [Agent Workflow](../../operations/agent-workflow.md)
 - [GitHub Issue Types](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/managing-issue-types-in-an-organization), observed 2026-08-12.
 - [GitHub Issue Fields](https://docs.github.com/en/issues/planning-and-tracking-with-projects/understanding-fields/about-issue-fields), observed 2026-08-12.
@@ -350,7 +350,7 @@ be persisted here.
 ## Relationships
 
 - Plan: [GitHub work-item standardization roadmap](../../plan/github-work-item-standardization/github-work-item-standardization-roadmap.md)
-- Parent governance: [GitHub Work Item Governance](../../../artifacts/loop-architecture/core/github-work-item-governance.md)
+- Parent governance: [GitHub Work Item Governance](../../../artifacts/agent-loop/work/github-issue-planning/github-work-item-governance.md)
 - Execution successor: [Issue execution pre-route lane](issue-execution-pre-route-lane.md)
 
 ## Retrieval Cues

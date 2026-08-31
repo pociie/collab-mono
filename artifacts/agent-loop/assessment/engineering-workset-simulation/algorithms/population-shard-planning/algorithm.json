@@ -1,0 +1,24 @@
+{
+  "kind": "deterministic-algorithm-specification/v1",
+  "algorithmId": "engineering-workset-population-shard-planning/v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "inputContract": "engineering-workset-population-shard-plan-request/v1",
+  "outputContract": "engineering-workset-population-shard-plan/v1",
+  "decisionOrder": [
+    "validate_exact_population_and_shard_identities",
+    "sort_shard_identities_without_semantic_priority",
+    "digest_each_canonical_item_identity",
+    "map_the_first_64_digest_bits_modulo_shard_count",
+    "emit_complete_duplicate_free_assignments_and_counts"
+  ],
+  "invariants": [
+    "every frozen item identity is assigned exactly once",
+    "input order does not change an assignment",
+    "item and shard identities are trimmed Unicode NFC strings and case remains significant",
+    "all lane consumers use one digest-bound operation plan rather than independently canonicalizing the population",
+    "a shard identity has no routing Workflow Pattern Architecture Swarm reward or authority effect",
+    "provider page order and popularity do not affect assignment",
+    "a changed population or shard set creates a changed request revision"
+  ]
+}

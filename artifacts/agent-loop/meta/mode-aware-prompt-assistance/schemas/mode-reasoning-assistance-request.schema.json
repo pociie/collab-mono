@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mode-reasoning-assistance-request.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "requestRef",
+    "objectiveRef",
+    "objectiveRevision",
+    "targetRef",
+    "nonScopeRefs",
+    "consumerRef",
+    "modeDecisionRef",
+    "modeDecisionDigest",
+    "modeStateRevision",
+    "candidateContextClaimRefs",
+    "taskRubricRefs",
+    "userRubricRefs",
+    "modeUserSupportDeliveryBinding",
+    "runtimeSelectionOwnerRef",
+    "receivedAt",
+    "privacy",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "mode-reasoning-assistance-request/v1" },
+    "schemaVersion": { "const": 1 },
+    "requestRef": { "$ref": "#/$defs/ref" },
+    "objectiveRef": { "$ref": "#/$defs/ref" },
+    "objectiveRevision": { "type": "string", "minLength": 1 },
+    "targetRef": { "$ref": "#/$defs/ref" },
+    "nonScopeRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+    "consumerRef": { "$ref": "#/$defs/ref" },
+    "modeDecisionRef": { "$ref": "#/$defs/ref" },
+    "modeDecisionDigest": { "$ref": "#/$defs/digest" },
+    "modeStateRevision": { "type": "string", "minLength": 1 },
+    "candidateContextClaimRefs": { "$ref": "#/$defs/refs" },
+    "taskRubricRefs": { "$ref": "#/$defs/refs" },
+    "userRubricRefs": { "$ref": "#/$defs/refs" },
+    "modeUserSupportDeliveryBinding": { "$ref": "#/$defs/nullableDeliveryBinding" },
+    "runtimeSelectionOwnerRef": { "$ref": "#/$defs/ref" },
+    "receivedAt": { "type": "string", "format": "date-time" },
+    "privacy": { "const": "metadata_only" },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nullableDeliveryBinding": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ref", "digest", "consumerBindingId", "consumerRef", "expiresAt"],
+          "properties": {
+            "ref": { "$ref": "#/$defs/ref" },
+            "digest": { "$ref": "#/$defs/digest" },
+            "consumerBindingId": { "$ref": "#/$defs/ref" },
+            "consumerRef": { "$ref": "#/$defs/ref" },
+            "expiresAt": { "type": "string", "format": "date-time" }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -48,14 +48,14 @@ const required = {
   'AGENTS.md': ['docs/architecture/engineering-operating-model.md'],
 };
 const links = [
-  '../../artifacts/loop-architecture/core/ubiquitous-language-governance.md',
-  '../../artifacts/loop-architecture/core/operational-observability-governance.md',
-  '../../artifacts/loop-architecture/core/github-work-item-governance.md',
-  '../../artifacts/loop-architecture/core/worktree-lifecycle-governance.md',
-  '../../artifacts/loop-architecture/core/semantic-contribution-integration-governance.md',
-  '../../artifacts/loop-architecture/core/source-control-governance.md',
-  '../../artifacts/loop-architecture/core/branch-operation-governance.md',
-  '../../artifacts/loop-architecture/package/shared-worktree-coordination-contract.md',
+  '../../artifacts/knowledge/governance/ubiquitous-language-governance.md',
+  '../../artifacts/agent-loop/observation/execution-supervision/operational-observability/operational-observability-governance.md',
+  '../../artifacts/agent-loop/work/github-issue-planning/github-work-item-governance.md',
+  '../../artifacts/agent-loop/work/shared-worktree-coordination/worktree-lifecycle-governance.md',
+  '../../artifacts/agent-loop/work/semantic-contribution-reconciliation/semantic-contribution-integration-governance.md',
+  '../../artifacts/agent-loop/work/shared-worktree-coordination/source-control-governance.md',
+  '../../artifacts/agent-loop/work/shared-worktree-coordination/branch-operation-governance.md',
+  '../../artifacts/agent-loop/work/shared-worktree-coordination/contract.md',
 ];
 const failures = [];
 

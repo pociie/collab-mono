@@ -1,0 +1,136 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/adaptive-execution-control/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Trace six-mode continuity, topology-level separation, reusable Architecture and Swarm boundaries, and predecessor settlement to one deterministic successor-shape decision.",
+  "sources": [
+    {
+      "id": "source:shape:mode-policy",
+      "ref": "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode.policy.json",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "mode transition targets are reassessment candidates rather than automatic edges",
+        "communication and session control remain distinct from outcome-producing execution modes"
+      ],
+      "limitations": ["the policy does not activate an Agent Architecture or Swarm"]
+    },
+    {
+      "id": "source:shape:agent-architecture",
+      "ref": "artifacts/agents/spec/README.md",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "Agent Architecture owns reusable static role topology and independence",
+        "an Architecture descriptor grants no live assignment or source effect"
+      ],
+      "limitations": ["the contract does not own dynamic membership"]
+    },
+    {
+      "id": "source:shape:agent-swarm",
+      "ref": "artifacts/agent-swarms/spec/README.md",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "Agent Swarm owns bounded dynamic membership dispatch aggregation and settlement policy",
+        "a Swarm must reference its exact Agent Architecture"
+      ],
+      "limitations": ["the descriptor contains no live provider or worker state"]
+    },
+    {
+      "id": "source:shape:transition-research",
+      "ref": "artifacts/knowledge/sources/agent-workflow-orchestration-transition-and-reallocation.md",
+      "role": "implementation_method",
+      "extractedFacts": [
+        "topology change and work redistribution are separate decisions",
+        "in-flight ownership and exclusive resources must be preserved across a transition"
+      ],
+      "limitations": ["research evidence does not authorize a transition"]
+    },
+    {
+      "id": "source:shape:composition-boundary",
+      "ref": "docs/architecture/loop-architecture-artifact-composition.md",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "Loop Architecture composes native reusable Artifacts without copying their meaning",
+        "Workflow order Agent roles and Swarm membership retain different native owners"
+      ],
+      "limitations": ["the architecture document is decision support rather than runtime evidence"]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "adaptation:preserve-mode-transition-policy",
+      "statement": "A changed primary mode is ready only when its target occurs in the injected transition-target set.",
+      "sourceIds": ["source:shape:mode-policy"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/implementation.py"
+      ],
+      "evaluationCaseIds": [
+        "loop-to-orchestration-a",
+        "loop-to-orchestration-b",
+        "disallowed-mode-edge"
+      ]
+    },
+    {
+      "id": "adaptation:distinguish-topology-levels",
+      "statement": "The decision distinguishes no topology, Architecture-only, and Architecture-plus-Swarm shapes without treating a normal null binding as selection failure.",
+      "sourceIds": [
+        "source:shape:agent-architecture",
+        "source:shape:agent-swarm",
+        "source:shape:composition-boundary"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/implementation.py"
+      ],
+      "evaluationCaseIds": [
+        "single-task-add-validator-architecture",
+        "investigation-swarm-without-promotion",
+        "session-control-with-topology"
+      ]
+    },
+    {
+      "id": "adaptation:settle-predecessor-shape",
+      "statement": "A successor is held while the prior shape or any affected resource remains working or unclassified.",
+      "sourceIds": ["source:shape:transition-research", "source:shape:composition-boundary"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/implementation.py"
+      ],
+      "evaluationCaseIds": ["prior-working-hold"]
+    },
+    {
+      "id": "adaptation:chain-bounded-reallocation",
+      "statement": "Only a complete Architecture-plus-Swarm successor routes to bounded work reallocation, and the transition decision itself has no dispatch effect.",
+      "sourceIds": ["source:shape:agent-swarm", "source:shape:transition-research"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/implementation.py"
+      ],
+      "evaluationCaseIds": ["loop-to-orchestration-a", "loop-to-orchestration-b"]
+    },
+    {
+      "id": "adaptation:bind-qualified-successor-evidence",
+      "statement": "A successor topology is ready only when descriptor and qualification-receipt digests plus operation-capability evidence are bound to the same request revision.",
+      "sourceIds": [
+        "source:shape:agent-architecture",
+        "source:shape:agent-swarm",
+        "source:shape:transition-research"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/implementation.py"
+      ],
+      "evaluationCaseIds": ["loop-to-orchestration-a", "single-task-add-validator-architecture"]
+    },
+    {
+      "id": "adaptation:reject-invalid-shape",
+      "statement": "Unknown topology fields and unsupported predecessor dispositions fail closed as typed invalid input.",
+      "sourceIds": ["source:shape:mode-policy", "source:shape:agent-architecture"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/implementation.py"
+      ],
+      "evaluationCaseIds": ["invalid-prior-disposition"]
+    }
+  ],
+  "unresolvedQuestions": [],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

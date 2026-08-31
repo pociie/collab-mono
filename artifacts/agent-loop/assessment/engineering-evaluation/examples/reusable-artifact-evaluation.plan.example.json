@@ -1,0 +1,207 @@
+{
+  "kind": "engineering-evaluation-plan/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "evaluationId": "evaluation:artifact-fixture",
+  "evaluationRevision": 1,
+  "evaluationStage": "pre_adoption",
+  "subject": {
+    "subjectKind": "reusable_artifact",
+    "subjectRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/discovery/contract.md",
+    "subjectRevision": "fixture-v1",
+    "subjectDigest": "sha256:ed692ca62d0ba9a9038385e6a8344fce435c7dbc3cd0cdaa4d72096fbbee3eea",
+    "componentClass": "contract"
+  },
+  "bindings": {
+    "methodCatalog": {
+      "ref": "artifacts/agent-loop/assessment/engineering-evaluation/vocabularies/evaluation-method-policy.json",
+      "digest": "sha256:293b29514b623c0b01f9964f40afac698b373627d7d74340bc9a7ae80270eb79"
+    },
+    "profile": {
+      "ref": "artifacts/agent-loop/assessment/engineering-evaluation/profiles/reusable-artifact-evaluation.profile.json",
+      "digest": "sha256:a12c68ff7ce1c03b11e9e5fd3f0f68ed628dde72ad878a96bc39cc2e47ce3f04"
+    }
+  },
+  "objective": {
+    "objectiveRef": "objective:evaluation:artifact-fixture",
+    "acceptedOutcomeRef": null,
+    "questionIds": [
+      "Does the artifact own one stable reusable responsibility without taking another owner's role?",
+      "Are identity, source, owner, revision, digest, license, freshness, and limitations current and traceable?",
+      "Are input, output, evidence, error, stop, fallback, version, and retirement contracts explicit?",
+      "Is the artifact applicable to the current purpose, domain, environment, consumer, constraints, and time?",
+      "Are required consumers, dependencies, adapters, conflicts, and unresolved nodes closed and typed?",
+      "Do producer and consumer preserve structure, meaning, protocol, authority, recovery, and provenance?",
+      "Are adoption, migration, rollback, deprecation, and consumer-settlement routes verified?"
+    ]
+  },
+  "context": {
+    "purposeRef": "purpose:evaluation:artifact-fixture",
+    "environmentRef": "environment:repository-fixture",
+    "consumerRefs": ["consumer:contract-maintainer"],
+    "constraintRefs": ["constraint:report-only", "constraint:no-authority-effect"],
+    "populationRef": "population:bounded-example",
+    "exclusionRefs": ["exclusion:production-claims"],
+    "workloadRef": null,
+    "baselineRef": null
+  },
+  "roles": {
+    "objectiveOwnerRef": "role:objective-owner",
+    "profileOwnerRef": "role:profile-owner",
+    "evidenceOwnerRef": "role:evidence-owner",
+    "evaluatorRef": "role:evaluator",
+    "independentValidatorRef": "role:independent-validator",
+    "decisionOwnerRef": "role:decision-owner",
+    "acceptanceOwnerRef": "role:acceptance-owner",
+    "effectOwnerRef": "role:effect-owner"
+  },
+  "claims": [
+    {
+      "claimId": "evaluation:artifact-fixture:claim-01",
+      "questionId": "Does the artifact own one stable reusable responsibility without taking another owner's role?",
+      "criterionIds": ["artifact.stable_responsibility"],
+      "claimType": "semantic",
+      "selectedMethodId": "quality_scenario_rubric",
+      "requestedClaimCeiling": "descriptive",
+      "mediaKind": "rubric_review",
+      "oracleRef": "oracle:artifact.stable_responsibility",
+      "evidenceFloor": "E1",
+      "scenarioRefs": [
+        "scenario:artifact.stable_responsibility:normal",
+        "scenario:artifact.stable_responsibility:counterexample"
+      ],
+      "metricRefs": ["design.requirement_traceability_coverage_ratio"],
+      "controls": ["closed_criteria", "counterevidence", "abstention"],
+      "limitations": ["example evidence references are non-runtime and report-only"]
+    },
+    {
+      "claimId": "evaluation:artifact-fixture:claim-02",
+      "questionId": "Are identity, source, owner, revision, digest, license, freshness, and limitations current and traceable?",
+      "criterionIds": ["artifact.provenance_integrity"],
+      "claimType": "exact_invariant",
+      "selectedMethodId": "deterministic_checker",
+      "requestedClaimCeiling": "descriptive",
+      "mediaKind": "schema_checker",
+      "oracleRef": "oracle:artifact.provenance_integrity",
+      "evidenceFloor": "E1",
+      "scenarioRefs": [
+        "scenario:artifact.provenance_integrity:normal",
+        "scenario:artifact.provenance_integrity:counterexample"
+      ],
+      "metricRefs": ["design.requirement_traceability_coverage_ratio"],
+      "controls": ["exact_subject_binding", "closed_input", "deterministic_oracle"],
+      "limitations": ["example evidence references are non-runtime and report-only"]
+    },
+    {
+      "claimId": "evaluation:artifact-fixture:claim-03",
+      "questionId": "Are input, output, evidence, error, stop, fallback, version, and retirement contracts explicit?",
+      "criterionIds": ["artifact.contract_completeness"],
+      "claimType": "semantic",
+      "selectedMethodId": "independent_human_review",
+      "requestedClaimCeiling": "descriptive",
+      "mediaKind": "human_review",
+      "oracleRef": "oracle:artifact.contract_completeness",
+      "evidenceFloor": "E1",
+      "scenarioRefs": [
+        "scenario:artifact.contract_completeness:normal",
+        "scenario:artifact.contract_completeness:counterexample"
+      ],
+      "metricRefs": ["design.requirement_traceability_coverage_ratio"],
+      "controls": ["reviewer_independence", "criteria_binding", "dissent_preservation"],
+      "limitations": ["example evidence references are non-runtime and report-only"]
+    },
+    {
+      "claimId": "evaluation:artifact-fixture:claim-04",
+      "questionId": "Is the artifact applicable to the current purpose, domain, environment, consumer, constraints, and time?",
+      "criterionIds": ["artifact.context_applicability"],
+      "claimType": "semantic",
+      "selectedMethodId": "quality_scenario_rubric",
+      "requestedClaimCeiling": "descriptive",
+      "mediaKind": "rubric_review",
+      "oracleRef": "oracle:artifact.context_applicability",
+      "evidenceFloor": "E1",
+      "scenarioRefs": [
+        "scenario:artifact.context_applicability:normal",
+        "scenario:artifact.context_applicability:counterexample"
+      ],
+      "metricRefs": ["design.requirement_traceability_coverage_ratio"],
+      "controls": ["closed_criteria", "counterevidence", "abstention"],
+      "limitations": ["example evidence references are non-runtime and report-only"]
+    },
+    {
+      "claimId": "evaluation:artifact-fixture:claim-05",
+      "questionId": "Are required consumers, dependencies, adapters, conflicts, and unresolved nodes closed and typed?",
+      "criterionIds": ["artifact.semantic_dependency_closure"],
+      "claimType": "interoperability",
+      "selectedMethodId": "graph_closure",
+      "requestedClaimCeiling": "descriptive",
+      "mediaKind": "graph_analysis",
+      "oracleRef": "oracle:artifact.semantic_dependency_closure",
+      "evidenceFloor": "E1",
+      "scenarioRefs": [
+        "scenario:artifact.semantic_dependency_closure:normal",
+        "scenario:artifact.semantic_dependency_closure:counterexample"
+      ],
+      "metricRefs": ["design.requirement_traceability_coverage_ratio"],
+      "controls": ["typed_edges", "cycle_policy", "unresolved_node_preservation"],
+      "limitations": ["example evidence references are non-runtime and report-only"]
+    },
+    {
+      "claimId": "evaluation:artifact-fixture:claim-06",
+      "questionId": "Do producer and consumer preserve structure, meaning, protocol, authority, recovery, and provenance?",
+      "criterionIds": ["artifact.interoperability_safety"],
+      "claimType": "interoperability",
+      "selectedMethodId": "contract_scenario_test",
+      "requestedClaimCeiling": "descriptive",
+      "mediaKind": "contract_test",
+      "oracleRef": "oracle:artifact.interoperability_safety",
+      "evidenceFloor": "E2",
+      "scenarioRefs": [
+        "scenario:artifact.interoperability_safety:normal",
+        "scenario:artifact.interoperability_safety:counterexample"
+      ],
+      "metricRefs": ["design.requirement_traceability_coverage_ratio"],
+      "controls": ["producer_consumer_binding", "failure_scenarios", "compatibility_window"],
+      "limitations": ["example evidence references are non-runtime and report-only"]
+    },
+    {
+      "claimId": "evaluation:artifact-fixture:claim-07",
+      "questionId": "Are adoption, migration, rollback, deprecation, and consumer-settlement routes verified?",
+      "criterionIds": ["artifact.migration_rollback"],
+      "claimType": "transition",
+      "selectedMethodId": "state_machine_trace",
+      "requestedClaimCeiling": "descriptive",
+      "mediaKind": "state_trace",
+      "oracleRef": "oracle:artifact.migration_rollback",
+      "evidenceFloor": "E2",
+      "scenarioRefs": [
+        "scenario:artifact.migration_rollback:normal",
+        "scenario:artifact.migration_rollback:counterexample"
+      ],
+      "metricRefs": ["design.requirement_traceability_coverage_ratio"],
+      "controls": ["exact_revision", "ordered_receipts", "terminal_state_or_typed_unknown"],
+      "limitations": ["example evidence references are non-runtime and report-only"]
+    }
+  ],
+  "freeze": {
+    "frozenBeforeObservation": true,
+    "profileDigest": "sha256:a12c68ff7ce1c03b11e9e5fd3f0f68ed628dde72ad878a96bc39cc2e47ce3f04",
+    "methodCatalogDigest": "sha256:293b29514b623c0b01f9964f40afac698b373627d7d74340bc9a7ae80270eb79",
+    "workloadDigest": null,
+    "evaluatorRevisionRef": "checker:engineering-evaluation/v1"
+  },
+  "stopConditionRefs": ["stop:active-criteria-covered", "stop:unsupported-claim-preserved"],
+  "invalidationConditionRefs": [
+    "invalidate:subject-digest-change",
+    "invalidate:profile-revision-change"
+  ],
+  "rollbackRef": null,
+  "limitations": [
+    "fixture demonstrates contract mechanics and does not establish runtime effectiveness"
+  ],
+  "integrity": {
+    "algorithm": "canonical-json-sha256/v1",
+    "digest": "sha256:8772c66987c931bc10ddc4404443c3728d484e7cc7149b6134e0e707a2ca3a01"
+  }
+}

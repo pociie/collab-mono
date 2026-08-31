@@ -1,0 +1,195 @@
+{
+  "schemaVersion": "engineering-representative-calibration-run/v1",
+  "status": "awaiting_collection_authorization",
+  "controlStrength": "report_only",
+  "authorityEffect": "none",
+  "runRef": "representative-calibration-run:synthetic-awaiting-authorization-r1",
+  "candidateScopeRef": "candidate-scope:hitl-optimization-gates-report-only-r1",
+  "planBinding": {
+    "planRef": "artifacts/agent-loop/assessment/engineering-calibration/examples/engineering-representative-calibration-plan.example.json",
+    "planDigest": "sha256:ae1ff9dc7fa5a87490824073f9e9873b76aa4366094eddc74644541d40167505",
+    "planSchemaVersion": "engineering-representative-calibration-plan/v1"
+  },
+  "collectionAuthorization": {
+    "decision": "pending",
+    "ownerRef": null,
+    "authorityBasisRef": null,
+    "decisionEvidenceRef": null,
+    "decisionEvidenceDigest": null,
+    "decidedAt": null,
+    "validUntil": null,
+    "permittedCohortRefs": [],
+    "permittedDataItemRefs": [],
+    "limitationRefs": ["limitation:authorized-collection-owner-and-basis-not-yet-supplied"]
+  },
+  "dataBoundary": {
+    "dispositionRefs": [
+      "data-disposition:managed-record",
+      "data-disposition:external-owner-reference",
+      "data-disposition:derived-sanitized-evidence",
+      "data-disposition:ephemeral-local",
+      "data-disposition:prohibited-collection"
+    ],
+    "managedRecordSystemRef": null,
+    "externalOwnerRefs": [],
+    "rawPayloadInTrackedArtifacts": false,
+    "localPayloadLocatorPublished": false,
+    "prohibitedPayloadCollected": false,
+    "unexpectedDataIncidentRefs": []
+  },
+  "cohortRuns": [
+    {
+      "cohortRef": "cohort-definition:consented-human-reviewers-by-task-and-accessibility",
+      "measurementContractRef": "measurement-contract:decision-correctness-reliance-accessibility-and-load",
+      "status": "not_started",
+      "outreachOccurred": false,
+      "basisReceiptRef": null,
+      "basisReceiptDigest": null,
+      "managedRecordRef": null,
+      "managedRecordDigest": null,
+      "aggregateParticipantCount": null,
+      "withdrawalCount": null,
+      "unresolvedWithdrawalCount": null,
+      "startedAt": null,
+      "closedAt": null,
+      "limitationRefs": ["limitation:collection-not-authorized-or-started"]
+    },
+    {
+      "cohortRef": "cohort-definition:consented-pilot-by-task-scope-purpose-impact",
+      "measurementContractRef": "measurement-contract:preference-validity-rank-stability-and-outcome",
+      "status": "not_started",
+      "outreachOccurred": false,
+      "basisReceiptRef": null,
+      "basisReceiptDigest": null,
+      "managedRecordRef": null,
+      "managedRecordDigest": null,
+      "aggregateParticipantCount": null,
+      "withdrawalCount": null,
+      "unresolvedWithdrawalCount": null,
+      "startedAt": null,
+      "closedAt": null,
+      "limitationRefs": ["limitation:collection-not-authorized-or-started"]
+    },
+    {
+      "cohortRef": "cohort-definition:provider-resource-contention-and-partial-effect",
+      "measurementContractRef": "measurement-contract:false-allow-block-latency-fairness-and-recovery",
+      "status": "not_started",
+      "outreachOccurred": false,
+      "basisReceiptRef": null,
+      "basisReceiptDigest": null,
+      "managedRecordRef": null,
+      "managedRecordDigest": null,
+      "aggregateParticipantCount": null,
+      "withdrawalCount": null,
+      "unresolvedWithdrawalCount": null,
+      "startedAt": null,
+      "closedAt": null,
+      "limitationRefs": ["limitation:collection-not-authorized-or-started"]
+    }
+  ],
+  "measureResults": [
+    {
+      "measureRef": "measure:decision-and-gate-latency-distribution",
+      "cohortRef": "cohort-definition:consented-human-reviewers-by-task-and-accessibility",
+      "measurementContractRef": "measurement-contract:decision-correctness-reliance-accessibility-and-load",
+      "status": "unavailable",
+      "resultEvidenceRef": null,
+      "resultEvidenceDigest": null,
+      "publicationDispositionRef": "data-disposition:derived-sanitized-evidence",
+      "claimCeiling": "descriptive",
+      "limitationRefs": ["limitation:no-authorized-representative-observation"]
+    },
+    {
+      "measureRef": "measure:oldest-pending-and-human-load",
+      "cohortRef": "cohort-definition:consented-human-reviewers-by-task-and-accessibility",
+      "measurementContractRef": "measurement-contract:decision-correctness-reliance-accessibility-and-load",
+      "status": "unavailable",
+      "resultEvidenceRef": null,
+      "resultEvidenceDigest": null,
+      "publicationDispositionRef": "data-disposition:derived-sanitized-evidence",
+      "claimCeiling": "descriptive",
+      "limitationRefs": ["limitation:no-authorized-representative-observation"]
+    },
+    {
+      "measureRef": "measure:accepted-outcome-attribution-coverage",
+      "cohortRef": "cohort-definition:consented-pilot-by-task-scope-purpose-impact",
+      "measurementContractRef": "measurement-contract:preference-validity-rank-stability-and-outcome",
+      "status": "unavailable",
+      "resultEvidenceRef": null,
+      "resultEvidenceDigest": null,
+      "publicationDispositionRef": "data-disposition:derived-sanitized-evidence",
+      "claimCeiling": "associational",
+      "limitationRefs": ["limitation:no-authorized-representative-observation"]
+    },
+    {
+      "measureRef": "measure:false-allow-rate",
+      "cohortRef": "cohort-definition:provider-resource-contention-and-partial-effect",
+      "measurementContractRef": "measurement-contract:false-allow-block-latency-fairness-and-recovery",
+      "status": "unavailable",
+      "resultEvidenceRef": null,
+      "resultEvidenceDigest": null,
+      "publicationDispositionRef": "data-disposition:derived-sanitized-evidence",
+      "claimCeiling": "descriptive",
+      "limitationRefs": ["limitation:no-authorized-representative-observation"]
+    },
+    {
+      "measureRef": "measure:false-block-rate",
+      "cohortRef": "cohort-definition:provider-resource-contention-and-partial-effect",
+      "measurementContractRef": "measurement-contract:false-allow-block-latency-fairness-and-recovery",
+      "status": "unavailable",
+      "resultEvidenceRef": null,
+      "resultEvidenceDigest": null,
+      "publicationDispositionRef": "data-disposition:derived-sanitized-evidence",
+      "claimCeiling": "descriptive",
+      "limitationRefs": ["limitation:no-authorized-representative-observation"]
+    },
+    {
+      "measureRef": "measure:recovery-and-partial-effect-reconciliation",
+      "cohortRef": "cohort-definition:provider-resource-contention-and-partial-effect",
+      "measurementContractRef": "measurement-contract:false-allow-block-latency-fairness-and-recovery",
+      "status": "unavailable",
+      "resultEvidenceRef": null,
+      "resultEvidenceDigest": null,
+      "publicationDispositionRef": "data-disposition:derived-sanitized-evidence",
+      "claimCeiling": "descriptive",
+      "limitationRefs": ["limitation:no-authorized-representative-observation"]
+    }
+  ],
+  "rightsReconciliation": {
+    "status": "not_started",
+    "correctionCount": null,
+    "withdrawalCount": null,
+    "deletionCount": null,
+    "unresolvedRequestCount": null,
+    "settlementRef": null,
+    "settlementDigest": null,
+    "limitationRefs": ["limitation:no-collection-rights-events"]
+  },
+  "publicationReview": {
+    "decision": "not_started",
+    "ownerRef": null,
+    "decisionEvidenceRef": null,
+    "decisionEvidenceDigest": null,
+    "disclosureRiskReviewRef": null,
+    "disclosureRiskReviewDigest": null,
+    "reidentificationRiskReviewRef": null,
+    "reidentificationRiskReviewDigest": null,
+    "publishedEvidenceRefs": [],
+    "publishedEvidenceDigests": [],
+    "rawPayloadPublished": false,
+    "limitationRefs": ["limitation:no-derived-evidence-for-publication-review"]
+  },
+  "externalEffects": {
+    "runtimeImplementation": "none",
+    "providerMutation": "none",
+    "hardGatePromotion": "none",
+    "sourceIntegration": "none",
+    "externalDelivery": "none",
+    "automaticSuccessor": "none"
+  },
+  "invalidationRefs": [
+    "invalidation:plan-candidate-scope-purpose-data-item-or-measurement-drift",
+    "invalidation:authorization-consent-basis-owner-privacy-or-storage-drift",
+    "invalidation:withdrawal-deletion-disclosure-reidentification-or-publication-drift"
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/agent-architecture-coordination/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Join coordination, Agent Architecture, and Agent Swarm boundaries to deterministic closure requirements.",
+  "sources": [
+    {
+      "id": "source:coordination:workflow-governance",
+      "ref": "artifacts/agent-loop/work/session-slice-delivery/session-slice-delivery-governance-structure.md",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "delivery requires intent, exact target, bounded revision, send result, acknowledgement, reconciliation, and fallback evidence",
+        "completion and acceptance are distinct from worker or transport terminal status",
+        "closure preserves partial, rejected, deferred, dissenting, and unresolved outcomes"
+      ],
+      "limitations": [
+        "the native delivery contract does not activate a live participant or grant acceptance"
+      ]
+    },
+    {
+      "id": "source:coordination:pattern-contract",
+      "ref": "artifacts/loop-architecture/components/spec/patterns/README.md",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "coordination policy descriptors declare acknowledgement, agreement, timeout, closure, and settlement semantics"
+      ],
+      "limitations": ["a selected policy grants no acceptance or effect authority"]
+    },
+    {
+      "id": "source:coordination:agent-architecture",
+      "ref": "artifacts/agents/spec/README.md",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "Agent Architecture owns reusable role topology and bindings outside Loop Architecture"
+      ],
+      "limitations": ["an architecture descriptor is not a live worker assignment"]
+    },
+    {
+      "id": "source:coordination:agent-swarm",
+      "ref": "artifacts/agent-swarms/spec/README.md",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "Agent Swarm owns bounded membership and references one Agent Architecture"
+      ],
+      "limitations": ["swarm membership does not prove activation, delivery, or settlement"]
+    },
+    {
+      "id": "source:algorithm:evaluation-method",
+      "ref": "artifacts/knowledge/sources/responsibility-domain-tool-boundary-and-algorithm-evaluation.md",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "deterministic kernels require exact, repeatable, order-invariant, and fail-closed evaluation"
+      ],
+      "limitations": ["general evaluation guidance does not define coordination agreement"]
+    },
+    {
+      "id": "source:coordination:knowledge",
+      "ref": "artifacts/knowledge/operations/agent-consensus-communication-and-coordination.md",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "Workflow dependency communication agreement and authority are independently selected axes",
+        "the same Workflow pattern may use only an explicitly compatible communication and agreement policy"
+      ],
+      "limitations": ["knowledge guidance cannot prove a live participant or delivery"]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "coordination:bind-selected-topology",
+      "statement": "Bind closure to the exact revision-bound coordination-plan decision, its selected-topology digest, route digest, target scope, and the exact Workflow-pattern and coordination-policy pair, Agent Architecture, and optional compatible Agent Swarm.",
+      "sourceIds": [
+        "source:coordination:pattern-contract",
+        "source:coordination:agent-architecture",
+        "source:coordination:agent-swarm",
+        "source:coordination:knowledge"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "closed-a",
+        "closed-b",
+        "architecture-only-closed",
+        "timed-out-escalation",
+        "topology-binding-mismatch",
+        "stale-coordination-plan-hold"
+      ]
+    },
+    {
+      "id": "coordination:require-delivery-ack",
+      "statement": "Treat required participant delivery as incomplete until the exact packet is acknowledged.",
+      "sourceIds": [
+        "source:coordination:workflow-governance",
+        "source:coordination:pattern-contract"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["closed-a", "timed-out-escalation"]
+    },
+    {
+      "id": "coordination:preserve-attributed-disposition",
+      "statement": "Preserve each accepted, rejected, dissenting, deferred, and unresolved participant disposition.",
+      "sourceIds": [
+        "source:coordination:workflow-governance",
+        "source:coordination:agent-architecture"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["closed-a", "closed-b"]
+    },
+    {
+      "id": "coordination:enforce-settlement",
+      "statement": "Close only when every required Architecture role participant or Agent Swarm participant has a permitted terminal packet and settlement state.",
+      "sourceIds": ["source:coordination:workflow-governance", "source:coordination:agent-swarm"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "closed-a",
+        "closed-b",
+        "architecture-only-closed",
+        "duplicate-participant"
+      ]
+    },
+    {
+      "id": "coordination:bound-timeout-escalation",
+      "statement": "Treat every timed-out required participant as non-closable, apply only the selected timeout action, and keep escalation report-only.",
+      "sourceIds": ["source:coordination:pattern-contract", "source:algorithm:evaluation-method"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "timed-out-escalation",
+        "terminal-timeout-hold",
+        "duplicate-participant"
+      ]
+    }
+  ],
+  "unresolvedQuestions": [],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

@@ -32,16 +32,16 @@ smoke/deploy 실행은 현재 MacBook에서 운영되는 Woodpecker server/agent
 ## Source References
 
 - [config/ci/README.md](../../../config/ci/README.md)
-- [config/ci/woodpecker/required-checks.json](../../../config/ci/woodpecker/required-checks.json)
-- [config/ci/scripts/run-build.mjs](../../../config/ci/scripts/run-build.mjs)
-- [config/ci/scripts/run-dapr-smoke.mjs](../../../config/ci/scripts/run-dapr-smoke.mjs)
-- [config/ci/env/develop.env](../../../config/ci/env/develop.env)
-- [config/ci/env/dapr-smoke.env](../../../config/ci/env/dapr-smoke.env)
+- [config/ci/woodpecker/required-checks.json](../../../config/cicd/woodpecker/required-checks.json)
+- [config/ci/scripts/run-build.mjs](../../../config/cicd/scripts/core/run-build.mjs)
+- [config/ci/scripts/run-dapr-smoke.mjs](../../../config/cicd/scripts/local-smoke/run-dapr-smoke.mjs)
+- [config/ci/env/develop.env](../../../config/cicd/env/develop.env)
+- [config/ci/env/dapr-smoke.env](../../../config/cicd/env/dapr-smoke.env)
 - [docker-compose.yml](../../../docker-compose.yml)
 - [Makefile](../../../Makefile)
 - [e2e/README.md](../../../e2e/README.md)
 - [package.json](../../../package.json)
-- [Pre Route Agent Workflow Framework Reference](./pre-route-agent-workflow-framework-reference.md)
+- [Pre Route Agent Workflow Framework Reference](../harness/pre-route-agent-workflow-framework-reference.md)
 
 External references:
 
@@ -1294,7 +1294,7 @@ binding. The selected architecture is a `pipeline` at the top level with nested
 source evidence benefits from parallel review.
 
 Pattern selection follows the evidence signal matrix in
-[Pre Route Agent Workflow Framework Reference](./pre-route-agent-workflow-framework-reference.md):
+[Pre Route Agent Workflow Framework Reference](../harness/pre-route-agent-workflow-framework-reference.md):
 
 - ordered handoff across CI/CD stages maps to `pipeline`;
 - independent review across cost, operations, and repository criteria maps to

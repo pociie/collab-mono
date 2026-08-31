@@ -35,9 +35,9 @@ The assurance correction additionally separates:
 ## Governing Evidence
 
 - [Engineering Operating Model](../../../architecture/engineering-operating-model.md#eom-decision-protocol)
-- [Work Coordination Graph Contract](../../../../artifacts/loop-architecture/package/work-coordination-graph-contract.md)
-- [Work Coordination Tool Boundary Contract](../../../../artifacts/loop-architecture/package/work-coordination-tool-boundary-contract.md)
-- [Work Coordination Promotion Readiness Contract](../../../../artifacts/loop-architecture/package/work-coordination-promotion-readiness-contract.md)
+- [Work Coordination Graph Contract](../../../../artifacts/agent-loop/work/issue-worktree-orchestration/work-coordination-graph-contract.md)
+- [Work Coordination Tool Boundary Contract](../../../../artifacts/agent-loop/work/issue-worktree-orchestration/work-coordination-tool-boundary-contract.md)
+- [Work Coordination Promotion Readiness Contract](../../../../artifacts/agent-loop/work/issue-worktree-orchestration/work-coordination-promotion-readiness-contract.md)
 - [Tool Adapter Contract](../../../../artifacts/loop-architecture/package/tool-adapter-contract/README.md)
 
 ## Ordered Phase Contracts

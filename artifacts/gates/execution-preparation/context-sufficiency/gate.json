@@ -1,0 +1,31 @@
+{
+  "kind": "gate-definition/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "gate:execution_preparation:context_sufficiency",
+  "subjectClass": "context_projection_candidate",
+  "evaluatorRef": "evaluator:execution-preparation-context-sufficiency/v1",
+  "policyRef": "artifacts/agent-loop/execution-preparation/context-resolution/policy/context-selection.policy.json",
+  "normalizedStates": [
+    "unresolved",
+    "open",
+    "closed",
+    "held",
+    "routed_to_hitl",
+    "expired",
+    "unavailable",
+    "not_applicable"
+  ],
+  "lifetime": "objective_and_source_revision",
+  "failurePolicy": "hold",
+  "exceptionPolicyRef": "exception-policy:no-privacy-or-provenance-waiver/v1",
+  "requiredAuthorityClass": "authority:none",
+  "invalidationTriggers": [
+    "objective_change",
+    "source_revision_change",
+    "protected_claim_change",
+    "context_budget_change"
+  ]
+}

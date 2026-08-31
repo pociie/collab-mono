@@ -1,0 +1,127 @@
+{
+  "kind": "loop-architecture-component/v1",
+  "schemaVersion": 1,
+  "id": "loop-architecture-component:work-queue-coordination",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "ownerRef": "owner:loop-architecture-work-queue-coordination",
+  "complianceRef": "artifacts/loop-architecture/components/work-queue-coordination/compliance/requirements.json",
+  "purpose": "Resolve bounded persistent work-lane dispatch, atomic concurrent claim admission, exact source-set and framework-revision admission, opaque terminal receipt linkage, and exact whole-population progress without owning lane work or runtime queue state.",
+  "inputPorts": [
+    {
+      "id": "work-queue-snapshot",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "lane-settlement-observation",
+      "valueKind": "evidence",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "lane-claim-proposals",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/atomic-lane-claim-admission/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "population-settlement-observation",
+      "valueKind": "evidence",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "framework-source-revision-observation",
+      "valueKind": "evidence",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    }
+  ],
+  "outputPorts": [
+    {
+      "id": "work-queue-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "lane-settlement-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "lane-claim-admission-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/atomic-lane-claim-admission/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "population-settlement-accounting-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "framework-source-revision-admission-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    }
+  ],
+  "artifactPorts": [
+    {
+      "id": "work-queue-frontier-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one_or_more",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/algorithm.json",
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/algorithm.json",
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/atomic-lane-claim-admission/algorithm.json",
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/algorithm.json",
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "work-queue-frontier-validator",
+      "role": "contract_checker",
+      "acceptedRoots": ["artifacts/loop-architecture/components/spec/tools/"],
+      "expectedKinds": ["source"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py"
+      ],
+      "unavailableDisposition": "hold"
+    }
+  ],
+  "failureDisposition": "hold",
+  "runtimeStateStored": false
+}

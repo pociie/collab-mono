@@ -1,0 +1,105 @@
+{
+  "kind": "loop-architecture-component/v1",
+  "schemaVersion": 1,
+  "id": "loop-architecture-component:execution-routing",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "ownerRef": "owner:loop-architecture-routing",
+  "complianceRef": "artifacts/loop-architecture/components/execution-routing/compliance/requirements.json",
+  "purpose": "Resolve one bounded requirement scope to an evidence-backed six-mode candidate and effective primary route, preserving sanitized cross-turn and cross-session continuity before any Agent Architecture or Agent Swarm is selected. For a compound instruction, consume owner-extracted typed obligations and compose an ordered mode journey with one reasoning-envelope requirement per scope rather than blending modes.",
+  "inputPorts": [
+    {
+      "id": "requirement-context-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/agent-loop/meta/requirement-context-handoff/algorithms/requirement-context-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "work-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/prompt-work-request.schema.json",
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/prompt-work-request.v2.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "compound-work-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    }
+  ],
+  "outputPorts": [
+    {
+      "id": "route-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/agent-loop/meta/mode-aware-prompt-assistance/ai-execution-mode-operation-governance.md",
+        "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "mode-journey-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    }
+  ],
+  "artifactPorts": [
+    {
+      "id": "routing-pattern",
+      "role": "routing_pattern",
+      "acceptedRoots": ["artifacts/loop-architecture/components/execution-routing/patterns/"],
+      "expectedKinds": ["architecture-pattern/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/routing-policy.json"
+      ],
+      "unavailableDisposition": "require_context"
+    },
+    {
+      "id": "route-resolution-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": ["artifacts/loop-architecture/components/execution-routing/algorithms/"],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "compound-mode-journey-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": ["artifacts/loop-architecture/components/execution-routing/algorithms/"],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "route-trace-validator",
+      "role": "contract_checker",
+      "acceptedRoots": ["artifacts/loop-architecture/components/spec/tools/"],
+      "expectedKinds": ["source"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py"
+      ],
+      "unavailableDisposition": "hold"
+    }
+  ],
+  "failureDisposition": "require_context",
+  "runtimeStateStored": false
+}

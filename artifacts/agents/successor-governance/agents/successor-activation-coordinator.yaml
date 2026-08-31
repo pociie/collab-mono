@@ -24,10 +24,10 @@ role:
   skills:
     - ../references/successor-agent-operation.md
     - ../../../knowledge/operations/agent-role-persona-and-dynamic-composition.md
-    - ../../../loop-architecture/core/completion-and-successor-governance.md
-    - ../../../loop-architecture/core/pre-route-workflow-resolution.md
-    - ../../../loop-architecture/package/successor-activation-contract/README.md
-    - ../../../loop-architecture/package/prompt-engineering-contract/README.md
+    - ../../../agent-loop/work/successor-activation/completion-and-successor-governance.md
+    - ../../../loop-architecture/components/execution-routing/pre-route-workflow-resolution.md
+    - ../../../agent-loop/work/successor-activation/contract.md
+    - ../../../agent-loop/execution-preparation/prompt-assistance/README.md
   stop_conditions:
     - current objective, manifest, plan revision or request evidence is missing or stale
     - generic continuation is being treated as successor selection

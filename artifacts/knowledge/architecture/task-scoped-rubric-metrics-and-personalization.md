@@ -154,7 +154,7 @@ may supply calibration evidence after content minimization, but it does not
 become a persistent user profile or reusable threshold.
 
 The report-only implementation belongs to the
-[Engineering Rubric Operation Contract](../../loop-architecture/package/engineering-rubric-operation-contract/README.md).
+[Engineering Rubric Operation Contract](../../agent-loop/assessment/engineering-evaluation/rubric-operation/contract.md).
 
 ## Verification Record
 
@@ -184,8 +184,8 @@ negative-transfer measures, and an explicit activation and rollback owner.
 - `knowledge:architecture:multi-objective-engineering-optimization`
 - `knowledge:operation:knowledge-reference-lifecycle-rubric`
 - [Engineering Operating Model](../../../docs/architecture/engineering-operating-model.md)
-- [Engineering Rubric Operation Governance](../../loop-architecture/core/engineering-rubric-operation-governance.md)
-- [Engineering Rubric Operation Contract](../../loop-architecture/package/engineering-rubric-operation-contract/README.md)
+- [Engineering Rubric Operation Governance](../../agent-loop/assessment/engineering-evaluation/rubric-operation/engineering-rubric-operation-governance.md)
+- [Engineering Rubric Operation Contract](../../agent-loop/assessment/engineering-evaluation/rubric-operation/contract.md)
 
 ## Retrieval Cues
 

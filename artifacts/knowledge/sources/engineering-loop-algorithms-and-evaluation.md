@@ -165,9 +165,9 @@ Do not calculate a global weighted total. Apply gates in this order:
 | `source:carbonell:mmr`              | primary-external | [The Use of MMR, Diversity-Based Reranking for Reordering Documents and Producing Summaries](https://aclanthology.org/X98-1025/)                                                                                     | SIGIR workshop 1998                     | relevance/diversity tradeoff                                | Similarity representation controls behavior and bias.               |
 | `source:claessen-hughes:quickcheck` | primary-external | [QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs](https://dblp.org/rec/conf/icfp/ClaessenH00)                                                                                                  | ICFP 2000 metadata observed 2026-08-24  | property and generated tests                                | Generated tests are not formal proof.                               |
 | `source:aws:idempotent-api`         | primary-external | [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)                                                                                        | observed 2026-08-24                     | idempotency token and retry semantics                       | AWS design guidance; each provider effect needs local evidence.     |
-| `source:local:engineering-rubric`   | owner-document   | [Engineering Decision Rubric Contract](../../loop-architecture/package/engineering-decision-rubric-contract/README.md)                                                                                               | current branch revision                 | local noncompensatory rubric boundary                       | Does not itself activate a mechanism.                               |
+| `source:local:engineering-rubric`   | owner-document   | [Engineering Decision Rubric Contract](../../agent-loop/assessment/engineering-evaluation/decision-rubric/contract.md)                                                                                               | current branch revision                 | local noncompensatory rubric boundary                       | Does not itself activate a mechanism.                               |
 | `source:local:knowledge-policy`     | owner-document   | [Knowledge Repository Policy](../governance/knowledge-repository-policy.md)                                                                                                                                          | current branch revision                 | provenance, bias, publication, authority                    | Repository policy, not retrieval quality evidence.                  |
-| `source:local:tool-adapter`         | owner-document   | [Tool Adapter Contract](../../loop-architecture/package/tool-adapter-contract/README.md)                                                                                                                             | current branch revision                 | local tool effect boundary                                  | Provider-neutral; live capability must be reread.                   |
+| `source:local:tool-adapter`         | owner-document   | [Tool Adapter Contract](../../agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md)                                                                                                  | current branch revision                 | local tool effect boundary                                  | Provider-neutral; live capability must be reread.                   |
 
 ## Verification Record
 
@@ -190,8 +190,8 @@ they are not promotion evidence.
 
 ## Relationships
 
-- [Algorithm Mechanism Assessment Contract](../../loop-architecture/package/algorithm-mechanism-assessment-contract/README.md)
-- [Reusable Artifact Discovery Contract](../../loop-architecture/package/reusable-artifact-discovery-contract/README.md)
+- [Algorithm Mechanism Assessment Contract](../../agent-loop/assessment/engineering-evaluation/algorithm-mechanism-assessment/contract.md)
+- [Reusable Artifact Discovery Contract](../../agent-loop/improvement/reusable-artifact-capability-lifecycle/discovery/contract.md)
 - `knowledge:source:responsibility-domain-tool-boundary-algorithm-evaluation`
 - `knowledge:operation:task-context-knowledge-reuse`
 - `knowledge:operation:progressive-knowledge-acquisition-modeling`

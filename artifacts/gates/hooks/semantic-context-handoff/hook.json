@@ -1,0 +1,29 @@
+{
+  "kind": "gate-hook/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "hook:semantic-context-handoff",
+  "ownerRef": "owner:gate-hook-protocol",
+  "protocolClass": "checkpoint_capture",
+  "protocolRef": "artifacts/gates/hooks/semantic-context-handoff/protocol.md",
+  "allowedAttachmentPoints": ["before_evaluation", "after_evaluation", "on_checkpoint"],
+  "semanticOwnerRefs": [
+    "artifacts/agent-loop/meta/requirement-context-handoff/contract.md",
+    "artifacts/knowledge/governance/ubiquitous-language-governance.md"
+  ],
+  "receiptKind": "semantic-context-handoff-hook-receipt/v1",
+  "failurePolicies": ["stop", "hold", "bounded_recovery"],
+  "sideEffectPolicy": "none",
+  "guardrails": [
+    "no_message_delivery_or_receiver_impersonation",
+    "no_acknowledgement_without_receiver_projection_alignment_as_understanding",
+    "no_receiver_projection_rewrite_or_alignment_invention",
+    "no_gate_resolution",
+    "no_language_definition_or_translation_invention",
+    "no_human_agent_participation_as_authority",
+    "no_acceptance_activation_or_effect"
+  ]
+}

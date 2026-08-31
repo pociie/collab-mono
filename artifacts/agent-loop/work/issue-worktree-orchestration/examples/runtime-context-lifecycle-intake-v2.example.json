@@ -1,0 +1,197 @@
+{
+  "schemaVersion": "issue-execution-intake/v2",
+  "issueRef": "github:example/collab#runtime-context-convergence",
+  "objective": "Admit one context-bounded writer only after placement and completion delivery are verified.",
+  "observedAt": "2026-08-12T15:00:00Z",
+  "knowledge": {
+    "catalogDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "packetRef": ".collab/memory/knowledge/runtime-context-convergence.json",
+    "packetDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "selectedIds": [
+      "knowledge:operation:issue-execution-pre-route-lane",
+      "knowledge:operation:bounded-parallel-lane-planning"
+    ],
+    "excludedIds": ["knowledge:history:superseded-runtime-retry"],
+    "unknowns": []
+  },
+  "reuseInventory": {
+    "selectedLoopRef": "artifacts/agent-loop/work/issue-worktree-orchestration/loop.yaml",
+    "coordinatorProfileRef": "artifacts/agents/agent-operation/agents/work-orchestration-coordinator.yaml",
+    "candidateLoopRefs": [
+      "artifacts/agent-loop/observation/runtime-context-discovery/loop.yaml",
+      "artifacts/agent-loop/observation/post-completion-reconciliation/loop.yaml"
+    ],
+    "candidateAgentRefs": [
+      "artifacts/agents/agent-operation/agents/context-curator.yaml",
+      "artifacts/agents/agent-operation/agents/knowledge-projection-curator.yaml"
+    ],
+    "selectionReason": "Reuse current context, worktree, supervision, and convergence contracts."
+  },
+  "plan": {
+    "phaseRef": "docs/plan/agent-operation/runtime-context-lifecycle-convergence/phases/20-execution-intake-v2.md",
+    "planDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "readinessRef": ".collab/memory/readiness/runtime-context-convergence.json",
+    "readinessDecision": "execute_now"
+  },
+  "preflight": {
+    "worktreeSettlementRef": ".collab/memory/preflight/worktree-settlement.json",
+    "sharedWorktreePreflightRef": ".collab/memory/preflight/shared-worktree.json",
+    "toolCapabilityRef": ".collab/memory/preflight/runtime-capability.json",
+    "decision": "allow_isolated_child"
+  },
+  "execution": {
+    "surface": "orca_orchestration",
+    "lanes": ["writer", "independent-validator"],
+    "lanePlan": {
+      "inputRef": ".collab/memory/lane-plan/runtime-context-input.json",
+      "inputDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decisionRef": ".collab/memory/lane-plan/runtime-context-decision.json",
+      "decisionDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision": "execute_serial",
+      "componentCount": 1,
+      "coveredComponentCount": 1,
+      "completionCapabilityRef": ".collab/memory/preflight/completion-capability.json",
+      "fallback": "coordinator_only"
+    },
+    "validationLadder": [
+      "focused intake schema and semantic tests",
+      "issue-worktree package fitness",
+      "repository fitness"
+    ],
+    "supervision": {
+      "completionSignal": "orchestration_events",
+      "eventTypes": ["worker_done", "escalation", "question"],
+      "acknowledgeDeliveries": true,
+      "timeoutDisposition": "checkpoint",
+      "terminalStateRole": "liveness_only",
+      "noProgressCheckpointLimit": 2,
+      "inspectorPolicy": {
+        "mode": "conditional_report_only",
+        "profileRef": "artifacts/agents/agent-operation/agents/execution-bottleneck-inspector.yaml",
+        "activationSignals": ["repeated_no_progress_fingerprint", "lifecycle_divergence"],
+        "timeoutAloneActivates": false,
+        "maxActivePerRun": 1,
+        "minimumRepeatedCheckpoints": 2,
+        "interventionOwner": "work-orchestration-coordinator"
+      },
+      "instructionRevision": {
+        "envelopeRef": "artifacts/agent-loop/work/active-work-change-impact/contract.md",
+        "target": "exact_dispatch",
+        "requireDeliveryReceipt": true,
+        "requireAcknowledgementReceipt": true,
+        "holdScope": "dependent_fan_in_only"
+      }
+    },
+    "postCompletion": {
+      "mode": "always_after_completion_or_delivery_event",
+      "loopRef": "artifacts/agent-loop/observation/post-completion-reconciliation/loop.yaml",
+      "snapshotSchemaRef": "artifacts/agent-loop/observation/post-completion-reconciliation/schemas/post-completion-snapshot.schema.json",
+      "decisionSchemaRef": "artifacts/agent-loop/observation/post-completion-reconciliation/schemas/post-completion-decision.schema.json",
+      "triggers": [
+        "worker_done",
+        "phase_accepted",
+        "pr_opened",
+        "pr_updated",
+        "pr_merged",
+        "post_merge_observed",
+        "close_requested"
+      ],
+      "parallelFollowUpLanes": [
+        "knowledge_publication",
+        "work_item_reconciliation",
+        "resource_settlement"
+      ],
+      "finalFanIn": "session_close",
+      "requireProviderRereadBeforeMutation": true,
+      "completionAxes": [
+        "dispatch",
+        "candidate",
+        "delivery",
+        "post_merge",
+        "knowledge",
+        "work_item",
+        "resources",
+        "lifecycle"
+      ]
+    }
+  },
+  "contextAdmission": {
+    "knowledgeProjection": {
+      "ref": ".collab/memory/context/knowledge-projection.json",
+      "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "revision": 1,
+      "riskClass": "high",
+      "assuranceDecision": "accepted_with_limitations",
+      "authorityEffect": "none"
+    },
+    "executionContext": {
+      "ref": ".collab/memory/context/execution-context.json",
+      "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "projectionDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "assuranceDecision": "accepted_with_limitations",
+      "sufficiencyDecision": "sufficient",
+      "selectedClaimCount": 8,
+      "omittedClaimCount": 2,
+      "conflictCount": 0,
+      "unknownCount": 0,
+      "tokenBudget": 12000,
+      "usedTokens": 6400,
+      "byteBudget": 64000,
+      "usedBytes": 31000,
+      "rawTranscriptRefs": [],
+      "authorityEffect": "none"
+    },
+    "localExecutionEnvelope": {
+      "ref": ".collab/memory/context/local-execution-envelope.json",
+      "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "portable": false,
+      "containsRuntimeLocators": true,
+      "authorityEffect": "none"
+    },
+    "disclosure": {
+      "rounds": 2,
+      "levels": ["safety_header", "descriptor", "body", "just_in_time_gate"],
+      "tokenBudget": 14000,
+      "usedTokens": 7200,
+      "byteBudget": 72000,
+      "usedBytes": 36000,
+      "conflictReserveTokens": 2000,
+      "usedConflictReserveTokens": 400,
+      "sufficiencyDecision": "sufficient",
+      "rawTranscriptRefs": []
+    },
+    "conflictResolution": {
+      "decision": "admit",
+      "conflicts": [],
+      "unknowns": []
+    },
+    "placement": {
+      "state": "verified",
+      "worktreeMode": "dedicated_task_root",
+      "requestedWorktreeRef": "worktree:v1:collab:11111111111111111111111111111111",
+      "observedWorktreeRef": "worktree:v1:collab:11111111111111111111111111111111",
+      "expectedHead": "1111111111111111111111111111111111111111",
+      "actualHead": "1111111111111111111111111111111111111111",
+      "instructionBinding": "verified",
+      "baseVerifiedBeforeAgentStart": true,
+      "receiptRef": ".collab/memory/preflight/placement-receipt.json",
+      "receiptDigest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "completionDelivery": {
+      "state": "verified",
+      "capabilityReceiptRef": ".collab/memory/preflight/completion-capability.json",
+      "capabilityReceiptDigest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "failureFingerprint": null,
+      "repeatedFailureCount": 0,
+      "fallback": "coordinator_only",
+      "intentProduction": "once",
+      "deliverySemantics": "at_least_once_until_acknowledged",
+      "applicationSemantics": "exactly_once_idempotent",
+      "idempotencyKeyRef": "completion-intent:v1:task:22222222222222222222222222222222",
+      "acknowledgementRequired": true,
+      "authorityEffect": "none"
+    }
+  },
+  "decision": "execute_now",
+  "hitl": null
+}

@@ -1,0 +1,448 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/schemas/loop-architecture-composition.schema.json",
+  "title": "Loop Architecture Component Composition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "id",
+    "status",
+    "authorityEffect",
+    "runtimeEffect",
+    "ownerRef",
+    "purpose",
+    "inputPorts",
+    "inputBindings",
+    "modeActivation",
+    "topologyActivation",
+    "artifactAssembly",
+    "components",
+    "stages",
+    "injections",
+    "edges",
+    "reassessment",
+    "exposedOutputs",
+    "runtimeStateStored"
+  ],
+  "properties": {
+    "kind": { "const": "loop-architecture-component-composition/v2" },
+    "schemaVersion": { "const": 2 },
+    "id": { "type": "string", "minLength": 3 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "runtimeEffect": { "const": "none" },
+    "ownerRef": { "$ref": "#/$defs/ref" },
+    "purpose": { "type": "string", "minLength": 12 },
+    "inputPorts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/compositionInput" }
+    },
+    "inputBindings": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/inputBinding" }
+    },
+    "modeActivation": { "$ref": "#/$defs/modeActivation" },
+    "topologyActivation": { "$ref": "#/$defs/topologyActivation" },
+    "artifactAssembly": { "$ref": "#/$defs/artifactAssembly" },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/component" }
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/stage" }
+    },
+    "injections": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/injection" }
+    },
+    "edges": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/edge" } },
+    "reassessment": { "$ref": "#/$defs/reassessment" },
+    "exposedOutputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/exposedOutput" }
+    },
+    "runtimeStateStored": { "const": false }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 3 },
+    "refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "mode": {
+      "enum": [
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ]
+    },
+    "modes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/mode" }
+    },
+    "topologyRequirement": {
+      "enum": ["none", "architecture_only", "architecture_and_swarm"]
+    },
+    "topologyRequirements": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/topologyRequirement" }
+    },
+    "compositionInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "valueKind", "contractRefs", "retention", "promptBodyStored"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "valueKind": { "const": "record" },
+        "contractRefs": { "$ref": "#/$defs/refs" },
+        "retention": { "const": "runtime_only" },
+        "promptBodyStored": { "const": false }
+      }
+    },
+    "inputBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inputId", "componentId", "inputPortId"],
+      "properties": {
+        "inputId": { "type": "string" },
+        "componentId": { "type": "string" },
+        "inputPortId": { "type": "string" }
+      }
+    },
+    "modeActivation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requestInputId",
+        "routingPolicyRef",
+        "routeDecision",
+        "modes",
+        "blockedStatuses",
+        "activationEffect",
+        "authorityEffect"
+      ],
+      "properties": {
+        "requestInputId": { "type": "string" },
+        "routingPolicyRef": { "$ref": "#/$defs/ref" },
+        "routeDecision": { "$ref": "#/$defs/endpoint" },
+        "modes": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["mode", "activeStageIds", "topologyDisposition"],
+            "properties": {
+              "mode": { "$ref": "#/$defs/mode" },
+              "activeStageIds": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "topologyDisposition": {
+                "enum": [
+                  "no_execution_topology",
+                  "single_bounded_topology",
+                  "iterative_topology",
+                  "multi_agent_topology",
+                  "session_control_only"
+                ]
+              }
+            }
+          }
+        },
+        "blockedStatuses": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["require_context", "no_eligible_mode"] }
+        },
+        "activationEffect": { "const": "stage_eligibility_only" },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "topologyActivation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "controllerStageId",
+        "requirements",
+        "blockedStatuses",
+        "activationEffect",
+        "authorityEffect"
+      ],
+      "properties": {
+        "decision": { "$ref": "#/$defs/endpoint" },
+        "controllerStageId": { "type": "string", "minLength": 1 },
+        "requirements": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["topologyRequirement", "activeStageIds"],
+            "properties": {
+              "topologyRequirement": { "$ref": "#/$defs/topologyRequirement" },
+              "activeStageIds": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        },
+        "blockedStatuses": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "const": "hold" }
+        },
+        "activationEffect": { "const": "stage_eligibility_only" },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "artifactFamily": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "rootRefs",
+        "specRef",
+        "acceptedKinds",
+        "selectionContribution",
+        "usageBoundary",
+        "unresolvedDisposition"
+      ],
+      "properties": {
+        "id": {
+          "enum": [
+            "loop",
+            "workflow",
+            "gate",
+            "agent",
+            "agent_swarm",
+            "knowledge",
+            "external",
+            "plugin"
+          ]
+        },
+        "rootRefs": { "$ref": "#/$defs/refs" },
+        "specRef": { "$ref": "#/$defs/ref" },
+        "acceptedKinds": { "$ref": "#/$defs/refs" },
+        "selectionContribution": { "type": "string", "minLength": 8 },
+        "usageBoundary": { "type": "string", "minLength": 8 },
+        "unresolvedDisposition": { "enum": ["hold", "require_context", "fallback"] }
+      }
+    },
+    "fallbackKind": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "responsibility", "semanticOwner"],
+      "properties": {
+        "kind": { "enum": ["skill", "tool", "mcp"] },
+        "responsibility": { "type": "string", "minLength": 8 },
+        "semanticOwner": { "enum": ["primary_loop", "external_domain"] }
+      }
+    },
+    "artifactAssembly": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resolver",
+        "candidateDiscovery",
+        "centralCatalogAllowed",
+        "selectionPolicy",
+        "families",
+        "capabilityFallback",
+        "unresolvedDisposition"
+      ],
+      "properties": {
+        "resolver": { "$ref": "#/$defs/endpoint" },
+        "candidateDiscovery": { "const": "distributed_native_descriptors" },
+        "centralCatalogAllowed": { "const": false },
+        "selectionPolicy": { "const": "requirement_coverage_then_structural_cost" },
+        "families": {
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "items": { "$ref": "#/$defs/artifactFamily" }
+        },
+        "capabilityFallback": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": { "$ref": "#/$defs/fallbackKind" }
+        },
+        "unresolvedDisposition": { "const": "require_context" }
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "componentRef"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "componentRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "componentId",
+        "purpose",
+        "dependsOn",
+        "activeWhenModes",
+        "activeWhenTopologyRequirements",
+        "failureDisposition"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "componentId": { "type": "string" },
+        "purpose": { "type": "string", "minLength": 8 },
+        "dependsOn": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "activeWhenModes": { "$ref": "#/$defs/modes" },
+        "activeWhenTopologyRequirements": { "$ref": "#/$defs/topologyRequirements" },
+        "failureDisposition": {
+          "enum": ["continue_without_topology", "hold", "require_context", "reassess"]
+        }
+      }
+    },
+    "staticSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "artifactRefs"],
+      "properties": {
+        "kind": { "const": "artifact_refs" },
+        "candidateSetSemantics": { "const": "non_exhaustive_snapshot" },
+        "artifactRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "outputSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "componentId", "outputPortId"],
+      "properties": {
+        "kind": { "const": "component_output" },
+        "componentId": { "type": "string" },
+        "outputPortId": { "type": "string" }
+      }
+    },
+    "injection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["componentId", "artifactPortId", "source"],
+      "properties": {
+        "componentId": { "type": "string" },
+        "artifactPortId": { "type": "string" },
+        "source": {
+          "oneOf": [{ "$ref": "#/$defs/staticSource" }, { "$ref": "#/$defs/outputSource" }]
+        }
+      }
+    },
+    "endpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["componentId", "portId"],
+      "properties": {
+        "componentId": { "type": "string" },
+        "portId": { "type": "string" }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to"],
+      "properties": {
+        "from": { "$ref": "#/$defs/endpoint" },
+        "to": { "$ref": "#/$defs/endpoint" }
+      }
+    },
+    "reassessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trigger",
+        "resume",
+        "applicableModes",
+        "executionShapeRequestInputId",
+        "executionShapeDecision",
+        "topologyTransitionRequestInputId",
+        "topologyTransitionDecision",
+        "workChangePropagationRequestInputId",
+        "workChangePropagationDecision",
+        "propagationContinuationRequestInputId",
+        "propagationContinuationDecision",
+        "successorOperationWorkflowRef",
+        "materialChangeAlgorithmRef",
+        "workChangePropagationAlgorithmRef",
+        "propagationContinuationAlgorithmRef",
+        "revisionPolicy",
+        "maxEquivalentFingerprintRetries"
+      ],
+      "properties": {
+        "trigger": { "$ref": "#/$defs/endpoint" },
+        "resume": { "$ref": "#/$defs/endpoint" },
+        "applicableModes": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/mode" }
+        },
+        "executionShapeRequestInputId": { "type": "string", "minLength": 1 },
+        "executionShapeDecision": { "$ref": "#/$defs/endpoint" },
+        "topologyTransitionRequestInputId": { "type": "string", "minLength": 1 },
+        "topologyTransitionDecision": { "$ref": "#/$defs/endpoint" },
+        "workChangePropagationRequestInputId": { "type": "string", "minLength": 1 },
+        "workChangePropagationDecision": { "$ref": "#/$defs/endpoint" },
+        "propagationContinuationRequestInputId": { "type": "string", "minLength": 1 },
+        "propagationContinuationDecision": { "$ref": "#/$defs/endpoint" },
+        "successorOperationWorkflowRef": { "$ref": "#/$defs/ref" },
+        "materialChangeAlgorithmRef": { "$ref": "#/$defs/ref" },
+        "workChangePropagationAlgorithmRef": { "$ref": "#/$defs/ref" },
+        "propagationContinuationAlgorithmRef": { "$ref": "#/$defs/ref" },
+        "revisionPolicy": { "const": "successor_revision_only" },
+        "maxEquivalentFingerprintRetries": { "const": 0 }
+      }
+    },
+    "exposedOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "componentId", "outputPortId"],
+      "properties": {
+        "id": { "type": "string" },
+        "componentId": { "type": "string" },
+        "outputPortId": { "type": "string" }
+      }
+    }
+  }
+}

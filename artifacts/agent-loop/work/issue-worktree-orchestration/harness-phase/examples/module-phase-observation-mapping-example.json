@@ -1,0 +1,101 @@
+{
+  "status": "report_only",
+  "purpose": "Example observation and improvement mapping for the first three module phase candidates.",
+  "phaseObservations": [
+    {
+      "phaseId": "agent-runtime-preparation",
+      "owner": "agent_runtime",
+      "observations": [
+        {
+          "category": "result_quality",
+          "signals": ["runtime_preparation_review", "material_presence", "blocking_issue_count"]
+        },
+        {
+          "category": "validation_outcome",
+          "signals": ["readiness", "clearance_result", "policy_result"]
+        },
+        {
+          "category": "interruption_frequency",
+          "signals": [
+            "missing_evidence_count",
+            "tool_policy_blocked_count",
+            "boundary_uncertain_count"
+          ]
+        },
+        {
+          "category": "resume_success",
+          "signals": ["resume_material_present", "context_package_ref", "handoff_package_ref"]
+        }
+      ],
+      "overallAssessment": "accepted_with_observations",
+      "improvementRouting": ["module_projection_improvement", "loop_package_improvement_phase"]
+    },
+    {
+      "phaseId": "conversation-route-contract",
+      "owner": "conversation",
+      "observations": [
+        {
+          "category": "result_quality",
+          "signals": [
+            "agent_workflow_route_contract",
+            "conversation_route_execution_expectation",
+            "route_confidence"
+          ]
+        },
+        {
+          "category": "communication_quality",
+          "signals": ["route_mediation_report", "coordination_negotiation_report", "message_count"]
+        },
+        {
+          "category": "interruption_frequency",
+          "signals": ["coordination_required_count", "missing_evidence_count"]
+        },
+        {
+          "category": "governance_violation",
+          "signals": ["runtime_context_construction_attempt_count", "route_owner_bypass_count"]
+        }
+      ],
+      "overallAssessment": "accepted_with_observations",
+      "improvementRouting": ["module_projection_improvement", "loop_package_improvement_phase"]
+    },
+    {
+      "phaseId": "chat-gateway-prompt-run-phase-projection",
+      "owner": "chat_gateway",
+      "observations": [
+        {
+          "category": "result_quality",
+          "signals": [
+            "prompt_run_phase_projection",
+            "trace_projection_count",
+            "interruption_projection_kind"
+          ]
+        },
+        {
+          "category": "communication_quality",
+          "signals": [
+            "projection_mediation_report",
+            "approval_request_report",
+            "coordination_negotiation_report"
+          ]
+        },
+        {
+          "category": "resume_success",
+          "signals": [
+            "workspace_approval_resolution",
+            "coordination_resolution",
+            "prompt_run_resume_projection"
+          ]
+        },
+        {
+          "category": "governance_violation",
+          "signals": [
+            "route_recalculation_attempt_count",
+            "runtime_semantics_recalculation_attempt_count"
+          ]
+        }
+      ],
+      "overallAssessment": "accepted_with_observations",
+      "improvementRouting": ["module_projection_improvement"]
+    }
+  ]
+}

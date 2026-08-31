@@ -1,0 +1,118 @@
+{
+  "kind": "agent-architecture-profile/v1",
+  "schemaVersion": 1,
+  "id": "agent-architecture:engineering-workset-simulation-pipeline",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:engineering-workset-simulation",
+  "purpose": "Qualify and operate one revision-bound external engineering simulation while preserving provider boundaries, representative population rules, independent evidence review, and terminal resource settlement.",
+  "primaryPattern": "pipeline",
+  "nestedPatterns": ["generator_validator"],
+  "roleBindings": [
+    {
+      "id": "coordinator",
+      "responsibilityClass": "orchestrator",
+      "profileRef": "artifacts/agents/agent-operation/agents/work-orchestration-coordinator.yaml",
+      "activation": "required",
+      "parentRoleId": null,
+      "validatorRoleId": "validator",
+      "outputContract": "work-execution-binding/v1"
+    },
+    {
+      "id": "provider-curator",
+      "responsibilityClass": "specialist",
+      "profileRef": "artifacts/agents/agent-operation/agents/external-tool-surface-curator.yaml",
+      "activation": "required",
+      "parentRoleId": "coordinator",
+      "validatorRoleId": "validator",
+      "outputContract": "external-tool-surface-readiness-report"
+    },
+    {
+      "id": "population-curator",
+      "responsibilityClass": "specialist",
+      "profileRef": "artifacts/agents/evidence-governance/agents/representative-collection-readiness-curator.yaml",
+      "activation": "required",
+      "parentRoleId": "coordinator",
+      "validatorRoleId": "validator",
+      "outputContract": "representative-collection-readiness-finding/v1"
+    },
+    {
+      "id": "validator",
+      "responsibilityClass": "validator",
+      "profileRef": "artifacts/agents/engineering/agents/source-evidence-reviewer.yaml",
+      "activation": "required_after_observation",
+      "parentRoleId": "coordinator",
+      "validatorRoleId": null,
+      "outputContract": "source-evidence-review-report"
+    }
+  ],
+  "edges": [
+    {
+      "from": "coordinator",
+      "to": "provider-curator",
+      "handoffContract": "provider-capability-qualification-handoff/v1"
+    },
+    {
+      "from": "coordinator",
+      "to": "population-curator",
+      "handoffContract": "population-freeze-handoff/v1"
+    },
+    {
+      "from": "provider-curator",
+      "to": "coordinator",
+      "handoffContract": "provider-readiness-handoff/v1"
+    },
+    {
+      "from": "population-curator",
+      "to": "coordinator",
+      "handoffContract": "population-readiness-handoff/v1"
+    },
+    {
+      "from": "coordinator",
+      "to": "validator",
+      "handoffContract": "simulation-observation-validation-handoff/v1"
+    },
+    {
+      "from": "validator",
+      "to": "coordinator",
+      "handoffContract": "simulation-evidence-settlement-handoff/v1"
+    }
+  ],
+  "aggregation": {
+    "ownerRoleId": "coordinator",
+    "rule": "preserve provider population task arm reward exception platform and resource dispositions by exact source without averaging mandatory failures",
+    "dissentPolicy": "retain provider and independent-review conflicts as typed gaps",
+    "unresolvedPolicy": "hold execution or interpretation until the exact failed fence changes"
+  },
+  "independence": {
+    "authorRoleIds": ["provider-curator", "population-curator", "coordinator"],
+    "validatorRoleIds": ["validator"],
+    "acceptanceOwnerExternal": true
+  },
+  "settlement": {
+    "perRoleDispositionRequired": true,
+    "requiredStates": ["not_selected", "completed", "rejected", "held", "settled"],
+    "incompletePolicy": "retain the exact trial container task provider and wake condition"
+  },
+  "selection": {
+    "requiredSignals": [
+      "revision_bound_workset",
+      "external_simulation_needed",
+      "closed_population_rule",
+      "separate_verifier_and_evidence_review"
+    ],
+    "disqualifiers": [
+      "provider_as_architecture_owner",
+      "license_or_revision_gap",
+      "reward_as_artifact_quality",
+      "unbounded_cost_or_population",
+      "missing_cleanup_owner"
+    ]
+  },
+  "nonAuthority": [
+    "provider execution does not define reusable Artifact meaning",
+    "benchmark reward does not accept or improve an Artifact",
+    "simulation completion does not prove user-task completion",
+    "evidence review does not grant adoption promotion or source-edit effect"
+  ]
+}

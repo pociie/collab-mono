@@ -1,0 +1,127 @@
+{
+  "kind": "engineering-bounded-context-map/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "owner": "knowledge:governance:engineering-ubiquitous-language",
+  "vocabularyRef": "artifacts/knowledge/governance/vocabularies/engineering-ubiquitous-language-vocabulary.json",
+  "boundedContexts": [
+    {
+      "id": "bounded-context:engineering-work-operation",
+      "name": "Engineering Work Operation",
+      "ownerRef": "docs/architecture/engineering-operating-model.md",
+      "termIds": [
+        "goal",
+        "objective",
+        "work_item",
+        "plan",
+        "phase",
+        "slice",
+        "requested_scope_completion",
+        "dormant_successor",
+        "blocked_selected_wake_condition",
+        "handoff"
+      ]
+    },
+    {
+      "id": "bounded-context:orchestration-runtime",
+      "name": "Orchestration Runtime",
+      "ownerRef": "docs/operations/agent-workflow.md",
+      "termIds": [
+        "objective",
+        "run",
+        "task",
+        "dispatch",
+        "worker",
+        "assignment",
+        "work_session",
+        "runtime_memory",
+        "worktree",
+        "contribution",
+        "receipt",
+        "handoff"
+      ]
+    },
+    {
+      "id": "bounded-context:reusable-artifact-governance",
+      "name": "Reusable Artifact Governance",
+      "ownerRef": "artifacts/loop-architecture/spec/workflow-loop-agent-responsibility-governance.md",
+      "termIds": [
+        "artifact",
+        "agent_profile",
+        "agent_persona",
+        "requirement_context_resolution",
+        "gate_definition",
+        "gate_binding",
+        "gate_set",
+        "gate_evaluation_receipt"
+      ]
+    },
+    {
+      "id": "bounded-context:evidence-governance",
+      "name": "Evidence Governance",
+      "ownerRef": "artifacts/knowledge/operations/evidence-cross-validation-agent-pattern.md",
+      "termIds": [
+        "objective",
+        "artifact",
+        "evidence",
+        "receipt",
+        "claim_ceiling",
+        "contribution",
+        "metric_observation",
+        "signal",
+        "calibration_plane",
+        "representative_evidence",
+        "operational_measure_observation",
+        "independent_review_input",
+        "independent_review_verdict",
+        "handoff",
+        "cross_context_handoff_translation"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "relationship:work-operation-to-orchestration-runtime",
+      "sourceContextId": "bounded-context:engineering-work-operation",
+      "targetContextId": "bounded-context:orchestration-runtime",
+      "type": "anti_corruption_layer",
+      "translationOwnerRef": "knowledge:governance:engineering-ubiquitous-language",
+      "publishedTermIds": ["objective", "handoff"],
+      "notes": "Work intent and ownership semantics are translated into runtime Task, Dispatch, and Worker semantics without treating runtime state as durable work intent."
+    },
+    {
+      "id": "relationship:artifact-governance-to-evidence-governance",
+      "sourceContextId": "bounded-context:reusable-artifact-governance",
+      "targetContextId": "bounded-context:evidence-governance",
+      "type": "published_language",
+      "translationOwnerRef": "knowledge:governance:engineering-ubiquitous-language",
+      "publishedTermIds": ["artifact", "objective", "handoff"],
+      "notes": "Artifact candidates and profile contracts are referenced as evidence inputs; evidence validation does not take ownership of reusable artifact semantics."
+    },
+    {
+      "id": "relationship:evidence-governance-to-orchestration-runtime",
+      "sourceContextId": "bounded-context:evidence-governance",
+      "targetContextId": "bounded-context:orchestration-runtime",
+      "type": "anti_corruption_layer",
+      "translationOwnerRef": "knowledge:governance:engineering-ubiquitous-language",
+      "publishedTermIds": ["objective", "contribution", "receipt", "handoff"],
+      "notes": "Evidence and settlement meaning is preserved while provider delivery, acknowledgement, Task, and Dispatch records remain runtime-local."
+    }
+  ],
+  "changePolicy": {
+    "requiredEvidence": [
+      "owning domain definition and excluded meanings",
+      "affected Requirement Context Handoff fixtures and consumer contracts",
+      "forward and reverse translation limitations",
+      "independent semantic validation"
+    ],
+    "materialChangeTriggers": [
+      "bounded context ownership or purpose changes",
+      "term identity or excluded meaning changes",
+      "relationship type or translation owner changes",
+      "a recurring handoff ambiguity or translation-caused rework is observed"
+    ],
+    "automaticMigration": false
+  }
+}

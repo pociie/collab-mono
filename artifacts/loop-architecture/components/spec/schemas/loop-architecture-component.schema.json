@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/schemas/loop-architecture-component.schema.json",
+  "title": "Loop Architecture Component",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "id",
+    "status",
+    "authorityEffect",
+    "runtimeEffect",
+    "ownerRef",
+    "complianceRef",
+    "purpose",
+    "inputPorts",
+    "outputPorts",
+    "artifactPorts",
+    "failureDisposition",
+    "runtimeStateStored"
+  ],
+  "properties": {
+    "kind": { "const": "loop-architecture-component/v1" },
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "minLength": 3 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "runtimeEffect": { "const": "none" },
+    "ownerRef": { "$ref": "#/$defs/ref" },
+    "complianceRef": { "$ref": "#/$defs/ref" },
+    "purpose": { "type": "string", "minLength": 12 },
+    "inputPorts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/dataPort" }
+    },
+    "outputPorts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/dataPort" }
+    },
+    "artifactPorts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/artifactPort" }
+    },
+    "failureDisposition": { "enum": ["hold", "require_context", "human_decision_support"] },
+    "runtimeStateStored": { "const": false }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 3 },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 2 }
+    },
+    "dataPort": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "valueKind", "contractRefs", "artifactKinds"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "valueKind": { "enum": ["record", "artifact_ref", "evidence"] },
+        "contractRefs": { "$ref": "#/$defs/nonEmptyStrings" },
+        "artifactKinds": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "artifactPort": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "role",
+        "acceptedRoots",
+        "expectedKinds",
+        "cardinality",
+        "defaultArtifactRefs",
+        "unavailableDisposition"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "role": {
+          "enum": [
+            "routing_pattern",
+            "workflow_pattern",
+            "coordination_pattern",
+            "decision_rubric",
+            "architecture_algorithm",
+            "agent_architecture",
+            "agent_swarm",
+            "contract_checker",
+            "external_capability"
+          ]
+        },
+        "acceptedRoots": { "$ref": "#/$defs/nonEmptyStrings" },
+        "expectedKinds": { "$ref": "#/$defs/nonEmptyStrings" },
+        "cardinality": {
+          "enum": ["one", "one_or_more", "selected_one", "zero_or_one"]
+        },
+        "defaultArtifactRefs": { "$ref": "#/$defs/refs" },
+        "unavailableDisposition": { "enum": ["hold", "require_context", "human_decision_support"] }
+      }
+    }
+  }
+}

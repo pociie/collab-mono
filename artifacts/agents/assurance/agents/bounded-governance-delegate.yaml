@@ -16,7 +16,7 @@ role:
     - requested profile, residual risks, retained limitations and rollback route
   skills:
     - ../references/governance-delegation-policy.md
-    - ../../../loop-architecture/package/assurance-agent-authority-contract/README.md
+    - ../../../agent-loop/assessment/engineering-gate/assurance-agent-authority/contract.md
   stop_conditions:
     - delegation is missing, stale, unknown or self-issued
     - requested envelope exceeds report_only, shadow or fail_open

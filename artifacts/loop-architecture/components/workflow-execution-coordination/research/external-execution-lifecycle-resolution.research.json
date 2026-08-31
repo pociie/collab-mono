@@ -1,0 +1,97 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/workflow-execution-coordination/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/external-execution-lifecycle-resolution/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Trace external launcher, provider-child adoption, terminal evidence, and settlement observations to a provider-neutral Workflow advancement decision.",
+  "sources": [
+    {
+      "id": "source:workflow:native-contract",
+      "ref": "artifacts/workflows/spec/README.md",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "Workflow owns dependency order and convergence",
+        "provider observations cannot replace terminal settlement"
+      ],
+      "limitations": ["the Workflow descriptor does not authenticate provider child state"]
+    },
+    {
+      "id": "source:workflow:orchestration-lifecycle",
+      "ref": "artifacts/knowledge/sources/agent-workflow-orchestration-transition-and-reallocation.md",
+      "role": "implementation_method",
+      "extractedFacts": [
+        "submitted working and terminal task states are distinct lifecycle observations",
+        "unknown failed canceled and unsettled state does not prove successful completion"
+      ],
+      "limitations": ["external protocols do not grant repository authority"]
+    },
+    {
+      "id": "source:workset:harbor-runtime",
+      "ref": "artifacts/knowledge/sources/agent-engineering-workset-evaluation-frameworks.md",
+      "role": "implementation_method",
+      "extractedFacts": [
+        "Harbor supplies task job trial and retry mechanics below a provider adapter",
+        "Harbor lifecycle observations do not own local Workflow settlement meaning"
+      ],
+      "limitations": ["installed provider behavior remains version and configuration specific"]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "workflow:preserve-external-child-ownership",
+      "statement": "Preserve exact external child ownership from submitted or running observation until terminal settlement.",
+      "sourceIds": ["source:workflow:orchestration-lifecycle", "source:workset:harbor-runtime"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/external-execution-lifecycle-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "ready-to-launch",
+        "ready-to-launch-reordered",
+        "submitted-awaits-adoption",
+        "running-child-survives-launcher-exit"
+      ]
+    },
+    {
+      "id": "workflow:separate-launcher-exit-from-child-terminality",
+      "statement": "Do not infer provider-child absence or terminality from launcher process exit.",
+      "sourceIds": ["source:workset:harbor-runtime", "source:workflow:orchestration-lifecycle"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/external-execution-lifecycle-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "submitted-awaits-adoption",
+        "running-child-survives-launcher-exit",
+        "no-child-launch-failure-retries"
+      ]
+    },
+    {
+      "id": "workflow:require-terminal-settlement-before-advance",
+      "statement": "Permit dependent or next-item advancement only after exact terminal result and settlement evidence.",
+      "sourceIds": ["source:workflow:native-contract", "source:workflow:orchestration-lifecycle"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/external-execution-lifecycle-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["terminal-result-awaits-settlement", "settled-terminal-advances"]
+    },
+    {
+      "id": "workflow:bound-no-child-retry",
+      "statement": "Allow retry only when exact evidence proves no provider child owns the attempt or when a terminal retryable result is settled.",
+      "sourceIds": ["source:workflow:orchestration-lifecycle", "source:workset:harbor-runtime"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/external-execution-lifecycle-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "no-child-launch-failure-retries",
+        "observed-child-without-identity-rejected",
+        "provider-capability-holds-before-launch"
+      ]
+    }
+  ],
+  "unresolvedQuestions": [
+    "Each provider adapter must define how submitted and running child observations are authenticated and refreshed."
+  ],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

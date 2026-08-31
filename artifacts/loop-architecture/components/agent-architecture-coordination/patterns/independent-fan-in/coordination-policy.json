@@ -1,0 +1,50 @@
+{
+  "kind": "architecture-pattern/v1",
+  "schemaVersion": 1,
+  "id": "architecture-pattern:coordination-independent-fan-in",
+  "domain": "coordination",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:loop-architecture-coordination",
+  "componentRef": "artifacts/loop-architecture/components/agent-architecture-coordination/component.json",
+  "purpose": "Coordinate independent contributors through addressed dispatch and one lossless reconciliation boundary.",
+  "inputs": ["partitioned packets", "bounded contributors", "fan-in owner"],
+  "outputs": [
+    "attributed contributor packets",
+    "lossless aggregate",
+    "missing or dissenting packet list"
+  ],
+  "invariants": [
+    "contributors do not write a shared candidate",
+    "all packets retain source identity",
+    "fan-in owner is singular"
+  ],
+  "failureStates": ["shared mutable output", "missing fan-in owner", "unattributed synthesis"],
+  "stopConditions": [
+    "all selected packets terminal",
+    "deadline policy applied",
+    "dependent unresolved output held"
+  ],
+  "runtimeStateStored": false,
+  "compatibilityRefs": [],
+  "coordination": {
+    "patternId": "fan_out_fan_in",
+    "communicationTopology": "coordinator_brokered with immutable shared artifact references",
+    "deliverySemantics": "at-least-once addressed delivery with revision deduplication",
+    "acknowledgement": "each selected contributor acknowledges its exact partition",
+    "agreementMechanism": "evidence_adjudication",
+    "closureConditions": [
+      "every selected contribution has a terminal disposition",
+      "fan-in report preserves all material differences"
+    ],
+    "dissentPolicy": "preserve dissent as a separately attributable fan-in entry",
+    "timeoutPolicy": "mark the packet missing and apply its declared dependency impact",
+    "escalationPolicy": "fan-in owner requests replan when a required contribution cannot settle",
+    "settlementRequirements": [
+      "per-contributor disposition",
+      "fan-in reconciliation",
+      "no unowned shared writes"
+    ],
+    "closureAlgorithmRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/algorithm.json"
+  }
+}

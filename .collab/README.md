@@ -47,6 +47,6 @@ instruction/session/turn
 ```
 
 Use
-`artifacts/loop-architecture/package/runtime-artifact-bundle-contract/` and
-`artifacts/loop-architecture/package/work-execution-binding-contract/` to
+`artifacts/agent-loop/spec/runtime-artifact-bundle/` and
+`artifacts/agent-loop/work/issue-worktree-orchestration/work-execution-binding/` to
 materialize and validate the records.

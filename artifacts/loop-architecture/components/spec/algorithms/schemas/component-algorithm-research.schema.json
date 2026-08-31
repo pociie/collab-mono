@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/schemas/component-algorithm-research.schema.json",
+  "title": "Loop Architecture Component Algorithm Research",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "componentRef",
+    "algorithmRef",
+    "status",
+    "authorityEffect",
+    "purpose",
+    "sources",
+    "requirements",
+    "unresolvedQuestions",
+    "packageSourcesUsed",
+    "runtimeStateStored"
+  ],
+  "properties": {
+    "kind": { "const": "component-algorithm-research/v1" },
+    "schemaVersion": { "const": 1 },
+    "componentRef": { "$ref": "#/$defs/ref" },
+    "algorithmRef": { "$ref": "#/$defs/ref" },
+    "status": { "const": "current" },
+    "authorityEffect": { "const": "none" },
+    "purpose": { "type": "string", "minLength": 12 },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "ref", "role", "extractedFacts", "limitations"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^source:[a-z0-9][a-z0-9:-]*$" },
+          "ref": { "$ref": "#/$defs/ref" },
+          "role": {
+            "enum": [
+              "owner_policy",
+              "reusable_policy",
+              "injected_artifact_contract",
+              "implementation_method",
+              "evaluation_method"
+            ]
+          },
+          "extractedFacts": { "$ref": "#/$defs/nonEmptyStrings" },
+          "limitations": { "$ref": "#/$defs/nonEmptyStrings" }
+        }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "statement", "sourceIds", "implementedBy", "evaluationCaseIds"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*:[a-z][a-z0-9-]*$" },
+          "statement": { "type": "string", "minLength": 12 },
+          "sourceIds": { "$ref": "#/$defs/ids" },
+          "implementedBy": { "$ref": "#/$defs/refs" },
+          "evaluationCaseIds": { "$ref": "#/$defs/ids" }
+        }
+      }
+    },
+    "unresolvedQuestions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 4 }
+    },
+    "packageSourcesUsed": { "const": false },
+    "runtimeStateStored": { "const": false }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 3 },
+    "refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 3 }
+    },
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 4 }
+    }
+  }
+}

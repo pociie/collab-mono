@@ -14,7 +14,7 @@ Use the [knowledge index](index.md) to discover pages and the
 [knowledge page template](templates/knowledge-page.md) when adding one. The
 provider-neutral machine contract for selecting and changing knowledge belongs
 separately to
-[`artifacts/loop-architecture/package/knowledge-context-contract/`](../../artifacts/loop-architecture/package/knowledge-context-contract/README.md).
+[`artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/`](../../artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md).
 
 ## What Belongs Here
 

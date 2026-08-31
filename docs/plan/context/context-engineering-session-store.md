@@ -37,7 +37,7 @@
 - **채팅 세션 원문·recall의 단일 진실 원천은 로컬 agent 모듈의 SQLite 파일**이다.
 - chat 서버는 세션 저장소를 **직접 알지 않고**, agent 모듈이 제공하는 port로만 append/recall을 요청한다.
 - 현재 chat 서비스는 `@collab/feature-agent`를 in-process로 직접 import한다
-  ([server-ai-clients.ts](../../apps/services/chat-gateway/ai/server-ai-clients.ts)).
+  ([server-ai-clients.ts](../../../apps/components/generic-sub-domain/chat-gateway/adapters/outbound/model/server-ai-clients.ts)).
   이 직접 호출 경계가 향후 배포에서 **transport 경계**로 승격된다. 포트 시그니처를 지금 그 경계 기준으로 설계해두면
   배포 분리 시 어댑터만 교체하면 된다(아래 §6).
 
@@ -45,14 +45,14 @@
 
 ## 2. 현재 상태 (점검 요약)
 
-| 항목 | 위치 | 상태 |
-|---|---|---|
-| run/trace/manifest 상태 | [chat.gateway.ts:698-706](../../apps/services/chat-gateway/chat.gateway.ts#L698-L706) | in-memory `Map`. 서버 재시작 시 소실 |
-| `@` 컨텍스트 hydration | [chat.gateway.ts:270-295](../../apps/services/chat-gateway/chat.gateway.ts#L270-L295) | 동작하나 캐시/디렉터리 context-file discovery 없음 |
-| manifest snapshot | [chat.gateway.ts:992-1070](../../apps/services/chat-gateway/chat.gateway.ts#L992-L1070) | 생성·emit 동작, 영속화 없음 |
-| 세션 저장소 | — | **없음** (`apps/services/chat-gateway/store/` 부재) |
-| `SessionRecallPort` | — | **없음** |
-| 컨텍스트 검사 use-case | — | **없음** |
+| 항목                    | 위치                                                                                                                                       | 상태                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- |
+| run/trace/manifest 상태 | [chat.gateway.ts:698-706](../../../apps/components/generic-sub-domain/chat-gateway/adapters/inbound/websocket/chat.gateway.ts#L698-L706)   | in-memory `Map`. 서버 재시작 시 소실                |
+| `@` 컨텍스트 hydration  | [chat.gateway.ts:270-295](../../../apps/components/generic-sub-domain/chat-gateway/adapters/inbound/websocket/chat.gateway.ts#L270-L295)   | 동작하나 캐시/디렉터리 context-file discovery 없음  |
+| manifest snapshot       | [chat.gateway.ts:992-1070](../../../apps/components/generic-sub-domain/chat-gateway/adapters/inbound/websocket/chat.gateway.ts#L992-L1070) | 생성·emit 동작, 영속화 없음                         |
+| 세션 저장소             | —                                                                                                                                          | **없음** (`apps/services/chat-gateway/store/` 부재) |
+| `SessionRecallPort`     | —                                                                                                                                          | **없음**                                            |
+| 컨텍스트 검사 use-case  | —                                                                                                                                          | **없음**                                            |
 
 결론: Phase 3은 "in-memory Map → 로컬 agent 모듈의 append-only SQLite"로 옮기는 작업이며,
 이것이 Phase 8 (recall/inspection)의 전제 포트를 제공한다.
@@ -177,8 +177,8 @@ export interface SessionRecallHit {
   refId: string;
   sessionId: string;
   runId?: string;
-  excerpt: string;       // 매칭 본문
-  source: string;        // Context Stack 출처 표기용 label
+  excerpt: string; // 매칭 본문
+  source: string; // Context Stack 출처 표기용 label
   createdAt: number;
 }
 
@@ -208,7 +208,7 @@ export type SessionRecallPort = SessionLogAppend & SessionRecallQuery;
 
 ## 5. Gateway 마이그레이션 (in-memory Map → port)
 
-[chat.gateway.ts:698-706](../../apps/services/chat-gateway/chat.gateway.ts#L698-L706)의 Map들을 단계적으로 교체:
+[chat.gateway.ts:698-706](../../../apps/components/generic-sub-domain/chat-gateway/adapters/inbound/websocket/chat.gateway.ts#L698-L706)의 Map들을 단계적으로 교체:
 
 1. `createOrchestratorRun` / `createSubAgentRun` → `appendRun`
 2. `emitRunTrace` → emit 후 `appendTrace` (이벤트 emit은 그대로 유지: WorkflowAgentPanel은 실시간 stream + 영속 log 둘 다 사용)

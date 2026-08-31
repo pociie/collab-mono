@@ -1,0 +1,169 @@
+schema: agent-loop/v2
+id: evaluation-guided-artifact-improvement
+revision: v1-report-only
+status: report_only
+authorityEffect: none
+domain: engineering-optimization
+purposeClass: improvement
+purpose: Convert settled evaluation and reward decisions plus one closed improvement round into the smallest bounded native-owner Artifact improvement decision.
+governanceRef: artifacts/agent-loop/improvement/engineering-optimization/governance.md
+requirementRefs:
+  - artifacts/agent-loop/improvement/engineering-optimization/requirements/propose-evaluation-guided-improvement.requirement.json
+policyRefs:
+  - artifacts/agent-loop/improvement/engineering-optimization/policy/evaluation-guided-improvement.policy.json
+skillRefs:
+  - artifacts/agent-loop/improvement/engineering-optimization/skill/propose-evaluation-guided-improvement/SKILL.md
+pluginRefs:
+  - artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json
+agentArchitectureRef: artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json
+agentBindings:
+  - roleId: orchestrator
+    profileRef: artifacts/agents/requirement-realization/agents/requirement-orchestrator.yaml
+    responsibility: Bind the exact evaluation, reward, intent, control-space, population, and round revisions and emit one native-owner report-only decision.
+    nonAuthority: [candidate_source_mutation, self_acceptance, integration, promotion, effect]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:improvement-decision,
+      ]
+  - roleId: validator
+    profileRef: artifacts/agents/requirement-realization/agents/independent-validator.yaml
+    responsibility: Independently validate intent protection, evidence bindings, Pareto selection, regression bounds, iteration limits, holdout isolation, and owner routing.
+    nonAuthority:
+      [candidate_repair, candidate_selection_authorship, acceptance, integration, promotion, effect]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:improvement-decision,
+      ]
+ports:
+  inputs:
+    - id: evaluation-report
+      payloadKind: engineering-simulation-evidence-assessment/v1
+      requiredFields:
+        [
+          subject,
+          outcome,
+          artifact,
+          architecture,
+          failureOwners,
+          evidence,
+          limitations,
+          disagreement,
+          disposition,
+        ]
+      privacy: metadata_only
+    - id: reward-decision
+      payloadKind: artifact-improvement-reward-decision/v1
+      requiredFields:
+        [
+          disposition,
+          primaryReward,
+          diagnosticReward,
+          dimensionRewards,
+          reasonCodes,
+          improvementTargetCriterionIds,
+        ]
+      privacy: metadata_only
+    - id: improvement-round
+      payloadKind: evaluation-guided-improvement-round/v1
+      requiredFields:
+        [
+          roundId,
+          operation,
+          bindings,
+          roles,
+          intentCriteria,
+          targetDimensionIds,
+          controlSpace,
+          textualGradients,
+          policy,
+          iteration,
+          baseline,
+          candidates,
+          holdoutBoundary,
+          declaredDecision,
+          integrity,
+        ]
+      privacy: metadata_only
+  outputs:
+    - id: improvement-decision
+      payloadKind: evaluation-guided-improvement-decision/v1
+      requiredFields:
+        [
+          disposition,
+          reasonCodes,
+          intentCoverage,
+          candidateFindings,
+          dimensionEvidence,
+          eligibleCandidateIds,
+          paretoCandidateIds,
+          beamCandidateIds,
+          selectedCandidateId,
+          nativeOwnerTargetRefs,
+          nextAction,
+          authorityEffect,
+        ]
+      privacy: metadata_only
+localWorkflow:
+  entryStageId: bind-evaluation-reward-and-round
+  terminalStageIds: [settle-improvement-decision]
+  stages:
+    - id: bind-evaluation-reward-and-round
+      responsibility: Freeze exact subject, Workset, evaluation, reward, intent, control-space, baseline, candidate, split, round, role, and settlement identities.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: close-native-owner-control-space
+      responsibility: Admit only proposal-only controls owned by the smallest reusable Artifact or Loop Architecture unit and exclude provider and product-runtime targets.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: derive-constrained-improvement
+      responsibility: Run evaluation-guided-descent/v1 using protected gates, paired deltas, regression bounds, Pareto selection, finite beam, patience, and unchanged-fingerprint stopping.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:improvement-decision,
+        ]
+      failurePolicy: bounded_recovery
+    - id: independently-validate-improvement
+      responsibility: Validate algorithm parity, user-intent protection, holdout isolation, negative transfer, structural cost, native owner routing, and non-authority semantics.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:improvement-decision,
+        ]
+      failurePolicy: hold
+    - id: settle-improvement-decision
+      responsibility: Emit one bounded decision and next action; a successor round requires a new Workflow invocation bound to a materially changed candidate and Working Memory checkpoint.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:improvement-decision,
+        ]
+      failurePolicy: hold
+  edges:
+    - { from: bind-evaluation-reward-and-round, to: close-native-owner-control-space }
+    - { from: close-native-owner-control-space, to: derive-constrained-improvement }
+    - { from: derive-constrained-improvement, to: independently-validate-improvement }
+    - { from: independently-validate-improvement, to: settle-improvement-decision }
+  checkpointStageIds: [close-native-owner-control-space, derive-constrained-improvement]
+  maxIterations: 3
+  recoveryPolicy: create_successor_revision_only_after_candidate_failure_fingerprint_intent_evidence_or_control_space_material_change
+gateBindings:
+  - id: improvement-after-independent-review
+    gateRef: artifacts/gates/requirement-realization/independent-review/gate.json
+    stageId: independently-validate-improvement
+    timing: after
+    subjectRef: artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:improvement-decision
+completion:
+  requiredOutputPortRefs:
+    [
+      artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:improvement-decision,
+    ]
+  settlementPolicy: preserve_exact_intent_evaluation_reward_candidate_gradient_dimension_regression_owner_iteration_holdout_and_next_action_evidence
+  unresolvedPolicy: emit_report_only_gap
+guardrails:
+  - no_package_semantic_owner
+  - no_runtime_state
+  - no_implicit_authority
+  - no_product_runtime_target
+  - no_provider_or_evaluator_as_artifact_semantic_owner
+  - no_holdout_feedback_for_candidate_selection
+  - no_scalar_compensation_for_protected_or_required_regression
+  - no_equivalent_rejected_retry
+  - no_self_validation_acceptance_integration_promotion_or_effect

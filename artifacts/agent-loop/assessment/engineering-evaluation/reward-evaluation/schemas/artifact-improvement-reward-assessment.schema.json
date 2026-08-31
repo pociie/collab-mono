@@ -1,0 +1,324 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact-improvement-reward-assessment.schema.json",
+  "title": "Artifact Improvement Reward Assessment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "assessmentId",
+    "assessmentRevision",
+    "subject",
+    "workset",
+    "bindings",
+    "roles",
+    "freeze",
+    "algorithmChange",
+    "criterionObservations",
+    "dimensionThresholds",
+    "calibration",
+    "settlement",
+    "declaredDecision",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "artifact-improvement-reward-assessment/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "assessmentId": { "$ref": "#/$defs/ref" },
+    "assessmentRevision": { "type": "integer", "minimum": 1 },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidateRef", "candidateRevision", "candidateDigest", "changedRefs"],
+      "properties": {
+        "candidateRef": { "$ref": "#/$defs/ref" },
+        "candidateRevision": { "$ref": "#/$defs/ref" },
+        "candidateDigest": { "$ref": "#/$defs/digest" },
+        "changedRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "workset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "taskRef",
+        "taskRevision",
+        "split",
+        "environmentRef",
+        "baselineRef",
+        "holdoutRef"
+      ],
+      "properties": {
+        "taskRef": { "$ref": "#/$defs/ref" },
+        "taskRevision": { "$ref": "#/$defs/ref" },
+        "split": {
+          "enum": ["calibration", "development", "temporal", "adversarial", "human_audit"]
+        },
+        "environmentRef": { "$ref": "#/$defs/ref" },
+        "baselineRef": { "$ref": "#/$defs/ref" },
+        "holdoutRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "rubricRef", "rubricDigest", "evaluatorRef", "evaluatorDigest"],
+      "properties": {
+        "profile": { "$ref": "#/$defs/binding" },
+        "rubricRef": { "$ref": "#/$defs/ref" },
+        "rubricDigest": { "$ref": "#/$defs/digest" },
+        "evaluatorRef": { "$ref": "#/$defs/ref" },
+        "evaluatorDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidateAuthorRef",
+        "oracleOwnerRef",
+        "evaluatorRef",
+        "independentValidatorRef",
+        "decisionOwnerRef",
+        "effectOwnerRef"
+      ],
+      "properties": {
+        "candidateAuthorRef": { "$ref": "#/$defs/ref" },
+        "oracleOwnerRef": { "$ref": "#/$defs/ref" },
+        "evaluatorRef": { "$ref": "#/$defs/ref" },
+        "independentValidatorRef": { "$ref": "#/$defs/ref" },
+        "decisionOwnerRef": { "$ref": "#/$defs/ref" },
+        "effectOwnerRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "freeze": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frozenBeforeCandidate",
+        "taskDigest",
+        "environmentDigest",
+        "holdoutDigest",
+        "thresholdsDigest"
+      ],
+      "properties": {
+        "frozenBeforeCandidate": { "const": true },
+        "taskDigest": { "$ref": "#/$defs/digest" },
+        "environmentDigest": { "$ref": "#/$defs/digest" },
+        "holdoutDigest": { "$ref": "#/$defs/digest" },
+        "thresholdsDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "algorithmChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "affected",
+        "requirementRefs",
+        "specificationRefs",
+        "implementationRefs",
+        "testRefs",
+        "evaluationRefs"
+      ],
+      "properties": {
+        "affected": { "type": "boolean" },
+        "requirementRefs": { "$ref": "#/$defs/refs" },
+        "specificationRefs": { "$ref": "#/$defs/refs" },
+        "implementationRefs": { "$ref": "#/$defs/refs" },
+        "testRefs": { "$ref": "#/$defs/refs" },
+        "evaluationRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "criterionObservations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "criterionId",
+          "state",
+          "score",
+          "evaluatorKind",
+          "evidenceRefs",
+          "limitations"
+        ],
+        "properties": {
+          "criterionId": { "$ref": "#/$defs/ref" },
+          "state": {
+            "enum": [
+              "supported",
+              "failed",
+              "partial",
+              "conflicting",
+              "unavailable",
+              "not_applicable"
+            ]
+          },
+          "score": { "anyOf": [{ "$ref": "#/$defs/score" }, { "type": "null" }] },
+          "evaluatorKind": {
+            "enum": [
+              "deterministic",
+              "contract_test",
+              "graph",
+              "state_trace",
+              "paired_workload",
+              "model_judge",
+              "independent_human"
+            ]
+          },
+          "evidenceRefs": { "$ref": "#/$defs/refs" },
+          "limitations": { "$ref": "#/$defs/refs" }
+        }
+      }
+    },
+    "dimensionThresholds": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dimensionId", "minimumReward", "weight"],
+        "properties": {
+          "dimensionId": { "$ref": "#/$defs/ref" },
+          "minimumReward": { "$ref": "#/$defs/score" },
+          "weight": { "type": "number", "exclusiveMinimum": 0 }
+        }
+      }
+    },
+    "calibration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "humanLabelPopulationRef",
+        "metrics",
+        "ownerThresholds",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "state": { "enum": ["pending", "accepted", "rejected", "not_required"] },
+        "humanLabelPopulationRef": {
+          "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "falseAllowRate",
+            "falseBlockRate",
+            "abstentionRate",
+            "chanceCorrectedAgreement"
+          ],
+          "properties": {
+            "falseAllowRate": { "$ref": "#/$defs/nullableScore" },
+            "falseBlockRate": { "$ref": "#/$defs/nullableScore" },
+            "abstentionRate": { "$ref": "#/$defs/nullableScore" },
+            "chanceCorrectedAgreement": { "$ref": "#/$defs/nullableScore" }
+          }
+        },
+        "ownerThresholds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maxFalseAllowRate",
+            "maxFalseBlockRate",
+            "maxAbstentionRate",
+            "minChanceCorrectedAgreement"
+          ],
+          "properties": {
+            "maxFalseAllowRate": { "$ref": "#/$defs/score" },
+            "maxFalseBlockRate": { "$ref": "#/$defs/score" },
+            "maxAbstentionRate": { "$ref": "#/$defs/score" },
+            "minChanceCorrectedAgreement": { "$ref": "#/$defs/score" }
+          }
+        },
+        "evidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "settlement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "evidenceRefs"],
+      "properties": {
+        "state": { "enum": ["complete", "pending", "failed"] },
+        "evidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "declaredDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disposition",
+        "primaryReward",
+        "diagnosticReward",
+        "dimensionRewards",
+        "reasonCodes",
+        "improvementTargetCriterionIds"
+      ],
+      "properties": {
+        "disposition": {
+          "enum": ["blocked", "require_context", "not_eligible_report_only", "eligible_report_only"]
+        },
+        "primaryReward": { "$ref": "#/$defs/score" },
+        "diagnosticReward": { "$ref": "#/$defs/nullableScore" },
+        "dimensionRewards": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["dimensionId", "reward"],
+            "properties": {
+              "dimensionId": { "$ref": "#/$defs/ref" },
+              "reward": { "$ref": "#/$defs/nullableScore" }
+            }
+          }
+        },
+        "reasonCodes": { "$ref": "#/$defs/refs" },
+        "improvementTargetCriterionIds": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": {
+        "algorithm": { "const": "canonical-json-sha256/v1" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "maxLength": 1024 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "score": { "type": "number", "minimum": 0, "maximum": 1 },
+    "nullableScore": {
+      "anyOf": [{ "$ref": "#/$defs/score" }, { "type": "null" }]
+    },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 2,
+  "kind": "work-objective-change/v2",
+  "impactDimensions": [
+    "objective",
+    "outcome",
+    "requirement",
+    "concern",
+    "bounded_context",
+    "responsibility",
+    "dependency",
+    "contract",
+    "capability",
+    "effect",
+    "acceptance",
+    "structure",
+    "lifecycle_state",
+    "evidence"
+  ],
+  "workDispositions": [
+    "continue",
+    "rebind_context",
+    "replan",
+    "require_admission",
+    "revalidate",
+    "supersede",
+    "hold"
+  ],
+  "boundaryKinds": ["direct", "structured", "hitl"],
+  "controlSurfaces": ["component_successor", "coordination_plan", "workflow_ready_frontier"],
+  "requiredReceiptKinds": [
+    "owner_acceptance",
+    "application",
+    "verification",
+    "accepted_outcome_join"
+  ],
+  "receiverAlignmentStatuses": ["aligned", "aligned_with_qualifications"],
+  "continuationDecisionStatuses": [
+    "ready_to_continue",
+    "retry_eligible",
+    "refresh_required",
+    "fallback_ready",
+    "effect_reconciliation_required",
+    "fail_fast",
+    "hold",
+    "receipt_reentry_ready",
+    "complete"
+  ],
+  "convergenceStates": ["pending", "ready", "blocked", "superseded"]
+}

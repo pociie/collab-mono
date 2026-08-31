@@ -1,7 +1,28 @@
 {
   "$schema": "./required-checks.schema.json",
-  "schemaVersion": "collab-woodpecker-required-checks/v1",
+  "schemaVersion": "collab-woodpecker-status-projections/v3",
   "branch": "main",
+  "providerControl": {
+    "plan": "github-free",
+    "repositoryVisibility": "private",
+    "mode": "compensating-control",
+    "branches": ["integration", "main"],
+    "enforcement": {
+      "rulesets": false,
+      "protectedBranches": false,
+      "requiredStatusChecks": false
+    },
+    "observations": [
+      "pull-request-branch-flow",
+      "post-push-merge-provenance",
+      "woodpecker-status-projection"
+    ],
+    "limitations": [
+      "cannot-block-github-merge",
+      "cannot-block-direct-push-before-ci-observation",
+      "status-checks-are-not-required-by-github"
+    ]
+  },
   "pullRequestMerge": [
     {
       "id": "woodpecker-branch-policy",
@@ -14,42 +35,6 @@
       "workflow": ".woodpecker/ci-loop-architecture.yml",
       "step": "loop-architecture",
       "matchPatterns": ["woodpecker", "ci-loop-architecture"]
-    },
-    {
-      "id": "woodpecker-quality",
-      "workflow": ".woodpecker/ci-quality.yml",
-      "step": "quality",
-      "matchPatterns": ["woodpecker", "ci-quality"]
-    },
-    {
-      "id": "woodpecker-fitness",
-      "workflow": ".woodpecker/ci-fitness.yml",
-      "step": "fitness",
-      "matchPatterns": ["woodpecker", "ci-fitness"]
-    },
-    {
-      "id": "woodpecker-typecheck",
-      "workflow": ".woodpecker/ci-typecheck.yml",
-      "step": "typecheck",
-      "matchPatterns": ["woodpecker", "ci-typecheck"]
-    },
-    {
-      "id": "woodpecker-test",
-      "workflow": ".woodpecker/ci-test.yml",
-      "step": "test",
-      "matchPatterns": ["woodpecker", "ci-test"]
-    },
-    {
-      "id": "woodpecker-coverage",
-      "workflow": ".woodpecker/ci-coverage.yml",
-      "step": "coverage",
-      "matchPatterns": ["woodpecker", "ci-coverage"]
-    },
-    {
-      "id": "woodpecker-build",
-      "workflow": ".woodpecker/ci-build.yml",
-      "step": "build",
-      "matchPatterns": ["woodpecker", "ci-build"]
     },
     {
       "id": "woodpecker-governance-policy",

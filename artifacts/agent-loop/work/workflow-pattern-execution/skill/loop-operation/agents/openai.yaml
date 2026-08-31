@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Loop Operation'
+  short_description: 'Operate Loops and reusable artifacts'
+  default_prompt: 'Use $loop-operation to operate the next bounded Loop slice, preserve native artifact ownership and public contracts, and record validation and convergence evidence.'

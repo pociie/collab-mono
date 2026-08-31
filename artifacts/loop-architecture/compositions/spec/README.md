@@ -1,0 +1,30 @@
+# Loop Architecture Composition Spec
+
+`loop-architecture-component-composition/v2` describes a prompt-driven,
+report-only high-level controller Workflow. It requires:
+
+- a runtime-only prompt-derived input envelope with no prompt body;
+- a runtime-only distributed artifact-candidate projection bound to the reuse
+  resolver;
+- all six routing modes and their exact active-stage projections;
+- distributed native Loop, Workflow, Gate, Agent, Agent Swarm, knowledge, and
+  external family handling without a central catalog;
+- Skill, Tool, and MCP fallback responsibilities for residual capability gaps;
+- one stage per component and typed component/data dependencies;
+- every component artifact port to be bound exactly once; and
+- a bounded successor-revision material-change reassessment edge.
+
+An artifact-port binding is either a static reusable artifact reference or a
+compatible artifact reference produced by an upstream component. Agent
+coordination must receive its Agent Architecture and Agent Swarm from topology
+selection rather than a fixed composition-local choice.
+
+The checker rejects unresolved or kind-incompatible injections, candidate
+Agent Architecture/Agent Swarm mismatches, direct topology bypass, route/stage
+drift, missing ports, cyclic dependencies, central-catalog activation, package
+dependencies, and inline prompt, semantic, or runtime bodies.
+
+```sh
+node artifacts/loop-architecture/compositions/spec/scripts/check_loop_architecture_compositions.cjs
+node artifacts/loop-architecture/compositions/spec/scripts/test_loop_architecture_compositions.cjs
+```

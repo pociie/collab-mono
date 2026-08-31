@@ -171,7 +171,7 @@ efficiency와 causal attribution은 `unavailable`이다.
 ## 교차 phase 최적화 계약
 
 최적화는 별도 의미 도메인이나 독립 phase가 아니다. 기존
-[Engineering Optimization Governance](../../../artifacts/loop-architecture/core/engineering-optimization-governance.md)를
+[Engineering Optimization Governance](../../../artifacts/agent-loop/improvement/engineering-optimization/engineering-optimization-governance.md)를
 따르는 cross-cutting concern으로 두고, Phase 00의 관측 기준선부터 Phase 70의
 평가·retirement까지 같은 candidate identity로 이어간다. 새 reusable optimization
 package는 기존 owner 계약으로 표현할 수 없는 gap이 Phase 00에서 관측되고 Phase

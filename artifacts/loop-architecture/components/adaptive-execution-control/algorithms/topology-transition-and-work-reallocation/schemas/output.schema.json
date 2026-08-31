@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "requestRevision",
+    "status",
+    "transition",
+    "reassignments",
+    "retainedAssignments",
+    "unmatchedWorkItems",
+    "reasonCodes",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "topology-transition-work-reallocation-decision/v1" },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["no_change", "ready", "hold"] },
+    "transition": { "type": ["object", "null"] },
+    "reassignments": { "type": "array", "items": { "type": "object" } },
+    "retainedAssignments": { "type": "array", "items": { "type": "object" } },
+    "unmatchedWorkItems": { "type": "array", "items": { "type": "object" } },
+    "reasonCodes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "authorityEffect": { "const": "none" }
+  }
+}

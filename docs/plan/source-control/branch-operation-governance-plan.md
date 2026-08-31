@@ -19,12 +19,12 @@
 ## Source References
 
 - [Loop Architecture](../../artifacts/loop-architecture/README.md)
-- [Source Control Governance](../../artifacts/loop-architecture/core/source-control-governance.md)
-- [Loop Start Hook](../../artifacts/loop-architecture/hooks/loop-start.md)
-- [Validation Hook](../../artifacts/loop-architecture/hooks/validation.md)
-- [Source Control Protocol](../../artifacts/loop-architecture/skill/loop-operation/references/source-control-protocol.md)
-- [Plan Document Template](../../artifacts/loop-architecture/skill/loop-plan-generation/references/plan-document-template.md)
-- [Woodpecker Main Local Smoke CI/CD Plan](../harness/main-local-smoke-cicd-plan.md)
+- [Source Control Governance](../../../artifacts/loop-architecture/core/source-control-governance.md)
+- [Loop Start Hook](../../../artifacts/loop-architecture/hooks/loop-start.md)
+- [Validation Hook](../../../artifacts/loop-architecture/hooks/validation.md)
+- [Source Control Protocol](../../../artifacts/loop-architecture/skill/loop-operation/references/source-control-protocol.md)
+- [Plan Document Template](../../../artifacts/loop-architecture/skill/loop-plan-generation/references/plan-document-template.md)
+- [Woodpecker Main Local Smoke CI/CD Plan](../cicd/main-local-smoke-cicd-plan.md)
 - Git workflows reference: <https://medium.com/@detectivecrow2540/git-workflows-f6c8cbada41b>
 
 ## Current Gap

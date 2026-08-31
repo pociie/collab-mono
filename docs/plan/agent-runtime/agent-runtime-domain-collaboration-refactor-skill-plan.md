@@ -13,7 +13,7 @@
 - [agent-runtime-domain-collaboration-interface-draft.md](./agent-runtime-domain-collaboration-interface-draft.md)
 - [agent-runtime-domain-object-relationship-map.svg](./agent-runtime-domain-object-relationship-map.svg)
 - [domain-collaboration-refactor skill](../../artifacts/agents/refactor/skill/domain-collaboration-refactor/SKILL.md)
-- [domain-collaboration-refactor process](../../artifacts/agents/refactor/skill/domain-collaboration-refactor/references/process.md)
+- [domain-collaboration-refactor process](../../../artifacts/agents/refactor/skill/domain-collaboration-refactor/references/process.md)
 
 ## 문서 지위
 

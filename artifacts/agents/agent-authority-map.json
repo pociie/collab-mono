@@ -1,8 +1,50 @@
 {
   "schemaVersion": 1,
   "status": "report_only",
-  "frameworkCatalogRef": "artifacts/loop-architecture/package/agent-responsibility-catalog.json",
+  "agentArtifactSpecRef": "artifacts/agents/spec/README.md",
   "profiles": [
+    {
+      "agentId": "requirement-realization-orchestrator",
+      "profileRef": "artifacts/agents/requirement-realization/agents/requirement-orchestrator.yaml",
+      "responsibilityClass": "orchestrator",
+      "authorityMode": "coordination_only",
+      "defaultOutputContract": "functional-requirement-realization-report/v1"
+    },
+    {
+      "agentId": "requirement-domain-lead",
+      "profileRef": "artifacts/agents/requirement-realization/agents/requirement-domain-lead.yaml",
+      "responsibilityClass": "domain_lead",
+      "authorityMode": "bounded_owner",
+      "defaultOutputContract": "requirement-boundary-decision-candidate/v1"
+    },
+    {
+      "agentId": "reusable-artifact-builder",
+      "profileRef": "artifacts/agents/requirement-realization/agents/artifact-builder.yaml",
+      "responsibilityClass": "builder",
+      "authorityMode": "bounded_owner",
+      "defaultOutputContract": "reusable-artifact-candidate/v1"
+    },
+    {
+      "agentId": "requirement-capability-specialist",
+      "profileRef": "artifacts/agents/requirement-realization/agents/capability-specialist.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "capability-coverage-finding/v1"
+    },
+    {
+      "agentId": "independent-requirement-validator",
+      "profileRef": "artifacts/agents/requirement-realization/agents/independent-validator.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "defaultOutputContract": "requirement-realization-validation-report/v1"
+    },
+    {
+      "agentId": "requirement-realization-integration-owner",
+      "profileRef": "artifacts/agents/requirement-realization/agents/integration-owner.yaml",
+      "responsibilityClass": "integration_owner",
+      "authorityMode": "subtree_integration",
+      "defaultOutputContract": "requirement-realization-integration-report/v1"
+    },
     {
       "agentId": "back",
       "profileRef": "artifacts/agents/work-area/agents/back.yaml",
@@ -331,6 +373,41 @@
       "responsibilityClass": "validator",
       "authorityMode": "independent_validation",
       "defaultOutputContract": "engineering-managed-record-custody-readiness/v1"
+    },
+    {
+      "agentId": "structural-operability-observer",
+      "profileRef": "artifacts/agents/evidence-governance/agents/structural-operability-observer.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "structural-operability-observation/v1"
+    },
+    {
+      "agentId": "component-responsibility-diagnostician",
+      "profileRef": "artifacts/agents/evidence-governance/agents/component-responsibility-diagnostician.yaml",
+      "responsibilityClass": "specialist",
+      "authorityMode": "advisory",
+      "defaultOutputContract": "component-responsibility-gap-diagnosis/v1"
+    },
+    {
+      "agentId": "run-private-representation-curator",
+      "profileRef": "artifacts/agents/evidence-governance/agents/run-private-representation-curator.yaml",
+      "responsibilityClass": "builder",
+      "authorityMode": "bounded_owner",
+      "defaultOutputContract": "run-private-structure-candidate/v1"
+    },
+    {
+      "agentId": "intervention-outcome-validator",
+      "profileRef": "artifacts/agents/evidence-governance/agents/intervention-outcome-validator.yaml",
+      "responsibilityClass": "validator",
+      "authorityMode": "independent_validation",
+      "defaultOutputContract": "structure-intervention-validation/v1"
+    },
+    {
+      "agentId": "engineering-workset-lane-operator",
+      "profileRef": "artifacts/agents/evidence-governance/agents/engineering-workset-lane-operator.yaml",
+      "responsibilityClass": "lane_operator",
+      "authorityMode": "bounded_owner",
+      "defaultOutputContract": "engineering-workset-lane-terminal-settlement/v1"
     },
     {
       "agentId": "successor-activation-coordinator",

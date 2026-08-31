@@ -1,0 +1,50 @@
+{
+  "kind": "loop-architecture-component-compliance/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/artifact-reuse-resolution/component.json",
+  "status": "active",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "requiredInputPortIds": [
+    "work-request",
+    "route-decision",
+    "artifact-candidates",
+    "dynamic-artifact-composition-request"
+  ],
+  "requiredOutputPortIds": ["artifact-reuse-plan", "dynamic-artifact-composition-plan"],
+  "requiredArtifactPortIds": ["artifact-reuse-algorithm", "artifact-reuse-validator"],
+  "localAlgorithmRefs": [
+    "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/algorithm.json",
+    "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/algorithm.json"
+  ],
+  "requiredAlgorithmChecks": [
+    "exact_expected_output",
+    "repeatability",
+    "input_immutability",
+    "typed_negative_cases",
+    "order_invariance",
+    "schema_conformance",
+    "research_traceability"
+  ],
+  "invariants": [
+    "every selected artifact is qualified, available, mode-compatible, and covers at least one required concern",
+    "candidate discovery is supplied as a runtime-only distributed projection and never becomes a central semantic catalog",
+    "selection prefers broader requirement coverage and then lower structural cost with a stable ref tie break",
+    "uncovered concerns remain explicit and are never treated as satisfied",
+    "Skill, Tool, MCP, and external capabilities fill declared gaps but do not own the functional requirement",
+    "qualified reusable coverage is exhausted before a dynamic candidate can cover a residual gap",
+    "a lane Controller may admit only one bounded run-private dynamic candidate for the exact residual gap and changed operation fingerprint; it cannot mutate or silently redefine the reusable source candidate",
+    "the reusable and dynamic Artifact plans remain explicit inputs to Workflow and Subject-topology admission rather than provider prompt conventions",
+    "every selected dynamic Artifact remains run-private revision-bound validated finite expiring invalidatable reversible and bound to exact Components plus operation-evidence contracts",
+    "non-topology dynamic support may operate without a native Architecture or Swarm receipt, while a topology-bearing dynamic candidate remains ineligible until its native topology receipt is available",
+    "dynamic-composition operation evidence never substitutes for native Architecture or Swarm operation evidence and never promotes reusable source automatically"
+  ],
+  "prohibitedResponsibilities": [
+    "copy or redefine the semantics of selected reusable artifacts",
+    "infer live availability, capability, authority, or acceptance from a repository ref",
+    "author run-private or reusable artifacts, invoke providers, or promote a dynamic candidate"
+  ],
+  "failureDisposition": "require_context",
+  "packageDependencyAllowed": false,
+  "runtimeStateStored": false
+}

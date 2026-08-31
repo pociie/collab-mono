@@ -76,10 +76,10 @@ replayable authority.
 Read [Supervised DAG Protocol](references/supervised-dag-protocol.md), the
 generic [Tool Surface Doctor](../tool-surface-doctor/SKILL.md), the
 project [Orca Orchestration Execution Adoption](../../../../../docs/reference/operations/orca-orchestration-execution-adoption.md)
-procedure, [Execution Provenance Governance](../../../../loop-architecture/core/execution-provenance-governance.md),
-[Instruction Execution Admission](../../../../loop-architecture/package/instruction-execution-admission-contract/README.md),
-[Runtime Operation Convergence](../../../../loop-architecture/package/runtime-operation-convergence-contract.md),
-and [Tool Adapter Contract](../../../../loop-architecture/package/tool-adapter-contract/README.md).
+procedure, [Execution Provenance Governance](../../../../agent-loop/observation/execution-supervision/execution-provenance-governance.md),
+[Instruction Execution Admission](../../../../agent-loop/assessment/engineering-gate/instruction-execution-admission/contract.md),
+[Runtime Operation Convergence](../../../../agent-loop/observation/post-completion-reconciliation/runtime-operation-convergence-contract.md),
+and [Tool Adapter Contract](../../../../agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md).
 
 ## Output
 

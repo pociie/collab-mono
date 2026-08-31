@@ -1,0 +1,452 @@
+{
+  "kind": "mode-reasoning-profile-catalog/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "operatorDefinitions": [
+    {
+      "id": "intent_alignment",
+      "resultObligation": "Bind the explicit request intent, consumer, and material ambiguity without inventing user intent."
+    },
+    {
+      "id": "response_boundary",
+      "resultObligation": "Distinguish a bounded direct response from claims requiring current evidence, execution, or effects."
+    },
+    {
+      "id": "evidence_or_caveat",
+      "resultObligation": "Bind the evidence floor, uncertainty, and material caveats for a direct response."
+    },
+    {
+      "id": "response_composition",
+      "resultObligation": "Compose the requested response shape while preserving protected facts and omissions."
+    },
+    {
+      "id": "question_framing",
+      "resultObligation": "Translate the objective into answerable claims and explicit exclusions."
+    },
+    {
+      "id": "source_strategy",
+      "resultObligation": "Select the smallest authoritative source families, freshness rules, and retrieval boundary."
+    },
+    {
+      "id": "evidence_acquisition_boundary",
+      "resultObligation": "State collection budget, disclosure depth, fallback, and stop conditions."
+    },
+    {
+      "id": "conflict_and_bias_analysis",
+      "resultObligation": "Preserve source conflict, missing viewpoints, bias risks, counterevidence, and uncertainty."
+    },
+    {
+      "id": "calibrated_finding",
+      "resultObligation": "Return sourced findings that separate observation, inference, conflict, unknown, and recommendation."
+    },
+    {
+      "id": "target_contract",
+      "resultObligation": "Bind exact target, revision, output, exclusions, and consumer."
+    },
+    {
+      "id": "mechanism_selection",
+      "resultObligation": "Choose the smallest eligible implementation mechanism after protected gates."
+    },
+    {
+      "id": "effect_fence",
+      "resultObligation": "Bind allowed and prohibited effects, authority ceiling, reversibility, and recovery."
+    },
+    {
+      "id": "implementation_strategy",
+      "resultObligation": "Describe the bounded work shape and responsibility location without treating tests as the feature mechanism."
+    },
+    {
+      "id": "validation_alignment",
+      "resultObligation": "Map requirement and output claims to focused validation and limitations."
+    },
+    {
+      "id": "completion_boundary",
+      "resultObligation": "State completion evidence, residual risk, delivery boundary, and honest blockers."
+    },
+    {
+      "id": "checkpoint_observation",
+      "resultObligation": "Bind the exact checkpoint, phase/revision, accepted facts, and current obligations."
+    },
+    {
+      "id": "delta_assessment",
+      "resultObligation": "Compare current evidence with the prior attempt and classify the failure fingerprint."
+    },
+    {
+      "id": "next_action_selection",
+      "resultObligation": "Choose one bounded next action within iteration, effect, and phase limits."
+    },
+    {
+      "id": "validation_feedback",
+      "resultObligation": "Use validator evidence without allowing a test or reviewer to advance state by itself."
+    },
+    {
+      "id": "convergence_or_stop",
+      "resultObligation": "Evaluate convergence, repeated fingerprint, budget, stop, replan, and recovery conditions."
+    },
+    {
+      "id": "work_decomposition",
+      "resultObligation": "Partition work only when contribution units have distinct bounded outputs."
+    },
+    {
+      "id": "dependency_and_ownership",
+      "resultObligation": "Bind dependency shape, single-writer boundaries, owners, and escalation."
+    },
+    {
+      "id": "contribution_contract",
+      "resultObligation": "Bind each contribution input, output, evidence, acknowledgement, and failure contract."
+    },
+    {
+      "id": "coordination_and_dissent",
+      "resultObligation": "Preserve synchronization, independence, correlated failure, conflict, and dissent."
+    },
+    {
+      "id": "architecture_conformant_contribution_composition",
+      "resultObligation": "Classify every required contribution and bind completion and result-composition obligations from the separately selected Workflow pattern, Agent Architecture and Agent Swarm binding, and coordination policy."
+    },
+    {
+      "id": "resource_settlement",
+      "resultObligation": "Reconcile delivery, lifecycle, and per-resource terminal settlement."
+    },
+    {
+      "id": "session_identity",
+      "resultObligation": "Resolve one portable session identity without inferring latest or provider handle identity."
+    },
+    {
+      "id": "revision_fence",
+      "resultObligation": "Compare current and expected revisions before observation or mutation."
+    },
+    {
+      "id": "control_precondition",
+      "resultObligation": "Distinguish observation, pause, resume, retry, cancel, fork, transfer, and archive prerequisites."
+    },
+    {
+      "id": "transition_or_recovery",
+      "resultObligation": "Bind saved primary mode, checkpoint, recovery choice, and non-inherited authority."
+    },
+    {
+      "id": "receipt_reconciliation",
+      "resultObligation": "Bind requested, effected, observed, acknowledged, and settled control evidence separately."
+    },
+    {
+      "id": "counterevidence_search",
+      "resultObligation": "Challenge a material claim or approach with an independent opposing source or scenario."
+    },
+    {
+      "id": "comparative_synthesis",
+      "resultObligation": "Compare only protected-condition-eligible alternatives without one compensatory total."
+    }
+  ],
+  "contextLenses": [
+    { "id": "situation", "purpose": "Current source, runtime, work, failure, or lifecycle state." },
+    {
+      "id": "background",
+      "purpose": "Why the work is needed and which accepted problem or decision triggered it."
+    },
+    {
+      "id": "target",
+      "purpose": "Exact artifact, interface, beneficiary, consumer, and revision."
+    },
+    {
+      "id": "constraints",
+      "purpose": "Compatibility, time, cost, operation, security, privacy, and authority limits."
+    },
+    {
+      "id": "considerations",
+      "purpose": "Protected quality floors and explicit current-task tradeoff preferences."
+    },
+    {
+      "id": "execution_expectation",
+      "purpose": "Requested boundary among explanation, research, design, implementation, validation, delivery, and control."
+    },
+    {
+      "id": "evidence",
+      "purpose": "Observations, evaluators, and limitations needed for the requested output."
+    },
+    {
+      "id": "avoidance",
+      "purpose": "Non-scope, negative requirements, prohibited outcomes, stop, and rollback."
+    },
+    {
+      "id": "source_scope",
+      "purpose": "Authoritative source families, freshness, conflict, disclosure, and retrieval budget."
+    },
+    {
+      "id": "dependency",
+      "purpose": "Contribution, semantic dependency, write conflict, and aggregation relations."
+    },
+    {
+      "id": "checkpoint",
+      "purpose": "Phase, revision, failure fingerprint, accepted facts, and recovery anchor."
+    },
+    {
+      "id": "contributor",
+      "purpose": "Assignment, competence, independence, handoff, dissent, and settlement context."
+    },
+    {
+      "id": "session_state",
+      "purpose": "Session identity, revision, saved mode, checkpoint, control action, and receipt."
+    }
+  ],
+  "modeProfiles": [
+    {
+      "modeId": "communication",
+      "profileId": "mode-reasoning:communication:v1",
+      "requiredOperators": [
+        "intent_alignment",
+        "response_boundary",
+        "evidence_or_caveat",
+        "response_composition"
+      ],
+      "optionalOperators": [],
+      "prohibitedOperators": [
+        "evidence_acquisition_boundary",
+        "implementation_strategy",
+        "next_action_selection",
+        "work_decomposition",
+        "control_precondition"
+      ],
+      "requiredContextLensIds": ["target", "execution_expectation", "avoidance"],
+      "conditionalContextLensIds": ["background", "constraints", "considerations", "evidence"],
+      "outputObligationIds": ["bounded_direct_response"],
+      "stopConditionIds": [
+        "response_contract_satisfied",
+        "current_state_or_effect_requires_reassessment"
+      ],
+      "invalidationTriggerIds": [
+        "workspace_state_required",
+        "current_external_fact_required",
+        "effect_requested",
+        "objective_changed"
+      ]
+    },
+    {
+      "modeId": "investigation",
+      "profileId": "mode-reasoning:investigation:v1",
+      "requiredOperators": [
+        "question_framing",
+        "source_strategy",
+        "evidence_acquisition_boundary",
+        "conflict_and_bias_analysis",
+        "calibrated_finding"
+      ],
+      "optionalOperators": ["counterevidence_search", "comparative_synthesis"],
+      "prohibitedOperators": [
+        "implementation_strategy",
+        "next_action_selection",
+        "work_decomposition",
+        "control_precondition"
+      ],
+      "requiredContextLensIds": [
+        "situation",
+        "constraints",
+        "execution_expectation",
+        "evidence",
+        "avoidance",
+        "source_scope"
+      ],
+      "conditionalContextLensIds": ["background", "target", "considerations"],
+      "outputObligationIds": ["sourced_finding", "uncertainty_and_unknowns", "no_mutation"],
+      "stopConditionIds": [
+        "core_claims_supported",
+        "marginal_information_gain_low",
+        "retrieval_budget_exhausted",
+        "material_source_gap"
+      ],
+      "invalidationTriggerIds": [
+        "source_revision_changed",
+        "freshness_expired",
+        "mutation_requested",
+        "objective_changed"
+      ]
+    },
+    {
+      "modeId": "single_task",
+      "profileId": "mode-reasoning:single-task:v1",
+      "requiredOperators": [
+        "target_contract",
+        "mechanism_selection",
+        "effect_fence",
+        "implementation_strategy",
+        "validation_alignment",
+        "completion_boundary"
+      ],
+      "optionalOperators": ["counterevidence_search", "comparative_synthesis"],
+      "prohibitedOperators": [
+        "next_action_selection",
+        "work_decomposition",
+        "control_precondition"
+      ],
+      "requiredContextLensIds": [
+        "target",
+        "constraints",
+        "execution_expectation",
+        "evidence",
+        "avoidance"
+      ],
+      "conditionalContextLensIds": [
+        "situation",
+        "background",
+        "considerations",
+        "source_scope",
+        "dependency"
+      ],
+      "outputObligationIds": [
+        "exact_output",
+        "focused_validation",
+        "effect_receipts",
+        "residual_risk"
+      ],
+      "stopConditionIds": [
+        "output_and_validation_satisfied",
+        "scope_expansion",
+        "authority_gap",
+        "validation_gap"
+      ],
+      "invalidationTriggerIds": [
+        "target_revision_changed",
+        "effect_changed",
+        "iteration_required",
+        "multiple_contributions_required",
+        "objective_changed"
+      ]
+    },
+    {
+      "modeId": "loop",
+      "profileId": "mode-reasoning:loop:v1",
+      "requiredOperators": [
+        "checkpoint_observation",
+        "delta_assessment",
+        "next_action_selection",
+        "validation_feedback",
+        "convergence_or_stop"
+      ],
+      "optionalOperators": ["counterevidence_search", "comparative_synthesis"],
+      "prohibitedOperators": ["work_decomposition", "control_precondition"],
+      "requiredContextLensIds": [
+        "situation",
+        "constraints",
+        "execution_expectation",
+        "evidence",
+        "avoidance",
+        "checkpoint"
+      ],
+      "conditionalContextLensIds": [
+        "background",
+        "target",
+        "considerations",
+        "source_scope",
+        "dependency"
+      ],
+      "outputObligationIds": [
+        "revision_bound_next_action",
+        "checkpoint_update_candidate",
+        "convergence_or_stop_disposition"
+      ],
+      "stopConditionIds": [
+        "accepted_stop_condition",
+        "revision_budget_exhausted",
+        "same_rejected_fingerprint_repeated",
+        "checkpoint_stale"
+      ],
+      "invalidationTriggerIds": [
+        "checkpoint_changed",
+        "phase_revision_changed",
+        "objective_changed",
+        "multiple_contributions_required"
+      ]
+    },
+    {
+      "modeId": "orchestration",
+      "profileId": "mode-reasoning:orchestration:v1",
+      "requiredOperators": [
+        "work_decomposition",
+        "dependency_and_ownership",
+        "contribution_contract",
+        "coordination_and_dissent",
+        "architecture_conformant_contribution_composition",
+        "resource_settlement"
+      ],
+      "optionalOperators": ["counterevidence_search", "comparative_synthesis"],
+      "prohibitedOperators": ["control_precondition"],
+      "requiredContextLensIds": [
+        "target",
+        "constraints",
+        "execution_expectation",
+        "evidence",
+        "avoidance",
+        "dependency",
+        "contributor"
+      ],
+      "conditionalContextLensIds": [
+        "situation",
+        "background",
+        "considerations",
+        "source_scope",
+        "checkpoint"
+      ],
+      "outputObligationIds": [
+        "bounded_contribution_graph",
+        "architecture_conformant_contribution_completion",
+        "dissent_register",
+        "settlement_disposition"
+      ],
+      "stopConditionIds": [
+        "all_required_outputs_classified",
+        "lifecycle_converged",
+        "capability_failure",
+        "unsettled_resource"
+      ],
+      "invalidationTriggerIds": [
+        "assignment_set_changed",
+        "dependency_changed",
+        "coordination_or_composition_owner_changed",
+        "capability_changed",
+        "objective_changed"
+      ]
+    },
+    {
+      "modeId": "session_control",
+      "profileId": "mode-reasoning:session-control:v1",
+      "requiredOperators": [
+        "session_identity",
+        "revision_fence",
+        "control_precondition",
+        "transition_or_recovery",
+        "receipt_reconciliation"
+      ],
+      "optionalOperators": ["counterevidence_search"],
+      "prohibitedOperators": [
+        "implementation_strategy",
+        "next_action_selection",
+        "work_decomposition"
+      ],
+      "requiredContextLensIds": [
+        "constraints",
+        "execution_expectation",
+        "evidence",
+        "avoidance",
+        "checkpoint",
+        "session_state"
+      ],
+      "conditionalContextLensIds": ["situation", "background", "target"],
+      "outputObligationIds": [
+        "exact_control_candidate",
+        "revision_fence",
+        "receipt_and_reconciliation_boundary"
+      ],
+      "stopConditionIds": [
+        "control_receipt_reconciled",
+        "session_ambiguous",
+        "revision_stale",
+        "authority_gap"
+      ],
+      "invalidationTriggerIds": [
+        "session_revision_changed",
+        "saved_mode_changed",
+        "checkpoint_changed",
+        "objective_changed"
+      ]
+    }
+  ]
+}

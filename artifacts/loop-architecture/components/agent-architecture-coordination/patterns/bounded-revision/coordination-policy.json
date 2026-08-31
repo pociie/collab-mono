@@ -1,0 +1,46 @@
+{
+  "kind": "architecture-pattern/v1",
+  "schemaVersion": 1,
+  "id": "architecture-pattern:coordination-bounded-revision",
+  "domain": "coordination",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:loop-architecture-coordination",
+  "componentRef": "artifacts/loop-architecture/components/agent-architecture-coordination/component.json",
+  "purpose": "Coordinate generator and validator through frozen candidates, immutable findings, and a finite revision budget.",
+  "inputs": ["candidate revision", "frozen validation criteria", "revision budget"],
+  "outputs": ["validation finding", "successor revision request", "terminal disposition"],
+  "invariants": [
+    "validator does not mutate the candidate",
+    "criteria remain frozen",
+    "every revision has a distinct fingerprint"
+  ],
+  "failureStates": ["self-validation", "criteria mutation", "equivalent rejected retry"],
+  "stopConditions": [
+    "validation succeeds",
+    "budget exhausted",
+    "unchanged failure triggers replan"
+  ],
+  "runtimeStateStored": false,
+  "compatibilityRefs": [],
+  "coordination": {
+    "patternId": "generator_validator",
+    "communicationTopology": "ordered_handoff with one bounded feedback edge",
+    "deliverySemantics": "immutable candidate and finding packets keyed by revision",
+    "acknowledgement": "recipient acknowledges exact revision and criteria digest",
+    "agreementMechanism": "negotiated_revision",
+    "closureConditions": [
+      "one revision is validated or terminally rejected",
+      "all findings remain attributable"
+    ],
+    "dissentPolicy": "validator dissent remains terminal unless new material evidence creates a successor revision",
+    "timeoutPolicy": "hold the candidate without inferring validation",
+    "escalationPolicy": "request replan after unchanged failure or exhausted budget",
+    "settlementRequirements": [
+      "generator disposition",
+      "validator disposition",
+      "revision history reconciliation"
+    ],
+    "closureAlgorithmRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/algorithm.json"
+  }
+}

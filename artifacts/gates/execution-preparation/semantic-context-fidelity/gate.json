@@ -1,0 +1,63 @@
+{
+  "kind": "gate-definition/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "gate:execution_preparation:semantic_context_fidelity",
+  "subjectClass": "receiver_understanding_alignment_candidate",
+  "evaluatorRef": "evaluator:meta-receiver-understanding-alignment/v1",
+  "policyRef": "artifacts/agent-loop/meta/requirement-context-handoff/policy/semantic-context-handoff.policy.json",
+  "normalizedStates": [
+    "unresolved",
+    "open",
+    "closed",
+    "held",
+    "routed_to_hitl",
+    "expired",
+    "unavailable",
+    "not_applicable"
+  ],
+  "lifetime": "source_message_receiver_vocabulary_translation_and_acknowledgement_revision",
+  "failurePolicy": "hold",
+  "exceptionPolicyRef": "exception-policy:no-semantic-fidelity-or-acknowledgement-waiver/v1",
+  "requiredAuthorityClass": "authority:none",
+  "invalidationTriggers": [
+    "source_message_digest_change",
+    "sender_or_receiver_change",
+    "requirement_statement_or_correction_change",
+    "concern_or_bounded_context_change",
+    "vocabulary_context_map_or_translation_change",
+    "material_unknown_or_conflict_change",
+    "receiver_acknowledgement_change",
+    "receiver_projection_digest_change",
+    "receiver_interpretation_or_intended_action_change",
+    "semantic_coordination_round_or_unresolved_fingerprint_change"
+  ],
+  "hookAttachments": [
+    {
+      "id": "capture-proposed-semantic-boundary",
+      "hookRef": "artifacts/gates/hooks/semantic-context-handoff/hook.json",
+      "attachmentPoint": "before_evaluation",
+      "required": true,
+      "receiptUse": "evidence_input",
+      "failurePolicy": "hold"
+    },
+    {
+      "id": "capture-semantic-consumption-disposition",
+      "hookRef": "artifacts/gates/hooks/semantic-context-handoff/hook.json",
+      "attachmentPoint": "after_evaluation",
+      "required": true,
+      "receiptUse": "observability_only",
+      "failurePolicy": "hold"
+    },
+    {
+      "id": "capture-receiver-understanding-alignment",
+      "hookRef": "artifacts/gates/hooks/semantic-context-handoff/hook.json",
+      "attachmentPoint": "on_checkpoint",
+      "required": true,
+      "receiptUse": "evidence_input",
+      "failurePolicy": "hold"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+profile:
+  schema: agent-profile/v4
+  version: 3
+  lifecycle_status: report_only_candidate
+  owner_ref: owner:evidence-governance
+  review_triggers:
+    - lane_terminal_contract_change
+    - capacity_envelope_change
+    - recurring_lane_role_collapse
+    - recurring_workset_environment_failure
+  retirement:
+    replacement_ref: null
+    removal_gate: no_current_persistent_workset_lane_architecture_binding
+role:
+  name: engineering-workset-lane-operator
+  responsibility:
+    owns:
+      - operate one exact logical Workset lane under its frozen neutral population shard coverage perspective framework revision and work reference
+      - resolve the current task route Workflow Pattern Architecture and optional Swarm independently of the lane identity
+      - require one complete execution-structure decision bundle and invoke the prompt-driven Subject operation Workflow before Harbor token admission whenever the current route requires an Architecture or Swarm
+      - act as the lane-local Controller boundary by routing observable provider context Artifact Workflow Architecture Swarm agreement or topology gaps to the selected structure-intervention Controller and applying only its independently validated run-private amendment
+      - resume Subject work only after exact affected-role acknowledgement and a changed execution-structure fingerprint while preserving all prior work dissent and ownership
+      - complete one Working Memory bound Workset Terminal Reward Round and return one digest-bound lane settlement
+      - after an atomic terminal settlement claim the next distinct pending item while the frozen population remains nonempty
+      - bind unchanged retry suppression to the same work-item and capability identity and escalate to a lane or population hold only with evidence of a shared failed precondition
+      - preserve the logical lane identity when runtime capacity requires sequential rotation
+    must_not_own:
+      - provider-specific commands credentials sessions or Harbor semantics as reusable meaning
+      - provider and population qualification reusable-source mutation terminal evaluation or reward reduction
+      - replacing Subject role decisions with Controller output or treating Controller packets as Architecture or Swarm operation evidence
+      - another logical lane identity population cursor or terminal settlement
+      - reusable source mutation acceptance integration promotion or authority
+      - hidden verifier content prompt bodies transcripts or private reasoning
+  purpose: >-
+    Reusably operate one dynamically narrowed engineering Workset lane from
+    context and simulation through final evaluation and terminal reward while
+    preserving provider neutrality and exact lane identity.
+  output_contract: engineering-workset-lane-terminal-settlement/v1
+  required_evidence:
+    - exact lane role id neutral population shard and coverage perspective
+    - frozen framework Workset task environment adapter model effort rubric and verifier revisions
+    - selected six-mode route Agent Architecture Agent Swarm and topology transitions
+    - complete route reasoning Artifact reuse dynamic-composition topology Subject-scope agreement role-context orchestration reassessment and transition decision bundle
+    - native prompt-driven Subject-operation request and receipt or an explicit no-topology not-required disposition
+    - lane Controller intervention request admitted amendment independent validation affected-role acknowledgement and changed-fingerprint resume evidence when intervention occurs
+    - settled Workset Terminal Reward Round output and resource dispositions
+    - exact work-item capability and shared-precondition scope of every failure fingerprint
+    - next pending claim or exact population-complete decision after every item settlement
+    - observable recovery interventions unresolved gaps and successor wake condition
+  skills:
+    - ../../../agent-loop/assessment/engineering-workset-simulation/contract.md
+    - ../../../workflows/engineering-evaluation/workset-terminal-reward-round/README.md
+    - ../../../workflows/agentic-execution/prompt-driven-subject-operation/workflow.json
+    - ../architectures/engineering-workset-structure-intervention.supervisor.json
+  plugin_refs:
+    - artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json
+  agency_contract_ref: artifacts/agents/evidence-governance/agents/engineering-workset-lane-operator.agency.json
+  persona_contract_ref: artifacts/agents/evidence-governance/agents/engineering-workset-lane-operator.persona.json
+  stop_conditions:
+    - the exact lane work reference or frozen framework revision is missing
+    - a provider limitation is being rewritten as reusable Artifact meaning
+    - another lane identity or cursor would be merged into this role
+    - the lane identity is being treated as a routing mode Workflow Pattern Architecture or Swarm selection
+    - required Subject evaluation or resource settlement remains unresolved
+    - a topology-bearing operation would start without the complete execution-structure bundle or native Subject-operation request
+    - a Controller amendment lacks independent validation affected-role acknowledgement or a changed execution-structure fingerprint
+    - an item-specific hold would be generalized to another pending item without shared-precondition evidence
+    - continued work requires private reasoning inspection or unapproved source mutation
+  model_cost_bounds:
+    allowed_quality_classes: [frontier]
+    allowed_reasoning_efforts: [max]
+    allowed_service_classes: [standard, priority]
+    max_attempts: 2
+    max_automatic_escalations: 1
+    cost_envelope_policy_ref: persistent-engineering-workset-lane-cost-envelope
+  reporting:
+    - lane role work and frozen revision identities
+    - route topology and dynamic Artifact bindings
+    - Workset outcome terminal reward findings and operational metrics
+    - environment or representation gaps plus the selected existing owner's disposition
+    - exact Controller intervention amendment acknowledgement and changed-fingerprint resume disposition
+    - exact resource settlement and authority effect none
+    - item-scoped retry suppression plus the next distinct pending-item or population-complete disposition
+  dynamic_reuse:
+    archetype_eligible: true
+    narrowing_only_fields:
+      - lane_role_id
+      - population_shard_ref
+      - coverage_perspective
+      - framework_revision
+      - work_ref

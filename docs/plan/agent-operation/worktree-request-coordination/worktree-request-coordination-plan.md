@@ -45,7 +45,7 @@ write-sensitive validation, or the checkout gains unrelated dirty changes.
 ## Owned Paths
 
 - `artifacts/loop-architecture/package/worktree-request-coordination-contract.md`
-- `artifacts/agent-loop/operation/active-work-change-impact/**` additions and
+- `artifacts/agent-loop/work/active-work-change-impact/**` additions and
   package-local updates
 - `artifacts/knowledge/operations/worktree-multi-session-request-coordination.md`
 - `artifacts/knowledge/index.md`

@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestRevision",
+    "workflowPatternId",
+    "coordinationPolicy",
+    "topologyBinding",
+    "topologySelectionDecision",
+    "participants",
+    "workShape",
+    "limits",
+    "signals"
+  ],
+  "properties": {
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "workflowPatternId": {
+      "enum": [
+        "pipeline",
+        "fan_out_fan_in",
+        "expert_pool",
+        "generator_validator",
+        "supervisor",
+        "hierarchical_delegation"
+      ]
+    },
+    "workflowQualificationDecision": {
+      "type": "object",
+      "required": [
+        "kind",
+        "routeRevision",
+        "status",
+        "selectedPatternId",
+        "selectedCoordinationPolicyRef",
+        "selectedEvidenceBasis",
+        "selectedQualificationBindingDigest",
+        "authorityEffect"
+      ],
+      "properties": {
+        "kind": { "const": "agentic-architecture-decision/v1" },
+        "routeRevision": { "type": "string", "minLength": 1 },
+        "status": { "const": "selected" },
+        "selectedPatternId": { "type": "string", "minLength": 1 },
+        "selectedCoordinationPolicyRef": { "type": "string", "minLength": 1 },
+        "selectedEvidenceBasis": {
+          "enum": ["observed_signals", "qualified_candidate_binding"]
+        },
+        "selectedQualificationBindingDigest": {
+          "type": ["string", "null"],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "coordinationPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactRef", "patternId", "closureConditions", "settlementRequirements"],
+      "properties": {
+        "artifactRef": { "type": "string", "minLength": 1 },
+        "patternId": { "type": "string", "minLength": 1 },
+        "closureConditions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "settlementRequirements": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "topologyBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agentArchitectureRef",
+        "agentSwarmRef",
+        "swarmAgentArchitectureRef",
+        "aggregationOwnerRoleId"
+      ],
+      "properties": {
+        "agentArchitectureRef": { "type": "string", "minLength": 1 },
+        "agentSwarmRef": { "type": ["string", "null"], "minLength": 1 },
+        "swarmAgentArchitectureRef": { "type": ["string", "null"], "minLength": 1 },
+        "aggregationOwnerRoleId": { "type": "string", "minLength": 1 }
+      }
+    },
+    "topologySelectionDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "requestRevision",
+        "selectedMode",
+        "targetScope",
+        "topologyRequirement",
+        "routeDecisionSha256",
+        "topologyRequirementDecisionSha256",
+        "workflowPatternId",
+        "coordinationPolicyRef",
+        "status",
+        "selectedAgentArchitectureRef",
+        "selectedAgentSwarmRef",
+        "requiredResponsibilityClasses",
+        "rejectedPairs",
+        "authorityEffect"
+      ],
+      "properties": {
+        "kind": { "const": "agent-execution-topology-selection-decision/v1" },
+        "requestRevision": { "type": "string", "minLength": 1 },
+        "selectedMode": { "enum": ["single_task", "loop", "orchestration"] },
+        "targetScope": { "enum": ["effective_primary", "segment"] },
+        "topologyRequirement": { "enum": ["architecture_only", "architecture_and_swarm"] },
+        "routeDecisionSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "topologyRequirementDecisionSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "workflowPatternId": { "type": "string", "minLength": 1 },
+        "coordinationPolicyRef": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["selected", "hold"] },
+        "selectedAgentArchitectureRef": { "type": ["string", "null"], "minLength": 1 },
+        "selectedAgentSwarmRef": { "type": ["string", "null"], "minLength": 1 },
+        "requiredResponsibilityClasses": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "rejectedPairs": { "type": "array" },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "participants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "roleId",
+          "selected",
+          "qualified",
+          "available",
+          "parentRoleId",
+          "responsibilityClasses"
+        ],
+        "properties": {
+          "roleId": { "type": "string", "minLength": 1 },
+          "selected": { "type": "boolean" },
+          "qualified": { "type": "boolean" },
+          "available": { "type": "boolean" },
+          "parentRoleId": { "type": ["string", "null"] },
+          "responsibilityClasses": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "workShape": { "type": "object" },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxConcurrency", "maxRounds", "maxDepth"],
+      "properties": {
+        "maxConcurrency": { "type": "integer", "minimum": 1 },
+        "maxRounds": { "type": "integer", "minimum": 1 },
+        "maxDepth": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "signals": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

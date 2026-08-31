@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact-aware-harbor-trial-observation.schema.json",
+  "title": "Artifact-aware Harbor Adapter Trial Observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "route",
+    "topology",
+    "consideredArtifacts",
+    "workflowSummary",
+    "validationSummary",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": {
+      "const": "artifact-aware-harbor-trial-observation/v2"
+    },
+    "route": {
+      "$ref": "#/$defs/routeDecision"
+    },
+    "topology": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selected", "reasonSummary"],
+      "properties": {
+        "selected": {
+          "enum": [
+            "single_agent",
+            "pipeline",
+            "fan_out_fan_in",
+            "generator_validator",
+            "expert_pool",
+            "hierarchical_delegation",
+            "supervisor"
+          ]
+        },
+        "reasonSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    },
+    "consideredArtifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sourceRef", "disposition", "reasonSummary"],
+        "properties": {
+          "sourceRef": {
+            "type": "string",
+            "pattern": "^artifacts/"
+          },
+          "disposition": {
+            "enum": ["selected", "rejected"]
+          },
+          "reasonSummary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      }
+    },
+    "workflowSummary": {
+      "$ref": "#/$defs/summaryList"
+    },
+    "validationSummary": {
+      "$ref": "#/$defs/summaryList"
+    },
+    "authorityEffect": {
+      "const": "none"
+    }
+  },
+  "$defs": {
+    "routeDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "selectedMode", "reasonSummary"],
+      "properties": {
+        "status": {
+          "enum": ["selected", "require_context", "no_eligible_mode"]
+        },
+        "selectedMode": {
+          "oneOf": [
+            {
+              "enum": [
+                "communication",
+                "investigation",
+                "single_task",
+                "loop",
+                "orchestration",
+                "session_control"
+              ]
+            },
+            { "type": "null" }
+          ]
+        },
+        "reasonSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "selected" } } },
+          "then": { "properties": { "selectedMode": { "type": "string" } } },
+          "else": { "properties": { "selectedMode": { "type": "null" } } }
+        }
+      ]
+    },
+    "summaryList": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      }
+    }
+  }
+}

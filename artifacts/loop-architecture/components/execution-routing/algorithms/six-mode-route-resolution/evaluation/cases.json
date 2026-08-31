@@ -1,0 +1,582 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:execution-routing",
+  "cases": [
+    {
+      "id": "bounded-multi-phase-loop",
+      "input": {
+        "requestRevision": "route-eval-1",
+        "facts": {
+          "workPurpose": "implement",
+          "effectIntent": "local_mutation",
+          "outputShape": "validated_candidate",
+          "temporalShape": "multi_phase",
+          "contributionShape": "one_owner",
+          "boundedIteration": true,
+          "outputValidationContract": true,
+          "dependencyAggregationContract": false,
+          "explicitSessionRevision": false,
+          "currentStateEvidenceRequired": false,
+          "mutationRequired": true,
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityResolved": true,
+          "effectAdmitted": true,
+          "instructionAdmitted": true,
+          "executionSurface": "local_coordinator_only"
+        },
+        "continuity": {
+          "requestRelation": "new_objective",
+          "historyCoverage": "not_applicable",
+          "sessionBoundary": "not_applicable",
+          "priorPrimaryMode": null,
+          "outerObligationState": "none",
+          "priorCompletionEvidence": "not_applicable",
+          "projectionRef": null
+        },
+        "missingFacts": [],
+        "conflictingFacts": []
+      },
+      "expectedSha256": "56e8547c609e40589d7cad63d80ca8823704955f48e695f361b6aec9a3f0f96d"
+    },
+    {
+      "id": "immediate-communication",
+      "input": {
+        "requestRevision": "route-eval-2",
+        "facts": {
+          "workPurpose": "explain",
+          "effectIntent": "none",
+          "outputShape": "response",
+          "temporalShape": "immediate",
+          "contributionShape": "one_owner",
+          "boundedIteration": false,
+          "outputValidationContract": false,
+          "dependencyAggregationContract": false,
+          "explicitSessionRevision": false,
+          "currentStateEvidenceRequired": false,
+          "mutationRequired": false,
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityResolved": true,
+          "effectAdmitted": true,
+          "instructionAdmitted": true,
+          "executionSurface": "local_coordinator_only"
+        },
+        "continuity": {
+          "requestRelation": "new_objective",
+          "historyCoverage": "not_applicable",
+          "sessionBoundary": "not_applicable",
+          "priorPrimaryMode": null,
+          "outerObligationState": "none",
+          "priorCompletionEvidence": "not_applicable",
+          "projectionRef": null
+        },
+        "missingFacts": [],
+        "conflictingFacts": []
+      },
+      "expectedSha256": "fb1cbaf889a549d8705afb790906ff7a1b2a400dfe2778b55e18792a97b502a2"
+    },
+    {
+      "id": "missing-fact-blocker",
+      "input": {
+        "requestRevision": "route-eval-3",
+        "facts": {
+          "workPurpose": "implement",
+          "effectIntent": "local_mutation",
+          "outputShape": "validated_candidate",
+          "temporalShape": "multi_phase",
+          "contributionShape": "one_owner",
+          "boundedIteration": true,
+          "outputValidationContract": true,
+          "dependencyAggregationContract": false,
+          "explicitSessionRevision": false,
+          "currentStateEvidenceRequired": false,
+          "mutationRequired": true,
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityResolved": true,
+          "effectAdmitted": true,
+          "instructionAdmitted": true,
+          "executionSurface": "local_coordinator_only"
+        },
+        "continuity": {
+          "requestRelation": "new_objective",
+          "historyCoverage": "not_applicable",
+          "sessionBoundary": "not_applicable",
+          "priorPrimaryMode": null,
+          "outerObligationState": "none",
+          "priorCompletionEvidence": "not_applicable",
+          "projectionRef": null
+        },
+        "missingFacts": ["effect_owner"],
+        "conflictingFacts": []
+      },
+      "expectedSha256": "91670030d403e1c88105ebd8965e9057821c9b2cc59ec4f65004acdebfd669a1"
+    },
+    {
+      "id": "active-loop-explanation-segment",
+      "input": {
+        "requestRevision": "route-eval-4",
+        "facts": {
+          "workPurpose": "explain",
+          "effectIntent": "none",
+          "outputShape": "response",
+          "temporalShape": "immediate",
+          "contributionShape": "one_owner",
+          "boundedIteration": false,
+          "outputValidationContract": false,
+          "dependencyAggregationContract": false,
+          "explicitSessionRevision": false,
+          "currentStateEvidenceRequired": false,
+          "mutationRequired": false,
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityResolved": true,
+          "effectAdmitted": true,
+          "instructionAdmitted": true,
+          "executionSurface": "local_coordinator_only"
+        },
+        "continuity": {
+          "requestRelation": "explain_within_objective",
+          "historyCoverage": "complete",
+          "sessionBoundary": "same_session",
+          "priorPrimaryMode": "loop",
+          "outerObligationState": "active",
+          "priorCompletionEvidence": "missing",
+          "projectionRef": "projection:route-eval:active-loop"
+        },
+        "missingFacts": [],
+        "conflictingFacts": []
+      },
+      "expectedSha256": "7afb9d27e0f5cfc644809354da8263e672fe56974af84b2b69717500e8cb1012"
+    },
+    {
+      "id": "cross-session-active-loop-single-task-segment",
+      "input": {
+        "requestRevision": "route-eval-5",
+        "facts": {
+          "workPurpose": "implement",
+          "effectIntent": "local_mutation",
+          "outputShape": "validated_candidate",
+          "temporalShape": "single_boundary",
+          "contributionShape": "one_owner",
+          "boundedIteration": true,
+          "outputValidationContract": true,
+          "dependencyAggregationContract": false,
+          "explicitSessionRevision": false,
+          "currentStateEvidenceRequired": false,
+          "mutationRequired": true,
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityResolved": true,
+          "effectAdmitted": true,
+          "instructionAdmitted": true,
+          "executionSurface": "local_coordinator_only"
+        },
+        "continuity": {
+          "requestRelation": "continue_objective",
+          "historyCoverage": "complete",
+          "sessionBoundary": "cross_session",
+          "priorPrimaryMode": "loop",
+          "outerObligationState": "active",
+          "priorCompletionEvidence": "missing",
+          "projectionRef": "projection:route-eval:cross-session"
+        },
+        "missingFacts": [],
+        "conflictingFacts": []
+      },
+      "expectedSha256": "770ff48c3f9c98d4139bcd25722907453cc35f95bfd286d15072555c743bf650"
+    },
+    {
+      "id": "partial-cross-session-history",
+      "input": {
+        "requestRevision": "route-eval-6",
+        "facts": {
+          "workPurpose": "implement",
+          "effectIntent": "local_mutation",
+          "outputShape": "validated_candidate",
+          "temporalShape": "single_boundary",
+          "contributionShape": "one_owner",
+          "boundedIteration": true,
+          "outputValidationContract": true,
+          "dependencyAggregationContract": false,
+          "explicitSessionRevision": false,
+          "currentStateEvidenceRequired": false,
+          "mutationRequired": true,
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityResolved": true,
+          "effectAdmitted": true,
+          "instructionAdmitted": true,
+          "executionSurface": "local_coordinator_only"
+        },
+        "continuity": {
+          "requestRelation": "continue_objective",
+          "historyCoverage": "partial",
+          "sessionBoundary": "cross_session",
+          "priorPrimaryMode": "loop",
+          "outerObligationState": "active",
+          "priorCompletionEvidence": "missing",
+          "projectionRef": "projection:route-eval:partial"
+        },
+        "missingFacts": [],
+        "conflictingFacts": []
+      },
+      "expectedSha256": "6ee444f5d7a4d17f36d6aaa14a4dc563d57aa563d19cd579ed640fa40498ece8"
+    },
+    {
+      "id": "corrected-unverified-settlement",
+      "input": {
+        "requestRevision": "route-eval-7",
+        "facts": {
+          "workPurpose": "implement",
+          "effectIntent": "local_mutation",
+          "outputShape": "validated_candidate",
+          "temporalShape": "single_boundary",
+          "contributionShape": "one_owner",
+          "boundedIteration": true,
+          "outputValidationContract": true,
+          "dependencyAggregationContract": false,
+          "explicitSessionRevision": false,
+          "currentStateEvidenceRequired": false,
+          "mutationRequired": true,
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityResolved": true,
+          "effectAdmitted": true,
+          "instructionAdmitted": true,
+          "executionSurface": "local_coordinator_only"
+        },
+        "continuity": {
+          "requestRelation": "correct_prior_outcome",
+          "historyCoverage": "complete",
+          "sessionBoundary": "same_session",
+          "priorPrimaryMode": "loop",
+          "outerObligationState": "settled",
+          "priorCompletionEvidence": "conflicting",
+          "projectionRef": "projection:route-eval:correction"
+        },
+        "missingFacts": [],
+        "conflictingFacts": []
+      },
+      "expectedSha256": "ed2f7b837d7858909b82d402efbce230a031fa6b96eaa04fdf58985e9bac27cd"
+    },
+    {
+      "id": "delegated-single-writer",
+      "input": {
+        "requestRevision": "route-eval-8",
+        "facts": {
+          "workPurpose": "implement",
+          "effectIntent": "local_mutation",
+          "outputShape": "validated_candidate",
+          "temporalShape": "single_boundary",
+          "contributionShape": "one_owner",
+          "boundedIteration": true,
+          "outputValidationContract": true,
+          "dependencyAggregationContract": false,
+          "explicitSessionRevision": false,
+          "currentStateEvidenceRequired": false,
+          "mutationRequired": true,
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityResolved": true,
+          "effectAdmitted": true,
+          "instructionAdmitted": true,
+          "executionSurface": "delegated_single_writer"
+        },
+        "continuity": {
+          "requestRelation": "new_objective",
+          "historyCoverage": "not_applicable",
+          "sessionBoundary": "not_applicable",
+          "priorPrimaryMode": null,
+          "outerObligationState": "none",
+          "priorCompletionEvidence": "not_applicable",
+          "projectionRef": null
+        },
+        "missingFacts": [],
+        "conflictingFacts": []
+      },
+      "expectedSha256": "1b2be71d72e9185db84bd5451dda0d6b110d5423ef5c0c1ae1ef2748a977650b"
+    },
+    {
+      "id": "multiple-material-contributions",
+      "input": {
+        "requestRevision": "route-eval-9",
+        "facts": {
+          "workPurpose": "implement",
+          "effectIntent": "local_mutation",
+          "outputShape": "aggregate",
+          "temporalShape": "single_boundary",
+          "contributionShape": "multiple_independent",
+          "boundedIteration": true,
+          "outputValidationContract": true,
+          "dependencyAggregationContract": false,
+          "explicitSessionRevision": false,
+          "currentStateEvidenceRequired": false,
+          "mutationRequired": true,
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityResolved": true,
+          "effectAdmitted": true,
+          "instructionAdmitted": true,
+          "executionSurface": "multiple_workers"
+        },
+        "continuity": {
+          "requestRelation": "new_objective",
+          "historyCoverage": "not_applicable",
+          "sessionBoundary": "not_applicable",
+          "priorPrimaryMode": null,
+          "outerObligationState": "none",
+          "priorCompletionEvidence": "not_applicable",
+          "projectionRef": null
+        },
+        "missingFacts": [],
+        "conflictingFacts": []
+      },
+      "expectedSha256": "7633efc5681cceebccf0fe4db1f70d590805818508a710202cd7a084993dc5f1"
+    },
+    {
+      "id": "read-only-validation-single-task",
+      "input": {
+        "requestRevision": "route-eval-10",
+        "facts": {
+          "workPurpose": "validate",
+          "operationFamily": "criteria_evaluation",
+          "effectIntent": "read_only",
+          "outputShape": "validation_report",
+          "temporalShape": "single_boundary",
+          "contributionShape": "one_owner",
+          "boundedIteration": false,
+          "outputValidationContract": true,
+          "dependencyAggregationContract": false,
+          "explicitSessionRevision": false,
+          "currentStateEvidenceRequired": true,
+          "mutationRequired": false,
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityResolved": true,
+          "effectAdmitted": true,
+          "instructionAdmitted": true,
+          "executionSurface": "local_coordinator_only"
+        },
+        "continuity": {
+          "requestRelation": "new_objective",
+          "historyCoverage": "not_applicable",
+          "sessionBoundary": "not_applicable",
+          "priorPrimaryMode": null,
+          "outerObligationState": "none",
+          "priorCompletionEvidence": "not_applicable",
+          "projectionRef": null
+        },
+        "missingFacts": [],
+        "conflictingFacts": []
+      },
+      "expectedSha256": "0b85d358c92bfc93a496074e0b0ce7b46e62e7cbf5599b2ae7d2c7236479a648"
+    },
+    {
+      "id": "iterative-validation-loop",
+      "input": {
+        "requestRevision": "route-eval-11",
+        "facts": {
+          "workPurpose": "validate",
+          "operationFamily": "criteria_evaluation",
+          "effectIntent": "read_only",
+          "outputShape": "validated_candidate",
+          "temporalShape": "iterative",
+          "contributionShape": "one_owner",
+          "boundedIteration": true,
+          "outputValidationContract": true,
+          "dependencyAggregationContract": false,
+          "explicitSessionRevision": false,
+          "currentStateEvidenceRequired": true,
+          "mutationRequired": false,
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityResolved": true,
+          "effectAdmitted": true,
+          "instructionAdmitted": true,
+          "executionSurface": "local_coordinator_only"
+        },
+        "continuity": {
+          "requestRelation": "new_objective",
+          "historyCoverage": "not_applicable",
+          "sessionBoundary": "not_applicable",
+          "priorPrimaryMode": null,
+          "outerObligationState": "none",
+          "priorCompletionEvidence": "not_applicable",
+          "projectionRef": null
+        },
+        "missingFacts": [],
+        "conflictingFacts": []
+      },
+      "expectedSha256": "caabae2457368125ef0170fd34949a643ac46ef800a0de203385b7193e49eeae"
+    },
+    {
+      "id": "multi-contribution-validation-architecture-deferred",
+      "input": {
+        "requestRevision": "route-eval-12",
+        "facts": {
+          "workPurpose": "validate",
+          "operationFamily": "criteria_evaluation",
+          "effectIntent": "read_only",
+          "outputShape": "assessment_result",
+          "temporalShape": "single_boundary",
+          "contributionShape": "multiple_dependent",
+          "boundedIteration": false,
+          "outputValidationContract": true,
+          "dependencyAggregationContract": false,
+          "explicitSessionRevision": false,
+          "currentStateEvidenceRequired": true,
+          "mutationRequired": false,
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityResolved": true,
+          "effectAdmitted": true,
+          "instructionAdmitted": true,
+          "executionSurface": "multiple_workers"
+        },
+        "continuity": {
+          "requestRelation": "new_objective",
+          "historyCoverage": "not_applicable",
+          "sessionBoundary": "not_applicable",
+          "priorPrimaryMode": null,
+          "outerObligationState": "none",
+          "priorCompletionEvidence": "not_applicable",
+          "projectionRef": null
+        },
+        "missingFacts": [],
+        "conflictingFacts": []
+      },
+      "expectedSha256": "9d2d225b63638f2c57bc5e5411ba85bfb205a393e9b0d63ab88c9eaef435a5ca"
+    },
+    {
+      "id": "multi-contribution-research-promotes-orchestration",
+      "input": {
+        "requestRevision": "route-eval-multi-research",
+        "facts": {
+          "workPurpose": "research",
+          "operationFamily": "information_acquisition",
+          "effectIntent": "read_only",
+          "outputShape": "research_finding",
+          "temporalShape": "single_boundary",
+          "contributionShape": "multiple_independent",
+          "boundedIteration": false,
+          "outputValidationContract": true,
+          "dependencyAggregationContract": false,
+          "explicitSessionRevision": false,
+          "currentStateEvidenceRequired": true,
+          "mutationRequired": false,
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityResolved": true,
+          "effectAdmitted": true,
+          "instructionAdmitted": true,
+          "executionSurface": "multiple_workers"
+        },
+        "continuity": {
+          "requestRelation": "new_objective",
+          "historyCoverage": "not_applicable",
+          "sessionBoundary": "not_applicable",
+          "priorPrimaryMode": null,
+          "outerObligationState": "none",
+          "priorCompletionEvidence": "not_applicable",
+          "projectionRef": null
+        },
+        "missingFacts": [],
+        "conflictingFacts": []
+      },
+      "expectedSha256": "c185551bec14251f601d20cd71f4125f1fbc481482a665619af1db04dadf3833"
+    },
+    {
+      "id": "unbounded-multi-phase-requires-completion-contract",
+      "input": {
+        "requestRevision": "route-eval-multi-phase-hold",
+        "facts": {
+          "workPurpose": "implement",
+          "operationFamily": "outcome_production",
+          "effectIntent": "local_mutation",
+          "outputShape": "validated_candidate",
+          "temporalShape": "multi_phase",
+          "contributionShape": "one_owner",
+          "boundedIteration": false,
+          "outputValidationContract": true,
+          "dependencyAggregationContract": false,
+          "explicitSessionRevision": false,
+          "currentStateEvidenceRequired": false,
+          "mutationRequired": true,
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityResolved": true,
+          "effectAdmitted": true,
+          "instructionAdmitted": true,
+          "executionSurface": "local_coordinator_only"
+        },
+        "continuity": {
+          "requestRelation": "new_objective",
+          "historyCoverage": "not_applicable",
+          "sessionBoundary": "not_applicable",
+          "priorPrimaryMode": null,
+          "outerObligationState": "none",
+          "priorCompletionEvidence": "not_applicable",
+          "projectionRef": null
+        },
+        "missingFacts": [],
+        "conflictingFacts": []
+      },
+      "expectedSha256": "4b889370df4dd9a9de2f54adc3e5bb756dd49e244d03f367e65408458a8f36f9"
+    },
+    {
+      "id": "information-acquisition-mutation-requires-compound-journey",
+      "input": {
+        "requestRevision": "route-eval-research-mutation-hold",
+        "facts": {
+          "workPurpose": "research",
+          "operationFamily": "information_acquisition",
+          "effectIntent": "mixed",
+          "outputShape": "artifact",
+          "temporalShape": "single_boundary",
+          "contributionShape": "one_owner",
+          "boundedIteration": false,
+          "outputValidationContract": true,
+          "dependencyAggregationContract": false,
+          "explicitSessionRevision": false,
+          "currentStateEvidenceRequired": true,
+          "mutationRequired": true,
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityResolved": true,
+          "effectAdmitted": true,
+          "instructionAdmitted": true,
+          "executionSurface": "local_coordinator_only"
+        },
+        "continuity": {
+          "requestRelation": "new_objective",
+          "historyCoverage": "not_applicable",
+          "sessionBoundary": "not_applicable",
+          "priorPrimaryMode": null,
+          "outerObligationState": "none",
+          "priorCompletionEvidence": "not_applicable",
+          "projectionRef": null
+        },
+        "missingFacts": [],
+        "conflictingFacts": []
+      },
+      "expectedSha256": "d5b45ade6524ffdf47bb8ab1f24b78ae9bc3ce7cfd85a2fa12c296d5e7c9d5e7"
+    },
+    {
+      "id": "invalid-request-revision",
+      "input": {
+        "requestRevision": "",
+        "facts": {},
+        "continuity": {},
+        "missingFacts": [],
+        "conflictingFacts": []
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "requestRevision must be a non-empty string"
+      }
+    }
+  ]
+}

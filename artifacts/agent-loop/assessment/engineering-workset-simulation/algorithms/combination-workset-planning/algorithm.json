@@ -1,0 +1,28 @@
+{
+  "kind": "deterministic-algorithm-specification/v1",
+  "algorithmId": "engineering-workset-combination-planning/v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "inputContract": "engineering-workset-combination-plan-request/v1",
+  "outputContract": "engineering-workset-combination-plan/v1",
+  "decisionOrder": [
+    "validate_exact_six_modes_and_six_patterns",
+    "validate_injected_subject_swarm_compatibility",
+    "form_complete_cartesian_product",
+    "classify_no_topology_before_swarm_compatibility",
+    "classify_exact_mode_pattern_swarm_pair",
+    "separate_coverage_stimulus_from_candidate_subject_binding",
+    "assign_one_of_five_neutral_population_shards_without_route_effect",
+    "emit_stable_units_and_coverage_counts"
+  ],
+  "invariants": [
+    "every mode pattern and subject Swarm combination appears exactly once",
+    "controller topology is never counted as subject topology",
+    "unsupported combinations remain negative Workset evidence",
+    "eligible means candidate compatibility not selection or operation",
+    "a lane identity is scheduling metadata and never preselects a mode pattern Architecture or Swarm",
+    "every neutral lane receives coverage units from all six modes",
+    "no-topology and incompatible units expose Architecture Swarm and policy references only as coverage stimuli",
+    "no unit creates authority runtime acceptance or source effect"
+  ]
+}

@@ -1,0 +1,107 @@
+schema: harness-loop/v1
+id: session-handoff-resume
+purposeClass: work
+status: report_only
+
+planMatching:
+  pathHints:
+    - artifacts/loop-architecture
+    - artifacts/agent-loop/work
+    - .collab/memory
+  titleHints:
+    - Resume Capsule
+    - Session Handoff
+    - New Session Retry
+    - 세션 인계
+    - 새 세션 재시도
+  sourceSectionHints:
+    - Checkpoint
+    - Handoff
+    - Recovery
+    - Resume
+
+frameworkRefs:
+  - artifacts/loop-architecture
+  - artifacts/agent-loop/work/session-handoff-resume
+
+entrypoint:
+  structure: artifacts/agent-loop/work/session-handoff-resume/session-handoff-resume-governance-structure.md
+  skill: artifacts/agent-loop/work/session-handoff-resume/skill/session-handoff-resume-loop-operation/SKILL.md
+
+fixedAgents: []
+
+agentComposition:
+  frameworkCatalogRef: artifacts/agents/spec/policy/agent-responsibility.policy.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: coordination_only
+  projectSources:
+    - artifacts/agents/engineering
+    - artifacts/agents/refactor
+  bindings:
+    - agentId: source-handoff-coordinator
+      responsibilityClass: orchestrator
+      sourceLayer: framework_default
+      activation: dynamic
+      authorityMode: coordination_only
+      outcomeContract: immutable-capsule-offered-with-source-ownership-retained
+      outputContract: sealed-session-handoff-capsule
+      decisionScopes: [checkpoint_selection, capsule_sealing, handoff_offer, source_pause]
+      nonAuthority: [target_acceptance, implicit_claim_release, target_resume]
+      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 2, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [lifecycle_divergence, ambiguous_ownership, unknown_external_outcome]
+    - agentId: target-resume-coordinator
+      responsibilityClass: integration_owner
+      sourceLayer: framework_default
+      activation: conditional
+      authorityMode: coordination_and_integration
+      outcomeContract: exact-capsule-accepted-transferred-and-resumed
+      outputContract: session-handoff-acceptance-and-resume-record
+      parentAgentId: source-handoff-coordinator
+      validatorAgentId: quality-reviewer
+      decisionScopes: [capsule_acceptance, claim_reacquisition, retry_lineage, resume]
+      nonAuthority: [source-history-rewrite, undeclared_scope_widening, human_gate_bypass]
+      delegationPolicy:
+        { allowed: true, maxDepth: 1, maxChildren: 2, selfClaim: ready_unclaimed_only }
+      commitBoundary: none
+      escalationTriggers: [capsule_stale, claim_conflict, external_control_plane_divergence]
+    - agentId: quality-reviewer
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/quality-reviewer.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: digest-freshness-ownership-and-lineage-validated
+      outputContract: session-handoff-validation-report
+      parentAgentId: target-resume-coordinator
+      decisionScopes: [digest_validation, freshness_validation, lifecycle_validation, resume_gate]
+      nonAuthority: [capsule_mutation, claim_transfer, dispatch_resume]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [validation_failure, evidence_missing, retry_duplication]
+  humanGates:
+    - canonical_lifecycle_divergence
+    - destructive_operation
+    - public_contract_break
+    - data_migration
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+
+handoffModes:
+  default: full_ownership_transfer
+  allowed: [full_ownership_transfer, supervised_continuation]
+
+outputs:
+  expected:
+    - sealed digest-bound Resume Capsule
+    - explicit target acceptance or closed rejection
+    - source and target ownership settlement
+    - canonical lifecycle and external control-plane reconciliation
+    - retry lineage preserving accepted work
+    - target run and recovery epoch
+    - report-only resume decision and residual risk
+
+toolBindings:
+  reportOnly:
+    - artifacts/agent-loop/work/session-handoff-resume/scripts/check_session_handoff.py
+    - artifacts/agent-loop/work/session-handoff-resume/scripts/check_work_history_contract.py

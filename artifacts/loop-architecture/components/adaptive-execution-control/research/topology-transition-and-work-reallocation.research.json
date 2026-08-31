@@ -1,0 +1,125 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/adaptive-execution-control/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Trace material-change, topology compatibility, assignment matching, bound quality-obligation continuity, in-flight ownership, and authority limits to a deterministic transition candidate.",
+  "sources": [
+    {
+      "id": "source:adaptation:transition-governance",
+      "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/adaptive-agent-architecture-transition/contract.md",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "material changes require successor-only topology decisions",
+        "prior assignments and resources must be reconciled before transition"
+      ],
+      "limitations": ["governance does not perform matching or runtime effects"]
+    },
+    {
+      "id": "source:adaptation:orchestration-research",
+      "ref": "artifacts/knowledge/sources/agent-workflow-orchestration-transition-and-reallocation.md",
+      "role": "implementation_method",
+      "extractedFacts": [
+        "maximum bipartite matching can maximize compatible coverage",
+        "work stealing assumptions do not transfer authority to agent work"
+      ],
+      "limitations": ["matching does not prove competence correctness priority or fairness"]
+    },
+    {
+      "id": "source:adaptation:graph-algorithms",
+      "ref": "artifacts/knowledge/sources/work-coordination-graph-algorithms.md",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "capability bipartite graphs expose feasible assignments and unmatched gaps",
+        "matching and reachability remain report-only projections"
+      ],
+      "limitations": ["graph feasibility does not create ownership or completion"]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "adaptation:require-compatible-successor",
+      "statement": "Require exact proposed Architecture Swarm Workflow-pattern and coordination-policy compatibility.",
+      "sourceIds": [
+        "source:adaptation:transition-governance",
+        "source:adaptation:orchestration-research"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["maximum-coverage-a", "maximum-coverage-b", "topology-mismatch-hold"]
+    },
+    {
+      "id": "adaptation:dispose-prior-topology",
+      "statement": "Require prior topology settlement hold or explicit retention before a successor becomes ready.",
+      "sourceIds": [
+        "source:adaptation:transition-governance",
+        "source:adaptation:graph-algorithms"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["prior-working-hold", "in-flight-retained"]
+    },
+    {
+      "id": "adaptation:bind-qualified-topology-evidence",
+      "statement": "Require same-revision Architecture and Swarm descriptor digests, qualification-receipt digests, and operation-capability evidence before computing a successor allocation.",
+      "sourceIds": [
+        "source:adaptation:transition-governance",
+        "source:adaptation:orchestration-research"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["maximum-coverage-a", "maximum-coverage-b"]
+    },
+    {
+      "id": "adaptation:maximize-compatible-coverage",
+      "statement": "Use deterministic maximum-cardinality capability matching with finite role capacity and explicit unmatched work.",
+      "sourceIds": [
+        "source:adaptation:orchestration-research",
+        "source:adaptation:graph-algorithms"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["maximum-coverage-a", "maximum-coverage-b", "capacity-gap-hold"]
+    },
+    {
+      "id": "adaptation:protect-owned-work",
+      "statement": "Never reallocate in-flight or completed work and keep transition matching non-authoritative.",
+      "sourceIds": [
+        "source:adaptation:transition-governance",
+        "source:adaptation:orchestration-research"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "in-flight-retained",
+        "unchanged-fingerprint",
+        "prior-working-hold",
+        "invalid-role-capacity"
+      ]
+    },
+    {
+      "id": "adaptation:preserve-bound-obligations",
+      "statement": "Preserve exact observable quality-obligation refs when work remains owned or is reallocated to a compatible successor role.",
+      "sourceIds": [
+        "source:adaptation:transition-governance",
+        "source:adaptation:graph-algorithms"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["quality-obligation-reallocation"]
+    }
+  ],
+  "unresolvedQuestions": [
+    "Fairness latency and provider-specific preemption require runtime observations and separate acceptance criteria."
+  ],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

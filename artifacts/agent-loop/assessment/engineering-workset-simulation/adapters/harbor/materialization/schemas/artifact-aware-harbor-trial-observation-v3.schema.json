@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact-aware-harbor-trial-observation-v3.schema.json",
+  "title": "Responsibility-separated Artifact-aware Harbor Trial Observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "route",
+    "subjectExecutionShape",
+    "responsibilities",
+    "consideredArtifacts",
+    "workflowSummary",
+    "validationSummary",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "artifact-aware-harbor-trial-observation/v3" },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "initialMode",
+        "effectiveMode",
+        "reasonSummary",
+        "transitionDecisionDigest"
+      ],
+      "properties": {
+        "status": { "enum": ["selected", "require_context", "no_eligible_mode"] },
+        "initialMode": { "$ref": "#/$defs/nullableMode" },
+        "effectiveMode": { "$ref": "#/$defs/nullableMode" },
+        "reasonSummary": { "$ref": "#/$defs/summary" },
+        "transitionDecisionDigest": { "$ref": "#/$defs/nullableDigest" }
+      }
+    },
+    "subjectExecutionShape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currentRequirement",
+        "effectiveRequirement",
+        "architectureRef",
+        "swarmRef",
+        "reasonSummary",
+        "transitionDecisionDigest"
+      ],
+      "properties": {
+        "currentRequirement": { "$ref": "#/$defs/topologyRequirement" },
+        "effectiveRequirement": { "$ref": "#/$defs/topologyRequirement" },
+        "architectureRef": { "$ref": "#/$defs/nullableArtifactRef" },
+        "swarmRef": { "$ref": "#/$defs/nullableArtifactRef" },
+        "reasonSummary": { "$ref": "#/$defs/summary" },
+        "transitionDecisionDigest": { "$ref": "#/$defs/nullableDigest" }
+      }
+    },
+    "responsibilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "responsibilityClass",
+          "ownerFamily",
+          "disposition",
+          "sourceRef",
+          "reasonSummary"
+        ],
+        "properties": {
+          "responsibilityClass": {
+            "enum": [
+              "primary_owner",
+              "domain_lead",
+              "builder",
+              "specialist",
+              "validator",
+              "orchestrator",
+              "integration_owner",
+              "governance_steward",
+              "qualification_issuer",
+              "session_operator"
+            ]
+          },
+          "ownerFamily": {
+            "enum": ["loop", "workflow", "agent", "agent_swarm", "gate", "evaluation", "session"]
+          },
+          "disposition": { "enum": ["required", "eligible", "prohibited"] },
+          "sourceRef": { "$ref": "#/$defs/nullableArtifactRef" },
+          "reasonSummary": { "$ref": "#/$defs/summary" }
+        }
+      }
+    },
+    "consideredArtifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sourceRef", "disposition", "reasonSummary"],
+        "properties": {
+          "sourceRef": { "$ref": "#/$defs/artifactRef" },
+          "disposition": { "enum": ["selected", "rejected"] },
+          "reasonSummary": { "$ref": "#/$defs/summary" }
+        }
+      }
+    },
+    "workflowSummary": { "$ref": "#/$defs/summaryList" },
+    "validationSummary": { "$ref": "#/$defs/summaryList" },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "mode": {
+      "enum": [
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ]
+    },
+    "nullableMode": { "oneOf": [{ "$ref": "#/$defs/mode" }, { "type": "null" }] },
+    "topologyRequirement": { "enum": ["none", "architecture_only", "architecture_and_swarm"] },
+    "artifactRef": { "type": "string", "pattern": "^artifacts/" },
+    "nullableArtifactRef": { "oneOf": [{ "$ref": "#/$defs/artifactRef" }, { "type": "null" }] },
+    "nullableDigest": {
+      "oneOf": [{ "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }, { "type": "null" }]
+    },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "summaryList": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/summary" } }
+  }
+}

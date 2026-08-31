@@ -104,8 +104,9 @@ orchestration
               -> communication
 ```
 
-The outer mode retains completion, ownership, authority, fan-in, and settlement
-responsibility. `session_control` is outside this containment chain and may only
+The outer mode retains completion, ownership, authority, architecture-specific
+contribution composition, and settlement responsibility. `session_control` is
+outside this containment chain and may only
 freeze a named primary mode at a checkpoint and return to that saved mode.
 Use an explicit outer-obligation action: preserve it, activate a new bounded
 task-or-higher obligation, settle it with mode-specific completion evidence, or
@@ -131,18 +132,18 @@ post-turn reconciliation, apply the noncompensatory composition rubric. A
 missing, conflicting, or failed structural, containment, outer-obligation,
 authority, document, memory/provenance, or privacy component cannot be offset by
 an aggregate score. The report-only machine contract is the
-[AI execution mode composition contract](../../../artifacts/loop-architecture/package/ai-execution-mode-composition-contract/README.md).
+[AI execution mode composition contract](../../../artifacts/agent-loop/meta/mode-aware-prompt-assistance/mode-composition/contract.md).
 
 ## Six-Mode Routing Matrix
 
-| Execution mode    | Primary work goal                                         | Minimum positive facts                                                                | Escalation or unresolved signals                                                  | Typical architecture candidates                         |
-| ----------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `communication`   | answer without current system or durable state            | no effect, direct response, immediate boundary, one owner                             | current-state lookup, workspace/session observation, durable output or effect     | none; optional ordered response pipeline only if real   |
-| `investigation`   | produce sourced read-only finding or decision             | read-only effect, evidence target, finding/decision output                            | mutation required, unbounded sources, material authority unknown                  | pipeline, fan-out/fan-in, expert selection              |
-| `single_task`     | create one bounded artifact or validated change           | exact target, one owner, output and validation contract, single boundary              | iteration, multiple material contributions, missing output/validation             | pipeline, expert selection, generator-validator         |
-| `loop`            | run one-owner bounded iteration, phase sequence, recovery | checkpoint, phase/revision bound, stop condition, one material contribution owner     | missing checkpoint/phase, unbounded iteration, required multi-contribution fan-in | pipeline, expert selection, generator-validator         |
-| `orchestration`   | aggregate multiple independent/dependent contributions    | at least two contributions, dependency shape, aggregation owner, capability/lifecycle | unknown completion capability, missing aggregation, write conflict or settlement  | all six patterns subject to distinct activation proof   |
-| `session_control` | observe or mutate one explicit session lifecycle          | session ref, action, expected revision for mutation, session capability and owner     | ambiguous session, stale revision, inferred workspace/external authority          | pipeline/expert/generator-validator only when justified |
+| Execution mode    | Primary work goal                                                                          | Minimum positive facts                                                            | Escalation or unresolved signals                                                                  | Typical architecture candidates                                         |
+| ----------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `communication`   | answer without current system or durable state                                             | no effect, direct response, immediate boundary, one owner                         | current-state lookup, workspace/session observation, durable output or effect                     | none; optional ordered response pipeline only if real                   |
+| `investigation`   | acquire information through research, collection, exploration, or unknown-cause inquiry    | information-acquisition family, read-only effect, bounded source/evidence target  | criteria evaluation, mutation required, unbounded sources, material authority unknown             | no execution topology; multiple material contributions promote          |
+| `single_task`     | produce one bounded artifact, decision, or criteria-evaluation result                      | exact target, one owner, output and validation contract, single boundary          | iteration, multiple material contributions, missing output/validation                             | pipeline, expert selection, generator-validator                         |
+| `loop`            | run one-owner bounded iteration, phase sequence, recovery, or repeated validation          | checkpoint, phase/revision bound, stop condition, one material contribution owner | missing checkpoint/phase, unbounded iteration, multiple material contributions                    | pipeline, expert selection, generator-validator                         |
+| `orchestration`   | coordinate multiple independent, dependent, dynamic, or multi-level material contributions | at least two contributions, contribution/dependency shape, capability/lifecycle   | unknown completion capability, incompatible architecture candidates, write conflict or settlement | all six patterns subject to distinct qualification and activation proof |
+| `session_control` | observe or mutate one explicit session lifecycle                                           | session ref, action, expected revision for mutation, session capability and owner | ambiguous session, stale revision, inferred workspace/external authority                          | no execution topology; multi-session work requires reassessment         |
 
 Precedence is structural, not a privilege ladder:
 `session_control -> orchestration -> loop -> single_task -> investigation -> communication`.
@@ -163,19 +164,24 @@ not fall through to a convenient lower mode.
 A direct response may set `architectureRequired: false`. A pattern name is only a
 selection hypothesis until its pattern-specific activation evidence exists.
 Selected, activated, completed, accepted, and converged remain separate states.
+In particular, `orchestration` does not imply `fan_out_fan_in`: routing emits
+only architecture-neutral contribution signals, after which Agentic
+Architecture qualifies the Workflow pattern, topology selection chooses a
+compatible Agent Architecture and Agent Swarm pair, and Agent Architecture
+Coordination applies the selected pattern-specific policy.
 
 ## Authority, Phase, And Ownership Gates
 
-| Gate                          | Owns                                                                      | Does not own                                                                |
-| ----------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| routing assessment            | structural mode/pattern candidate and missing-context evidence            | write, tool, session, external-effect, acceptance, or integration authority |
-| worktree settlement/preflight | current dirty ownership, writer topology, path/conflict claims            | task acceptance or Git delivery                                             |
-| phase contract                | entry, output, validation, retry, stop, transition evidence               | runtime authority or mutable phase state                                    |
-| instruction admission         | cross-contract readiness recommendation for an exact instruction          | effect permission or self-promotion                                         |
-| effect/authority owner        | exact allowed capability, target, scope, expiry, and approval             | routing quality or output acceptance                                        |
-| reviewer                      | findings and recommendation against an immutable subject                  | candidate mutation, risk acceptance, integration, or control activation     |
-| acceptance/integration owner  | exact acceptance or integration decision                                  | reviewer eligibility or runtime settlement                                  |
-| control-transition owner      | retain, revise, reject, or bounded promotion with rollback/reconciliation | automatic promotion from metrics or passing checks                          |
+| Gate                          | Owns                                                                         | Does not own                                                                          |
+| ----------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| routing assessment            | structural mode candidate, neutral contribution signals, and missing context | pattern selection, write, tool, session, effect, acceptance, or integration authority |
+| worktree settlement/preflight | current dirty ownership, writer topology, path/conflict claims               | task acceptance or Git delivery                                                       |
+| phase contract                | entry, output, validation, retry, stop, transition evidence                  | runtime authority or mutable phase state                                              |
+| instruction admission         | cross-contract readiness recommendation for an exact instruction             | effect permission or self-promotion                                                   |
+| effect/authority owner        | exact allowed capability, target, scope, expiry, and approval                | routing quality or output acceptance                                                  |
+| reviewer                      | findings and recommendation against an immutable subject                     | candidate mutation, risk acceptance, integration, or control activation               |
+| acceptance/integration owner  | exact acceptance or integration decision                                     | reviewer eligibility or runtime settlement                                            |
+| control-transition owner      | retain, revise, reject, or bounded promotion with rollback/reconciliation    | automatic promotion from metrics or passing checks                                    |
 
 Google SRE separates automated investigation from actuation, recommends least
 privilege, progressive authorization, circuit breakers, and dry-run capability;
@@ -241,7 +247,7 @@ negative outcome or attributable cost.
 | Chat Gateway application          | ingress translation and exactly-once report-only assessment invocation                        |
 | Chat Gateway adapters/composition | private trace/metric adapter, rollback switch, and module anti-corruption mapping             |
 | loop-architecture                 | provider-neutral routing, admission, pattern, review, observability, and transition contracts |
-| agent-review operation            | smallest viable read-only review topology and lossless finding fan-in                         |
+| agent-review operation            | smallest viable read-only review topology and architecture-conformant finding completion      |
 | assurance/control owners          | independent acceptance, residual risk, control disposition, rollback, and reconciliation      |
 
 ## Current Gap And Safe Introduction
@@ -252,7 +258,7 @@ negative outcome or attributable cost.
    effective route.
 2. The supplemental non-runtime plan may strengthen deterministic scope,
    corpus, review-mode, metric, privacy, and governance evidence through the
-   [Six-Mode Offline Evaluation Contract](../../../artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/README.md).
+   [Six-Mode Offline Evaluation Contract](../../../artifacts/agent-loop/assessment/engineering-evaluation/six-mode-offline-evaluation/contract.md).
    Its evidence is synthetic and cannot complete or activate a runtime phase.
 3. Held runtime Phase 20 wires the Agent Runtime structural assessment into real prompt
    ingress as a fail-open report-only shadow and persists sanitized evidence.
@@ -270,18 +276,18 @@ launches](https://sre.google/sre-book/reliable-product-launches/) and
 The completed non-runtime corpus may expose questions that only an eligible
 user or human decision owner can answer. Completion does not directly select a
 successor. The
-[Six-Mode Follow-Up Loop Routing Contract](../../../artifacts/loop-architecture/package/six-mode-follow-up-loop-routing-contract/README.md)
+[Six-Mode Follow-Up Loop Routing Contract](../../../artifacts/agent-loop/meta/six-mode-hitl-feedback/follow-up-routing/contract.md)
 first classifies the improvement goal, gap owner, discoverability, materiality,
 privacy readiness, and deterministic route after the source Phase 50 and its
 producing child worktree are completed and settled.
 
 Only `select_hitl_feedback_loop` makes the
-[Six-Mode HITL Feedback Operation](../../../artifacts/agent-loop/operation/six-mode-hitl-feedback/six-mode-hitl-feedback-governance-structure.md)
+[Six-Mode HITL Feedback Operation](../../../artifacts/agent-loop/meta/six-mode-hitl-feedback/six-mode-hitl-feedback-governance-structure.md)
 an eligible candidate. A separate digest-bound plan-selection decision and
 guarded readiness must then select the exact roadmap and Phase 10. The route has
 an empty allowed-task set and successor activation `none`. The selected plan
 uses the
-[Six-Mode HITL Feedback Contract](../../../artifacts/loop-architecture/package/six-mode-hitl-feedback-contract/README.md)
+[Six-Mode HITL Feedback Contract](../../../artifacts/agent-loop/meta/six-mode-hitl-feedback/contract.md)
 to collect one bounded, explicit, privacy-preserving response and propose a new
 immutable offline candidate.
 
@@ -380,26 +386,26 @@ assessment.
 
 ## Sources And Provenance
 
-| Source ID                              | Authority          | Locator                                                                                                                                             | Revision or observation                                         | Supports                                                                          | Limitation                                                      |
-| -------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `source:local:mode-governance`         | owner document     | [AI execution mode operation governance](../../../artifacts/loop-architecture/core/ai-execution-mode-operation-governance.md)                       | selected repository baseline                                    | six-mode boundaries and operation envelopes                                       | does not grant runtime authority                                |
-| `source:local:mode-composition`        | owner contract     | [AI execution mode composition contract](../../../artifacts/loop-architecture/package/ai-execution-mode-composition-contract/README.md)             | report-only revision 1, 2026-08-24                              | turn continuity, legal nesting, document/memory lifecycle, and rubric             | no live selector, transition, publication, or authority effect  |
-| `source:local:routing-policy`          | owner catalog      | [AI execution routing policy catalog](../../../artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json)                        | selected repository baseline                                    | dimensions, precedence, blockers, pattern compatibility                           | report-only policy candidate                                    |
-| `source:local:pre-route`               | owner document     | [Pre-route workflow resolution](../../../artifacts/loop-architecture/core/pre-route-workflow-resolution.md)                                         | selected repository baseline                                    | workflow resolution before architecture activation                                | runtime binding remains separate                                |
-| `source:local:responsibility`          | owner document     | [Workflow, loop, and agent responsibility governance](../../../artifacts/loop-architecture/core/workflow-loop-agent-responsibility-governance.md)   | selected repository baseline                                    | responsibility and topology ownership                                             | does not create live assignments                                |
-| `source:local:observability`           | owner contract     | [Operational observability contract](../../../artifacts/loop-architecture/package/operational-observability-contract/README.md)                     | selected repository baseline                                    | state separation, joins, metrics, attribution                                     | requires runtime evidence producers                             |
-| `source:local:control-transition`      | owner contract     | [Assurance and control transition](../../../artifacts/loop-architecture/package/assurance-control-transition-contract/README.md)                    | selected repository baseline                                    | report-only to stronger-control boundary                                          | does not itself accept a transition                             |
-| `source:local:hitl-feedback`           | owner contract     | [Six-mode HITL feedback contract](../../../artifacts/loop-architecture/package/six-mode-hitl-feedback-contract/README.md)                           | report-only successor candidate, 2026-08-18                     | post-completion question, privacy, response, candidate, and population boundaries | no live request, policy mutation, acceptance, or runtime effect |
-| `source:local:follow-up-routing`       | owner contract     | [Six-mode follow-up loop routing contract](../../../artifacts/loop-architecture/package/six-mode-follow-up-loop-routing-contract/README.md)         | report-only candidate, 2026-08-18                               | goal classes, gap ownership, route precedence, and selection boundary             | no plan selection, Task, question, or successor effect          |
-| `source:local:hitl-operation`          | operation contract | [Six-mode HITL feedback operation](../../../artifacts/agent-loop/operation/six-mode-hitl-feedback/six-mode-hitl-feedback-governance-structure.md)   | report-only candidate, 2026-08-18                               | reusable phase order, responsibility separation, stop and close behavior          | requires separate plan selection and readiness                  |
-| `source:local:engineering-rubric`      | curated knowledge  | [Engineering decision rubrics and reuse evaluation](../../../artifacts/knowledge/architecture/engineering-decision-rubrics-and-reuse-evaluation.md) | draft candidate, 2026-08-18                                     | criterion kinds, decision separation, component reuse, and AI assessment boundary | no threshold, acceptance, promotion, or execution authority     |
-| `source:runtime:prompt-shadow`         | source inspection  | `apps/components/generic-sub-domain/chat-gateway/**/prompt-run-shadow*`                                                                             | `a0e017ada9b394e244872f3674f4a65e10e5bcc2`, observed 2026-08-17 | current every-prompt observer and purpose-only gap                                | source state does not prove deployment                          |
-| `source:external:google-sre-ai`        | primary external   | [Google SRE AI reliable operations](https://sre.google/resources/practices-and-processes/ai-engineering-reliable-operations/)                       | observed 2026-08-17                                             | investigation/actuation separation and guardrails                                 | external practice guidance, not Collab authority                |
-| `source:external:google-launch`        | primary external   | [Reliable product launches](https://sre.google/sre-book/reliable-product-launches/)                                                                 | observed 2026-08-17                                             | risk-proportional qualification and gates                                         | does not define local phase acceptance                          |
-| `source:external:nist-ai-rmf`          | standards guidance | [NIST AI RMF Core](https://airc.nist.gov/airmf-resources/airmf/5-sec-core/)                                                                         | observed 2026-08-17                                             | role, risk, oversight, measurement, governance                                    | voluntary framework, not runtime conformance                    |
-| `source:external:nist-ai-600-1`        | standards guidance | [NIST AI 600-1 Generative AI Profile](https://doi.org/10.6028/NIST.AI.600-1)                                                                        | observed 2026-08-18                                             | user feedback, recourse, risk-proportional independent evaluation                 | voluntary profile, not local acceptance authority               |
-| `source:external:google-pair-feedback` | primary external   | [Google PAIR Feedback and Control](https://pair.withgoogle.com/guidebook-v2/chapter/feedback-controls/)                                             | observed 2026-08-18                                             | purpose/impact notice, explicit feedback, opt-out, correction, and control        | product-design guidance, not policy authority                   |
-| `source:external:openai-evals`         | primary external   | [OpenAI evaluation best practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices)                                         | observed 2026-08-18                                             | human calibration, typical/edge/adversarial cases, task-specific evaluation       | provider guidance, not local threshold or acceptance            |
+| Source ID                              | Authority          | Locator                                                                                                                                                                              | Revision or observation                                         | Supports                                                                          | Limitation                                                      |
+| -------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `source:local:mode-governance`         | owner document     | [AI execution mode operation governance](../../../artifacts/agent-loop/meta/mode-aware-prompt-assistance/ai-execution-mode-operation-governance.md)                                  | selected repository baseline                                    | six-mode boundaries and operation envelopes                                       | does not grant runtime authority                                |
+| `source:local:mode-composition`        | owner contract     | [AI execution mode composition contract](../../../artifacts/agent-loop/meta/mode-aware-prompt-assistance/mode-composition/contract.md)                                               | report-only revision 1, 2026-08-24                              | turn continuity, legal nesting, document/memory lifecycle, and rubric             | no live selector, transition, publication, or authority effect  |
+| `source:local:routing-policy`          | owner catalog      | [AI execution routing policy catalog](../../../artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json) | selected repository baseline                                    | dimensions, precedence, blockers, pattern compatibility                           | report-only policy candidate                                    |
+| `source:local:pre-route`               | owner document     | [Pre-route workflow resolution](../../../artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md)                                                  | selected repository baseline                                    | workflow resolution before architecture activation                                | runtime binding remains separate                                |
+| `source:local:responsibility`          | owner document     | [Workflow, loop, and agent responsibility governance](../../../artifacts/loop-architecture/spec/workflow-loop-agent-responsibility-governance.md)                                    | selected repository baseline                                    | responsibility and topology ownership                                             | does not create live assignments                                |
+| `source:local:observability`           | owner contract     | [Operational observability contract](../../../artifacts/agent-loop/observation/execution-supervision/operational-observability/contract.md)                                          | selected repository baseline                                    | state separation, joins, metrics, attribution                                     | requires runtime evidence producers                             |
+| `source:local:control-transition`      | owner contract     | [Assurance and control transition](../../../artifacts/agent-loop/assessment/engineering-gate/assurance-control-transition/contract.md)                                               | selected repository baseline                                    | report-only to stronger-control boundary                                          | does not itself accept a transition                             |
+| `source:local:hitl-feedback`           | owner contract     | [Six-mode HITL feedback contract](../../../artifacts/agent-loop/meta/six-mode-hitl-feedback/contract.md)                                                                             | report-only successor candidate, 2026-08-18                     | post-completion question, privacy, response, candidate, and population boundaries | no live request, policy mutation, acceptance, or runtime effect |
+| `source:local:follow-up-routing`       | owner contract     | [Six-mode follow-up loop routing contract](../../../artifacts/agent-loop/meta/six-mode-hitl-feedback/follow-up-routing/contract.md)                                                  | report-only candidate, 2026-08-18                               | goal classes, gap ownership, route precedence, and selection boundary             | no plan selection, Task, question, or successor effect          |
+| `source:local:hitl-operation`          | operation contract | [Six-mode HITL feedback operation](../../../artifacts/agent-loop/meta/six-mode-hitl-feedback/six-mode-hitl-feedback-governance-structure.md)                                         | report-only candidate, 2026-08-18                               | reusable phase order, responsibility separation, stop and close behavior          | requires separate plan selection and readiness                  |
+| `source:local:engineering-rubric`      | curated knowledge  | [Engineering decision rubrics and reuse evaluation](../../../artifacts/knowledge/architecture/engineering-decision-rubrics-and-reuse-evaluation.md)                                  | draft candidate, 2026-08-18                                     | criterion kinds, decision separation, component reuse, and AI assessment boundary | no threshold, acceptance, promotion, or execution authority     |
+| `source:runtime:prompt-shadow`         | source inspection  | `apps/components/generic-sub-domain/chat-gateway/**/prompt-run-shadow*`                                                                                                              | `a0e017ada9b394e244872f3674f4a65e10e5bcc2`, observed 2026-08-17 | current every-prompt observer and purpose-only gap                                | source state does not prove deployment                          |
+| `source:external:google-sre-ai`        | primary external   | [Google SRE AI reliable operations](https://sre.google/resources/practices-and-processes/ai-engineering-reliable-operations/)                                                        | observed 2026-08-17                                             | investigation/actuation separation and guardrails                                 | external practice guidance, not Collab authority                |
+| `source:external:google-launch`        | primary external   | [Reliable product launches](https://sre.google/sre-book/reliable-product-launches/)                                                                                                  | observed 2026-08-17                                             | risk-proportional qualification and gates                                         | does not define local phase acceptance                          |
+| `source:external:nist-ai-rmf`          | standards guidance | [NIST AI RMF Core](https://airc.nist.gov/airmf-resources/airmf/5-sec-core/)                                                                                                          | observed 2026-08-17                                             | role, risk, oversight, measurement, governance                                    | voluntary framework, not runtime conformance                    |
+| `source:external:nist-ai-600-1`        | standards guidance | [NIST AI 600-1 Generative AI Profile](https://doi.org/10.6028/NIST.AI.600-1)                                                                                                         | observed 2026-08-18                                             | user feedback, recourse, risk-proportional independent evaluation                 | voluntary profile, not local acceptance authority               |
+| `source:external:google-pair-feedback` | primary external   | [Google PAIR Feedback and Control](https://pair.withgoogle.com/guidebook-v2/chapter/feedback-controls/)                                                                              | observed 2026-08-18                                             | purpose/impact notice, explicit feedback, opt-out, correction, and control        | product-design guidance, not policy authority                   |
+| `source:external:openai-evals`         | primary external   | [OpenAI evaluation best practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices)                                                                          | observed 2026-08-18                                             | human calibration, typical/edge/adversarial cases, task-specific evaluation       | provider guidance, not local threshold or acceptance            |
 
 ## Verification Record
 
@@ -410,13 +416,13 @@ assessment.
 
 ## Relationships
 
-- [Instruction execution admission contract](../../../artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md)
+- [Instruction execution admission contract](../../../artifacts/agent-loop/assessment/engineering-gate/instruction-execution-admission/contract.md)
 - [Agent review architecture](agent-review-architecture.md)
-- [Six-mode offline evaluation contract](../../../artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/README.md)
-- [Six-mode HITL feedback contract](../../../artifacts/loop-architecture/package/six-mode-hitl-feedback-contract/README.md)
-- [Six-mode follow-up loop routing contract](../../../artifacts/loop-architecture/package/six-mode-follow-up-loop-routing-contract/README.md)
-- [AI execution mode composition contract](../../../artifacts/loop-architecture/package/ai-execution-mode-composition-contract/README.md)
-- [Six-mode HITL feedback operation](../../../artifacts/agent-loop/operation/six-mode-hitl-feedback/six-mode-hitl-feedback-governance-structure.md)
+- [Six-mode offline evaluation contract](../../../artifacts/agent-loop/assessment/engineering-evaluation/six-mode-offline-evaluation/contract.md)
+- [Six-mode HITL feedback contract](../../../artifacts/agent-loop/meta/six-mode-hitl-feedback/contract.md)
+- [Six-mode follow-up loop routing contract](../../../artifacts/agent-loop/meta/six-mode-hitl-feedback/follow-up-routing/contract.md)
+- [AI execution mode composition contract](../../../artifacts/agent-loop/meta/mode-aware-prompt-assistance/mode-composition/contract.md)
+- [Six-mode HITL feedback operation](../../../artifacts/agent-loop/meta/six-mode-hitl-feedback/six-mode-hitl-feedback-governance-structure.md)
 - [Engineering decision rubrics and reuse evaluation](../../../artifacts/knowledge/architecture/engineering-decision-rubrics-and-reuse-evaluation.md)
 - [Engineering decision rubric governance plan](../../plan/agent-operation/engineering-decision-rubric-governance/00-roadmap.md)
 - [Agent workflow](../../operations/agent-workflow.md)

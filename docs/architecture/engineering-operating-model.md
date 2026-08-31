@@ -184,11 +184,11 @@ Engineering decides and validates source design; work operation coordinates Run,
 Task, Dispatch, assignment, worktree, contribution, and settlement. A GitHub
 issue is a work-item adapter record, not live execution state; a worker is not
 an agent profile; and a contribution is not automatic integration. Use the
-[ubiquitous language](../../artifacts/loop-architecture/core/ubiquitous-language-governance.md),
-[work-item governance](../../artifacts/loop-architecture/core/github-work-item-governance.md),
-[worktree lifecycle](../../artifacts/loop-architecture/core/worktree-lifecycle-governance.md),
-[contribution governance](../../artifacts/loop-architecture/core/semantic-contribution-integration-governance.md),
-and [source-control governance](../../artifacts/loop-architecture/core/source-control-governance.md)
+[ubiquitous language](../../artifacts/knowledge/governance/ubiquitous-language-governance.md),
+[work-item governance](../../artifacts/agent-loop/work/github-issue-planning/github-work-item-governance.md),
+[worktree lifecycle](../../artifacts/agent-loop/work/shared-worktree-coordination/worktree-lifecycle-governance.md),
+[contribution governance](../../artifacts/agent-loop/work/semantic-contribution-reconciliation/semantic-contribution-integration-governance.md),
+and [source-control governance](../../artifacts/agent-loop/work/shared-worktree-coordination/source-control-governance.md)
 for their respective authorities.
 
 ## EOM-lifecycle-hook-model
@@ -205,11 +205,12 @@ classes and not synonyms for provider command hooks.
 Every project binding names the lifecycle boundary, trigger, handler/protocol,
 owner, order, input and output contracts, timeout, failure policy, side-effect
 policy, idempotency keys, authority mode, and receipt type. Existing protocols
-under `artifacts/loop-architecture/hooks/**` retain their semantic identity;
+under `artifacts/gates/hooks/**` retain their semantic identity and are
+attached to reusable Gate definitions by ref;
 the binding selects whether and where one is used as a PreHook or PostHook.
 
 The provider-neutral contract belongs to
-[Harness PreHook/PostHook Contract](../../artifacts/loop-architecture/package/harness-engineering/references/harness-pre-post-hook-contract.md).
+[Harness PreHook/PostHook Contract](../../artifacts/loop-architecture/components/harness-engineering/references/harness-pre-post-hook-contract.md).
 Codex, Claude, middleware, CI, and future runtimes require separate adapters
 that prove trust, event mapping, handler capability, failure semantics,
 observability, and rollback before activation. The default project control
@@ -251,9 +252,9 @@ For work execution, the default expression of this focus is a task-root
 worktree with one serialized writer, concurrent readers, validation after claim
 release, and integration after acceptance. Use a delegated child only for the
 closed isolation/recovery reasons and bottom-up settlement defined by
-[worktree lifecycle governance](../../artifacts/loop-architecture/core/worktree-lifecycle-governance.md),
-the [shared-worktree coordination contract](../../artifacts/loop-architecture/package/shared-worktree-coordination-contract.md),
-and [branch-operation governance](../../artifacts/loop-architecture/core/branch-operation-governance.md).
+[worktree lifecycle governance](../../artifacts/agent-loop/work/shared-worktree-coordination/worktree-lifecycle-governance.md),
+the [shared-worktree coordination contract](../../artifacts/agent-loop/work/shared-worktree-coordination/contract.md),
+and [branch-operation governance](../../artifacts/agent-loop/work/shared-worktree-coordination/branch-operation-governance.md).
 
 ## EOM-capabilities
 
@@ -288,7 +289,7 @@ qualities through QAW.
 
 Existing operational families—progress, delivery, quality, cost_efficiency,
 coordination, recovery—remain governed by
-[operational-observability governance](../../artifacts/loop-architecture/core/operational-observability-governance.md);
+[operational-observability governance](../../artifacts/agent-loop/observation/execution-supervision/operational-observability/operational-observability-governance.md);
 its `authorityEffect: none` remains intact.
 
 SRE and DORA do not invent thresholds before #60 trustworthy populations and
@@ -395,7 +396,7 @@ These questions are decision support, not compliance, acceptance, or runtime aut
 | Boundary placement: Is it domain, application, adapter, or composition, and does dependency direction remain valid?          | module operating model                         | module map, import surface                       | `node governance/hexagonal-architecture/hexagonal-fitness.mjs`          |
 | Public contract: Which consumers, subpaths, compatibility, and migration route are affected?                                 | public-surface review                          | exports, consumer and migration evidence         | `node governance/public-surfaces/package-export-surface-fitness.mjs`    |
 | Authority/safety: Who may decide or perform the effect, and what must fail closed?                                           | existing work-operation authority routes       | authority, policy, secret/privacy classification | `node governance/governance-fitness.mjs`                                |
-| Recovery: What is reversible, destructive, external, or hard to reverse, and how is it recovered?                            | worktree lifecycle and contribution governance | settlement, rollback, recovery trace             | `node artifacts/loop-architecture/scripts/check_loop_architecture.py`   |
+| Recovery: What is reversible, destructive, external, or hard to reverse, and how is it recovered?                            | worktree lifecycle and contribution governance | settlement, rollback, recovery trace             | `node governance/governance-fitness.mjs`                                |
 | Evidence quality: Is primary evidence direct, current, sufficient, and limited in applicability?                             | engineering source-evidence role               | source/disposition table and validation receipt  | `node governance/documentation/engineering-operating-model-fitness.mjs` |
 | Operational learning: What selected journey, limitation, and observation can be learned without ranking people or providers? | operational-observability governance           | bounded observation and limitation               | `node governance/documentation/engineering-operating-model-fitness.mjs` |
 
@@ -469,7 +470,7 @@ evaluation requirements are maintained in
 Its report-only implementation plan is
 [Engineering Decision Rubric Governance](../plan/agent-operation/engineering-decision-rubric-governance/00-roadmap.md).
 The current report-only contract candidate is
-[Engineering Decision Rubric Contract](../../artifacts/loop-architecture/package/engineering-decision-rubric-contract/README.md);
+[Engineering Decision Rubric Contract](../../artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/contract.md);
 its passing deterministic examples do not replace independent validation or
 adoption.
 
@@ -491,7 +492,7 @@ workflow assistance, evidence budget, or tradeoffs among eligible alternatives,
 but cannot weaken protected goals or become identity-wide inference.
 
 Use the report-only task-context extension of the
-[Engineering Rubric Operation Contract](../../artifacts/loop-architecture/package/engineering-rubric-operation-contract/README.md)
+[Engineering Rubric Operation Contract](../../artifacts/agent-loop/assessment/engineering-evaluation/rubric-operation/contract.md)
 for lifecycle, provenance, six-category closure, privacy, and deterministic
 mechanism-selection checks. The reusable rationale is
 [Task-scoped Rubric Metrics And Personalization](../../artifacts/knowledge/architecture/task-scoped-rubric-metrics-and-personalization.md).

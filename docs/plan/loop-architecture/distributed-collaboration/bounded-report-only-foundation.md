@@ -61,7 +61,7 @@ promotion authority.
 
 ```sh
 node artifacts/loop-architecture/package/distributed-collaboration-contract/scripts/test_distributed_collaboration_contract.cjs
-node artifacts/loop-architecture/package/workflow-pattern-registry-contract/scripts/test_workflow_pattern_registries.cjs
+node artifacts/loop-architecture/package/workflow-pattern-registry-contract/scripts/test_workflow_pattern_policies.cjs
 python3 artifacts/loop-architecture/package/operational-observability-contract/scripts/test_check_operational_observation.py
 npm run fitness
 ```

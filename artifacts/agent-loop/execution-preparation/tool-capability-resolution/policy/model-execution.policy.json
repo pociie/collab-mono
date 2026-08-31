@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": 1,
+  "status": "report_only",
+  "contractRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/policy/model-execution-cost.policy.md",
+  "authorityEffect": "none",
+  "optimizationObjective": "expected_cost_per_successful_task",
+  "qualityClasses": [
+    {
+      "id": "economy",
+      "summary": "High-volume, latency-sensitive, or mechanically verifiable work."
+    },
+    {
+      "id": "balanced",
+      "summary": "Ordinary engineering, review, and bounded implementation work."
+    },
+    {
+      "id": "frontier",
+      "summary": "Complex, high-risk, ambiguous, or quality-first work."
+    }
+  ],
+  "canonicalReasoningEfforts": ["none", "low", "medium", "high", "xhigh", "max"],
+  "serviceClasses": ["standard", "batch", "flex", "fast"],
+  "costValueClassifications": ["exact", "estimated", "inferred", "unknown"],
+  "outcomeActions": [
+    "accept",
+    "deescalate_next",
+    "escalate_once",
+    "ask_human",
+    "allow_degraded",
+    "stop"
+  ],
+  "requiredSelectionFields": [
+    "workloadRef",
+    "costEnvelopeRef",
+    "providerCatalogRef",
+    "pricingSnapshotRef",
+    "providerId",
+    "modelId",
+    "qualityClass",
+    "canonicalReasoningEffort",
+    "endpoint",
+    "serviceClass",
+    "estimatedCost",
+    "estimateClassification",
+    "reasonCodes",
+    "escalationPolicyRef",
+    "authorityEffect"
+  ],
+  "requiredUsageFields": [
+    "decisionRef",
+    "assignmentRef",
+    "requestedModelId",
+    "returnedModelId",
+    "inputTokens",
+    "cachedInputTokens",
+    "cacheWriteTokens",
+    "outputTokens",
+    "toolCost",
+    "containerCost",
+    "actualCost",
+    "costClassification",
+    "latencyMs",
+    "attempt",
+    "outputContractPassed",
+    "validationRefs",
+    "pricingSnapshotRef"
+  ],
+  "escalationPolicy": {
+    "maxAutomaticEscalationsPerPhase": 1,
+    "sameFingerprintSameStrategyAllowed": false,
+    "secondUnresolvedAction": "ask_human_or_stop"
+  },
+  "surfaceExtensionPolicy": {
+    "field": "surfaceReasoningPreset",
+    "requiresCapabilitySnapshotRef": true,
+    "portableEquivalenceAllowed": false
+  },
+  "guardrails": [
+    "Model selection never grants authority.",
+    "Mode and role are non-authorizing workload evidence, not fixed model mappings.",
+    "Cost optimization must preserve output, validation, safety, and compatibility contracts.",
+    "Failed and rejected attempts remain part of phase and session cost.",
+    "Provider pricing and capabilities require versioned source snapshots.",
+    "The catalog remains report-only until runtime parity, shadow evaluation, rollback, and owner acceptance complete."
+  ]
+}

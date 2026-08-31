@@ -30,8 +30,8 @@ paths are historical examples unless repeated by current `config/cicd/**` or
 ## Source References
 
 - [Pre-Route Workflow Resolution](../../artifacts/loop-architecture/core/pre-route-workflow-resolution.md)
-- [Branch Operation Governance](../../artifacts/loop-architecture/core/branch-operation-governance.md)
-- [Loop Plan Document Template](../../artifacts/loop-architecture/skill/loop-plan-generation/references/plan-document-template.md)
+- [Branch Operation Governance](../../../artifacts/loop-architecture/core/branch-operation-governance.md)
+- [Loop Plan Document Template](../../../artifacts/loop-architecture/skill/loop-plan-generation/references/plan-document-template.md)
 - [MacBook local deploy target](../../../config/deploy/targets/macbook-local.json)
 - [Main local smoke workflow](../../../.woodpecker/main-local-smoke.yml)
 - [CI category workflow](../../../.woodpecker/ci.yml)

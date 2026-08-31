@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "harbor-artifact-workset-materialization-request.schema.json",
+  "title": "Harbor Adapter Artifact Workset Materialization Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "requestId",
+    "sourceWorksetRef",
+    "outputWorksetRef",
+    "sourceRevision",
+    "licenseQualificationRef",
+    "taskIds",
+    "projectionRefs"
+  ],
+  "properties": {
+    "kind": {
+      "const": "harbor-artifact-workset-materialization-request/v1"
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceWorksetRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "outputWorksetRef": {
+      "type": "string",
+      "pattern": "^\\.collab/memory/"
+    },
+    "sourceRevision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licenseQualificationRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "taskIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+      }
+    },
+    "projectionRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^artifacts/"
+      }
+    }
+  }
+}

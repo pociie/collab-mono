@@ -1,0 +1,14 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:loop-architecture:candidate-realization",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/work/workflow-pattern-execution/workflow.loop.yaml",
+  "rules": [
+    "Operate only the accepted composition and freeze exact candidate outputs before independent assessment.",
+    "Preserve exact subject revisions, evidence gaps, dissent, and invalidation triggers.",
+    "Do not infer acceptance, integration, lifecycle transition, or effect authority."
+  ],
+  "failurePolicy": "hold_or_emit_typed_report_only_gap"
+}

@@ -28,7 +28,7 @@ activation phases require new assignments and gates.
 
 - [accepted six-mode recovery work order](./ai-execution-mode-evidence-routing-loop/work-orders/six-mode-evidence-retention-recovery-operating-plan.md)
 - [reasoning evidence retention contract](../../../artifacts/loop-architecture/package/reasoning-evidence-retention-contract.md)
-- [reasoning evidence operation package](../../../artifacts/agent-loop/operation/reasoning-evidence-retention/reasoning-evidence-retention-governance-structure.md)
+- [reasoning evidence operation package](../../../artifacts/agent-loop/observation/reasoning-evidence-retention/reasoning-evidence-retention-governance-structure.md)
 - [runtime evidence policy catalog](../../../artifacts/loop-architecture/package/runtime-evidence-policy-catalog.json)
 - [project structure](../../architecture/project-structure.md)
 - [module operating model](../../architecture/module-operating-model.md)
@@ -144,13 +144,13 @@ The current generator owns exactly:
 ```text
 docs/plan/agent-runtime/reasoning-evidence-retention-migration-plan.md
 artifacts/loop-architecture/package/reasoning-evidence-retention-contract.md
-artifacts/agent-loop/operation/reasoning-evidence-retention/reasoning-evidence-retention-governance-structure.md
-artifacts/agent-loop/operation/reasoning-evidence-retention/schemas/reasoning-evidence-metadata.schema.json
-artifacts/agent-loop/operation/reasoning-evidence-retention/schemas/sensitive-content-envelope.schema.json
-artifacts/agent-loop/operation/reasoning-evidence-retention/schemas/reasoning-evidence-audit-event.schema.json
-artifacts/agent-loop/operation/reasoning-evidence-retention/scripts/check_reasoning_evidence.py
-artifacts/agent-loop/operation/reasoning-evidence-retention/scripts/test_reasoning_evidence.py
-artifacts/agent-loop/operation/reasoning-evidence-retention/scripts/test_reasoning_evidence_schemas.cjs
+artifacts/agent-loop/work/reasoning-evidence-retention/reasoning-evidence-retention-governance-structure.md
+artifacts/agent-loop/work/reasoning-evidence-retention/schemas/reasoning-evidence-metadata.schema.json
+artifacts/agent-loop/work/reasoning-evidence-retention/schemas/sensitive-content-envelope.schema.json
+artifacts/agent-loop/work/reasoning-evidence-retention/schemas/reasoning-evidence-audit-event.schema.json
+artifacts/agent-loop/work/reasoning-evidence-retention/scripts/check_reasoning_evidence.py
+artifacts/agent-loop/work/reasoning-evidence-retention/scripts/test_reasoning_evidence.py
+artifacts/agent-loop/work/reasoning-evidence-retention/scripts/test_reasoning_evidence_schemas.cjs
 ```
 
 README, index, registry, hook, shared lifecycle, session-handoff, work-history,
@@ -390,18 +390,18 @@ boundary, stop for a model-change gate.
 Current generation ladder:
 
 ```sh
-python3 artifacts/agent-loop/operation/reasoning-evidence-retention/scripts/test_reasoning_evidence.py
-node artifacts/agent-loop/operation/reasoning-evidence-retention/scripts/test_reasoning_evidence_schemas.cjs
-python3 artifacts/loop-architecture/scripts/check_loop_links.py artifacts/agent-loop/operation/reasoning-evidence-retention
+python3 artifacts/agent-loop/work/reasoning-evidence-retention/scripts/test_reasoning_evidence.py
+node artifacts/agent-loop/work/reasoning-evidence-retention/scripts/test_reasoning_evidence_schemas.cjs
+python3 artifacts/loop-architecture/scripts/check_loop_links.py artifacts/agent-loop/work/reasoning-evidence-retention
 python3 artifacts/loop-architecture/scripts/check_loop_links.py artifacts/loop-architecture/package/reasoning-evidence-retention-contract.md
 python3 artifacts/loop-architecture/scripts/check_loop_links.py docs/plan/agent-runtime/reasoning-evidence-retention-migration-plan.md
 python3 artifacts/loop-architecture/skill/loop-operation/scripts/loop_inventory.py docs/plan/agent-runtime
 python3 artifacts/loop-architecture/scripts/review_plan_readiness.py docs/plan/agent-runtime/reasoning-evidence-retention-migration-plan.md
 python3 artifacts/loop-architecture/scripts/check_loop_registry.py
-python3 artifacts/loop-architecture/scripts/loop_fitness.py artifacts/agent-loop/operation/reasoning-evidence-retention
+python3 artifacts/loop-architecture/scripts/loop_fitness.py artifacts/agent-loop/work/reasoning-evidence-retention
 npm run format:check -- --ignore-unknown \
   artifacts/loop-architecture/package/reasoning-evidence-retention-contract.md \
-  artifacts/agent-loop/operation/reasoning-evidence-retention \
+  artifacts/agent-loop/work/reasoning-evidence-retention \
   docs/plan/agent-runtime/reasoning-evidence-retention-migration-plan.md
 git diff --check
 ```

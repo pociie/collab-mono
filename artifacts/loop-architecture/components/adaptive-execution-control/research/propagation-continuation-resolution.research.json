@@ -1,0 +1,119 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/adaptive-execution-control/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Turn receiver alignment, exact continuation identity, algorithm and input qualification, replay safety, retry budgets, effect reconciliation, fallback, and fast failure into one deterministic tool-neutral continuation decision.",
+  "sources": [
+    {
+      "id": "source:continuation:research-synthesis",
+      "ref": "artifacts/knowledge/sources/work-propagation-continuation-retry-and-failure.md",
+      "role": "implementation_method",
+      "extractedFacts": [
+        "continuation preserves exact work identity and receiver-understanding alignment",
+        "algorithm compatibility input closure and validation evidence are separate mandatory facts",
+        "retry requires failure classification replay safety finite budgets backoff and one retry layer",
+        "unknown non-repeatable or partial effects require reconciliation before replay",
+        "known permanent failures fail fast and operation success re-enters the native receipt chain"
+      ],
+      "limitations": [
+        "source synthesis does not provide live provider state effect read-back or authority"
+      ]
+    },
+    {
+      "id": "source:continuation:semantic-alignment",
+      "ref": "artifacts/agent-loop/meta/requirement-context-handoff/contract.md",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "delivery scalar acknowledgement receiver projection and semantic alignment are distinct",
+        "statement meaning Bounded Context excluded meaning uncertainty and next action are noncompensatory alignment axes",
+        "unchanged unresolved clarification fingerprints stop at a finite bound"
+      ],
+      "limitations": ["semantic alignment does not select or invoke a continuation algorithm"]
+    },
+    {
+      "id": "source:continuation:work-change",
+      "ref": "artifacts/agent-loop/work/active-work-change-impact/contract.md",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "owner acceptance application verification and accepted-outcome join are distinct successor receipts",
+        "transport observation satisfies none of the receipt stages",
+        "dependent continuation remains fenced until the current receipt chain is complete"
+      ],
+      "limitations": [
+        "the Work Loop owns operation while the Component owns only report-only resolution"
+      ]
+    },
+    {
+      "id": "source:continuation:composition",
+      "ref": "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "propagation continuation is a successor-control decision for every route mode",
+        "the Composition injects the local continuation algorithm and exposes its decision",
+        "normal Component edges remain acyclic and runtime execution remains external"
+      ],
+      "limitations": [
+        "the Composition does not observe attempts classify provider failures or execute effects"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "continuation:require-alignment",
+      "statement": "Hold or stop continuation unless the exact receiver-understanding alignment decision permits semantic consumption.",
+      "sourceIds": [
+        "source:continuation:semantic-alignment",
+        "source:continuation:research-synthesis"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["alignment-pending", "ready-order-a"]
+    },
+    {
+      "id": "continuation:qualify-algorithm",
+      "statement": "Select a continuation algorithm only when it supports the exact operation and has qualified compatibility complete required inputs and validation evidence.",
+      "sourceIds": ["source:continuation:research-synthesis", "source:continuation:composition"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["ready-order-a", "ready-order-b", "unsupported-kind"]
+    },
+    {
+      "id": "continuation:bound-retry",
+      "statement": "Admit retry only for a declared retryable failure with replay-safe semantics remaining attempt retry and unchanged-fingerprint budgets a backoff policy and one retry-layer owner.",
+      "sourceIds": ["source:continuation:research-synthesis"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["bounded-retry", "failed-without-class", "overlapping-recovery-classes"]
+    },
+    {
+      "id": "continuation:reconcile-effect",
+      "statement": "Require effect reconciliation rather than replay when application state is unknown non-repeatable or partially applied.",
+      "sourceIds": ["source:continuation:research-synthesis", "source:continuation:work-change"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["effect-reconciliation"]
+    },
+    {
+      "id": "continuation:reenter-receipts",
+      "statement": "After operation success re-enter work-change propagation for the required receipt and never infer verification accepted outcome or settlement from invocation.",
+      "sourceIds": ["source:continuation:work-change", "source:continuation:composition"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["success-reentry"]
+    }
+  ],
+  "unresolvedQuestions": [
+    "Provider-specific jitter timing retry-after interpretation and effect read-back remain runtime-adapter qualifications.",
+    "A compensatable operation still requires a separate compensation contract before it can become replay eligible."
+  ],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

@@ -1,0 +1,68 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:execution-preparation:context-selection",
+  "ownerLoopRef": "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "appliesTo": ["context_projection", "context_transformation", "context_compression"],
+  "rules": [
+    {
+      "id": "account-material-candidates",
+      "requirement": "Every material candidate is included or excluded with provenance and a reason.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "preserve-conflict-and-unknown",
+      "requirement": "Conflicting, stale, unavailable, and unknown facts remain explicit until their owner resolves them.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "bound-lossy-transformation",
+      "requirement": "Every lossy transformation binds inputs, method, omissions, limitations, and output digest.",
+      "failureDisposition": "incomplete"
+    },
+    {
+      "id": "protect-private-material",
+      "requirement": "Tracked output contains no prompt body, transcript, private reasoning, secret, personal data, absolute path, or runtime handle.",
+      "failureDisposition": "route-to-privacy-owner"
+    },
+    {
+      "id": "context-has-no-authority",
+      "requirement": "Selection, ranking, validation, and projection completion grant no execution, effect, acceptance, or publication authority.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "recompose-inflight-delta",
+      "requirement": "An in-flight requirement invalidates affected objective scope phase mode and Projection bindings; rebuild the minimal protected new and retained claim delta instead of appending raw history.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "preserve-requirement-scope-lifetime",
+      "requirement": "Consume the exact in-flight scope decision before recomposition; phase-local claims stay current-only, plan-wide and current-and-successor claims receive explicit successor handoffs, and successor-only or separate-workstream claims stay outside the active Projection.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "qualify-in-context-examples",
+      "requirement": "Select an example only when semantic fit contract compatibility validation relevant-claim coverage and authority neutrality are explicit; retain every rejection reason.",
+      "failureDisposition": "incomplete"
+    },
+    {
+      "id": "evaluate-context-order-and-position",
+      "requirement": "Material example-backed or long contexts require model-and-workload-bound order and position robustness evidence rather than nominal context-window assumptions.",
+      "failureDisposition": "incomplete"
+    }
+  ],
+  "invalidationTriggers": [
+    "objective_change",
+    "source_revision_change",
+    "target_change",
+    "requirement_scope_change",
+    "active_phase_contract_change",
+    "inflight_requirement_scope_decision_change",
+    "mode_state_change",
+    "context_example_or_order_change",
+    "privacy_change",
+    "context_budget_change"
+  ]
+}

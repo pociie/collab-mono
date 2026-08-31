@@ -1,0 +1,22 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:agent-operation:selected-workflow-pattern-operation",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml",
+  "rules": [
+    "consume exact native decision descriptor and validated mode-reasoning-envelope content rather than Controller summaries",
+    "let the Subject runtime own actor instantiation profile application allocation packet exchange recovery and result",
+    "keep the operation coordinator validator provider adapter and benchmark verifier outside the Subject population",
+    "emit not_operated or partial evidence instead of inferring operation from selection task success or arbitrary digests",
+    "preserve Pattern-specific packet minima dissent reassignment recovery independent validation and settlement",
+    "stop an unchanged rejected fingerprint and grant no authority acceptance integration or provider effect"
+  ],
+  "invalidationTriggers": [
+    "accepted_composition_binding_change",
+    "runtime_capability_or_attestation_change",
+    "selected_agent_profile_or_swarm_change",
+    "packet_workflow_validation_or_settlement_change"
+  ]
+}

@@ -1,0 +1,398 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:work-queue-coordination",
+  "cases": [
+    {
+      "id": "complete-receipt-a",
+      "equivalenceGroup": "complete-receipt",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 9,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frameworkRevision": "framework-r1",
+        "lane": {
+          "laneId": "lane-1",
+          "laneWorkerRef": "worker:luna-1",
+          "loadedFrameworkRevision": "framework-r1",
+          "currentItemId": "item-1"
+        },
+        "claim": {
+          "itemId": "item-1",
+          "laneId": "lane-1",
+          "claimWorkerRef": "worker:luna-1",
+          "claimFrameworkRevision": "framework-r1"
+        },
+        "observation": {
+          "resultState": "completed",
+          "terminalReceiptRef": "evidence:terminal",
+          "terminalReceiptSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "resourceSettlement": "complete",
+          "settlementEvidenceRefs": ["evidence:settlement"],
+          "operationAttempt": {
+            "attempted": true,
+            "state": "finished",
+            "operationRef": "evidence:operation",
+            "operationSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          }
+        }
+      },
+      "expectedSha256": "af4ae09bfb3302648e4d98bcb9df6f62bac7142c0d98528ebd31f9012319bc83"
+    },
+    {
+      "id": "complete-receipt-b",
+      "equivalenceGroup": "complete-receipt",
+      "input": {
+        "observation": {
+          "settlementEvidenceRefs": ["evidence:settlement"],
+          "resourceSettlement": "complete",
+          "terminalReceiptSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "terminalReceiptRef": "evidence:terminal",
+          "resultState": "completed",
+          "operationAttempt": {
+            "attempted": true,
+            "state": "finished",
+            "operationRef": "evidence:operation",
+            "operationSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          }
+        },
+        "claim": {
+          "claimFrameworkRevision": "framework-r1",
+          "claimWorkerRef": "worker:luna-1",
+          "laneId": "lane-1",
+          "itemId": "item-1"
+        },
+        "lane": {
+          "currentItemId": "item-1",
+          "loadedFrameworkRevision": "framework-r1",
+          "laneWorkerRef": "worker:luna-1",
+          "laneId": "lane-1"
+        },
+        "frameworkRevision": "framework-r1",
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eventCursor": 9,
+        "queueRevision": "queue-r1",
+        "queueId": "queue:hub"
+      },
+      "expectedSha256": "af4ae09bfb3302648e4d98bcb9df6f62bac7142c0d98528ebd31f9012319bc83"
+    },
+    {
+      "id": "stale-framework-refresh",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 9,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frameworkRevision": "framework-r2",
+        "lane": {
+          "laneId": "lane-1",
+          "laneWorkerRef": "worker:luna-1",
+          "loadedFrameworkRevision": "framework-r1",
+          "currentItemId": "item-1"
+        },
+        "claim": {
+          "itemId": "item-1",
+          "laneId": "lane-1",
+          "claimWorkerRef": "worker:luna-1",
+          "claimFrameworkRevision": "framework-r1"
+        },
+        "observation": {
+          "resultState": "failed",
+          "terminalReceiptRef": "evidence:terminal",
+          "terminalReceiptSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "resourceSettlement": "complete",
+          "settlementEvidenceRefs": ["evidence:settlement"],
+          "operationAttempt": {
+            "attempted": true,
+            "state": "finished",
+            "operationRef": "evidence:operation",
+            "operationSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          }
+        }
+      },
+      "expectedSha256": "cf5c24eebe0d66bf281b28c50914abaf5d6a843e0e72f4785659126d336fb544"
+    },
+    {
+      "id": "resource-settlement-hold",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 9,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frameworkRevision": "framework-r1",
+        "lane": {
+          "laneId": "lane-1",
+          "laneWorkerRef": "worker:luna-1",
+          "loadedFrameworkRevision": "framework-r1",
+          "currentItemId": "item-1"
+        },
+        "claim": {
+          "itemId": "item-1",
+          "laneId": "lane-1",
+          "claimWorkerRef": "worker:luna-1",
+          "claimFrameworkRevision": "framework-r1"
+        },
+        "observation": {
+          "resultState": "failed",
+          "terminalReceiptRef": "evidence:terminal",
+          "terminalReceiptSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "resourceSettlement": "held",
+          "settlementEvidenceRefs": [],
+          "operationAttempt": {
+            "attempted": true,
+            "state": "finished",
+            "operationRef": "evidence:operation",
+            "operationSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          }
+        }
+      },
+      "expectedSha256": "a73d6c671138dc26318aba017e7fad1784e1319c6c98bb899ce005d62fc466b0"
+    },
+    {
+      "id": "require-context-terminal-hold",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 9,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frameworkRevision": "framework-r1",
+        "lane": {
+          "laneId": "lane-1",
+          "laneWorkerRef": "worker:luna-1",
+          "loadedFrameworkRevision": "framework-r1",
+          "currentItemId": "item-1"
+        },
+        "claim": {
+          "itemId": "item-1",
+          "laneId": "lane-1",
+          "claimWorkerRef": "worker:luna-1",
+          "claimFrameworkRevision": "framework-r1"
+        },
+        "observation": {
+          "resultState": "require_context",
+          "terminalReceiptRef": "evidence:terminal",
+          "terminalReceiptSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "resourceSettlement": "complete",
+          "settlementEvidenceRefs": ["evidence:settlement"],
+          "operationAttempt": {
+            "attempted": true,
+            "state": "finished",
+            "operationRef": "evidence:operation",
+            "operationSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "wakeConditionRef": "evidence:wake",
+            "wakeConditionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        }
+      },
+      "expectedSha256": "6f09f4d70b4ea8e7dd035ce5a3fc0ed57fbae14ad6a375f9056b29e5ddd993ae"
+    },
+    {
+      "id": "cancelled-terminal",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 9,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frameworkRevision": "framework-r1",
+        "lane": {
+          "laneId": "lane-1",
+          "laneWorkerRef": "worker:luna-1",
+          "loadedFrameworkRevision": "framework-r1",
+          "currentItemId": "item-1"
+        },
+        "claim": {
+          "itemId": "item-1",
+          "laneId": "lane-1",
+          "claimWorkerRef": "worker:luna-1",
+          "claimFrameworkRevision": "framework-r1"
+        },
+        "observation": {
+          "resultState": "cancelled",
+          "terminalReceiptRef": "evidence:terminal",
+          "terminalReceiptSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "resourceSettlement": "complete",
+          "settlementEvidenceRefs": ["evidence:settlement"],
+          "operationAttempt": {
+            "attempted": true,
+            "state": "finished",
+            "operationRef": "evidence:operation",
+            "operationSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          }
+        }
+      },
+      "expectedSha256": "3dee64c4d0f3af7c1c6f588a09ceb19e4f1590a7703e8120b489dca0739330b1"
+    },
+    {
+      "id": "claim-identity-mismatch-rejected",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 9,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frameworkRevision": "framework-r1",
+        "lane": {
+          "laneId": "lane-1",
+          "laneWorkerRef": "worker:luna-1",
+          "loadedFrameworkRevision": "framework-r1",
+          "currentItemId": "item-1"
+        },
+        "claim": {
+          "itemId": "item-2",
+          "laneId": "lane-1",
+          "claimWorkerRef": "worker:luna-1",
+          "claimFrameworkRevision": "framework-r1"
+        },
+        "observation": {
+          "resultState": "held",
+          "terminalReceiptRef": "evidence:terminal",
+          "terminalReceiptSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "resourceSettlement": "complete",
+          "settlementEvidenceRefs": ["evidence:settlement"],
+          "operationAttempt": {
+            "attempted": true,
+            "state": "finished",
+            "operationRef": "evidence:operation",
+            "operationSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "wakeConditionRef": "evidence:wake",
+            "wakeConditionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        }
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "lane and claim identities must match"
+      }
+    },
+    {
+      "id": "invalid-terminal-digest-rejected",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 9,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frameworkRevision": "framework-r1",
+        "lane": {
+          "laneId": "lane-1",
+          "laneWorkerRef": "worker:luna-1",
+          "loadedFrameworkRevision": "framework-r1",
+          "currentItemId": "item-1"
+        },
+        "claim": {
+          "itemId": "item-1",
+          "laneId": "lane-1",
+          "claimWorkerRef": "worker:luna-1",
+          "claimFrameworkRevision": "framework-r1"
+        },
+        "observation": {
+          "resultState": "held",
+          "terminalReceiptRef": "evidence:terminal",
+          "terminalReceiptSha256": "invalid",
+          "resourceSettlement": "complete",
+          "settlementEvidenceRefs": ["evidence:settlement"],
+          "operationAttempt": {
+            "attempted": true,
+            "state": "finished",
+            "operationRef": "evidence:operation",
+            "operationSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "wakeConditionRef": "evidence:wake",
+            "wakeConditionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        }
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "observation.terminalReceiptSha256 is invalid"
+      }
+    },
+    {
+      "id": "failed-without-attempt-rejected",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 9,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frameworkRevision": "framework-r1",
+        "lane": {
+          "laneId": "lane-1",
+          "laneWorkerRef": "worker:luna-1",
+          "loadedFrameworkRevision": "framework-r1",
+          "currentItemId": "item-1"
+        },
+        "claim": {
+          "itemId": "item-1",
+          "laneId": "lane-1",
+          "claimWorkerRef": "worker:luna-1",
+          "claimFrameworkRevision": "framework-r1"
+        },
+        "observation": {
+          "resultState": "failed",
+          "terminalReceiptRef": "evidence:terminal",
+          "terminalReceiptSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "resourceSettlement": "complete",
+          "settlementEvidenceRefs": ["evidence:settlement"],
+          "operationAttempt": {
+            "attempted": false,
+            "state": "admitted_not_started",
+            "operationRef": "evidence:admission",
+            "operationSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "wakeConditionRef": "evidence:wake",
+            "wakeConditionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        }
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "failed result requires a terminal operation attempt"
+      }
+    },
+    {
+      "id": "held-without-attempt",
+      "input": {
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 9,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frameworkRevision": "framework-r1",
+        "lane": {
+          "laneId": "lane-1",
+          "laneWorkerRef": "worker:luna-1",
+          "loadedFrameworkRevision": "framework-r1",
+          "currentItemId": "item-1"
+        },
+        "claim": {
+          "itemId": "item-1",
+          "laneId": "lane-1",
+          "claimWorkerRef": "worker:luna-1",
+          "claimFrameworkRevision": "framework-r1"
+        },
+        "observation": {
+          "resultState": "held",
+          "terminalReceiptRef": "evidence:terminal",
+          "terminalReceiptSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "resourceSettlement": "complete",
+          "settlementEvidenceRefs": ["evidence:settlement"],
+          "operationAttempt": {
+            "attempted": false,
+            "state": "admitted_not_started",
+            "operationRef": "evidence:admission",
+            "operationSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "wakeConditionRef": "evidence:wake",
+            "wakeConditionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        }
+      },
+      "expectedSha256": "c5096ecab3187c72982eed67618fa272ff48422882e3254bf1eee6e096941590"
+    }
+  ]
+}

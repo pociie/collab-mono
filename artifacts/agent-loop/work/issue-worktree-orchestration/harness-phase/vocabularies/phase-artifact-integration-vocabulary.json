@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "status": "report_only",
+  "purpose": "Connect reusable artifact packages, local skills, and report-only fitness evidence to phase contracts without adding runtime behavior.",
+  "artifactSourceValues": ["resources_artifacts", "resources_harness", "project_harness"],
+  "artifactKindValues": [
+    "loop_package",
+    "loop_hook",
+    "local_skill",
+    "fitness_script",
+    "vocabulary",
+    "example_candidate",
+    "planning_document"
+  ],
+  "fitnessStatusValues": ["accepted", "advisory_findings", "missing_evidence", "not_checked"],
+  "phaseArtifactBindingShape": {
+    "requiredFields": [
+      "artifactId",
+      "artifactKind",
+      "source",
+      "path",
+      "purpose",
+      "fitnessEvidence"
+    ],
+    "fitnessRequiredFields": ["status", "evidenceRefs", "checkedBy"],
+    "disallowedFields": [
+      "currentTaskStatus",
+      "hiddenConversationMemory",
+      "projectSpecificRuntimeRule"
+    ]
+  },
+  "findingVocabulary": [
+    {
+      "id": "missing_artifact_bindings",
+      "description": "No artifact bindings were provided."
+    },
+    {
+      "id": "unknown_artifact_kind",
+      "description": "An artifact binding uses an unknown artifact kind."
+    },
+    {
+      "id": "unknown_artifact_source",
+      "description": "An artifact binding uses an unknown artifact source."
+    },
+    {
+      "id": "missing_artifact_field",
+      "description": "An artifact binding is missing a required field."
+    },
+    {
+      "id": "missing_fitness_field",
+      "description": "Fitness evidence is missing a required field."
+    },
+    {
+      "id": "unknown_fitness_status",
+      "description": "Fitness evidence uses an unknown status."
+    },
+    {
+      "id": "missing_local_path",
+      "description": "The referenced local artifact path does not exist."
+    },
+    {
+      "id": "disallowed_artifact_field",
+      "description": "An artifact binding includes current task status, hidden memory, or project-specific runtime rule."
+    }
+  ]
+}

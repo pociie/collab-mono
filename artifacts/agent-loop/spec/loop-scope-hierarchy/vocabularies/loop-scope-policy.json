@@ -1,0 +1,56 @@
+{
+  "kind": "loop-scope-catalog/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "scopeKinds": [
+    {
+      "id": "framework",
+      "parentKinds": [],
+      "configurationLayer": "framework_default",
+      "owns": ["common_vocabulary", "contracts", "compatibility", "promotion_rules"],
+      "mustNotOwn": ["team_priorities", "personal_preferences", "runtime_state"]
+    },
+    {
+      "id": "team",
+      "parentKinds": ["framework"],
+      "configurationLayer": "project_profile",
+      "owns": [
+        "context_workflow",
+        "team_component_selection",
+        "team_quality_gates",
+        "team_escalation"
+      ],
+      "mustNotOwn": ["framework_authority_widening", "personal_runtime_state", "current_assignment"]
+    },
+    {
+      "id": "personal",
+      "parentKinds": ["team", "framework"],
+      "configurationLayer": "user_runtime_selection",
+      "owns": ["identity_free_template", "narrowed_preferences", "personal_checkpoint_policy"],
+      "mustNotOwn": [
+        "identity",
+        "private_prompt",
+        "credential",
+        "authority_widening",
+        "current_assignment"
+      ]
+    }
+  ],
+  "runtimeInstance": {
+    "reusableScope": false,
+    "stateLocation": ".collab/memory",
+    "sanitizedArtifactLocation": ".collab/artifacts",
+    "promotionRequiresSeparateReview": true
+  },
+  "requiredProhibitedWidening": ["authority", "tool_effect", "budget", "privacy", "retention"],
+  "personalFrameworkParentException": "no_team_context_selected",
+  "upwardFeedbackPolicy": "sanitized_aggregate_only",
+  "prohibitedInferences": [
+    "scope_grants_authority",
+    "parent_claims_child_completion",
+    "runtime_instance_is_reusable_source",
+    "use_count_proves_reuse_value",
+    "personal_template_identifies_user"
+  ]
+}

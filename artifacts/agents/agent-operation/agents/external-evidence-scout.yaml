@@ -23,7 +23,7 @@ role:
     - ../../../knowledge/operations/progressive-knowledge-acquisition-and-modeling.md
     - ../../../knowledge/operations/evidence-cross-validation-agent-pattern.md
     - ../../../knowledge/operations/external-tool-context-acquisition-and-gap-resolution.md
-    - ../../../loop-architecture/package/prompt-engineering-contract/README.md
+    - ../../../agent-loop/execution-preparation/prompt-assistance/README.md
   stop_conditions:
     - selected gap or source policy is unresolved
     - required primary source is denied or unavailable after bounded fallback

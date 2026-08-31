@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/algorithms/agent-execution-topology-selection/input.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestRevision",
+    "selectedMode",
+    "targetScope",
+    "topologyRequirement",
+    "topologyRequirementDecision",
+    "workflowPatternId",
+    "coordinationPolicyRef",
+    "requiredResponsibilityClasses",
+    "observedSignals",
+    "constraints",
+    "operationQualification",
+    "architectureCandidates",
+    "swarmCandidates"
+  ],
+  "properties": {
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "selectedMode": { "enum": ["single_task", "loop", "orchestration"] },
+    "targetScope": { "enum": ["effective_primary", "segment"] },
+    "topologyRequirement": {
+      "enum": ["architecture_only", "architecture_and_swarm"]
+    },
+    "topologyRequirementDecision": { "$ref": "#/$defs/topologyRequirementDecision" },
+    "workflowPatternId": { "type": "string", "minLength": 1 },
+    "coordinationPolicyRef": { "type": "string", "minLength": 1 },
+    "requiredResponsibilityClasses": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "observedSignals": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "constraints": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "operationQualification": { "$ref": "#/$defs/operationQualification" },
+    "architectureCandidates": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/architectureCandidate" }
+    },
+    "swarmCandidates": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/swarmCandidate" }
+    }
+  },
+  "$defs": {
+    "strings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "requiredStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "architectureCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifactRef",
+        "architectureId",
+        "primaryPattern",
+        "nestedPatterns",
+        "responsibilityClasses",
+        "requiredSignals",
+        "disqualifiers",
+        "compatibleModes",
+        "availability",
+        "structuralCost"
+      ],
+      "properties": {
+        "artifactRef": { "type": "string", "minLength": 1 },
+        "architectureId": { "type": "string", "minLength": 1 },
+        "primaryPattern": { "type": "string", "minLength": 1 },
+        "nestedPatterns": { "$ref": "#/$defs/strings" },
+        "responsibilityClasses": { "$ref": "#/$defs/requiredStrings" },
+        "authorResponsibilityClasses": { "$ref": "#/$defs/requiredStrings" },
+        "validatorResponsibilityClasses": { "$ref": "#/$defs/strings" },
+        "responsibilityCoverageBasis": { "enum": ["all_roles", "author_roles"] },
+        "requiredSignals": { "$ref": "#/$defs/strings" },
+        "disqualifiers": { "$ref": "#/$defs/strings" },
+        "compatibleModes": { "$ref": "#/$defs/requiredStrings" },
+        "availability": { "enum": ["available", "unavailable"] },
+        "structuralCost": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "topologyRequirementDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "requestRevision",
+        "selectedMode",
+        "targetScope",
+        "status",
+        "topologyRequirement",
+        "routeDecisionSha256",
+        "requiredCapabilityClasses",
+        "reasonCodes",
+        "blockers",
+        "authorityEffect"
+      ],
+      "properties": {
+        "kind": { "const": "execution-topology-requirement-decision/v1" },
+        "requestRevision": { "type": "string", "minLength": 1 },
+        "selectedMode": { "enum": ["single_task", "loop", "orchestration"] },
+        "targetScope": { "enum": ["effective_primary", "segment"] },
+        "status": { "const": "selected" },
+        "topologyRequirement": { "enum": ["architecture_only", "architecture_and_swarm"] },
+        "routeDecisionSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "requiredCapabilityClasses": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["agent_architecture_operation", "agent_swarm_operation"] }
+        },
+        "reasonCodes": { "$ref": "#/$defs/requiredStrings" },
+        "blockers": { "type": "array", "maxItems": 0 },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "operationQualification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "requestRevision",
+        "adapterRef",
+        "adapterSha256",
+        "qualifiedTopologyBindings",
+        "authorityEffect"
+      ],
+      "properties": {
+        "kind": { "const": "subject-topology-operation-capability-qualification/v1" },
+        "requestRevision": { "type": "string", "minLength": 1 },
+        "adapterRef": { "type": "string", "minLength": 1 },
+        "adapterSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "qualifiedTopologyBindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "agentArchitectureRef",
+              "agentSwarmRef",
+              "workflowPatternId",
+              "coordinationPolicyRef",
+              "compatibleModes",
+              "evidenceRefs"
+            ],
+            "properties": {
+              "agentArchitectureRef": { "type": "string", "minLength": 1 },
+              "agentSwarmRef": { "type": ["string", "null"], "minLength": 1 },
+              "workflowPatternId": { "type": "string", "minLength": 1 },
+              "coordinationPolicyRef": { "type": "string", "minLength": 1 },
+              "compatibleModes": { "$ref": "#/$defs/requiredStrings" },
+              "evidenceRefs": { "$ref": "#/$defs/requiredStrings" }
+            }
+          }
+        },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "swarmCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifactRef",
+        "swarmId",
+        "agentArchitectureRef",
+        "eligibleResponsibilityClasses",
+        "workflowPatternBindings",
+        "compatibleModes",
+        "availability",
+        "qualificationEvidenceRefs",
+        "structuralCost"
+      ],
+      "properties": {
+        "artifactRef": { "type": "string", "minLength": 1 },
+        "swarmId": { "type": "string", "minLength": 1 },
+        "agentArchitectureRef": { "type": "string", "minLength": 1 },
+        "eligibleResponsibilityClasses": { "$ref": "#/$defs/requiredStrings" },
+        "workflowPatternBindings": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "patternId",
+              "compatibleModes",
+              "coordinationPolicyRef",
+              "agreementPolicySha256"
+            ],
+            "properties": {
+              "patternId": { "type": "string", "minLength": 1 },
+              "compatibleModes": { "$ref": "#/$defs/requiredStrings" },
+              "coordinationPolicyRef": { "type": "string", "minLength": 1 },
+              "agreementPolicySha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+            }
+          }
+        },
+        "compatibleModes": { "$ref": "#/$defs/requiredStrings" },
+        "availability": { "enum": ["available", "unavailable"] },
+        "qualificationEvidenceRefs": { "$ref": "#/$defs/requiredStrings" },
+        "structuralCost": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 
 import { spawnSync } from 'node:child_process';
-import { cicdScripts } from '../../script-paths.mjs';
 import {
   defaultManifestPath,
   linkedVercelProjectExists,
@@ -23,11 +22,15 @@ const findings = [];
 
 add('pass', 'vercel:manifest', `Loaded ${variables.length} Vercel env manifest variables.`);
 
-const manifestValidation = spawnSync('node', [cicdScripts.vercel.validateEnvManifest], {
-  cwd: projectRoot,
-  encoding: 'utf8',
-  stdio: ['ignore', 'pipe', 'pipe'],
-});
+const manifestValidation = spawnSync(
+  'node',
+  ['config/cicd/scripts/vercel/validate-vercel-env-manifest.mjs'],
+  {
+    cwd: projectRoot,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  },
+);
 add(
   manifestValidation.status === 0 ? 'pass' : 'blocker',
   'vercel:manifest-boundary',

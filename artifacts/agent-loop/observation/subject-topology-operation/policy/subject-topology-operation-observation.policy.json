@@ -1,0 +1,20 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:observation:subject-topology-operation",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/observation/subject-topology-operation/loop.yaml",
+  "rules": [
+    "consume the native v2 receipt without creating or repairing Subject evidence",
+    "validate exact content and keep provider trust qualification as a separate limitation",
+    "exclude Controller benchmark verifier and provider adapter events from Subject operation",
+    "preserve unknown failed partial operated and settlement states without scalar compensation",
+    "grant no route topology activation acceptance source or provider effect"
+  ],
+  "invalidationTriggers": [
+    "receipt_content_or_validation_change",
+    "provider_attestation_qualification_change",
+    "observation_schema_or_checker_change"
+  ]
+}

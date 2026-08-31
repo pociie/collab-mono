@@ -1,0 +1,94 @@
+{
+  "kind": "loop-architecture-component/v1",
+  "schemaVersion": 1,
+  "id": "loop-architecture-component:artifact-reuse-resolution",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "ownerRef": "owner:loop-architecture-artifact-reuse",
+  "complianceRef": "artifacts/loop-architecture/components/artifact-reuse-resolution/compliance/requirements.json",
+  "purpose": "Resolve prompt-derived functional concerns to qualified reusable Artifact refs, preserve explicit capability gaps, and plan the smallest validated run-private dynamic composition for residual gaps without claiming native topology operation or source promotion.",
+  "inputPorts": [
+    {
+      "id": "work-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/prompt-work-request.schema.json",
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/prompt-work-request.v2.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "route-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "artifact-candidates",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/artifact-candidate-projection.schema.json",
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/artifact-candidate-projection.v2.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "dynamic-artifact-composition-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    }
+  ],
+  "outputPorts": [
+    {
+      "id": "artifact-reuse-plan",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "dynamic-artifact-composition-plan",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    }
+  ],
+  "artifactPorts": [
+    {
+      "id": "artifact-reuse-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one_or_more",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/algorithm.json",
+        "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "artifact-reuse-validator",
+      "role": "contract_checker",
+      "acceptedRoots": ["artifacts/loop-architecture/components/spec/tools/"],
+      "expectedKinds": ["source"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py"
+      ],
+      "unavailableDisposition": "hold"
+    }
+  ],
+  "failureDisposition": "require_context",
+  "runtimeStateStored": false
+}

@@ -1,0 +1,220 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:agent-architecture-coordination",
+  "cases": [
+    {
+      "id": "architecture-only-a",
+      "equivalenceGroup": "slot-order",
+      "input": {
+        "requestRevision": "eval-r1",
+        "mode": "single_task",
+        "workflowPatternId": "pipeline",
+        "agentArchitectureRef": "artifacts/agents/test/architecture.json",
+        "agentArchitectureDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "agentSwarmRef": null,
+        "agentSwarmDigest": null,
+        "coordinationPolicyRef": "artifacts/loop-architecture/test/coordination.json",
+        "coordinationPolicyDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "responsibilitySlots": [
+          {
+            "roleId": "author",
+            "responsibilityClass": "builder",
+            "profileRef": "artifacts/agents/test/author.yaml",
+            "profileDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "required": true
+          },
+          {
+            "roleId": "validator",
+            "responsibilityClass": "validator",
+            "profileRef": "artifacts/agents/test/validator.yaml",
+            "profileDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "required": true
+          }
+        ],
+        "agentArchitecture": {
+          "kind": "agent-architecture-profile/v1",
+          "status": "report_only",
+          "authorityEffect": "none",
+          "id": "architecture:test",
+          "purpose": "test",
+          "primaryPattern": "pipeline",
+          "nestedPatterns": [],
+          "roleBindings": [
+            {
+              "id": "author",
+              "responsibilityClass": "builder",
+              "profileRef": "artifacts/agents/test/author.yaml",
+              "validatorRoleId": "validator"
+            },
+            {
+              "id": "validator",
+              "responsibilityClass": "validator",
+              "profileRef": "artifacts/agents/test/validator.yaml",
+              "validatorRoleId": null
+            }
+          ],
+          "edges": [
+            { "from": "author", "to": "validator", "handoffContract": "candidate/v1" },
+            { "from": "validator", "to": "author", "handoffContract": "validation/v1" }
+          ],
+          "aggregation": { "ownerRoleId": "author" },
+          "independence": {
+            "authorRoleIds": ["author"],
+            "validatorRoleIds": ["validator"],
+            "acceptanceOwnerExternal": true
+          },
+          "settlement": { "perRoleDispositionRequired": true },
+          "selection": { "requiredSignals": ["bounded"] },
+          "nonAuthority": ["no authority"]
+        },
+        "agentSwarm": null,
+        "coordinationPolicy": {
+          "kind": "architecture-pattern/v1",
+          "status": "report_only",
+          "authorityEffect": "none",
+          "id": "coordination:test",
+          "purpose": "test",
+          "coordination": {
+            "patternId": "pipeline",
+            "communicationTopology": "ordered_handoff",
+            "deliverySemantics": "immutable",
+            "acknowledgement": "required",
+            "agreementMechanism": "not_required",
+            "closureConditions": ["settled"],
+            "dissentPolicy": "preserve",
+            "settlementRequirements": ["all settled"]
+          }
+        }
+      },
+      "expectedSha256": "a0442fb3435958b2e307d10d76aa1d4cfcafcb3b714da87e3b18fb7126f30b5d"
+    },
+    {
+      "id": "architecture-only-b",
+      "equivalenceGroup": "slot-order",
+      "input": {
+        "requestRevision": "eval-r1",
+        "mode": "single_task",
+        "workflowPatternId": "pipeline",
+        "agentArchitectureRef": "artifacts/agents/test/architecture.json",
+        "agentArchitectureDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "agentSwarmRef": null,
+        "agentSwarmDigest": null,
+        "coordinationPolicyRef": "artifacts/loop-architecture/test/coordination.json",
+        "coordinationPolicyDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "responsibilitySlots": [
+          {
+            "roleId": "validator",
+            "responsibilityClass": "validator",
+            "profileRef": "artifacts/agents/test/validator.yaml",
+            "profileDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "required": true
+          },
+          {
+            "roleId": "author",
+            "responsibilityClass": "builder",
+            "profileRef": "artifacts/agents/test/author.yaml",
+            "profileDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "required": true
+          }
+        ],
+        "agentArchitecture": {
+          "kind": "agent-architecture-profile/v1",
+          "status": "report_only",
+          "authorityEffect": "none",
+          "id": "architecture:test",
+          "purpose": "test",
+          "primaryPattern": "pipeline",
+          "nestedPatterns": [],
+          "roleBindings": [
+            {
+              "id": "author",
+              "responsibilityClass": "builder",
+              "profileRef": "artifacts/agents/test/author.yaml",
+              "validatorRoleId": "validator"
+            },
+            {
+              "id": "validator",
+              "responsibilityClass": "validator",
+              "profileRef": "artifacts/agents/test/validator.yaml",
+              "validatorRoleId": null
+            }
+          ],
+          "edges": [
+            { "from": "author", "to": "validator", "handoffContract": "candidate/v1" },
+            { "from": "validator", "to": "author", "handoffContract": "validation/v1" }
+          ],
+          "aggregation": { "ownerRoleId": "author" },
+          "independence": {
+            "authorRoleIds": ["author"],
+            "validatorRoleIds": ["validator"],
+            "acceptanceOwnerExternal": true
+          },
+          "settlement": { "perRoleDispositionRequired": true },
+          "selection": { "requiredSignals": ["bounded"] },
+          "nonAuthority": ["no authority"]
+        },
+        "agentSwarm": null,
+        "coordinationPolicy": {
+          "kind": "architecture-pattern/v1",
+          "status": "report_only",
+          "authorityEffect": "none",
+          "id": "coordination:test",
+          "purpose": "test",
+          "coordination": {
+            "patternId": "pipeline",
+            "communicationTopology": "ordered_handoff",
+            "deliverySemantics": "immutable",
+            "acknowledgement": "required",
+            "agreementMechanism": "not_required",
+            "closureConditions": ["settled"],
+            "dissentPolicy": "preserve",
+            "settlementRequirements": ["all settled"]
+          }
+        }
+      },
+      "expectedSha256": "a0442fb3435958b2e307d10d76aa1d4cfcafcb3b714da87e3b18fb7126f30b5d"
+    },
+    {
+      "id": "swarm-pattern-mismatch",
+      "input": {
+        "requestRevision": "eval-r1",
+        "mode": "single_task",
+        "workflowPatternId": "unknown",
+        "agentArchitectureRef": "artifacts/agents/test/architecture.json",
+        "agentArchitectureDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "agentSwarmRef": null,
+        "agentSwarmDigest": null,
+        "coordinationPolicyRef": "artifacts/loop-architecture/test/coordination.json",
+        "coordinationPolicyDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "responsibilitySlots": [],
+        "agentArchitecture": {},
+        "agentSwarm": null,
+        "coordinationPolicy": {}
+      },
+      "expectedError": { "type": "ValueError", "message": "workflowPatternId is unsupported" }
+    },
+    {
+      "id": "no-topology-mode-rejected",
+      "input": {
+        "requestRevision": "eval-r2",
+        "mode": "investigation",
+        "workflowPatternId": "pipeline",
+        "agentArchitectureRef": "artifacts/agents/test/architecture.json",
+        "agentArchitectureDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "agentSwarmRef": null,
+        "agentSwarmDigest": null,
+        "coordinationPolicyRef": "artifacts/loop-architecture/test/coordination.json",
+        "coordinationPolicyDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "responsibilitySlots": [],
+        "agentArchitecture": {},
+        "agentSwarm": null,
+        "coordinationPolicy": {}
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "mode is unsupported for Subject topology operation"
+      }
+    }
+  ]
+}

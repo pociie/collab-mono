@@ -17,7 +17,7 @@
       "digest": "sha256:318ce67b6fff21f4ae68b0ab539d92e20ffaf04bc90e927244ab1d0b9beb59b6",
       "fingerprint": "sha256:318ce67b6fff21f4ae68b0ab539d92e20ffaf04bc90e927244ab1d0b9beb59b6"
     },
-    "architectureRecordRef": "artifacts/loop-architecture/package/agent-review-architecture-contract/README.md@2286ae09",
+    "architectureRecordRef": "artifacts/agent-loop/assessment/agent-review/contract.md@2286ae09",
     "architectureRecordDigest": "sha256:9cbe07a66e3555f3fea53319ab4845987506abd65d1b51d25bf2bf3308bbf6f9",
     "policyRefs": ["policy:phase10-completion-contract", "policy:runtime-integration-prohibited"],
     "evidenceRefs": [
@@ -57,9 +57,9 @@
       "observation": "The published schema requires nine domain principles and eight ubiquitous-language references, while the catalog and published example require eight principles and nine references.",
       "expected": "The schema, responsibility catalog, example, checker claim, and tests agree on the same closed cardinalities.",
       "evidenceRefs": [
-        "artifacts/loop-architecture/package/operation-modeling-framework-contract/schemas/operation-modeling-framework.schema.json#domainModeling",
-        "artifacts/loop-architecture/package/operation-modeling-framework-contract/vocabularies/framework-responsibility-catalog.json#requiredDomainModelingPrinciples",
-        "artifacts/loop-architecture/package/operation-modeling-framework-contract/examples/operation-modeling-framework.example.json#domainModeling"
+        "artifacts/agent-loop/meta/loop-operation-model-inspection/schemas/operation-modeling-framework.schema.json#domainModeling",
+        "artifacts/agent-loop/meta/loop-operation-model-inspection/vocabularies/framework-responsibility-policy.json#requiredDomainModelingPrinciples",
+        "artifacts/agent-loop/meta/loop-operation-model-inspection/examples/operation-modeling-framework.example.json#domainModeling"
       ],
       "reproduction": {
         "preconditionRefs": ["precondition:exact-revision3-commit-and-tree"],
@@ -199,6 +199,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest",
-    "digest": "sha256:59c0d89d6a93f6afc85c359ef5b750af4d1ed916812902d7aabccf6a46ff138e"
+    "digest": "sha256:d5e10cd8ba76ba79f8fc2cb83f59676d105b2a35815c426fdbb921c7e61e19a8"
   }
 }

@@ -1,0 +1,95 @@
+{
+  "kind": "task-redistribution-protocol/v1",
+  "schemaVersion": 1,
+  "recordId": "redistribution:work-stealing:fixture",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "kernelBinding": {
+    "kernelId": "fan_out_fan_in",
+    "deliveryAdapterId": "delivery.fan_out_fan_in.v2"
+  },
+  "taskSet": {
+    "taskSetRef": "task-set:adaptive-transition:fixture",
+    "revision": "revision:7",
+    "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "affectedClosureDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  },
+  "snapshot": {
+    "snapshotRef": "snapshot:work-stealing:fixture",
+    "digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "capturedAt": "2026-08-25T09:16:00+09:00",
+    "newDispatchFrozen": true,
+    "assignmentStateCaptured": true,
+    "channelStateCaptured": true,
+    "unsettledEffectsCaptured": true
+  },
+  "participants": ["worker:busy:fixture", "worker:idle:fixture"],
+  "tasks": [
+    {
+      "taskRef": "task:ready-leaf:fixture",
+      "taskDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "classification": "movable_checkpointed",
+      "dependencyRefs": [],
+      "priorOwnerRef": "worker:busy:fixture",
+      "targetOwnerRef": "worker:idle:fixture",
+      "checkpointRef": "checkpoint:ready-leaf:fixture",
+      "effectState": "none",
+      "idempotencyEvidenceRef": null,
+      "transferabilityEvidenceRef": "capability:worker-idle:ready-leaf:fixture",
+      "sourceEpoch": 3,
+      "targetEpoch": 4,
+      "fencingTokenRef": "fence:ready-leaf:epoch-4:fixture"
+    }
+  ],
+  "protocol": {
+    "protocolType": "work_stealing",
+    "policyRef": "protocol-policy:bounded-work-stealing:fixture",
+    "maxRounds": 1,
+    "maxAttempts": 4,
+    "maxTasksMoved": 2,
+    "deadline": "2026-08-25T09:18:00+09:00",
+    "noAgreementRoute": "retain_current_assignment",
+    "contractNet": null,
+    "auctionConsensus": null,
+    "workStealing": {
+      "dequePolicyRef": "deque:owner-bottom-thief-top:fixture",
+      "victimSelectionPolicyRef": "victim:eligible-randomized:fixture",
+      "stealSizePolicyRef": "steal-size:max-two:fixture",
+      "affinityPolicyRef": "affinity:dependency-capability-first:fixture",
+      "duplicateSuppressionRef": "duplicate:epoch-and-fence:fixture",
+      "attemptReceiptRefs": ["steal-attempt:1:fixture"]
+    }
+  },
+  "terminal": "allocation_proposed",
+  "rubric": {
+    "catalogRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/adaptive-agent-architecture-transition/vocabularies/adaptive-transition-rubric.json",
+    "aggregateScoreAllowed": false,
+    "results": [
+      {
+        "criterionId": "consistent_snapshot_and_task_partition",
+        "anchor": "passes",
+        "evidenceRefs": ["snapshot:work-stealing:fixture"]
+      },
+      {
+        "criterionId": "safe_checkpoint_and_effect_state",
+        "anchor": "passes",
+        "evidenceRefs": ["checkpoint:ready-leaf:fixture"]
+      },
+      {
+        "criterionId": "owner_epoch_fencing_and_output_accounting",
+        "anchor": "passes",
+        "evidenceRefs": ["fence:ready-leaf:epoch-4:fixture"]
+      },
+      {
+        "criterionId": "bounded_protocol_and_no_quorum",
+        "anchor": "passes",
+        "evidenceRefs": ["protocol-policy:bounded-work-stealing:fixture"]
+      }
+    ],
+    "disposition": "structurally_valid_only"
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:d8a071fbfe907bbd9b306c383d51b58b39c23a4dfb653befd19546195f423a9c"
+  }
+}

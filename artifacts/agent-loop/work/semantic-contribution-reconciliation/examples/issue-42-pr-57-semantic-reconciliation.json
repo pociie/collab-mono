@@ -1,0 +1,763 @@
+{
+  "kind": "semantic-contribution-reconciliation/v1",
+  "recordId": "reconciliation:issue-42:pr-57:r3",
+  "revision": 3,
+  "supersedesRecordRef": "reconciliation:issue-42:pr-57:r2",
+  "repository": {
+    "id": "github:pociie/collab-mono",
+    "baseCommit": "7227e39b4f8351c3e27c75237661c303ff5c5f84",
+    "targetBranch": "main"
+  },
+  "integration": {
+    "branch": "judangs/issue42-final-integration",
+    "candidateCommit": "a713efaabee742e4573031d26961ebc21ae4fa14",
+    "ownerRef": "github:judangs",
+    "pullRequestRef": "github:pociie/collab-mono#57"
+  },
+  "discovery": {
+    "scope": "lineage_and_related_work",
+    "worktreeRefs": [
+      "orca:implement-issue-42",
+      "orca:issue42-final-integration",
+      "orca:issue42-phase4-unknown-axis-correction"
+    ],
+    "relatedWorktreeRefs": [
+      "orca:issue-42-effective-envelope-runtime",
+      "orca:issue-42-runtime-audit",
+      "orca:issue42-checkpoint-recovery-phase2-readiness"
+    ],
+    "evidenceRefs": [
+      "git:worktree-list@2026-08-11",
+      "github:pociie/collab-mono#57#integration-notes",
+      "git:range:7227e39b4f8351c3e27c75237661c303ff5c5f84..39f6502e7cdcb210869c543aacf81fe51b8fe9a6",
+      "audit:issue-42:patch-id-and-touched-file-comparison@2026-08-11"
+    ]
+  },
+  "operatingContext": {
+    "terminologyRef": "path:artifacts/knowledge/governance/ubiquitous-language-governance.md",
+    "workItemRefs": [
+      "github:pociie/collab-mono#42",
+      "github:pociie/collab-mono#45",
+      "github:pociie/collab-mono#57",
+      "github:pociie/collab-mono#58",
+      "github:pociie/collab-mono#59",
+      "github:pociie/collab-mono#60"
+    ],
+    "objectiveRef": "objective:issue-42-pr-57",
+    "objectiveRevision": 3,
+    "planRef": "path:docs/plan/artifacts/operational-observability.md",
+    "changeImpactRefs": [
+      "request:user:2026-08-11:worktree-a2a-tool-neutrality-extraction",
+      "request:user:2026-08-11:operational-observability-and-improvement"
+    ],
+    "coordinationReceiptRefs": [
+      "orca:run:run_028501f0b24a",
+      "orca:snapshot:orca-history:2026-08-11"
+    ],
+    "agentProfileRefs": [
+      "path:artifacts/agents/agent-operation/agents/work-orchestration-coordinator.yaml",
+      "path:artifacts/agents/agent-operation/agents/semantic-integration-reviewer.yaml"
+    ],
+    "toolAdapterRefs": [
+      "path:artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/examples/orchestration-adapter.example.json",
+      "adapter:orca-orchestration-history-query:v1",
+      "adapter:orca-worktree-history-query:v1"
+    ],
+    "extensionRefs": [],
+    "sourceAttributionRefs": [
+      "https://addyosmani.com/blog/agents-md/",
+      "https://addyosmani.com/blog/agentic-autonomy-levels/",
+      "https://addyosmani.com/blog/cognitive-parallel-agents/",
+      "https://addyosmani.com/blog/good-spec/",
+      "https://opentelemetry.io/docs/",
+      "https://opentelemetry.io/docs/concepts/semantic-conventions/",
+      "https://prometheus.io/docs/practices/naming/",
+      "https://prometheus.io/docs/practices/instrumentation/"
+    ]
+  },
+  "contributions": [
+    {
+      "id": "contribution:issue42:phase4-unknown-axis",
+      "problem": "Keep runtime modes independent from model-cost policy and preserve unavailable shadow comparison facts without false alignment.",
+      "source": {
+        "worktreeRef": "orca:issue42-phase4-unknown-axis-correction",
+        "workspaceParentRef": "orca:implement-issue-42",
+        "gitBaseCommit": "705d540ebd8b14295105cce952faabac32cecd6d",
+        "branch": "judangs/issue42-phase4-unknown-axis-correction",
+        "commits": [
+          "27f8ff43a7761a59845aa353c951749d654c92b3",
+          "86946aa2c674ef428d67cd507e6794592e88f11d"
+        ],
+        "retainedRef": "refs/heads/judangs/issue42-phase4-unknown-axis-correction",
+        "changedPaths": [
+          "apps/components/core-domain/agent-runtime/domain/execution-mode/runtime-mode-policy.ts",
+          "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.ts",
+          "apps/components/generic-sub-domain/chat-gateway/adapters/outbound/memory/in-memory-prompt-run-shadow-mode-observation-recorder.ts"
+        ],
+        "semanticDomains": [
+          "runtime.mode-model-cost-separation",
+          "gateway.shadow-comparison-completeness"
+        ]
+      },
+      "governingRefs": [
+        "github:pociie/collab-mono#42",
+        "path:artifacts/agent-loop/execution-preparation/ai-execution-governance.md",
+        "path:artifacts/loop-architecture/components/execution-routing/policies/model-cost-routing-governance.md"
+      ],
+      "disposition": "absorbed_by_stronger_implementation",
+      "reasonCodes": ["current_implementation_proves_stronger_invariant"],
+      "invariants": [
+        {
+          "id": "INV-ISSUE42-MODE-COST-001",
+          "kind": "architecture",
+          "statement": "Execution mode and model-cost selection remain independent policy axes.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "git:27f8ff43a7761a59845aa353c951749d654c92b3"
+            },
+            {
+              "class": "declared",
+              "ref": "github:pociie/collab-mono#42"
+            }
+          ],
+          "targetState": "strengthened",
+          "targetRefs": [
+            "path:apps/components/core-domain/agent-runtime/domain/execution-mode/runtime-mode-policy.ts#RuntimeModePolicy",
+            "path:apps/components/core-domain/agent-runtime/application/model-execution/runtime-mode-model-cost-parity.ts"
+          ],
+          "validationRefs": [
+            "test:apps/components/core-domain/agent-runtime/test/runtime-mode-contract.test.ts",
+            "test:apps/components/core-domain/agent-runtime/test/runtime-mode-model-cost-parity.test.ts"
+          ]
+        },
+        {
+          "id": "INV-ISSUE42-UNKNOWN-AXIS-001",
+          "kind": "safety",
+          "statement": "Unavailable comparison axes remain unknown and never collapse to aligned.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "git:86946aa2c674ef428d67cd507e6794592e88f11d"
+            },
+            {
+              "class": "observed",
+              "ref": "validation:gateway-unknown-axis:76-passed"
+            }
+          ],
+          "targetState": "strengthened",
+          "targetRefs": [
+            "path:apps/components/generic-sub-domain/chat-gateway/application/ports/outbound/run/prompt-run-shadow-mode-observation-recorder.ts#PromptRunShadowComparisonAxis",
+            "path:apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.ts#PROMPT_RUN_SHADOW_COMPARISON_UNAVAILABLE",
+            "path:apps/components/generic-sub-domain/chat-gateway/adapters/outbound/memory/in-memory-prompt-run-shadow-mode-observation-recorder.ts#alignedMismatches"
+          ],
+          "validationRefs": [
+            "test:apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.test.ts",
+            "test:apps/components/generic-sub-domain/chat-gateway/adapters/outbound/memory/in-memory-prompt-run-shadow-mode-observation-recorder.test.ts",
+            "test:apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mismatch-classifier.test.ts"
+          ]
+        }
+      ],
+      "targetCommits": [
+        "39f6502e7cdcb210869c543aacf81fe51b8fe9a6",
+        "985c92a14aed4a24aec1c099a99121a27e1b4127"
+      ],
+      "differences": [
+        "The target uses an explicit comparison-axis type, a frozen unavailable-axis constant, closed axis ordering, and aligned filtering that are stricter than the source patch."
+      ],
+      "residualRiskRefs": []
+    },
+    {
+      "id": "contribution:issue42:duplicate-unknown-axis-lane",
+      "problem": "Account for the patch-equivalent mode-cost and unknown-axis lane retained on the effective-envelope worktree.",
+      "source": {
+        "worktreeRef": "orca:issue-42-effective-envelope-runtime",
+        "workspaceParentRef": null,
+        "gitBaseCommit": "2d00832a7165e057fcbea7080689ca789496d683",
+        "branch": "judangs/issue-42-effective-envelope-runtime",
+        "commits": [
+          "cad40f816eeb31f57c4169bcf96e243674ea1e83",
+          "225253380ab3ddf29f18234632d0902968bb39e2"
+        ],
+        "retainedRef": "refs/heads/judangs/issue-42-effective-envelope-runtime",
+        "changedPaths": [
+          "apps/components/core-domain/agent-runtime/domain/execution-mode/runtime-mode-policy.ts",
+          "apps/components/generic-sub-domain/chat-gateway/application/use-cases/chat-prompt/prompt-run/readiness/prompt-run-shadow-mode-readiness.ts"
+        ],
+        "semanticDomains": [
+          "runtime.mode-model-cost-separation",
+          "gateway.shadow-comparison-completeness"
+        ]
+      },
+      "governingRefs": ["audit:issue-42:patch-id-and-touched-file-comparison@2026-08-11"],
+      "disposition": "superseded_with_replacement",
+      "reasonCodes": ["accepted_replacement_owns_outcome"],
+      "invariants": [
+        {
+          "id": "INV-ISSUE42-DUPLICATE-LANE-001",
+          "kind": "compatibility",
+          "statement": "Patch-equivalent source lanes map to one accepted current owner without losing their shared behavior.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "comparison:cad40f8-equals-27f8ff4-and-2252533-equals-86946aa-on-touched-files"
+            }
+          ],
+          "targetState": "replaced",
+          "targetRefs": [
+            "contribution:issue42:phase4-unknown-axis",
+            "path:apps/components/generic-sub-domain/chat-gateway/application/ports/outbound/run/prompt-run-shadow-mode-observation-recorder.ts#PromptRunShadowComparisonAxis"
+          ],
+          "validationRefs": [
+            "test:apps/components/generic-sub-domain/chat-gateway/adapters/outbound/memory/in-memory-prompt-run-shadow-mode-observation-recorder.test.ts"
+          ]
+        }
+      ],
+      "targetCommits": ["39f6502e7cdcb210869c543aacf81fe51b8fe9a6"],
+      "replacementRef": "contribution:issue42:phase4-unknown-axis",
+      "differences": [
+        "The duplicate commits are retained as source evidence; their accepted invariants are owned by the stronger phase4 target mapping rather than replayed into an older structure."
+      ],
+      "residualRiskRefs": []
+    },
+    {
+      "id": "contribution:issue42:effective-envelope-runtime",
+      "problem": "Assess all six initial mode candidates and resolve a capability-owner-bounded effective execution envelope.",
+      "source": {
+        "worktreeRef": "orca:issue-42-effective-envelope-runtime",
+        "workspaceParentRef": null,
+        "gitBaseCommit": "73e1db3f97ce5d0d9e8ef01e21c1b2beb122e444",
+        "branch": "judangs/issue-42-effective-envelope-runtime",
+        "commits": [
+          "99b0b3980536406306754b4bd208a7e6b093430d",
+          "499bde8b50db64130a2add9a13302ca1cb84b95e"
+        ],
+        "retainedRef": "refs/heads/judangs/issue-42-effective-envelope-runtime",
+        "changedPaths": [
+          "apps/components/core-domain/agent-runtime/domain/execution-mode/runtime-initial-mode-assessment.ts",
+          "apps/components/core-domain/agent-runtime/domain/execution-routing/effective-execution-envelope-policy.ts",
+          "apps/components/core-domain/agent-runtime/application/resolve-initial-execution-envelope.ts"
+        ],
+        "semanticDomains": [
+          "runtime.initial-mode-assessment",
+          "runtime.effective-execution-envelope"
+        ]
+      },
+      "governingRefs": [
+        "github:pociie/collab-mono#42",
+        "path:artifacts/agent-loop/spec/ai-execution-envelope/contract-overview.md"
+      ],
+      "disposition": "absorbed_by_stronger_implementation",
+      "reasonCodes": ["current_implementation_proves_stronger_invariant"],
+      "invariants": [
+        {
+          "id": "INV-ISSUE42-SIX-MODE-001",
+          "kind": "behavioral",
+          "statement": "Initial assessment can represent every canonical execution mode and typed ambiguity without changing capability authority.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "git:99b0b3980536406306754b4bd208a7e6b093430d"
+            },
+            {
+              "class": "observed",
+              "ref": "validation:runtime-mode-envelope:259-passed"
+            }
+          ],
+          "targetState": "strengthened",
+          "targetRefs": [
+            "path:apps/components/core-domain/agent-runtime/domain/execution-mode/runtime-initial-mode-assessment.ts#assessInitialRuntimeMode",
+            "path:apps/components/core-domain/agent-runtime/domain/execution-routing/effective-execution-envelope-policy.ts#EffectiveExecutionEnvelopePolicy",
+            "path:apps/components/core-domain/agent-runtime/application/resolve-initial-execution-envelope.ts#ResolveInitialExecutionEnvelopeUseCase"
+          ],
+          "validationRefs": [
+            "test:apps/components/core-domain/agent-runtime/test/runtime-initial-mode-assessment.test.ts",
+            "test:apps/components/core-domain/agent-runtime/test/effective-execution-envelope-policy.test.ts",
+            "test:apps/components/core-domain/agent-runtime/test/resolve-initial-execution-envelope.test.ts"
+          ]
+        },
+        {
+          "id": "INV-ISSUE42-CAPABILITY-AUTHORITY-001",
+          "kind": "safety",
+          "statement": "A model candidate or selected mode cannot grant capability authority and hard-safety denials remain binding.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "git:499bde8b50db64130a2add9a13302ca1cb84b95e"
+            }
+          ],
+          "targetState": "strengthened",
+          "targetRefs": [
+            "path:apps/components/core-domain/agent-runtime/domain/execution-routing/capability-owner-hard-safety-decision-policy.ts#CapabilityOwnerHardSafetyDecisionPolicy",
+            "path:apps/components/core-domain/agent-runtime/domain/execution-routing/effective-execution-envelope-policy.ts#EffectiveExecutionEnvelopePolicy"
+          ],
+          "validationRefs": [
+            "test:apps/components/core-domain/agent-runtime/test/execution-routing-capability-owner-hard-safety-decision-policy.test.ts",
+            "test:apps/components/core-domain/agent-runtime/test/effective-execution-envelope-policy.test.ts"
+          ]
+        }
+      ],
+      "targetCommits": [
+        "39f6502e7cdcb210869c543aacf81fe51b8fe9a6",
+        "985c92a14aed4a24aec1c099a99121a27e1b4127"
+      ],
+      "differences": [
+        "The target additionally contains reassessment, transition-readiness, composition, opaque-reference, and closed validation behavior beyond the source two-commit slice."
+      ],
+      "residualRiskRefs": []
+    },
+    {
+      "id": "contribution:issue42:sqlite-lock-contention",
+      "problem": "Treat SQLite lock contention as a bounded non-durable outcome that can be retried after the lock clears.",
+      "source": {
+        "worktreeRef": "orca:issue42-checkpoint-recovery-phase2-readiness",
+        "workspaceParentRef": null,
+        "gitBaseCommit": "9d3edf7de4777fa568c121d0e3866cb682351db9",
+        "branch": "judangs/issue42-checkpoint-recovery-phase2-readiness",
+        "commits": ["701f392f7ef56351b11ea0728584464040bee78e"],
+        "retainedRef": "refs/heads/judangs/issue42-checkpoint-recovery-phase2-readiness",
+        "changedPaths": [
+          "apps/components/core-domain/agent-runtime/adapters/outbound/work-history-ledger/sqlite-work-history-ledger.ts",
+          "apps/components/core-domain/agent-runtime/test/work-history-ledger-write.test.ts"
+        ],
+        "semanticDomains": ["runtime.sqlite-contention", "runtime.operation-receipt-durability"]
+      },
+      "governingRefs": [
+        "github:pociie/collab-mono#42",
+        "path:artifacts/agent-loop/work/session-handoff-resume/work-history-checkpoint-recovery-contract.md"
+      ],
+      "disposition": "ported_semantically",
+      "reasonCodes": ["current_architecture_requires_semantic_port"],
+      "invariants": [
+        {
+          "id": "INV-ISSUE42-SQLITE-BUSY-001",
+          "kind": "data",
+          "statement": "Driver code and message variants for SQLite busy or locked contention classify as busy.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "git:701f392f7ef56351b11ea0728584464040bee78e"
+            }
+          ],
+          "targetState": "ported",
+          "targetRefs": [
+            "path:apps/components/core-domain/agent-runtime/adapters/outbound/work-history-ledger/sqlite-work-history-ledger.ts#isBusy"
+          ],
+          "validationRefs": [
+            "test:apps/components/core-domain/agent-runtime/test/work-history-ledger-write.test.ts#converges-two-connections"
+          ]
+        },
+        {
+          "id": "INV-ISSUE42-SQLITE-RETRY-001",
+          "kind": "safety",
+          "statement": "A bounded busy result is non-durable, leaves no receipt, and the same command can commit after lock release.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "git:701f392f7ef56351b11ea0728584464040bee78e"
+            },
+            {
+              "class": "observed",
+              "ref": "validation:agent-runtime-work-history-ledger-write:9-passed"
+            }
+          ],
+          "targetState": "ported",
+          "targetRefs": [
+            "path:apps/components/core-domain/agent-runtime/adapters/outbound/work-history-ledger/sqlite-work-history-ledger.ts#runMutation",
+            "path:apps/components/core-domain/agent-runtime/test/work-history-ledger-write.test.ts#converges-two-connections"
+          ],
+          "validationRefs": [
+            "test:apps/components/core-domain/agent-runtime/test/work-history-ledger-write.test.ts#converges-two-connections"
+          ]
+        }
+      ],
+      "targetCommits": ["985c92a14aed4a24aec1c099a99121a27e1b4127"],
+      "differences": [
+        "The behavior was ported onto the integrated ledger revision instead of replaying the source tree."
+      ],
+      "residualRiskRefs": []
+    },
+    {
+      "id": "contribution:issue42:gateway-six-mode-restart-baseline",
+      "problem": "Restore a deterministic authenticated Gateway baseline without weakening production on-behalf-of authority.",
+      "source": {
+        "worktreeRef": "orca:issue-42-runtime-audit",
+        "workspaceParentRef": null,
+        "gitBaseCommit": "7227e39b4f8351c3e27c75237661c303ff5c5f84",
+        "branch": "judangs/issue-42-runtime-audit",
+        "commits": ["e49dbdb8c168fe94c7e406c6ac90a4bd67eb04b4"],
+        "retainedRef": "refs/heads/judangs/issue-42-runtime-audit",
+        "changedPaths": [
+          "apps/components/generic-sub-domain/chat-gateway/cli.ts",
+          "apps/components/generic-sub-domain/chat-gateway/scripts/developer-ready-smoke.mjs"
+        ],
+        "semanticDomains": ["gateway.test-runtime-authority", "gateway.developer-ready-smoke"]
+      },
+      "governingRefs": [
+        "github:pociie/collab-mono#42",
+        "path:artifacts/agent-loop/execution-preparation/ai-execution-governance.md"
+      ],
+      "disposition": "ported_semantically",
+      "reasonCodes": ["current_architecture_requires_semantic_port"],
+      "invariants": [
+        {
+          "id": "INV-ISSUE42-TEST-AUTHORITY-001",
+          "kind": "safety",
+          "statement": "Only the explicit test runtime may synthesize bounded CLI request authority; production CLI remains rejected without on-behalf-of authority.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "git:e49dbdb8c168fe94c7e406c6ac90a4bd67eb04b4"
+            }
+          ],
+          "targetState": "ported",
+          "targetRefs": [
+            "path:apps/components/generic-sub-domain/chat-gateway/cli.ts#testCliAuthority",
+            "path:apps/components/generic-sub-domain/chat-gateway/adapters/inbound/cli/cli-obo-authority-policy.ts#rejectCliWithoutOboAuthority"
+          ],
+          "validationRefs": [
+            "test:apps/components/generic-sub-domain/chat-gateway/scripts/developer-ready-smoke.mjs#deterministicCliReply"
+          ]
+        },
+        {
+          "id": "INV-ISSUE42-SOCKET-BASELINE-001",
+          "kind": "compatibility",
+          "statement": "Authenticated workspaceless socket execution succeeds while a workspace-bearing request for an absent resource fails with a typed not-found result.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "git:e49dbdb8c168fe94c7e406c6ac90a4bd67eb04b4"
+            },
+            {
+              "class": "observed",
+              "ref": "validation:chat-gateway-developer-ready-smoke:passed"
+            }
+          ],
+          "targetState": "ported",
+          "targetRefs": [
+            "path:apps/components/generic-sub-domain/chat-gateway/scripts/developer-ready-smoke.mjs#runSocketPrompt",
+            "path:apps/components/generic-sub-domain/chat-gateway/scripts/developer-ready-smoke.mjs#captureSocketPromptFailure"
+          ],
+          "validationRefs": [
+            "test:apps/components/generic-sub-domain/chat-gateway/scripts/developer-ready-smoke.mjs#workspaceSocketRejected",
+            "test:apps/components/generic-sub-domain/chat-gateway/scripts/developer-ready-smoke.mjs#workspacelessSocketTerminalReply"
+          ]
+        }
+      ],
+      "targetCommits": ["985c92a14aed4a24aec1c099a99121a27e1b4127"],
+      "differences": [
+        "Historical planning documents remain planning history; only the current authenticated fixture and observable baseline behavior were ported."
+      ],
+      "residualRiskRefs": []
+    },
+    {
+      "id": "contribution:issue42:issue-worktree-a2a-governance",
+      "problem": "Coordinate prioritized issue-driven work across isolated worktrees without losing context during objective changes, coupling common contracts to tools, or promoting one-off agent history as reusable authority.",
+      "source": {
+        "worktreeRef": "orca:issue42-final-integration",
+        "workspaceParentRef": "orca:implement-issue-42",
+        "gitBaseCommit": "df3976f10fde19805305013806d90ce174c6ebfc",
+        "branch": "judangs/issue42-final-integration",
+        "commits": ["9e7f04ef9c145c6f116acf6151aa6d60bf5e5397"],
+        "retainedRef": "refs/remotes/origin/judangs/issue42-final-integration",
+        "changedPaths": [
+          "artifacts/agent-loop/meta/agent-coordination-policy/distributed-work-coordination-governance.md",
+          "artifacts/knowledge/governance/ubiquitous-language-governance.md",
+          "artifacts/agent-loop/execution-preparation/tool-capability-resolution/governance.md",
+          "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/agent-loop-extraction-governance.md",
+          "artifacts/agent-loop/work/active-work-change-impact/",
+          "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/",
+          "artifacts/agent-loop/work/issue-worktree-orchestration/",
+          "artifacts/agents/agent-operation/agents/",
+          "artifacts/agent-loop/evidence-validation-reuse/"
+        ],
+        "semanticDomains": [
+          "work-item.priority-and-dependency",
+          "objective-change.a2a-convergence",
+          "engineering.ubiquitous-language",
+          "external-tool.port-adapter-boundary",
+          "agent-loop.extraction-and-spawn",
+          "integration.semantic-work-tracking"
+        ]
+      },
+      "governingRefs": [
+        "github:pociie/collab-mono#42",
+        "github:pociie/collab-mono#58",
+        "github:pociie/collab-mono#59",
+        "request:user:2026-08-11:worktree-a2a-tool-neutrality-extraction",
+        "path:docs/plan/artifacts/issue-worktree-a2a-orchestration.md",
+        "https://addyosmani.com/blog/agents-md/",
+        "https://addyosmani.com/blog/agentic-autonomy-levels/",
+        "https://addyosmani.com/blog/cognitive-parallel-agents/",
+        "https://addyosmani.com/blog/good-spec/"
+      ],
+      "disposition": "integrated_exact",
+      "reasonCodes": [
+        "accepted_objective_revision_requires_traceable_provider_neutral_coordination"
+      ],
+      "invariants": [
+        {
+          "id": "INV-ISSUE42-OBJECTIVE-CHANGE-001",
+          "kind": "safety",
+          "statement": "A material objective revision reaches every affected assignment through an idempotent current-revision envelope, and dependent fan-in remains fenced until delivery, acknowledgement, and lifecycle application converge.",
+          "evidence": [
+            {
+              "class": "declared",
+              "ref": "request:user:2026-08-11:worktree-a2a-tool-neutrality-extraction"
+            },
+            {
+              "class": "observed",
+              "ref": "git:9e7f04ef9c145c6f116acf6151aa6d60bf5e5397"
+            }
+          ],
+          "targetState": "preserved",
+          "targetRefs": [
+            "path:artifacts/agent-loop/work/active-work-change-impact/schemas/work-objective-change.schema.json",
+            "path:artifacts/agent-loop/work/session-slice-delivery/architecture-adapters.json"
+          ],
+          "validationRefs": [
+            "test:artifacts/agent-loop/work/active-work-change-impact/scripts/test_check_work_objective_change.py",
+            "test:artifacts/agent-loop/work/session-slice-delivery/skill/deliver-session-slice/scripts/test_check_delivery_architecture_compatibility.py"
+          ]
+        },
+        {
+          "id": "INV-ISSUE42-LANGUAGE-TOOL-BOUNDARY-001",
+          "kind": "architecture",
+          "statement": "Common contracts use canonical engineering language and provider-neutral capability ports; external tools and necessary procedural extensions remain composition-bound, default-deny, and authority-narrowing.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "orca:run:run_028501f0b24a:language-and-tool-audits"
+            }
+          ],
+          "targetState": "preserved",
+          "targetRefs": [
+            "path:artifacts/knowledge/governance/vocabularies/engineering-ubiquitous-language-vocabulary.json",
+            "path:artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/schemas/tool-adapter-manifest.schema.json",
+            "path:artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/resolve_loop_profile.mjs"
+          ],
+          "validationRefs": [
+            "test:artifacts/agent-loop/management/loop-governance-management/scripts/test_check_engineering_ubiquitous_language.py",
+            "test:artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/scripts/test_check_tool_adapter_manifest.py",
+            "test:artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/resolve_loop_profile.test.mjs"
+          ]
+        },
+        {
+          "id": "INV-ISSUE42-REUSABLE-AGENT-LOOP-001",
+          "kind": "architecture",
+          "statement": "Reusable agent profiles and loops remain versioned report-only candidates until repeated accepted evidence, privacy, drift, failure/recovery, spawn-receipt, and owner promotion gates pass.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "orca:run:run_028501f0b24a:agent-loop-extraction-audit"
+            }
+          ],
+          "targetState": "preserved",
+          "targetRefs": [
+            "path:artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/agent-loop-extraction-governance.md",
+            "path:artifacts/agent-loop/work/issue-worktree-orchestration/loop.yaml",
+            "path:artifacts/agents/agent-operation/agents/work-orchestration-coordinator.yaml",
+            "path:artifacts/agents/agent-operation/agents/semantic-integration-reviewer.yaml"
+          ],
+          "validationRefs": [
+            "test:artifacts/agents/spec/scripts/test_check_agent_composition.cjs",
+            "validation:loop-package:issue-worktree-orchestration:0-issues-0-warnings"
+          ]
+        }
+      ],
+      "targetCommits": ["9e7f04ef9c145c6f116acf6151aa6d60bf5e5397"],
+      "differences": [
+        "Runtime delivery and automatic reusable-profile observation remain report-only follow-ups in GitHub issues 58 and 59.",
+        "Provider-specific names remain allowed inside adapters, exact evidence, compatibility notes, and operator skills."
+      ],
+      "residualRiskRefs": [
+        "github:pociie/collab-mono#58",
+        "github:pociie/collab-mono#59",
+        "orca:run:run_028501f0b24a:dispatch-capability-invalid"
+      ]
+    },
+    {
+      "id": "contribution:issue42:operational-observability-governance",
+      "problem": "Use engineering and Orca operation history to improve flow, quality, coordination, delivery, cost efficiency, and recovery without mistaking activity for productivity or coupling common metric meaning to one telemetry provider.",
+      "source": {
+        "worktreeRef": "orca:issue42-final-integration",
+        "workspaceParentRef": "orca:implement-issue-42",
+        "gitBaseCommit": "5750d36122b032ae653618476d5cb9820c71a97c",
+        "branch": "judangs/issue42-final-integration",
+        "commits": ["a713efaabee742e4573031d26961ebc21ae4fa14"],
+        "retainedRef": "refs/remotes/origin/judangs/issue42-final-integration",
+        "changedPaths": [
+          "artifacts/agent-loop/observation/execution-supervision/operational-observability/operational-observability-governance.md",
+          "artifacts/agent-loop/observation/execution-supervision/operational-observability/",
+          "artifacts/agent-loop/observation/execution-supervision/operational-observability/operational-observability-governance.md",
+          "artifacts/agent-loop/work/issue-worktree-orchestration/",
+          "docs/plan/artifacts/operational-observability.md"
+        ],
+        "semanticDomains": [
+          "engineering.operational-observability",
+          "runtime.telemetry-data-quality",
+          "orchestration.lifecycle-settlement",
+          "improvement.metric-decision-separation",
+          "tooling.observability-port-adapter-boundary"
+        ]
+      },
+      "governingRefs": [
+        "github:pociie/collab-mono#42",
+        "github:pociie/collab-mono#57",
+        "github:pociie/collab-mono#60",
+        "request:user:2026-08-11:operational-observability-and-improvement",
+        "path:docs/plan/artifacts/operational-observability.md",
+        "https://opentelemetry.io/docs/",
+        "https://opentelemetry.io/docs/concepts/semantic-conventions/",
+        "https://prometheus.io/docs/practices/naming/",
+        "https://prometheus.io/docs/practices/instrumentation/"
+      ],
+      "disposition": "integrated_exact",
+      "reasonCodes": [
+        "accepted_observability_revision_requires_balanced_reproducible_and_authority_neutral_metrics"
+      ],
+      "invariants": [
+        {
+          "id": "INV-ISSUE42-OBSERVABILITY-AUTHORITY-001",
+          "kind": "safety",
+          "statement": "Operational facts may become metric observations and bounded signals, but a metric, exporter, dashboard, or threshold cannot complete work, mutate orchestration, stop a worker, transfer ownership, merge a PR, or widen authority.",
+          "evidence": [
+            {
+              "class": "declared",
+              "ref": "request:user:2026-08-11:operational-observability-and-improvement"
+            },
+            {
+              "class": "observed",
+              "ref": "git:a713efaabee742e4573031d26961ebc21ae4fa14"
+            }
+          ],
+          "targetState": "preserved",
+          "targetRefs": [
+            "path:artifacts/agent-loop/observation/execution-supervision/operational-observability/operational-observability-governance.md#Observation-Stack",
+            "path:artifacts/agent-loop/observation/execution-supervision/operational-observability/schemas/operational-observation-snapshot.schema.json",
+            "path:artifacts/agent-loop/observation/execution-supervision/operational-observability/operational-observability-governance.md"
+          ],
+          "validationRefs": [
+            "test:artifacts/agent-loop/observation/execution-supervision/operational-observability/scripts/test_check_operational_observation.py",
+            "validation:operational-observation-schema:passed"
+          ]
+        },
+        {
+          "id": "INV-ISSUE42-OBSERVABILITY-DATA-QUALITY-001",
+          "kind": "data",
+          "statement": "Every shared metric declares population, window, source refs, quality, limitations, bounded dimensions, ratio denominator or distribution sample metadata, and treats unavailable as distinct from zero.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "orca:snapshot:orca-history:2026-08-11"
+            }
+          ],
+          "targetState": "preserved",
+          "targetRefs": [
+            "path:artifacts/agent-loop/observation/execution-supervision/operational-observability/vocabularies/operational-metric-policy.json",
+            "path:artifacts/agent-loop/observation/execution-supervision/operational-observability/examples/orca-history-baseline.example.json",
+            "path:artifacts/agent-loop/observation/execution-supervision/operational-observability/scripts/check_operational_observation.py"
+          ],
+          "validationRefs": [
+            "validation:operational-observation-checker:9-passed",
+            "validation:operational-observation-schema:passed",
+            "validation:loop-architecture:0-issues-0-warnings"
+          ]
+        },
+        {
+          "id": "INV-ISSUE42-OBSERVABILITY-PRIVACY-TOOL-001",
+          "kind": "architecture",
+          "statement": "Common metric semantics remain provider-neutral; telemetry exporters are composition adapters, high-cardinality correlation refs remain externalized, and prompts, transcripts, hidden reasoning, credentials, source contents, and unrestricted output are excluded.",
+          "evidence": [
+            {
+              "class": "declared",
+              "ref": "https://opentelemetry.io/docs/concepts/semantic-conventions/"
+            },
+            {
+              "class": "declared",
+              "ref": "https://prometheus.io/docs/practices/naming/"
+            }
+          ],
+          "targetState": "preserved",
+          "targetRefs": [
+            "path:artifacts/agent-loop/execution-preparation/tool-capability-resolution/governance.md#Tool-Specific-Mappings",
+            "path:artifacts/agent-loop/observation/execution-supervision/operational-observability/operational-observability-governance.md#Privacy-And-Cardinality",
+            "path:artifacts/agent-loop/observation/execution-supervision/operational-observability/vocabularies/operational-metric-policy.json#dimensionPolicy"
+          ],
+          "validationRefs": [
+            "test:artifacts/agent-loop/observation/execution-supervision/operational-observability/scripts/test_check_operational_observation.py#test_high_cardinality_dimension_is_rejected",
+            "test:artifacts/agent-loop/observation/execution-supervision/operational-observability/scripts/test_check_operational_observation.py#test_sensitive_field_is_rejected"
+          ]
+        },
+        {
+          "id": "INV-ISSUE42-ORCA-HISTORY-BASELINE-001",
+          "kind": "behavioral",
+          "statement": "The Orca history baseline preserves inventory, lifecycle, linkage, provenance, resource settlement, and terminal-duration observations with explicit limitations and does not infer productivity, liveness, active work time, or delivery success.",
+          "evidence": [
+            {
+              "class": "observed",
+              "ref": "orca:snapshot:orca-history:2026-08-11"
+            }
+          ],
+          "targetState": "preserved",
+          "targetRefs": [
+            "path:artifacts/agent-loop/observation/execution-supervision/operational-observability/examples/orca-history-baseline.example.json",
+            "path:docs/plan/artifacts/operational-observability.md#Baseline-Findings"
+          ],
+          "validationRefs": [
+            "validation:operational-observation-checker:strict-passed",
+            "validation:loop-links:0-issues-0-warnings",
+            "validation:loop-registry:0-issues-0-warnings"
+          ]
+        }
+      ],
+      "targetCommits": ["a713efaabee742e4573031d26961ebc21ae4fa14"],
+      "differences": [
+        "The baseline is a read-only snapshot, not an event stream, and cannot partition queue, worker, blocked, review, fan-in, or settlement duration.",
+        "Runtime correlation, lifecycle events, resource settlement receipts, exporters, and production-like shadow observation remain follow-up work in GitHub issue 60."
+      ],
+      "residualRiskRefs": [
+        "github:pociie/collab-mono#60",
+        "limitation:missing-cross-system-links",
+        "limitation:status-timestamps-not-active-work-time",
+        "limitation:snapshot-not-event-stream"
+      ]
+    }
+  ],
+  "readiness": {
+    "state": "ready",
+    "validationRefs": [
+      "validation:semantic-reconciliation-checker:7-passed",
+      "validation:loop-architecture:0-issues-0-warnings",
+      "validation:agent-runtime-work-history-ledger-write:9-passed",
+      "validation:agent-runtime-full:148-files-1834-tests-passed",
+      "validation:agent-runtime-typecheck:passed",
+      "validation:chat-gateway-typecheck:passed",
+      "validation:chat-gateway-build:passed",
+      "validation:chat-gateway-full:298-files-1195-tests-passed",
+      "validation:chat-gateway-developer-ready-smoke:passed",
+      "validation:gateway-unknown-axis:76-passed",
+      "validation:runtime-mode-envelope:259-passed",
+      "validation:work-objective-change:4-passed",
+      "validation:tool-adapter-manifest:4-passed",
+      "validation:ubiquitous-language:3-passed",
+      "validation:evidence-validation-reuse:17-passed",
+      "validation:delivery-architecture-compatibility:passed",
+      "validation:agent-composition:passed",
+      "validation:operational-observation-checker:9-passed",
+      "validation:operational-observation-schema:passed",
+      "validation:loop-links:0-issues-0-warnings",
+      "validation:loop-registry:0-issues-0-warnings",
+      "validation:loop-package:issue-worktree-orchestration:0-issues-0-warnings",
+      "validation:root-typecheck:passed",
+      "validation:fitness:passed"
+    ],
+    "residualRiskRefs": [
+      "baseline:repository-wide-format-preexisting-issues",
+      "github:pociie/collab-mono#58",
+      "github:pociie/collab-mono#59",
+      "github:pociie/collab-mono#60",
+      "orca:run:run_028501f0b24a:dispatch-capability-invalid"
+    ]
+  }
+}

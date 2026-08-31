@@ -1,0 +1,74 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:mode-reasoning-control-resolution",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/mode-reasoning-control/component.json",
+  "purpose": "Resolve lifecycle control for a mode reasoning envelope without selecting a mode model prompt or provider effort.",
+  "researchRef": "artifacts/loop-architecture/components/mode-reasoning-control/research/mode-reasoning-control-resolution.research.json",
+  "requirementRefs": [
+    "reasoning-control:route-binding",
+    "reasoning-control:boundary-lifecycle",
+    "reasoning-control:meta-loop-ownership",
+    "reasoning-control:non-authority"
+  ],
+  "mechanismClass": "bounded_state_machine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/mode-reasoning-control/algorithms/mode-reasoning-control-resolution/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/mode-reasoning-control/algorithms/mode-reasoning-control-resolution/schemas/output.schema.json",
+  "invariants": [
+    "only a selected exact route revision may bind a reasoning envelope",
+    "all six selected modes resolve through the same lifecycle algorithm",
+    "route holds never admit model tokens or a fabricated envelope",
+    "mode-state semantic requirement-scope active-phase-contract and validated context-Projection changes supersede prior envelopes",
+    "the result names the Meta Loop and its contracts without duplicating their semantics",
+    "the decision grants no execution model effort or authority effect"
+  ],
+  "decisionSteps": [
+    "validate route revision status scope and authority neutrality",
+    "resolve the effective-primary or segment mode",
+    "validate the prior envelope lifecycle projection",
+    "classify the observable boundary including requirement-scope active-phase-contract and context-Projection changes",
+    "emit one create use supersede observe hold or no-envelope action",
+    "bind the native Meta Loop policy schema rubric and runtime owner refs"
+  ],
+  "failureStates": [
+    "the route revision scope or selected mode is inconsistent",
+    "a selected route reaches execution without an eligible envelope",
+    "a prior envelope mode or state revision mismatches the selected route",
+    "a boundary is incompatible with the selected mode",
+    "material-change evidence is missing or contradictory"
+  ],
+  "stopConditions": [
+    "one report-only envelope lifecycle action is selected",
+    "missing context prevents safe Meta Loop invocation",
+    "the boundary is incompatible with the selected mode"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/mode-reasoning-control/algorithms/mode-reasoning-control-resolution/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/mode-reasoning-control/algorithms/mode-reasoning-control-resolution/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/mode-reasoning-control/algorithms/mode-reasoning-control-resolution/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 8
+  },
+  "fallbackDisposition": "require_context",
+  "promotionBoundary": "The Meta Loop and runtime consumer separately validate materialize and operate any selected envelope.",
+  "runtimeStateStored": false
+}

@@ -1,0 +1,26 @@
+{
+  "kind": "gate-definition/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "gate:deterministic_validation",
+  "subjectClass": "validation_result",
+  "evaluatorRef": "evaluator:deterministic-checker/v1",
+  "policyRef": "policy:exact-candidate-criteria-binding/v1",
+  "normalizedStates": [
+    "unresolved",
+    "open",
+    "closed",
+    "held",
+    "routed_to_hitl",
+    "expired",
+    "unavailable",
+    "not_applicable"
+  ],
+  "lifetime": "candidate_and_criteria_digest",
+  "failurePolicy": "closed",
+  "exceptionPolicyRef": "exception-policy:no-missing-as-pass/v1",
+  "requiredAuthorityClass": "authority:none",
+  "invalidationTriggers": ["candidate_change", "criteria_change", "environment_change"]
+}

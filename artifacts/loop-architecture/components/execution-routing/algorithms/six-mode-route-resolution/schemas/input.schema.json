@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/input.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["requestRevision", "facts", "continuity", "missingFacts", "conflictingFacts"],
+  "properties": {
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "missingFacts": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+    "conflictingFacts": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+    "continuity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requestRelation",
+        "historyCoverage",
+        "sessionBoundary",
+        "priorPrimaryMode",
+        "outerObligationState",
+        "priorCompletionEvidence",
+        "projectionRef"
+      ],
+      "properties": {
+        "requestRelation": {
+          "enum": [
+            "new_objective",
+            "continue_objective",
+            "explain_within_objective",
+            "inspect_within_objective",
+            "validate_current_outcome",
+            "correct_prior_outcome",
+            "refine_constraints",
+            "change_execution_surface",
+            "replace_objective",
+            "control_session"
+          ]
+        },
+        "historyCoverage": {
+          "enum": ["not_applicable", "complete", "partial", "unavailable", "conflicting"]
+        },
+        "sessionBoundary": {
+          "enum": ["not_applicable", "same_session", "cross_session", "unknown"]
+        },
+        "priorPrimaryMode": {
+          "type": ["string", "null"],
+          "enum": [
+            "communication",
+            "investigation",
+            "single_task",
+            "loop",
+            "orchestration",
+            "session_control",
+            null
+          ]
+        },
+        "outerObligationState": { "enum": ["none", "active", "settled", "unknown"] },
+        "priorCompletionEvidence": {
+          "enum": ["not_applicable", "verified", "missing", "conflicting"]
+        },
+        "projectionRef": { "type": ["string", "null"] }
+      }
+    },
+    "facts": {
+      "type": "object",
+      "required": [
+        "workPurpose",
+        "effectIntent",
+        "outputShape",
+        "temporalShape",
+        "contributionShape",
+        "boundedIteration",
+        "outputValidationContract",
+        "explicitSessionRevision",
+        "currentStateEvidenceRequired",
+        "mutationRequired",
+        "capabilityReadiness",
+        "lifecycleReadiness",
+        "authorityResolved",
+        "effectAdmitted",
+        "instructionAdmitted",
+        "executionSurface"
+      ],
+      "properties": {
+        "workPurpose": {
+          "enum": [
+            "explain",
+            "research",
+            "diagnose",
+            "plan",
+            "design",
+            "implement",
+            "refactor",
+            "validate",
+            "integrate",
+            "monitor",
+            "recover",
+            "deliver"
+          ]
+        },
+        "operationFamily": {
+          "enum": [
+            "direct_response",
+            "information_acquisition",
+            "criteria_evaluation",
+            "outcome_production",
+            "state_change",
+            "session_operation"
+          ],
+          "description": "Optional explicit semantic operation family. When omitted, the deterministic resolver derives it from workPurpose for compatibility."
+        },
+        "effectIntent": {
+          "enum": [
+            "none",
+            "read_only",
+            "local_mutation",
+            "external_mutation",
+            "session_mutation",
+            "mixed"
+          ]
+        },
+        "outputShape": {
+          "description": "Execution deliverable shape. aggregate is reserved for synthesis of separately owned material contributions, not for a one-owner file or report that aggregates business records.",
+          "enum": [
+            "response",
+            "finding",
+            "decision",
+            "plan",
+            "artifact",
+            "change_set",
+            "validated_candidate",
+            "aggregate",
+            "research_finding",
+            "validation_report",
+            "assessment_result",
+            "control_receipt"
+          ]
+        },
+        "temporalShape": {
+          "enum": [
+            "immediate",
+            "single_boundary",
+            "iterative",
+            "multi_phase",
+            "continuous",
+            "recovery"
+          ]
+        },
+        "contributionShape": {
+          "description": "Material contribution ownership shape. Count owners, not steps, input files, responsibility classes, document sections, or validation activities.",
+          "enum": [
+            "one_owner",
+            "multiple_independent",
+            "multiple_dependent",
+            "dynamic",
+            "multi_level"
+          ]
+        },
+        "boundedIteration": { "type": "boolean" },
+        "phaseCompletionContract": {
+          "description": "Optional digest-bound completion boundary for iterative, multi-phase, or recovery work. Its presence may qualify a Loop even when boundedIteration is false; omission remains a context hold for multi-phase one-owner work.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contractRef", "contractDigest", "stopConditionRef", "checkpointPolicyRef"],
+          "properties": {
+            "contractRef": { "type": "string", "minLength": 1 },
+            "contractDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+            "stopConditionRef": { "type": "string", "minLength": 1 },
+            "checkpointPolicyRef": { "type": "string", "minLength": 1 }
+          }
+        },
+        "outputValidationContract": { "type": "boolean" },
+        "dependencyAggregationContract": {
+          "type": "boolean",
+          "deprecated": true,
+          "description": "Compatibility-only observation. It does not select orchestration or a Workflow pattern; downstream architecture Components own dependency, combination, and coordination policy selection."
+        },
+        "explicitSessionRevision": { "type": "boolean" },
+        "currentStateEvidenceRequired": { "type": "boolean" },
+        "mutationRequired": { "type": "boolean" },
+        "capabilityReadiness": { "enum": ["verified", "degraded", "unknown"] },
+        "lifecycleReadiness": { "enum": ["verified", "degraded", "unknown"] },
+        "authorityResolved": { "type": "boolean" },
+        "effectAdmitted": { "type": "boolean" },
+        "instructionAdmitted": { "type": "boolean" },
+        "executionSurface": {
+          "enum": [
+            "local_coordinator_only",
+            "delegated_single_writer",
+            "multiple_workers",
+            "session_operator"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

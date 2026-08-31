@@ -20,8 +20,8 @@ role:
     - decision-policy gates, output contract, expiry and promotion disposition
   skills:
     - ../references/knowledge-role-agent-instructions.md
-    - ../../../loop-architecture/core/agent-knowledge-role-governance.md
-    - ../../../loop-architecture/package/dynamic-agent-composition-contract/README.md
+    - ../../spec/agent-knowledge-role-governance.md
+    - ../../spec/dynamic-agent-composition/contract.md
     - ../../../knowledge/operations/evidence-cross-validation-agent-pattern.md
   stop_conditions:
     - candidate revision or digest changes during review

@@ -3,8 +3,10 @@ import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { cicdLocalPaths, cicdManifests } from '../../script-paths.mjs';
 import { parseOptions, readEnvFile } from '../local-smoke/local-service-common.mjs';
+
+const DEFAULT_WOODPECKER_ENV = 'config/cicd/woodpecker/woodpecker.env';
+const REQUIRED_CHECKS_MANIFEST = 'config/cicd/woodpecker/required-checks.json';
 
 function run(command, args) {
   return spawnSync(command, args, {
@@ -288,14 +290,14 @@ function verifyWorkflowFilesExistInRef(requiredChecks, ref, findings) {
       ),
     ),
   ].filter(Boolean);
-  const requiredPaths = [...workflowPaths, cicdManifests.woodpeckerRequiredChecks];
+  const requiredPaths = [...workflowPaths, REQUIRED_CHECKS_MANIFEST];
   const missing = requiredPaths.filter(filePath => !pathExistsInGitRef(ref, filePath));
   add(
     findings,
     missing.length === 0 ? 'pass' : 'blocker',
     'github:woodpecker-workflows-in-ref',
     missing.length === 0
-      ? 'Current commit contains the Woodpecker workflow and required-check manifest files.'
+      ? 'Current commit contains the Woodpecker workflow and status-projection manifest files.'
       : 'Current commit does not contain the Woodpecker workflow files required to publish expected statuses.',
     missing.length === 0 ? requiredPaths : missing.map(filePath => `${ref}:${filePath}`),
   );
@@ -315,7 +317,7 @@ async function loadRequiredChecks(manifestPath, findings) {
       findings,
       'blocker',
       'github:required-checks-manifest',
-      `Woodpecker required checks manifest is missing: ${manifestPath}`,
+      `Woodpecker status projection manifest is missing: ${manifestPath}`,
     );
     return null;
   }
@@ -328,7 +330,7 @@ async function loadRequiredChecks(manifestPath, findings) {
       findings,
       'blocker',
       'github:required-checks-manifest',
-      `Woodpecker required checks manifest could not be parsed: ${manifestPath}`,
+      `Woodpecker status projection manifest could not be parsed: ${manifestPath}`,
       [error instanceof Error ? error.message : String(error)],
     );
     return null;
@@ -366,8 +368,8 @@ async function loadRequiredChecks(manifestPath, findings) {
     entryErrors.length === 0 ? 'pass' : 'blocker',
     'github:required-checks-manifest',
     entryErrors.length === 0
-      ? `Woodpecker required checks manifest loaded with ${pullRequestMerge.length} PR check(s) and ${mainPushSmoke.length} main smoke check(s).`
-      : 'Woodpecker required checks manifest has invalid entries.',
+      ? `Woodpecker status projection manifest loaded with ${pullRequestMerge.length} PR observation(s) and ${mainPushSmoke.length} main observation(s).`
+      : 'Woodpecker status projection manifest has invalid entries.',
     entryErrors.length === 0 ? [manifestPath] : entryErrors,
   );
 
@@ -384,12 +386,11 @@ const outputJson = Boolean(options.json);
 const reportPath = options.report_path;
 const requiredGroup = options.required_group;
 const requireSuccess = Boolean(options.require_success);
-const skipBranchProtection = Boolean(options.skip_branch_protection);
+const requestedSkipBranchProtection = Boolean(options.skip_branch_protection);
 const waitMs = Number(options.wait_ms ?? 0);
 const pollMs = Number(options.poll_ms ?? 15000);
-const envFile = options.woodpecker_env || options.env_file || cicdLocalPaths.woodpeckerEnv;
-const requiredChecksManifestPath =
-  options.required_checks || cicdManifests.woodpeckerRequiredChecks;
+const envFile = options.woodpecker_env || options.env_file || DEFAULT_WOODPECKER_ENV;
+const requiredChecksManifestPath = options.required_checks || REQUIRED_CHECKS_MANIFEST;
 const repoFullName = options.repo || deriveRepoFullName();
 const branch = options.branch || 'main';
 let ref = options.ref || gitValue(['rev-parse', 'HEAD']);
@@ -405,6 +406,9 @@ const env = { ...fileEnv, ...process.env };
 woodpeckerHost = normalizeBaseUrl(env.WOODPECKER_GATEWAY_PUBLIC_HOST || env.WOODPECKER_HOST);
 
 const requiredChecks = await loadRequiredChecks(requiredChecksManifestPath, findings);
+const providerEnforcementUnavailable =
+  requiredChecks?.providerControl?.enforcement?.protectedBranches === false;
+const skipBranchProtection = requestedSkipBranchProtection || providerEnforcementUnavailable;
 if (requiredChecks) {
   verifyWorkflowFilesExistInRef(requiredChecks, ref, findings);
 }
@@ -432,12 +436,11 @@ if (!token) {
     findings,
     'blocker',
     'github:token',
-    'GitHub token could not be resolved, so GitHub status/branch-protection state cannot be verified.',
+    'GitHub token could not be resolved, so GitHub status observations cannot be verified.',
     [
       'Set GITHUB_TOKEN or GH_TOKEN, authenticate GitHub CLI, or configure a Git credential helper token for github.com.',
       'Create a GitHub token with repository read access.',
-      'For branch protection verification, the token also needs permission to read repository administration settings.',
-      `Set GITHUB_TOKEN in ${cicdLocalPaths.woodpeckerEnv} or run: GITHUB_TOKEN=<token> node config/cicd/scripts/woodpecker/verify-github-woodpecker-status.mjs`,
+      `Set GITHUB_TOKEN in ${DEFAULT_WOODPECKER_ENV} or run: GITHUB_TOKEN=<token> node config/cicd/scripts/woodpecker/verify-github-woodpecker-status.mjs`,
     ],
   );
   await finish({ findings, strict, outputJson, reportPath, envFile, repoFullName, branch, ref });
@@ -596,7 +599,9 @@ if (repoFullName && ref) {
       findings,
       'pass',
       'github:branch-protection-skipped',
-      'Branch protection verification was skipped for this status gate.',
+      providerEnforcementUnavailable
+        ? 'Branch protection verification is not applicable to the declared GitHub Free private-repository control mode.'
+        : 'Branch protection verification was explicitly skipped for this status observation.',
     );
   } else if (!protectionResult.ok) {
     add(

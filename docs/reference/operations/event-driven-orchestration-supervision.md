@@ -35,13 +35,13 @@ completion contract does not require this workflow.
 
 ## Sources And Provenance
 
-| Source ID                             | Authority                 | Locator                                                                                                                                                   | Revision or observation  | Supports                                     | Limitations                                      |
-| ------------------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------------------- | ------------------------------------------------ |
-| `source:runtime:orca`                 | runtime observation       | `orca skills get orchestration`, `orca status --json`, command help                                                                                       | Orca 1.4.179, 2026-08-12 | blocking event wait, worker lifecycle, gates | Re-observe after runtime upgrade.                |
-| `source:contract:supervision`         | owner document            | [Session execution supervision](../../../artifacts/loop-architecture/hooks/session-execution-supervision.md)                                              | current baseline         | progress/liveness separation                 | Provider-neutral.                                |
-| `source:contract:checkpoint-router`   | executable owner contract | [Checkpoint router](../../../artifacts/agent-loop/operation/execution-supervision/scripts/supervision_checkpoint.py)                                      | schema v1, report-only   | deterministic routing                        | Performs no runtime effects.                     |
-| `source:contract:issue-orchestration` | owner document            | [Issue worktree orchestration](../../../artifacts/agent-loop/operation/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md) | loop v2                  | coordinator and fan-in                       | Report-only declarations do not prove execution. |
-| `source:contract:objective-change`    | owner document            | [Objective change contract](../../../artifacts/loop-architecture/package/work-objective-change-contract/README.md)                                        | current baseline         | revision receipts                            | Does not mutate a Task.                          |
+| Source ID                             | Authority                 | Locator                                                                                                                                              | Revision or observation  | Supports                                     | Limitations                                      |
+| ------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------------------- | ------------------------------------------------ |
+| `source:runtime:orca`                 | runtime observation       | `orca skills get orchestration`, `orca status --json`, command help                                                                                  | Orca 1.4.179, 2026-08-12 | blocking event wait, worker lifecycle, gates | Re-observe after runtime upgrade.                |
+| `source:contract:supervision`         | owner document            | [Session execution supervision](../../../artifacts/agent-loop/observation/execution-supervision/execution-supervision-governance-structure.md)       | current baseline         | progress/liveness separation                 | Provider-neutral.                                |
+| `source:contract:checkpoint-router`   | executable owner contract | [Checkpoint router](../../../artifacts/agent-loop/observation/execution-supervision/scripts/supervision_checkpoint.py)                               | schema v1, report-only   | deterministic routing                        | Performs no runtime effects.                     |
+| `source:contract:issue-orchestration` | owner document            | [Issue worktree orchestration](../../../artifacts/agent-loop/work/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md) | loop v2                  | coordinator and fan-in                       | Report-only declarations do not prove execution. |
+| `source:contract:objective-change`    | owner document            | [Objective change contract](../../../artifacts/agent-loop/work/active-work-change-impact/contract.md)                                                | current baseline         | revision receipts                            | Does not mutate a Task.                          |
 
 ## Operating Model
 
@@ -88,7 +88,7 @@ The two clocks must never be collapsed.
 The checkpoint router consumes normalized refs and produces no effects:
 
 ```sh
-python3 artifacts/agent-loop/operation/execution-supervision/scripts/supervision_checkpoint.py \
+python3 artifacts/agent-loop/observation/execution-supervision/scripts/supervision_checkpoint.py \
   --input <checkpoint.json> --format markdown
 ```
 
@@ -136,8 +136,8 @@ inspector was redispatched. The sanitized fixture lives at
 ## Relationships
 
 - [Issue execution pre-route lane](issue-execution-pre-route-lane.md)
-- [Execution supervision operation](../../../artifacts/agent-loop/operation/execution-supervision/execution-supervision-governance-structure.md)
-- [Active work change impact](../../../artifacts/agent-loop/operation/active-work-change-impact/active-work-change-impact-governance-structure.md)
+- [Execution supervision operation](../../../artifacts/agent-loop/observation/execution-supervision/execution-supervision-governance-structure.md)
+- [Active work change impact](../../../artifacts/agent-loop/work/active-work-change-impact/active-work-change-impact-governance-structure.md)
 - [Implementation roadmap](../../plan/agent-operation/event-driven-orchestration-supervision/00-roadmap.md)
 
 ## Retrieval Cues

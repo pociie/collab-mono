@@ -1,0 +1,87 @@
+{
+  "kind": "work-objective-change/v2",
+  "recordId": "objective-change:issue-42:2",
+  "repository": {
+    "id": "pociie/collab-mono",
+    "targetRef": "refs/heads/integration",
+    "targetHead": "df3976f10fde19805305013806d90ce174c6ebfc"
+  },
+  "objective": {
+    "ref": "objective:issue-42-pr-57",
+    "priorRevision": 1,
+    "nextRevision": 2,
+    "priorPlanRef": "plan:issue-42:1",
+    "nextPlanRef": "plan:issue-42:2"
+  },
+  "source": {
+    "workItemRefs": ["github:#42"],
+    "impactReviewRef": "impact-review:issue-42:2",
+    "decisionRef": "decision:user-request:2026-08-11",
+    "governingContractDigest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "propagationDecisionRef": "decision:work-change-propagation:issue-42:2",
+    "propagationId": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "impactAssessmentRef": "impact-assessment:issue-42:2"
+  },
+  "change": {
+    "dimensions": ["objective", "requirement", "contract", "acceptance"],
+    "affectedConflictDomains": ["loop-architecture", "agent-operation"],
+    "invalidatedEvidenceRefs": ["validation:prior-plan"]
+  },
+  "targets": [
+    {
+      "targetRef": "work-item:audit",
+      "bindingRevision": 1,
+      "boundaryKind": "direct",
+      "controlSurface": "workflow_ready_frontier",
+      "controlRef": "frontier:issue-42:2",
+      "runtimeOwnerRef": "runtime-owner:audit",
+      "requiredDisposition": "revalidate",
+      "semanticDecisionDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "alignmentDecisionRef": "decision:receiver-understanding-alignment:audit:2",
+      "alignmentDecisionDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "alignmentStatus": "aligned",
+      "ownerAcceptance": {
+        "ref": "receipt:owner-acceptance:audit",
+        "propagationId": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "objectiveRevision": 2,
+        "status": "accepted",
+        "semanticDecisionDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "alignmentDecisionDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "application": {
+        "ref": "receipt:application:audit",
+        "propagationId": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "objectiveRevision": 2,
+        "status": "applied"
+      },
+      "verification": {
+        "ref": "receipt:verification:audit",
+        "propagationId": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "objectiveRevision": 2,
+        "status": "verified",
+        "evidenceRefs": ["validation:semantic-boundary:issue-42:2"]
+      },
+      "acceptedOutcomeJoin": {
+        "ref": "receipt:accepted-outcome:audit",
+        "propagationId": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "objectiveRevision": 2,
+        "status": "accepted"
+      },
+      "transportEvidenceRefs": []
+    }
+  ],
+  "convergence": {
+    "state": "ready",
+    "requiredTargetRefs": ["work-item:audit"],
+    "missingAcceptanceRefs": [],
+    "missingApplicationRefs": [],
+    "missingVerificationRefs": [],
+    "missingOutcomeJoinRefs": [],
+    "evidenceRefs": [
+      "receipt:owner-acceptance:audit",
+      "receipt:application:audit",
+      "receipt:verification:audit",
+      "receipt:accepted-outcome:audit"
+    ]
+  }
+}

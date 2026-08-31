@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "requestRevision",
+    "matrixUnitId",
+    "status",
+    "nextAction",
+    "interventionKind",
+    "targetGapClasses",
+    "remainingGapClasses",
+    "nativeOwnerRefs",
+    "candidateRef",
+    "candidateDigest",
+    "candidateFingerprint",
+    "managedFileRefs",
+    "diagnosticCodes",
+    "controllerTopologySeparate",
+    "subjectTopologyPreserved",
+    "subjectAutonomyPreserved",
+    "trackedSourceMutationAllowed",
+    "privateReasoningRequired",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "engineering-workset-structure-intervention-decision/v1" },
+    "schemaVersion": { "const": 1 },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "matrixUnitId": { "type": "string", "minLength": 1 },
+    "status": {
+      "enum": [
+        "continue_subject",
+        "propose_run_private",
+        "validate_candidate",
+        "resume_changed",
+        "require_context",
+        "hold",
+        "stop_unchanged",
+        "stop_budget"
+      ]
+    },
+    "nextAction": {
+      "enum": [
+        "continue_subject",
+        "create_run_private_candidate",
+        "independent_validation",
+        "resume_subject_workset",
+        "request_context",
+        "hold_for_owner",
+        "stop"
+      ]
+    },
+    "interventionKind": {
+      "enum": [
+        "none",
+        "communication_contract",
+        "managed_file_binding",
+        "workflow_binding",
+        "topology_overlay",
+        "algorithm_candidate",
+        "environment_adapter"
+      ]
+    },
+    "targetGapClasses": { "$ref": "#/$defs/strings" },
+    "remainingGapClasses": { "$ref": "#/$defs/strings" },
+    "nativeOwnerRefs": { "$ref": "#/$defs/strings" },
+    "candidateRef": { "type": ["string", "null"] },
+    "candidateDigest": { "type": ["string", "null"] },
+    "candidateFingerprint": { "type": ["string", "null"] },
+    "managedFileRefs": { "$ref": "#/$defs/strings" },
+    "diagnosticCodes": { "$ref": "#/$defs/strings" },
+    "controllerTopologySeparate": { "const": true },
+    "subjectTopologyPreserved": { "const": true },
+    "subjectAutonomyPreserved": { "const": true },
+    "trackedSourceMutationAllowed": { "const": false },
+    "privateReasoningRequired": { "const": false },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "strings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

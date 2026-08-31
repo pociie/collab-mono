@@ -17,14 +17,14 @@ short: it is a routing and safety protocol, not a generated codebase tour.
   adapter changes.
 - Read `docs/operations/agent-workflow.md` before starting multi-file work.
 - For every prompt, resolve the six-mode structural decision through
-  `artifacts/loop-architecture/core/pre-route-workflow-resolution.md` and the
+  `artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md` and the
   AI execution routing policy before choosing an agent architecture; preserve
   missing/conflicting facts and reassess on material change. Routing has no
   authority effect, and material execution still requires its separate
   ownership, phase, capability, effect, and instruction-admission decisions.
 - Route material instruction design for reusable components, generated loops,
   or dynamic agents through `knowledge:ai:prompt-design-quality-engineering`
-  and `artifacts/loop-architecture/package/prompt-engineering-contract/`; keep
+  and `artifacts/agent-loop/execution-preparation/prompt-assistance/`; keep
   prompt bodies, private reasoning, transcripts, secrets, and runtime handles
   outside tracked artifacts.
 - After six-mode routing, route explicit `.loopop` graph or report-only phase-candidate
@@ -39,7 +39,7 @@ short: it is a routing and safety protocol, not a generated codebase tour.
   automate team routing. Otherwise keep compatible work with the requester in
   the requester's team; never start Issue webhook execution implicitly.
 - Route GitHub follow-up creation and backlog reclassification through
-  `artifacts/agent-loop/operation/github-issue-planning/`; use
+  `artifacts/agent-loop/work/github-issue-planning/`; use
   `docs/reference/**` as the project knowledge wiki, compose it through the
   loop-architecture knowledge contract, and make the issue an executable
   handoff.

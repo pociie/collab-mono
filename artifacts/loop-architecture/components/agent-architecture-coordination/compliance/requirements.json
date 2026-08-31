@@ -1,0 +1,75 @@
+{
+  "kind": "loop-architecture-component-compliance/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/agent-architecture-coordination/component.json",
+  "status": "active",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "requiredInputPortIds": [
+    "workflow-qualification-decision",
+    "selected-workflow-pattern",
+    "selected-coordination-policy",
+    "topology-selection-decision",
+    "swarm-agreement-snapshot"
+  ],
+  "requiredOutputPortIds": [
+    "coordination-plan",
+    "coordination-result",
+    "role-context-projection",
+    "swarm-agreement-decision",
+    "runtime-evidence"
+  ],
+  "requiredArtifactPortIds": [
+    "coordination-policy",
+    "agent-architecture",
+    "agent-swarm",
+    "coordination-plan-algorithm",
+    "coordination-closure-algorithm",
+    "swarm-agreement-algorithm",
+    "role-context-projection-algorithm",
+    "coordination-trace-validator"
+  ],
+  "localAlgorithmRefs": [
+    "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/algorithm.json",
+    "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/algorithm.json",
+    "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/algorithm.json",
+    "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/algorithm.json"
+  ],
+  "requiredAlgorithmChecks": [
+    "exact_expected_output",
+    "repeatability",
+    "input_immutability",
+    "typed_negative_cases",
+    "order_invariance",
+    "schema_conformance",
+    "research_traceability"
+  ],
+  "invariants": [
+    "Architecture-only coordination carries no Agent Swarm identity or Swarm compatibility claims",
+    "when injected the Agent Swarm references the injected Agent Architecture",
+    "the injected Agent Architecture and optional Agent Swarm equal the topology selection decision",
+    "the selected Workflow pattern coordination policy Agent Architecture and optional Agent Swarm form one exact compatible topology binding",
+    "a qualified dynamic candidate binding may replace only the selected Workflow pattern signal and cannot replace topology policy role authority closure or settlement checks",
+    "a selected Agent Swarm Workflow-pattern binding declares the exact agreement mechanism participants required roles decision owner threshold veto abstention evidence dissent and timeout policy consumed by coordination",
+    "each supported Workflow pattern resolves to a finite provider-neutral communication agreement closure and settlement plan",
+    "agreement resolution preserves rejection objection abstention veto pending evidence gap dissent and finite-round timeout as separate attributable dispositions",
+    "each active role receives an exact digest-bound least-context projection and finite operation turn plan",
+    "Author Validator Aggregator and Coordinator meaning comes from exact Architecture and Swarm fields rather than responsibility wording or role order",
+    "independent Validator turns occur after author contribution and any required aggregation replay",
+    "every required Subject role acknowledges the exact selected topology role-context projection and admitted quality-obligation amendment before its contribution can enter agreement or closure",
+    "Controller observation diagnosis or amendment packets remain outside Subject contribution agreement and operation evidence",
+    "a later return edge to an earlier aggregation owner adds at most one terminal aggregation replay turn",
+    "delivery requires explicit acknowledgement before it contributes to closure",
+    "accepted, rejected, dissenting, deferred, and unresolved outcomes remain attributable",
+    "closure requires a terminal disposition and settlement state for every required participant"
+  ],
+  "prohibitedResponsibilities": [
+    "define Agent Architecture roles or Agent Swarm members",
+    "invent an agreement threshold participant or minority disposition not declared by the selected Agent Swarm Workflow-pattern binding",
+    "treat agreement as semantic truth, acceptance, or effect authority",
+    "perform provider transport, runtime assignment, or settlement effects"
+  ],
+  "failureDisposition": "hold",
+  "packageDependencyAllowed": false,
+  "runtimeStateStored": false
+}

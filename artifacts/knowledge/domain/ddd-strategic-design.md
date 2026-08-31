@@ -100,7 +100,7 @@ The wording is a local authoring aid, not text from the DDD Reference.
 - `knowledge:architecture:characteristics-tradeoffs`
 - `knowledge:architecture:decision-records`
 - [Module Operating Model](../../../docs/architecture/module-operating-model.md)
-- [Ubiquitous Language Governance](../../loop-architecture/core/ubiquitous-language-governance.md)
+- [Ubiquitous Language Governance](../governance/ubiquitous-language-governance.md)
 
 ## Retrieval Cues
 

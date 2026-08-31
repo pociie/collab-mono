@@ -8,7 +8,7 @@
   post-merge effects, reconcile knowledge and work items, settle resources, and
   close the canonical session without equating worker completion with work
   completion.
-- Owner: `artifacts/agent-loop/operation/post-completion-reconciliation`.
+- Owner: `artifacts/agent-loop/work/post-completion-reconciliation`.
 - Accepted base: `6b113b698d53e5afff82fd24fdad0dce3b030e81`.
 - Delivery target observed at activation:
   `d1cb3b16d30e303ddb55a2e1c2a1f18bcae4ad3d` on `pociie/collab-mono:main`.

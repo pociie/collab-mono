@@ -1,0 +1,79 @@
+{
+  "kind": "human-decision-user-understanding-profile/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "rubricRef": "rubric:human-decision-user-understanding/v1",
+  "inheritsRef": "artifacts/agent-loop/meta/mode-aware-prompt-assistance/user-understanding/vocabularies/user-understanding-delivery-rubric-policy.json",
+  "aggregateScoreAllowed": false,
+  "unknownMaySupportAffirmativeDecision": false,
+  "lifecycleRequirements": [
+    {
+      "requestState": "eligible_or_pending",
+      "requiredCheckpointIds": ["projection_admission", "pre_consumer_delivery"]
+    },
+    {
+      "requestState": "presented",
+      "requiredCheckpointIds": [
+        "projection_admission",
+        "pre_consumer_delivery",
+        "semantic_acknowledgement"
+      ]
+    },
+    {
+      "requestState": "decision_recorded",
+      "requiredCheckpointIds": [
+        "projection_admission",
+        "pre_consumer_delivery",
+        "semantic_acknowledgement",
+        "response_and_correction"
+      ]
+    },
+    {
+      "requestState": "outcome_observed",
+      "requiredCheckpointIds": ["post_outcome_join"]
+    }
+  ],
+  "affirmativeRequirements": [
+    "exact_support_binding_is_current_for_human_agent",
+    "request_semantic_alignment_is_acknowledged",
+    "request_semantic_gate_passed",
+    "decision_usability_mandatory_criteria_passed",
+    "response_semantic_alignment_is_acknowledged",
+    "response_semantic_gate_passed",
+    "individual_team_context_conflicts_are_empty",
+    "correction_and_withdrawal_are_preserved"
+  ],
+  "individualTeamRules": [
+    "individual_preference_never_defines_team_context",
+    "team_convention_never_defines_individual_intent",
+    "team_context_requires_membership_snapshot_shared_environment_and_bounded_context",
+    "team_dissent_and_cross_bounded-context_translation_gaps_remain_visible"
+  ],
+  "operationalEvidence": [
+    "request_projection_receipt",
+    "human_agent_semantic_acknowledgement",
+    "response_projection_receipt",
+    "correction_or_withdrawal_lineage",
+    "human_decision_receipt",
+    "post_outcome_join_receipt"
+  ],
+  "metrics": [
+    "semantic_acknowledgement_rate",
+    "not_understood_rate",
+    "clarification_rounds",
+    "decision_after_stale_context_rate",
+    "individual_team_context_conflict_rate",
+    "correction_propagation_latency",
+    "false_affirmative_rate",
+    "post_outcome_join_coverage",
+    "accepted_outcome_join_coverage",
+    "human_decision_burden"
+  ],
+  "metricPolicy": {
+    "unknownIsZero": false,
+    "universalThresholds": false,
+    "cohortThresholdOwnerRequired": true,
+    "individualAndTeamCohortsSeparated": true
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "status": "report_only",
+  "purpose": "Describe phase agent role and capability binding without selecting concrete agent implementations.",
+  "ownerPriority": ["framework_harness", "project_harness", "personal_harness_settings"],
+  "roleCatalog": [
+    {
+      "id": "coordinator",
+      "description": "Keeps phase input evidence, collaboration policy, interruption material, and output contract aligned."
+    },
+    {
+      "id": "implementer",
+      "description": "Produces the phase output material within project ownership and tool policy boundaries."
+    },
+    {
+      "id": "reviewer",
+      "description": "Reviews output against architecture, boundary, validation, and governance criteria."
+    },
+    {
+      "id": "evaluator",
+      "description": "Checks result quality and records reusable observation evidence."
+    },
+    {
+      "id": "synthesizer",
+      "description": "Aggregates parallel findings into one phase-level decision or recommendation."
+    },
+    {
+      "id": "specialist",
+      "description": "Handles a clearly scoped capability area selected by an expert-pool or supervisor pattern."
+    }
+  ],
+  "capabilityRequirementShape": {
+    "requiredRoleFields": ["role", "responsibility", "requiredCapabilities", "outputContract"],
+    "capabilityKinds": ["required", "optional", "forbidden"],
+    "disallowedConcreteBindingFields": [
+      "concreteAgentProfile",
+      "implementationPath",
+      "adapterPath",
+      "providerClass",
+      "runtimeDriverClass"
+    ]
+  },
+  "skillBindingPolicy": {
+    "allowedSources": [
+      "framework_harness",
+      "project_harness",
+      "resources_artifacts",
+      "personal_harness_settings"
+    ],
+    "requiredFields": ["skillId", "source", "purpose"],
+    "notes": [
+      "Skill binding identifies reusable capability material only.",
+      "Skill binding does not grant tools or override project policy."
+    ]
+  },
+  "toolGrantPolicy": {
+    "grantValues": ["allowed", "requires_approval", "forbidden"],
+    "requiredFields": ["toolId", "grant", "policyRef"],
+    "notes": [
+      "Personal settings may narrow tool use but cannot widen framework or project guardrails.",
+      "Tool grants remain policy evidence until lifecycle hardening promotes a check."
+    ]
+  },
+  "hookBindingPolicy": {
+    "timingValues": [
+      "before_phase",
+      "before_validation",
+      "after_validation",
+      "on_interruption",
+      "on_resume"
+    ],
+    "requiredFields": ["hookId", "timing", "purpose"]
+  },
+  "findingVocabulary": [
+    {
+      "id": "missing_role_requirements",
+      "description": "No role requirements were declared for the phase."
+    },
+    {
+      "id": "unknown_role",
+      "description": "A declared role is not in the role catalog."
+    },
+    {
+      "id": "missing_role_field",
+      "description": "A role requirement is missing a required field."
+    },
+    {
+      "id": "concrete_agent_binding",
+      "description": "A role requirement includes concrete implementation details instead of capability requirements."
+    },
+    {
+      "id": "unknown_tool_grant",
+      "description": "A tool grant uses an unknown grant value."
+    },
+    {
+      "id": "missing_tool_grant_field",
+      "description": "A tool grant is missing required policy evidence."
+    },
+    {
+      "id": "unknown_hook_timing",
+      "description": "A hook binding uses an unknown timing value."
+    },
+    {
+      "id": "missing_hook_field",
+      "description": "A hook binding is missing required policy evidence."
+    },
+    {
+      "id": "missing_skill_field",
+      "description": "A skill binding is missing required source evidence."
+    }
+  ]
+}

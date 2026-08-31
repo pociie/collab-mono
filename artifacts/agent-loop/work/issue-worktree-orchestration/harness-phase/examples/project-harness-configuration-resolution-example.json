@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "phaseId": "project-harness-configuration-resolution",
+  "phaseName": "Project Harness Configuration Resolution",
+  "candidateOwner": "project_harness",
+  "resolutions": [
+    {
+      "configurationKey": "ownership_boundary",
+      "requestedBy": "project_harness",
+      "resolvedBy": "project_harness",
+      "decision": "accepted",
+      "reason": "none",
+      "requestedValue": "conversation_owns_route_and_coordination_meaning",
+      "resolvedValue": "conversation_owns_route_and_coordination_meaning",
+      "evidenceRefs": ["module_ownership_map", "conversation_coordination_evidence_projection"],
+      "requiredNextAction": "Keep route and coordination meaning in conversation-owned read models."
+    },
+    {
+      "configurationKey": "approval_policy",
+      "requestedBy": "project_harness",
+      "resolvedBy": "framework_harness",
+      "decision": "narrowed",
+      "reason": "none",
+      "requestedValue": "workspace_edit_requires_project_approval",
+      "resolvedValue": "workspace_edit_requires_project_approval_with_framework_hard_guardrails",
+      "evidenceRefs": [
+        "approval_policy",
+        "framework_hard_guardrail",
+        "chat_gateway_phase_interruption_resume"
+      ],
+      "requiredNextAction": "Preserve approval interruption material before any workspace edit continuation."
+    },
+    {
+      "configurationKey": "sandbox_policy",
+      "requestedBy": "project_harness",
+      "resolvedBy": "framework_harness",
+      "decision": "narrowed",
+      "reason": "none",
+      "requestedValue": "project_workspace_read_write_sandbox",
+      "resolvedValue": "project_workspace_read_write_sandbox_without_framework_policy_widening",
+      "evidenceRefs": [
+        "runtime_sandbox_policy",
+        "tool_policy_review",
+        "phase_agent_capability_binding_report"
+      ],
+      "requiredNextAction": "Keep sandbox changes within framework and project policy evidence."
+    }
+  ]
+}

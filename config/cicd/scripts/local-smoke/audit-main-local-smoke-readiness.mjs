@@ -1,14 +1,9 @@
 #!/usr/bin/env node
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import {
-  cicdLocalPaths,
-  cicdManifests,
-  cicdScripts,
-  deployTargetPath,
-} from '../../script-paths.mjs';
+import { evaluateFileCompliance } from '../../pipeline/file-compliance.mjs';
 import {
   describePortOwner,
   isPidRunning,
@@ -23,8 +18,24 @@ import {
   servicePorts,
   sleep,
 } from './local-service-common.mjs';
+import { localRuntimeReadinessCompliance } from './local-runtime-readiness-compliance.mjs';
 
 const HOMEBREW_NODE22_BIN = '/opt/homebrew/opt/node@22/bin';
+const WOODPECKER_ENV = 'config/cicd/woodpecker/woodpecker.env';
+const WOODPECKER_ENV_EXAMPLE = 'config/cicd/woodpecker/woodpecker.env.example';
+const WOODPECKER_COMPOSE = 'config/cicd/woodpecker/docker-compose.yml';
+const AUDIT_READINESS = 'config/cicd/scripts/local-smoke/audit-main-local-smoke-readiness.mjs';
+const CLEANUP_PORTS = 'config/cicd/scripts/local-smoke/cleanup-local-smoke-port-conflicts.mjs';
+const VALIDATE_TARGET = 'config/deploy/scripts/validate-target.mjs';
+const VALIDATE_WORKFLOWS = 'config/cicd/scripts/woodpecker/validate-woodpecker-workflows.mjs';
+const VALIDATE_REQUIRED_CHECKS =
+  'config/cicd/scripts/woodpecker/validate-woodpecker-required-checks.mjs';
+const VALIDATE_WOODPECKER_ENV = 'config/cicd/scripts/woodpecker/validate-woodpecker-env.mjs';
+const AUDIT_TURBOREPO = 'config/cicd/scripts/remote-cache/audit-turborepo-ci.mjs';
+
+function deployTargetPath(targetId) {
+  return `config/deploy/targets/${targetId}.json`;
+}
 
 function pathWithNode22(basePath) {
   if (!existsSync(`${HOMEBREW_NODE22_BIN}/node`)) return basePath;
@@ -93,7 +104,7 @@ function statusRank(status) {
 }
 
 function profileAuditScript(profileName) {
-  return `node ${cicdScripts.localSmoke.auditMainLocalSmokeReadiness} --target macbook-local --profile ${profileName}`;
+  return `node ${AUDIT_READINESS} --target macbook-local --profile ${profileName}`;
 }
 
 function renderFindings(findings) {
@@ -122,7 +133,7 @@ function nextActionForFinding(finding) {
     return 'Start Docker Desktop or another Docker daemon, then run `node config/cicd/scripts/woodpecker/manage-woodpecker-docker.mjs --action config` and rerun the audit.';
   }
   if (finding.id === 'woodpecker:env') {
-    return `Copy \`${cicdManifests.woodpeckerEnvExample}\` to \`${cicdLocalPaths.woodpeckerEnv}\`, fill GitHub credentials, add \`WOODPECKER_AGENT_SECRET\`, then run \`node config/cicd/scripts/woodpecker/validate-woodpecker-env.mjs\`.`;
+    return `Copy \`${WOODPECKER_ENV_EXAMPLE}\` to \`${WOODPECKER_ENV}\`, fill GitHub credentials, add \`WOODPECKER_AGENT_SECRET\`, then run \`node ${VALIDATE_WOODPECKER_ENV}\`.`;
   }
   if (finding.id === 'woodpecker:public-host') {
     return 'Set `WOODPECKER_GATEWAY_PUBLIC_HOST` and `WOODPECKER_HOST` to the stable Woodpecker gateway URL, keep the quick tunnel URL in Vercel Edge Config, then run `node config/cicd/scripts/woodpecker/validate-woodpecker-env.mjs --require-public-host --check-reachable --require-current-tunnel`.';
@@ -136,16 +147,16 @@ function nextActionForFinding(finding) {
       item => item.includes('.tmp/ci-local-deploy') || item.includes('.tmp/ci-local-smoke'),
     )
   ) {
-    return `Run \`node ${cicdScripts.localSmoke.cleanupLocalSmokePortConflicts} --target macbook-local --profile ${profileName} --apply\` to stop stale repo-local \`.tmp\` processes for this profile, then rerun the readiness audit. External process blockers still need manual handling.`;
+    return `Run \`node ${CLEANUP_PORTS} --target macbook-local --profile ${profileName} --apply\` to stop stale repo-local \`.tmp\` processes for this profile, then rerun the readiness audit. External process blockers still need manual handling.`;
   }
   if (finding.id.startsWith('port:')) {
     return `Stop or move the unmanaged process shown in the port evidence, then rerun \`${profileAuditScript(profileName)}\`. CI will only stop processes recorded in \`.tmp/ci-local-smoke/services.json\`.`;
   }
   if (finding.id.startsWith('file:')) {
-    return `Create or restore the required file: ${finding.id.slice('file:'.length)}.`;
+    return `Create or restore the required file: ${finding.evidence?.[0] ?? finding.id.slice('file:'.length)}.`;
   }
   if (finding.id === 'deploy:target' || finding.id === 'deploy:target-load') {
-    return `Fix \`${deployTargetPath('macbook-local')}\`, then run \`node ${cicdScripts.deploy.validateTarget} ${deployTargetPath('macbook-local')}\`.`;
+    return `Fix \`${deployTargetPath('macbook-local')}\`, then run \`node ${VALIDATE_TARGET} ${deployTargetPath('macbook-local')}\`.`;
   }
   return null;
 }
@@ -172,40 +183,19 @@ const outputJson = Boolean(options.json);
 const reportPath = options.report_path;
 const findings = [];
 
-for (const requiredPath of [
-  '.woodpecker/ci-loop-architecture.yml',
-  '.woodpecker/ci-quality.yml',
-  '.woodpecker/ci-fitness.yml',
-  '.woodpecker/ci-typecheck.yml',
-  '.woodpecker/ci-test.yml',
-  '.woodpecker/ci-coverage.yml',
-  '.woodpecker/ci-build.yml',
-  '.woodpecker/main-local-smoke.yml',
-  '.woodpecker/runtime-component-readiness.yml',
-  cicdManifests.woodpeckerDockerCompose,
-  cicdScripts.localSmoke.runMainLocalSmoke,
-  cicdScripts.localDeploy.deployLocalRuntime,
-  cicdScripts.localDeploy.validateLocalDeployReport,
-  cicdScripts.localSmoke.startLocalServices,
-  cicdScripts.localSmoke.stopLocalServices,
-  cicdScripts.core.waitOnHttp,
-  cicdScripts.core.waitOnGrpc,
-  cicdScripts.localSmoke.runSmokeCommand,
-  cicdScripts.core.assertHttpResponse,
-  cicdScripts.woodpecker.validateEnv,
-  cicdScripts.woodpecker.validateRequiredChecks,
-  cicdScripts.remoteCache.auditTurborepoCi,
-  cicdScripts.woodpecker.verifyRepository,
-  cicdScripts.woodpecker.verifyGithubStatus,
-  cicdManifests.woodpeckerRequiredChecks,
-  deployTargetPath(targetId),
-]) {
+for (const result of evaluateFileCompliance(localRuntimeReadinessCompliance(targetId), {
+  pathKind: filePath => {
+    if (!existsSync(filePath)) return 'missing';
+    return statSync(filePath).isDirectory() ? 'directory' : 'file';
+  },
+  readText: filePath => readFileSync(filePath, 'utf8'),
+})) {
   add(
     findings,
-    existsSync(requiredPath) ? 'pass' : 'blocker',
-    `file:${requiredPath}`,
-    existsSync(requiredPath) ? 'required file exists' : 'required file is missing',
-    [requiredPath],
+    result.satisfied ? 'pass' : 'blocker',
+    `file:${result.id}`,
+    result.satisfied ? 'required file exists' : (result.reason ?? 'requirement is not satisfied'),
+    [result.path],
   );
 }
 
@@ -287,15 +277,15 @@ for (const command of ['woodpecker-cli', 'woodpecker-agent']) {
 
 add(
   findings,
-  existsSync(cicdManifests.woodpeckerDockerCompose) ? 'pass' : 'blocker',
+  existsSync(WOODPECKER_COMPOSE) ? 'pass' : 'blocker',
   'woodpecker:server-runtime',
-  existsSync(cicdManifests.woodpeckerDockerCompose)
+  existsSync(WOODPECKER_COMPOSE)
     ? 'Woodpecker server is provided by Docker compose.'
     : 'Woodpecker server runtime configuration is missing.',
-  [cicdManifests.woodpeckerDockerCompose],
+  [WOODPECKER_COMPOSE],
 );
 
-const workflows = run('node', [cicdScripts.woodpecker.validateWorkflows]);
+const workflows = run('node', [VALIDATE_WORKFLOWS]);
 add(
   findings,
   workflows.status === 0 ? 'pass' : 'blocker',
@@ -306,18 +296,18 @@ add(
   [workflows.stderr.trim() || workflows.stdout.trim()].filter(Boolean),
 );
 
-const requiredChecks = run('node', [cicdScripts.woodpecker.validateRequiredChecks]);
+const requiredChecks = run('node', [VALIDATE_REQUIRED_CHECKS]);
 add(
   findings,
   requiredChecks.status === 0 ? 'pass' : 'blocker',
   'woodpecker:required-check-contract',
   requiredChecks.status === 0
-    ? 'Woodpecker required check contract validates.'
-    : 'Woodpecker required check contract validation failed.',
+    ? 'Woodpecker status projection contract validates.'
+    : 'Woodpecker status projection contract validation failed.',
   [requiredChecks.stderr.trim() || requiredChecks.stdout.trim()].filter(Boolean),
 );
 
-const turborepoAudit = run('node', [cicdScripts.remoteCache.auditTurborepoCi, '--json']);
+const turborepoAudit = run('node', [AUDIT_TURBOREPO, '--json']);
 const turborepoAuditOutput = turborepoAudit.stdout.trim() || turborepoAudit.stderr.trim();
 const turborepoAuditSummary = parseJsonOutput(turborepoAudit);
 const turborepoFindings = turborepoAuditSummary?.findings ?? [];
@@ -359,7 +349,7 @@ for (const finding of remoteCacheSecretFindings) {
   }
 }
 
-const woodpeckerEnv = run('node', [cicdScripts.woodpecker.validateEnv]);
+const woodpeckerEnv = run('node', [VALIDATE_WOODPECKER_ENV]);
 const woodpeckerEnvOutput =
   woodpeckerEnv.status === 0
     ? '[validate-woodpecker-env] ok'
@@ -374,12 +364,12 @@ add(
   [woodpeckerEnvOutput].filter(Boolean),
 );
 
-if (existsSync(cicdLocalPaths.woodpeckerEnv)) {
-  const woodpeckerEnvValues = await readEnvFile(cicdLocalPaths.woodpeckerEnv);
+if (existsSync(WOODPECKER_ENV)) {
+  const woodpeckerEnvValues = await readEnvFile(WOODPECKER_ENV);
   const woodpeckerHost =
     woodpeckerEnvValues.WOODPECKER_GATEWAY_PUBLIC_HOST ?? woodpeckerEnvValues.WOODPECKER_HOST ?? '';
   const publicHostValidation = run('node', [
-    cicdScripts.woodpecker.validateEnv,
+    VALIDATE_WOODPECKER_ENV,
     '--require-public-host',
     '--check-reachable',
   ]);
@@ -430,10 +420,7 @@ if (existsSync('.tmp/ci-woodpecker/local-agent.json')) {
   );
 }
 
-const targetValidation = run('node', [
-  cicdScripts.deploy.validateTarget,
-  deployTargetPath(targetId),
-]);
+const targetValidation = run('node', [VALIDATE_TARGET, deployTargetPath(targetId)]);
 add(
   findings,
   targetValidation.status === 0 ? 'pass' : 'blocker',
@@ -543,7 +530,7 @@ if (target) {
   }
 }
 
-for (const neutralPath of [cicdManifests.cicdDevelopEnv, cicdManifests.cicdDaprSmokeEnv]) {
+for (const neutralPath of ['config/cicd/env/develop.env', 'config/cicd/env/dapr-smoke.env']) {
   add(
     findings,
     existsSync(neutralPath) ? 'pass' : 'blocker',

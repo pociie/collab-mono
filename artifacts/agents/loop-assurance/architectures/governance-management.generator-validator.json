@@ -1,0 +1,63 @@
+{
+  "kind": "agent-architecture-profile/v1",
+  "schemaVersion": 1,
+  "id": "agent-architecture:loop-governance-management-generator-validator",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:loop-assurance-agents",
+  "purpose": "Separate governance baseline management from independent baseline validation.",
+  "primaryPattern": "generator_validator",
+  "nestedPatterns": [],
+  "roleBindings": [
+    {
+      "id": "manager",
+      "responsibilityClass": "governance_manager",
+      "profileRef": "artifacts/agents/loop-assurance/agents/loop-governance-manager.yaml",
+      "activation": "required",
+      "parentRoleId": null,
+      "validatorRoleId": "validator",
+      "outputContract": "loop-governance-baseline/v1"
+    },
+    {
+      "id": "validator",
+      "responsibilityClass": "validator",
+      "profileRef": "artifacts/agents/loop-assurance/agents/governance-baseline-validator.yaml",
+      "activation": "required",
+      "parentRoleId": "manager",
+      "validatorRoleId": null,
+      "outputContract": "loop-governance-baseline-validation/v1"
+    }
+  ],
+  "edges": [
+    {
+      "from": "manager",
+      "to": "validator",
+      "handoffContract": "frozen-loop-governance-baseline-validation-handoff/v1"
+    }
+  ],
+  "aggregation": {
+    "ownerRoleId": "manager",
+    "rule": "preserve validated rejected held and unresolved baseline findings without converting validation into acceptance",
+    "dissentPolicy": "retain validator disagreement and route material policy conflict to the semantic owner",
+    "unresolvedPolicy": "hold the affected baseline rule and preserve unaffected rules"
+  },
+  "independence": {
+    "authorRoleIds": ["manager"],
+    "validatorRoleIds": ["validator"],
+    "acceptanceOwnerExternal": true
+  },
+  "settlement": {
+    "perRoleDispositionRequired": true,
+    "requiredStates": ["completed", "rejected", "held", "settled"],
+    "incompletePolicy": "retain the exact rule owner and wake condition"
+  },
+  "selection": {
+    "requiredSignals": ["multi-loop-governance-baseline", "applicability-or-drift-management"],
+    "disqualifiers": ["single-target-read-only-diagnosis", "runtime-effect-request"]
+  },
+  "nonAuthority": [
+    "management_does_not_execute_managed_loops",
+    "validation_does_not_accept_or_promote_rules",
+    "runtime_and_effect_authority_remain_external"
+  ]
+}

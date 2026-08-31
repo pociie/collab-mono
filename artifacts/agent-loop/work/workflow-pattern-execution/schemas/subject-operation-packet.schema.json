@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "subject-operation-packet.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "packetId",
+    "requestId",
+    "requestRevision",
+    "sequence",
+    "eventFamily",
+    "fromActorRef",
+    "fromRoleId",
+    "toActorRef",
+    "toRoleId",
+    "payloadRef",
+    "payloadDigest",
+    "state",
+    "source",
+    "attestation",
+    "producedBySubject",
+    "controllerAuthored",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "subject-operation-packet/v1" },
+    "schemaVersion": { "const": 1 },
+    "packetId": { "type": "string", "minLength": 1 },
+    "requestId": { "type": "string", "minLength": 1 },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "sequence": { "type": "integer", "minimum": 0 },
+    "eventFamily": { "$ref": "#/$defs/eventFamily" },
+    "fromActorRef": { "type": "string", "pattern": "^subject-agent:" },
+    "fromRoleId": { "type": "string", "minLength": 1 },
+    "toActorRef": { "type": ["string", "null"] },
+    "toRoleId": { "type": ["string", "null"] },
+    "payloadRef": { "type": "string", "minLength": 1 },
+    "payloadDigest": { "$ref": "#/$defs/digest" },
+    "state": {
+      "enum": [
+        "proposed",
+        "acknowledged",
+        "accepted",
+        "rejected",
+        "deferred",
+        "completed",
+        "dissenting",
+        "reassigned",
+        "recovered",
+        "settled"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceClass", "roleResultRef", "roleResultDigest", "emissionIndex"],
+      "properties": {
+        "sourceClass": { "enum": ["actor_declaration", "subject_runtime_observation"] },
+        "roleResultRef": { "type": ["string", "null"] },
+        "roleResultDigest": { "oneOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+        "emissionIndex": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "attestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "providerRef",
+        "subjectRuntimeRef",
+        "issuerRef",
+        "issuerClass",
+        "evidenceRef",
+        "evidenceDigest"
+      ],
+      "properties": {
+        "providerRef": { "type": "string", "minLength": 1 },
+        "subjectRuntimeRef": { "type": "string", "minLength": 1 },
+        "issuerRef": { "type": "string", "minLength": 1 },
+        "issuerClass": { "const": "subject_runtime" },
+        "evidenceRef": { "type": "string", "minLength": 1 },
+        "evidenceDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "producedBySubject": { "const": true },
+    "controllerAuthored": { "const": false },
+    "authorityEffect": { "const": "none" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "eventFamily": {
+            "enum": ["member_qualification", "assignment_acknowledgement", "resource_settlement"]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "source": {
+            "properties": {
+              "sourceClass": { "const": "subject_runtime_observation" },
+              "roleResultRef": { "type": "null" },
+              "roleResultDigest": { "type": "null" },
+              "emissionIndex": { "type": "null" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventFamily": {
+            "enum": [
+              "delegation_packet",
+              "contribution_packet",
+              "validation_packet",
+              "dissent_packet",
+              "aggregation",
+              "handoff_packet",
+              "reassignment",
+              "recovery_packet"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "source": {
+            "properties": {
+              "sourceClass": { "const": "actor_declaration" },
+              "roleResultRef": { "type": "string", "minLength": 1 },
+              "roleResultDigest": { "$ref": "#/$defs/digest" },
+              "emissionIndex": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "eventFamily": {
+      "enum": [
+        "member_qualification",
+        "delegation_packet",
+        "assignment_acknowledgement",
+        "contribution_packet",
+        "validation_packet",
+        "dissent_packet",
+        "aggregation",
+        "handoff_packet",
+        "reassignment",
+        "recovery_packet",
+        "resource_settlement"
+      ]
+    }
+  }
+}

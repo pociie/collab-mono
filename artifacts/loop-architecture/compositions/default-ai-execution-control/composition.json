@@ -1,0 +1,1455 @@
+{
+  "kind": "loop-architecture-component-composition/v2",
+  "schemaVersion": 2,
+  "id": "loop-architecture-composition:default-ai-execution-control",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "ownerRef": "owner:loop-architecture-composition",
+  "purpose": "Compose one bounded scope of a prompt-derived objective into a six-mode route, mode-bound reasoning control, reusable Artifact plan, validated residual-gap dynamic Artifact composition, rubric-bounded domain/work-pattern context, least required execution-topology level, conditional Agentic Architecture and Agent Architecture/Swarm topology, Workflow frontier, and all-mode material-change reassessment. The owning Workflow repeats this Composition for ordered compound scopes.",
+  "inputPorts": [
+    {
+      "id": "requirement-context-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/agent-loop/meta/requirement-context-handoff/algorithms/requirement-context-resolution/schemas/output.schema.json"
+      ],
+      "retention": "runtime_only",
+      "promptBodyStored": false
+    },
+    {
+      "id": "compound-work-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/schemas/input.schema.json"
+      ],
+      "retention": "runtime_only",
+      "promptBodyStored": false
+    },
+    {
+      "id": "prompt-work-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/prompt-work-request.schema.json",
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/prompt-work-request.v2.schema.json"
+      ],
+      "retention": "runtime_only",
+      "promptBodyStored": false
+    },
+    {
+      "id": "work-pattern-assessment",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/schemas/input.schema.json"
+      ],
+      "retention": "runtime_only",
+      "promptBodyStored": false
+    },
+    {
+      "id": "reasoning-control-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/mode-reasoning-control/algorithms/mode-reasoning-control-resolution/schemas/input.schema.json"
+      ],
+      "retention": "runtime_only",
+      "promptBodyStored": false
+    },
+    {
+      "id": "mode-user-support-delivery-binding",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/agent-loop/meta/mode-aware-prompt-assistance/user-understanding/schemas/mode-user-support-delivery-binding.schema.json"
+      ],
+      "retention": "runtime_only",
+      "promptBodyStored": false
+    },
+    {
+      "id": "workflow-execution-snapshot",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/workflow-frontier-resolution/schemas/input.schema.json"
+      ],
+      "retention": "runtime_only",
+      "promptBodyStored": false
+    },
+    {
+      "id": "execution-structure-admission-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/execution-structure-admission/schemas/input.schema.json"
+      ],
+      "retention": "runtime_only",
+      "promptBodyStored": false
+    },
+    {
+      "id": "swarm-agreement-snapshot",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/schemas/input.schema.json"
+      ],
+      "retention": "runtime_only",
+      "promptBodyStored": false
+    },
+    {
+      "id": "topology-requirement-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/schemas/input.schema.json"
+      ],
+      "retention": "runtime_only",
+      "promptBodyStored": false
+    },
+    {
+      "id": "subject-operation-scope-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/schemas/input.schema.json"
+      ],
+      "retention": "runtime_only",
+      "promptBodyStored": false
+    },
+    {
+      "id": "runtime-evidence",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/schemas/input.schema.json"
+      ],
+      "retention": "runtime_only",
+      "promptBodyStored": false
+    },
+    {
+      "id": "execution-shape-transition-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/schemas/input.schema.json"
+      ],
+      "retention": "runtime_only",
+      "promptBodyStored": false
+    },
+    {
+      "id": "topology-transition-and-work-reallocation-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/schemas/input.schema.json"
+      ],
+      "retention": "runtime_only",
+      "promptBodyStored": false
+    },
+    {
+      "id": "work-change-propagation-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/schemas/input.schema.json"
+      ],
+      "retention": "runtime_only",
+      "promptBodyStored": false
+    },
+    {
+      "id": "propagation-continuation-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/schemas/input.schema.json"
+      ],
+      "retention": "runtime_only",
+      "promptBodyStored": false
+    },
+    {
+      "id": "artifact-candidate-projection",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/artifact-candidate-projection.schema.json",
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/artifact-candidate-projection.v2.schema.json"
+      ],
+      "retention": "runtime_only",
+      "promptBodyStored": false
+    },
+    {
+      "id": "dynamic-artifact-composition-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/schemas/input.schema.json"
+      ],
+      "retention": "runtime_only",
+      "promptBodyStored": false
+    }
+  ],
+  "inputBindings": [
+    {
+      "inputId": "requirement-context-decision",
+      "componentId": "execution-routing",
+      "inputPortId": "requirement-context-decision"
+    },
+    {
+      "inputId": "compound-work-request",
+      "componentId": "execution-routing",
+      "inputPortId": "compound-work-request"
+    },
+    {
+      "inputId": "reasoning-control-request",
+      "componentId": "mode-reasoning-control",
+      "inputPortId": "reasoning-control-request"
+    },
+    {
+      "inputId": "mode-user-support-delivery-binding",
+      "componentId": "mode-reasoning-control",
+      "inputPortId": "mode-user-support-delivery-binding"
+    },
+    {
+      "inputId": "prompt-work-request",
+      "componentId": "execution-routing",
+      "inputPortId": "work-request"
+    },
+    {
+      "inputId": "prompt-work-request",
+      "componentId": "artifact-reuse",
+      "inputPortId": "work-request"
+    },
+    {
+      "inputId": "work-pattern-assessment",
+      "componentId": "work-pattern-context",
+      "inputPortId": "work-pattern-assessment"
+    },
+    {
+      "inputId": "artifact-candidate-projection",
+      "componentId": "artifact-reuse",
+      "inputPortId": "artifact-candidates"
+    },
+    {
+      "inputId": "dynamic-artifact-composition-request",
+      "componentId": "artifact-reuse",
+      "inputPortId": "dynamic-artifact-composition-request"
+    },
+    {
+      "inputId": "workflow-execution-snapshot",
+      "componentId": "workflow-coordination",
+      "inputPortId": "workflow-execution-snapshot"
+    },
+    {
+      "inputId": "execution-structure-admission-request",
+      "componentId": "workflow-coordination",
+      "inputPortId": "execution-structure-admission-request"
+    },
+    {
+      "inputId": "topology-requirement-request",
+      "componentId": "topology-requirement",
+      "inputPortId": "topology-requirement-request"
+    },
+    {
+      "inputId": "subject-operation-scope-request",
+      "componentId": "topology-selection",
+      "inputPortId": "subject-operation-scope-request"
+    },
+    {
+      "inputId": "swarm-agreement-snapshot",
+      "componentId": "agent-coordination",
+      "inputPortId": "swarm-agreement-snapshot"
+    },
+    {
+      "inputId": "runtime-evidence",
+      "componentId": "adaptive-control",
+      "inputPortId": "runtime-evidence"
+    },
+    {
+      "inputId": "execution-shape-transition-request",
+      "componentId": "adaptive-control",
+      "inputPortId": "execution-shape-transition-request"
+    },
+    {
+      "inputId": "topology-transition-and-work-reallocation-request",
+      "componentId": "adaptive-control",
+      "inputPortId": "topology-transition-and-work-reallocation-request"
+    },
+    {
+      "inputId": "work-change-propagation-request",
+      "componentId": "adaptive-control",
+      "inputPortId": "work-change-propagation-request"
+    },
+    {
+      "inputId": "propagation-continuation-request",
+      "componentId": "adaptive-control",
+      "inputPortId": "propagation-continuation-request"
+    }
+  ],
+  "modeActivation": {
+    "requestInputId": "prompt-work-request",
+    "routingPolicyRef": "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/routing-policy.json",
+    "routeDecision": { "componentId": "execution-routing", "portId": "route-decision" },
+    "modes": [
+      {
+        "mode": "communication",
+        "activeStageIds": [
+          "routing",
+          "mode-reasoning-control",
+          "artifact-reuse",
+          "work-pattern-context",
+          "topology-requirement",
+          "topology-selection",
+          "adaptive-control"
+        ],
+        "topologyDisposition": "no_execution_topology"
+      },
+      {
+        "mode": "investigation",
+        "activeStageIds": [
+          "routing",
+          "mode-reasoning-control",
+          "artifact-reuse",
+          "work-pattern-context",
+          "topology-requirement",
+          "topology-selection",
+          "adaptive-control"
+        ],
+        "topologyDisposition": "no_execution_topology"
+      },
+      {
+        "mode": "single_task",
+        "activeStageIds": [
+          "routing",
+          "mode-reasoning-control",
+          "artifact-reuse",
+          "work-pattern-context",
+          "topology-requirement",
+          "agentic-architecture",
+          "topology-selection",
+          "coordination",
+          "workflow-coordination",
+          "adaptive-control"
+        ],
+        "topologyDisposition": "single_bounded_topology"
+      },
+      {
+        "mode": "loop",
+        "activeStageIds": [
+          "routing",
+          "mode-reasoning-control",
+          "artifact-reuse",
+          "work-pattern-context",
+          "topology-requirement",
+          "agentic-architecture",
+          "topology-selection",
+          "coordination",
+          "workflow-coordination",
+          "adaptive-control"
+        ],
+        "topologyDisposition": "iterative_topology"
+      },
+      {
+        "mode": "orchestration",
+        "activeStageIds": [
+          "routing",
+          "mode-reasoning-control",
+          "artifact-reuse",
+          "work-pattern-context",
+          "topology-requirement",
+          "agentic-architecture",
+          "topology-selection",
+          "coordination",
+          "workflow-coordination",
+          "adaptive-control"
+        ],
+        "topologyDisposition": "multi_agent_topology"
+      },
+      {
+        "mode": "session_control",
+        "activeStageIds": [
+          "routing",
+          "mode-reasoning-control",
+          "topology-requirement",
+          "topology-selection",
+          "adaptive-control"
+        ],
+        "topologyDisposition": "session_control_only"
+      }
+    ],
+    "blockedStatuses": ["require_context", "no_eligible_mode"],
+    "activationEffect": "stage_eligibility_only",
+    "authorityEffect": "none"
+  },
+  "topologyActivation": {
+    "decision": {
+      "componentId": "topology-requirement",
+      "portId": "topology-requirement-decision"
+    },
+    "controllerStageId": "topology-requirement",
+    "requirements": [
+      {
+        "topologyRequirement": "none",
+        "activeStageIds": [
+          "routing",
+          "mode-reasoning-control",
+          "artifact-reuse",
+          "work-pattern-context",
+          "topology-requirement",
+          "topology-selection",
+          "workflow-coordination",
+          "adaptive-control"
+        ]
+      },
+      {
+        "topologyRequirement": "architecture_only",
+        "activeStageIds": [
+          "routing",
+          "mode-reasoning-control",
+          "artifact-reuse",
+          "work-pattern-context",
+          "topology-requirement",
+          "agentic-architecture",
+          "topology-selection",
+          "coordination",
+          "workflow-coordination",
+          "adaptive-control"
+        ]
+      },
+      {
+        "topologyRequirement": "architecture_and_swarm",
+        "activeStageIds": [
+          "routing",
+          "mode-reasoning-control",
+          "artifact-reuse",
+          "work-pattern-context",
+          "topology-requirement",
+          "agentic-architecture",
+          "topology-selection",
+          "coordination",
+          "workflow-coordination",
+          "adaptive-control"
+        ]
+      }
+    ],
+    "blockedStatuses": ["hold"],
+    "activationEffect": "stage_eligibility_only",
+    "authorityEffect": "none"
+  },
+  "artifactAssembly": {
+    "resolver": { "componentId": "artifact-reuse", "portId": "artifact-reuse-plan" },
+    "candidateDiscovery": "distributed_native_descriptors",
+    "centralCatalogAllowed": false,
+    "selectionPolicy": "requirement_coverage_then_structural_cost",
+    "families": [
+      {
+        "id": "loop",
+        "rootRefs": ["artifacts/agent-loop/"],
+        "specRef": "artifacts/agent-loop/spec/README.md",
+        "acceptedKinds": ["agent-loop/v2"],
+        "selectionContribution": "Own one bounded functional requirement, local lifecycle, ports, Gate bindings, and settlement.",
+        "usageBoundary": "Bind the native loop descriptor by reference; do not copy its functional requirement or local lifecycle.",
+        "unresolvedDisposition": "require_context"
+      },
+      {
+        "id": "workflow",
+        "rootRefs": ["artifacts/workflows/"],
+        "specRef": "artifacts/workflows/spec/README.md",
+        "acceptedKinds": ["workflow-composition/v2"],
+        "selectionContribution": "Compose reusable Loop ports, branches, joins, Gate refs, outputs, and convergence.",
+        "usageBoundary": "Own only inter-Loop topology and preserve every Loop as the primary requirement owner.",
+        "unresolvedDisposition": "require_context"
+      },
+      {
+        "id": "gate",
+        "rootRefs": ["artifacts/gates/"],
+        "specRef": "artifacts/gates/spec/README.md",
+        "acceptedKinds": ["gate-definition/v1", "gate-set/v1"],
+        "selectionContribution": "Provide reusable transition conditions, evaluation policy, invalidation, and failure disposition.",
+        "usageBoundary": "Bind a Gate by reference at a Loop stage or Workflow edge; never copy policy or infer approval.",
+        "unresolvedDisposition": "hold"
+      },
+      {
+        "id": "agent",
+        "rootRefs": ["artifacts/agents/"],
+        "specRef": "artifacts/agents/spec/README.md",
+        "acceptedKinds": [
+          "agent-profile/v1",
+          "agent-profile/v2",
+          "agent-profile/v3",
+          "agent-profile/v4",
+          "agent-architecture-profile/v1",
+          "agent-architecture-profile/v2",
+          "agent-architecture-profile/v3"
+        ],
+        "selectionContribution": "Supply stable Agent responsibilities, bounded Agency and Persona envelopes, and a provider-neutral static collaboration topology.",
+        "usageBoundary": "Select profiles, Agency, Persona, and architecture by reference; task-specific requirement context, runtime assignment, authority, capability admission, and Knowledge ownership stay external.",
+        "unresolvedDisposition": "require_context"
+      },
+      {
+        "id": "agent_swarm",
+        "rootRefs": ["artifacts/agent-swarms/"],
+        "specRef": "artifacts/agent-swarms/spec/README.md",
+        "acceptedKinds": ["agent-swarm/v1", "agent-swarm/v2", "agent-swarm/v3"],
+        "selectionContribution": "Supply bounded dynamic role eligibility, member Subject policy, dispatch, aggregation, recovery, and settlement policy.",
+        "usageBoundary": "A selected Swarm must reference the selected Agent Architecture, creates no live workers, and does not own task-specific semantic context.",
+        "unresolvedDisposition": "require_context"
+      },
+      {
+        "id": "knowledge",
+        "rootRefs": ["artifacts/knowledge/"],
+        "specRef": "artifacts/knowledge/README.md",
+        "acceptedKinds": ["knowledge"],
+        "selectionContribution": "Supply reusable project knowledge, source evidence, limitations, and refresh boundaries.",
+        "usageBoundary": "Normalize a stable Knowledge page to kind knowledge only after current status, revision, digest, freshness, applicability, and consumer compatibility qualify; Knowledge remains contextual evidence and never replaces current facts.",
+        "unresolvedDisposition": "fallback"
+      },
+      {
+        "id": "external",
+        "rootRefs": ["artifacts/external/"],
+        "specRef": "artifacts/external/spec/contract.md",
+        "acceptedKinds": ["external-artifact/v1"],
+        "selectionContribution": "Supply sanitized provider and external-domain capability facts, constraints, and refresh rules.",
+        "usageBoundary": "Keep credentials, mutable state, provider handles, effects, and raw responses outside reusable source.",
+        "unresolvedDisposition": "fallback"
+      },
+      {
+        "id": "plugin",
+        "rootRefs": ["artifacts/plugins/"],
+        "specRef": "artifacts/plugins/spec/README.md",
+        "acceptedKinds": ["artifact-plugin/v1"],
+        "selectionContribution": "Package exact native Skill, Tool, MCP, and App refs with host projections, compatibility, operation policy, supply-chain evidence, and observability.",
+        "usageBoundary": "Run the Plugin checker before normalization; a selected Plugin never replaces native semantics, Tool Capability Resolution, runtime admission, or acceptance.",
+        "unresolvedDisposition": "require_context"
+      }
+    ],
+    "capabilityFallback": [
+      {
+        "kind": "skill",
+        "responsibility": "Express a bounded repeatable procedure when declarative artifacts cannot encode execution steps.",
+        "semanticOwner": "primary_loop"
+      },
+      {
+        "kind": "tool",
+        "responsibility": "Perform a deterministic transformation or validation behind a declared Loop capability port.",
+        "semanticOwner": "primary_loop"
+      },
+      {
+        "kind": "mcp",
+        "responsibility": "Bind a discoverable remote capability whose external facts and effects remain separately governed.",
+        "semanticOwner": "external_domain"
+      }
+    ],
+    "unresolvedDisposition": "require_context"
+  },
+  "components": [
+    {
+      "id": "execution-routing",
+      "componentRef": "artifacts/loop-architecture/components/execution-routing/component.json"
+    },
+    {
+      "id": "mode-reasoning-control",
+      "componentRef": "artifacts/loop-architecture/components/mode-reasoning-control/component.json"
+    },
+    {
+      "id": "artifact-reuse",
+      "componentRef": "artifacts/loop-architecture/components/artifact-reuse-resolution/component.json"
+    },
+    {
+      "id": "work-pattern-context",
+      "componentRef": "artifacts/loop-architecture/components/work-pattern-context-resolution/component.json"
+    },
+    {
+      "id": "topology-requirement",
+      "componentRef": "artifacts/loop-architecture/components/execution-topology-requirement/component.json"
+    },
+    {
+      "id": "agentic-architecture",
+      "componentRef": "artifacts/loop-architecture/components/agentic-architecture/component.json"
+    },
+    {
+      "id": "topology-selection",
+      "componentRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/component.json"
+    },
+    {
+      "id": "agent-coordination",
+      "componentRef": "artifacts/loop-architecture/components/agent-architecture-coordination/component.json"
+    },
+    {
+      "id": "workflow-coordination",
+      "componentRef": "artifacts/loop-architecture/components/workflow-execution-coordination/component.json"
+    },
+    {
+      "id": "adaptive-control",
+      "componentRef": "artifacts/loop-architecture/components/adaptive-execution-control/component.json"
+    }
+  ],
+  "stages": [
+    {
+      "id": "routing",
+      "componentId": "execution-routing",
+      "purpose": "Resolve the prompt-derived request to one evidence-backed execution mode or an explicit routing hold.",
+      "dependsOn": [],
+      "activeWhenModes": [
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ],
+      "activeWhenTopologyRequirements": ["none", "architecture_only", "architecture_and_swarm"],
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "mode-reasoning-control",
+      "componentId": "mode-reasoning-control",
+      "purpose": "Bind the selected route revision to creation reuse supersession or observation of the native mode reasoning Meta Loop envelope.",
+      "dependsOn": ["routing"],
+      "activeWhenModes": [
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ],
+      "activeWhenTopologyRequirements": ["none", "architecture_only", "architecture_and_swarm"],
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "artifact-reuse",
+      "componentId": "artifact-reuse",
+      "purpose": "Map prompt-derived functional concerns to distributed reusable Artifact descriptors, preserve explicit gaps, and resolve a validated run-private dynamic composition only for residual coverage.",
+      "dependsOn": ["routing"],
+      "activeWhenModes": ["communication", "investigation", "single_task", "loop", "orchestration"],
+      "activeWhenTopologyRequirements": ["none", "architecture_only", "architecture_and_swarm"],
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "work-pattern-context",
+      "componentId": "work-pattern-context",
+      "purpose": "Apply the selected domain/work-pattern rubric at the last responsible stage and project its evidence into reusable Workflow, topology, coordination, and residual-pattern-gap requirements.",
+      "dependsOn": ["routing", "artifact-reuse"],
+      "activeWhenModes": ["communication", "investigation", "single_task", "loop", "orchestration"],
+      "activeWhenTopologyRequirements": ["none", "architecture_only", "architecture_and_swarm"],
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "topology-requirement",
+      "componentId": "topology-requirement",
+      "purpose": "Resolve whether the routed work needs no separate topology, Architecture-only, or Architecture-plus-Swarm before selecting reusable topology artifacts.",
+      "dependsOn": ["routing"],
+      "activeWhenModes": [
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ],
+      "activeWhenTopologyRequirements": ["none", "architecture_only", "architecture_and_swarm"],
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "agentic-architecture",
+      "componentId": "agentic-architecture",
+      "purpose": "Resolve the least complex Agentic Architecture from component-owned Workflow-pattern policies compatible with the route and reusable artifact plan.",
+      "dependsOn": ["routing", "artifact-reuse", "work-pattern-context"],
+      "activeWhenModes": ["single_task", "loop", "orchestration"],
+      "activeWhenTopologyRequirements": ["architecture_only", "architecture_and_swarm"],
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "topology-selection",
+      "componentId": "topology-selection",
+      "purpose": "For every routed scope, emit an explicit Subject-operation scope binding; when topology is required, also select a compatible Architecture-only or Architecture-plus-Swarm topology.",
+      "dependsOn": ["routing", "topology-requirement"],
+      "activeWhenModes": [
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ],
+      "activeWhenTopologyRequirements": ["none", "architecture_only", "architecture_and_swarm"],
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "coordination",
+      "componentId": "agent-coordination",
+      "purpose": "Apply the selected coordination policy to the topology-selected Agent Architecture and optional Agent Swarm.",
+      "dependsOn": ["agentic-architecture", "topology-selection"],
+      "activeWhenModes": ["single_task", "loop", "orchestration"],
+      "activeWhenTopologyRequirements": ["architecture_only", "architecture_and_swarm"],
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "workflow-coordination",
+      "componentId": "workflow-coordination",
+      "purpose": "Admit the complete execution-structure bundle and then derive the ready frontier and convergence disposition from the immutable Workflow graph, observations, exact topology bindings, and coordination plan.",
+      "dependsOn": [],
+      "activeWhenModes": ["single_task", "loop", "orchestration"],
+      "activeWhenTopologyRequirements": ["none", "architecture_only", "architecture_and_swarm"],
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "adaptive-control",
+      "componentId": "adaptive-control",
+      "purpose": "Across all six modes, reassess the earliest affected owner after material change; when an execution topology is applicable, resolve a successor shape and only then derive a compatible bounded work-reallocation candidate.",
+      "dependsOn": [],
+      "activeWhenModes": [
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ],
+      "activeWhenTopologyRequirements": ["none", "architecture_only", "architecture_and_swarm"],
+      "failureDisposition": "reassess"
+    }
+  ],
+  "injections": [
+    {
+      "componentId": "execution-routing",
+      "artifactPortId": "routing-pattern",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/routing-policy.json"
+        ]
+      }
+    },
+    {
+      "componentId": "execution-routing",
+      "artifactPortId": "route-resolution-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "execution-routing",
+      "artifactPortId": "compound-mode-journey-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "execution-routing",
+      "artifactPortId": "route-trace-validator",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py"
+        ]
+      }
+    },
+    {
+      "componentId": "mode-reasoning-control",
+      "artifactPortId": "reasoning-control-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/mode-reasoning-control/algorithms/mode-reasoning-control-resolution/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "mode-reasoning-control",
+      "artifactPortId": "reasoning-control-validator",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py"
+        ]
+      }
+    },
+    {
+      "componentId": "mode-reasoning-control",
+      "artifactPortId": "user-support-delivery-validator",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/agent-loop/meta/mode-aware-prompt-assistance/user-understanding/scripts/check_user_understanding_projection.py"
+        ]
+      }
+    },
+    {
+      "componentId": "artifact-reuse",
+      "artifactPortId": "artifact-reuse-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/algorithm.json",
+          "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "artifact-reuse",
+      "artifactPortId": "artifact-reuse-validator",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py"
+        ]
+      }
+    },
+    {
+      "componentId": "work-pattern-context",
+      "artifactPortId": "domain-work-pattern-rubric",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/work-pattern-context-resolution/rubrics/domain-work-pattern/rubric.json"
+        ]
+      }
+    },
+    {
+      "componentId": "work-pattern-context",
+      "artifactPortId": "work-pattern-context-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "work-pattern-context",
+      "artifactPortId": "work-pattern-context-validator",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py"
+        ]
+      }
+    },
+    {
+      "componentId": "topology-requirement",
+      "artifactPortId": "topology-requirement-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "topology-requirement",
+      "artifactPortId": "topology-requirement-validator",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py"
+        ]
+      }
+    },
+    {
+      "componentId": "agentic-architecture",
+      "artifactPortId": "workflow-pattern-candidates",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/agentic-architecture/patterns/pipeline/workflow-pattern.json",
+          "artifacts/loop-architecture/components/agentic-architecture/patterns/fan-out-fan-in/workflow-pattern.json",
+          "artifacts/loop-architecture/components/agentic-architecture/patterns/expert-pool/workflow-pattern.json",
+          "artifacts/loop-architecture/components/agentic-architecture/patterns/generator-validator/workflow-pattern.json",
+          "artifacts/loop-architecture/components/agentic-architecture/patterns/supervisor/workflow-pattern.json",
+          "artifacts/loop-architecture/components/agentic-architecture/patterns/hierarchical-delegation/workflow-pattern.json"
+        ]
+      }
+    },
+    {
+      "componentId": "agentic-architecture",
+      "artifactPortId": "pattern-qualification-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "agentic-architecture",
+      "artifactPortId": "pattern-trace-validator",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/spec/patterns/scripts/check_architecture_patterns.cjs"
+        ]
+      }
+    },
+    {
+      "componentId": "topology-selection",
+      "artifactPortId": "agent-architecture-candidates",
+      "source": {
+        "kind": "artifact_refs",
+        "candidateSetSemantics": "non_exhaustive_snapshot",
+        "artifactRefs": [
+          "artifacts/agents/engineering/architectures/bounded-source-change.generator-validator.json",
+          "artifacts/agents/agent-operation/architectures/workflow-pattern-operation.supervisor.json",
+          "artifacts/agents/execution-preparation/architectures/focused-preparation-generator-validator.json",
+          "artifacts/agents/evidence-governance/architectures/subject-topology-operation-observation.generator-validator.json",
+          "artifacts/agents/evidence-governance/architectures/engineering-workset-structure-intervention.supervisor.json",
+          "artifacts/agents/evidence-governance/architectures/engineering-workset-simulation.pipeline.json",
+          "artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json",
+          "artifacts/agents/research/architectures/component-algorithm-research.pipeline.json"
+        ]
+      }
+    },
+    {
+      "componentId": "topology-selection",
+      "artifactPortId": "agent-swarm-candidates",
+      "source": {
+        "kind": "artifact_refs",
+        "candidateSetSemantics": "non_exhaustive_snapshot",
+        "artifactRefs": [
+          "artifacts/agent-swarms/requirement-realization/functional-requirement-realization/swarm.json",
+          "artifacts/agent-swarms/evidence-governance/engineering-workset-simulation/swarm.json",
+          "artifacts/agent-swarms/research/component-algorithm-research/swarm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "topology-selection",
+      "artifactPortId": "execution-combination-space-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/execution-combination-space-materialization/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "topology-selection",
+      "artifactPortId": "topology-selection-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "topology-selection",
+      "artifactPortId": "subject-operation-scope-binding-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "topology-selection",
+      "artifactPortId": "agent-swarm-extraction-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/reusable-agent-swarm-extraction/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "topology-selection",
+      "artifactPortId": "topology-selection-validator",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py"
+        ]
+      }
+    },
+    {
+      "componentId": "agent-coordination",
+      "artifactPortId": "coordination-policy",
+      "source": {
+        "kind": "component_output",
+        "componentId": "agentic-architecture",
+        "outputPortId": "selected-coordination-policy"
+      }
+    },
+    {
+      "componentId": "agent-coordination",
+      "artifactPortId": "agent-architecture",
+      "source": {
+        "kind": "component_output",
+        "componentId": "topology-selection",
+        "outputPortId": "selected-agent-architecture"
+      }
+    },
+    {
+      "componentId": "agent-coordination",
+      "artifactPortId": "agent-swarm",
+      "source": {
+        "kind": "component_output",
+        "componentId": "topology-selection",
+        "outputPortId": "selected-agent-swarm"
+      }
+    },
+    {
+      "componentId": "agent-coordination",
+      "artifactPortId": "coordination-plan-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "agent-coordination",
+      "artifactPortId": "coordination-closure-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "agent-coordination",
+      "artifactPortId": "swarm-agreement-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "agent-coordination",
+      "artifactPortId": "role-context-projection-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "agent-coordination",
+      "artifactPortId": "coordination-trace-validator",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py"
+        ]
+      }
+    },
+    {
+      "componentId": "adaptive-control",
+      "artifactPortId": "material-change-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "adaptive-control",
+      "artifactPortId": "topology-transition-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "adaptive-control",
+      "artifactPortId": "execution-shape-transition-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "adaptive-control",
+      "artifactPortId": "item-scoped-structure-intervention-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "adaptive-control",
+      "artifactPortId": "work-change-propagation-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "adaptive-control",
+      "artifactPortId": "propagation-continuation-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "workflow-coordination",
+      "artifactPortId": "workflow-frontier-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/workflow-frontier-resolution/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "workflow-coordination",
+      "artifactPortId": "execution-structure-admission-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/execution-structure-admission/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "workflow-coordination",
+      "artifactPortId": "phase-completion-contract-projection-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/phase-completion-contract-projection/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "workflow-coordination",
+      "artifactPortId": "external-execution-lifecycle-resolution-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/external-execution-lifecycle-resolution/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "workflow-coordination",
+      "artifactPortId": "workflow-frontier-validator",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py"
+        ]
+      }
+    },
+    {
+      "componentId": "adaptive-control",
+      "artifactPortId": "transition-trace-validator",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py"
+        ]
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": { "componentId": "execution-routing", "portId": "route-decision" },
+      "to": { "componentId": "mode-reasoning-control", "portId": "route-decision" }
+    },
+    {
+      "from": { "componentId": "execution-routing", "portId": "route-decision" },
+      "to": { "componentId": "artifact-reuse", "portId": "route-decision" }
+    },
+    {
+      "from": { "componentId": "execution-routing", "portId": "route-decision" },
+      "to": { "componentId": "work-pattern-context", "portId": "route-decision" }
+    },
+    {
+      "from": { "componentId": "artifact-reuse", "portId": "artifact-reuse-plan" },
+      "to": { "componentId": "work-pattern-context", "portId": "artifact-reuse-plan" }
+    },
+    {
+      "from": {
+        "componentId": "work-pattern-context",
+        "portId": "work-pattern-context-decision"
+      },
+      "to": {
+        "componentId": "topology-requirement",
+        "portId": "work-pattern-context-decision"
+      }
+    },
+    {
+      "from": {
+        "componentId": "work-pattern-context",
+        "portId": "work-pattern-context-decision"
+      },
+      "to": {
+        "componentId": "agentic-architecture",
+        "portId": "work-pattern-context-decision"
+      }
+    },
+    {
+      "from": { "componentId": "execution-routing", "portId": "route-decision" },
+      "to": { "componentId": "topology-requirement", "portId": "route-decision" }
+    },
+    {
+      "from": { "componentId": "execution-routing", "portId": "route-decision" },
+      "to": { "componentId": "agentic-architecture", "portId": "route-decision" }
+    },
+    {
+      "from": { "componentId": "artifact-reuse", "portId": "artifact-reuse-plan" },
+      "to": { "componentId": "agentic-architecture", "portId": "artifact-reuse-plan" }
+    },
+    {
+      "from": { "componentId": "execution-routing", "portId": "route-decision" },
+      "to": { "componentId": "topology-selection", "portId": "route-decision" }
+    },
+    {
+      "from": {
+        "componentId": "topology-requirement",
+        "portId": "topology-requirement-decision"
+      },
+      "to": {
+        "componentId": "topology-selection",
+        "portId": "topology-requirement-decision"
+      }
+    },
+    {
+      "from": { "componentId": "artifact-reuse", "portId": "artifact-reuse-plan" },
+      "to": { "componentId": "topology-selection", "portId": "artifact-reuse-plan" }
+    },
+    {
+      "from": {
+        "componentId": "agentic-architecture",
+        "portId": "selected-workflow-pattern"
+      },
+      "to": { "componentId": "topology-selection", "portId": "selected-workflow-pattern" }
+    },
+    {
+      "from": {
+        "componentId": "agentic-architecture",
+        "portId": "agentic-architecture-decision"
+      },
+      "to": {
+        "componentId": "topology-selection",
+        "portId": "agentic-architecture-decision"
+      }
+    },
+    {
+      "from": {
+        "componentId": "agentic-architecture",
+        "portId": "selected-workflow-pattern"
+      },
+      "to": {
+        "componentId": "agent-coordination",
+        "portId": "selected-workflow-pattern"
+      }
+    },
+    {
+      "from": {
+        "componentId": "agentic-architecture",
+        "portId": "selected-coordination-policy"
+      },
+      "to": {
+        "componentId": "agent-coordination",
+        "portId": "selected-coordination-policy"
+      }
+    },
+    {
+      "from": {
+        "componentId": "topology-selection",
+        "portId": "topology-selection-decision"
+      },
+      "to": {
+        "componentId": "agent-coordination",
+        "portId": "topology-selection-decision"
+      }
+    },
+    {
+      "from": {
+        "componentId": "workflow-coordination",
+        "portId": "workflow-orchestration-decision"
+      },
+      "to": {
+        "componentId": "adaptive-control",
+        "portId": "workflow-orchestration-decision"
+      }
+    }
+  ],
+  "reassessment": {
+    "trigger": { "componentId": "adaptive-control", "portId": "reassessment-decision" },
+    "resume": { "componentId": "execution-routing", "portId": "work-request" },
+    "applicableModes": [
+      "communication",
+      "investigation",
+      "single_task",
+      "loop",
+      "orchestration",
+      "session_control"
+    ],
+    "executionShapeRequestInputId": "execution-shape-transition-request",
+    "executionShapeDecision": {
+      "componentId": "adaptive-control",
+      "portId": "execution-shape-transition-decision"
+    },
+    "topologyTransitionRequestInputId": "topology-transition-and-work-reallocation-request",
+    "topologyTransitionDecision": {
+      "componentId": "adaptive-control",
+      "portId": "topology-transition-decision"
+    },
+    "workChangePropagationRequestInputId": "work-change-propagation-request",
+    "workChangePropagationDecision": {
+      "componentId": "adaptive-control",
+      "portId": "work-change-propagation-decision"
+    },
+    "propagationContinuationRequestInputId": "propagation-continuation-request",
+    "propagationContinuationDecision": {
+      "componentId": "adaptive-control",
+      "portId": "propagation-continuation-decision"
+    },
+    "successorOperationWorkflowRef": "artifacts/workflows/agentic-execution/prompt-driven-subject-operation/workflow.json",
+    "materialChangeAlgorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/algorithm.json",
+    "workChangePropagationAlgorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/algorithm.json",
+    "propagationContinuationAlgorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/algorithm.json",
+    "revisionPolicy": "successor_revision_only",
+    "maxEquivalentFingerprintRetries": 0
+  },
+  "exposedOutputs": [
+    {
+      "id": "mode-journey-decision",
+      "componentId": "execution-routing",
+      "outputPortId": "mode-journey-decision"
+    },
+    {
+      "id": "route-decision",
+      "componentId": "execution-routing",
+      "outputPortId": "route-decision"
+    },
+    {
+      "id": "mode-reasoning-control-decision",
+      "componentId": "mode-reasoning-control",
+      "outputPortId": "reasoning-control-decision"
+    },
+    {
+      "id": "validated-mode-user-support-delivery-binding",
+      "componentId": "mode-reasoning-control",
+      "outputPortId": "validated-mode-user-support-delivery-binding"
+    },
+    {
+      "id": "artifact-reuse-plan",
+      "componentId": "artifact-reuse",
+      "outputPortId": "artifact-reuse-plan"
+    },
+    {
+      "id": "dynamic-artifact-composition-plan",
+      "componentId": "artifact-reuse",
+      "outputPortId": "dynamic-artifact-composition-plan"
+    },
+    {
+      "id": "work-pattern-context-decision",
+      "componentId": "work-pattern-context",
+      "outputPortId": "work-pattern-context-decision"
+    },
+    {
+      "id": "post-outcome-pattern-observation",
+      "componentId": "work-pattern-context",
+      "outputPortId": "post-outcome-pattern-observation"
+    },
+    {
+      "id": "topology-requirement-decision",
+      "componentId": "topology-requirement",
+      "outputPortId": "topology-requirement-decision"
+    },
+    {
+      "id": "selected-workflow-pattern",
+      "componentId": "agentic-architecture",
+      "outputPortId": "selected-workflow-pattern"
+    },
+    {
+      "id": "agentic-architecture-decision",
+      "componentId": "agentic-architecture",
+      "outputPortId": "agentic-architecture-decision"
+    },
+    {
+      "id": "reusable-agent-swarm-candidates",
+      "componentId": "topology-selection",
+      "outputPortId": "reusable-agent-swarm-candidates"
+    },
+    {
+      "id": "topology-selection-decision",
+      "componentId": "topology-selection",
+      "outputPortId": "topology-selection-decision"
+    },
+    {
+      "id": "subject-operation-scope-binding",
+      "componentId": "topology-selection",
+      "outputPortId": "subject-operation-scope-binding"
+    },
+    {
+      "id": "selected-agent-architecture",
+      "componentId": "topology-selection",
+      "outputPortId": "selected-agent-architecture"
+    },
+    {
+      "id": "selected-agent-swarm",
+      "componentId": "topology-selection",
+      "outputPortId": "selected-agent-swarm"
+    },
+    {
+      "id": "coordination-result",
+      "componentId": "agent-coordination",
+      "outputPortId": "coordination-result"
+    },
+    {
+      "id": "coordination-plan",
+      "componentId": "agent-coordination",
+      "outputPortId": "coordination-plan"
+    },
+    {
+      "id": "swarm-agreement-decision",
+      "componentId": "agent-coordination",
+      "outputPortId": "swarm-agreement-decision"
+    },
+    {
+      "id": "role-context-projection",
+      "componentId": "agent-coordination",
+      "outputPortId": "role-context-projection"
+    },
+    {
+      "id": "workflow-orchestration-decision",
+      "componentId": "workflow-coordination",
+      "outputPortId": "workflow-orchestration-decision"
+    },
+    {
+      "id": "execution-structure-admission-decision",
+      "componentId": "workflow-coordination",
+      "outputPortId": "execution-structure-admission-decision"
+    },
+    {
+      "id": "reassessment-decision",
+      "componentId": "adaptive-control",
+      "outputPortId": "reassessment-decision"
+    },
+    {
+      "id": "topology-transition-decision",
+      "componentId": "adaptive-control",
+      "outputPortId": "topology-transition-decision"
+    },
+    {
+      "id": "execution-shape-transition-decision",
+      "componentId": "adaptive-control",
+      "outputPortId": "execution-shape-transition-decision"
+    },
+    {
+      "id": "work-change-propagation-decision",
+      "componentId": "adaptive-control",
+      "outputPortId": "work-change-propagation-decision"
+    },
+    {
+      "id": "propagation-continuation-decision",
+      "componentId": "adaptive-control",
+      "outputPortId": "propagation-continuation-decision"
+    }
+  ],
+  "runtimeStateStored": false
+}

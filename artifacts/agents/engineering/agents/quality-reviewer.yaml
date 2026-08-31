@@ -16,7 +16,7 @@ role:
     - security or performance risk signals
   skills:
     - ../skill/code-review-and-quality/SKILL.md
-    - ../../../loop-architecture/core/agent-composition-governance.md
+    - ../../spec/agent-composition-governance.md
   stop_conditions:
     - changed surface is too broad for one review
     - verification evidence is missing for behavior-affecting changes

@@ -1,0 +1,17 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:engineering-optimization:evaluation-guided-improvement",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml",
+  "rules": [
+    "Admit only evidence-bound proposal controls owned by the smallest native Artifact or Loop Architecture unit.",
+    "Preserve required, prohibited, unknown, conflicting, and negotiable user intent without scalar compensation.",
+    "Use development evidence for candidate selection and untouched holdout evidence only for final review of one frozen candidate.",
+    "Apply protected gates, paired regressions, minimum useful effect, Pareto selection, structural cost, finite beam, patience, and unchanged-fingerprint stopping.",
+    "A successor round requires a new Workflow invocation, a materially changed fingerprint, and a new Working Memory checkpoint.",
+    "Emit a report-only decision; source mutation, acceptance, integration, promotion, and effect remain external."
+  ],
+  "failurePolicy": "hold_stop_or_emit_typed_report_only_gap"
+}

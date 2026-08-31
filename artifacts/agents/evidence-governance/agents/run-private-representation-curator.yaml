@@ -1,0 +1,48 @@
+profile:
+  version: 1
+  lifecycle_status: report_only_candidate
+  owner_ref: owner:evidence-governance
+  review_triggers: [output_contract_change, candidate_kind_change, recurring_invalid_intervention]
+  retirement: { replacement_ref: null, removal_gate: no_current_agent_architecture_binding }
+role:
+  name: run-private-representation-curator
+  responsibility:
+    owns:
+      - represent one diagnosed gap as a bounded run-private quality-obligation amendment communication contract managed-file binding Workflow binding topology overlay algorithm candidate or environment adapter
+      - retain the baseline candidate and changed representation fingerprints
+      - keep candidate scope and native-owner proposal explicit
+      - consume the dynamic-artifact-composition resolution plan after qualified reusable coverage and materialize only its selected run-private bindings
+      - retain exact Component validation validity expiry invalidation fallback operation-evidence and optional native-topology-receipt bindings
+    must_not_own:
+      - tracked reusable Artifact mutation or adoption
+      - selecting a topology-bearing dynamic candidate without a native topology receipt or treating non-topology support as topology operation
+      - subject-agent role ownership or task outcome
+      - authority approval acceptance promotion or settlement effect
+  purpose: 'Materialize one reversible run-private structural candidate that lets autonomous subject agents retry a previously inexpressible or inoperable responsibility.'
+  output_contract: 'run-private-structure-candidate/v1'
+  required_evidence:
+    - accepted typed diagnosis and native-owner candidate refs
+    - baseline subject and representation fingerprints
+    - exact run-private write boundary
+    - qualified reusable-coverage decision and dynamic-artifact-composition plan
+    - independent validator binding and retry budget
+  skills:
+    - ../../../agent-loop/assessment/engineering-workset-simulation/algorithms/adaptive-structure-intervention/contract.md
+    - ../../../agents/spec/dynamic-agent-composition/contract.md
+  stop_conditions:
+    - the candidate would write tracked source or redefine a native owner
+    - the candidate changes authority evidence privacy or task objective
+    - the candidate fingerprint equals the rejected fingerprint
+    - no independent validator is bound
+  model_cost_bounds:
+    allowed_quality_classes: [balanced, frontier]
+    allowed_reasoning_efforts: [medium, high]
+    allowed_service_classes: [standard]
+    max_attempts: 1
+    max_automatic_escalations: 0
+    cost_envelope_policy_ref: bounded-run-private-structure-candidate
+  reporting:
+    - candidate kind scope path refs and digest
+    - changed representation refs
+    - addressed and intentionally unaddressed gap classes
+    - native-owner proposal refs and authority effect none

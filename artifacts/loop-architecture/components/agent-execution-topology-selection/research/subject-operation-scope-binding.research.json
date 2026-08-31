@@ -1,0 +1,139 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Trace the separation of routed scope, coverage population, ambient orchestration, evaluation Controller, and actual Subject topology to current owner contracts and repeated Workset evidence.",
+  "sources": [
+    {
+      "id": "source:subject-scope:routing",
+      "ref": "artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "an active outer mode may contain a lower-mode segment",
+        "topology selection remains downstream from six-mode routing"
+      ],
+      "limitations": ["routing does not prove that a selected topology operated"]
+    },
+    {
+      "id": "source:subject-scope:topology-requirement",
+      "ref": "artifacts/loop-architecture/components/execution-topology-requirement/README.md",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "topology need is bound to effective-primary or segment scope",
+        "selection-only availability does not prove operation capability"
+      ],
+      "limitations": [
+        "the topology-requirement owner does not select a concrete Architecture or Swarm"
+      ]
+    },
+    {
+      "id": "source:subject-scope:combination-space",
+      "ref": "artifacts/loop-architecture/components/agent-execution-topology-selection/research/execution-combination-space-materialization.research.json",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "complete combination review is pre-token coverage evidence",
+        "Controller topology remains outside the Subject population"
+      ],
+      "limitations": ["an eligible coverage arm is not a selected or operated topology"]
+    },
+    {
+      "id": "source:subject-scope:operation",
+      "ref": "artifacts/agent-loop/work/workflow-pattern-execution/subject-topology-operation-contract.md",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "the Work Loop owns Subject operation and runtime actor activation",
+        "Controller provider adapter and benchmark verifier identities cannot impersonate Subject actors"
+      ],
+      "limitations": [
+        "the operation contract consumes a binding and does not own topology selection"
+      ]
+    },
+    {
+      "id": "source:subject-scope:workset-evidence",
+      "ref": "docs/plan/loop-architecture/prompt-driven-engineering-workset-evaluation/phases/69b-persistent-harbor-hub-queue-and-revision-propagation.md",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "complete combination review remains distinct from selection and operation",
+        "repeated independently keyed observations may open one smallest-owner improvement"
+      ],
+      "limitations": ["the evaluation plan grants no runtime or source authority"]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "subject-scope:exact-routed-scope",
+      "statement": "Bind topology operation to the exact effective-primary or segment mode selected by the route and topology-requirement decisions.",
+      "sourceIds": ["source:subject-scope:routing", "source:subject-scope:topology-requirement"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "architecture-only-primary",
+        "segment-single-task",
+        "route-scope-mismatch-rejected"
+      ]
+    },
+    {
+      "id": "subject-scope:non-subject-exclusion",
+      "statement": "Give coverage ambient and Controller scopes explicit non-Subject dispositions and prevent identity collapse with the Subject scope.",
+      "sourceIds": ["source:subject-scope:combination-space", "source:subject-scope:operation"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "architecture-only-primary",
+        "non-subject-order-a",
+        "non-subject-order-b",
+        "subject-controller-collision-rejected"
+      ]
+    },
+    {
+      "id": "subject-scope:content-bound-selection",
+      "statement": "Require exact Pattern Architecture optional Swarm and coordination-policy content before admitting a Subject operation candidate.",
+      "sourceIds": ["source:subject-scope:topology-requirement", "source:subject-scope:operation"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["architecture-only-primary", "architecture-and-swarm", "selection-held"]
+    },
+    {
+      "id": "subject-scope:fail-closed-context",
+      "statement": "Return require-context for missing required coverage ambient or Controller identity and preserve an upstream hold without compensating evidence, including a held no-topology requirement.",
+      "sourceIds": ["source:subject-scope:routing", "source:subject-scope:workset-evidence"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "coverage-required-missing",
+        "ambient-unknown",
+        "controller-missing",
+        "selection-held",
+        "held-no-topology-requirement"
+      ]
+    },
+    {
+      "id": "subject-scope:separate-coverage-operation",
+      "statement": "Permit complete coverage evidence to inform selection while ensuring it never becomes Subject operation evidence.",
+      "sourceIds": [
+        "source:subject-scope:combination-space",
+        "source:subject-scope:workset-evidence"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "architecture-and-swarm",
+        "no-topology-communication",
+        "coverage-required-missing"
+      ]
+    }
+  ],
+  "unresolvedQuestions": [
+    "Provider adapters still own qualification of the runtime capability and attestation issuer named after this report-only binding."
+  ],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

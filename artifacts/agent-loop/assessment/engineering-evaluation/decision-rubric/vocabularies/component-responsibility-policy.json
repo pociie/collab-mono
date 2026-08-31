@@ -1,0 +1,185 @@
+{
+  "kind": "engineering-component-responsibility-catalog/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "components": [
+    {
+      "id": "workflow",
+      "stableUnit": "revision-bound graph of reusable Loop nodes or bounded stage nodes, typed handoffs, branching, fan-in, validation, and failure transition",
+      "ownerRef": "artifacts/loop-architecture/spec/workflow-loop-agent-responsibility-governance.md#workflow",
+      "mustNotOwn": [
+        "Loop-local retry and settlement",
+        "product direction",
+        "Agent profile semantics",
+        "Gate policy bodies",
+        "runtime state"
+      ],
+      "requiredReuseEvidence": [
+        "topology_stability",
+        "handoff_compatibility",
+        "failure_transition",
+        "migration_rollback"
+      ]
+    },
+    {
+      "id": "loop",
+      "stableUnit": "entry, continuation, exit, bounded iteration, checkpoint, recovery, convergence, and acceptance ordering",
+      "ownerRef": "artifacts/loop-architecture/spec/workflow-loop-agent-responsibility-governance.md#loop",
+      "mustNotOwn": ["workflow topology", "product direction", "live assignment"],
+      "requiredReuseEvidence": ["convergence", "retry_stop", "checkpoint_recovery", "settlement"]
+    },
+    {
+      "id": "agent_profile",
+      "stableUnit": "bounded purpose, responsibility, output, evidence, skill, stop, and reporting contract",
+      "ownerRef": "artifacts/agents/spec/agent-composition-governance.md",
+      "mustNotOwn": ["live assignment", "persona title", "inferred authority"],
+      "requiredReuseEvidence": [
+        "responsibility_uniqueness",
+        "output_contract",
+        "authority_neutrality",
+        "validation"
+      ]
+    },
+    {
+      "id": "agent_architecture",
+      "stableUnit": "distinct responsibilities, independence, handoff, aggregation, correlation, and settlement model",
+      "ownerRef": "artifacts/agents/spec/agent-composition-governance.md",
+      "mustNotOwn": ["agent count", "role-name diversity", "worktree lineage"],
+      "requiredReuseEvidence": [
+        "responsibility_separation",
+        "independence_need",
+        "aggregation",
+        "correlation_settlement"
+      ]
+    },
+    {
+      "id": "agent_swarm",
+      "stableUnit": "bounded role eligibility, qualification, dispatch, concurrency, aggregation, dissent, stop, recovery, and per-resource settlement policy over one Agent Architecture",
+      "ownerRef": "artifacts/agent-swarms/spec/README.md",
+      "mustNotOwn": [
+        "Agent profile responsibility",
+        "static Agent Architecture topology",
+        "live assignment or worker identity",
+        "Workflow or Loop lifecycle",
+        "implicit authority"
+      ],
+      "requiredReuseEvidence": [
+        "bounded_member_selection",
+        "dispatch_and_concurrency_policy",
+        "aggregation_and_dissent",
+        "stop_and_per_resource_settlement"
+      ]
+    },
+    {
+      "id": "skill",
+      "stableUnit": "bounded repeatable procedure with optional deterministic helper",
+      "ownerRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/agent-loop-extraction-governance.md",
+      "mustNotOwn": ["lifecycle authority", "responsibility ownership", "one task history"],
+      "requiredReuseEvidence": [
+        "procedure_repeatability",
+        "input_output_boundary",
+        "failure_handling",
+        "portability"
+      ]
+    },
+    {
+      "id": "plugin",
+      "stableUnit": "versioned composition and distribution binding over exact native Skill, Tool, MCP, and App refs with host compatibility, execution profiles, supply-chain evidence, lifecycle, and observability",
+      "ownerRef": "artifacts/plugins/spec/README.md",
+      "mustNotOwn": [
+        "referenced capability semantics",
+        "live installation or assignment",
+        "credentials or runtime handles",
+        "Tool selection, effect admission, acceptance, or authority"
+      ],
+      "requiredReuseEvidence": [
+        "native_owner_closure",
+        "host_projection_honesty",
+        "execution_environment_compatibility",
+        "supply_chain_verification",
+        "consumer_and_observability_compatibility"
+      ]
+    },
+    {
+      "id": "hook",
+      "stableUnit": "lifecycle trigger, matcher, ordering, receipt, timeout, failure, and side-effect policy",
+      "ownerRef": "docs/operations/agent-workflow.md#lifecycle-hook-gate",
+      "mustNotOwn": ["effects outside trigger timing", "implicit rollback", "acceptance"],
+      "requiredReuseEvidence": [
+        "trigger_precision",
+        "ordering",
+        "timeout_failure",
+        "receipt_idempotency"
+      ]
+    },
+    {
+      "id": "gate",
+      "stableUnit": "reusable transition, resource, effect, acceptance, or postcondition rule plus separately bound subject and normalized outcomes",
+      "ownerRef": "artifacts/gates/spec/engineering-gate-governance.md",
+      "mustNotOwn": [
+        "workflow topology",
+        "evidence fabrication",
+        "implicit authority",
+        "runtime placement without a binding"
+      ],
+      "requiredReuseEvidence": [
+        "subject_and_transition_boundary",
+        "definition_binding_separation",
+        "normalized_outcomes",
+        "failure_exception_and_freshness",
+        "authority_activation_postcondition_separation"
+      ]
+    },
+    {
+      "id": "contract_checker",
+      "stableUnit": "closed vocabulary, schema, invariant, decision order, and deterministic evidence validation",
+      "ownerRef": "artifacts/agent-loop/spec/loop-fitness-checks.md",
+      "mustNotOwn": ["semantic truth", "one incident workaround", "owner acceptance"],
+      "requiredReuseEvidence": [
+        "closed_shape",
+        "semantic_invariant",
+        "negative_fixture",
+        "compatibility"
+      ]
+    },
+    {
+      "id": "knowledge_reference",
+      "stableUnit": "portable claim, provenance, applicability, conflict, limitation, and refresh rule",
+      "ownerRef": "artifacts/knowledge/governance/knowledge-governance.md",
+      "mustNotOwn": ["live state", "private context", "acceptance", "replayable authority"],
+      "requiredReuseEvidence": ["provenance", "applicability", "conflict_refresh", "sanitization"]
+    },
+    {
+      "id": "dynamic_blueprint",
+      "stableUnit": "finite residual-gap composition reusing registered responsibility and lifecycle semantics",
+      "ownerRef": "artifacts/agents/spec/dynamic-agent-composition/contract.md",
+      "mustNotOwn": ["self promotion", "permanent task topology", "authority widening"],
+      "requiredReuseEvidence": [
+        "residual_gap",
+        "registered_coverage",
+        "finite_lifecycle",
+        "non_promotion"
+      ]
+    }
+  ],
+  "commonReuseEvidence": [
+    "responsibility_fit",
+    "representative_contexts",
+    "interface_lifecycle",
+    "authority_neutrality",
+    "failure_recovery",
+    "validation_parity",
+    "migration_rollback",
+    "ownership_versioning",
+    "retirement",
+    "net_reuse_value"
+  ],
+  "prohibitedInferences": [
+    "use_count_proves_generalizability",
+    "agent_agreement_proves_independence",
+    "worktree_lineage_proves_architecture",
+    "candidate_acceptance_proves_promotion",
+    "rubric_result_grants_authority"
+  ]
+}

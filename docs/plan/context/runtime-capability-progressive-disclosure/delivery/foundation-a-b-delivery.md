@@ -43,7 +43,7 @@ The domain tests prove:
   -> passed
 - full package: `npm --prefix apps/components/core-domain/agent-runtime test -- --reporter=dot`
   -> 113 files, 1237 tests passed
-- loop package: `python3 artifacts/loop-architecture/scripts/loop_fitness.py artifacts/agent-loop/operation/runtime-context-discovery`
+- loop package: `python3 artifacts/loop-architecture/scripts/loop_fitness.py artifacts/agent-loop/work/runtime-context-discovery`
   -> 0 issues, 0 warnings
 - skill shape: strict check -> 0 issues, 0 warnings
 - agent composition: 7 loops and 18 project profiles -> passed

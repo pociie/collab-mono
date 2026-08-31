@@ -26,7 +26,7 @@ role:
     - policy-selected depth, coverage, maximum age and event invalidation decision
   skills:
     - ../references/reviewer-eligibility-authority-policy.md
-    - ../../../loop-architecture/package/assurance-agent-authority-contract/README.md
+    - ../../../agent-loop/assessment/engineering-gate/assurance-agent-authority/contract.md
   stop_conditions:
     - external authority policy is stale, unknown or absent
     - issuer and reviewer are the same actor

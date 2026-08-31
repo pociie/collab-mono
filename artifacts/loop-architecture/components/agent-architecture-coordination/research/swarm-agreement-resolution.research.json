@@ -1,0 +1,108 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/agent-architecture-coordination/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Separate bounded Agent Swarm agreement from task allocation, active ownership, replicated-control consensus, semantic truth, and acceptance authority.",
+  "sources": [
+    {
+      "id": "source:swarm-agreement:distributed-collaboration",
+      "ref": "artifacts/knowledge/sources/distributed-agent-collaboration-and-consensus.md",
+      "role": "implementation_method",
+      "extractedFacts": [
+        "agent opinion aggregation allocation ownership transfer and replicated-log consensus are different mechanisms",
+        "bounded deliberation requires finite participants rounds termination and dissent retention",
+        "quorum or agreement does not create semantic truth or acceptance authority"
+      ],
+      "limitations": ["the source does not qualify a live provider or universal quorum"]
+    },
+    {
+      "id": "source:swarm-agreement:coordination-policy",
+      "ref": "artifacts/knowledge/operations/agent-consensus-communication-and-coordination.md",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "Workflow dependency communication agreement and authority are independently selected axes",
+        "agreement mechanisms must remain explicitly compatible with the selected coordination pattern"
+      ],
+      "limitations": ["knowledge policy does not observe role decisions"]
+    },
+    {
+      "id": "source:swarm-agreement:algorithm-evaluation",
+      "ref": "artifacts/knowledge/sources/responsibility-domain-tool-boundary-and-algorithm-evaluation.md",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "deterministic architecture decisions require exact repeatable fail-closed cases and typed negatives"
+      ],
+      "limitations": ["evaluation guidance does not select a domain agreement threshold"]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "coordination:bind-swarm-agreement",
+      "statement": "Bind one agreement round to the exact selected Swarm Workflow pattern and coordination-policy mechanism.",
+      "sourceIds": ["source:swarm-agreement:coordination-policy"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "quorum-agreed-a",
+        "quorum-agreed-b",
+        "pattern-mismatch-hold",
+        "not-required-agreed",
+        "all-required-rejected"
+      ]
+    },
+    {
+      "id": "coordination:preserve-minority-disposition",
+      "statement": "Preserve attributed rejection objection abstention veto pending evidence gap and dissent without majority averaging.",
+      "sourceIds": ["source:swarm-agreement:distributed-collaboration"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "authorized-veto-hold",
+        "owner-evidence-missing",
+        "negotiated-revision",
+        "consent-objection-hold",
+        "owner-decides-after-advice",
+        "required-abstention-hold",
+        "dissent-independent-review"
+      ]
+    },
+    {
+      "id": "coordination:bound-agreement-rounds",
+      "statement": "Apply only the declared finite-round timeout disposition and suppress unchanged repeated agreement rounds.",
+      "sourceIds": [
+        "source:swarm-agreement:distributed-collaboration",
+        "source:swarm-agreement:algorithm-evaluation"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "timeout-escalation",
+        "human-mediation-escalation",
+        "duplicate-participant"
+      ]
+    },
+    {
+      "id": "coordination:non-authority",
+      "statement": "Keep agreement report-only and separate from truth acceptance ownership task allocation provider execution and settlement.",
+      "sourceIds": [
+        "source:swarm-agreement:distributed-collaboration",
+        "source:swarm-agreement:coordination-policy"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["quorum-agreed-a", "authorized-veto-hold", "timeout-escalation"]
+    }
+  ],
+  "unresolvedQuestions": [
+    "Production thresholds and live participant availability remain workload-selected runtime facts."
+  ],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

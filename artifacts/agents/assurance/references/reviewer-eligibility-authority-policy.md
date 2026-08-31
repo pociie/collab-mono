@@ -16,7 +16,7 @@ by digest. It declares:
 
 For each reviewer and lens, the policy also selects assessment depth, coverage,
 maximum calendar age, permitted limitation classes and event invalidation
-rules from the [Reviewer Competence Evaluation Contract](../../../loop-architecture/package/reviewer-competence-evaluation-contract/README.md).
+rules from the [Reviewer Competence Evaluation Contract](../../../agent-loop/assessment/agent-review/reviewer-competence/contract.md).
 It requires all activated hard-gate objectives and the five non-substitutable
 competence dimensions. It must not infer them from a profile, model class,
 successful Task, prior assignment count or self-attestation.

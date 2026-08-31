@@ -18,8 +18,8 @@ role:
     - TypeScript and Vite package-local config
   skills:
     - ../skill/project-structure-reorg/SKILL.md
-    - ../../../loop-architecture/core/agent-composition-governance.md
-    - ../../../loop-architecture/package/agent-role-profile-contract.md
+    - ../../spec/agent-composition-governance.md
+    - ../../spec/README.md
   stop_conditions:
     - a private app/tool manifest is consumed as a public package without an explicit contract
     - package-local dependency ownership cannot be proven from imports

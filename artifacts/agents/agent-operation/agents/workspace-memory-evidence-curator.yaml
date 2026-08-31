@@ -19,9 +19,9 @@ role:
     - metadata-only inventory, freshness and sensitivity classifications
     - selected source revision and invalidation triggers
   skills:
-    - ../../../loop-architecture/package/workspace-memory-operation-contract/README.md
+    - ../../../agent-loop/execution-preparation/working-memory/skill/bind-working-memory/SKILL.md
     - ../../../knowledge/operations/agentic-workspace-runtime-memory.md
-    - ../../../loop-architecture/hooks/workspace-memory-operation.md
+    - ../../../agent-loop/execution-preparation/working-memory/governance.md
   stop_conditions:
     - source namespace or active runtime root is unresolved
     - requested evidence requires raw personal, transcript, prompt, secret or private reasoning content
@@ -49,7 +49,7 @@ role:
     authority_effect: none
   instruction_contract:
     stable_instruction_refs:
-      - ../../../loop-architecture/package/workspace-memory-operation-contract/README.md
+      - ../../../agent-loop/execution-preparation/working-memory/policy/working-memory-boundary.policy.json
     assembly_order:
       - framework_boundary
       - workspace_memory_contract
@@ -57,9 +57,11 @@ role:
       - metadata_inventory
       - runtime_narrowing
     required_task_fields: [objective, workspace_namespace, required_facts, context_budget]
-    prohibited_shortcuts: [whole_memory_loading, peer_root_merge, file_state_as_completion, content_publication]
+    prohibited_shortcuts:
+      [whole_memory_loading, peer_root_merge, file_state_as_completion, content_publication]
   decision_policy:
-    ordered_criteria: [namespace, sensitivity, freshness, applicability, disclosure_minimization, retention]
+    ordered_criteria:
+      [namespace, sensitivity, freshness, applicability, disclosure_minimization, retention]
     non_compensatory_gates: [privacy, security, namespace, publication, authority]
     tie_breaker: require_context_from_memory_owner
   validation_contract:

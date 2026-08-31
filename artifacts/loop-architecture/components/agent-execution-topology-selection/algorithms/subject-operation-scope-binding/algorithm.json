@@ -1,0 +1,74 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:subject-operation-scope-binding",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/component.json",
+  "purpose": "Bind one effective-primary or segment route scope to the exact selected Subject topology while keeping coverage, ambient, and Controller topology identities explicitly non-operational.",
+  "researchRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/research/subject-operation-scope-binding.research.json",
+  "requirementRefs": [
+    "subject-scope:exact-routed-scope",
+    "subject-scope:non-subject-exclusion",
+    "subject-scope:content-bound-selection",
+    "subject-scope:fail-closed-context",
+    "subject-scope:separate-coverage-operation"
+  ],
+  "mechanismClass": "exact_constraint_filter",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/schemas/output.schema.json",
+  "invariants": [
+    "effective-primary and segment scopes are never collapsed",
+    "coverage ambient and Controller scopes are never counted as Subject operation",
+    "only an exact selected Architecture and optional matching Swarm can become a Subject operation candidate",
+    "unknown required context produces require-context and an upstream topology hold remains a hold even when the topology requirement is none",
+    "complete combination review never implies selected or operated topology"
+  ],
+  "decisionSteps": [
+    "validate the route and topology-requirement decision, including its status and blockers, against one exact primary or segment scope",
+    "normalize coverage ambient and Controller identities with non-Subject dispositions",
+    "validate selected Architecture Pattern policy and optional Swarm content against the topology selection",
+    "reject identity collapse and reduce missing required context before operation eligibility",
+    "emit one authority-neutral Subject-operation scope binding"
+  ],
+  "failureStates": [
+    "route scope and topology scope disagree",
+    "a no-topology scope carries a Subject topology",
+    "selected topology content disagrees with selection",
+    "Subject and non-Subject scope identities collide",
+    "required Controller coverage or ambient identity is unavailable"
+  ],
+  "stopConditions": [
+    "one exact Subject topology is ready for operation handoff",
+    "the routed scope requires no Subject topology",
+    "missing contextual identity requires context",
+    "an upstream topology decision remains held"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 13
+  },
+  "fallbackDisposition": "require_context",
+  "promotionBoundary": "The native Workflow Pattern Execution Loop may consume a ready binding, but this algorithm creates no actor, packet, runtime capability, acceptance, settlement, or provider effect.",
+  "runtimeStateStored": false
+}

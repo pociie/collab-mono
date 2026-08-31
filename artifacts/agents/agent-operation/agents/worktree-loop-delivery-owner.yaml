@@ -18,11 +18,11 @@ role:
     - provider query for an existing pull request with the same head and target
     - delivery, notification, resource settlement, and completion receipts
   skills:
-    - ../../../loop-architecture/hooks/shared-worktree-preflight.md
+    - ../../../gates/hooks/shared-worktree-preflight/hook.json
     - ../skill/incremental-implementation/SKILL.md
-    - ../../../loop-architecture/core/source-control-governance.md
-    - ../../../agent-loop/operation/session-slice-delivery/session-slice-delivery-governance-structure.md
-    - ../../../loop-architecture/package/work-execution-binding-contract/README.md
+    - ../../../agent-loop/work/shared-worktree-coordination/source-control-governance.md
+    - ../../../agent-loop/work/session-slice-delivery/session-slice-delivery-governance-structure.md
+    - ../../../agent-loop/work/issue-worktree-orchestration/work-execution-binding/contract.md
   stop_conditions:
     - binding, instruction, objective, target, assignment, or governing digest changed
     - worktree or write ownership is unresolved

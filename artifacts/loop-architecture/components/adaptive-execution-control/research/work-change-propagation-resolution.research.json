@@ -1,0 +1,210 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/adaptive-execution-control/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Turn the repository's successor, semantic-boundary, current-work, architecture-view, scenario-evaluation, and provenance rules into a systematic tool-neutral work-understanding and propagation lifecycle.",
+  "sources": [
+    {
+      "id": "source:pre-route:material-change",
+      "ref": "artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "material changes resume from the earliest affected Component",
+        "Component output is selection evidence and not proof of runtime activation",
+        "delivery acknowledgement validation acceptance and settlement need native operation evidence"
+      ],
+      "limitations": ["the entrypoint does not provide a propagation state machine"]
+    },
+    {
+      "id": "source:composition:successor-control",
+      "ref": "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "reassessment is a successor-control edge",
+        "successor control must preserve the current activated Component structure rather than infer it from a previous layout",
+        "Workflow frontier and coordination are independent Component outputs",
+        "the accepted predecessor remains immutable"
+      ],
+      "limitations": ["the Composition does not execute runtime effects"]
+    },
+    {
+      "id": "source:work-change:operation",
+      "ref": "artifacts/agent-loop/work/active-work-change-impact/change-impact-contract.md",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "a material work change requires revision-bound owner acknowledgement",
+        "delivery acknowledgement application and Task or plan mutation are separate",
+        "dependent work stays fenced until the selected lifecycle disposition is proven"
+      ],
+      "limitations": ["the Loop owns operation while this Component owns only the decision"]
+    },
+    {
+      "id": "source:semantic-boundary:handoff",
+      "ref": "artifacts/agent-loop/meta/requirement-context-handoff/contract.md",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "direct structured and human-Agent boundaries require the same semantic-consumption protection",
+        "Bounded Context translation and receiver acknowledgement are independent of coordination topology",
+        "receiver acknowledgement is evidenced by an exact receiver-produced projection and noncompensatory alignment rather than a delivery or scalar flag"
+      ],
+      "limitations": [
+        "receiver-understanding alignment does not apply a work change or prove private cognition"
+      ]
+    },
+    {
+      "id": "source:evaluation:method",
+      "ref": "artifacts/knowledge/sources/responsibility-domain-tool-boundary-and-algorithm-evaluation.md",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "determinism input immutability counterexamples and order invariance require separate evidence",
+        "tool execution must not be hidden inside a semantic decision algorithm"
+      ],
+      "limitations": ["general evaluation guidance does not select a runtime owner"]
+    },
+    {
+      "id": "source:architecture:viewpoint",
+      "ref": "artifacts/knowledge/sources/work-change-impact-architecture-view-and-provenance.md",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "architecture descriptions organize models through viewpoints that frame specific stakeholder concerns",
+        "one structural representation cannot substitute for every concern-specific impact view"
+      ],
+      "limitations": [
+        "the standard does not define this repository's Component order or runtime receipts"
+      ]
+    },
+    {
+      "id": "source:evaluation:scenario",
+      "ref": "artifacts/knowledge/sources/work-change-impact-architecture-view-and-provenance.md",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "architecture impact is evaluated through concrete change stimuli and observable responses rather than a single static classification",
+        "quality concerns and architectural decisions require scenario-specific evidence"
+      ],
+      "limitations": [
+        "ATAM is an evaluation method and grants no execution or acceptance authority"
+      ]
+    },
+    {
+      "id": "source:provenance:semantics",
+      "ref": "artifacts/knowledge/sources/work-change-impact-architecture-view-and-provenance.md",
+      "role": "implementation_method",
+      "extractedFacts": [
+        "technology-independent provenance distinguishes entities activities agents derivation invalidation and communication",
+        "ordering and validity constraints allow changed evidence and successor decisions to remain revision-bound"
+      ],
+      "limitations": [
+        "PROV semantics does not choose the repository's work disposition or control surface"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "adaptation:understand-propagated-work",
+      "statement": "Bind propagated work and current work to exact revisions and preserve their applicable semantic dimensions before selecting an execution or structure response.",
+      "sourceIds": [
+        "source:architecture:viewpoint",
+        "source:evaluation:scenario",
+        "source:provenance:semantics"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["direct-runtime-ready-a", "no-material-change"]
+    },
+    {
+      "id": "adaptation:derive-work-item-impact",
+      "statement": "Compare every current work item across independent semantic dimensions and derive a relation-evidenced disposition without mutating unrelated work.",
+      "sourceIds": [
+        "source:evaluation:scenario",
+        "source:provenance:semantics",
+        "source:work-change:operation"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "direct-runtime-ready-a",
+        "conflicting-work-relation-holds",
+        "structure-change-awaiting-resolution"
+      ]
+    },
+    {
+      "id": "adaptation:derive-affected-component-closure",
+      "statement": "Derive affected active Components from the earliest materially affected owner without caller-supplied architecture expansion.",
+      "sourceIds": ["source:pre-route:material-change", "source:composition:successor-control"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "direct-runtime-ready-a",
+        "direct-runtime-ready-b",
+        "structure-change-awaiting-resolution"
+      ]
+    },
+    {
+      "id": "adaptation:derive-current-structure-view",
+      "statement": "Derive structure as a concern-specific view only when affected work or the observed environment requires it, then resolve exact current work bindings before owner acceptance.",
+      "sourceIds": [
+        "source:pre-route:material-change",
+        "source:composition:successor-control",
+        "source:work-change:operation",
+        "source:architecture:viewpoint"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["structure-change-awaiting-resolution", "direct-runtime-ready-a"]
+    },
+    {
+      "id": "adaptation:select-tool-neutral-propagation-path",
+      "statement": "Select direct structured or HITL boundary and component-successor coordination-plan or Workflow-frontier control without naming a provider or fixed Agent Architecture.",
+      "sourceIds": ["source:composition:successor-control", "source:semantic-boundary:handoff"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "direct-runtime-ready-a",
+        "structured-coordination-ready",
+        "hitl-decision-missing"
+      ]
+    },
+    {
+      "id": "adaptation:emit-portable-runtime-operation",
+      "statement": "Emit one portable next-operation request whose owner and inputs are explicit and whose tool binding remains external.",
+      "sourceIds": [
+        "source:pre-route:material-change",
+        "source:work-change:operation",
+        "source:evaluation:method"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "direct-runtime-ready-a",
+        "structured-coordination-ready",
+        "structure-change-awaiting-resolution",
+        "provider-field-forbidden"
+      ]
+    },
+    {
+      "id": "adaptation:reconcile-propagation-receipts",
+      "statement": "Advance only through exact owner-acceptance application verification and accepted-outcome-join receipts bound to one propagation identity successor revision semantic-resolution digest and receiver-understanding alignment digest.",
+      "sourceIds": ["source:work-change:operation", "source:semantic-boundary:handoff"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "direct-runtime-ready-a",
+        "structure-change-awaiting-resolution",
+        "conflicting-work-relation-holds"
+      ]
+    }
+  ],
+  "unresolvedQuestions": [],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

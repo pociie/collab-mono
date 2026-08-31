@@ -19,16 +19,13 @@ import type {
   ToolLaunchProvisioningGrant,
 } from '@collab/app-tool-runtime';
 import { PersonalSettingsService } from '../../outbound/personal-settings/personal-settings.service.js';
-import { DesignEditorToolLaunch } from '../../../application/use-cases/tool-launch/design-editor-tool-launch.js';
+import type { DesignEditorToolLaunch } from '../../../application/use-cases/tool-launch/design-editor-tool-launch.js';
 import type { DesignEditorToolLaunchLease } from '../../../application/ports/outbound/tool-launch-lease-repository.js';
 import { DESIGN_EDITOR_TOOL_LAUNCH } from '../../../composition/tool-launch/tool-launch.providers.js';
 import { DesignEditorSessionRevoker } from '../../outbound/tool-launch/design-editor-session-revoker.js';
 import { modelConnectionRef } from '../../../domain/model-connection/model-connection.js';
 import { verifyProductionToolRedemption } from './tool-redemption-auth.js';
-import {
-  requireBrowserAuthority,
-  resolveAuthorityOrThrow,
-} from './security/authorization-http.js';
+import { requireBrowserAuthority, resolveAuthorityOrThrow } from './security/authorization-http.js';
 import type { SecurityHttpRequest } from './security/http-types.js';
 import { RequestAuthorityHttpResolver } from './security/request-authority-http-resolver.js';
 

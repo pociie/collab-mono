@@ -1,0 +1,238 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:work-queue-coordination",
+  "cases": [
+    {
+      "id": "matching-unclaimed-a",
+      "equivalenceGroup": "matching-unclaimed",
+      "input": {
+        "kind": "framework-source-revision-admission-request/v1",
+        "schemaVersion": 1,
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r2",
+        "eventCursor": 11,
+        "eventHeadSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "laneId": "population-shard-1",
+        "itemId": "item-1",
+        "claimState": "unclaimed",
+        "externalExecutionState": "not_started",
+        "claimFrameworkRevision": null,
+        "currentFrameworkRevision": "framework-r2",
+        "expectedSourceSetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observedSourceSetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "expectedSha256": "46e9ba786b3c921d86856bf12ac836ac16a3003dab2ca23c1b302e6041d126dc"
+    },
+    {
+      "id": "matching-unclaimed-b",
+      "equivalenceGroup": "matching-unclaimed",
+      "input": {
+        "observedSourceSetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedSourceSetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "currentFrameworkRevision": "framework-r2",
+        "claimFrameworkRevision": null,
+        "externalExecutionState": "not_started",
+        "claimState": "unclaimed",
+        "itemId": "item-1",
+        "laneId": "population-shard-1",
+        "eventHeadSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "eventCursor": 11,
+        "queueRevision": "queue-r2",
+        "queueId": "queue:hub",
+        "schemaVersion": 1,
+        "kind": "framework-source-revision-admission-request/v1"
+      },
+      "expectedSha256": "46e9ba786b3c921d86856bf12ac836ac16a3003dab2ca23c1b302e6041d126dc"
+    },
+    {
+      "id": "matching-active-running",
+      "input": {
+        "kind": "framework-source-revision-admission-request/v1",
+        "schemaVersion": 1,
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r2",
+        "eventCursor": 11,
+        "eventHeadSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "laneId": "population-shard-1",
+        "itemId": "item-1",
+        "claimState": "active",
+        "externalExecutionState": "running",
+        "claimFrameworkRevision": "framework-r2",
+        "currentFrameworkRevision": "framework-r2",
+        "expectedSourceSetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observedSourceSetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "expectedSha256": "18eb0b1377bc466c13218669a5b45e0ddaf3d2e441238ceaf6ab618db68fe154"
+    },
+    {
+      "id": "idle-source-drift",
+      "input": {
+        "kind": "framework-source-revision-admission-request/v1",
+        "schemaVersion": 1,
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r2",
+        "eventCursor": 11,
+        "eventHeadSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "laneId": "population-shard-2",
+        "itemId": "item-2",
+        "claimState": "unclaimed",
+        "externalExecutionState": "not_started",
+        "claimFrameworkRevision": null,
+        "currentFrameworkRevision": "framework-r3",
+        "expectedSourceSetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observedSourceSetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "expectedSha256": "ea60c1f6cb3e2bdda924649f9006220b216623cc930cb5dd27e4a1be04aa12b7"
+    },
+    {
+      "id": "settled-source-drift",
+      "input": {
+        "kind": "framework-source-revision-admission-request/v1",
+        "schemaVersion": 1,
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r2",
+        "eventCursor": 11,
+        "eventHeadSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "laneId": "population-shard-3",
+        "itemId": "item-3",
+        "claimState": "settled",
+        "externalExecutionState": "terminal_settled",
+        "claimFrameworkRevision": "framework-r2",
+        "currentFrameworkRevision": "framework-r3",
+        "expectedSourceSetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observedSourceSetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "expectedSha256": "bf31cff52da7a3d6e72eddf62f6bd878004442fcfc065db5fdd59a4577f47c08"
+    },
+    {
+      "id": "active-running-source-drift",
+      "input": {
+        "kind": "framework-source-revision-admission-request/v1",
+        "schemaVersion": 1,
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r2",
+        "eventCursor": 11,
+        "eventHeadSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "laneId": "population-shard-4",
+        "itemId": "item-4",
+        "claimState": "active",
+        "externalExecutionState": "running",
+        "claimFrameworkRevision": "framework-r2",
+        "currentFrameworkRevision": "framework-r3",
+        "expectedSourceSetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observedSourceSetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "expectedSha256": "147eaeb7fa177b8fe4f95b29a38cfcb2b107f5c584c7d214479362dda9125a8e"
+    },
+    {
+      "id": "active-not-started-revision-drift",
+      "input": {
+        "kind": "framework-source-revision-admission-request/v1",
+        "schemaVersion": 1,
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r2",
+        "eventCursor": 11,
+        "eventHeadSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "laneId": "population-shard-4",
+        "itemId": "item-5",
+        "claimState": "active",
+        "externalExecutionState": "not_started",
+        "claimFrameworkRevision": "framework-r2",
+        "currentFrameworkRevision": "framework-r3",
+        "expectedSourceSetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observedSourceSetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "expectedSha256": "aff4aeaab1a1c66600a5b51729adaca3ee36e653f23684f6594cee2286ab5f10"
+    },
+    {
+      "id": "active-terminal-source-drift",
+      "input": {
+        "kind": "framework-source-revision-admission-request/v1",
+        "schemaVersion": 1,
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r2",
+        "eventCursor": 11,
+        "eventHeadSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "laneId": "population-shard-5",
+        "itemId": "item-6",
+        "claimState": "active",
+        "externalExecutionState": "terminal_settled",
+        "claimFrameworkRevision": "framework-r2",
+        "currentFrameworkRevision": "framework-r3",
+        "expectedSourceSetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observedSourceSetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "expectedSha256": "2099f0b18d09212cf0d10af6e8b87e6357a50283bee333f79b479358fdd95126"
+    },
+    {
+      "id": "running-without-active-rejected",
+      "input": {
+        "kind": "framework-source-revision-admission-request/v1",
+        "schemaVersion": 1,
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r2",
+        "eventCursor": 11,
+        "eventHeadSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "laneId": "population-shard-1",
+        "itemId": "item-7",
+        "claimState": "unclaimed",
+        "externalExecutionState": "running",
+        "claimFrameworkRevision": null,
+        "currentFrameworkRevision": "framework-r2",
+        "expectedSourceSetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observedSourceSetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "running external execution requires an active claim"
+      }
+    },
+    {
+      "id": "active-without-revision-rejected",
+      "input": {
+        "kind": "framework-source-revision-admission-request/v1",
+        "schemaVersion": 1,
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r2",
+        "eventCursor": 11,
+        "eventHeadSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "laneId": "population-shard-1",
+        "itemId": "item-8",
+        "claimState": "active",
+        "externalExecutionState": "not_started",
+        "claimFrameworkRevision": null,
+        "currentFrameworkRevision": "framework-r2",
+        "expectedSourceSetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observedSourceSetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "claimFrameworkRevision must be portable"
+      }
+    },
+    {
+      "id": "invalid-observed-digest-rejected",
+      "input": {
+        "kind": "framework-source-revision-admission-request/v1",
+        "schemaVersion": 1,
+        "queueId": "queue:hub",
+        "queueRevision": "queue-r2",
+        "eventCursor": 11,
+        "eventHeadSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "laneId": "population-shard-1",
+        "itemId": "item-9",
+        "claimState": "unclaimed",
+        "externalExecutionState": "not_started",
+        "claimFrameworkRevision": null,
+        "currentFrameworkRevision": "framework-r2",
+        "expectedSourceSetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observedSourceSetSha256": "invalid"
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "observedSourceSetSha256 is invalid"
+      }
+    }
+  ]
+}

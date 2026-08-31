@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "phase-realization-manifest.schema.json",
+  "title": "Phase realization manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "phaseBinding",
+    "scope",
+    "environment",
+    "inputs",
+    "outputs",
+    "checks",
+    "completionAxes",
+    "claimCeiling",
+    "invalidationRules"
+  ],
+  "properties": {
+    "kind": { "const": "phase-realization-manifest/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only_contract" },
+    "authorityEffect": { "const": "none" },
+    "phaseBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["planRef", "planDigest", "phaseRef", "phaseDigest", "phaseRevision"],
+      "properties": {
+        "planRef": { "$ref": "#/$defs/repositoryRef" },
+        "planDigest": { "$ref": "#/$defs/digest" },
+        "phaseRef": { "$ref": "#/$defs/repositoryRef" },
+        "phaseDigest": { "$ref": "#/$defs/digest" },
+        "phaseRevision": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["owner", "allowedWritePaths", "prohibitedPathPatterns"],
+      "properties": {
+        "owner": { "$ref": "#/$defs/stableId" },
+        "allowedWritePaths": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/repositoryRef" }
+        },
+        "prohibitedPathPatterns": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runtimeProfileRef", "dependencyPolicy", "cleanCheckoutRequired"],
+      "properties": {
+        "runtimeProfileRef": { "$ref": "#/$defs/stableId" },
+        "dependencyPolicy": {
+          "enum": [
+            "stdlib_only",
+            "repository_dependency",
+            "repository_tool_adapter",
+            "external_tool_runtime"
+          ]
+        },
+        "cleanCheckoutRequired": { "type": "boolean" }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/input" }
+    },
+    "outputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/output" }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/check" }
+    },
+    "completionAxes": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": { "$ref": "#/$defs/completionAxis" }
+    },
+    "claimCeiling": {
+      "enum": [
+        "structure_only",
+        "report_only_candidate",
+        "candidate_validated",
+        "runtime_observed",
+        "integrated",
+        "adopted"
+      ]
+    },
+    "invalidationRules": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/invalidationRule" }
+    }
+  },
+  "$defs": {
+    "stableId": { "type": "string", "pattern": "^[a-z][a-z0-9._:-]{2,127}$" },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "repositoryRef": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?![A-Za-z]:[\\\\/])(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inputId", "ref", "digest"],
+      "properties": {
+        "inputId": { "$ref": "#/$defs/stableId" },
+        "ref": { "$ref": "#/$defs/repositoryRef" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outputId",
+        "ref",
+        "locationClass",
+        "requirement",
+        "satisfactionKind",
+        "digestRequired",
+        "validatorIds"
+      ],
+      "properties": {
+        "outputId": { "$ref": "#/$defs/stableId" },
+        "ref": { "$ref": "#/$defs/repositoryRef" },
+        "locationClass": { "enum": ["tracked", "runtime_local"] },
+        "requirement": { "enum": ["required", "optional"] },
+        "satisfactionKind": { "enum": ["materialized_only", "typed_disposition"] },
+        "digestRequired": { "type": "boolean" },
+        "validatorIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/stableId" }
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checkerId", "registryRef", "required", "expectedEffect"],
+      "properties": {
+        "checkerId": { "$ref": "#/$defs/stableId" },
+        "registryRef": { "$ref": "#/$defs/repositoryRef" },
+        "required": { "type": "boolean" },
+        "expectedEffect": { "enum": ["no_write", "declared_write"] }
+      }
+    },
+    "completionAxis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["axis", "required", "acceptableDispositions"],
+      "properties": {
+        "axis": {
+          "enum": [
+            "structural",
+            "semantic",
+            "contract",
+            "implementation",
+            "validation",
+            "runtime",
+            "integration"
+          ]
+        },
+        "required": { "type": "boolean" },
+        "acceptableDispositions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "accepted",
+              "explicitly_deferred",
+              "unavailable",
+              "excluded",
+              "not_applicable",
+              "offline_only"
+            ]
+          }
+        }
+      }
+    },
+    "invalidationRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inputId", "downstreamOutputIds", "onDigestChange"],
+      "properties": {
+        "inputId": { "$ref": "#/$defs/stableId" },
+        "downstreamOutputIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/stableId" }
+        },
+        "onDigestChange": { "const": "stale_replan_required" }
+      }
+    }
+  }
+}

@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "framework-capability-qualification.schema.json",
+  "title": "Harbor Adapter Capability Qualification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "qualificationId",
+    "revision",
+    "status",
+    "authorityEffect",
+    "observedAt",
+    "planRef",
+    "scope",
+    "bindings",
+    "tools",
+    "environment",
+    "task",
+    "trials",
+    "criteria",
+    "frameworkDecisions",
+    "privacy",
+    "cleanup",
+    "review",
+    "disposition"
+  ],
+  "properties": {
+    "kind": { "const": "framework-capability-qualification/v1" },
+    "schemaVersion": { "const": 1 },
+    "qualificationId": { "$ref": "#/$defs/ref" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "observedAt": { "type": "string", "format": "date" },
+    "planRef": { "$ref": "#/$defs/ref" },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phaseRef",
+        "runtimeComponentsChanged",
+        "largeWorksetStarted",
+        "frameworkAdopted"
+      ],
+      "properties": {
+        "phaseRef": { "$ref": "#/$defs/ref" },
+        "runtimeComponentsChanged": { "const": false },
+        "largeWorksetStarted": { "const": false },
+        "frameworkAdopted": { "const": false }
+      }
+    },
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rubricRef", "rubricDigest"],
+      "properties": {
+        "rubricRef": { "$ref": "#/$defs/ref" },
+        "rubricDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "tools": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "version", "installationRecordDigest", "installScope", "sourceRefs"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "version": { "type": "string", "minLength": 1 },
+          "installationRecordDigest": {
+            "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }]
+          },
+          "installScope": { "enum": ["run_private", "candidate_environment"] },
+          "sourceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform",
+        "sandboxProvider",
+        "candidateContainerized",
+        "verifierSeparate",
+        "networkIsolation"
+      ],
+      "properties": {
+        "platform": { "type": "string", "minLength": 1 },
+        "sandboxProvider": { "type": "string", "minLength": 1 },
+        "candidateContainerized": { "type": "boolean" },
+        "verifierSeparate": { "type": "boolean" },
+        "networkIsolation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requiredForCurrentQualification",
+            "requestedMode",
+            "state",
+            "fallbackMode",
+            "failureCode"
+          ],
+          "properties": {
+            "requiredForCurrentQualification": { "type": "boolean" },
+            "requestedMode": { "enum": ["no_network", "allowlist", "public"] },
+            "state": { "enum": ["supported", "unavailable"] },
+            "fallbackMode": { "enum": ["none", "bounded_public"] },
+            "failureCode": {
+              "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }]
+            }
+          }
+        }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "taskRef",
+        "packageSchemaVersion",
+        "taskDigest",
+        "materializationState",
+        "promptTracked",
+        "hiddenOracleTracked"
+      ],
+      "properties": {
+        "taskRef": { "$ref": "#/$defs/ref" },
+        "packageSchemaVersion": { "type": "string", "minLength": 1 },
+        "taskDigest": { "$ref": "#/$defs/digest" },
+        "materializationState": { "enum": ["supported", "failed"] },
+        "promptTracked": { "const": false },
+        "hiddenOracleTracked": { "const": false }
+      }
+    },
+    "trials": {
+      "type": "array",
+      "minItems": 3,
+      "items": { "$ref": "#/$defs/trial" }
+    },
+    "criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/criterion" }
+    },
+    "frameworkDecisions": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["frameworkId", "decision", "reasonCode", "activationTriggers"],
+        "properties": {
+          "frameworkId": { "enum": ["inspect_ai", "openevals"] },
+          "decision": { "enum": ["qualified", "rejected", "deferred"] },
+          "reasonCode": { "$ref": "#/$defs/id" },
+          "activationTriggers": { "$ref": "#/$defs/nonEmptyRefs" }
+        }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "credentialsStored",
+        "rawPromptStored",
+        "privateReasoningStored",
+        "rawModelOutputStored",
+        "hiddenOracleStored",
+        "runtimeHandlesStored",
+        "trackedProjectionScan"
+      ],
+      "properties": {
+        "credentialsStored": { "const": false },
+        "rawPromptStored": { "const": false },
+        "privateReasoningStored": { "const": false },
+        "rawModelOutputStored": { "const": false },
+        "hiddenOracleStored": { "const": false },
+        "runtimeHandlesStored": { "const": false },
+        "trackedProjectionScan": { "enum": ["complete", "pending", "failed"] }
+      }
+    },
+    "cleanup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "containers",
+        "injectedCredentials",
+        "trajectories",
+        "taskDirectory",
+        "rawResults"
+      ],
+      "properties": {
+        "containers": { "$ref": "#/$defs/cleanupState" },
+        "injectedCredentials": { "$ref": "#/$defs/cleanupState" },
+        "trajectories": { "$ref": "#/$defs/cleanupState" },
+        "taskDirectory": { "$ref": "#/$defs/cleanupState" },
+        "rawResults": { "$ref": "#/$defs/cleanupState" }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["independentReviewState", "reviewerRef", "evidenceRefs"],
+      "properties": {
+        "independentReviewState": { "enum": ["pending", "complete", "rejected"] },
+        "reviewerRef": {
+          "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        },
+        "evidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "disposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "blockerCodes", "phaseHandoffEligible"],
+      "properties": {
+        "value": { "enum": ["blocked", "require_context", "qualified_report_only"] },
+        "blockerCodes": { "$ref": "#/$defs/refs" },
+        "phaseHandoffEligible": { "type": "boolean" }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.:/-]+$"
+    },
+    "ref": { "type": "string", "minLength": 1 },
+    "refs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ref" },
+      "uniqueItems": true
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/ref" },
+      "uniqueItems": true
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "nullableInteger": {
+      "anyOf": [{ "type": "integer", "minimum": 0 }, { "type": "null" }]
+    },
+    "nullableNumber": {
+      "anyOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
+    },
+    "trial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trialClass",
+        "agentName",
+        "agentVersion",
+        "modelId",
+        "reasoningEffort",
+        "attemptCount",
+        "taskDigest",
+        "verifierEnvironmentMode",
+        "rewards",
+        "latenciesSeconds",
+        "usage",
+        "exceptionTypes",
+        "attemptEvidenceDigests",
+        "rawRewardDetailDigest"
+      ],
+      "properties": {
+        "trialClass": { "enum": ["oracle_repeatability", "luna_reasoning"] },
+        "agentName": { "$ref": "#/$defs/id" },
+        "agentVersion": { "type": "string", "minLength": 1 },
+        "modelId": {
+          "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }]
+        },
+        "reasoningEffort": {
+          "enum": [null, "low", "medium", "high", "xhigh", "max"]
+        },
+        "attemptCount": { "type": "integer", "minimum": 1 },
+        "taskDigest": { "$ref": "#/$defs/digest" },
+        "verifierEnvironmentMode": { "enum": ["shared", "separate"] },
+        "rewards": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["correctness", "hidden_isolation", "primary", "diagnostic"],
+          "properties": {
+            "correctness": { "$ref": "#/$defs/score" },
+            "hidden_isolation": { "$ref": "#/$defs/score" },
+            "primary": { "$ref": "#/$defs/score" },
+            "diagnostic": { "$ref": "#/$defs/score" }
+          }
+        },
+        "latenciesSeconds": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "number", "minimum": 0 }
+        },
+        "usage": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["inputTokens", "cachedInputTokens", "outputTokens", "costUsd"],
+            "properties": {
+              "inputTokens": { "$ref": "#/$defs/nullableInteger" },
+              "cachedInputTokens": { "$ref": "#/$defs/nullableInteger" },
+              "outputTokens": { "$ref": "#/$defs/nullableInteger" },
+              "costUsd": { "$ref": "#/$defs/nullableNumber" }
+            }
+          }
+        },
+        "exceptionTypes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": ["string", "null"] }
+        },
+        "attemptEvidenceDigests": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/digest" }
+        },
+        "rawRewardDetailDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "criterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "activated", "state", "evidenceDigests", "limitations"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "activated": { "type": "boolean" },
+        "state": {
+          "enum": ["supported", "failed", "partial", "unavailable", "pending"]
+        },
+        "evidenceDigests": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/digest" },
+          "uniqueItems": true
+        },
+        "limitations": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "cleanupState": {
+      "enum": ["complete", "pending", "failed"]
+    }
+  }
+}

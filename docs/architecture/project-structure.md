@@ -30,7 +30,7 @@ docs/                     source-managed documentation and plans
 e2e/                      end-to-end and cross-module contract tests
 governance/               architecture fitness functions
 shared/                   `@collab/engine` shared core package
-artifacts/                durable loop architecture and agent packages
+artifacts/                durable Loop, Workflow, Agent, Gate, and external-fact packages
 ```
 
 The main active source consolidation is under `apps/components`.
@@ -38,6 +38,40 @@ The main active source consolidation is under `apps/components`.
 Generated or run-managed outputs are not source roots. Reusable agent
 instructions, skills, MCP adapter refs, and initialization assets are stable
 inputs only when they live in a validated package under `artifacts/agents/**`.
+Reusable high-level Workflow compositions live under `artifacts/workflows/**`,
+Gate definitions under `artifacts/gates/**`, and bounded Agent Swarm operation
+policy under `artifacts/agent-swarms/**`; they reference reusable Loop units
+under `artifacts/agent-loop/**` and reusable Agent definitions under
+`artifacts/agents/**`. Organize these sources by
+`family/domain/unit/native descriptor`, using a reusable concern rather than a
+consumer framework as the domain. Independently evolvable units own separate
+descriptors; ref-only manifests and generated indexes may aid composition or
+discovery but do not own their members' meaning. Sanitized, versioned provider and
+external-domain facts live under `artifacts/external/**`; provider-neutral
+policy remains under Loop Architecture, while credentials, live availability,
+sessions, and raw external responses remain runtime-private.
+
+Framework-internal routing, Workflow-pattern, and coordination policy belongs
+under its owning
+`artifacts/loop-architecture/components/<component>/patterns/**` unit.
+Deterministic selection, closure, and material-change logic belongs under the
+same Component's `algorithms/**` unit. Each high-level component co-locates
+`component.json`, policies, a compliance descriptor, structured
+research-to-evaluation trace, pure Python implementation, local schemas,
+cases, and tests. Common descriptor schemas and meaning-neutral evaluators
+live under `components/spec/**`; checked inter-component ordering lives under
+`compositions/**`. Components reference Agent Architecture and
+Agent Swarm descriptors from their top-level families and never copy their
+roles or member policy.
+
+`artifacts/loop-architecture/package/**` was a compatibility-only removal
+target. New functional requirements, role meaning, Gate policy, or Workflow
+composition must be expressed by the owning native unit under
+`agent-loop/**`, `agents/**`, `gates/**`, or `workflows/**`, not by adding a
+central package or catalog. A Workflow owns only inter-Loop ordering,
+branching, typed port handoff, join, and convergence; each Loop owns its
+requirement, local lifecycle, ports, role bindings, Gate bindings, recovery,
+and completion.
 Mutable agent settings and assignments belong under `.collab/memory/**`.
 Only sanitized, portable, non-authoritative projections under tracked
 `.collab/memory/shared/**` are eligible for Git publication.

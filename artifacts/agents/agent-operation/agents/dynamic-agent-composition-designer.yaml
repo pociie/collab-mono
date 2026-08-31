@@ -22,8 +22,8 @@ role:
   skills:
     - ../references/knowledge-role-agent-instructions.md
     - ../../../knowledge/operations/agent-role-persona-and-dynamic-composition.md
-    - ../../../loop-architecture/core/agent-knowledge-role-governance.md
-    - ../../../loop-architecture/package/dynamic-agent-composition-contract/README.md
+    - ../../spec/agent-knowledge-role-governance.md
+    - ../../spec/dynamic-agent-composition/contract.md
   stop_conditions:
     - a registered profile fully covers the required outcome
     - responsibility archetype or inherited authority ceiling is unresolved

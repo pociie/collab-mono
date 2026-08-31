@@ -1,15 +1,13 @@
 schema: harness-loop/v1
 id: design-editor
+purposeClass: design
 status: report_only
 
 planMatching:
   pathHints:
-    - docs/plan/design/design-editor-conversational-variant-placement-loop-plan.md
-    - resources/plan/design/design-editor
-    - resources/plan/design/**/source-apply
-    - resources/plan/design/**/editable-design-model
-    - resources/plan/design/**/preview-host
-    - .collab.artifact/design-editor/conversational-variant-placement
+    - artifacts/agent-loop/design/design-editor
+    - docs/plan/design
+    - .collab/artifacts
   titleHints:
     - Design Editor
     - Source Apply
@@ -46,7 +44,7 @@ entrypoint:
   skill: artifacts/agent-loop/design/design-editor/skill/functional-design-editor-ui/SKILL.md
 
 agentComposition:
-  frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
+  frameworkCatalogRef: artifacts/agents/spec/policy/agent-responsibility.policy.json
   projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
   contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
   coordinatorMode: coordination_and_integration
@@ -63,9 +61,11 @@ agentComposition:
       outputContract: design-editor-run-synthesis
       decisionScopes: [workflow_dag, assignment_routing, bounded_fan_in]
       nonAuthority: [product_direction, unapproved_source_apply, cross_module_contract_change]
-      delegationPolicy: { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: ready_unclaimed_only }
+      delegationPolicy:
+        { allowed: true, maxDepth: 1, maxChildren: 3, selfClaim: ready_unclaimed_only }
       commitBoundary: integration
-      escalationTriggers: [product_direction_change, public_contract_break, source_apply_approval_required]
+      escalationTriggers:
+        [product_direction_change, public_contract_break, source_apply_approval_required]
     - agentId: context-curator
       responsibilityClass: specialist
       sourceLayer: project_profile
@@ -141,7 +141,7 @@ workflowArchitecture:
   fixedAgents: []
   roleBindingPolicy: pre_route_resolution_only
   roleBindingEvidence:
-    - artifacts/loop-architecture/core/pre-route-workflow-resolution.md
+    - artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md
   note: >
     This loop does not define static agent YAML files. When a design-editor plan
     needs agent architecture, extract phases from current evidence and bind
@@ -150,11 +150,11 @@ workflowArchitecture:
 
 sourceEvidence:
   discoveredAtRuntime:
-    - .collab.artifact/design-editor/conversational-variant-placement
-    - .collab.artifact/tools/design-editor/run-index.json
-    - .collab.artifact/tools/design-editor/run-comparison-report.json
-    - .collab.artifact/tools/design-editor/runs
-    - .collab.artifact/tools/design-editor/component-analysis
+    - .collab/artifacts/<work>/<run>/design-editor
+    - .collab/artifacts/<work>/<run>/tools/design-editor/run-index.json
+    - .collab/artifacts/<work>/<run>/tools/design-editor/run-comparison-report.json
+    - .collab/artifacts/<work>/<run>/tools/design-editor/runs
+    - .collab/artifacts/<work>/<run>/tools/design-editor/component-analysis
     - active design-editor source files
     - active design plans
     - preview host smoke results

@@ -29,7 +29,7 @@ const required = {
   'docs/reference/README.md': [
     '# Project Reference Wiki',
     '## Cross-Session And Cross-Worktree Operation',
-    'knowledge-context-contract',
+    'context-resolution/knowledge-context',
   ],
   'docs/reference/index.md': [
     '# Project Knowledge Index',
@@ -171,11 +171,11 @@ const required = {
     '## Effect Boundary',
     '## Settlement And Post-Merge',
   ],
-  'artifacts/agent-loop/operation/github-issue-planning/loop.yaml': [
+  'artifacts/agent-loop/work/github-issue-planning/loop.yaml': [
     'id: github-issue-planning',
     'version: 5',
     'status: report_only',
-    'skill: artifacts/agent-loop/operation/github-issue-planning/skill/github-issue-planning-loop-operation/SKILL.md',
+    'skill: artifacts/agent-loop/work/github-issue-planning/skill/github-issue-planning-loop-operation/SKILL.md',
     'id: snapshot-and-reconcile',
     'id: discover-and-compose-knowledge',
     'id: publish-and-reconcile',
@@ -188,15 +188,14 @@ const required = {
     'shadowPilotSchema:',
     'valid_pre_entry_evidence_does_not_make_the_pilot_executable',
   ],
-  'artifacts/agent-loop/operation/github-issue-planning/github-issue-planning-governance-structure.md':
-    [
-      '# GitHub Issue Planning Governance Structure',
-      '## Knowledge And Issue Boundary',
-      '## Reclassification Rules',
-      '## PreHook And PostHook Operation',
-      '## Shadow Pilot Boundary',
-    ],
-  'artifacts/agent-loop/operation/github-issue-planning/skill/github-issue-planning-loop-operation/SKILL.md':
+  'artifacts/agent-loop/work/github-issue-planning/github-issue-planning-governance-structure.md': [
+    '# GitHub Issue Planning Governance Structure',
+    '## Knowledge And Issue Boundary',
+    '## Reclassification Rules',
+    '## PreHook And PostHook Operation',
+    '## Shadow Pilot Boundary',
+  ],
+  'artifacts/agent-loop/work/github-issue-planning/skill/github-issue-planning-loop-operation/SKILL.md':
     [
       'name: github-issue-planning-loop-operation',
       'category label, Type, Project Field',
@@ -205,7 +204,7 @@ const required = {
       'github-work-item-hook-set.json',
       'github-shadow-pilot-record/v1',
     ],
-  'artifacts/agent-loop/operation/github-issue-planning/skill/github-issue-planning-loop-operation/references/issue-planning-protocol.md':
+  'artifacts/agent-loop/work/github-issue-planning/skill/github-issue-planning-loop-operation/references/issue-planning-protocol.md':
     [
       '# Issue Planning Protocol',
       '## Compose The Handoff',
@@ -214,15 +213,14 @@ const required = {
       '## Resolve Lifecycle Hooks',
       '## Shadow Pilot Route',
     ],
-  'artifacts/agent-loop/operation/github-issue-planning/references/github-shadow-pilot-protocol.md':
-    [
-      '# GitHub Work-Item Shadow Pilot Protocol',
-      '## Step 0: Pre-Entry Reconciliation',
-      '## Step 6: Failure Scenarios',
-      '## Step 8: Phase Acceptance And Disposition',
-      'pilotExecutable: false',
-    ],
-  'artifacts/agent-loop/operation/github-issue-planning/schemas/github-shadow-pilot-record.schema.json':
+  'artifacts/agent-loop/work/github-issue-planning/references/github-shadow-pilot-protocol.md': [
+    '# GitHub Work-Item Shadow Pilot Protocol',
+    '## Step 0: Pre-Entry Reconciliation',
+    '## Step 6: Failure Scenarios',
+    '## Step 8: Phase Acceptance And Disposition',
+    'pilotExecutable: false',
+  ],
+  'artifacts/agent-loop/work/github-issue-planning/schemas/github-shadow-pilot-record.schema.json':
     [
       '"const": "github-shadow-pilot-record/v1"',
       '"providerAdapterState"',
@@ -230,7 +228,7 @@ const required = {
       '"failureScenarios"',
       '"stateAxes"',
     ],
-  'artifacts/agent-loop/operation/github-issue-planning/examples/github-shadow-pilot-pre-entry.example.json':
+  'artifacts/agent-loop/work/github-issue-planning/examples/github-shadow-pilot-pre-entry.example.json':
     [
       '"schemaVersion": "github-shadow-pilot-record/v1"',
       '"status": "pre_entry"',
@@ -238,35 +236,34 @@ const required = {
       '"selection": "not_selected"',
       '"disposition": "pending"',
     ],
-  'artifacts/agent-loop/operation/github-issue-planning/scripts/check_shadow_pilot_record.py': [
+  'artifacts/agent-loop/work/github-issue-planning/scripts/check_shadow_pilot_record.py': [
     'SCHEMA_VERSION = "github-shadow-pilot-record/v1"',
     'EXPECTED_HOOK_SEQUENCE',
     'pilotExecutable',
     'pilotComplete',
     'post_effect_authority_claim',
   ],
-  'artifacts/agent-loop/operation/github-issue-planning/scripts/test_check_shadow_pilot_record.py':
-    [
-      'class ShadowPilotRecordTest',
-      'test_accepts_truthful_pre_entry_record',
-      'test_accepts_complete_terminal_record',
-      'test_rejects_provider_adapter_activation',
-    ],
-  'artifacts/agent-loop/operation/github-issue-planning/hooks/github-work-item-hook-set.json': [
+  'artifacts/agent-loop/work/github-issue-planning/scripts/test_check_shadow_pilot_record.py': [
+    'class ShadowPilotRecordTest',
+    'test_accepts_truthful_pre_entry_record',
+    'test_accepts_complete_terminal_record',
+    'test_rejects_provider_adapter_activation',
+  ],
+  'artifacts/agent-loop/work/github-issue-planning/hooks/github-work-item-hook-set.json': [
     '"schemaVersion": "harness-hook-set/v1"',
     '"status": "report_only"',
     '"id": "pre-provider-reconciliation"',
     '"id": "post-provider-reconciliation"',
     '"receiptType": "harness-hook-receipt/v1"',
   ],
-  'artifacts/loop-architecture/package/harness-engineering/references/harness-pre-post-hook-contract.md':
+  'artifacts/loop-architecture/components/harness-engineering/references/harness-pre-post-hook-contract.md':
     [
       '# Harness PreHook And PostHook Contract',
       '## Ubiquitous Language',
       '## Decision And Failure Semantics',
       '## Authority And Promotion',
     ],
-  'artifacts/loop-architecture/package/github-work-item-contract/templates/bounded-work-item.md': [
+  'artifacts/agent-loop/work/github-issue-planning/templates/bounded-work-item.md': [
     '<!-- collab-handoff:start -->',
     'category label: `Feature` | `Task` | `Docs` | `Bug`',
     '## Fields',
@@ -276,31 +273,33 @@ const required = {
   ],
   'docs/operations/agent-workflow.md': [
     'github-issue-planning/github-issue-planning-governance-structure.md',
-    'knowledge-context-contract/README.md',
+    'knowledge-context/contract.md',
     '## Lifecycle Hook Gate',
     'github-work-item-hook-set.json',
   ],
-  'artifacts/loop-architecture/core/knowledge-governance.md': [
+  'artifacts/knowledge/governance/knowledge-governance.md': [
     '# Knowledge Governance',
     '## Find And Compose Protocol',
     '## Add, Update, Supersede, And Archive Protocol',
     '## Cross-Session And Cross-Worktree Rules',
   ],
-  'artifacts/loop-architecture/core/github-work-item-governance.md': [
+  'artifacts/agent-loop/work/github-issue-planning/github-work-item-governance.md': [
     '# GitHub Work Item Governance',
     'category and Type binding',
     'typed Project Fields own structured planning metadata',
   ],
-  'artifacts/loop-architecture/package/knowledge-context-contract/README.md': [
+  'artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md': [
     '# Knowledge Context Contract',
     'knowledge-context/v1',
     'knowledge-change-set/v1',
   ],
-  'artifacts/loop-architecture/hooks/knowledge-discovery.md': ['# Knowledge Discovery Hook'],
-  'artifacts/loop-architecture/hooks/knowledge-change-publication.md': [
-    '# Knowledge Change Publication Hook',
+  'artifacts/agent-loop/execution-preparation/context-resolution/governance.md': [
+    '# Context Resolution Governance',
   ],
-  'AGENTS.md': ['artifacts/agent-loop/operation/github-issue-planning/'],
+  'artifacts/agent-loop/document/documentation-surface/shared-document-publication-governance.md': [
+    '# Shared Document Publication Governance',
+  ],
+  'AGENTS.md': ['artifacts/agent-loop/work/github-issue-planning/'],
 };
 
 const failures = [];

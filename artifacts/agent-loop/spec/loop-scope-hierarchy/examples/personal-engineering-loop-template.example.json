@@ -1,0 +1,105 @@
+{
+  "kind": "loop-scope-binding/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "subject": {
+    "kind": "scope_template",
+    "ref": "template:personal-engineering-self-pilot/v1"
+  },
+  "scope": {
+    "kind": "personal",
+    "ref": "personal:engineering-self-pilot",
+    "parentKind": "framework",
+    "parentRef": "framework:loop-architecture",
+    "parentExceptionReasonCode": "no_team_context_selected"
+  },
+  "owner": {
+    "ownerRef": "owner:user-selected-personal-loop-template",
+    "stewardshipClass": "user_selected_template"
+  },
+  "inheritance": {
+    "policyRefs": [
+      "artifacts/agents/spec/agent-configuration-governance.md",
+      "artifacts/agent-loop/execution-preparation/working-memory/governance.md"
+    ],
+    "allowedNarrowing": [
+      "model_selection",
+      "tool_allowlist",
+      "context_budget",
+      "checkpoint_frequency",
+      "retry_budget"
+    ],
+    "prohibitedWidening": ["authority", "tool_effect", "budget", "privacy", "retention"]
+  },
+  "ceilings": {
+    "authorityRef": "artifacts/agents/agent-authority-map.json",
+    "budgetRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/policy/model-execution-cost.policy.md",
+    "privacyClass": "sanitized_personal",
+    "retentionRef": "artifacts/agent-loop/execution-preparation/working-memory/policy/working-memory-boundary.policy.json"
+  },
+  "hierarchy": {
+    "parentLoopRefs": [],
+    "composedLoopRefs": [],
+    "escalationTargetRef": "artifacts/agent-loop/work/human-decision/human-in-the-loop-governance.md"
+  },
+  "feedback": {
+    "upstreamSignalKinds": ["sanitized_reuse_evidence", "failure_pattern", "cognitive_load"],
+    "downstreamPolicyKinds": ["framework_default", "privacy_ceiling", "tool_policy"],
+    "aggregationPolicy": "sanitized_aggregate_only",
+    "rawPersonalDataAllowed": false
+  },
+  "runtime": {
+    "selectionLayer": "user_runtime_selection",
+    "stateLocation": ".collab/memory",
+    "artifactLocation": ".collab/artifacts",
+    "runtimeInstanceReusable": false
+  },
+  "componentBindings": [
+    {
+      "kind": "agent_profile",
+      "refs": [
+        "artifacts/agents/successor-governance/agents/self-pilot-session-facilitator.yaml",
+        "artifacts/agents/successor-governance/agents/self-pilot-analysis-settlement-curator.yaml"
+      ],
+      "reuseDisposition": "compose_existing"
+    },
+    {
+      "kind": "context_projection",
+      "refs": [
+        "artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md"
+      ],
+      "reuseDisposition": "compose_existing"
+    },
+    {
+      "kind": "memory_policy",
+      "refs": ["artifacts/agent-loop/execution-preparation/working-memory/loop.yaml"],
+      "reuseDisposition": "reuse_as_is"
+    },
+    {
+      "kind": "mcp_binding",
+      "refs": [
+        "artifacts/agent-loop/execution-preparation/tool-capability-resolution/governance.md"
+      ],
+      "reuseDisposition": "require_context",
+      "capabilityPolicy": {
+        "selectionState": "unavailable",
+        "allowedCapabilityRefs": [],
+        "approvalPolicyRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md",
+        "trustPolicyRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/governance.md",
+        "readbackRequired": true,
+        "authorityEffect": "none"
+      }
+    }
+  ],
+  "evidence": {
+    "classificationRefs": [
+      "artifacts/agents/spec/agent-configuration-governance.md",
+      "artifacts/agents/successor-governance/references/successor-agent-operation.md"
+    ],
+    "validationRefs": [
+      "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/reusable-artifact-improvement-governance.md"
+    ],
+    "unresolvedFacts": ["team_context", "mcp_server_selection", "runtime_authority"]
+  }
+}

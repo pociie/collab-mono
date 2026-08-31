@@ -16,7 +16,7 @@ role:
   skills:
     - ../skill/planning-and-task-breakdown/SKILL.md
     - ../skill/incremental-implementation/SKILL.md
-    - ../../../loop-architecture/hooks/slice-execution.md
+    - ../../../agent-loop/management/loop-governance-management/governance.md
   stop_conditions:
     - slice acceptance criteria are not testable
     - public contract change is hidden inside a broad slice

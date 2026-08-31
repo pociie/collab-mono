@@ -1,0 +1,85 @@
+schema: harness-loop/v1
+id: reasoning-evidence-retention
+purposeClass: observation
+status: report_only
+authorityEffect: none
+
+planMatching:
+  pathHints: [artifacts/agent-loop/observation, docs/operations, docs/report]
+  titleHints: [Reasoning Evidence Retention, Runtime Evidence, Sensitive Evidence]
+  sourceSectionHints: [Observation, Evidence, Provenance, Retention, Redaction]
+
+frameworkRefs:
+  - artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md
+  - artifacts/agent-loop/observation/reasoning-evidence-retention/contract.md
+  - artifacts/agent-loop/observation/execution-supervision/loop.yaml
+
+entrypoint:
+  structure: artifacts/agent-loop/observation/reasoning-evidence-retention/reasoning-evidence-retention-governance-structure.md
+
+fixedAgents: []
+
+agentComposition:
+  frameworkCatalogRef: artifacts/agents/spec/policy/agent-responsibility.policy.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: local_owner
+  projectSources: []
+  bindings:
+    - agentId: reasoning-evidence-retention-local-owner
+      responsibilityClass: orchestrator
+      sourceLayer: framework_default
+      activation: dynamic
+      authorityMode: advisory
+      outcomeContract: reasoning-evidence-retention-classified
+      outputContract: reasoning-evidence-metadata/v1
+      decisionScopes:
+        [
+          provenance_classification,
+          sensitivity_classification,
+          retention_validation,
+          audit_projection,
+        ]
+      nonAuthority:
+        [
+          content_capture,
+          provider_access,
+          custody_grant,
+          retention_activation,
+          source_mutation,
+          acceptance,
+        ]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [
+          unknown_provider_exposure,
+          unknown_policy_key,
+          missing_custodian,
+          sensitive_content_boundary,
+        ]
+  humanGates: []
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+
+workflow:
+  stages:
+    - bind-observed-provider-or-principal-evidence
+    - classify-provenance-availability-and-sensitivity
+    - validate-content-boundary-and-retention-policy
+    - emit-content-free-audit-projection
+    - route-sensitive-custody-or-terminal-noncapture
+
+outputs:
+  expected:
+    - content-free reasoning evidence metadata
+    - typed capture redaction or unavailability disposition
+    - privacy and custody validation findings
+
+guardrails:
+  - no_hidden_reasoning_request_inference_or_reconstruction
+  - no_sensitive_content_in_canonical_ledgers_or_public_projection
+  - no_capture_without_provider_exposure_or_principal_authorship
+  - no_activation_custody_or_retention_authority
+  - fail_closed_on_unknown_policy_key_or_access_binding
+
+controlStrength: report_only

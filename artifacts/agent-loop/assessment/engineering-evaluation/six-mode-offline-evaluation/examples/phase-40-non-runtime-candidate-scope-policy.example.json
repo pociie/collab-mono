@@ -1,0 +1,59 @@
+{
+  "kind": "non-runtime-scope-policy/v1",
+  "schemaVersion": 1,
+  "policyId": "six-mode-hitl-feedback-and-improvement-phase-40",
+  "planRef": "docs/plan/agent-operation/six-mode-hitl-feedback-and-improvement/00-roadmap.md",
+  "phaseRef": "docs/plan/agent-operation/six-mode-hitl-feedback-and-improvement/phases/40-offline-candidate-improvement-and-calibration-population.md",
+  "authorityEffect": "none",
+  "acceptedInput": {
+    "commit": "ff926f1e293c6e36dd8364cc6d56f15a05affe36",
+    "tree": "8edf1c74dcd07a9d9a1e0ffd77c88ca168e47769"
+  },
+  "allowedPathPrefixes": [
+    "artifacts/agent-loop/meta/six-mode-hitl-feedback/",
+    "artifacts/agent-loop/meta/six-mode-hitl-feedback/follow-up-routing/",
+    "artifacts/agent-loop/assessment/engineering-evaluation/six-mode-offline-evaluation/",
+    "artifacts/agent-loop/assessment/agent-review/",
+    "docs/plan/agent-operation/six-mode-hitl-feedback-and-improvement/"
+  ],
+  "allowedExactPaths": [
+    "docs/plan/agent-operation/six-mode-hitl-feedback-and-improvement/phases/40-offline-candidate-improvement-and-calibration-population.md"
+  ],
+  "phasePathAllowances": {},
+  "deniedPathPrefixes": [
+    "apps/",
+    "config/",
+    "e2e/",
+    "shared/",
+    "docs/plan/agent-operation/six-mode-non-runtime-readiness-and-review-hardening/"
+  ],
+  "deniedExactPaths": [
+    "AGENTS.md",
+    "artifacts/loop-architecture/README.md",
+    "artifacts/loop-architecture/registry/loop-artifact-index.md",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "turbo.json"
+  ],
+  "prohibitedEffects": [
+    "runtime_source_mutation",
+    "prompt_ingress_integration",
+    "effective_route_change",
+    "runtime_adapter_or_persistence",
+    "provider_or_model_routing",
+    "worker_dispatch",
+    "instruction_admission_enforcement",
+    "authority_widening",
+    "runtime_hold_release",
+    "runtime_successor_activation",
+    "external_delivery",
+    "production_calibration_or_promotion"
+  ],
+  "validationPolicy": {
+    "unknownPath": "reject",
+    "deniedPath": "reject",
+    "runtimeClaim": "reject",
+    "emptyCandidate": "reject"
+  }
+}

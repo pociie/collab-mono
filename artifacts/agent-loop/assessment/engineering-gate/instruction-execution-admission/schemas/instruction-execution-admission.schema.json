@@ -1,0 +1,652 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "instruction-execution-admission.schema.json",
+  "title": "Instruction Execution Admission v1 and v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "packetId",
+    "revision",
+    "status",
+    "authorityEffect",
+    "acceptedAsEvidence",
+    "evaluationStage",
+    "instruction",
+    "mode",
+    "catalog",
+    "target",
+    "authority",
+    "plan",
+    "assignments",
+    "aggregationOwnerRef",
+    "output",
+    "completion",
+    "resources",
+    "sessionControl",
+    "evidence",
+    "integrity"
+  ],
+  "properties": {
+    "kind": {
+      "enum": ["instruction-execution-admission/v1", "instruction-execution-admission/v2"]
+    },
+    "schemaVersion": { "enum": [1, 2] },
+    "packetId": { "$ref": "#/$defs/id" },
+    "revision": { "$ref": "#/$defs/id" },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "acceptedAsEvidence": { "const": false },
+    "evaluationStage": {
+      "enum": ["pre_execution", "post_execution", "phase_transition"]
+    },
+    "instruction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["instructionId", "revision", "contentDigest"],
+      "properties": {
+        "instructionId": { "$ref": "#/$defs/id" },
+        "revision": { "$ref": "#/$defs/id" },
+        "contentDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "contextAdoption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidateRef",
+        "candidateDigest",
+        "projectionRef",
+        "projectionDigest",
+        "executionContextRef",
+        "executionContextDigest",
+        "deltaContextRef",
+        "deltaContextDigest",
+        "profileRef",
+        "selectionReceiptRef",
+        "deliveryReceiptRef",
+        "materializationReceiptRef",
+        "applicationReceiptRef",
+        "reassessmentReceiptRef",
+        "instructionLayerOrder",
+        "untrustedDataDefault",
+        "laterLayersMayWidenAuthority",
+        "currentTruthCached",
+        "runtimeAdoptionClaimed",
+        "authorityEffect"
+      ],
+      "properties": {
+        "candidateRef": { "$ref": "#/$defs/ref" },
+        "candidateDigest": { "$ref": "#/$defs/digest" },
+        "projectionRef": { "$ref": "#/$defs/ref" },
+        "projectionDigest": { "$ref": "#/$defs/digest" },
+        "executionContextRef": { "$ref": "#/$defs/ref" },
+        "executionContextDigest": { "$ref": "#/$defs/digest" },
+        "deltaContextRef": { "$ref": "#/$defs/ref" },
+        "deltaContextDigest": { "$ref": "#/$defs/digest" },
+        "profileRef": { "$ref": "#/$defs/ref" },
+        "selectionReceiptRef": { "$ref": "#/$defs/ref" },
+        "deliveryReceiptRef": { "$ref": "#/$defs/ref" },
+        "materializationReceiptRef": { "$ref": "#/$defs/ref" },
+        "applicationReceiptRef": { "$ref": "#/$defs/ref" },
+        "reassessmentReceiptRef": { "$ref": "#/$defs/ref" },
+        "instructionLayerOrder": {
+          "type": "array",
+          "minItems": 7,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "platform_framework_authority",
+              "repository_routing_and_safety",
+              "canonical_owner_rules",
+              "task_objective",
+              "role_stage_projection",
+              "tool_output_evaluation",
+              "runtime_narrowing"
+            ]
+          }
+        },
+        "untrustedDataDefault": { "const": true },
+        "laterLayersMayWidenAuthority": { "const": false },
+        "currentTruthCached": { "const": false },
+        "runtimeAdoptionClaimed": { "const": false },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "mode": {
+      "enum": [
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ]
+    },
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest"],
+      "properties": {
+        "ref": {
+          "const": "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode-operation.policy.json"
+        },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "target": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requestedTaskRootRef",
+            "observedTaskRootRef",
+            "requestedWorktreeRef",
+            "observedWorktreeRef",
+            "requestedHead",
+            "observedHead",
+            "requestedTree",
+            "observedTree",
+            "mutationIntent",
+            "writePaths"
+          ],
+          "properties": {
+            "requestedTaskRootRef": { "$ref": "#/$defs/ref" },
+            "observedTaskRootRef": { "$ref": "#/$defs/ref" },
+            "requestedWorktreeRef": { "$ref": "#/$defs/ref" },
+            "observedWorktreeRef": { "$ref": "#/$defs/ref" },
+            "requestedHead": { "$ref": "#/$defs/sha" },
+            "observedHead": { "$ref": "#/$defs/sha" },
+            "requestedTree": { "$ref": "#/$defs/sha" },
+            "observedTree": { "$ref": "#/$defs/sha" },
+            "mutationIntent": {
+              "enum": ["none", "bounded_write", "session_action"]
+            },
+            "writePaths": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/ref" }
+            }
+          }
+        }
+      ]
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "effectRequested",
+        "writerAuthority",
+        "effectAuthorityRef",
+        "capabilityEvidenceRefs",
+        "selfAttestationOnly"
+      ],
+      "properties": {
+        "effectRequested": { "type": "boolean" },
+        "writerAuthority": { "type": "boolean" },
+        "effectAuthorityRef": {
+          "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        },
+        "capabilityEvidenceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "selfAttestationOnly": { "type": "boolean" }
+      }
+    },
+    "intake": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ref", "digest", "kind", "decision"],
+          "properties": {
+            "ref": { "$ref": "#/$defs/ref" },
+            "digest": { "$ref": "#/$defs/digest" },
+            "kind": { "const": "issue-execution-intake/v2" },
+            "decision": { "const": "execute_now" }
+          }
+        }
+      ]
+    },
+    "plan": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sourcePlan",
+            "sourcePhase",
+            "canonicalState",
+            "phaseId",
+            "planRevision",
+            "phaseRevision",
+            "predecessorDisposition",
+            "checkpointRef",
+            "revisionBound",
+            "stopBound",
+            "transitionChain"
+          ],
+          "properties": {
+            "sourcePlan": { "$ref": "#/$defs/planRecord" },
+            "sourcePhase": { "$ref": "#/$defs/phaseRecord" },
+            "canonicalState": { "$ref": "#/$defs/phaseRecord" },
+            "phaseId": { "$ref": "#/$defs/id" },
+            "planRevision": { "$ref": "#/$defs/id" },
+            "phaseRevision": { "$ref": "#/$defs/id" },
+            "predecessorDisposition": {
+              "enum": ["not_applicable", "transitioned"]
+            },
+            "checkpointRef": { "$ref": "#/$defs/ref" },
+            "checkpointDigest": { "$ref": "#/$defs/digest" },
+            "revisionBound": { "type": "boolean" },
+            "stopBound": { "type": "boolean" },
+            "transitionChain": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/transition" }
+            }
+          }
+        }
+      ]
+    },
+    "assignments": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/assignment" }
+    },
+    "aggregationOwnerRef": {
+      "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractRef", "delivered", "validationRefs"],
+      "properties": {
+        "contractRef": {
+          "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        },
+        "delivered": { "type": "boolean" },
+        "validationRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "completion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["signalType", "signalObserved", "dispatchCompleted", "releaseDisposition"],
+      "properties": {
+        "signalType": {
+          "enum": ["none", "response", "result", "worker_done", "session_receipt"]
+        },
+        "signalObserved": { "type": "boolean" },
+        "signalReceiptRef": {
+          "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        },
+        "dispatchCompleted": { "type": "boolean" },
+        "assignmentReceipts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/assignmentReceipt" }
+        },
+        "releaseReceiptRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "releaseDisposition": {
+          "enum": ["not_applicable", "released", "retained", "pending", "unknown"]
+        }
+      }
+    },
+    "capabilityProbe": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ref",
+            "digest",
+            "adapterFingerprint",
+            "placement",
+            "taskAcknowledgement",
+            "outputDelivery",
+            "workerDone",
+            "dispatchClosure",
+            "resourceDisposition"
+          ],
+          "properties": {
+            "ref": { "$ref": "#/$defs/ref" },
+            "digest": { "$ref": "#/$defs/digest" },
+            "adapterFingerprint": { "$ref": "#/$defs/id" },
+            "placement": { "$ref": "#/$defs/probeState" },
+            "taskAcknowledgement": { "$ref": "#/$defs/probeState" },
+            "outputDelivery": { "$ref": "#/$defs/probeState" },
+            "workerDone": { "$ref": "#/$defs/probeState" },
+            "dispatchClosure": { "$ref": "#/$defs/probeState" },
+            "resourceDisposition": { "$ref": "#/$defs/probeState" }
+          }
+        }
+      ]
+    },
+    "runtimeConvergence": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ref", "digest", "kind", "decision"],
+          "properties": {
+            "ref": { "$ref": "#/$defs/ref" },
+            "digest": { "$ref": "#/$defs/digest" },
+            "kind": { "const": "runtime-operation-convergence-report/v2" },
+            "decision": { "enum": ["converged", "not_converged", "unknown"] }
+          }
+        }
+      ]
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "resourceRef",
+          "resourceType",
+          "settlement",
+          "retentionOwnerRef",
+          "retentionReason",
+          "wakeConditionRef"
+        ],
+        "properties": {
+          "resourceRef": { "$ref": "#/$defs/ref" },
+          "resourceType": {
+            "enum": ["task", "dispatch", "terminal", "worktree", "session", "external"]
+          },
+          "lifecycleScope": {
+            "enum": ["current_execution", "pre_existing"]
+          },
+          "assignmentRef": {
+            "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+          },
+          "settlement": {
+            "enum": ["not_applicable", "completed", "released", "retained", "pending", "unknown"]
+          },
+          "settlementReceiptRef": {
+            "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+          },
+          "retentionOwnerRef": {
+            "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+          },
+          "retentionReason": {
+            "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }]
+          },
+          "wakeConditionRef": {
+            "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+          }
+        }
+      }
+    },
+    "sessionControl": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sessionRef",
+            "action",
+            "currentRevision",
+            "expectedRevision",
+            "ownerAuthorityRef"
+          ],
+          "properties": {
+            "sessionRef": { "$ref": "#/$defs/ref" },
+            "action": {
+              "enum": [
+                "observe",
+                "pause",
+                "resume",
+                "cancel",
+                "retry",
+                "recover",
+                "transfer",
+                "archive",
+                "fork"
+              ]
+            },
+            "currentRevision": { "$ref": "#/$defs/id" },
+            "expectedRevision": { "$ref": "#/$defs/id" },
+            "ownerAuthorityRef": { "$ref": "#/$defs/ref" }
+          }
+        }
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "digest", "origin", "observedAt", "fresh"],
+        "properties": {
+          "ref": { "$ref": "#/$defs/ref" },
+          "digest": { "$ref": "#/$defs/digest" },
+          "bindingKinds": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/evidenceBindingKind" }
+          },
+          "origin": {
+            "enum": [
+              "owner_source",
+              "runtime_observation",
+              "provider_readback",
+              "validator",
+              "self_report"
+            ]
+          },
+          "observedAt": { "$ref": "#/$defs/timestamp" },
+          "fresh": { "type": "boolean" }
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["canonicalization", "packetDigest"],
+      "properties": {
+        "canonicalization": { "const": "sorted-json-without-packet-digest/v1" },
+        "packetDigest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
+    },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/#@-]*$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "sha": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "planRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest", "revision"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "revision": { "$ref": "#/$defs/id" }
+      }
+    },
+    "phaseRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest", "phaseId", "revision", "state"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "phaseId": { "$ref": "#/$defs/id" },
+        "revision": { "$ref": "#/$defs/id" },
+        "state": { "$ref": "#/$defs/phaseState" }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "digest",
+        "fromPhaseId",
+        "fromRevision",
+        "fromState",
+        "toPhaseId",
+        "toRevision",
+        "toState",
+        "snapshotDigest"
+      ],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "fromPhaseId": { "$ref": "#/$defs/id" },
+        "fromRevision": { "$ref": "#/$defs/id" },
+        "fromState": { "$ref": "#/$defs/phaseState" },
+        "toPhaseId": { "$ref": "#/$defs/id" },
+        "toRevision": { "$ref": "#/$defs/id" },
+        "toState": { "$ref": "#/$defs/phaseState" },
+        "snapshotDigest": { "$ref": "#/$defs/digest" },
+        "snapshotRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assignmentRef",
+        "taskRef",
+        "dispatchRef",
+        "role",
+        "inputAcknowledged",
+        "dependencyRefs"
+      ],
+      "properties": {
+        "assignmentRef": { "$ref": "#/$defs/ref" },
+        "taskRef": { "$ref": "#/$defs/ref" },
+        "dispatchRef": { "$ref": "#/$defs/ref" },
+        "ownerRef": { "$ref": "#/$defs/ref" },
+        "role": { "$ref": "#/$defs/id" },
+        "inputAcknowledged": { "type": "boolean" },
+        "inputTransportReceiptRef": {
+          "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        },
+        "workerTaskAcknowledgementRef": {
+          "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        },
+        "acknowledgedInstructionDigest": {
+          "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }]
+        },
+        "dependencyRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "assignmentReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assignmentRef",
+        "taskRef",
+        "dispatchRef",
+        "signalReceiptRef",
+        "dispatchCompletionReceiptRef",
+        "fallbackReceiptRef"
+      ],
+      "properties": {
+        "assignmentRef": { "$ref": "#/$defs/ref" },
+        "taskRef": { "$ref": "#/$defs/ref" },
+        "dispatchRef": { "$ref": "#/$defs/ref" },
+        "signalReceiptRef": {
+          "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        },
+        "dispatchCompletionReceiptRef": {
+          "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        },
+        "fallbackReceiptRef": {
+          "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        }
+      }
+    },
+    "phaseState": {
+      "enum": [
+        "planned",
+        "ready",
+        "executing",
+        "candidate",
+        "validating",
+        "accepted",
+        "integrated",
+        "blocked_external",
+        "replan_required",
+        "completed",
+        "superseded"
+      ]
+    },
+    "probeState": {
+      "enum": ["verified", "failed", "unknown", "not_applicable"]
+    },
+    "evidenceBindingKind": {
+      "enum": [
+        "source_plan",
+        "source_phase",
+        "canonical_phase",
+        "checkpoint",
+        "transition",
+        "transition_snapshot",
+        "intake_readiness",
+        "effect_authority",
+        "capability_read",
+        "capability_observe",
+        "capability_write",
+        "capability_session_control",
+        "assignment_owner",
+        "aggregation_owner",
+        "session_owner",
+        "retention_owner",
+        "wake_condition",
+        "validation",
+        "input_transport",
+        "task_acknowledgement",
+        "capability_probe",
+        "runtime_convergence",
+        "completion_signal",
+        "assignment_completion",
+        "dispatch_completion",
+        "fallback",
+        "release",
+        "resource_settlement"
+      ]
+    }
+  }
+}

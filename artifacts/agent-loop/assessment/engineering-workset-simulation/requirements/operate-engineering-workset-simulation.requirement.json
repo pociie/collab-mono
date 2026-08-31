@@ -1,0 +1,61 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:engineering-evaluation:operate-workset-simulation",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml",
+  "statement": "Operate one revision-bound external engineering workset simulation and emit sanitized, provider-classified, settled evidence without making the provider or benchmark an owner of reusable Artifact or Loop Architecture meaning.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-request",
+    "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:working-memory-binding",
+    "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:subject-topology-operation-receipt"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:combination-workset-plan",
+    "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:workset-unit-qualification",
+    "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:subject-topology-operation-observation",
+    "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:quality-intervention-decision",
+    "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:structure-intervention-decision",
+    "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-evidence"
+  ],
+  "acceptanceCriteria": [
+    "the runtime-private evidence root is bound to one Working Memory Loop namespace cursor retention and invalidation contract",
+    "the frozen request preserves immutable dataset task provider-task platform emulation verifier arm budget privacy and digest identities before provider execution",
+    "one operation-level case-preserving population shard plan is materialized and every lane consumes its exact digest without independently canonicalizing or repartitioning provider identities",
+    "every active claim and terminal receipt binds one exact frozen population item all unobserved items remain pending and representative or sampled outcomes never become dataset shard or population dispositions",
+    "source license revision population task environment verifier model effort budget and comparison-arm identities are frozen before outcome interpretation",
+    "the provider and current host platform pass the activated capability fences",
+    "Harbor admission is closed by Simulation Loop provider receipts rather than the Orca Git GitHub external-tool context contract",
+    "Oracle qualifies every frozen task before model-token spending",
+    "the complete six-mode by six-pattern by injected-subject-Swarm population is formed without token admission and the controller topology is excluded from the subject population",
+    "every candidate-compatible cell consumes exact native route topology-requirement topology-selection operation-capability and semantic evidence before only an eligible unit may admit tokens",
+    "protected-first observable boundaries diagnose route effort topology operation readiness and task-specific rubric state at route resolution pre-spend material topology change pre-aggregation recovery and post-execution without granting Subject-task authority",
+    "the post-execution boundary consumes rather than creates the native Work Loop Subject operation receipt and emits only a metadata observation after exact role profile packet attestation Workflow-record and settlement content validation",
+    "subject agents retain their routed roles objective and autonomous cooperation while the separate controller observes diagnoses represents resumes and evaluates structural operability",
+    "a recoverable structural gap creates at most one independently validated run-private candidate and subject execution resumes only on a changed fingerprint",
+    "baseline diagnosis candidate dissent resumed outcome remaining gaps and native-owner proposal remain separate digest-bound records",
+    "benchmark outcomes remain separate from reusable Artifact and architecture rubric outcomes",
+    "every failure retains its exact source provider platform verifier model Artifact Workflow Architecture Swarm or evaluator owner classification",
+    "tracked evidence excludes prompts transcripts hidden verifier bodies private reasoning credentials runtime handles and mutable provider state",
+    "every trial container volume credential temporary workset and provider job is terminally settled or explicitly held"
+  ],
+  "failureDispositions": [
+    "hold_for_source_license_or_population_gap",
+    "hold_for_provider_platform_or_oracle_failure",
+    "hold_for_controller_subject_identity_collapse",
+    "stop_unchanged_or_unvalidated_structure_candidate",
+    "emit_typed_simulation_evidence_gap",
+    "route_unsettled_resource_to_provider_owner"
+  ],
+  "invalidationTriggers": [
+    "source_or_license_revision_change",
+    "population_or_task_digest_change",
+    "provider_adapter_or_platform_change",
+    "environment_or_verifier_change",
+    "model_effort_instruction_or_projection_change",
+    "rubric_or_checker_change",
+    "quality_intervention_or_topology_requirement_change",
+    "resource_settlement_change"
+  ]
+}

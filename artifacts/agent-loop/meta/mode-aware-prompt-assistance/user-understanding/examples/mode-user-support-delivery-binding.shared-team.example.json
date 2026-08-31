@@ -1,0 +1,144 @@
+{
+  "kind": "mode-user-support-delivery-binding/v1",
+  "schemaVersion": 1,
+  "bindingId": "binding:user-support:release-r4",
+  "revision": "revision:release-r4:1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "taskBinding": {
+    "requestRef": "request:release-r4",
+    "objectiveRef": "objective:evaluate-release-r4",
+    "objectiveRevision": "objective-revision:4",
+    "selectedMode": "single_task",
+    "modeStateRevision": "mode-state:single-task:4"
+  },
+  "supportProjection": {
+    "ref": "mode-user-support:release-r4",
+    "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "validFrom": "2026-08-19T09:00:00+09:00",
+    "expiresAt": "2026-08-20T09:00:00+09:00"
+  },
+  "audienceContexts": [
+    {
+      "contextId": "audience-context:individual:release-owner",
+      "scope": "individual",
+      "contextRef": "user-context:release-owner:task-local",
+      "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "ownerRef": "owner:release-user-context",
+      "evidenceClass": "declared_preference",
+      "observedAt": "2026-08-19T09:00:00+09:00",
+      "expiresAt": "2026-08-20T09:00:00+09:00",
+      "selectedClaimRefs": ["claim:release-owner:compact-risk-summary"],
+      "correctionRef": "correction-route:release-owner-context",
+      "identityStored": false,
+      "representsTeam": false
+    },
+    {
+      "contextId": "audience-context:team:production-release",
+      "scope": "team",
+      "contextRef": "knowledge:team:production-release:shared-context",
+      "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "ownerRef": "owner:production-release-team-knowledge",
+      "evidenceClass": "accepted_team_convention",
+      "observedAt": "2026-08-19T09:00:00+09:00",
+      "expiresAt": "2026-08-20T09:00:00+09:00",
+      "selectedClaimRefs": ["claim:team:rollback-owner-required", "claim:team:integration-target"],
+      "correctionRef": "correction-route:production-release-team-context",
+      "identityStored": false,
+      "membershipSnapshotRef": "team-membership:production-release:2026-08-19",
+      "sharedEnvironmentRef": "engineering-environment:production-release:2026-08-19",
+      "boundedContextRefs": ["bounded-context:release-operation"],
+      "representsIndividualPreference": false,
+      "singleMemberGeneralization": false,
+      "dissentPreserved": true
+    }
+  ],
+  "consumerBindings": [
+    {
+      "consumerBindingId": "consumer-binding:default-composition",
+      "consumerRef": "consumer:default-ai-execution-control",
+      "consumerKind": "composition",
+      "purpose": "mode_reasoning",
+      "selectedSupportItemRefs": ["support-item:compact-risk-summary"],
+      "selectedAudienceContextIds": [
+        "audience-context:individual:release-owner",
+        "audience-context:team:production-release"
+      ],
+      "omittedContextRefs": ["claim:individual:identity-wide-preference"],
+      "expiresAt": "2026-08-20T09:00:00+09:00",
+      "wholeProfileDisclosed": false
+    },
+    {
+      "consumerBindingId": "consumer-binding:mode-reasoning",
+      "consumerRef": "consumer:mode-reasoning:single-task",
+      "consumerKind": "meta_loop",
+      "purpose": "mode_reasoning",
+      "selectedSupportItemRefs": [
+        "support-item:compact-risk-summary",
+        "support-item:team-release-conventions"
+      ],
+      "selectedAudienceContextIds": [
+        "audience-context:individual:release-owner",
+        "audience-context:team:production-release"
+      ],
+      "omittedContextRefs": [],
+      "expiresAt": "2026-08-20T09:00:00+09:00",
+      "wholeProfileDisclosed": false
+    },
+    {
+      "consumerBindingId": "consumer-binding:human-release-owner",
+      "consumerRef": "human-agent:production-release-owner",
+      "consumerKind": "human_agent",
+      "purpose": "human_decision_request",
+      "selectedSupportItemRefs": [
+        "support-item:compact-risk-summary",
+        "support-item:team-release-conventions"
+      ],
+      "selectedAudienceContextIds": [
+        "audience-context:individual:release-owner",
+        "audience-context:team:production-release"
+      ],
+      "omittedContextRefs": [],
+      "expiresAt": "2026-08-20T09:00:00+09:00",
+      "wholeProfileDisclosed": false
+    }
+  ],
+  "privacy": {
+    "purposeLimited": true,
+    "minimumDisclosure": true,
+    "identityStored": false,
+    "rawInteractionStored": false,
+    "secondaryUseAllowed": false
+  },
+  "rubricBinding": {
+    "ref": "artifacts/agent-loop/meta/mode-aware-prompt-assistance/user-understanding/vocabularies/user-understanding-delivery-rubric-policy.json",
+    "digest": "sha256:c2f22fcb05902e8bdc6a3d0e5d41b36d3b106dd8d4e525d688a67e2c8ff54734",
+    "checkpointIds": [
+      "projection_admission",
+      "pre_consumer_delivery",
+      "semantic_acknowledgement",
+      "response_and_correction",
+      "post_outcome_join"
+    ],
+    "aggregateScoreAllowed": false
+  },
+  "invalidation": {
+    "triggerIds": [
+      "user_correction",
+      "user_withdrawal",
+      "objective_revision_change",
+      "mode_state_revision_change",
+      "support_projection_digest_change",
+      "audience_context_digest_change",
+      "consumer_change",
+      "bounded_context_change",
+      "team_membership_snapshot_change",
+      "expiry"
+    ],
+    "disposition": "supersede_and_rebind_affected_consumers"
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:b8ddbd1bb36513c56fa5b0dbccb978edc386b2ba6f6e3a05c6383bb754214f34"
+  }
+}

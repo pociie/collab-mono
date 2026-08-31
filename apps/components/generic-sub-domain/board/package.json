@@ -25,6 +25,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --exclude 'dist/**'",
     "test:coverage": "vitest run --coverage --exclude 'dist/**'",
+    "coverage": "npm run test:coverage",
     "lint": "eslint .",
     "format:check": "prettier --check ."
   },

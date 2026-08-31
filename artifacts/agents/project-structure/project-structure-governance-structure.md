@@ -38,7 +38,7 @@ current repository state.
 
 Project-structure profiles are project-level role candidates. A selected loop
 must resolve them through its `agentComposition` declaration, the common
-[binding contract](../../loop-architecture/package/agent-composition-binding-contract.md),
+[binding contract](../spec/agent-composition-binding-contract.md),
 and the project [authority map](../agent-authority-map.json). The loop binding,
 not a profile name, determines bounded ownership, validator independence,
 delegation and integration. `.collab/memory` then records the concrete worker
@@ -182,20 +182,20 @@ Reusable role profiles:
 - [governance-fitness-reviewer](./agents/governance-fitness-reviewer.yaml)
 - [validation-coordinator](./agents/validation-coordinator.yaml)
 
-Common loop architecture references are outside this directory but part of the
-artifact set:
+Common governance and composition references are outside this directory but
+part of the artifact set:
 
-- [Loop Governance](../../loop-architecture/core/loop-governance.md)
-- [Loop Execution Guardrails](../../loop-architecture/core/loop-execution-guardrails.md)
-- [Loop Composition Guide](../../loop-architecture/core/loop-composition-guide.md)
-- [Source Control Governance](../../loop-architecture/core/source-control-governance.md)
-- [Branch Operation Governance](../../loop-architecture/core/branch-operation-governance.md)
-- [Loop Package Standard](../../loop-architecture/package/loop-package-standard.md)
-- [Loop Context Contract](../../loop-architecture/package/loop-context-contract.md)
-- [Loop Fitness Checks](../../loop-architecture/package/loop-fitness-checks.md)
-- [Context Documentation Governance](../../loop-architecture/package/context-documentation-governance.md)
-- [Agent Composition Governance](../../loop-architecture/core/agent-composition-governance.md)
-- [Agent Role Profile Contract](../../loop-architecture/package/agent-role-profile-contract.md)
+- [Loop Governance Management](../../agent-loop/management/loop-governance-management/governance.md)
+- [Governance-Managed Loop Inspection Workflow](../../workflows/loop-assurance/governance-managed-loop-inspection/README.md)
+- [Loop Composition Guide](../../agent-loop/work/workflow-pattern-execution/skill/loop-operation/references/loop-composition-guide.md)
+- [Source Control Governance](../../agent-loop/work/shared-worktree-coordination/source-control-governance.md)
+- [Branch Operation Governance](../../agent-loop/work/shared-worktree-coordination/branch-operation-governance.md)
+- [Loop Package Standard](../../agent-loop/spec/legacy-loop-package-standard.md)
+- [Loop Context Contract](../../agent-loop/spec/loop-context-contract.md)
+- [Loop Fitness Checks](../../agent-loop/spec/loop-fitness-checks.md)
+- [Context Documentation Governance](../../agent-loop/execution-preparation/context-resolution/context-documentation-governance.md)
+- [Agent Composition Governance](../spec/agent-composition-governance.md)
+- [Reusable Agent Artifact Specification](../spec/README.md)
 
 Agent-operation support is available when a project-structure loop needs context
 curation, slice planning, skill routing, or incremental execution:

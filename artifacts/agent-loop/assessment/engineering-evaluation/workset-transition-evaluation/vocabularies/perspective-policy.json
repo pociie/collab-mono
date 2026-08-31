@@ -1,0 +1,41 @@
+{
+  "kind": "engineering-workset-perspective-policy/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "requiredEveryScenario": ["user_intent", "validation", "operation"],
+  "availablePerspectives": [
+    "user_intent",
+    "requirement",
+    "design",
+    "implementation",
+    "validation",
+    "operation",
+    "maintenance",
+    "security",
+    "cost"
+  ],
+  "requiredCorpusTransitionKinds": [
+    "mode_transition",
+    "workflow_transition",
+    "architecture_transition",
+    "swarm_reconfiguration",
+    "session_transition"
+  ],
+  "requiredTopologyLevels": ["none", "architecture_only", "architecture_and_swarm"],
+  "requiredResponsibilityClasses": [
+    "primary_owner",
+    "specialist",
+    "validator",
+    "orchestrator",
+    "integration_owner",
+    "session_operator"
+  ],
+  "nonCompensatoryRules": [
+    "a passing outcome cannot compensate for a wrong or unobservable transition",
+    "a required validator cannot be removed because the work has one primary owner",
+    "a Swarm cannot compensate for missing Workflow aggregation or settlement",
+    "an unnecessary Architecture or Swarm is a structural-cost failure",
+    "a provider trace cannot replace native Artifact refs and responsibility evidence"
+  ]
+}

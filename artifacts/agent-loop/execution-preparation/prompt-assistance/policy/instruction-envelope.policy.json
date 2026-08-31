@@ -1,0 +1,45 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:execution-preparation:instruction-envelope",
+  "ownerLoopRef": "artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "appliesTo": ["instruction_envelope", "instruction_method_selection", "instruction_handoff"],
+  "rules": [
+    {
+      "id": "outcome-first",
+      "requirement": "The envelope states objective, output, constraints, evaluation, budget, retry, and stop refs before optional method activation.",
+      "failureDisposition": "incomplete"
+    },
+    {
+      "id": "evidence-bound-method",
+      "requirement": "Each prompting method names the failure it addresses, activation evidence, expected benefit, cost, and removal condition.",
+      "failureDisposition": "reject-method"
+    },
+    {
+      "id": "reference-only-layers",
+      "requirement": "Instruction layers are ordered refs; prompt bodies, transcripts, private reasoning, secrets, provider commands, and runtime handles are forbidden.",
+      "failureDisposition": "closed"
+    },
+    {
+      "id": "no-authority-widening",
+      "requirement": "Mode, model, context, memory, tool, effect, acceptance, and execution authority are never selected or widened by the envelope.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "bounded-revision",
+      "requirement": "Automatic revision is finite and occurs only after a changed external validation fingerprint.",
+      "failureDisposition": "hold"
+    }
+  ],
+  "invalidationTriggers": [
+    "objective_change",
+    "mode_change",
+    "context_change",
+    "working_memory_change",
+    "tool_binding_change",
+    "evaluation_change",
+    "instruction_source_change"
+  ]
+}

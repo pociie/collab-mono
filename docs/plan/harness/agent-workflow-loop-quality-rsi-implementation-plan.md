@@ -23,9 +23,9 @@ user request
 ## Source Evidence
 
 - [Loop Architecture](../../artifacts/loop-architecture/README.md)
-- [Loop Governance](../../artifacts/loop-architecture/core/loop-governance.md)
-- [Loop Composition Guide](../../artifacts/loop-architecture/core/loop-composition-guide.md)
-- [Loop Execution Guardrails](../../artifacts/loop-architecture/core/loop-execution-guardrails.md)
+- [Loop Governance](../../../artifacts/loop-architecture/core/loop-governance.md)
+- [Loop Composition Guide](../../../artifacts/loop-architecture/core/loop-composition-guide.md)
+- [Loop Execution Guardrails](../../../artifacts/loop-architecture/core/loop-execution-guardrails.md)
 - [Pre Route Agent Workflow Framework Reference](./pre-route-agent-workflow-framework-reference.md)
 - [Chat AI Response Flow Reference](./chat-ai-response-flow-reference.md)
 - [Route Workflow Expectation Slice](./route-workflow-expectation-slice.md)
@@ -61,13 +61,13 @@ user request
 
 ## Current Findings
 
-| Finding | Impact | Required Response |
-|---|---|---|
-| `conversation` governance가 `allowed`와 `blockedReason`을 만들 수 있지만 route contract에 보존되지 않는다. | 정책상 차단과 승인/컨텍스트 요청이 gateway에서 같은 projection 계층으로 섞일 수 있다. | route contract에 governance outcome을 추가하고 read-model compatibility를 검증한다. |
-| `chat-gateway` runtime route가 `status_query`, `workspace_edit_plan`, `model_response`로 축약된다. | `workflow_management`, `agent_configuration`, `failure_recovery`, `context_request`, `approval_flow` 의미가 실행 분기에서 약해진다. | route-specific answer target을 확장하거나 interruption/negotiation path를 명시한다. |
-| `agent-runtime` phase architecture selection이 planning evidence로는 존재하지만 실행 제약으로는 제한적이다. | loop/phase architecture가 품질 개선 설명에는 쓰이지만 runtime readiness와 RSI 판단에 충분히 연결되지 않는다. | planning-only boundary를 유지하면서 phase aggregation, quality signal, improvement proposal로 연결한다. |
-| 품질 관찰이 route governance status, repeated stop condition, validation evidence gap을 일관된 RSI 입력으로 묶지 못한다. | 반복 문제를 개선 proposal로 만들기 어렵다. | observation schema와 recommendation policy를 확장한다. |
-| loop skill package refs가 planning hint로 쓰이지만 source evidence discovery와 lifecycle hardening 경계가 더 명확해야 한다. | skill reference가 hidden runtime permission처럼 오해될 수 있다. | `planning_only_no_runtime_permission`과 approval gate를 observation/proposal에 보존한다. |
+| Finding                                                                                                                     | Impact                                                                                                                              | Required Response                                                                                       |
+| --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `conversation` governance가 `allowed`와 `blockedReason`을 만들 수 있지만 route contract에 보존되지 않는다.                  | 정책상 차단과 승인/컨텍스트 요청이 gateway에서 같은 projection 계층으로 섞일 수 있다.                                               | route contract에 governance outcome을 추가하고 read-model compatibility를 검증한다.                     |
+| `chat-gateway` runtime route가 `status_query`, `workspace_edit_plan`, `model_response`로 축약된다.                          | `workflow_management`, `agent_configuration`, `failure_recovery`, `context_request`, `approval_flow` 의미가 실행 분기에서 약해진다. | route-specific answer target을 확장하거나 interruption/negotiation path를 명시한다.                     |
+| `agent-runtime` phase architecture selection이 planning evidence로는 존재하지만 실행 제약으로는 제한적이다.                 | loop/phase architecture가 품질 개선 설명에는 쓰이지만 runtime readiness와 RSI 판단에 충분히 연결되지 않는다.                        | planning-only boundary를 유지하면서 phase aggregation, quality signal, improvement proposal로 연결한다. |
+| 품질 관찰이 route governance status, repeated stop condition, validation evidence gap을 일관된 RSI 입력으로 묶지 못한다.    | 반복 문제를 개선 proposal로 만들기 어렵다.                                                                                          | observation schema와 recommendation policy를 확장한다.                                                  |
+| loop skill package refs가 planning hint로 쓰이지만 source evidence discovery와 lifecycle hardening 경계가 더 명확해야 한다. | skill reference가 hidden runtime permission처럼 오해될 수 있다.                                                                     | `planning_only_no_runtime_permission`과 approval gate를 observation/proposal에 보존한다.                |
 
 ## Target Contract
 
@@ -80,12 +80,7 @@ Candidate shape:
 ```ts
 interface RouteGovernanceOutcome {
   readonly allowed: boolean;
-  readonly status:
-    | 'ready'
-    | 'needs_context'
-    | 'needs_approval'
-    | 'review_required'
-    | 'blocked';
+  readonly status: 'ready' | 'needs_context' | 'needs_approval' | 'review_required' | 'blocked';
   readonly blockedReason?: string;
   readonly stopCondition?: string;
   readonly requiredActions: readonly string[];
@@ -118,13 +113,13 @@ blocked
 
 Required behavior:
 
-| Status | Gateway Behavior |
-|---|---|
-| `ready` | Continue to runtime material readiness and route execution preparation. |
-| `needs_context` | Publish or record clarification/context request negotiation; do not start model execution as if ready. |
-| `needs_approval` | Move into approval or permission gate flow. |
-| `review_required` | Keep report-only review or human decision path; do not silently execute. |
-| `blocked` | Publish structured interruption or failure response with stop condition; do not run runtime driver. |
+| Status            | Gateway Behavior                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------ |
+| `ready`           | Continue to runtime material readiness and route execution preparation.                                |
+| `needs_context`   | Publish or record clarification/context request negotiation; do not start model execution as if ready. |
+| `needs_approval`  | Move into approval or permission gate flow.                                                            |
+| `review_required` | Keep report-only review or human decision path; do not silently execute.                               |
+| `blocked`         | Publish structured interruption or failure response with stop condition; do not run runtime driver.    |
 
 ### Runtime Route Vocabulary
 
@@ -146,13 +141,13 @@ type PromptRuntimeRoute =
 
 Candidate answer target expansion:
 
-| Conversation route | Target |
-|---|---|
-| `context_request` | `context_negotiation` |
-| `approval_flow` | `approval_resolution` |
+| Conversation route    | Target                         |
+| --------------------- | ------------------------------ |
+| `context_request`     | `context_negotiation`          |
+| `approval_flow`       | `approval_resolution`          |
 | `agent_configuration` | `agent_configuration_proposal` |
-| `workflow_management` | `workflow_control_response` |
-| `failure_recovery` | `failure_recovery_response` |
+| `workflow_management` | `workflow_control_response`    |
+| `failure_recovery`    | `failure_recovery_response`    |
 
 The first implementation may keep public socket payloads unchanged by publishing these as diagnostic trace or existing reply/error channels.
 
@@ -172,14 +167,14 @@ source evidence
 
 ### Architecture Patterns
 
-| Evidence Signal | Primary Pattern | When To Use |
-|---|---|---|
-| Ordered dependency handoff | `pipeline` | Route governance must be resolved before runtime readiness or execution. |
-| Independent checks across modules | `fan_out_fan_in` | `conversation`, `chat-gateway`, and `agent-runtime` can be reviewed in parallel with bounded findings. |
-| Capability-specific selection | `expert_pool` | Runtime capability, context sufficiency, tool policy, or quality profile needs specialist interpretation. |
-| Produce, validate, revise | `generator_validator` | Contract shape, projection, or observation schema needs a validator before acceptance. |
-| Dynamic worker assignment | `supervisor` | Later hardening may assign bounded workers, but this plan keeps it planning-only. |
-| Multi-level ownership | `hierarchical_delegation` | Use only if each module has a separate owner synthesis path. |
+| Evidence Signal                   | Primary Pattern           | When To Use                                                                                               |
+| --------------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Ordered dependency handoff        | `pipeline`                | Route governance must be resolved before runtime readiness or execution.                                  |
+| Independent checks across modules | `fan_out_fan_in`          | `conversation`, `chat-gateway`, and `agent-runtime` can be reviewed in parallel with bounded findings.    |
+| Capability-specific selection     | `expert_pool`             | Runtime capability, context sufficiency, tool policy, or quality profile needs specialist interpretation. |
+| Produce, validate, revise         | `generator_validator`     | Contract shape, projection, or observation schema needs a validator before acceptance.                    |
+| Dynamic worker assignment         | `supervisor`              | Later hardening may assign bounded workers, but this plan keeps it planning-only.                         |
+| Multi-level ownership             | `hierarchical_delegation` | Use only if each module has a separate owner synthesis path.                                              |
 
 ### Recommended Workflow For This Plan
 
@@ -208,13 +203,13 @@ Parallel review is appropriate after each pipeline slice has a clear artifact co
 
 ### Parallel Role Contracts
 
-| Role | Owner Lens | Output Contract |
-|---|---|---|
-| `conversation_route_policy_reviewer` | `conversation` | Route governance outcome, route contract/read-model compatibility, policy downgrade/blocked tests. |
-| `gateway_execution_gate_reviewer` | `chat-gateway` | Prompt route projection, pre-execution interruption, answer target mapping, no route meaning recalculation. |
-| `runtime_phase_architecture_reviewer` | `agent-runtime` | Dynamic workflow planning, phase aggregation, readiness evidence, no hard gate before lifecycle hardening. |
-| `quality_rsi_reviewer` | cross-module observation | Observation schema, quality profile input, proposal safety, approval and rollback path. |
-| `synthesis_validator` | plan owner | Accepted findings, rejected findings, next slice, validation commands, stop conditions. |
+| Role                                  | Owner Lens               | Output Contract                                                                                             |
+| ------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `conversation_route_policy_reviewer`  | `conversation`           | Route governance outcome, route contract/read-model compatibility, policy downgrade/blocked tests.          |
+| `gateway_execution_gate_reviewer`     | `chat-gateway`           | Prompt route projection, pre-execution interruption, answer target mapping, no route meaning recalculation. |
+| `runtime_phase_architecture_reviewer` | `agent-runtime`          | Dynamic workflow planning, phase aggregation, readiness evidence, no hard gate before lifecycle hardening.  |
+| `quality_rsi_reviewer`                | cross-module observation | Observation schema, quality profile input, proposal safety, approval and rollback path.                     |
+| `synthesis_validator`                 | plan owner               | Accepted findings, rejected findings, next slice, validation commands, stop conditions.                     |
 
 Communication policy:
 
@@ -229,13 +224,13 @@ Communication policy:
 
 ### Control States
 
-| State | Meaning | Required Owner Action |
-|---|---|---|
-| `ready` | 필요한 route governance, context, approval, runtime readiness evidence가 충족됨. | 다음 실행 단계로 진행한다. |
-| `needs_context` | 필요한 파일, 문서, 이전 실행 결과, task state, 또는 사용자 설명이 부족함. | `chat-gateway`가 context request 또는 coordination material을 만들고 실행을 멈춘다. |
-| `needs_approval` | workspace edit, agent configuration, external tool, high-risk action, 또는 hardening 승인이 필요함. | `chat-gateway`가 approval request를 만들고 승인 settlement 전에는 runtime driver를 시작하지 않는다. |
-| `review_required` | report-only finding, reviewer disagreement, ownership 불명확, validation gap, 또는 hard gate 승격 후보가 있음. | reviewer/human decision material을 만들고 broad retry 대신 targeted question으로 좁힌다. |
-| `blocked` | policy, boundary, budget, repeated fingerprint, validation failure, 또는 tool grant conflict 때문에 진행할 수 없음. | structured stop/interruption을 기록하고, 재개 조건 또는 model-change proposal을 요구한다. |
+| State             | Meaning                                                                                                             | Required Owner Action                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `ready`           | 필요한 route governance, context, approval, runtime readiness evidence가 충족됨.                                    | 다음 실행 단계로 진행한다.                                                                          |
+| `needs_context`   | 필요한 파일, 문서, 이전 실행 결과, task state, 또는 사용자 설명이 부족함.                                           | `chat-gateway`가 context request 또는 coordination material을 만들고 실행을 멈춘다.                 |
+| `needs_approval`  | workspace edit, agent configuration, external tool, high-risk action, 또는 hardening 승인이 필요함.                 | `chat-gateway`가 approval request를 만들고 승인 settlement 전에는 runtime driver를 시작하지 않는다. |
+| `review_required` | report-only finding, reviewer disagreement, ownership 불명확, validation gap, 또는 hard gate 승격 후보가 있음.      | reviewer/human decision material을 만들고 broad retry 대신 targeted question으로 좁힌다.            |
+| `blocked`         | policy, boundary, budget, repeated fingerprint, validation failure, 또는 tool grant conflict 때문에 진행할 수 없음. | structured stop/interruption을 기록하고, 재개 조건 또는 model-change proposal을 요구한다.           |
 
 ### Stop And Ask Conditions
 
@@ -450,15 +445,15 @@ observe
 
 Initial proposal types:
 
-| Proposal Type | Auto Apply? | Approval |
-|---|---:|---|
-| required context strengthening | no | required |
-| route policy default lowering | no | required |
-| workflow topology recommendation | no | required |
-| validation depth recommendation | no | required |
-| loop skill package recommendation | no | required |
-| observation schema/report improvement | maybe after hardening | required first |
-| public payload or runtime hard gate | no | lifecycle hardening required |
+| Proposal Type                         |           Auto Apply? | Approval                     |
+| ------------------------------------- | --------------------: | ---------------------------- |
+| required context strengthening        |                    no | required                     |
+| route policy default lowering         |                    no | required                     |
+| workflow topology recommendation      |                    no | required                     |
+| validation depth recommendation       |                    no | required                     |
+| loop skill package recommendation     |                    no | required                     |
+| observation schema/report improvement | maybe after hardening | required first               |
+| public payload or runtime hard gate   |                    no | lifecycle hardening required |
 
 Acceptance:
 
@@ -493,16 +488,16 @@ Disallowed:
 
 ## Validation Matrix
 
-| Slice | Required Validation |
-|---|---|
-| Route governance contract | `conversation` route contract, governance, read-model tests; typecheck when available. |
-| Gateway pre-execution gate | prompt-run route projection, route execution preparation, interruption, and answering tests. |
-| Runtime route vocabulary | gateway route mapping and answer target tests; socket envelope parity check if trace output changes. |
-| Runtime phase architecture | `agent-runtime` dynamic workflow planning and runtime preparation trace tests. |
-| Quality observation | run-quality observation/projection/snapshot tests. |
-| RSI proposal | quality recommendation, proposal acceptance/dismissal, no-auto-apply guard tests. |
+| Slice                      | Required Validation                                                                                                                                             |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Route governance contract  | `conversation` route contract, governance, read-model tests; typecheck when available.                                                                          |
+| Gateway pre-execution gate | prompt-run route projection, route execution preparation, interruption, and answering tests.                                                                    |
+| Runtime route vocabulary   | gateway route mapping and answer target tests; socket envelope parity check if trace output changes.                                                            |
+| Runtime phase architecture | `agent-runtime` dynamic workflow planning and runtime preparation trace tests.                                                                                  |
+| Quality observation        | run-quality observation/projection/snapshot tests.                                                                                                              |
+| RSI proposal               | quality recommendation, proposal acceptance/dismissal, no-auto-apply guard tests.                                                                               |
 | Harness operation controls | route governance blocked/review tests, pre-execution interruption tests, phase interruption/resume material tests, lifecycle repeated-fingerprint/budget tests. |
-| Documentation | loop link check and package/architecture report-only checks. |
+| Documentation              | loop link check and package/architecture report-only checks.                                                                                                    |
 
 Suggested commands:
 

@@ -26,8 +26,8 @@ role:
     - ../../evidence-governance/references/representative-collection-operation.md
     - ../../../knowledge/governance/ai-data-literacy-and-representative-cohort-data-governance.md
     - ../../../knowledge/architecture/personalized-rubric-preference-evidence-and-robust-optimization.md
-    - ../../../loop-architecture/package/engineering-calibration-readiness-contract/README.md
-    - ../../../loop-architecture/package/successor-activation-contract/README.md
+    - ../../../agent-loop/assessment/engineering-calibration/contract.md
+    - ../../../agent-loop/work/successor-activation/contract.md
   stop_conditions:
     - collection authorization, consent, validity, allowlist or custody is absent, expired or revoked
     - the participant is unavailable or a required response is missing

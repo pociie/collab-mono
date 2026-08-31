@@ -3,8 +3,11 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { cicdLocalPaths, cicdManifests } from '../../script-paths.mjs';
 import { parseOptions, readEnvFile } from '../local-smoke/local-service-common.mjs';
+
+const DEFAULT_WOODPECKER_ENV = 'config/cicd/woodpecker/woodpecker.env';
+const REPOSITORY_SECRET_MANIFEST =
+  'config/cicd/secrets/woodpecker.repository-secrets.manifest.json';
 
 function commandPath(command) {
   const result = spawnSync('sh', ['-lc', `command -v ${command}`], {
@@ -99,7 +102,7 @@ async function finish({ findings, strict, outputJson, reportPath, envFile, repoF
 }
 
 const options = parseOptions(process.argv.slice(2));
-const envFile = options.woodpecker_env || options.env_file || cicdLocalPaths.woodpeckerEnv;
+const envFile = options.woodpecker_env || options.env_file || DEFAULT_WOODPECKER_ENV;
 const strict = Boolean(options.strict);
 const outputJson = Boolean(options.json);
 const reportPath = options.report_path;
@@ -109,7 +112,7 @@ const envFileExists = existsSync(envFile);
 const fileEnv = envFileExists ? await readEnvFile(envFile) : {};
 const env = { ...fileEnv, ...process.env };
 const envSource = envFileExists ? `${envFile} + process.env` : 'process.env';
-const secretManifestPath = cicdManifests.woodpeckerRepositorySecrets;
+const secretManifestPath = REPOSITORY_SECRET_MANIFEST;
 const secretManifest = existsSync(secretManifestPath)
   ? JSON.parse(readFileSync(secretManifestPath, 'utf8'))
   : {};
@@ -169,7 +172,7 @@ if (!token) {
       : [
           'Log in to the Woodpecker UI after GitHub OAuth setup.',
           'Create or copy a Woodpecker user token.',
-          `Run: node config/cicd/scripts/woodpecker/verify-woodpecker-repository.mjs --env-file ${cicdLocalPaths.woodpeckerEnv} --repo owner/name`,
+          `Run: node config/cicd/scripts/woodpecker/verify-woodpecker-repository.mjs --env-file ${DEFAULT_WOODPECKER_ENV} --repo owner/name`,
         ],
   );
   await finish({ findings, strict, outputJson, reportPath, envFile: envSource, repoFullName });

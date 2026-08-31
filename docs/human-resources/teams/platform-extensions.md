@@ -17,7 +17,7 @@ with a tool.
 - `apps/components/generic-sub-domain/plugin-catalog/README.md`
 - `apps/components/supporting-domain/tool-runtime/README.md`
 - `apps/agent/collab-agent-mcp/README.md`
-- `artifacts/loop-architecture/package/tool-adapter-contract/README.md`
+- `artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md`
 
 ## Vocabulary And Invariant Cues
 

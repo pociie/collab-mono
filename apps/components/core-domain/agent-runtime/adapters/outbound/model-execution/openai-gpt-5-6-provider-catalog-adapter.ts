@@ -313,7 +313,8 @@ export const OPENAI_GPT_5_6_PROVIDER_CATALOG_SNAPSHOT = deepFreeze({
   schemaVersion: 1,
   catalogVersion: 1,
   status: 'report_only',
-  contractRef: 'artifacts/loop-architecture/package/model-execution-cost-policy-contract.md',
+  contractRef:
+    'artifacts/agent-loop/execution-preparation/tool-capability-resolution/policy/model-execution-cost.policy.md',
   catalogRef: OPENAI_GPT_5_6_CATALOG_REF,
   pricingSnapshotRef: OPENAI_GPT_5_6_PRICING_SNAPSHOT_REF,
   providerId: 'openai',

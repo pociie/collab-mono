@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "requestRevision",
+    "resolutionStage",
+    "selectedMode",
+    "status",
+    "candidateDisposition",
+    "promotionDisposition",
+    "residualGapIds",
+    "selectedReusableArtifactRefs",
+    "selectedReusableArtifactBindings",
+    "selectedDynamicArtifacts",
+    "remainingGapIds",
+    "rejectedDynamicCandidates",
+    "dynamicCompositionEvaluationEligible",
+    "nativeTopologyEvidenceDisposition",
+    "nativeTopologyReceiptBinding",
+    "automaticPromotion",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "dynamic-artifact-composition-resolution-decision/v1" },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "selectedMode": {
+      "enum": [
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ]
+    },
+    "resolutionStage": { "enum": ["candidate_admission", "post_operation_evaluation"] },
+    "status": { "enum": ["no_dynamic_required", "selected", "require_context"] },
+    "candidateDisposition": {
+      "enum": ["not_required", "eligible_for_subject_operation", "require_context"]
+    },
+    "promotionDisposition": {
+      "enum": [
+        "not_applicable",
+        "awaiting_native_topology_receipt",
+        "eligible_for_owner_evaluation",
+        "blocked_uncovered_gap"
+      ]
+    },
+    "residualGapIds": { "$ref": "#/$defs/refs" },
+    "selectedReusableArtifactRefs": { "$ref": "#/$defs/refs" },
+    "selectedReusableArtifactBindings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/reusableBinding" }
+    },
+    "selectedDynamicArtifacts": { "type": "array", "items": { "$ref": "#/$defs/dynamicBinding" } },
+    "remainingGapIds": { "$ref": "#/$defs/refs" },
+    "rejectedDynamicCandidates": { "type": "array", "items": { "$ref": "#/$defs/rejection" } },
+    "dynamicCompositionEvaluationEligible": { "type": "boolean" },
+    "nativeTopologyEvidenceDisposition": {
+      "enum": [
+        "not_required_not_claimed",
+        "awaiting_post_operation_receipt",
+        "separately_bound_not_inferred"
+      ]
+    },
+    "nativeTopologyReceiptBinding": {
+      "oneOf": [{ "$ref": "#/$defs/receiptBinding" }, { "type": "null" }]
+    },
+    "automaticPromotion": { "const": false },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "refs": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "reusableBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactRef", "digest", "coveredGapIds"],
+      "properties": {
+        "artifactRef": { "type": "string", "minLength": 1 },
+        "digest": { "$ref": "#/$defs/digest" },
+        "coveredGapIds": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "dynamicBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifactRef",
+        "digest",
+        "artifactKind",
+        "coveredGapIds",
+        "componentRefs",
+        "validationEvidenceRefs",
+        "operationEvidenceContractRef",
+        "validityWindowRef",
+        "expiryConditionRefs",
+        "invalidationConditionRefs",
+        "fallbackRef",
+        "topologyBearing"
+      ],
+      "properties": {
+        "artifactRef": { "type": "string", "pattern": "^\\.collab/artifacts/" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "artifactKind": { "type": "string", "minLength": 1 },
+        "coveredGapIds": { "$ref": "#/$defs/refs" },
+        "componentRefs": { "$ref": "#/$defs/refs" },
+        "validationEvidenceRefs": { "$ref": "#/$defs/refs" },
+        "operationEvidenceContractRef": { "type": "string", "minLength": 1 },
+        "validityWindowRef": { "type": "string", "minLength": 1 },
+        "expiryConditionRefs": { "$ref": "#/$defs/refs" },
+        "invalidationConditionRefs": { "$ref": "#/$defs/refs" },
+        "fallbackRef": { "type": "string", "minLength": 1 },
+        "topologyBearing": { "type": "boolean" }
+      }
+    },
+    "rejection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactRef", "reasonCodes"],
+      "properties": {
+        "artifactRef": { "type": "string", "minLength": 1 },
+        "reasonCodes": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "receiptBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["receiptRef", "digest"],
+      "properties": {
+        "receiptRef": { "type": "string", "minLength": 1 },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}

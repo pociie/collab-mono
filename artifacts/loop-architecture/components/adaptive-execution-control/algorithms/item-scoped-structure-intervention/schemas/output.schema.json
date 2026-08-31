@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "item-scoped-structure-intervention-output.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "requestRevision",
+    "claimIdentityDigest",
+    "laneId",
+    "queueRevision",
+    "status",
+    "nextAction",
+    "effectiveScope",
+    "scopeEscalationAdmitted",
+    "targetGapClasses",
+    "residualGapClasses",
+    "candidateRef",
+    "candidateDigest",
+    "changedStructureFingerprint",
+    "diagnosticCodes",
+    "currentClaimFrozen",
+    "trackedSourceMutationAllowed",
+    "privateReasoningRequired",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "item-scoped-structure-intervention-decision/v1" },
+    "schemaVersion": { "const": 1 },
+    "requestRevision": { "type": "string" },
+    "claimIdentityDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "laneId": { "type": "string" },
+    "queueRevision": { "type": "string" },
+    "status": {
+      "enum": [
+        "continue",
+        "retry",
+        "propose",
+        "validate",
+        "require_context",
+        "acknowledge",
+        "resume",
+        "hold"
+      ]
+    },
+    "nextAction": { "type": "string" },
+    "effectiveScope": { "enum": ["item", "lane", "population"] },
+    "scopeEscalationAdmitted": { "type": "boolean" },
+    "targetGapClasses": { "type": "array", "items": { "type": "string" } },
+    "residualGapClasses": { "type": "array", "items": { "type": "string" } },
+    "candidateRef": { "type": ["string", "null"] },
+    "candidateDigest": { "type": ["string", "null"] },
+    "changedStructureFingerprint": { "type": ["string", "null"] },
+    "diagnosticCodes": { "type": "array", "items": { "type": "string" } },
+    "currentClaimFrozen": { "const": true },
+    "trackedSourceMutationAllowed": { "const": false },
+    "privateReasoningRequired": { "const": false },
+    "authorityEffect": { "const": "none" }
+  }
+}

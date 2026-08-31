@@ -2,6 +2,9 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { evaluateCoverageThresholdConfiguration } from '../../pipeline/coverage-threshold-policy.mjs';
+import { ciPipeline, taskById } from '../../pipeline/definition.mjs';
+import { verificationAction, verificationCommand } from '../core/verification-operation.mjs';
 import { parseOptions } from '../local-smoke/local-service-common.mjs';
 
 function add(findings, status, id, message, evidence = []) {
@@ -27,21 +30,7 @@ async function readTextIfExists(filePath) {
 }
 
 function hasCoverageCommand(pkg) {
-  return Boolean(
-    pkg.scripts?.['test:coverage'] ||
-    pkg.scripts?.coverage ||
-    /\b--coverage\b/.test(pkg.scripts?.test ?? ''),
-  );
-}
-
-function hasCoverageThreshold(text) {
-  if (!text) return false;
-  const normalized = text.replace(/\s+/g, ' ');
-  return (
-    /coverage\s*[:=]\s*[{(]/.test(normalized) &&
-    /thresholds\s*[:=]\s*[{(]/.test(normalized) &&
-    /\b(?:lines|statements|functions|branches)\s*:\s*(?:8\d|9\d|100)\b/.test(normalized)
-  );
+  return Boolean(pkg.scripts?.coverage);
 }
 
 function workspacePackagePaths(rootPackage) {
@@ -81,7 +70,7 @@ for (const packagePath of packagePaths) {
     name: pkg.name ?? path.relative(process.cwd(), packageDir),
     packageDir: path.relative(process.cwd(), packageDir),
     hasCoverageCommand: hasCoverageCommand(pkg),
-    hasThreshold: configTexts.some(hasCoverageThreshold),
+    hasThreshold: configTexts.some(text => evaluateCoverageThresholdConfiguration(text).satisfied),
   });
 }
 
@@ -98,13 +87,22 @@ add(
 const missingCoverageScripts = vitestPackages.filter(pkg => !pkg.hasCoverageCommand);
 const missingThresholds = vitestPackages.filter(pkg => !pkg.hasThreshold);
 const missingTurboCoverageTask = !turboJson?.tasks?.coverage;
-const expectedWoodpeckerCoverageCommand =
-  'node config/cicd/scripts/reports/audit-test-coverage-readiness.mjs --require-coverage-gate --strict';
+const expectedWoodpeckerCoverageCommand = 'node config/cicd/scripts/pipeline/run-task.mjs coverage';
+const coverageTask = taskById('coverage');
+const coverageAction = verificationAction('coverage');
+const coverageWorkspaceStep = coverageAction.steps.find(step => step.kind === 'workspace-tasks');
+const coverageReadinessStep = coverageAction.steps.find(step => step.kind === 'process');
+const expectedCoverageTaskCommand = verificationCommand('coverage').join(' ');
+const woodpeckerPipelineText = await readTextIfExists(ciPipeline.workflowPath);
 const missingWoodpeckerCoverageEvidence =
-  !existsSync('.woodpecker/ci-coverage.yml') ||
-  !(await readTextIfExists('.woodpecker/ci-coverage.yml')).includes(
-    expectedWoodpeckerCoverageCommand,
-  );
+  !existsSync(ciPipeline.workflowPath) ||
+  !woodpeckerPipelineText.includes(expectedWoodpeckerCoverageCommand) ||
+  coverageTask?.command.join(' ') !== expectedCoverageTaskCommand ||
+  !coverageReadinessStep?.command.some(argument =>
+    argument.endsWith('/audit-test-coverage-readiness.mjs'),
+  ) ||
+  !coverageWorkspaceStep?.tasks.includes('coverage') ||
+  coverageWorkspaceStep.scope !== 'coverage-packages';
 const statusWhenRequired = requireCoverageGate ? 'blocker' : 'warn';
 
 add(
@@ -112,8 +110,8 @@ add(
   missingCoverageScripts.length === 0 ? 'pass' : statusWhenRequired,
   'coverage:package-scripts',
   missingCoverageScripts.length === 0
-    ? 'Every Vitest-backed package exposes a coverage command.'
-    : 'Some Vitest-backed packages do not expose `test:coverage`, `coverage`, or `vitest --coverage`.',
+    ? 'Every Vitest-backed package exposes the Turbo-addressable `coverage` command.'
+    : 'Some Vitest-backed packages do not expose a `coverage` script, so `turbo run coverage` cannot execute them.',
   missingCoverageScripts.map(pkg => `${pkg.name} (${pkg.packageDir})`),
 );
 
@@ -141,9 +139,9 @@ add(
   missingWoodpeckerCoverageEvidence ? statusWhenRequired : 'pass',
   'coverage:woodpecker-status',
   missingWoodpeckerCoverageEvidence
-    ? 'Woodpecker CI does not call the coverage readiness owner script yet.'
-    : 'Woodpecker CI calls the coverage readiness owner script.',
-  [expectedWoodpeckerCoverageCommand],
+    ? 'Woodpecker CI does not connect the coverage lane to both readiness and executable Turbo coverage.'
+    : 'Woodpecker CI coverage executes readiness checks and the threshold-bearing Turbo coverage task.',
+  [expectedWoodpeckerCoverageCommand, expectedCoverageTaskCommand],
 );
 
 const summary = {
