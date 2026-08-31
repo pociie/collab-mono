@@ -18,6 +18,7 @@ export function renderWoodpeckerPipeline(pipeline = ciPipeline) {
     '  git:',
     '    image: woodpeckerci/plugin-git',
     '    settings:',
+    '      ref: ${CI_COMMIT_REF}',
     '      partial: false',
     '      depth: 64',
     '      lfs: false',
@@ -35,6 +36,7 @@ export function renderWoodpeckerPipeline(pipeline = ciPipeline) {
     '    commands:',
     '      - node --version',
     '      - npm --version',
+    '      - if [ "$${CI_PIPELINE_EVENT}" != "pull_request" ]; then git reset --hard "$${CI_COMMIT_SHA}"; fi',
     '      - npm ci',
     '      - node config/cicd/scripts/pipeline/prepare-pipeline.mjs',
   ];
