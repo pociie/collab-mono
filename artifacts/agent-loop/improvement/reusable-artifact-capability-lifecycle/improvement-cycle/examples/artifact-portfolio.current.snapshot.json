@@ -6,7 +6,7 @@
   "snapshotId": "artifact-portfolio:current-working-tree",
   "observedRevision": {
     "headCommit": "f3b99b29a2947370e37b25a26c73bb6d40012edd",
-    "artifactTreeDigest": "sha256:f9b085562ab5d8cf4516f99265fe06a100b6e110c65d934d958f030b8492ee8c",
+    "artifactTreeDigest": "sha256:0f6ac0a2738836ffe66a84b0325d942c83f3aef0d3b74e44610adf068eb4185a",
     "includesVisibleUntrackedArtifacts": true
   },
   "profileCatalog": {
@@ -7323,7 +7323,7 @@
       "sourceRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/scripts/check_artifact_evolution_candidate.cjs",
       "contentRoot": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle",
       "entryDigest": "sha256:197720671bfb6cce817d13d62a92f412998fa04138fb859ce489a8e71bb9e09a",
-      "contentDigest": "sha256:9036ab4678d2f5fdfd7b7a9c8cbe70933b2c484830fa9c922e3cb43559e8b0dc",
+      "contentDigest": "sha256:b0504be6908a5a6e39d6e5e99667b91c03c76913d0c6a3982bef6eff0c9303ff",
       "contentFileCount": 29,
       "responsibilityEvidence": "missing_or_unparsed",
       "ownerRef": "owner:package-specific",
@@ -7375,7 +7375,7 @@
       "sourceRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/scripts/check_artifact_history_labels.cjs",
       "contentRoot": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle",
       "entryDigest": "sha256:3b27456a0c1a89a3c3df175ca2e323a7a070c6fc7f862ac275e9b96c5fa1ac6c",
-      "contentDigest": "sha256:9036ab4678d2f5fdfd7b7a9c8cbe70933b2c484830fa9c922e3cb43559e8b0dc",
+      "contentDigest": "sha256:b0504be6908a5a6e39d6e5e99667b91c03c76913d0c6a3982bef6eff0c9303ff",
       "contentFileCount": 29,
       "responsibilityEvidence": "missing_or_unparsed",
       "ownerRef": "owner:package-specific",
@@ -7407,7 +7407,7 @@
       "sourceRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/scripts/check_artifact_improvement_cycle.cjs",
       "contentRoot": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle",
       "entryDigest": "sha256:dc752604ce4c50c966edfda65682b5b1ad9f7a9c31e8529559dc95f1187c3650",
-      "contentDigest": "sha256:9036ab4678d2f5fdfd7b7a9c8cbe70933b2c484830fa9c922e3cb43559e8b0dc",
+      "contentDigest": "sha256:b0504be6908a5a6e39d6e5e99667b91c03c76913d0c6a3982bef6eff0c9303ff",
       "contentFileCount": 29,
       "responsibilityEvidence": "missing_or_unparsed",
       "ownerRef": "owner:package-specific",
@@ -7439,7 +7439,7 @@
       "sourceRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/scripts/check_artifact_portfolio.cjs",
       "contentRoot": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle",
       "entryDigest": "sha256:35e1487d324c687b03b82621e4dc2cdd382a9e533961033f90c1678bd5e4c936",
-      "contentDigest": "sha256:9036ab4678d2f5fdfd7b7a9c8cbe70933b2c484830fa9c922e3cb43559e8b0dc",
+      "contentDigest": "sha256:b0504be6908a5a6e39d6e5e99667b91c03c76913d0c6a3982bef6eff0c9303ff",
       "contentFileCount": 29,
       "responsibilityEvidence": "missing_or_unparsed",
       "ownerRef": "owner:package-specific",
@@ -7471,7 +7471,7 @@
       "sourceRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/scripts/check_artifact_semantic_graph.cjs",
       "contentRoot": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle",
       "entryDigest": "sha256:e7791d5da29b0377121bf747aa88ca8e03b777f9c0a74c98ffa407914c2f0f25",
-      "contentDigest": "sha256:9036ab4678d2f5fdfd7b7a9c8cbe70933b2c484830fa9c922e3cb43559e8b0dc",
+      "contentDigest": "sha256:b0504be6908a5a6e39d6e5e99667b91c03c76913d0c6a3982bef6eff0c9303ff",
       "contentFileCount": 29,
       "responsibilityEvidence": "missing_or_unparsed",
       "ownerRef": "owner:package-specific",
@@ -7659,7 +7659,7 @@
       "sourceRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/scripts/check_reusable_artifact_capability_lifecycle.py",
       "contentRoot": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle",
       "entryDigest": "sha256:9e76e5c2c0d5a057a1de745fc24bcad182a538d2dd12378fefa42dc102e34c2e",
-      "contentDigest": "sha256:3806edf7b93db901aa668027605240b99b9bc1dce50221b195f0d1e3148d42c0",
+      "contentDigest": "sha256:c6fd094eda856c8c64eeb6025486ce719b446e982dd83c182da7637edc68aa32",
       "contentFileCount": 125,
       "responsibilityEvidence": "missing_or_unparsed",
       "ownerRef": "owner:package-specific",
@@ -11321,7 +11321,6 @@
       "ownerRef": "owner:package-specific",
       "ownerEvidence": "class_default",
       "consumerRefs": [
-        ".tmp/governance/opa/governance-policy-input.json",
         "artifact:contract_checker:agent-loop-assessment-engineering-evaluation-scripts-check-engineering-evaluation",
         "artifact:contract_checker:agent-loop-document-documentation-surface-scripts-check-documentation-surface-policy",
         "artifact:contract_checker:agent-loop-improvement-engineering-optimization-scripts-check-artifact-governance-baseline",
@@ -17089,7 +17088,6 @@
       "ownerRef": "unknown",
       "ownerEvidence": "missing",
       "consumerRefs": [
-        ".tmp/governance/opa/governance-policy-input.json",
         "artifact:agent_profile:agents-agent-operation-agents-knowledge-projection-curator",
         "artifact:agent_profile:agents-agent-operation-agents-work-orchestration-coordinator",
         "artifact:contract_checker:agent-loop-assessment-engineering-evaluation-scripts-check-engineering-evaluation",
@@ -17348,7 +17346,7 @@
       "sourceRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/loop.yaml",
       "contentRoot": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle",
       "entryDigest": "sha256:83b4d911ccfafef34d1110eb4a311feced574b38dddc19b38ea9c902025f0deb",
-      "contentDigest": "sha256:3806edf7b93db901aa668027605240b99b9bc1dce50221b195f0d1e3148d42c0",
+      "contentDigest": "sha256:c6fd094eda856c8c64eeb6025486ce719b446e982dd83c182da7637edc68aa32",
       "contentFileCount": 125,
       "responsibilityEvidence": "declared",
       "ownerRef": "unknown",
@@ -36380,5 +36378,5 @@
     "Historical create, improve, split, merge, retire, and remove labels require independent curation.",
     "The snapshot cannot authorize source mutation, promotion, retirement, or removal."
   ],
-  "snapshotDigest": "sha256:a3c90e588a3c7046e39144da3bb48652224c38b51abe82b1ffd5ff8e971dce3a"
+  "snapshotDigest": "sha256:d5925a4f91a10800f466dba03dfbfad6db2098bc844cd8c32ad6b61570f5d488"
 }

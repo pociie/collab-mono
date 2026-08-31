@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "status": "report_only_candidate",
   "authorityEffect": "none",
-  "candidateId": "artifact-evolution-candidate:3fd1ca4908359771aba37cb0",
+  "candidateId": "artifact-evolution-candidate:77135ec435db05871bd0103d",
   "requestedOperation": "improve",
   "targetArtifactIds": [
     "artifact:agent_architecture:agent-loop-assessment-agent-review-examples-multi-lens-review-example"
@@ -15,11 +15,11 @@
   "inputs": {
     "portfolio": {
       "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/examples/artifact-portfolio.current.snapshot.json",
-      "digest": "sha256:a3c90e588a3c7046e39144da3bb48652224c38b51abe82b1ffd5ff8e971dce3a"
+      "digest": "sha256:d5925a4f91a10800f466dba03dfbfad6db2098bc844cd8c32ad6b61570f5d488"
     },
     "semanticGraph": {
       "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/examples/artifact-semantic-consumer-graph.current.json",
-      "digest": "sha256:d1f0eeefde7732ce8630f79f429eb6cdfad1c0011948ac456ee8a69a3f5e9700"
+      "digest": "sha256:eb3a26d73b17d4b504ca692eea76f0e8d8065ca30fa71f7dbd409b366561d780"
     },
     "historicalReplay": {
       "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/examples/artifact-operation-historical-replay.current.json",
@@ -137,6 +137,6 @@
     "retirementExecuted": false,
     "removalExecuted": false
   },
-  "candidateFingerprint": "sha256:4ea263289ff499be71aebf4f7c001ab4d36478ee3fd1ca4908359771aba37cb0",
-  "candidateDigest": "sha256:c94c4cfb68e0c98c119e3868458c94521e974d1531c2f312a0f9a0bfd028bc08"
+  "candidateFingerprint": "sha256:dab0d02b0cd206407dc45cc6d42bc2124812fada77135ec435db05871bd0103d",
+  "candidateDigest": "sha256:b328a420acc2d16f986802b66258fa817023bad515ca1033f81a68a12d1f4981"
 }

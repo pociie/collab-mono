@@ -7,7 +7,7 @@
   "sourceSnapshot": {
     "root": "artifacts",
     "algorithm": "sha256",
-    "digest": "cb12b987df9644b7ce161d6b0bd1fdf40b50a2ccc8de0d4c926c8c9271276e54",
+    "digest": "02c01bef2c3bcb2971ae3cc42ebcf3dea7f22f44bc22a672351cf96fc97a1fa6",
     "memberCount": 2327,
     "excludedGeneratedMembers": [
       "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
@@ -6223,7 +6223,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/improvement/reusable-artifact-capability-lifecycle",
-          "targetDigest": "a6c6cd19e7e3084cf0811facee67bdcb8f27ccbec7675471510a6060f9e8c502",
+          "targetDigest": "5254ba116dc357253f2b5d98a5079d0a2ff52a420e83242e3c56c1d171614f25",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/workflows/spec/phase-workflow-composition/examples/phase-workflow-composition.example.json"
@@ -7721,7 +7721,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/improvement/reusable-artifact-capability-lifecycle",
-          "targetDigest": "a6c6cd19e7e3084cf0811facee67bdcb8f27ccbec7675471510a6060f9e8c502",
+          "targetDigest": "5254ba116dc357253f2b5d98a5079d0a2ff52a420e83242e3c56c1d171614f25",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/gates/hooks/lifecycle-transition/hook.json"
@@ -8385,7 +8385,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/improvement/reusable-artifact-capability-lifecycle",
-          "targetDigest": "a6c6cd19e7e3084cf0811facee67bdcb8f27ccbec7675471510a6060f9e8c502",
+          "targetDigest": "5254ba116dc357253f2b5d98a5079d0a2ff52a420e83242e3c56c1d171614f25",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/knowledge/architecture/governed-recursive-artifact-improvement.md"
@@ -11803,7 +11803,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/improvement/reusable-artifact-capability-lifecycle",
-          "targetDigest": "a6c6cd19e7e3084cf0811facee67bdcb8f27ccbec7675471510a6060f9e8c502",
+          "targetDigest": "5254ba116dc357253f2b5d98a5079d0a2ff52a420e83242e3c56c1d171614f25",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/assessment/engineering-evaluation/component-interoperability/examples/current-loop-architecture-assessment.example.json",
@@ -12526,7 +12526,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/improvement/reusable-artifact-capability-lifecycle",
-          "targetDigest": "a6c6cd19e7e3084cf0811facee67bdcb8f27ccbec7675471510a6060f9e8c502",
+          "targetDigest": "5254ba116dc357253f2b5d98a5079d0a2ff52a420e83242e3c56c1d171614f25",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/assessment/engineering-workset-simulation/adapters/harbor/subject-operation-agent/materialize_pilot.py"
@@ -13895,7 +13895,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/improvement/reusable-artifact-capability-lifecycle",
-          "targetDigest": "a6c6cd19e7e3084cf0811facee67bdcb8f27ccbec7675471510a6060f9e8c502",
+          "targetDigest": "5254ba116dc357253f2b5d98a5079d0a2ff52a420e83242e3c56c1d171614f25",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/vocabularies/loop-architecture-checker-registry.json"
@@ -14354,7 +14354,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/improvement/reusable-artifact-capability-lifecycle",
-          "targetDigest": "a6c6cd19e7e3084cf0811facee67bdcb8f27ccbec7675471510a6060f9e8c502",
+          "targetDigest": "5254ba116dc357253f2b5d98a5079d0a2ff52a420e83242e3c56c1d171614f25",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/improvement/engineering-optimization/artifact-rsi-evaluation/examples/artifact-rsi-evaluation.current.json",
@@ -14571,7 +14571,7 @@
         "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/vocabularies/reusable-artifact-capability-lifecycle-profile.json",
         "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/workflow.loop.yaml"
       ],
-      "sourceDigest": "a6c6cd19e7e3084cf0811facee67bdcb8f27ccbec7675471510a6060f9e8c502",
+      "sourceDigest": "5254ba116dc357253f2b5d98a5079d0a2ff52a420e83242e3c56c1d171614f25",
       "classificationEvidence": {
         "classification": "exact",
         "refs": [
@@ -16976,7 +16976,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/improvement/reusable-artifact-capability-lifecycle",
-          "targetDigest": "a6c6cd19e7e3084cf0811facee67bdcb8f27ccbec7675471510a6060f9e8c502",
+          "targetDigest": "5254ba116dc357253f2b5d98a5079d0a2ff52a420e83242e3c56c1d171614f25",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/meta/six-mode-hitl-feedback/six-mode-hitl-feedback-governance-structure.md"
@@ -17205,7 +17205,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/improvement/reusable-artifact-capability-lifecycle",
-          "targetDigest": "a6c6cd19e7e3084cf0811facee67bdcb8f27ccbec7675471510a6060f9e8c502",
+          "targetDigest": "5254ba116dc357253f2b5d98a5079d0a2ff52a420e83242e3c56c1d171614f25",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/observation/composition-operability-evidence/examples/orca-parallel-operation.example.json"
@@ -18945,7 +18945,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/improvement/reusable-artifact-capability-lifecycle",
-          "targetDigest": "a6c6cd19e7e3084cf0811facee67bdcb8f27ccbec7675471510a6060f9e8c502",
+          "targetDigest": "5254ba116dc357253f2b5d98a5079d0a2ff52a420e83242e3c56c1d171614f25",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/work/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md"
@@ -19403,7 +19403,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/improvement/reusable-artifact-capability-lifecycle",
-          "targetDigest": "a6c6cd19e7e3084cf0811facee67bdcb8f27ccbec7675471510a6060f9e8c502",
+          "targetDigest": "5254ba116dc357253f2b5d98a5079d0a2ff52a420e83242e3c56c1d171614f25",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/work/semantic-contribution-reconciliation/examples/issue-42-pr-57-semantic-reconciliation.json"
@@ -20381,7 +20381,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/improvement/reusable-artifact-capability-lifecycle",
-          "targetDigest": "a6c6cd19e7e3084cf0811facee67bdcb8f27ccbec7675471510a6060f9e8c502",
+          "targetDigest": "5254ba116dc357253f2b5d98a5079d0a2ff52a420e83242e3c56c1d171614f25",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/policy/delivery-adapters.json",
@@ -20589,7 +20589,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/improvement/reusable-artifact-capability-lifecycle",
-          "targetDigest": "a6c6cd19e7e3084cf0811facee67bdcb8f27ccbec7675471510a6060f9e8c502",
+          "targetDigest": "5254ba116dc357253f2b5d98a5079d0a2ff52a420e83242e3c56c1d171614f25",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json"
@@ -21540,7 +21540,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/improvement/reusable-artifact-capability-lifecycle",
-          "targetDigest": "a6c6cd19e7e3084cf0811facee67bdcb8f27ccbec7675471510a6060f9e8c502",
+          "targetDigest": "5254ba116dc357253f2b5d98a5079d0a2ff52a420e83242e3c56c1d171614f25",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/skill/skill-extraction/references/artifact-skill-boundary.md"
@@ -22294,7 +22294,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/improvement/reusable-artifact-capability-lifecycle",
-          "targetDigest": "a6c6cd19e7e3084cf0811facee67bdcb8f27ccbec7675471510a6060f9e8c502",
+          "targetDigest": "5254ba116dc357253f2b5d98a5079d0a2ff52a420e83242e3c56c1d171614f25",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/work/workflow-pattern-execution/skill/loop-operation/references/artifact-composition-protocol.md"
@@ -23905,7 +23905,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/improvement/reusable-artifact-capability-lifecycle",
-          "targetDigest": "a6c6cd19e7e3084cf0811facee67bdcb8f27ccbec7675471510a6060f9e8c502",
+          "targetDigest": "5254ba116dc357253f2b5d98a5079d0a2ff52a420e83242e3c56c1d171614f25",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/workflows/requirement-realization/functional-requirement-realization/workflow.json"

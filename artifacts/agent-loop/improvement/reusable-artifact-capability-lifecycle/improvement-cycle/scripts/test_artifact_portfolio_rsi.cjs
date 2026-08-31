@@ -37,7 +37,9 @@ test('collector walk excludes runtime cache files without hiding source artifact
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'artifact-portfolio-walk-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, '__pycache__'));
+  fs.mkdirSync(path.join(root, '.tmp'));
   fs.writeFileSync(path.join(root, '__pycache__', 'check.cpython-311.pyc'), 'runtime cache');
+  fs.writeFileSync(path.join(root, '.tmp', 'task-evidence.json'), '{}');
   fs.writeFileSync(path.join(root, 'detached.pyc'), 'runtime cache');
   fs.writeFileSync(path.join(root, '.DS_Store'), 'runtime metadata');
   fs.writeFileSync(path.join(root, 'contract.md'), '# Contract\n');

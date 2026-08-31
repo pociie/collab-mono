@@ -63,6 +63,7 @@ const EXCLUDED_DIRS = new Set([
   'dist',
   'coverage',
   '.turbo',
+  '.tmp',
   '__pycache__',
 ]);
 const EXCLUDED_FILES = new Set(['.DS_Store']);
