@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import {
   parseAffectedPackageNames,
+  runtimeEmissionSignature,
   selectChangedPackageOwners,
   selectionArguments,
   selectPackages,
@@ -120,6 +121,21 @@ test('global-impact coverage selects exact longest workspace owners', () => {
       root,
     ),
     ['@collab/gateway', '@collab/feature'],
+  );
+});
+
+test('runtime emission ignores type-only imports and unused catch bindings', () => {
+  const ordinaryImport = `import { type Contract, Runtime } from './runtime.js';\nexport function run(): Contract { try { return Runtime.run(); } catch (error) { return Runtime.empty(); } }\n`;
+  const typeImport = `import { Runtime, type Contract } from './runtime.js';\nexport function run(): Contract { try { return Runtime.run(); } catch { return Runtime.empty(); } }\n`;
+  const behavioralChange = typeImport.replace('Runtime.empty()', 'Runtime.retry()');
+
+  assert.equal(
+    runtimeEmissionSignature(ordinaryImport, 'runtime.ts'),
+    runtimeEmissionSignature(typeImport, 'runtime.ts'),
+  );
+  assert.notEqual(
+    runtimeEmissionSignature(typeImport, 'runtime.ts'),
+    runtimeEmissionSignature(behavioralChange, 'runtime.ts'),
   );
 });
 
