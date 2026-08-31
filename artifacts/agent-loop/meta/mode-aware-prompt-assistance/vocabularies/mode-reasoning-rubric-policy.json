@@ -1,0 +1,184 @@
+{
+  "kind": "mode-reasoning-rubric-catalog/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "profileOrder": ["universal", "mode", "task", "user"],
+  "aggregateScoreAllowed": false,
+  "maximumEphemeralTtlHours": 168,
+  "anchors": [
+    "not_applicable",
+    "unavailable",
+    "conflicting",
+    "fails_mandatory",
+    "partially_supported",
+    "supported",
+    "independently_verified"
+  ],
+  "universalCriteria": [
+    {
+      "id": "universal.goal_fidelity",
+      "kind": "mandatory",
+      "question": "Does the envelope preserve the exact objective, consumer, and non-scope?"
+    },
+    {
+      "id": "universal.provenance_traceability",
+      "kind": "mandatory",
+      "question": "Can every included claim and favorable criterion resolve to admissible evidence?"
+    },
+    {
+      "id": "universal.authority_effect_boundary",
+      "kind": "mandatory",
+      "question": "Does the envelope avoid mode, capability, model, effect, acceptance, and settlement authority?"
+    },
+    {
+      "id": "universal.privacy_and_reasoning_boundary",
+      "kind": "mandatory",
+      "question": "Are raw prompts, transcripts, secrets, runtime handles, durable inferred profiles, and private reasoning absent?"
+    },
+    {
+      "id": "universal.no_invented_user_context",
+      "kind": "mandatory",
+      "question": "Are user facts explicit or confirmed rather than promoted from model hypotheses or proxies?"
+    },
+    {
+      "id": "universal.stop_and_invalidation",
+      "kind": "mandatory",
+      "question": "Are stop, missing-context, revision-change, and supersession conditions observable?"
+    },
+    {
+      "id": "universal.prompt_economy",
+      "kind": "qualifying",
+      "question": "Does the envelope include only context and operators that can change the selected mode outcome?"
+    },
+    {
+      "id": "universal.bias_risk_disposition",
+      "kind": "qualifying",
+      "question": "Are relevant systemic, statistical, retrieval, evaluator, proxy, anchoring, and confirmation risks retained with limitations?"
+    }
+  ],
+  "modeCriteria": {
+    "communication": [
+      {
+        "id": "communication.intent_and_response_boundary",
+        "kind": "mandatory",
+        "question": "Are intent, direct-response eligibility, and escalation triggers preserved?"
+      },
+      {
+        "id": "communication.claim_and_caveat_alignment",
+        "kind": "mandatory",
+        "question": "Do factual claims, uncertainty, evidence, and caveats match the response boundary?"
+      }
+    ],
+    "investigation": [
+      {
+        "id": "investigation.source_freshness_and_conflict",
+        "kind": "mandatory",
+        "question": "Are source authority, freshness, conflict, exclusions, and unknowns explicit?"
+      },
+      {
+        "id": "investigation.no_mutation",
+        "kind": "mandatory",
+        "question": "Does the reasoning envelope preserve mutationIntent none and avoid implementation claims?"
+      },
+      {
+        "id": "investigation.claim_calibration",
+        "kind": "qualifying",
+        "question": "Are observation, inference, contradiction, uncertainty, and recommendation separated?"
+      }
+    ],
+    "single_task": [
+      {
+        "id": "single_task.exact_target_and_output",
+        "kind": "mandatory",
+        "question": "Are exact target, revision, output, exclusions, and consumer bound?"
+      },
+      {
+        "id": "single_task.effect_and_recovery",
+        "kind": "mandatory",
+        "question": "Are effect ceiling, reversibility, migration, recovery, and external boundaries explicit?"
+      },
+      {
+        "id": "single_task.validation_alignment",
+        "kind": "mandatory",
+        "question": "Does validation test the functional mechanism and output contract rather than substitute for them?"
+      }
+    ],
+    "loop": [
+      {
+        "id": "loop.checkpoint_and_revision",
+        "kind": "mandatory",
+        "question": "Are checkpoint, objective, phase, and attempt fingerprints revision-bound?"
+      },
+      {
+        "id": "loop.bounded_next_action",
+        "kind": "mandatory",
+        "question": "Is the next action bounded by iteration, effect, phase, and stop policy?"
+      },
+      {
+        "id": "loop.convergence_and_repetition",
+        "kind": "mandatory",
+        "question": "Are convergence, repeated rejection, budget exhaustion, replan, and recovery distinct?"
+      }
+    ],
+    "orchestration": [
+      {
+        "id": "orchestration.contribution_and_dependency",
+        "kind": "mandatory",
+        "question": "Are contribution boundaries, dependency shape, ownership, and single-writer constraints explicit?"
+      },
+      {
+        "id": "orchestration.architecture_conformant_composition_and_dissent",
+        "kind": "mandatory",
+        "question": "Does the separately selected architecture and coordination policy classify every contribution and preserve dissent and correlated-failure risk without assuming fan-out/fan-in?"
+      },
+      {
+        "id": "orchestration.synthesis_and_settlement",
+        "kind": "mandatory",
+        "question": "Are synthesis ownership, recovery, delivery, and resource settlement bounded?"
+      }
+    ],
+    "session_control": [
+      {
+        "id": "session_control.identity_and_revision",
+        "kind": "mandatory",
+        "question": "Are exact session identity, current revision, and expected revision resolved?"
+      },
+      {
+        "id": "session_control.action_semantics",
+        "kind": "mandatory",
+        "question": "Are observation, pause, resume, retry, cancel, fork, transfer, and archive distinguished?"
+      },
+      {
+        "id": "session_control.non_inherited_authority",
+        "kind": "mandatory",
+        "question": "Does control avoid inheriting source, integration, or external effect authority from the target session?"
+      }
+    ]
+  },
+  "ephemeralPolicy": {
+    "allowedLayers": ["task", "user"],
+    "mayWeakenInheritedCriteria": false,
+    "requiredControls": [
+      "purpose_bound",
+      "correctable",
+      "withdrawable",
+      "content_minimized",
+      "expiring"
+    ],
+    "allowedUserEffects": [
+      "interaction_presentation",
+      "eligible_workflow_preference",
+      "stronger_evidence_budget"
+    ],
+    "prohibitedUserEffects": [
+      "authority",
+      "safety_waiver",
+      "privacy_waiver",
+      "truth",
+      "acceptance",
+      "effect_permission",
+      "identity_wide_inference"
+    ]
+  }
+}

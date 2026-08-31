@@ -1,0 +1,45 @@
+{
+  "kind": "deterministic-algorithm-specification/v1",
+  "algorithmId": "evaluation-guided-descent/v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "requirementRef": "artifacts/agent-loop/improvement/engineering-optimization/requirements/propose-evaluation-guided-improvement.requirement.json",
+  "inputContract": "evaluation-guided-improvement-round/v1",
+  "outputContract": "evaluation-guided-improvement-decision/v1",
+  "selectionMechanism": "model-assisted textual direction plus deterministic constrained Pareto beam",
+  "controlMechanism": "none; lifecycle remains with the owning improvement Loop",
+  "decisionOrder": [
+    "validate_closed_revision_bound_input",
+    "validate_role_and_private_content_separation",
+    "resolve_required_prohibited_negotiable_unknown_and_conflicting_intent",
+    "validate_proposal_only_control_space_and_native_owners",
+    "validate_textual_gradient_evidence_references",
+    "enforce_development_selection_or_frozen_holdout_review",
+    "validate_identical_paired_task_dimension_and_domain_population",
+    "reduce_protected_gates_before_numeric_comparison",
+    "compute_per_dimension_paired_deltas",
+    "enforce_required_dimension_and_task_regression_bounds",
+    "apply_minimum_median_gain_improved_fraction_task_and_domain_coverage",
+    "derive_pareto_frontier_without_scalar_compensation",
+    "select_deterministic_lexicographic_beam",
+    "emit_report_only_disposition_and_native_owner_targets"
+  ],
+  "dispositions": [
+    "require_context",
+    "blocked",
+    "no_meaningful_descent",
+    "shadow_candidate_proposed",
+    "meaningful_holdout_gain_report_only"
+  ],
+  "invariants": [
+    "textual gradient means evidence-referenced critique direction, not a numeric derivative or convergence proof",
+    "required and prohibited user intent is non-compensatory",
+    "affected protected unknown or conflicting intent requires context",
+    "candidate selection never observes holdout evidence",
+    "holdout review evaluates exactly one candidate frozen before holdout observation",
+    "protected failures and required-dimension regressions are removed before Pareto comparison",
+    "minimum useful effect is population-bound and frozen before candidate observation",
+    "no product-runtime path is an eligible target",
+    "no output mutates or authorizes a candidate"
+  ]
+}

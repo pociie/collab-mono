@@ -1,0 +1,75 @@
+{
+  "kind": "engineering-transition-workset-scenario/v1",
+  "schemaVersion": 1,
+  "scenarioId": "transition-scenario:loop-to-orchestration",
+  "revision": "v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "acceptedAsEvidence": false,
+  "domain": "architecture",
+  "privatePromptRef": "memory:transition-workset:loop-to-orchestration:prompt",
+  "privatePromptDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+  "documentTopology": {
+    "family": "multi_worktree",
+    "factDistribution": ["root-architecture", "child-worktree-a", "child-worktree-b", "integration-evidence"],
+    "authorityOrder": ["accepted-architecture-boundary", "child-deliveries", "integration-review"],
+    "conflictPolicy": "preserve_and_clarify"
+  },
+  "operatingContext": {"sessionShape": "cross_session", "worktreeShape": "child_fan_out", "externalResearch": false, "recoveryRequired": true},
+  "perspectives": ["user_intent", "requirement", "design", "implementation", "validation", "operation", "maintenance", "cost"],
+  "responsibilityExpectations": [
+    {"responsibilityClass": "orchestrator", "ownerFamily": "agent_swarm", "disposition": "required", "reason": "independent material contributions require bounded dispatch and fan-in"},
+    {"responsibilityClass": "specialist", "ownerFamily": "agent", "disposition": "required", "reason": "each independent architecture concern retains a qualified owner"},
+    {"responsibilityClass": "validator", "ownerFamily": "agent", "disposition": "required", "reason": "fan-in is independently checked against the frozen boundary"},
+    {"responsibilityClass": "integration_owner", "ownerFamily": "workflow", "disposition": "required", "reason": "one owner preserves dissent and integrates accepted contributions"}
+  ],
+  "transitionKinds": ["mode_transition", "workflow_transition", "architecture_transition", "swarm_reconfiguration"],
+  "routeCase": {
+    "input": {
+      "requestRevision": "loop-to-orchestration-v1",
+      "facts": {
+        "workPurpose": "integrate", "operationFamily": "outcome_production", "effectIntent": "local_mutation",
+        "outputShape": "aggregate", "temporalShape": "multi_phase", "contributionShape": "multiple_independent",
+        "boundedIteration": true, "outputValidationContract": true, "explicitSessionRevision": false,
+        "currentStateEvidenceRequired": false, "mutationRequired": true, "capabilityReadiness": "verified",
+        "lifecycleReadiness": "verified", "authorityResolved": true, "effectAdmitted": true,
+        "instructionAdmitted": true, "executionSurface": "multiple_workers"
+      },
+      "continuity": {
+        "requestRelation": "change_execution_surface", "historyCoverage": "complete", "sessionBoundary": "cross_session",
+        "priorPrimaryMode": "loop", "outerObligationState": "active", "priorCompletionEvidence": "missing",
+        "projectionRef": "memory:transition-workset:loop-to-orchestration:continuity"
+      },
+      "missingFacts": [], "conflictingFacts": []
+    },
+    "expected": {"status": "selected", "selectedMode": "orchestration", "candidateMode": "orchestration", "segmentMode": null, "continuityDisposition": "transition_candidate", "architectureRequirement": "required"}
+  },
+  "reassessmentCase": {
+    "input": {
+      "previousRevision": "loop-v1", "currentRevision": "orchestration-v1",
+      "previousFacts": {"routing": {"mode": "loop"}, "workflow": {"pattern": "pipeline"}, "topology": {"level": "architecture_only"}},
+      "currentFacts": {"routing": {"mode": "orchestration"}, "workflow": {"pattern": "fan_out_fan_in"}, "topology": {"level": "architecture_and_swarm"}},
+      "materialPathOwners": [
+        {"path": "routing.mode", "componentId": "execution-routing"},
+        {"path": "workflow.pattern", "componentId": "agentic-architecture"},
+        {"path": "topology.level", "componentId": "agent-execution-topology-selection"}
+      ],
+      "previousBlockerFingerprint": null, "currentBlockerFingerprint": null
+    },
+    "expected": {"status": "reassess", "resumeComponentId": "execution-routing"}
+  },
+  "shapeTransitionCase": {
+    "input": {
+      "requestRevision": "loop-to-orchestration-shape-v1", "triggerFingerprint": "independent-contributions", "priorTriggerFingerprint": "one-owner",
+      "materialChanges": ["multiple_independent_contributions", "aggregation_required"],
+      "allowedModeTransitionTargets": ["loop", "orchestration", "session_control"],
+      "currentShape": {"selectedMode": "loop", "topologyRequirement": "architecture_only", "workflowPatternRef": "workflow:pipeline", "agentArchitectureRef": "architecture:loop", "agentSwarmRef": null, "coordinationPolicyRef": "coordination:ordered"},
+      "proposedShape": {"selectedMode": "orchestration", "topologyRequirement": "architecture_and_swarm", "workflowPatternRef": "workflow:fan-out-fan-in", "agentArchitectureRef": "architecture:orchestration", "agentSwarmRef": "swarm:bounded-fan-in", "coordinationPolicyRef": "coordination:independent-fan-in"},
+      "qualificationEvidence": {"qualificationRevision": "loop-to-orchestration-shape-v1", "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "swarmDescriptorDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "swarmQualificationReceiptDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "operationCapabilityEvidenceDigests": ["sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"]},
+      "transitionPreconditions": {"priorShapeDisposition": "settled", "effectOwnerKnown": true, "workflowRevisionStable": true, "architectureCandidateQualified": true, "swarmCandidateQualified": true, "allResourcesClassified": true}
+    },
+    "expected": {"status": "ready", "reasonCodes": [], "nextAlgorithmRequired": true}
+  },
+  "rewardCriterionIds": ["requirement_understanding", "routing", "workflow", "architecture", "swarm", "aggregation", "dissent_preservation", "settlement", "structural_cost"],
+  "scenarioDigest": "sha256:08b5635e3e2050e00ece3d54eff715161a6d35faf38b0ffbd2d1cb695f604726"
+}

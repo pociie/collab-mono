@@ -51,8 +51,8 @@ success implies local Git or runtime convergence.
 | `source:github:cli-checks`       | primary-external    | [`gh pr checks`](https://cli.github.com/manual/gh_pr_checks)                               | official manual observed 2026-08-12         | `claim:github:checks`                                        | Does not by itself prove merge eligibility or target deployment.      |
 | `source:github:mcp-server`       | primary-external    | [GitHub MCP Server](https://github.com/github/github-mcp-server)                           | owner repository observed 2026-08-12        | `claim:github:mcp-variance`                                  | Host configuration and enabled toolsets remain runtime facts.         |
 | `source:github:local-cli`        | runtime-observation | `gh --version` and redacted `gh auth status`                                               | GitHub CLI 2.96.0, observed 2026-08-12      | `claim:github:local-observation`                             | Account, scope, token, and host details are deliberately excluded.    |
-| `source:local:tool-governance`   | owner-document      | [Tool Integration Governance](../../loop-architecture/core/tool-integration-governance.md) | current branch revision                     | `claim:github:cli-auth`, `claim:github:reread`               | Project policy, not GitHub product behavior.                          |
-| `source:local:branch-governance` | owner-document      | [Branch Operation Governance](../../loop-architecture/core/branch-operation-governance.md) | current branch revision                     | `claim:github:reread`                                        | Delivery policy; provider capability still needs observation.         |
+| `source:local:tool-governance`   | owner-document      | [Tool Capability Resolution Governance](../../agent-loop/execution-preparation/tool-capability-resolution/governance.md) | current branch revision                     | `claim:github:cli-auth`, `claim:github:reread`               | Project policy, not GitHub product behavior.                          |
+| `source:local:branch-governance` | owner-document      | [Branch Operation Governance](../../agent-loop/work/shared-worktree-coordination/branch-operation-governance.md) | current branch revision                     | `claim:github:reread`                                        | Delivery policy; provider capability still needs observation.         |
 
 ## Verification Record
 
@@ -116,7 +116,7 @@ target immediately before a write even when this page is current.
 - `knowledge:tool:orca-cli`
 - `knowledge:operation:external-tool-context-acquisition`
 - [GitHub issue operations](../../../docs/operations/github-issue-operations.md)
-- [Branch Operation Governance](../../loop-architecture/core/branch-operation-governance.md)
+- [Branch Operation Governance](../../agent-loop/work/shared-worktree-coordination/branch-operation-governance.md)
 
 ## Retrieval Cues
 

@@ -41,7 +41,7 @@
     "privateLocatorPublished": false,
     "custodianRef": "engineering-user:judangs",
     "assertionOwnerRef": "engineering-user:judangs",
-    "policyRef": "artifacts/loop-architecture/package/engineering-calibration-readiness-contract/references/managed-record-and-inclusive-self-pilot-operation.md",
+    "policyRef": "artifacts/agent-loop/assessment/engineering-calibration/references/managed-record-and-inclusive-self-pilot-operation.md",
     "policyDigest": "sha256:a9222136b22605f322773789ea3106f1687b1ff733af1f2f3143051ef8125329",
     "allowedRoleRefs": ["role:participant-judangs", "role:data-steward-judangs"],
     "leastPrivilegeRef": "control:purpose-bound-least-privilege-and-expiring-access",
@@ -211,7 +211,7 @@
   "session": {
     "status": "not_started",
     "facilitatorProfileRef": "artifacts/agents/successor-governance/agents/self-pilot-session-facilitator.yaml",
-    "questionnaireRef": "artifacts/loop-architecture/package/engineering-calibration-readiness-contract/references/single-user-self-pilot-questionnaire.md",
+    "questionnaireRef": "artifacts/agent-loop/assessment/engineering-calibration/references/single-user-self-pilot-questionnaire.md",
     "rubricProfileRefs": [
       "rubric-profile:human-understanding-and-appropriate-reliance-r1",
       "rubric-profile:pilot-personalized-optimization-stability-r1"

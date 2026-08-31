@@ -3,13 +3,13 @@ import { spawn, spawnSync } from 'node:child_process';
 import { closeSync, existsSync, openSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { cicdLocalPaths } from '../../script-paths.mjs';
 import { parseOptions, readEnvFile } from '../local-smoke/local-service-common.mjs';
 
 const HOMEBREW_NODE22_BIN = '/opt/homebrew/opt/node@22/bin';
 const METADATA_PATH = '.tmp/ci-woodpecker/local-agent.json';
 const LOG_PATH = '.tmp/ci-woodpecker/local-agent.log';
 const AGENT_CONFIG_PATH = '.tmp/ci-woodpecker/local-agent.conf';
+const DEFAULT_WOODPECKER_ENV = 'config/cicd/woodpecker/woodpecker.env';
 
 function commandPath(command) {
   const result = spawnSync('sh', ['-lc', `command -v ${command}`], {
@@ -48,7 +48,7 @@ async function readMetadata() {
 
 const options = parseOptions(process.argv.slice(2));
 const agentPath = commandPath('woodpecker-agent');
-const envFile = options.woodpecker_env || options.env_file || cicdLocalPaths.woodpeckerEnv;
+const envFile = options.woodpecker_env || options.env_file || DEFAULT_WOODPECKER_ENV;
 const fileEnv = existsSync(envFile) ? await readEnvFile(envFile) : {};
 const env = {
   ...fileEnv,
@@ -74,7 +74,9 @@ if (!agentPath) {
 }
 
 if (!env.WOODPECKER_AGENT_SECRET) {
-  fail('WOODPECKER_AGENT_SECRET is required. Generate one with node config/cicd/scripts/woodpecker/generate-woodpecker-agent-secret.mjs.');
+  fail(
+    'WOODPECKER_AGENT_SECRET is required. Generate one with node config/cicd/scripts/woodpecker/generate-woodpecker-agent-secret.mjs.',
+  );
 }
 
 if (options.dry_run) {

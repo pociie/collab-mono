@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const policyPath = resolve(
   projectRoot,
-  'artifacts/loop-architecture/package/knowledge-repository-gate-policy.json',
+  'artifacts/agent-loop/execution-preparation/context-resolution/policy/knowledge-repository-gate.policy.json',
 );
 
 export function inspectGatePolicy(policy) {

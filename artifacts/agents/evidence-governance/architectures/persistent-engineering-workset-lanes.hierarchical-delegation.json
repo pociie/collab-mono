@@ -1,0 +1,211 @@
+{
+  "kind": "agent-architecture-profile/v3",
+  "schemaVersion": 3,
+  "id": "agent-architecture:persistent-engineering-workset-lanes-hierarchical-delegation",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:engineering-workset-simulation",
+  "purpose": "Instantiate five neutral population-shard controller identities beneath one coordinator, require every shard to resolve and content-bind each task's complete execution structure before Harbor admission, invoke a separately selected run-private structure-intervention supervisor at observable gaps, and independently validate shard settlement.",
+  "primaryPattern": "hierarchical_delegation",
+  "nestedPatterns": ["supervisor", "pipeline", "generator_validator"],
+  "roleBindings": [
+    {
+      "id": "controller",
+      "responsibilityClass": "orchestrator",
+      "profileRef": "artifacts/agents/evidence-governance/agents/persistent-engineering-workset-lane-coordinator.yaml",
+      "activation": "required_once_per_queue_revision",
+      "parentRoleId": null,
+      "validatorRoleId": "lane-settlement-validator",
+      "outputContract": "persistent-engineering-workset-lane-coordination/v1"
+    },
+    {
+      "id": "population-shard-1",
+      "responsibilityClass": "lane_operator",
+      "profileRef": "artifacts/agents/evidence-governance/agents/engineering-workset-lane-operator.yaml",
+      "activation": "required_for_assigned_neutral_population_shard",
+      "parentRoleId": "controller",
+      "validatorRoleId": "lane-settlement-validator",
+      "outputContract": "engineering-workset-lane-terminal-settlement/v1"
+    },
+    {
+      "id": "population-shard-2",
+      "responsibilityClass": "lane_operator",
+      "profileRef": "artifacts/agents/evidence-governance/agents/engineering-workset-lane-operator.yaml",
+      "activation": "required_for_assigned_neutral_population_shard",
+      "parentRoleId": "controller",
+      "validatorRoleId": "lane-settlement-validator",
+      "outputContract": "engineering-workset-lane-terminal-settlement/v1"
+    },
+    {
+      "id": "population-shard-3",
+      "responsibilityClass": "lane_operator",
+      "profileRef": "artifacts/agents/evidence-governance/agents/engineering-workset-lane-operator.yaml",
+      "activation": "required_for_assigned_neutral_population_shard",
+      "parentRoleId": "controller",
+      "validatorRoleId": "lane-settlement-validator",
+      "outputContract": "engineering-workset-lane-terminal-settlement/v1"
+    },
+    {
+      "id": "population-shard-4",
+      "responsibilityClass": "lane_operator",
+      "profileRef": "artifacts/agents/evidence-governance/agents/engineering-workset-lane-operator.yaml",
+      "activation": "required_for_assigned_neutral_population_shard",
+      "parentRoleId": "controller",
+      "validatorRoleId": "lane-settlement-validator",
+      "outputContract": "engineering-workset-lane-terminal-settlement/v1"
+    },
+    {
+      "id": "population-shard-5",
+      "responsibilityClass": "lane_operator",
+      "profileRef": "artifacts/agents/evidence-governance/agents/engineering-workset-lane-operator.yaml",
+      "activation": "required_for_assigned_neutral_population_shard",
+      "parentRoleId": "controller",
+      "validatorRoleId": "lane-settlement-validator",
+      "outputContract": "engineering-workset-lane-terminal-settlement/v1"
+    },
+    {
+      "id": "lane-settlement-validator",
+      "responsibilityClass": "validator",
+      "profileRef": "artifacts/agents/evidence-governance/agents/engineering-workset-lane-settlement-validator.yaml",
+      "activation": "required_after_each_lane_terminal_or_held_disposition",
+      "parentRoleId": "controller",
+      "validatorRoleId": null,
+      "outputContract": "engineering-workset-lane-settlement-review/v1"
+    }
+  ],
+  "edges": [
+    {
+      "from": "controller",
+      "to": "population-shard-1",
+      "handoffContract": "revision-bound-workset-lane-assignment/v1"
+    },
+    {
+      "from": "controller",
+      "to": "population-shard-2",
+      "handoffContract": "revision-bound-workset-lane-assignment/v1"
+    },
+    {
+      "from": "controller",
+      "to": "population-shard-3",
+      "handoffContract": "revision-bound-workset-lane-assignment/v1"
+    },
+    {
+      "from": "controller",
+      "to": "population-shard-4",
+      "handoffContract": "revision-bound-workset-lane-assignment/v1"
+    },
+    {
+      "from": "controller",
+      "to": "population-shard-5",
+      "handoffContract": "revision-bound-workset-lane-assignment/v1"
+    },
+    {
+      "from": "population-shard-1",
+      "to": "lane-settlement-validator",
+      "handoffContract": "engineering-workset-lane-terminal-settlement/v1"
+    },
+    {
+      "from": "population-shard-2",
+      "to": "lane-settlement-validator",
+      "handoffContract": "engineering-workset-lane-terminal-settlement/v1"
+    },
+    {
+      "from": "population-shard-3",
+      "to": "lane-settlement-validator",
+      "handoffContract": "engineering-workset-lane-terminal-settlement/v1"
+    },
+    {
+      "from": "population-shard-4",
+      "to": "lane-settlement-validator",
+      "handoffContract": "engineering-workset-lane-terminal-settlement/v1"
+    },
+    {
+      "from": "population-shard-5",
+      "to": "lane-settlement-validator",
+      "handoffContract": "engineering-workset-lane-terminal-settlement/v1"
+    },
+    {
+      "from": "lane-settlement-validator",
+      "to": "controller",
+      "handoffContract": "five-shard-settlement-review/v1"
+    }
+  ],
+  "aggregation": {
+    "ownerRoleId": "controller",
+    "rule": "preserve five neutral shard-specific terminal or held packets and one independent settlement review without averaging protected failures or collapsing shard identities",
+    "dissentPolicy": "retain every lane and validator conflict as an owner-routed finding",
+    "unresolvedPolicy": "hold the exact affected item by default and continue distinct pending items; hold a lane or shared population precondition only when evidence proves that every item in that scope depends on the same failed precondition"
+  },
+  "independence": {
+    "authorRoleIds": [
+      "controller",
+      "population-shard-1",
+      "population-shard-2",
+      "population-shard-3",
+      "population-shard-4",
+      "population-shard-5"
+    ],
+    "validatorRoleIds": ["lane-settlement-validator"],
+    "acceptanceOwnerExternal": true
+  },
+  "settlement": {
+    "perRoleDispositionRequired": true,
+    "requiredStates": ["not_selected", "completed", "failed", "held", "settled"],
+    "incompletePolicy": "retain exact lane work framework and capacity evidence and rotate only after the current role resource settles"
+  },
+  "selection": {
+    "requiredSignals": [
+      "neutral_five_shard_population_plan",
+      "per_task_current_route_and_topology_resolution",
+      "complete_execution_structure_bundle_per_claim",
+      "native_subject_operation_receipt_or_explicit_no_topology_disposition",
+      "lane_controller_changed_fingerprint_intervention_when_required",
+      "configured_hierarchy_capacity",
+      "runtime_observed_effective_capacity",
+      "lane_local_terminal_reward_round",
+      "independent_lane_settlement_review"
+    ],
+    "disqualifiers": [
+      "population_shard_identity_drift",
+      "mode_bound_shard_identity",
+      "collapsed_lane_identity",
+      "provider_as_architecture_owner",
+      "controller_output_as_subject_operation_evidence",
+      "missing_subject_role_acknowledgement_for_amendment",
+      "unchanged_structure_fingerprint_resume",
+      "item_hold_generalized_without_shared_precondition_evidence",
+      "runtime_capacity_as_reusable_capacity",
+      "missing_independent_validator",
+      "unbounded_nested_agent_creation",
+      "unsettled_predecessor_resource"
+    ]
+  },
+  "subjectPolicy": {
+    "subjectRoleIds": [
+      "population-shard-1",
+      "population-shard-2",
+      "population-shard-3",
+      "population-shard-4",
+      "population-shard-5"
+    ],
+    "agencyContractRefs": [
+      "artifacts/agents/evidence-governance/agents/engineering-workset-lane-operator.agency.json"
+    ],
+    "objectiveAssignment": "one_bounded_objective_per_subject",
+    "selfDirection": "preserved_within_each_subject_objective",
+    "methodPrescription": "forbidden",
+    "outcomeAccountability": "retained_by_subject",
+    "coordinatorBoundary": "structure_coordination_aggregation_and_resource_settlement_without_subject_method_replacement",
+    "acceptanceOwnerExternal": true
+  },
+  "nonAuthority": [
+    "the Architecture instantiates hierarchical roles but does not own configured or runtime capacity values",
+    "per-lane pipeline generator-validator and structure-intervention behavior remains owned by separately selected reusable Architectures and Workflows",
+    "each lane controller may invoke the reusable structure-intervention supervisor and a run-private candidate but cannot redefine the selected Subject Architecture Swarm or agreement policy",
+    "lane operators cannot mutate reusable source or accept their own terminal reward",
+    "rotation caused by lower effective capacity cannot merge omit or rename a logical shard",
+    "a population shard never selects a task mode Workflow Pattern Architecture or Swarm",
+    "one terminal item disposition neither stops another pending item nor proves its execution evaluation or reward",
+    "the architecture grants no phase approval acceptance integration promotion or provider effect"
+  ]
+}

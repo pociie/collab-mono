@@ -1,0 +1,68 @@
+{
+  "kind": "loop-architecture-component-compliance/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/work-queue-coordination/component.json",
+  "status": "active",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "requiredInputPortIds": [
+    "work-queue-snapshot",
+    "lane-settlement-observation",
+    "lane-claim-proposals",
+    "population-settlement-observation",
+    "framework-source-revision-observation"
+  ],
+  "requiredOutputPortIds": [
+    "work-queue-decision",
+    "lane-settlement-decision",
+    "lane-claim-admission-decision",
+    "population-settlement-accounting-decision",
+    "framework-source-revision-admission-decision"
+  ],
+  "requiredArtifactPortIds": ["work-queue-frontier-algorithm", "work-queue-frontier-validator"],
+  "localAlgorithmRefs": [
+    "artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/algorithm.json",
+    "artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/algorithm.json",
+    "artifacts/loop-architecture/components/work-queue-coordination/algorithms/atomic-lane-claim-admission/algorithm.json",
+    "artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/algorithm.json",
+    "artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/algorithm.json"
+  ],
+  "requiredAlgorithmChecks": [
+    "exact_expected_output",
+    "repeatability",
+    "input_immutability",
+    "typed_negative_cases",
+    "order_invariance",
+    "schema_conformance",
+    "research_traceability"
+  ],
+  "invariants": [
+    "a settled lane can receive its next eligible item without a global lane barrier",
+    "active claims remain bound to one worker item lane and framework revision",
+    "a changed framework revision is adopted before the next dispatch while already-working items finish under their frozen claim revision",
+    "an item exposes only an opaque work reference and queue coordination does not inspect lane-local evaluation semantics",
+    "the concurrency ceiling includes already active claims",
+    "queue claim concurrency is a runtime-observed direct lane capacity and never substitutes for a reusable Agent Swarm hierarchy ceiling",
+    "claim admission rejects stale queue revision cursor or event-head expectations and emits one atomic commit precondition",
+    "one snapshot admits at most one claim per lane worker and item in deterministic order",
+    "closed intake converges only after every item has a terminal disposition and terminal operation attempt no claim remains active and the runtime resource observation matches the current event head",
+    "each lane settlement binds one opaque terminal round receipt and resource-settlement evidence before successor eligibility",
+    "lane settlement reports disposition completion separately from operation-attempt completion rejects failed or cancelled dispositions without a terminal attempt and preserves an exact wake condition for every held item",
+    "aggregate progress is derived from the frozen population exact active claims and exact item-bound terminal receipts",
+    "population disposition completion execution completion executed items and held-without-attempt items remain distinct counters",
+    "a representative or sampled item result never supplies a terminal disposition for another population item",
+    "a new dispatch requires an exact current source-set digest and active claim evidence never spans two framework source revisions",
+    "source drift during a running external operation first preserves terminal process settlement and then retries under a changed framework revision",
+    "settled findings are consumed researched and improved directly by the current-session orchestrator outside queue coordination"
+  ],
+  "prohibitedResponsibilities": [
+    "store or mutate queue events snapshots claims or cursors",
+    "execute dispatch refresh cancellation retry or settlement effects",
+    "inspect or define Workset rubric reward model effort Workflow Artifact Agent Architecture Agent Swarm or finding meaning",
+    "cluster select rank or implement reusable-source improvements",
+    "treat provider completion or reward as acceptance authority"
+  ],
+  "failureDisposition": "hold",
+  "packageDependencyAllowed": false,
+  "runtimeStateStored": false
+}

@@ -1,0 +1,78 @@
+{
+  "kind": "agent-architecture-profile/v1",
+  "schemaVersion": 1,
+  "id": "agent-architecture:agent-operation:workflow-pattern-operation-supervisor",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:agent-operation",
+  "purpose": "Coordinate and independently validate one provider-neutral selected Workflow Pattern operation while keeping all Subject role actors late-bound to the selected Agent Architecture and Agent Swarm.",
+  "primaryPattern": "supervisor",
+  "nestedPatterns": ["generator_validator"],
+  "roleBindings": [
+    {
+      "id": "operation-coordinator",
+      "responsibilityClass": "orchestrator",
+      "profileRef": "artifacts/agents/agent-operation/agents/work-orchestration-coordinator.yaml",
+      "activation": "required",
+      "parentRoleId": null,
+      "validatorRoleId": "operation-validator",
+      "outputContract": "work-execution-binding/v1"
+    },
+    {
+      "id": "operation-validator",
+      "responsibilityClass": "validator",
+      "profileRef": "artifacts/agents/engineering/agents/quality-reviewer.yaml",
+      "activation": "required_for_operated_claim",
+      "parentRoleId": "operation-coordinator",
+      "validatorRoleId": null,
+      "outputContract": "quality-review-report"
+    }
+  ],
+  "edges": [
+    {
+      "from": "operation-coordinator",
+      "to": "operation-validator",
+      "handoffContract": "content-bound-subject-operation-validation-handoff/v2"
+    }
+  ],
+  "aggregation": {
+    "ownerRoleId": "operation-coordinator",
+    "rule": "preserve every selected activated operated completed accepted converged dissenting held and unsettled state by exact Subject role and evidence ref",
+    "dissentPolicy": "retain Subject dissent without converting it to Controller direction or scalar reward",
+    "unresolvedPolicy": "hold the operated claim and route the exact gap to its native owner"
+  },
+  "independence": {
+    "authorRoleIds": ["operation-coordinator"],
+    "validatorRoleIds": ["operation-validator"],
+    "acceptanceOwnerExternal": true
+  },
+  "settlement": {
+    "perRoleDispositionRequired": true,
+    "requiredStates": ["not_selected", "completed", "rejected", "held", "settled"],
+    "incompletePolicy": "retain exact Subject provider validator and resource owner with no operated or acceptance claim"
+  },
+  "selection": {
+    "requiredSignals": [
+      "accepted_native_composition_decisions",
+      "selected_workflow_pattern_operation",
+      "content_bound_subject_evidence_required"
+    ],
+    "disqualifiers": [
+      "controller_must_become_subject_actor",
+      "provider_cannot_return_typed_subject_packets",
+      "independent_validation_unavailable",
+      "unbounded_runtime_membership"
+    ]
+  },
+  "nonAuthority": [
+    "six_mode_route_selection",
+    "mode_reasoning_profile_selection",
+    "subject_agent_profile_authorship",
+    "subject_actor_instantiation",
+    "subject_packet_authorship",
+    "runtime_capability_grant",
+    "acceptance",
+    "source_integration",
+    "provider_effect"
+  ]
+}

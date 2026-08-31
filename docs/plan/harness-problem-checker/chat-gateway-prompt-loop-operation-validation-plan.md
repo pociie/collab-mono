@@ -25,10 +25,10 @@ Read these documents before the first execution run.
 | Role | Document |
 |---|---|
 | loop entry | [Loop Architecture README](../../artifacts/loop-architecture/README.md) |
-| common governance | [Loop Governance](../../artifacts/loop-architecture/core/loop-governance.md) |
-| common guardrails | [Loop Execution Guardrails](../../artifacts/loop-architecture/core/loop-execution-guardrails.md) |
+| common governance | [Loop Governance](../../../artifacts/loop-architecture/core/loop-governance.md) |
+| common guardrails | [Loop Execution Guardrails](../../../artifacts/loop-architecture/core/loop-execution-guardrails.md) |
 | hook order | [Loop Hooks](../../artifacts/loop-architecture/hooks/README.md) |
-| package checks | [Loop Package Standard](../../artifacts/loop-architecture/package/loop-package-standard.md), [Loop Fitness Checks](../../artifacts/loop-architecture/package/loop-fitness-checks.md) |
+| package checks | [Loop Package Standard](../../artifacts/loop-architecture/package/loop-package-standard.md), [Loop Fitness Checks](../../../artifacts/agent-loop/spec/loop-fitness-checks.md) |
 | active harness state | [Harness Loop Phase Module Current State](../harness/harness-loop-phase-module-current-state.md) |
 | promotion evidence intake | [Harness Promotion Evidence Intake Slice](../harness/harness-promotion-evidence-intake-slice.md) |
 | module extension reference | [Loop Phase Module Extension Reference](../harness/loop-phase-module-extension-reference.md) |

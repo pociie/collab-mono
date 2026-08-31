@@ -1,0 +1,1212 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:agent-execution-topology-selection",
+  "algorithmId": "architecture-algorithm:subject-operation-scope-binding",
+  "cases": [
+    {
+      "id": "architecture-only-primary",
+      "input": {
+        "requestRevision": "r1",
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "r1",
+          "status": "selected",
+          "selectedMode": "single_task",
+          "continuityDecision": {
+            "effectivePrimaryMode": "single_task",
+            "segmentMode": "single_task"
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        },
+        "topologyRequirementDecision": {
+          "kind": "execution-topology-requirement-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "single_task",
+          "targetScope": "effective_primary",
+          "status": "selected",
+          "topologyRequirement": "architecture_only",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "requiredCapabilityClasses": [
+            "agent_architecture_operation"
+          ],
+          "reasonCodes": [
+            "test"
+          ],
+          "blockers": [],
+          "authorityEffect": "none"
+        },
+        "topologySelectionDecision": {
+          "kind": "agent-execution-topology-selection-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "single_task",
+          "targetScope": "effective_primary",
+          "topologyRequirement": "architecture_only",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "topologyRequirementDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+          "status": "selected",
+          "selectedAgentArchitectureRef": "artifacts/agents/example/architecture.json",
+          "selectedAgentSwarmRef": null,
+          "selectedAgreementPolicySha256": null,
+          "requiredResponsibilityClasses": [
+            "builder"
+          ],
+          "rejectedPairs": [],
+          "authorityEffect": "none"
+        },
+        "selectedSubjectTopology": {
+          "scopeId": "scope:subject",
+          "bindingRef": "evidence:subject-binding",
+          "bindingDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workflowPatternId": "pipeline",
+          "workflowPatternRef": "artifacts/loop-architecture/components/agentic-architecture/patterns/pipeline/workflow-pattern.json",
+          "workflowPatternDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "agentArchitectureRef": "artifacts/agents/example/architecture.json",
+          "agentArchitectureDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "agentSwarmRef": null,
+          "agentSwarmDigest": null,
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+          "coordinationPolicyDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "nonSubjectScopes": [
+          {
+            "scopeKind": "coverage",
+            "scopeId": "scope:coverage",
+            "state": "present",
+            "ref": "evidence:coverage",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "ambient",
+            "scopeId": "scope:ambient",
+            "state": "present",
+            "ref": "evidence:ambient",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "controller",
+            "scopeId": "scope:controller",
+            "state": "present",
+            "ref": "evidence:controller",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "coverageEvidenceRequired": false,
+        "ambientTopologyRequired": false
+      },
+      "expectedSha256": "99aac6e645c7b4ce9c93d98d477a81c71e238d033368af7c44b2e4081ce93830"
+    },
+    {
+      "id": "architecture-and-swarm",
+      "input": {
+        "requestRevision": "r1",
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "r1",
+          "status": "selected",
+          "selectedMode": "loop",
+          "continuityDecision": {
+            "effectivePrimaryMode": "loop",
+            "segmentMode": "single_task"
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        },
+        "topologyRequirementDecision": {
+          "kind": "execution-topology-requirement-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "loop",
+          "targetScope": "effective_primary",
+          "status": "selected",
+          "topologyRequirement": "architecture_and_swarm",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "requiredCapabilityClasses": [
+            "agent_architecture_operation",
+            "agent_swarm_operation"
+          ],
+          "reasonCodes": [
+            "test"
+          ],
+          "blockers": [],
+          "authorityEffect": "none"
+        },
+        "topologySelectionDecision": {
+          "kind": "agent-execution-topology-selection-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "loop",
+          "targetScope": "effective_primary",
+          "topologyRequirement": "architecture_and_swarm",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "topologyRequirementDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+          "status": "selected",
+          "selectedAgentArchitectureRef": "artifacts/agents/example/architecture.json",
+          "selectedAgentSwarmRef": "artifacts/agent-swarms/example/swarm.json",
+          "selectedAgreementPolicySha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "requiredResponsibilityClasses": [
+            "builder"
+          ],
+          "rejectedPairs": [],
+          "authorityEffect": "none"
+        },
+        "selectedSubjectTopology": {
+          "scopeId": "scope:subject",
+          "bindingRef": "evidence:subject-binding",
+          "bindingDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workflowPatternId": "pipeline",
+          "workflowPatternRef": "artifacts/loop-architecture/components/agentic-architecture/patterns/pipeline/workflow-pattern.json",
+          "workflowPatternDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "agentArchitectureRef": "artifacts/agents/example/architecture.json",
+          "agentArchitectureDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "agentSwarmRef": "artifacts/agent-swarms/example/swarm.json",
+          "agentSwarmDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+          "coordinationPolicyDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "nonSubjectScopes": [
+          {
+            "scopeKind": "coverage",
+            "scopeId": "scope:coverage",
+            "state": "present",
+            "ref": "evidence:coverage",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "ambient",
+            "scopeId": "scope:ambient",
+            "state": "present",
+            "ref": "evidence:ambient",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "controller",
+            "scopeId": "scope:controller",
+            "state": "present",
+            "ref": "evidence:controller",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "coverageEvidenceRequired": false,
+        "ambientTopologyRequired": false
+      },
+      "expectedSha256": "077dc6463802e2304668f665fe503659c5410edcee8b66a6256ddf2b1b954796"
+    },
+    {
+      "id": "segment-single-task",
+      "input": {
+        "requestRevision": "r1",
+        "targetScope": "segment",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "r1",
+          "status": "selected",
+          "selectedMode": "loop",
+          "continuityDecision": {
+            "effectivePrimaryMode": "loop",
+            "segmentMode": "single_task"
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        },
+        "topologyRequirementDecision": {
+          "kind": "execution-topology-requirement-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "single_task",
+          "targetScope": "segment",
+          "status": "selected",
+          "topologyRequirement": "architecture_only",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "requiredCapabilityClasses": [
+            "agent_architecture_operation"
+          ],
+          "reasonCodes": [
+            "test"
+          ],
+          "blockers": [],
+          "authorityEffect": "none"
+        },
+        "topologySelectionDecision": {
+          "kind": "agent-execution-topology-selection-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "single_task",
+          "targetScope": "segment",
+          "topologyRequirement": "architecture_only",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "topologyRequirementDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+          "status": "selected",
+          "selectedAgentArchitectureRef": "artifacts/agents/example/architecture.json",
+          "selectedAgentSwarmRef": null,
+          "selectedAgreementPolicySha256": null,
+          "requiredResponsibilityClasses": [
+            "builder"
+          ],
+          "rejectedPairs": [],
+          "authorityEffect": "none"
+        },
+        "selectedSubjectTopology": {
+          "scopeId": "scope:subject",
+          "bindingRef": "evidence:subject-binding",
+          "bindingDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workflowPatternId": "pipeline",
+          "workflowPatternRef": "artifacts/loop-architecture/components/agentic-architecture/patterns/pipeline/workflow-pattern.json",
+          "workflowPatternDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "agentArchitectureRef": "artifacts/agents/example/architecture.json",
+          "agentArchitectureDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "agentSwarmRef": null,
+          "agentSwarmDigest": null,
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+          "coordinationPolicyDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "nonSubjectScopes": [
+          {
+            "scopeKind": "coverage",
+            "scopeId": "scope:coverage",
+            "state": "present",
+            "ref": "evidence:coverage",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "ambient",
+            "scopeId": "scope:ambient",
+            "state": "present",
+            "ref": "evidence:ambient",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "controller",
+            "scopeId": "scope:controller",
+            "state": "present",
+            "ref": "evidence:controller",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "coverageEvidenceRequired": false,
+        "ambientTopologyRequired": false
+      },
+      "expectedSha256": "6140a832b64daa9285be803ca9aba576546a48cd866b7e6185ecb3c4a0d2c499"
+    },
+    {
+      "id": "no-topology-communication",
+      "input": {
+        "requestRevision": "r1",
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "r1",
+          "status": "selected",
+          "selectedMode": "communication",
+          "continuityDecision": {
+            "effectivePrimaryMode": "communication",
+            "segmentMode": "communication"
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        },
+        "topologyRequirementDecision": {
+          "kind": "execution-topology-requirement-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "communication",
+          "targetScope": "effective_primary",
+          "status": "selected",
+          "topologyRequirement": "none",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "requiredCapabilityClasses": [],
+          "reasonCodes": [
+            "test"
+          ],
+          "blockers": [],
+          "authorityEffect": "none"
+        },
+        "topologySelectionDecision": null,
+        "selectedSubjectTopology": null,
+        "nonSubjectScopes": [
+          {
+            "scopeKind": "coverage",
+            "scopeId": "scope:coverage",
+            "state": "present",
+            "ref": "evidence:coverage",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "ambient",
+            "scopeId": "scope:ambient",
+            "state": "present",
+            "ref": "evidence:ambient",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "controller",
+            "scopeId": "scope:controller",
+            "state": "present",
+            "ref": "evidence:controller",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "coverageEvidenceRequired": false,
+        "ambientTopologyRequired": false
+      },
+      "expectedSha256": "d0a34b0de9605c3141fc54e5c535b534b0e31c1efaa3d6b8382acfd56b282124"
+    },
+    {
+      "id": "held-no-topology-requirement",
+      "input": {
+        "requestRevision": "r1",
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "r1",
+          "status": "selected",
+          "selectedMode": "investigation",
+          "continuityDecision": {
+            "effectivePrimaryMode": "investigation",
+            "segmentMode": "investigation"
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        },
+        "topologyRequirementDecision": {
+          "kind": "execution-topology-requirement-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "investigation",
+          "targetScope": "effective_primary",
+          "status": "hold",
+          "topologyRequirement": "none",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "requiredCapabilityClasses": [],
+          "reasonCodes": [
+            "mode_has_no_separate_execution_topology"
+          ],
+          "blockers": [
+            "no_topology_mode_has_multi_contribution_obligation"
+          ],
+          "authorityEffect": "none"
+        },
+        "topologySelectionDecision": null,
+        "selectedSubjectTopology": null,
+        "nonSubjectScopes": [
+          {
+            "scopeKind": "coverage",
+            "scopeId": "scope:coverage",
+            "state": "present",
+            "ref": "evidence:coverage",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "ambient",
+            "scopeId": "scope:ambient",
+            "state": "present",
+            "ref": "evidence:ambient",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "controller",
+            "scopeId": "scope:controller",
+            "state": "present",
+            "ref": "evidence:controller",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "coverageEvidenceRequired": false,
+        "ambientTopologyRequired": false
+      },
+      "expectedSha256": "cea7e126b2a9c01a1494e1f4ba039d1eefa7bace4f1d49fd2c8c055819aea576"
+    },
+    {
+      "id": "coverage-required-missing",
+      "input": {
+        "requestRevision": "r1",
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "r1",
+          "status": "selected",
+          "selectedMode": "single_task",
+          "continuityDecision": {
+            "effectivePrimaryMode": "single_task",
+            "segmentMode": "single_task"
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        },
+        "topologyRequirementDecision": {
+          "kind": "execution-topology-requirement-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "single_task",
+          "targetScope": "effective_primary",
+          "status": "selected",
+          "topologyRequirement": "architecture_only",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "requiredCapabilityClasses": [
+            "agent_architecture_operation"
+          ],
+          "reasonCodes": [
+            "test"
+          ],
+          "blockers": [],
+          "authorityEffect": "none"
+        },
+        "topologySelectionDecision": {
+          "kind": "agent-execution-topology-selection-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "single_task",
+          "targetScope": "effective_primary",
+          "topologyRequirement": "architecture_only",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "topologyRequirementDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+          "status": "selected",
+          "selectedAgentArchitectureRef": "artifacts/agents/example/architecture.json",
+          "selectedAgentSwarmRef": null,
+          "selectedAgreementPolicySha256": null,
+          "requiredResponsibilityClasses": [
+            "builder"
+          ],
+          "rejectedPairs": [],
+          "authorityEffect": "none"
+        },
+        "selectedSubjectTopology": {
+          "scopeId": "scope:subject",
+          "bindingRef": "evidence:subject-binding",
+          "bindingDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workflowPatternId": "pipeline",
+          "workflowPatternRef": "artifacts/loop-architecture/components/agentic-architecture/patterns/pipeline/workflow-pattern.json",
+          "workflowPatternDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "agentArchitectureRef": "artifacts/agents/example/architecture.json",
+          "agentArchitectureDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "agentSwarmRef": null,
+          "agentSwarmDigest": null,
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+          "coordinationPolicyDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "nonSubjectScopes": [
+          {
+            "scopeKind": "coverage",
+            "scopeId": null,
+            "state": "not_present",
+            "ref": null,
+            "digest": null
+          },
+          {
+            "scopeKind": "ambient",
+            "scopeId": "scope:ambient",
+            "state": "present",
+            "ref": "evidence:ambient",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "controller",
+            "scopeId": "scope:controller",
+            "state": "present",
+            "ref": "evidence:controller",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "coverageEvidenceRequired": true,
+        "ambientTopologyRequired": false
+      },
+      "expectedSha256": "30e62d0b4cafac1ebbe946b7344c35c3d393e32a9938be21cb22c3b122e8b24c"
+    },
+    {
+      "id": "ambient-unknown",
+      "input": {
+        "requestRevision": "r1",
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "r1",
+          "status": "selected",
+          "selectedMode": "single_task",
+          "continuityDecision": {
+            "effectivePrimaryMode": "single_task",
+            "segmentMode": "single_task"
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        },
+        "topologyRequirementDecision": {
+          "kind": "execution-topology-requirement-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "single_task",
+          "targetScope": "effective_primary",
+          "status": "selected",
+          "topologyRequirement": "architecture_only",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "requiredCapabilityClasses": [
+            "agent_architecture_operation"
+          ],
+          "reasonCodes": [
+            "test"
+          ],
+          "blockers": [],
+          "authorityEffect": "none"
+        },
+        "topologySelectionDecision": {
+          "kind": "agent-execution-topology-selection-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "single_task",
+          "targetScope": "effective_primary",
+          "topologyRequirement": "architecture_only",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "topologyRequirementDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+          "status": "selected",
+          "selectedAgentArchitectureRef": "artifacts/agents/example/architecture.json",
+          "selectedAgentSwarmRef": null,
+          "selectedAgreementPolicySha256": null,
+          "requiredResponsibilityClasses": [
+            "builder"
+          ],
+          "rejectedPairs": [],
+          "authorityEffect": "none"
+        },
+        "selectedSubjectTopology": {
+          "scopeId": "scope:subject",
+          "bindingRef": "evidence:subject-binding",
+          "bindingDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workflowPatternId": "pipeline",
+          "workflowPatternRef": "artifacts/loop-architecture/components/agentic-architecture/patterns/pipeline/workflow-pattern.json",
+          "workflowPatternDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "agentArchitectureRef": "artifacts/agents/example/architecture.json",
+          "agentArchitectureDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "agentSwarmRef": null,
+          "agentSwarmDigest": null,
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+          "coordinationPolicyDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "nonSubjectScopes": [
+          {
+            "scopeKind": "coverage",
+            "scopeId": "scope:coverage",
+            "state": "present",
+            "ref": "evidence:coverage",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "ambient",
+            "scopeId": null,
+            "state": "unknown",
+            "ref": null,
+            "digest": null
+          },
+          {
+            "scopeKind": "controller",
+            "scopeId": "scope:controller",
+            "state": "present",
+            "ref": "evidence:controller",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "coverageEvidenceRequired": false,
+        "ambientTopologyRequired": false
+      },
+      "expectedSha256": "af650d3cc63977884925f309dc1f9bf31ebef3b2041a9502194d3274688f7c84"
+    },
+    {
+      "id": "controller-missing",
+      "input": {
+        "requestRevision": "r1",
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "r1",
+          "status": "selected",
+          "selectedMode": "single_task",
+          "continuityDecision": {
+            "effectivePrimaryMode": "single_task",
+            "segmentMode": "single_task"
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        },
+        "topologyRequirementDecision": {
+          "kind": "execution-topology-requirement-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "single_task",
+          "targetScope": "effective_primary",
+          "status": "selected",
+          "topologyRequirement": "architecture_only",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "requiredCapabilityClasses": [
+            "agent_architecture_operation"
+          ],
+          "reasonCodes": [
+            "test"
+          ],
+          "blockers": [],
+          "authorityEffect": "none"
+        },
+        "topologySelectionDecision": {
+          "kind": "agent-execution-topology-selection-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "single_task",
+          "targetScope": "effective_primary",
+          "topologyRequirement": "architecture_only",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "topologyRequirementDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+          "status": "selected",
+          "selectedAgentArchitectureRef": "artifacts/agents/example/architecture.json",
+          "selectedAgentSwarmRef": null,
+          "selectedAgreementPolicySha256": null,
+          "requiredResponsibilityClasses": [
+            "builder"
+          ],
+          "rejectedPairs": [],
+          "authorityEffect": "none"
+        },
+        "selectedSubjectTopology": {
+          "scopeId": "scope:subject",
+          "bindingRef": "evidence:subject-binding",
+          "bindingDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workflowPatternId": "pipeline",
+          "workflowPatternRef": "artifacts/loop-architecture/components/agentic-architecture/patterns/pipeline/workflow-pattern.json",
+          "workflowPatternDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "agentArchitectureRef": "artifacts/agents/example/architecture.json",
+          "agentArchitectureDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "agentSwarmRef": null,
+          "agentSwarmDigest": null,
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+          "coordinationPolicyDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "nonSubjectScopes": [
+          {
+            "scopeKind": "coverage",
+            "scopeId": "scope:coverage",
+            "state": "present",
+            "ref": "evidence:coverage",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "ambient",
+            "scopeId": "scope:ambient",
+            "state": "present",
+            "ref": "evidence:ambient",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "controller",
+            "scopeId": null,
+            "state": "not_present",
+            "ref": null,
+            "digest": null
+          }
+        ],
+        "coverageEvidenceRequired": false,
+        "ambientTopologyRequired": false
+      },
+      "expectedSha256": "00497b4c6d6dd7cea53e6c9da4703815e72c3c9bdb40be68cc9c4e9c6d3abec0"
+    },
+    {
+      "id": "selection-held",
+      "input": {
+        "requestRevision": "r1",
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "r1",
+          "status": "selected",
+          "selectedMode": "single_task",
+          "continuityDecision": {
+            "effectivePrimaryMode": "single_task",
+            "segmentMode": "single_task"
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        },
+        "topologyRequirementDecision": {
+          "kind": "execution-topology-requirement-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "single_task",
+          "targetScope": "effective_primary",
+          "status": "selected",
+          "topologyRequirement": "architecture_only",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "requiredCapabilityClasses": [
+            "agent_architecture_operation"
+          ],
+          "reasonCodes": [
+            "test"
+          ],
+          "blockers": [],
+          "authorityEffect": "none"
+        },
+        "topologySelectionDecision": {
+          "kind": "agent-execution-topology-selection-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "single_task",
+          "targetScope": "effective_primary",
+          "topologyRequirement": "architecture_only",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "topologyRequirementDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+          "status": "hold",
+          "selectedAgentArchitectureRef": "artifacts/agents/example/architecture.json",
+          "selectedAgentSwarmRef": null,
+          "selectedAgreementPolicySha256": null,
+          "requiredResponsibilityClasses": [
+            "builder"
+          ],
+          "rejectedPairs": [],
+          "authorityEffect": "none"
+        },
+        "selectedSubjectTopology": null,
+        "nonSubjectScopes": [
+          {
+            "scopeKind": "coverage",
+            "scopeId": "scope:coverage",
+            "state": "present",
+            "ref": "evidence:coverage",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "ambient",
+            "scopeId": "scope:ambient",
+            "state": "present",
+            "ref": "evidence:ambient",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "controller",
+            "scopeId": "scope:controller",
+            "state": "present",
+            "ref": "evidence:controller",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "coverageEvidenceRequired": false,
+        "ambientTopologyRequired": false
+      },
+      "expectedSha256": "b9eb50c46382064232aff73248a9bf4df4bfb09d88a29768f409178d8aecd45a"
+    },
+    {
+      "id": "non-subject-order-a",
+      "input": {
+        "requestRevision": "r1",
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "r1",
+          "status": "selected",
+          "selectedMode": "single_task",
+          "continuityDecision": {
+            "effectivePrimaryMode": "single_task",
+            "segmentMode": "single_task"
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        },
+        "topologyRequirementDecision": {
+          "kind": "execution-topology-requirement-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "single_task",
+          "targetScope": "effective_primary",
+          "status": "selected",
+          "topologyRequirement": "architecture_only",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "requiredCapabilityClasses": [
+            "agent_architecture_operation"
+          ],
+          "reasonCodes": [
+            "test"
+          ],
+          "blockers": [],
+          "authorityEffect": "none"
+        },
+        "topologySelectionDecision": {
+          "kind": "agent-execution-topology-selection-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "single_task",
+          "targetScope": "effective_primary",
+          "topologyRequirement": "architecture_only",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "topologyRequirementDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+          "status": "selected",
+          "selectedAgentArchitectureRef": "artifacts/agents/example/architecture.json",
+          "selectedAgentSwarmRef": null,
+          "selectedAgreementPolicySha256": null,
+          "requiredResponsibilityClasses": [
+            "builder"
+          ],
+          "rejectedPairs": [],
+          "authorityEffect": "none"
+        },
+        "selectedSubjectTopology": {
+          "scopeId": "scope:subject",
+          "bindingRef": "evidence:subject-binding",
+          "bindingDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workflowPatternId": "pipeline",
+          "workflowPatternRef": "artifacts/loop-architecture/components/agentic-architecture/patterns/pipeline/workflow-pattern.json",
+          "workflowPatternDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "agentArchitectureRef": "artifacts/agents/example/architecture.json",
+          "agentArchitectureDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "agentSwarmRef": null,
+          "agentSwarmDigest": null,
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+          "coordinationPolicyDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "nonSubjectScopes": [
+          {
+            "scopeKind": "coverage",
+            "scopeId": "scope:coverage",
+            "state": "present",
+            "ref": "evidence:coverage",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "ambient",
+            "scopeId": "scope:ambient",
+            "state": "present",
+            "ref": "evidence:ambient",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "controller",
+            "scopeId": "scope:controller",
+            "state": "present",
+            "ref": "evidence:controller",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "coverageEvidenceRequired": false,
+        "ambientTopologyRequired": false
+      },
+      "expectedSha256": "99aac6e645c7b4ce9c93d98d477a81c71e238d033368af7c44b2e4081ce93830",
+      "equivalenceGroup": "non-subject-order"
+    },
+    {
+      "id": "non-subject-order-b",
+      "input": {
+        "requestRevision": "r1",
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "r1",
+          "status": "selected",
+          "selectedMode": "single_task",
+          "continuityDecision": {
+            "effectivePrimaryMode": "single_task",
+            "segmentMode": "single_task"
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        },
+        "topologyRequirementDecision": {
+          "kind": "execution-topology-requirement-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "single_task",
+          "targetScope": "effective_primary",
+          "status": "selected",
+          "topologyRequirement": "architecture_only",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "requiredCapabilityClasses": [
+            "agent_architecture_operation"
+          ],
+          "reasonCodes": [
+            "test"
+          ],
+          "blockers": [],
+          "authorityEffect": "none"
+        },
+        "topologySelectionDecision": {
+          "kind": "agent-execution-topology-selection-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "single_task",
+          "targetScope": "effective_primary",
+          "topologyRequirement": "architecture_only",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "topologyRequirementDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+          "status": "selected",
+          "selectedAgentArchitectureRef": "artifacts/agents/example/architecture.json",
+          "selectedAgentSwarmRef": null,
+          "selectedAgreementPolicySha256": null,
+          "requiredResponsibilityClasses": [
+            "builder"
+          ],
+          "rejectedPairs": [],
+          "authorityEffect": "none"
+        },
+        "selectedSubjectTopology": {
+          "scopeId": "scope:subject",
+          "bindingRef": "evidence:subject-binding",
+          "bindingDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workflowPatternId": "pipeline",
+          "workflowPatternRef": "artifacts/loop-architecture/components/agentic-architecture/patterns/pipeline/workflow-pattern.json",
+          "workflowPatternDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "agentArchitectureRef": "artifacts/agents/example/architecture.json",
+          "agentArchitectureDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "agentSwarmRef": null,
+          "agentSwarmDigest": null,
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+          "coordinationPolicyDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "nonSubjectScopes": [
+          {
+            "scopeKind": "controller",
+            "scopeId": "scope:controller",
+            "state": "present",
+            "ref": "evidence:controller",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "ambient",
+            "scopeId": "scope:ambient",
+            "state": "present",
+            "ref": "evidence:ambient",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "coverage",
+            "scopeId": "scope:coverage",
+            "state": "present",
+            "ref": "evidence:coverage",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "coverageEvidenceRequired": false,
+        "ambientTopologyRequired": false
+      },
+      "expectedSha256": "99aac6e645c7b4ce9c93d98d477a81c71e238d033368af7c44b2e4081ce93830",
+      "equivalenceGroup": "non-subject-order"
+    },
+    {
+      "id": "subject-controller-collision-rejected",
+      "input": {
+        "requestRevision": "r1",
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "r1",
+          "status": "selected",
+          "selectedMode": "single_task",
+          "continuityDecision": {
+            "effectivePrimaryMode": "single_task",
+            "segmentMode": "single_task"
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        },
+        "topologyRequirementDecision": {
+          "kind": "execution-topology-requirement-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "single_task",
+          "targetScope": "effective_primary",
+          "status": "selected",
+          "topologyRequirement": "architecture_only",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "requiredCapabilityClasses": [
+            "agent_architecture_operation"
+          ],
+          "reasonCodes": [
+            "test"
+          ],
+          "blockers": [],
+          "authorityEffect": "none"
+        },
+        "topologySelectionDecision": {
+          "kind": "agent-execution-topology-selection-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "single_task",
+          "targetScope": "effective_primary",
+          "topologyRequirement": "architecture_only",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "topologyRequirementDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+          "status": "selected",
+          "selectedAgentArchitectureRef": "artifacts/agents/example/architecture.json",
+          "selectedAgentSwarmRef": null,
+          "selectedAgreementPolicySha256": null,
+          "requiredResponsibilityClasses": [
+            "builder"
+          ],
+          "rejectedPairs": [],
+          "authorityEffect": "none"
+        },
+        "selectedSubjectTopology": {
+          "scopeId": "scope:controller",
+          "bindingRef": "evidence:subject-binding",
+          "bindingDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workflowPatternId": "pipeline",
+          "workflowPatternRef": "artifacts/loop-architecture/components/agentic-architecture/patterns/pipeline/workflow-pattern.json",
+          "workflowPatternDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "agentArchitectureRef": "artifacts/agents/example/architecture.json",
+          "agentArchitectureDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "agentSwarmRef": null,
+          "agentSwarmDigest": null,
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+          "coordinationPolicyDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "nonSubjectScopes": [
+          {
+            "scopeKind": "coverage",
+            "scopeId": "scope:coverage",
+            "state": "present",
+            "ref": "evidence:coverage",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "ambient",
+            "scopeId": "scope:ambient",
+            "state": "present",
+            "ref": "evidence:ambient",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "controller",
+            "scopeId": "scope:controller",
+            "state": "present",
+            "ref": "evidence:controller",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "coverageEvidenceRequired": false,
+        "ambientTopologyRequired": false
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "Subject scope identity must differ from non-Subject scopes"
+      }
+    },
+    {
+      "id": "route-scope-mismatch-rejected",
+      "input": {
+        "requestRevision": "r1",
+        "targetScope": "segment",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "r1",
+          "status": "selected",
+          "selectedMode": "loop",
+          "continuityDecision": {
+            "effectivePrimaryMode": "loop",
+            "segmentMode": "single_task"
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        },
+        "topologyRequirementDecision": {
+          "kind": "execution-topology-requirement-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "loop",
+          "targetScope": "segment",
+          "status": "selected",
+          "topologyRequirement": "architecture_only",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "requiredCapabilityClasses": [
+            "agent_architecture_operation"
+          ],
+          "reasonCodes": [
+            "test"
+          ],
+          "blockers": [],
+          "authorityEffect": "none"
+        },
+        "topologySelectionDecision": {
+          "kind": "agent-execution-topology-selection-decision/v1",
+          "requestRevision": "r1",
+          "selectedMode": "single_task",
+          "targetScope": "segment",
+          "topologyRequirement": "architecture_only",
+          "routeDecisionSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "topologyRequirementDecisionSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+          "status": "selected",
+          "selectedAgentArchitectureRef": "artifacts/agents/example/architecture.json",
+          "selectedAgentSwarmRef": null,
+          "selectedAgreementPolicySha256": null,
+          "requiredResponsibilityClasses": [
+            "builder"
+          ],
+          "rejectedPairs": [],
+          "authorityEffect": "none"
+        },
+        "selectedSubjectTopology": {
+          "scopeId": "scope:subject",
+          "bindingRef": "evidence:subject-binding",
+          "bindingDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "workflowPatternId": "pipeline",
+          "workflowPatternRef": "artifacts/loop-architecture/components/agentic-architecture/patterns/pipeline/workflow-pattern.json",
+          "workflowPatternDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "agentArchitectureRef": "artifacts/agents/example/architecture.json",
+          "agentArchitectureDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "agentSwarmRef": null,
+          "agentSwarmDigest": null,
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+          "coordinationPolicyDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "nonSubjectScopes": [
+          {
+            "scopeKind": "coverage",
+            "scopeId": "scope:coverage",
+            "state": "present",
+            "ref": "evidence:coverage",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "ambient",
+            "scopeId": "scope:ambient",
+            "state": "present",
+            "ref": "evidence:ambient",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "scopeKind": "controller",
+            "scopeId": "scope:controller",
+            "state": "present",
+            "ref": "evidence:controller",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "coverageEvidenceRequired": false,
+        "ambientTopologyRequired": false
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "topologyRequirementDecision does not match the routed scope"
+      }
+    }
+  ]
+}

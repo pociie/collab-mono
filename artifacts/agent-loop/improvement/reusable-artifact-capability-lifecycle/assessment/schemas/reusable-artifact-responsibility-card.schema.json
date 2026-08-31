@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "reusable-artifact-responsibility-card.schema.json",
+  "title": "Reusable Artifact Responsibility Card",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "acceptedAsEvidence",
+    "artifactId",
+    "version",
+    "baseResponsibilityClass",
+    "specialization",
+    "scope",
+    "purpose",
+    "expectedOutcome",
+    "owner",
+    "maintainer",
+    "intendedConsumers",
+    "owns",
+    "mustNotOwn",
+    "sourceMembers",
+    "interfaces",
+    "dependencies",
+    "bindings",
+    "lifecycle",
+    "evidence",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "reusable-artifact-responsibility-card/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "enum": ["report_only", "candidate", "promoted", "deprecated", "retired"] },
+    "authorityEffect": { "const": "none" },
+    "acceptedAsEvidence": { "const": false },
+    "artifactId": { "$ref": "#/$defs/id" },
+    "version": { "type": "string", "minLength": 1 },
+    "baseResponsibilityClass": { "$ref": "#/$defs/baseClass" },
+    "specialization": { "type": ["string", "null"] },
+    "scope": { "$ref": "#/$defs/evidencedScope" },
+    "purpose": { "type": "string", "minLength": 1 },
+    "expectedOutcome": { "type": "string", "minLength": 1 },
+    "owner": { "$ref": "#/$defs/evidencedNullableText" },
+    "maintainer": { "$ref": "#/$defs/evidencedNullableText" },
+    "intendedConsumers": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "owns": { "$ref": "#/$defs/nonemptyStrings" },
+    "mustNotOwn": { "$ref": "#/$defs/nonemptyStrings" },
+    "sourceMembers": { "$ref": "#/$defs/paths" },
+    "interfaces": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inputs", "outputs", "publicRefs", "compatibility"],
+      "properties": {
+        "inputs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "outputs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "publicRefs": { "$ref": "#/$defs/paths" },
+        "compatibility": { "type": "string", "minLength": 1 }
+      }
+    },
+    "dependencies": { "type": "array", "items": { "$ref": "#/$defs/ref" }, "uniqueItems": true },
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "promptContracts",
+        "skills",
+        "knowledge",
+        "context",
+        "memory",
+        "tools",
+        "mcp",
+        "hooks",
+        "validation"
+      ],
+      "properties": {
+        "promptContracts": { "$ref": "#/$defs/refs" },
+        "skills": { "$ref": "#/$defs/refs" },
+        "knowledge": { "$ref": "#/$defs/refs" },
+        "context": { "$ref": "#/$defs/refs" },
+        "memory": { "$ref": "#/$defs/refs" },
+        "tools": { "$ref": "#/$defs/refs" },
+        "mcp": { "$ref": "#/$defs/refs" },
+        "hooks": { "$ref": "#/$defs/refs" },
+        "validation": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewTriggers",
+        "failure",
+        "recovery",
+        "rollback",
+        "supersession",
+        "retirement"
+      ],
+      "properties": {
+        "reviewTriggers": { "$ref": "#/$defs/nonemptyStrings" },
+        "failure": { "type": "string", "minLength": 1 },
+        "recovery": { "type": "string", "minLength": 1 },
+        "rollback": { "type": "string", "minLength": 1 },
+        "supersession": { "type": "string", "minLength": 1 },
+        "retirement": { "type": "string", "minLength": 1 }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "refs", "limitations", "counterevidence"],
+      "properties": {
+        "classification": { "$ref": "#/$defs/evidenceClassification" },
+        "refs": { "$ref": "#/$defs/refs" },
+        "limitations": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "counterevidence": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  },
+  "$defs": {
+    "baseClass": {
+      "enum": [
+        "workflow",
+        "loop",
+        "agent_profile",
+        "agent_architecture",
+        "agent_swarm",
+        "skill",
+        "hook",
+        "gate",
+        "contract_checker",
+        "knowledge_reference",
+        "dynamic_blueprint"
+      ]
+    },
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "evidenceClassification": {
+      "enum": ["exact", "derived", "inferred", "conflicting", "unavailable"]
+    },
+    "evidencedNullableText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "evidenceClassification", "evidenceRefs"],
+      "properties": {
+        "value": { "type": ["string", "null"] },
+        "evidenceClassification": { "$ref": "#/$defs/evidenceClassification" },
+        "evidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "evidencedScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "evidenceClassification", "evidenceRefs"],
+      "properties": {
+        "value": { "enum": ["framework", "team", "personal", "unresolved"] },
+        "evidenceClassification": { "$ref": "#/$defs/evidenceClassification" },
+        "evidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "nonemptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "path": { "type": "string", "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$" },
+    "paths": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/path" },
+      "uniqueItems": true
+    },
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest"],
+      "properties": {
+        "ref": { "type": "string", "minLength": 1 },
+        "digest": { "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] }
+      }
+    },
+    "refs": { "type": "array", "items": { "$ref": "#/$defs/ref" }, "uniqueItems": true }
+  }
+}

@@ -1,0 +1,279 @@
+{
+  "schemaVersion": "engineering-single-user-self-pilot-operation/v1",
+  "status": "awaiting_managed_environment",
+  "controlStrength": "report_only",
+  "authorityEffect": "none",
+  "bindings": {
+    "candidateScopeRef": "candidate-scope:hitl-optimization-gates-report-only-r1",
+    "planRef": "artifacts/agent-loop/assessment/engineering-calibration/examples/engineering-representative-calibration-plan.example.json",
+    "planDigest": "sha256:ae1ff9dc7fa5a87490824073f9e9873b76aa4366094eddc74644541d40167505",
+    "runRef": "representative-calibration-run:synthetic-awaiting-authorization-r1",
+    "runDigest": "sha256:d52821172297e11f17da79a5deb25aa88946231c89e4481be45a8fe5d765a61c",
+    "studyDesignRef": "study-design:judangs-single-user-self-pilot-r1",
+    "participantRef": "engineering-user:judangs"
+  },
+  "universalUse": {
+    "mechanismAvailability": "participant_neutral_reusable",
+    "populationValidation": "not_implied",
+    "selectedLanguageRef": "language:participant-selected",
+    "selectedLocaleRef": "locale:participant-selected",
+    "presentationRouteRefs": [
+      "route:plain-language-structured-text",
+      "route:keyboard-and-assistive-technology-compatible"
+    ],
+    "accommodationRequestRef": null,
+    "literacyAssessment": "not_assessed",
+    "neutralFallback": true,
+    "sensitiveTraitInference": "prohibited",
+    "participantCorrection": "available",
+    "participantWithdrawal": "available",
+    "measurementComparability": "within_user_only_until_measurement_equivalence",
+    "equivalenceMethodRefs": [
+      "method:content-and-response-process-equivalence",
+      "method:differential-item-and-test-functioning-before-cross-user-comparison"
+    ]
+  },
+  "managedRecordEnvironment": {
+    "configurationStatus": "specified_not_provisioned",
+    "environmentClass": "local_private_managed_record",
+    "systemRef": "managed-record-system:participant-controlled-private-filesystem-v1",
+    "privateLocatorPublished": false,
+    "custodianRef": "role:data-steward",
+    "assertionOwnerRef": "role:collection-owner",
+    "policyRef": "artifacts/agent-loop/assessment/engineering-calibration/references/managed-record-and-inclusive-self-pilot-operation.md",
+    "policyDigest": "sha256:a9222136b22605f322773789ea3106f1687b1ff733af1f2f3143051ef8125329",
+    "allowedRoleRefs": ["role:participant", "role:data-steward"],
+    "leastPrivilegeRef": "control:purpose-bound-least-privilege-and-expiring-access",
+    "auditPolicyRef": "control:audit-access-change-export-correction-withdrawal-and-deletion",
+    "confidentialityControlRef": "control:private-permissions-and-encryption-required-before-provisioning",
+    "integrityControlRef": "control:append-correction-lineage-and-sha256-receipts",
+    "backupRecoveryRef": "control:no-unencrypted-backup-and-tested-purpose-bound-recovery",
+    "retentionRules": [
+      {
+        "recordClassRef": "record-class:raw-response-and-task-observation",
+        "triggerRef": "trigger:collection-closed",
+        "maximumDurationRef": "duration:p30d",
+        "reviewRef": "review:on-analysis-complete",
+        "earlyDeletionRefs": [
+          "event:withdrawal",
+          "event:invalidation",
+          "event:purpose-end",
+          "event:minimized-derivation-complete"
+        ]
+      },
+      {
+        "recordClassRef": "record-class:consent-authorization-and-custody-metadata",
+        "triggerRef": "trigger:settlement",
+        "maximumDurationRef": "duration:p90d",
+        "reviewRef": "review:on-policy-or-rights-change",
+        "earlyDeletionRefs": ["event:applicable-policy-requires-earlier-deletion"]
+      },
+      {
+        "recordClassRef": "record-class:ephemeral-transform",
+        "triggerRef": "trigger:creation",
+        "maximumDurationRef": "duration:p1d",
+        "reviewRef": "review:on-session-close",
+        "earlyDeletionRefs": [
+          "event:session-end",
+          "event:cancellation",
+          "event:failure",
+          "event:withdrawal"
+        ]
+      },
+      {
+        "recordClassRef": "record-class:disclosure-reviewed-descriptive-result",
+        "triggerRef": "trigger:publication-review",
+        "maximumDurationRef": "duration:active-candidate-with-p90d-review",
+        "reviewRef": "review:every-p90d",
+        "earlyDeletionRefs": [
+          "event:supersession",
+          "event:correction",
+          "event:withdrawal",
+          "event:invalidation",
+          "event:purpose-end"
+        ]
+      }
+    ],
+    "correctionRouteRef": "route:participant-correction-with-lineage",
+    "withdrawalRouteRef": "route:participant-withdrawal-and-stop",
+    "deletionRouteRef": "route:participant-deletion-request-and-settlement",
+    "incidentRouteRef": "route:contain-delete-notify-and-invalidate",
+    "lineageMethodRef": "method:opaque-ref-version-sha256-and-tombstone",
+    "rawPayloadInTrackedArtifacts": false
+  },
+  "custodyVerification": {
+    "decision": "pending",
+    "verifierRef": null,
+    "assignmentEvidenceRef": null,
+    "relationshipEvidenceRef": null,
+    "readinessFindingRef": null,
+    "readinessFindingDigest": null,
+    "conflictRefs": [],
+    "verificationEvidenceRef": null,
+    "verificationEvidenceDigest": null,
+    "verifiedAt": null,
+    "checks": [
+      {
+        "id": "exact_binding",
+        "hard": true,
+        "status": "unknown",
+        "evidenceRefs": [],
+        "limitationRefs": ["limitation:environment-not-provisioned"]
+      },
+      {
+        "id": "verifier_separation",
+        "hard": true,
+        "status": "unknown",
+        "evidenceRefs": [],
+        "limitationRefs": ["limitation:verifier-not-assigned"]
+      },
+      {
+        "id": "system_and_custodian_identity",
+        "hard": true,
+        "status": "unknown",
+        "evidenceRefs": [],
+        "limitationRefs": ["limitation:environment-not-provisioned"]
+      },
+      {
+        "id": "policy_integrity",
+        "hard": true,
+        "status": "unknown",
+        "evidenceRefs": [],
+        "limitationRefs": ["limitation:verification-not-started"]
+      },
+      {
+        "id": "least_privilege_and_audit",
+        "hard": true,
+        "status": "unknown",
+        "evidenceRefs": [],
+        "limitationRefs": ["limitation:verification-not-started"]
+      },
+      {
+        "id": "retention_and_deletion",
+        "hard": true,
+        "status": "unknown",
+        "evidenceRefs": [],
+        "limitationRefs": ["limitation:verification-not-started"]
+      },
+      {
+        "id": "participant_rights",
+        "hard": true,
+        "status": "unknown",
+        "evidenceRefs": [],
+        "limitationRefs": ["limitation:verification-not-started"]
+      },
+      {
+        "id": "incident_and_lineage",
+        "hard": true,
+        "status": "unknown",
+        "evidenceRefs": [],
+        "limitationRefs": ["limitation:verification-not-started"]
+      },
+      {
+        "id": "repository_boundary",
+        "hard": true,
+        "status": "unknown",
+        "evidenceRefs": [],
+        "limitationRefs": ["limitation:verification-not-started"]
+      }
+    ],
+    "payloadAccessed": false,
+    "authorityEffect": "none"
+  },
+  "collectionAuthorizationCandidate": {
+    "decision": "pending",
+    "proposedOwnerRef": "role:collection-owner",
+    "authorityBasisCandidateRef": "basis:participant-and-project-owner-explicit-self-pilot-decision",
+    "proposedValidFrom": "2026-08-20T00:00:00Z",
+    "proposedValidUntil": "2026-09-19T00:00:00Z",
+    "decisionEvidenceRef": null,
+    "decisionEvidenceDigest": null,
+    "decidedAt": null,
+    "validUntil": null,
+    "proposedCohortRefs": [
+      "cohort-definition:consented-human-reviewers-by-task-and-accessibility",
+      "cohort-definition:consented-pilot-by-task-scope-purpose-impact"
+    ],
+    "proposedDataItemRefs": [
+      "cohort-data-item:design-consent-eligibility-and-sampling",
+      "cohort-data-item:measurement-oracle-and-adjudication",
+      "cohort-data-item:sanitized-aggregate-evidence",
+      "cohort-data-item:temporary-transform-buffer"
+    ],
+    "purposeRef": "purpose:within-person-hitl-understanding-reliance-and-contextual-preference-stability",
+    "claimCeiling": "descriptive_single_user",
+    "limitationRefs": [
+      "limitation:no-population-validity",
+      "limitation:no-independent-review-effect"
+    ]
+  },
+  "session": {
+    "status": "not_started",
+    "facilitatorProfileRef": "artifacts/agents/successor-governance/agents/self-pilot-session-facilitator.yaml",
+    "questionnaireRef": "artifacts/agent-loop/assessment/engineering-calibration/references/single-user-self-pilot-questionnaire.md",
+    "rubricProfileRefs": [
+      "rubric-profile:human-understanding-and-appropriate-reliance-r1",
+      "rubric-profile:pilot-personalized-optimization-stability-r1"
+    ],
+    "taskOrderRef": "study-policy:counterbalanced-task-and-candidate-order",
+    "oracleRef": "study-policy:oracle-fixed-before-self-observation",
+    "consentTeachBackStatus": "not_started",
+    "actualResponseRef": null,
+    "actualResponseDigest": null,
+    "responseInManagedSystem": false,
+    "facilitatorAnsweredForParticipant": false,
+    "correctionCount": null,
+    "withdrawalStatus": "not_requested",
+    "startedAt": null,
+    "closedAt": null
+  },
+  "analysis": {
+    "status": "not_started",
+    "analystProfileRef": "artifacts/agents/successor-governance/agents/self-pilot-analysis-settlement-curator.yaml",
+    "claimCeiling": "descriptive_single_user",
+    "participantCount": 1,
+    "observationCount": null,
+    "methodRefs": [
+      "method:non-compensatory-hard-gates-before-criterion-vector",
+      "method:within-person-repeated-measures-with-order-and-missingness",
+      "method:joint-simplex-uncertainty-and-rank-sensitivity"
+    ],
+    "hardGateResultRef": null,
+    "criterionVectorRef": null,
+    "jointUncertaintyRef": null,
+    "resultEvidenceRef": null,
+    "resultEvidenceDigest": null,
+    "crossUserGeneralization": "unavailable",
+    "newUserPrediction": "unavailable",
+    "independentReviewEffect": "none",
+    "providerRuntimeEffect": "none",
+    "limitationRefs": ["limitation:one-participant", "limitation:within-person-observational-only"]
+  },
+  "settlement": {
+    "status": "not_started",
+    "correctionCount": null,
+    "withdrawalCount": null,
+    "deletionCount": null,
+    "unresolvedRightsRequestCount": null,
+    "ephemeralMaterial": "not_created",
+    "managedRecordDispositionRef": null,
+    "publicationDecision": "not_started",
+    "settlementRef": null,
+    "settlementDigest": null,
+    "settledAt": null
+  },
+  "externalEffects": {
+    "runtimeImplementation": "none",
+    "providerMutation": "none",
+    "hardGatePromotion": "none",
+    "sourceIntegration": "none",
+    "externalDelivery": "none",
+    "automaticSuccessor": "none"
+  },
+  "limitationRefs": [
+    "limitation:managed-environment-specified-not-provisioned",
+    "limitation:custody-verifier-not-assigned",
+    "limitation:participant-response-not-collected",
+    "limitation:universal-availability-is-not-population-validation"
+  ]
+}

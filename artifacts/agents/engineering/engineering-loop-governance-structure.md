@@ -58,7 +58,7 @@ their guidance proves common across unrelated loops.
 Engineering profiles provide reusable evidence and output contracts. They gain
 no execution or commit authority until a consuming loop binds them through
 `agentComposition`, the common
-[binding contract](../../loop-architecture/package/agent-composition-binding-contract.md),
+[binding contract](../spec/agent-composition-binding-contract.md),
 and the project [authority map](../agent-authority-map.json). Runtime assignment
 claims may narrow that envelope but may not widen it. Reviewer labels do not
 grant implementation, self-approval or integration authority.
@@ -149,10 +149,10 @@ Curated cross-loop knowledge:
 
 Common loop architecture references:
 
-- [Agent Composition Governance](../../loop-architecture/core/agent-composition-governance.md)
-- [Agent Role Profile Contract](../../loop-architecture/package/agent-role-profile-contract.md)
-- [Workflow, Loop, And Agent Responsibility Governance](../../loop-architecture/core/workflow-loop-agent-responsibility-governance.md)
-- [Pre-Route Workflow Resolution](../../loop-architecture/core/pre-route-workflow-resolution.md)
+- [Agent Composition Governance](../spec/agent-composition-governance.md)
+- [Reusable Agent Artifact Specification](../spec/README.md)
+- [Workflow, Loop, And Agent Responsibility Governance](../../loop-architecture/spec/workflow-loop-agent-responsibility-governance.md)
+- [Pre-Route Workflow Resolution](../../loop-architecture/components/execution-routing/pre-route-workflow-resolution.md)
 
 ## Discovered Source Evidence
 

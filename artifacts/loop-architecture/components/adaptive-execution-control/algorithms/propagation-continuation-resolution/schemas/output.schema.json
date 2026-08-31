@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/output.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "propagationId",
+    "successorRevision",
+    "semanticAlignmentDigest",
+    "status",
+    "action",
+    "selectedAlgorithmRef",
+    "candidateSummary",
+    "retryDecision",
+    "operationRequest",
+    "rubricRef",
+    "rubricStage",
+    "reasonCodes",
+    "runtimeEffect",
+    "authorityEffect",
+    "decisionDigest"
+  ],
+  "properties": {
+    "kind": { "const": "propagation-continuation-decision/v1" },
+    "schemaVersion": { "const": 1 },
+    "propagationId": { "$ref": "#/$defs/digest" },
+    "successorRevision": { "$ref": "#/$defs/ref" },
+    "semanticAlignmentDigest": { "$ref": "#/$defs/digest" },
+    "status": {
+      "enum": [
+        "ready_to_continue",
+        "retry_eligible",
+        "refresh_required",
+        "fallback_ready",
+        "effect_reconciliation_required",
+        "fail_fast",
+        "hold",
+        "receipt_reentry_ready",
+        "complete"
+      ]
+    },
+    "action": {
+      "enum": [
+        "invoke_algorithm",
+        "retry_after_backoff",
+        "refresh_and_requalify",
+        "invoke_fallback_algorithm",
+        "request_context",
+        "stop_propagation",
+        "reenter_work_change_propagation",
+        "none"
+      ]
+    },
+    "selectedAlgorithmRef": { "oneOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] },
+    "candidateSummary": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "algorithmRef",
+          "role",
+          "compatibility",
+          "inputClosureComplete",
+          "missingInputRefs",
+          "reasonCodes"
+        ],
+        "properties": {
+          "algorithmRef": { "$ref": "#/$defs/ref" },
+          "role": { "enum": ["primary", "fallback", "refresh", "reconciliation"] },
+          "compatibility": { "enum": ["qualified", "unqualified", "unknown"] },
+          "inputClosureComplete": { "type": "boolean" },
+          "missingInputRefs": { "$ref": "#/$defs/refs" },
+          "reasonCodes": { "$ref": "#/$defs/nonEmptyRefs" }
+        }
+      }
+    },
+    "retryDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "failureClass",
+        "replaySafety",
+        "attemptIndex",
+        "nextAttemptIndex",
+        "retryBudgetRemaining",
+        "nextRetryBudgetRemaining",
+        "failureFingerprint",
+        "unchangedFailureCount",
+        "backoffPolicyRef",
+        "retryLayerOwnerRef"
+      ],
+      "properties": {
+        "failureClass": { "$ref": "#/$defs/failureClass" },
+        "replaySafety": {
+          "enum": [
+            "pure",
+            "idempotent",
+            "deduplicated",
+            "compensatable",
+            "non_repeatable",
+            "unknown"
+          ]
+        },
+        "attemptIndex": { "type": "integer", "minimum": 0 },
+        "nextAttemptIndex": { "type": ["integer", "null"], "minimum": 1 },
+        "retryBudgetRemaining": { "type": "integer", "minimum": 0 },
+        "nextRetryBudgetRemaining": { "type": ["integer", "null"], "minimum": 0 },
+        "failureFingerprint": { "oneOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+        "unchangedFailureCount": { "type": "integer", "minimum": 0 },
+        "backoffPolicyRef": { "oneOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] },
+        "retryLayerOwnerRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "operationRequest": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "operationRef",
+            "operationKind",
+            "algorithmRef",
+            "inputContractRef",
+            "propagationId",
+            "authorityEffect"
+          ],
+          "properties": {
+            "kind": { "const": "runtime-operation-request/v1" },
+            "operationRef": { "$ref": "#/$defs/ref" },
+            "operationKind": {
+              "enum": [
+                "apply_change",
+                "verify_change",
+                "join_accepted_outcome",
+                "reenter_work_change_propagation"
+              ]
+            },
+            "algorithmRef": { "$ref": "#/$defs/ref" },
+            "inputContractRef": { "$ref": "#/$defs/ref" },
+            "propagationId": { "$ref": "#/$defs/digest" },
+            "authorityEffect": { "const": "none" }
+          }
+        },
+        { "type": "null" }
+      ]
+    },
+    "rubricRef": { "$ref": "#/$defs/ref" },
+    "rubricStage": { "const": "propagation_continuation" },
+    "reasonCodes": { "$ref": "#/$defs/nonEmptyRefs" },
+    "runtimeEffect": { "const": "none" },
+    "authorityEffect": { "const": "none" },
+    "decisionDigest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "pattern": "^\\S+$" },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "failureClass": {
+      "enum": [
+        "none",
+        "transient",
+        "throttled",
+        "timeout",
+        "dependency_unavailable",
+        "stale_revision",
+        "semantic_conflict",
+        "contract_invalid",
+        "authorization_denied",
+        "capability_unavailable",
+        "effect_unknown",
+        "non_idempotent_partial_effect",
+        "application_rejected",
+        "verification_failed",
+        "unknown"
+      ]
+    }
+  }
+}

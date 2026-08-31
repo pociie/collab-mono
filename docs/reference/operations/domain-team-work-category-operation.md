@@ -396,7 +396,7 @@ ready items, iteration rollover, stale target dates, and legacy team retirement.
 - [Team Knowledge-Mediated Collaboration](../../../artifacts/knowledge/operations/team-knowledge-mediated-collaboration.md)
 - [Human Resources](../../human-resources/README.md)
 - [Project Management](../../project-management/README.md)
-- [GitHub Work Item Governance](../../../artifacts/loop-architecture/core/github-work-item-governance.md)
+- [GitHub Work Item Governance](../../../artifacts/agent-loop/work/github-issue-planning/github-work-item-governance.md)
 - [Selected roadmap](../../plan/organization/domain-team-work-category-roles/00-roadmap.md)
 
 ## Retrieval Cues

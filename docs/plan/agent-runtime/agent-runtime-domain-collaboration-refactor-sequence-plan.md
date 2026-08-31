@@ -14,7 +14,7 @@ Reference documents:
 - [agent-runtime-domain-collaboration-interface-draft.md](./agent-runtime-domain-collaboration-interface-draft.md)
 - [agent-runtime-domain-collaboration-refactor-operating-plan.md](./agent-runtime-domain-collaboration-refactor-operating-plan.md)
 - [domain-collaboration-refactor skill](../../skills/domain-collaboration-refactor/SKILL.md)
-- [domain-collaboration-refactor process](../../skills/domain-collaboration-refactor/references/process.md)
+- [domain-collaboration-refactor process](../../../artifacts/agents/refactor/skill/domain-collaboration-refactor/references/process.md)
 - [hexagonal-module-design skill](../../skills/hexagonal-module-design/SKILL.md)
 
 ## Refactor Goal

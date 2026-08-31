@@ -1,0 +1,36 @@
+{
+  "kind": "gate-definition/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "gate:improvement_disposition",
+  "subjectClass": "settled_outcome",
+  "evaluatorRef": "evaluator:reusable-artifact-improvement/v1",
+  "policyRef": "policy:reuse-improve-retain-promote-supersede-retire/v1",
+  "normalizedStates": [
+    "unresolved",
+    "open",
+    "closed",
+    "held",
+    "routed_to_hitl",
+    "expired",
+    "unavailable",
+    "not_applicable"
+  ],
+  "lifetime": "settled_observation_set",
+  "failurePolicy": "hold",
+  "exceptionPolicyRef": "exception-policy:no-automatic-promotion-or-retirement/v1",
+  "requiredAuthorityClass": "authority:lifecycle-owner",
+  "invalidationTriggers": ["evidence_change", "consumer_change", "lifecycle_policy_change"],
+  "hookAttachments": [
+    {
+      "id": "capture-lifecycle-transition-evidence",
+      "hookRef": "artifacts/gates/hooks/lifecycle-transition/hook.json",
+      "attachmentPoint": "before_evaluation",
+      "required": true,
+      "receiptUse": "evidence_input",
+      "failurePolicy": "hold"
+    }
+  ]
+}

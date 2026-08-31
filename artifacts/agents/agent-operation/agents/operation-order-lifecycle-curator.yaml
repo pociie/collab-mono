@@ -19,10 +19,10 @@ role:
     - canonical operation-order source claims, lifecycle owners and deprecated-root responsibilities
     - deterministic full and change-scoped graph oracles plus adversarial fixtures
   skills:
-    - ../../../loop-architecture/package/operation-order-lifecycle-contract/README.md
-    - ../../../loop-architecture/package/architecture-domain-research-contract/README.md
-    - ../../../loop-architecture/package/semantic-rule-responsibility-contract/README.md
-    - ../../../loop-architecture/package/operation-modeling-framework-contract/README.md
+    - ../../../agent-loop/work/issue-worktree-orchestration/operation-order-lifecycle/contract.md
+    - ../../../agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/contract.md
+    - ../../../agent-loop/meta/loop-architecture-requirement-realization/semantic-rule-responsibility/contract.md
+    - ../../../agent-loop/meta/loop-operation-model-inspection/contract.md
     - ../skill/loop-operation-modeling-cli/SKILL.md
   stop_conditions:
     - an accepted predecessor digest or frozen domain, rule, edge, responsibility, or deferment population changes
@@ -63,10 +63,10 @@ role:
     authority_effect: none
   instruction_contract:
     stable_instruction_refs:
-      - ../../../loop-architecture/package/operation-order-lifecycle-contract/README.md
-      - ../../../loop-architecture/package/architecture-domain-research-contract/README.md
-      - ../../../loop-architecture/package/semantic-rule-responsibility-contract/README.md
-      - ../../../loop-architecture/package/operation-modeling-framework-contract/README.md
+      - ../../../agent-loop/work/issue-worktree-orchestration/operation-order-lifecycle/contract.md
+      - ../../../agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/contract.md
+      - ../../../agent-loop/meta/loop-architecture-requirement-realization/semantic-rule-responsibility/contract.md
+      - ../../../agent-loop/meta/loop-operation-model-inspection/contract.md
     assembly_order:
       - framework_boundary
       - reusable_profile

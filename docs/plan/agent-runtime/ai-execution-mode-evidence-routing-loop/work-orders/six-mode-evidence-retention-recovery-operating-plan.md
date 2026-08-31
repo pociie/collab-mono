@@ -92,12 +92,12 @@ digests:
 | `work-orders/phase-1g-execution-mode-reassessment-policy.md`                                             | `25172c82a661ac4446788b8dc3fa1d603b595941c0e0277b5ea34668344cd45f` |
 | `artifacts/loop-architecture/package/lifecycle-ledger-reconciliation-contract.md`                        | `48dfc119387a1bace1fbb7ccbc15fbf4408e4882692fe115bdc3c3bd4eccd54f` |
 | `artifacts/loop-architecture/hooks/lifecycle-ledger-reconciliation.md`                                   | `caad1715598c95451ba0ec77f25e63c4d2ec5c6077287bb317b548b2b2401253` |
-| `artifacts/agent-loop/operation/session-slice-delivery/schemas/canonical-lifecycle-evidence.schema.json` | `99ac33932fa1f48fd95d962705b54aea2d74f355d8057744027aae31c16e5b9e` |
-| `artifacts/agent-loop/operation/session-slice-delivery/schemas/session-final-report.schema.json`         | `39e093d29cb0641ffe979ec9b6c0b1af754e50571fb99ffc4bf452c18027de03` |
-| `artifacts/agent-loop/operation/session-slice-delivery/schemas/slice-delivery-record.schema.json`        | `74a9907acd8784980f60cb885251ba54f7626ecf7359cb72899a3fc5289fd1fd` |
+| `artifacts/agent-loop/work/session-slice-delivery/schemas/canonical-lifecycle-evidence.schema.json` | `99ac33932fa1f48fd95d962705b54aea2d74f355d8057744027aae31c16e5b9e` |
+| `artifacts/agent-loop/work/session-slice-delivery/schemas/session-final-report.schema.json`         | `39e093d29cb0641ffe979ec9b6c0b1af754e50571fb99ffc4bf452c18027de03` |
+| `artifacts/agent-loop/work/session-slice-delivery/schemas/slice-delivery-record.schema.json`        | `74a9907acd8784980f60cb885251ba54f7626ecf7359cb72899a3fc5289fd1fd` |
 | `artifacts/loop-architecture/package/session-handoff-resume-contract.md`                                 | `05ede81bb6719e18c25c7bab8f00c98c06134f98a609fbcc30c1261c8b9e3e69` |
-| `artifacts/agent-loop/operation/session-handoff-resume/session-handoff-resume-governance-structure.md`   | `f630ebd9f5024b320f4e64ce6743b1872049321f09924ffd94f8331d269eaca9` |
-| `artifacts/agent-loop/operation/session-handoff-resume/schemas/session-handoff-capsule.schema.json`      | `26f6197a99b60e39fa1fef6b14900db22008cc9a6e5b348b64f43404ef7de6c7` |
+| `artifacts/agent-loop/work/session-handoff-resume/session-handoff-resume-governance-structure.md`   | `f630ebd9f5024b320f4e64ce6743b1872049321f09924ffd94f8331d269eaca9` |
+| `artifacts/agent-loop/work/session-handoff-resume/schemas/session-handoff-capsule.schema.json`      | `26f6197a99b60e39fa1fef6b14900db22008cc9a6e5b348b64f43404ef7de6c7` |
 
 Paths shown without their full loop prefix inherit
 `docs/plan/agent-runtime/ai-execution-mode-evidence-routing-loop/`. Several
@@ -273,13 +273,13 @@ The first new-file-only contract/schema/checker lane is limited to:
 ```text
 docs/plan/agent-runtime/reasoning-evidence-retention-migration-plan.md
 artifacts/loop-architecture/package/reasoning-evidence-retention-contract.md
-artifacts/agent-loop/operation/reasoning-evidence-retention/reasoning-evidence-retention-governance-structure.md
-artifacts/agent-loop/operation/reasoning-evidence-retention/schemas/reasoning-evidence-metadata.schema.json
-artifacts/agent-loop/operation/reasoning-evidence-retention/schemas/sensitive-content-envelope.schema.json
-artifacts/agent-loop/operation/reasoning-evidence-retention/schemas/reasoning-evidence-audit-event.schema.json
-artifacts/agent-loop/operation/reasoning-evidence-retention/scripts/check_reasoning_evidence.py
-artifacts/agent-loop/operation/reasoning-evidence-retention/scripts/test_reasoning_evidence.py
-artifacts/agent-loop/operation/reasoning-evidence-retention/scripts/test_reasoning_evidence_schemas.cjs
+artifacts/agent-loop/work/reasoning-evidence-retention/reasoning-evidence-retention-governance-structure.md
+artifacts/agent-loop/work/reasoning-evidence-retention/schemas/reasoning-evidence-metadata.schema.json
+artifacts/agent-loop/work/reasoning-evidence-retention/schemas/sensitive-content-envelope.schema.json
+artifacts/agent-loop/work/reasoning-evidence-retention/schemas/reasoning-evidence-audit-event.schema.json
+artifacts/agent-loop/work/reasoning-evidence-retention/scripts/check_reasoning_evidence.py
+artifacts/agent-loop/work/reasoning-evidence-retention/scripts/test_reasoning_evidence.py
+artifacts/agent-loop/work/reasoning-evidence-retention/scripts/test_reasoning_evidence_schemas.cjs
 ```
 
 The later dormant source lane is limited to:

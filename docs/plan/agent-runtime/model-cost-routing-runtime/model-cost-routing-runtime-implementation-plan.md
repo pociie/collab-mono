@@ -68,7 +68,7 @@ delivery records enter Git.
 - [Model Cost Routing Governance](../../../../artifacts/loop-architecture/core/model-cost-routing-governance.md)
 - [Model Execution Cost Policy Contract](../../../../artifacts/loop-architecture/package/model-execution-cost-policy-contract.md)
 - [Model Execution Policy Catalog](../../../../artifacts/loop-architecture/package/model-execution-policy-catalog.json)
-- [OpenAI GPT-5.6 Provider Catalog](../../../../artifacts/loop-architecture/package/openai-gpt-5-6-provider-catalog.json)
+- [OpenAI GPT-5.6 Provider Catalog](../../../../artifacts/external/model-provider/openai-gpt-5-6/provider-catalog.json)
 - [AI Execution Governance](../../../../artifacts/loop-architecture/core/ai-execution-governance.md)
 - [AI Execution Envelope Contract](../../../../artifacts/loop-architecture/package/ai-execution-envelope-contract.md)
 - [Runtime Work Session Governance](../../../../artifacts/loop-architecture/core/runtime-work-session-governance.md)

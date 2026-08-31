@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schemaVersion", "requestRevision", "status", "selectedMechanism", "blockerCodes", "nextAction", "initializationProbeEvidenceDigest", "environmentAuthRevisionDigest", "credentialValueRetained", "modelTokenAdmissionEligible", "authorityEffect"],
+  "properties": {
+    "kind": {"const": "harbor-codex-credential-preflight-decision/v1"},
+    "schemaVersion": {"const": 1},
+    "requestRevision": {"type": "string", "minLength": 1},
+    "status": {"enum": ["qualified", "require_context", "hold"]},
+    "selectedMechanism": {"enum": ["openai_api_key", "codex_auth_json"]},
+    "blockerCodes": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "nextAction": {"type": "string", "minLength": 1},
+    "initializationProbeEvidenceDigest": {"oneOf": [{"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}, {"type": "null"}]},
+    "environmentAuthRevisionDigest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "credentialValueRetained": {"const": false},
+    "modelTokenAdmissionEligible": {"type": "boolean"},
+    "authorityEffect": {"const": "none"}
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "kind": "agent-architecture-profile/v1",
+  "schemaVersion": 1,
+  "id": "agent-architecture:engineering:bounded-source-change-generator-validator",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:engineering-agent-architectures",
+  "purpose": "Implement and independently validate one bounded source change without equating one primary owner with one responsibility or requiring dynamic Swarm membership.",
+  "primaryPattern": "pipeline",
+  "nestedPatterns": ["generator_validator"],
+  "roleBindings": [
+    {
+      "id": "source-implementer",
+      "responsibilityClass": "domain_lead",
+      "profileRef": "artifacts/agents/engineering/agents/bounded-source-implementer.yaml",
+      "activation": "required",
+      "parentRoleId": null,
+      "validatorRoleId": "quality-validator",
+      "outputContract": "bounded-source-change-report"
+    },
+    {
+      "id": "quality-validator",
+      "responsibilityClass": "validator",
+      "profileRef": "artifacts/agents/engineering/agents/quality-reviewer.yaml",
+      "activation": "required_for_material_change",
+      "parentRoleId": null,
+      "validatorRoleId": null,
+      "outputContract": "quality-review-report"
+    }
+  ],
+  "edges": [
+    {
+      "from": "source-implementer",
+      "to": "quality-validator",
+      "handoffContract": "frozen-source-change-with-requirement-and-validation-evidence"
+    }
+  ],
+  "aggregation": {
+    "ownerRoleId": "quality-validator",
+    "rule": "classify_correctness_regression_and_boundary_findings_without_authoring_the_candidate",
+    "dissentPolicy": "preserve_rework_and_unresolved_findings",
+    "unresolvedPolicy": "hold_the_change_for_the_external_acceptance_owner"
+  },
+  "independence": {
+    "authorRoleIds": ["source-implementer"],
+    "validatorRoleIds": ["quality-validator"],
+    "acceptanceOwnerExternal": true
+  },
+  "settlement": {
+    "perRoleDispositionRequired": true,
+    "requiredStates": ["settled", "completed", "rejected", "held", "not_applicable"],
+    "incompletePolicy": "hold_without_acceptance_or_successor_effect"
+  },
+  "selection": {
+    "requiredSignals": ["one_bounded_material_source_change", "independent_validation_required"],
+    "disqualifiers": ["multiple_independent_contributions_require_dynamic_dispatch", "unbounded_iteration", "validator_must_author_the_candidate", "runtime_effect_authority_required"]
+  },
+  "nonAuthority": ["runtime_assignment", "tool_grant", "prompt_materialization", "acceptance", "source_integration", "activation", "settlement_authority"]
+}

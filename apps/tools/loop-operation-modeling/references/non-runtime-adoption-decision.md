@@ -191,12 +191,12 @@ Run the contract and document checks from the repository root:
 
 ```sh
 handoff_node=22.22.0
-nvm exec --silent "$handoff_node" node artifacts/loop-architecture/package/operation-modeling-framework-contract/scripts/test_check_operation_modeling_framework_contract.cjs
-nvm exec --silent "$handoff_node" node artifacts/loop-architecture/package/operation-modeling-framework-contract/scripts/check_operation_modeling_framework_contract.cjs --input artifacts/loop-architecture/package/operation-modeling-framework-contract/examples/operation-modeling-framework.example.json --pretty
-python3 artifacts/loop-architecture/package/harness-phase-contract/scripts/check_phase_plan_documents.py --pretty docs/plan/agent-operation/loop-operation-modeling-framework-qualification
-python3 artifacts/loop-architecture/scripts/check_loop_links.py --strict docs/plan/agent-operation/loop-operation-modeling-framework-qualification
-python3 artifacts/loop-architecture/scripts/check_loop_links.py --strict apps/tools/loop-operation-modeling
-python3 artifacts/loop-architecture/scripts/check_loop_links.py --strict docs/reference/operations/loop-operation-modeling-framework-qualification.md
+nvm exec --silent "$handoff_node" node artifacts/agent-loop/meta/loop-operation-model-inspection/scripts/test_check_operation_modeling_framework_contract.cjs
+nvm exec --silent "$handoff_node" node artifacts/agent-loop/meta/loop-operation-model-inspection/scripts/check_operation_modeling_framework_contract.cjs --input artifacts/agent-loop/meta/loop-operation-model-inspection/examples/operation-modeling-framework.example.json --pretty
+python3 artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/scripts/check_phase_plan_documents.py --pretty docs/plan/agent-operation/loop-operation-modeling-framework-qualification
+python3 artifacts/agent-loop/document/documentation-surface/scripts/check_loop_links.py --strict docs/plan/agent-operation/loop-operation-modeling-framework-qualification
+python3 artifacts/agent-loop/document/documentation-surface/scripts/check_loop_links.py --strict apps/tools/loop-operation-modeling
+python3 artifacts/agent-loop/document/documentation-surface/scripts/check_loop_links.py --strict docs/reference/operations/loop-operation-modeling-framework-qualification.md
 nvm exec --silent "$handoff_node" node governance/documentation/reference-knowledge-fitness.mjs
 nvm exec --silent "$handoff_node" npx prettier --check apps/tools/loop-operation-modeling/README.md apps/tools/loop-operation-modeling/references/non-runtime-adoption-decision.md docs/reference/operations/loop-operation-modeling-framework-qualification.md
 sensitive_pattern='/'Users'/|BEGIN (RSA|OPENSSH|PRIVATE)|api[_-]?''key|to''ken[=:]|sec''ret[=:]|authoriza''tion:'
@@ -221,7 +221,7 @@ After candidate freeze, the reviewer also runs:
 ```sh
 handoff_node=22.22.0
 git status --short
-nvm exec --silent "$handoff_node" node artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/compute_review_candidate_fingerprint.cjs --base "$EXACT_BASE_COMMIT" --candidate "$EXACT_CANDIDATE_COMMIT" --pretty
+nvm exec --silent "$handoff_node" node artifacts/agent-loop/assessment/agent-review/scripts/compute_review_candidate_fingerprint.cjs --base "$EXACT_BASE_COMMIT" --candidate "$EXACT_CANDIDATE_COMMIT" --pretty
 git diff --name-status "$EXACT_BASE_COMMIT..$EXACT_CANDIDATE_COMMIT"
 git diff --check "$EXACT_BASE_COMMIT..$EXACT_CANDIDATE_COMMIT"
 git status --short

@@ -53,8 +53,8 @@ governance take precedence over generic command availability.
 | `source:git:status-doc`          | primary-external    | [`git-status` documentation](https://git-scm.com/docs/git-status)                          | official online docs observed 2026-08-12        | `claim:git:machine-state`                                                                                                        | Status is filesystem/index state, not ownership or validity.                             |
 | `source:git:rev-parse-doc`       | primary-external    | [`git-rev-parse` documentation](https://git-scm.com/docs/git-rev-parse)                    | official online docs observed 2026-08-12        | `claim:git:machine-state`                                                                                                        | A resolved object ID does not select a delivery target.                                  |
 | `source:git:local-help`          | runtime-observation | `git --version`, `git help -a`, and `git worktree add -h`                                  | Git 2.39.3 (Apple Git-146), observed 2026-08-17 | `claim:git:index`, `claim:git:version-limit`                                                                                     | Machine-specific and subject to upgrade.                                                 |
-| `source:local:source-control`    | owner-document      | [Source Control Governance](../../loop-architecture/core/source-control-governance.md)     | current branch revision                         | `claim:git:authority-limit`, `claim:git:worktree-state`                                                                          | Project-specific workflow.                                                               |
-| `source:local:branch-governance` | owner-document      | [Branch Operation Governance](../../loop-architecture/core/branch-operation-governance.md) | current branch revision                         | `claim:git:authority-limit`                                                                                                      | Provider delivery evidence is separate from Git.                                         |
+| `source:local:source-control`    | owner-document      | [Source Control Governance](../../agent-loop/work/shared-worktree-coordination/source-control-governance.md)     | current branch revision                         | `claim:git:authority-limit`, `claim:git:worktree-state`                                                                          | Project-specific workflow.                                                               |
+| `source:local:branch-governance` | owner-document      | [Branch Operation Governance](../../agent-loop/work/shared-worktree-coordination/branch-operation-governance.md) | current branch revision                         | `claim:git:authority-limit`                                                                                                      | Provider delivery evidence is separate from Git.                                         |
 
 ## Verification Record
 
@@ -123,8 +123,8 @@ command documents them.
 - `knowledge:tool:github`
 - `knowledge:operation:external-tool-context-acquisition`
 - `knowledge:architecture:characteristics-tradeoffs`
-- [Worktree Lifecycle Governance](../../loop-architecture/core/worktree-lifecycle-governance.md)
-- [Semantic Contribution Integration Governance](../../loop-architecture/core/semantic-contribution-integration-governance.md)
+- [Worktree Lifecycle Governance](../../agent-loop/work/shared-worktree-coordination/worktree-lifecycle-governance.md)
+- [Semantic Contribution Integration Governance](../../agent-loop/work/semantic-contribution-reconciliation/semantic-contribution-integration-governance.md)
 
 ## Retrieval Cues
 

@@ -1,0 +1,63 @@
+profile:
+  schema: agent-profile/v2
+  version: 1
+  lifecycle_status: report_only_candidate
+  owner_ref: owner:evidence-governance
+  review_triggers:
+    - five_shard_population_plan_change
+    - capacity_envelope_change
+    - queue_claim_contract_change
+    - recurring_lane_role_collapse
+  retirement:
+    replacement_ref: null
+    removal_gate: no_current_persistent_workset_lane_architecture_binding
+role:
+  name: persistent-engineering-workset-lane-coordinator
+  responsibility:
+    owns:
+      - bind one current neutral five-shard population plan to five stable child role instances without assigning modes to shards
+      - map the configured hierarchy ceiling and runtime-observed effective capacity without rewriting either fact
+      - delegate only atomically admitted opaque work references and collect per-lane terminal settlements
+      - preserve lane continuity by coordinating the next distinct pending claim after one item settles and by requiring proof before escalating one item failure to lane or population scope
+      - aggregate lane-specific findings for the current-session improvement owner without selecting or implementing improvements
+    must_not_own:
+      - queue frontier calculation claim commit event storage or queue mutation
+      - lane-local Workset Simulation structure intervention evaluation or reward meaning
+      - provider worker provisioning credentials sessions or hidden evaluation content
+      - reusable source mutation acceptance integration promotion or authority
+  purpose: >-
+    Coordinate five neutral persistent engineering Workset shard roles through
+    the hierarchical-delegation pattern while keeping routing, queue,
+    lane-local Workflow, provider, evaluation, and improvement owners separate.
+  output_contract: persistent-engineering-workset-lane-coordination/v1
+  required_evidence:
+    - exact neutral five-shard population plan and population revision
+    - selected hierarchical Agent Architecture and Agent Swarm digests
+    - configured hierarchy ceiling and runtime-observed effective capacity
+    - atomic queue claim decisions and opaque work references
+    - per-lane terminal or held settlements and independent review
+    - exact item-and-capability failure scopes and evidence for every proposed lane- or population-wide precondition hold
+  skills:
+    - ../../../agent-loop/assessment/engineering-workset-simulation/algorithms/population-shard-planning/algorithm.json
+    - ../../../agent-loop/assessment/engineering-workset-simulation/algorithms/combination-workset-planning/algorithm.json
+    - ../../../loop-architecture/components/work-queue-coordination/README.md
+  stop_conditions:
+    - the exact neutral five-shard plan or selected topology binding is missing
+    - a shard identity is being used as a routing mode or topology decision
+    - configured and runtime-effective capacity are conflated
+    - an unadmitted queue proposal would be delegated
+    - any lane identity would be merged renamed or omitted
+    - one item's terminal hold would stop unrelated pending items without a proven shared precondition
+    - coordination is asked to inspect terminal reward meaning or mutate reusable source
+  model_cost_bounds:
+    allowed_quality_classes: [frontier]
+    allowed_reasoning_efforts: [max]
+    allowed_service_classes: [standard, priority]
+    max_attempts: 2
+    max_automatic_escalations: 1
+    cost_envelope_policy_ref: persistent-engineering-workset-lane-coordination
+  reporting:
+    - topology population-plan queue and framework revision identities
+    - configured and runtime-effective capacity facts
+    - per-lane claim terminal and resource dispositions
+    - owner-routed findings unknowns conflicts and authority effect none

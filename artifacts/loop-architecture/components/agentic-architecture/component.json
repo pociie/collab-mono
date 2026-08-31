@@ -1,0 +1,111 @@
+{
+  "kind": "loop-architecture-component/v1",
+  "schemaVersion": 1,
+  "id": "loop-architecture-component:agentic-architecture",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "ownerRef": "owner:loop-architecture-agentic-architecture",
+  "complianceRef": "artifacts/loop-architecture/components/agentic-architecture/compliance/requirements.json",
+  "purpose": "Resolve the least complex Agentic Architecture by qualifying a Workflow pattern for the routed reusable-artifact plan and exposing its matching coordination policy.",
+  "inputPorts": [
+    {
+      "id": "route-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/agent-loop/meta/mode-aware-prompt-assistance/ai-execution-mode-operation-governance.md",
+        "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "artifact-reuse-plan",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "qualified-dynamic-candidate-binding",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/schemas/output.schema.json",
+        "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "work-pattern-context-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    }
+  ],
+  "outputPorts": [
+    {
+      "id": "agentic-architecture-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "selected-workflow-pattern",
+      "valueKind": "artifact_ref",
+      "contractRefs": ["artifacts/loop-architecture/components/spec/patterns/README.md"],
+      "artifactKinds": ["architecture-pattern/v1"]
+    },
+    {
+      "id": "selected-coordination-policy",
+      "valueKind": "artifact_ref",
+      "contractRefs": ["artifacts/loop-architecture/components/spec/patterns/README.md"],
+      "artifactKinds": ["architecture-pattern/v1"]
+    }
+  ],
+  "artifactPorts": [
+    {
+      "id": "workflow-pattern-candidates",
+      "role": "workflow_pattern",
+      "acceptedRoots": ["artifacts/loop-architecture/components/agentic-architecture/patterns/"],
+      "expectedKinds": ["architecture-pattern/v1"],
+      "cardinality": "one_or_more",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/agentic-architecture/patterns/pipeline/workflow-pattern.json",
+        "artifacts/loop-architecture/components/agentic-architecture/patterns/fan-out-fan-in/workflow-pattern.json",
+        "artifacts/loop-architecture/components/agentic-architecture/patterns/expert-pool/workflow-pattern.json",
+        "artifacts/loop-architecture/components/agentic-architecture/patterns/generator-validator/workflow-pattern.json",
+        "artifacts/loop-architecture/components/agentic-architecture/patterns/supervisor/workflow-pattern.json",
+        "artifacts/loop-architecture/components/agentic-architecture/patterns/hierarchical-delegation/workflow-pattern.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "pattern-qualification-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": ["artifacts/loop-architecture/components/agentic-architecture/algorithms/"],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "pattern-trace-validator",
+      "role": "contract_checker",
+      "acceptedRoots": ["artifacts/loop-architecture/components/spec/patterns/scripts/"],
+      "expectedKinds": ["source"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/spec/patterns/scripts/check_architecture_patterns.cjs"
+      ],
+      "unavailableDisposition": "hold"
+    }
+  ],
+  "failureDisposition": "hold",
+  "runtimeStateStored": false
+}

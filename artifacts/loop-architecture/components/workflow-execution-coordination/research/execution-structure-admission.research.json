@@ -1,0 +1,65 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/workflow-execution-coordination/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/execution-structure-admission/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Trace native Workflow, Subject-operation, Artifact reuse, Controller intervention, and Harbor provider boundaries to a deterministic execution-structure admission decision.",
+  "sources": [
+    {
+      "id": "source:workflow:v2-contract",
+      "ref": "artifacts/workflows/spec/README.md",
+      "role": "reusable_policy",
+      "extractedFacts": ["Workflow topology bindings select exact Pattern Architecture coordination and optional Swarm tuples", "Workflow activation and closure remain distinct from provider success"],
+      "limitations": ["the descriptor does not prove live Subject operation"]
+    },
+    {
+      "id": "source:subject:operation-contract",
+      "ref": "artifacts/agent-loop/work/workflow-pattern-execution/subject-topology-operation-contract.md",
+      "role": "injected_artifact_contract",
+      "extractedFacts": ["Controller and Subject identities remain separate", "native role packets acknowledgements agreement and settlement bind Subject operation evidence"],
+      "limitations": ["runtime capability remains provider-qualified"]
+    },
+    {
+      "id": "source:harbor:agents",
+      "ref": "artifacts/knowledge/sources/agent-engineering-workset-evaluation-frameworks.md",
+      "role": "implementation_method",
+      "extractedFacts": ["Harbor supports custom external and installed Agents through explicit interfaces", "a provider Agent interface does not define reusable Agent Architecture or Swarm semantics"],
+      "limitations": ["official provider behavior still requires local version qualification"]
+    },
+    {
+      "id": "source:harbor:reward-kit",
+      "ref": "artifacts/knowledge/sources/agent-engineering-workset-evaluation-frameworks.md",
+      "role": "evaluation_method",
+      "extractedFacts": ["Harbor Reward Kit separates programmatic and judge criteria and supports multiple reward dimensions", "provider reward remains evaluation evidence rather than Architecture operation proof"],
+      "limitations": ["reward criteria do not grant source or acceptance authority"]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "workflow:require-complete-execution-structure",
+      "statement": "Bind every reusable decision needed for routing reasoning Artifact composition topology coordination Workflow and adaptive execution before node activation.",
+      "sourceIds": ["source:workflow:v2-contract"],
+      "implementedBy": ["artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/execution-structure-admission/implementation.py#resolve"],
+      "evaluationCaseIds": ["swarm-ready-a", "swarm-ready-b", "missing-role-context-holds", "unexpected-decision-rejected"]
+    },
+    {
+      "id": "workflow:require-native-subject-boundary",
+      "statement": "Require a native Subject-operation request whenever a topology is required and preserve explicit no-topology disposition otherwise.",
+      "sourceIds": ["source:subject:operation-contract", "source:harbor:agents"],
+      "implementedBy": ["artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/execution-structure-admission/implementation.py#resolve"],
+      "evaluationCaseIds": ["swarm-ready-a", "architecture-only-amended"]
+    },
+    {
+      "id": "workflow:require-validated-controller-resume",
+      "statement": "Admit a Controller-amended resume only with independent validation affected-role acknowledgement and a changed execution-structure fingerprint.",
+      "sourceIds": ["source:subject:operation-contract", "source:harbor:reward-kit"],
+      "implementedBy": ["artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/execution-structure-admission/implementation.py#resolve"],
+      "evaluationCaseIds": ["architecture-only-amended", "unchanged-amendment-holds"]
+    }
+  ],
+  "unresolvedQuestions": ["Provider adapters still need qualified live checkpoints to pause and resume an autonomous Subject."],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

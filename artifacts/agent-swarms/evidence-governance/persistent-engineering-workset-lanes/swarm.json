@@ -1,0 +1,199 @@
+{
+  "kind": "agent-swarm/v3",
+  "schemaVersion": 3,
+  "id": "agent-swarm:persistent-engineering-workset-lanes",
+  "domain": "evidence-governance",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:engineering-workset-simulation-swarm-policy",
+  "purpose": "Select five neutral Workset population-shard controllers and one independent settlement validator beneath one coordinator, require complete per-claim execution-structure admission and native Subject-operation evidence, and let an affected lane invoke the reusable run-private structure-intervention topology under a twelve-Agent ceiling without letting shard identity preselect task routing or topology.",
+  "agentArchitectureRef": "artifacts/agents/evidence-governance/architectures/persistent-engineering-workset-lanes.hierarchical-delegation.json",
+  "profileRefs": [
+    "artifacts/agents/evidence-governance/agents/persistent-engineering-workset-lane-coordinator.yaml",
+    "artifacts/agents/evidence-governance/agents/engineering-workset-lane-operator.yaml",
+    "artifacts/agents/evidence-governance/agents/engineering-workset-lane-settlement-validator.yaml"
+  ],
+  "coordinator": {
+    "roleId": "controller",
+    "profileRef": "artifacts/agents/evidence-governance/agents/persistent-engineering-workset-lane-coordinator.yaml",
+    "mode": "coordination_only"
+  },
+  "memberPolicy": {
+    "selectionMode": "static",
+    "eligibleRoleIds": [
+      "population-shard-1",
+      "population-shard-2",
+      "population-shard-3",
+      "population-shard-4",
+      "population-shard-5",
+      "lane-settlement-validator"
+    ],
+    "minimumActiveMembers": 6,
+    "maximumActiveMembers": 6,
+    "maximumConcurrency": 6,
+    "capacityEnvelope": {
+      "configuredAgentCeiling": 12,
+      "logicalLaneRoleIds": [
+        "population-shard-1",
+        "population-shard-2",
+        "population-shard-3",
+        "population-shard-4",
+        "population-shard-5"
+      ],
+      "scope": "hierarchy_including_nested_subjects",
+      "effectiveCapacitySource": "runtime_observation",
+      "shortfallPolicy": "rotate_without_role_collapse"
+    },
+    "qualificationRefs": [
+      "artifacts/agent-loop/assessment/engineering-workset-simulation/contract.md",
+      "artifacts/agent-loop/assessment/engineering-workset-simulation/algorithms/population-shard-planning/contract.md",
+      "artifacts/agent-loop/assessment/engineering-workset-simulation/algorithms/combination-workset-planning/algorithm.json",
+      "artifacts/workflows/engineering-evaluation/workset-terminal-reward-round/workflow.json",
+      "artifacts/workflows/agentic-execution/prompt-driven-subject-operation/workflow.json",
+      "artifacts/agents/evidence-governance/architectures/engineering-workset-structure-intervention.supervisor.json",
+      "artifacts/agents/evidence-governance/architectures/persistent-engineering-workset-lanes.hierarchical-delegation.json"
+    ],
+    "activationEvidence": [
+      "one frozen neutral population-shard plan with the exact five shard ids",
+      "one current route and topology resolution per claimed task independent of shard identity",
+      "one complete execution-structure decision bundle per admitted claim",
+      "one native Subject-operation receipt for topology-bearing execution or one explicit no-topology not-required disposition",
+      "one independently validated affected-role-acknowledged changed-fingerprint amendment when a lane Controller intervenes",
+      "one exact failure fingerprint binding the work-item identity capability identity and any proven shared-precondition scope",
+      "one configured hierarchy ceiling and one separately observed effective runtime capacity",
+      "one exact framework revision and opaque work reference per lane claim",
+      "one lane-local Workset Terminal Reward Round per claimed item",
+      "one independent lane-settlement validation and per-resource disposition"
+    ]
+  },
+  "dispatchPolicy": {
+    "scheduling": "bounded_parallel",
+    "inputContractRefs": [
+      "artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/schemas/output.schema.json",
+      "artifacts/workflows/engineering-evaluation/workset-terminal-reward-round/workflow.json"
+    ],
+    "outputContractKinds": [
+      "persistent-engineering-workset-lane-coordination/v1",
+      "engineering-workset-lane-terminal-settlement/v1",
+      "engineering-workset-lane-settlement-review/v1"
+    ],
+    "maximumRevisions": 1,
+    "unchangedFailurePolicy": "replan",
+    "unchangedFailureScope": "same_work_item_and_capability",
+    "sharedFailureScopeEvidenceRequired": true
+  },
+  "topologyCompatibility": {
+    "compatibleModes": ["orchestration"],
+    "workflowPatternBindings": [
+      {
+        "patternId": "hierarchical_delegation",
+        "compatibleModes": ["orchestration"],
+        "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/hierarchical-synthesis/coordination-policy.json",
+        "agreementPolicy": {
+          "mechanism": "evidence_adjudication",
+          "participantRoleIds": [
+            "controller",
+            "population-shard-1",
+            "population-shard-2",
+            "population-shard-3",
+            "population-shard-4",
+            "population-shard-5",
+            "lane-settlement-validator"
+          ],
+          "requiredRoleIds": [
+            "controller",
+            "population-shard-1",
+            "population-shard-2",
+            "population-shard-3",
+            "population-shard-4",
+            "population-shard-5",
+            "lane-settlement-validator"
+          ],
+          "decisionOwnerRoleId": "controller",
+          "minimumApprovals": 0,
+          "vetoRoleIds": ["lane-settlement-validator"],
+          "abstentionPolicy": "hold_required",
+          "evidenceRequired": true,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        }
+      }
+    ],
+    "responsibilityClasses": ["lane_operator", "orchestrator", "validator"],
+    "requiredSignals": [
+      "neutral_five_shard_population_plan",
+      "per_task_current_route_and_topology_resolution",
+      "complete_execution_structure_bundle_per_claim",
+      "native_subject_operation_receipt_or_explicit_no_topology_disposition",
+      "lane_controller_changed_fingerprint_intervention_when_required",
+      "configured_hierarchy_capacity",
+      "runtime_observed_effective_capacity",
+      "lane_local_terminal_reward_round",
+      "independent_lane_settlement_review"
+    ],
+    "disqualifiers": [
+      "population_shard_identity_drift",
+      "mode_bound_shard_identity",
+      "collapsed_lane_identity",
+      "provider_as_architecture_owner",
+      "controller_output_as_subject_operation_evidence",
+      "missing_subject_role_acknowledgement_for_amendment",
+      "unchanged_structure_fingerprint_resume",
+      "item_hold_generalized_without_shared_precondition_evidence",
+      "runtime_capacity_as_reusable_capacity",
+      "missing_independent_validator",
+      "unbounded_nested_agent_creation",
+      "unsettled_predecessor_resource"
+    ],
+    "structuralCost": 7
+  },
+  "aggregationPolicy": {
+    "ownerRoleId": "controller",
+    "requiredPacketStates": ["accepted", "rejected", "deferred", "dissenting", "unresolved"],
+    "dissentPolicy": "preserve",
+    "unresolvedPolicy": "hold"
+  },
+  "memberSubjectPolicy": {
+    "subjectRoleIds": [
+      "population-shard-1",
+      "population-shard-2",
+      "population-shard-3",
+      "population-shard-4",
+      "population-shard-5"
+    ],
+    "agencyContractRefs": [
+      "artifacts/agents/evidence-governance/agents/engineering-workset-lane-operator.agency.json"
+    ],
+    "objectiveAssignment": "one_bounded_objective_per_subject",
+    "selfDirection": "preserved_within_each_subject_objective",
+    "methodPrescription": "forbidden",
+    "outcomeAccountability": "retained_by_subject",
+    "coordinatorBoundary": "dispatch_coordination_aggregation_and_resource_settlement_without_subject_method_replacement",
+    "acceptanceOwnerExternal": true
+  },
+  "stopConditions": [
+    "configured hierarchy capacity or runtime-observed effective capacity is missing",
+    "a logical shard is merged omitted or renamed because of a runtime slot shortfall",
+    "a shard identity is used to select a task mode Workflow Pattern Architecture or Swarm",
+    "a lane starts without an exact queue claim framework revision and opaque work reference",
+    "a topology-bearing lane operation starts without the complete execution-structure bundle and native Subject-operation request",
+    "a lane Controller resumes work without independent amendment validation affected-role acknowledgement and a changed execution-structure fingerprint",
+    "the same unchanged environment or evaluation failure fingerprint repeats for the same work item and capability identity",
+    "a lane- or population-scoped hold is proposed without evidence that the failed precondition is shared by that entire scope",
+    "lane settlement and independent validation responsibilities collapse",
+    "any lane Subject validator provider or queue resource remains unsettled"
+  ],
+  "settlement": {
+    "perResource": true,
+    "requiredStates": ["completed_or_held", "delivery_reconciled", "settled"],
+    "retentionPolicy": "release_or_explicitly_retain"
+  },
+  "nonAuthority": [
+    "the twelve-Agent envelope does not provision twelve live workers or override runtime provider budget license or resource limits",
+    "the five neutral shard role identities do not require five simultaneous provider sessions",
+    "the five neutral shard role identities have no routing or topology selection effect",
+    "one item's completed failed held or cancelled disposition does not stop or prove execution of another pending item",
+    "a lane-local benchmark reward does not establish Artifact quality acceptance or promotion",
+    "the descriptor grants no source mutation integration delivery settlement or effect authority"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:execution-preparation:resolve-tool-capability",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+  "statement": "Resolve the least sufficient tool capability, target, effect class, pre-read, post-read, idempotency, fallback, and separate authority requirements without invoking the tool.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml#port:context-projection"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml#port:tool-binding-candidate"
+  ],
+  "acceptanceCriteria": [
+    "required capability, exact target, effect class, owner, adapter observation, and freshness are explicit",
+    "pre-read, post-read, idempotency, approval, fallback, and failure behavior are bound",
+    "capability availability and qualification remain separate from permission and effect authority",
+    "unknown target, effect, authority, or provider state fails closed"
+  ],
+  "failureDispositions": [
+    "hold_for_capability_or_target",
+    "route_authority_to_separate_owner",
+    "select_typed_fallback",
+    "stop_on_unknown_effect"
+  ],
+  "invalidationTriggers": [
+    "objective_change",
+    "target_change",
+    "capability_change",
+    "adapter_change",
+    "authority_change",
+    "provider_observation_change"
+  ]
+}

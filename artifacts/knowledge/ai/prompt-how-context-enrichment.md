@@ -157,9 +157,9 @@ adversarial, correction, stale-context, and high-risk cases.
 | `source:how-context:expected-question-value` | primary-external | [Learning to Ask Good Questions](https://aclanthology.org/P18-1255/)                                               | ACL 2018; observed 2026-08-24   | `claim:how-context:selective-clarification`                                                        | Learned ranking and StackExchange data do not supply universal costs or thresholds.                 |
 | `source:how-context:sei-elicitation`         | primary-external | [Issues in Requirements Elicitation](https://www.sei.cmu.edu/library/issues-in-requirements-elicitation/)          | SEI 1992; observed 2026-08-24   | `claim:how-context:elicitation-not-specification`                                                  | General requirements practice; LLM adaptation is a project synthesis.                               |
 | `source:how-context:clarifycodebench`        | primary-external | [ClarifyCodeBench](https://arxiv.org/abs/2607.00711)                                                               | arXiv 2026; observed 2026-08-24 | `claim:how-context:clarification-needs-eval`                                                       | Recent benchmark preprint; metric and model generalization remain to be independently replicated.   |
-| `source:how-context:pre-route`               | owner-document   | [Pre-route Workflow Resolution](../../loop-architecture/core/pre-route-workflow-resolution.md)                     | current branch revision         | `claim:how-context:bounded-observable-stages`, `claim:how-context:noncompensatory-personalization` | Selects report-only operating shape, not prompt quality or effect authority.                        |
-| `source:how-context:prompt-contract`         | owner-document   | [Prompt Engineering Contract](../../loop-architecture/package/prompt-engineering-contract/README.md)               | current branch revision         | `claim:how-context:explicit-boundaries`, `claim:how-context:bounded-observable-stages`             | Structural contract cannot prove semantic quality.                                                  |
-| `source:how-context:rubric-governance`       | owner-document   | [Engineering Rubric Operation Governance](../../loop-architecture/core/engineering-rubric-operation-governance.md) | current branch revision         | `claim:how-context:bounded-observable-stages`, `claim:how-context:noncompensatory-personalization` | Rubric evidence remains decision support and report-only.                                           |
+| `source:how-context:pre-route`               | owner-document   | [Pre-route Workflow Resolution](../../loop-architecture/components/execution-routing/pre-route-workflow-resolution.md)                     | current branch revision         | `claim:how-context:bounded-observable-stages`, `claim:how-context:noncompensatory-personalization` | Selects report-only operating shape, not prompt quality or effect authority.                        |
+| `source:how-context:prompt-contract`         | owner-document   | [Prompt Engineering Contract](../../agent-loop/execution-preparation/prompt-assistance/README.md)               | current branch revision         | `claim:how-context:explicit-boundaries`, `claim:how-context:bounded-observable-stages`             | Structural contract cannot prove semantic quality.                                                  |
+| `source:how-context:rubric-governance`       | owner-document   | [Engineering Rubric Operation Governance](../../agent-loop/assessment/engineering-evaluation/rubric-operation/engineering-rubric-operation-governance.md) | current branch revision         | `claim:how-context:bounded-observable-stages`, `claim:how-context:noncompensatory-personalization` | Rubric evidence remains decision support and report-only.                                           |
 
 ## Verification Record
 
@@ -172,9 +172,9 @@ adversarial, correction, stale-context, and high-risk cases.
 
 - `knowledge:ai:prompt-design-quality-engineering`
 - `knowledge:operation:progressive-knowledge-acquisition-modeling`
-- [Prompt How-Context Contract](../../loop-architecture/package/prompt-how-context-contract/README.md)
-- [Prompt How-Context Enrichment Loop](../../agent-loop/operation/prompt-how-context-enrichment/prompt-how-context-enrichment-governance-structure.md)
-- [Engineering Rubric Operation Contract](../../loop-architecture/package/engineering-rubric-operation-contract/README.md)
+- [Prompt How-Context Loop Contract](../../agent-loop/meta/prompt-how-context-enrichment/contract.md)
+- [Prompt How-Context Enrichment Loop](../../agent-loop/meta/prompt-how-context-enrichment/prompt-how-context-enrichment-governance-structure.md)
+- [Engineering Rubric Operation Contract](../../agent-loop/assessment/engineering-evaluation/rubric-operation/contract.md)
 
 ## Retrieval Cues
 

@@ -22,7 +22,7 @@ Use the deterministic admission package; do not recreate its decisions in prose.
    and run:
 
    ```bash
-   python3 artifacts/loop-architecture/package/team-work-admission-contract/scripts/team_work_admission.py \
+   python3 artifacts/agent-loop/work/issue-worktree-orchestration/team-work-admission/scripts/team_work_admission.py \
      --input <input.json> \
      --registry config/github/team-responsibility-registry.json \
      --output-dir <local-output-directory> \

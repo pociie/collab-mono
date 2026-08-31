@@ -11,9 +11,9 @@ A2A는 Phase의 일관성, 비용, 복잡도 부담을 감수할 만큼 역할 �
 
 - [Plan Document Loop Profile Reference](./plan-document-loop-profile-reference.md)
 - [Loop Phase Module Extension Reference](./loop-phase-module-extension-reference.md)
-- [Phase Communication Policy Vocabulary](../../harness/phase-communication-policy-vocabulary.json)
-- [Loop Governance](../../artifacts/loop-architecture/core/loop-governance.md)
-- [Loop Execution Guardrails](../../artifacts/loop-architecture/core/loop-execution-guardrails.md)
+- [Phase Communication Policy Vocabulary](../../../artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-communication-policy-vocabulary.json)
+- [Loop Governance](../../../artifacts/loop-architecture/core/loop-governance.md)
+- [Loop Execution Guardrails](../../../artifacts/loop-architecture/core/loop-execution-guardrails.md)
 
 ## Non-Goals
 

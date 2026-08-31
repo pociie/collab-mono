@@ -22,7 +22,7 @@ request
 ```
 
 The planner lives in the
-[Team Work Admission Contract](../../artifacts/loop-architecture/package/team-work-admission-contract/README.md).
+[Team Work Admission Contract](../../artifacts/agent-loop/work/issue-worktree-orchestration/team-work-admission/contract.md).
 The canonical agent procedure is
 [`task-assignment`](../../artifacts/agents/agent-operation/skill/task-assignment/SKILL.md).
 Project instruction routing resolves the exact explicit alias to that source;

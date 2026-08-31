@@ -8,8 +8,8 @@
     "runRef": "representative-calibration-run:hitl-optimization-gates-v16-r1",
     "runDigest": "sha256:40ca5a836a951a91888945c343e0b1b6fd7a414f1ce0bd4d1d25ebc019913ac2",
     "operationRef": "docs/report/hitl-optimization-gates-architecture/phase-50-single-user-self-pilot-operation.json",
-    "operationDigest": "sha256:bde0ae6f5f1efe0b851241685e5146ad4f92b4265dd0847713820a33cfa2eb04",
-    "policyRef": "artifacts/loop-architecture/package/engineering-calibration-readiness-contract/references/managed-record-and-inclusive-self-pilot-operation.md",
+    "operationDigest": "sha256:e4a9cbce8a66f07167b4637a8563b970bb2ebca734bd817a986e16f8d8149616",
+    "policyRef": "artifacts/agent-loop/assessment/engineering-calibration/references/managed-record-and-inclusive-self-pilot-operation.md",
     "policyDigest": "sha256:a9222136b22605f322773789ea3106f1687b1ff733af1f2f3143051ef8125329"
   },
   "environment": {

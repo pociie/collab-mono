@@ -1,0 +1,63 @@
+{
+  "kind": "tool-adapter-manifest/v1",
+  "adapterId": "adapter:loop-operation-modeling-cli",
+  "revision": 1,
+  "status": "report_only",
+  "provider": { "id": "repository-local-loop-operation-modeling", "bindingLayer": "composition" },
+  "capabilities": ["artifact_read", "validation_execute"],
+  "inputSchemaRefs": [
+    "artifacts/agent-loop/meta/loop-operation-model-inspection/schemas/phase-evaluation-request.schema.json"
+  ],
+  "outputSchemaRefs": [
+    "artifacts/agent-loop/meta/loop-operation-model-inspection/schemas/loop-operation-model-report.schema.json"
+  ],
+  "authority": {
+    "effectClass": "read_only",
+    "requiredGateRefs": [
+      "gate:exact-target-revision",
+      "gate:prepared-executable",
+      "gate:read-only-assignment"
+    ],
+    "canWidenAssignment": false
+  },
+  "execution": {
+    "idempotency": "read_only",
+    "timeoutMs": 30000,
+    "maxAttempts": 1,
+    "cancellation": "unsupported",
+    "fallback": "fail_closed"
+  },
+  "evidence": {
+    "normalizedResult": true,
+    "providerRefsOpaque": true,
+    "rawOutputRetention": "none"
+  },
+  "failures": [
+    "unsupported",
+    "degraded",
+    "authority_missing",
+    "stale_revision",
+    "timeout",
+    "invalid_input",
+    "invalid_output",
+    "capability_unproven"
+  ],
+  "compatibility": {
+    "adapterVersion": "@collab/tool-loop-operation-modeling@0.1.0",
+    "contractRange": "loop-operation-model-report/v1",
+    "ownerRef": "owner:loop-operation-modeling-tool",
+    "reviewTrigger": "package-grammar-topology-output-or-node-support-change"
+  },
+  "extension": {
+    "mode": "procedural",
+    "justification": "A bounded local CLI composes explicit file I/O with provider-neutral application use cases.",
+    "portRef": "port:loop-operation-modeling-read-only-validation",
+    "deterministicBoundaryRefs": [
+      "schema:loop-operation-model-report/v1",
+      "checker:loop-operation-model-report/v1"
+    ],
+    "sandboxRef": "policy:explicit-input-files-only",
+    "sensitiveDataPolicyRef": "policy:portable-report-no-local-locators",
+    "expiry": "package-or-contract-revision-change"
+  }
+}

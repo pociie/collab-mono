@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "requestRevision", "observations"],
+  "properties": {
+    "kind": {"const": "validation-failure-attribution-request/v1"},
+    "requestRevision": {"type": "string", "minLength": 1},
+    "observations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "observationId", "candidateStatus", "baselineStatus", "scopeRelation",
+          "candidateFailureFingerprint", "baselineFailureFingerprint", "environmentEvidenceRefs"
+        ],
+        "properties": {
+          "observationId": {"type": "string", "minLength": 1},
+          "candidateStatus": {"enum": ["pass", "fail", "error", "not_run"]},
+          "baselineStatus": {"enum": ["pass", "fail", "error", "not_run", "not_observed"]},
+          "scopeRelation": {"enum": ["required", "affected", "adjacent", "unrelated", "unknown"]},
+          "candidateFailureFingerprint": {"type": ["string", "null"]},
+          "baselineFailureFingerprint": {"type": ["string", "null"]},
+          "environmentEvidenceRefs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    }
+  }
+}

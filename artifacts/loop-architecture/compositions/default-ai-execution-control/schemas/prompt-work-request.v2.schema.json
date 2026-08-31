@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/compositions/default-ai-execution-control/prompt-work-request.v2.schema.json",
+  "title": "Prompt-derived work request with engineering context",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "requestRevision",
+    "promptRef",
+    "objectiveRevision",
+    "engineeringContext",
+    "functionalConcerns",
+    "artifactReuse",
+    "agentRequirements",
+    "routingFactsRef",
+    "privacy"
+  ],
+  "properties": {
+    "kind": { "const": "prompt-work-request/v2" },
+    "requestRevision": { "$ref": "#/$defs/ref" },
+    "promptRef": { "$ref": "#/$defs/ref" },
+    "objectiveRevision": { "$ref": "#/$defs/ref" },
+    "engineeringContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "engineeringObjective",
+        "beneficiaries",
+        "qualityScenarios",
+        "constraints",
+        "environmentSnapshot",
+        "acceptanceEvidence"
+      ],
+      "properties": {
+        "engineeringObjective": { "$ref": "#/$defs/engineeringObjective" },
+        "beneficiaries": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/beneficiary" }
+        },
+        "qualityScenarios": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/qualityScenario" }
+        },
+        "constraints": { "$ref": "#/$defs/constraints" },
+        "environmentSnapshot": { "$ref": "#/$defs/environmentSnapshot" },
+        "acceptanceEvidence": { "$ref": "#/$defs/acceptanceEvidence" }
+      }
+    },
+    "functionalConcerns": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/functionalConcern" }
+    },
+    "artifactReuse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["preferReuse", "allowConstruction", "allowedFallbackKinds"],
+      "properties": {
+        "preferReuse": { "const": true },
+        "allowConstruction": { "type": "boolean" },
+        "allowedFallbackKinds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["skill", "tool", "mcp", "external_capability"] }
+        }
+      }
+    },
+    "agentRequirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["responsibilityClasses", "observedSignals", "constraints"],
+      "properties": {
+        "responsibilityClasses": { "$ref": "#/$defs/refs" },
+        "observedSignals": { "$ref": "#/$defs/refs" },
+        "constraints": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "routingFactsRef": { "$ref": "#/$defs/ref" },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["promptRetention", "promptBodyStored"],
+      "properties": {
+        "promptRetention": { "const": "runtime_only" },
+        "promptBodyStored": { "const": false }
+      }
+    }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 3, "maxLength": 512 },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "observedAt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "engineeringObjective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objectiveRef", "objectiveRevision", "problemRef", "expectedOutcomeRefs"],
+      "properties": {
+        "objectiveRef": { "$ref": "#/$defs/ref" },
+        "objectiveRevision": { "$ref": "#/$defs/ref" },
+        "problemRef": { "$ref": "#/$defs/ref" },
+        "expectedOutcomeRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "beneficiary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["beneficiaryRef", "intendedBenefitRef", "interestRefs"],
+      "properties": {
+        "beneficiaryRef": { "$ref": "#/$defs/ref" },
+        "intendedBenefitRef": { "$ref": "#/$defs/ref" },
+        "interestRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "qualityScenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenarioRef",
+        "qualityAttributeRef",
+        "sourceRef",
+        "stimulusRef",
+        "artifactRef",
+        "environmentRef",
+        "responseRef",
+        "responseMeasureRef",
+        "validationRef"
+      ],
+      "properties": {
+        "scenarioRef": { "$ref": "#/$defs/ref" },
+        "qualityAttributeRef": { "$ref": "#/$defs/ref" },
+        "sourceRef": { "$ref": "#/$defs/ref" },
+        "stimulusRef": { "$ref": "#/$defs/ref" },
+        "artifactRef": { "$ref": "#/$defs/ref" },
+        "environmentRef": { "$ref": "#/$defs/ref" },
+        "responseRef": { "$ref": "#/$defs/ref" },
+        "responseMeasureRef": { "$ref": "#/$defs/ref" },
+        "validationRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "projectBoundaryRefs",
+        "moduleBoundaryRefs",
+        "tradeoffRefs",
+        "nonGoalRefs",
+        "riskRefs",
+        "compatibilityRefs"
+      ],
+      "properties": {
+        "projectBoundaryRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "moduleBoundaryRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "tradeoffRefs": { "$ref": "#/$defs/refs" },
+        "nonGoalRefs": { "$ref": "#/$defs/refs" },
+        "riskRefs": { "$ref": "#/$defs/refs" },
+        "compatibilityRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "environmentSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snapshotRef",
+        "snapshotRevision",
+        "snapshotDigest",
+        "observedAt",
+        "freshness",
+        "workspaceRef",
+        "moduleBoundaryMapRef",
+        "runtimePostureRef",
+        "capabilityRefs",
+        "permissionRefs",
+        "sandboxRef",
+        "dataConstraintRefs"
+      ],
+      "properties": {
+        "snapshotRef": { "$ref": "#/$defs/ref" },
+        "snapshotRevision": { "$ref": "#/$defs/ref" },
+        "snapshotDigest": { "$ref": "#/$defs/digest" },
+        "observedAt": { "$ref": "#/$defs/observedAt" },
+        "freshness": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "invalidationConditionRefs"],
+          "properties": {
+            "state": { "enum": ["current", "stale", "unknown"] },
+            "validUntil": { "$ref": "#/$defs/observedAt" },
+            "invalidationConditionRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+          }
+        },
+        "workspaceRef": { "$ref": "#/$defs/ref" },
+        "moduleBoundaryMapRef": { "$ref": "#/$defs/ref" },
+        "runtimePostureRef": { "$ref": "#/$defs/ref" },
+        "capabilityRefs": { "$ref": "#/$defs/refs" },
+        "permissionRefs": { "$ref": "#/$defs/refs" },
+        "sandboxRef": { "$ref": "#/$defs/ref" },
+        "dataConstraintRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "acceptanceEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "acceptanceCriteriaRefs",
+        "validationObligationRefs",
+        "requiredEvidenceRefs",
+        "acceptanceOwnerRef",
+        "decisionAuthorityRef",
+        "rollbackRefs"
+      ],
+      "properties": {
+        "acceptanceCriteriaRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "validationObligationRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "requiredEvidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "acceptanceOwnerRef": { "$ref": "#/$defs/ref" },
+        "decisionAuthorityRef": { "$ref": "#/$defs/ref" },
+        "rollbackRefs": { "$ref": "#/$defs/refs" },
+        "acceptedOutcomeRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "functionalConcern": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "purpose", "acceptedArtifactKinds", "requiredCapabilityIds"],
+      "properties": {
+        "id": { "$ref": "#/$defs/ref" },
+        "purpose": { "type": "string", "minLength": 8, "maxLength": 1000 },
+        "acceptedArtifactKinds": { "$ref": "#/$defs/nonEmptyRefs" },
+        "requiredCapabilityIds": { "$ref": "#/$defs/refs" }
+      }
+    }
+  }
+}

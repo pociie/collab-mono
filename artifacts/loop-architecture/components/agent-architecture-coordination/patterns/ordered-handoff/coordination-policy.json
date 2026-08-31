@@ -1,0 +1,46 @@
+{
+  "kind": "architecture-pattern/v1",
+  "schemaVersion": 1,
+  "id": "architecture-pattern:coordination-ordered-handoff",
+  "domain": "coordination",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:loop-architecture-coordination",
+  "componentRef": "artifacts/loop-architecture/components/agent-architecture-coordination/component.json",
+  "purpose": "Coordinate a pipeline through acknowledged one-to-one ownership handoffs and exact predecessor revisions.",
+  "inputs": ["ordered role bindings", "handoff packet contract", "terminal owner"],
+  "outputs": ["acknowledged handoffs", "terminal disposition", "settlement evidence"],
+  "invariants": [
+    "delivery is acknowledged",
+    "ownership is explicit at every stage",
+    "a handoff grants no new authority"
+  ],
+  "failureStates": [
+    "unacknowledged delivery",
+    "ambiguous current owner",
+    "stale predecessor revision"
+  ],
+  "stopConditions": ["terminal handoff settled", "dependent stage held", "explicit replan"],
+  "runtimeStateStored": false,
+  "compatibilityRefs": [],
+  "coordination": {
+    "patternId": "pipeline",
+    "communicationTopology": "ordered_handoff",
+    "deliverySemantics": "exactly addressed immutable packet per declared successor",
+    "acknowledgement": "successor acknowledges packet revision and responsibility before work",
+    "agreementMechanism": "not_required",
+    "closureConditions": [
+      "terminal owner emits a disposition",
+      "every activated stage acknowledges settlement"
+    ],
+    "dissentPolicy": "retain dissent with its source stage and route it to the terminal owner",
+    "timeoutPolicy": "hold the dependent successor and preserve the current owner",
+    "escalationPolicy": "route unresolved ownership to the workflow owner without changing authority",
+    "settlementRequirements": [
+      "per-stage terminal state",
+      "delivery reconciliation",
+      "retained-resource declaration"
+    ],
+    "closureAlgorithmRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/algorithm.json"
+  }
+}

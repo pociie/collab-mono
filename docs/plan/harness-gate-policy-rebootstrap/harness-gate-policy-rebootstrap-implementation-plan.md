@@ -351,11 +351,11 @@ evidence와 owner acceptance가 생긴 뒤 별도 activation packet으로 연다
 
 ### Harness context
 
-- [Harness Engineering Governance Structure](../../../artifacts/loop-architecture/package/harness-engineering/harness-engineering-governance-structure.md)
-- [Harness Phase Contract Governance Structure](../../../artifacts/loop-architecture/package/harness-phase-contract/harness-phase-contract-governance-structure.md)
-- [Phase Lifecycle Transition Vocabulary](../../../artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-lifecycle-transition-vocabulary.json)
-- [Phase Interruption Vocabulary](../../../artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-interruption-vocabulary.json)
-- [Phase Lifecycle Rollback Vocabulary](../../../artifacts/loop-architecture/package/harness-phase-contract/vocabularies/phase-lifecycle-rollback-vocabulary.json)
+- [Harness Engineering Governance Structure](../../../artifacts/loop-architecture/components/harness-engineering/harness-engineering-governance-structure.md)
+- [Harness Phase Contract Governance Structure](../../../artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/harness-phase-contract-governance-structure.md)
+- [Phase Lifecycle Transition Vocabulary](../../../artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-lifecycle-transition-vocabulary.json)
+- [Phase Interruption Vocabulary](../../../artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-interruption-vocabulary.json)
+- [Phase Lifecycle Rollback Vocabulary](../../../artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-lifecycle-rollback-vocabulary.json)
 - [Harness Loop Phase Module Feature Addition Plan](../harness/harness-loop-phase-module-feature-addition-plan.md)
 - [Harness Loop Phase Module Current State](../harness/harness-loop-phase-module-current-state.md)
 - [Harness Promotion Evidence Intake Slice](../harness/harness-promotion-evidence-intake-slice.md)

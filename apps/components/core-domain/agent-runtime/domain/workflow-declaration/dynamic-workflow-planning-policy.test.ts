@@ -429,7 +429,7 @@ describe('DynamicWorkflowSkillPackagePlanningDecision', () => {
     const decision = DynamicWorkflowSkillPackagePlanningDecision.fromSkillRefs([
       {
         name: 'loop-operation',
-        descriptorPath: 'artifacts/loop-architecture/skill/loop-operation/SKILL.md',
+        descriptorPath: 'artifacts/agent-loop/work/workflow-pattern-execution/skill/loop-operation/SKILL.md',
       },
       {
         name: 'design-review',
@@ -438,11 +438,12 @@ describe('DynamicWorkflowSkillPackagePlanningDecision', () => {
       },
       {
         name: 'loop-skill-improvement',
-        packageRef: 'artifacts/loop-architecture/skill/loop-skill-improvement',
+        packageRef:
+          'artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/skill/loop-skill-improvement',
       },
       {
         name: 'loop-operation',
-        packageRef: 'artifacts/loop-architecture/skill/loop-operation',
+        packageRef: 'artifacts/agent-loop/work/workflow-pattern-execution/skill/loop-operation',
       },
     ]);
 

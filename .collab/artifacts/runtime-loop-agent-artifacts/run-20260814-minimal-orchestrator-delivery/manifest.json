@@ -14,7 +14,7 @@
     "governingRefs": [
       "AGENTS.md",
       "docs/plan/artifacts/minimal-orchestrator-worktree-delivery-plan.md",
-      "artifacts/loop-architecture/package/work-execution-binding-contract/README.md"
+      "artifacts/agent-loop/work/issue-worktree-orchestration/work-execution-binding/contract.md"
     ]
   },
   "boundary": {
@@ -33,7 +33,7 @@
       {
         "id": "issue-worktree-orchestration",
         "origin": "reusable_source",
-        "ref": "artifacts/agent-loop/operation/issue-worktree-orchestration/loop.yaml",
+        "ref": "artifacts/agent-loop/work/issue-worktree-orchestration/loop.yaml",
         "digest": "sha256:2ff30a94afe2b20c939380173e382cf931b3a8b32b74d2aed1cca1af337a587b",
         "status": "validated"
       }

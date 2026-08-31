@@ -1,0 +1,206 @@
+{
+  "kind": "workflow-composition/v2",
+  "schemaVersion": 2,
+  "workflowId": "workflow:execution-preparation:default-ai-execution-preparation",
+  "revision": "v5-requirement-scoped-context-adaptation",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "domain": "execution-preparation",
+  "purpose": "Compose digest-bound in-flight requirement-scope adaptation, context reconciliation, working-memory, tool-capability, and prompt-assistance Loops into one bounded preparation result whose consumers share the exact changed Projection revision.",
+  "requirementRefs": [
+    "artifacts/agent-loop/execution-preparation/context-resolution/requirements/context-resolution.requirement.json",
+    "artifacts/agent-loop/execution-preparation/working-memory/requirements/working-memory.requirement.json",
+    "artifacts/agent-loop/execution-preparation/tool-capability-resolution/requirements/tool-capability-resolution.requirement.json",
+    "artifacts/agent-loop/execution-preparation/prompt-assistance/requirements/prompt-assistance.requirement.json"
+  ],
+  "workflowInputs": [
+    {
+      "id": "objective-request",
+      "payloadKind": "objective-request/v1",
+      "privacy": "runtime_private"
+    },
+    {
+      "id": "requirement-scoped-context-adaptation-request",
+      "payloadKind": "requirement-scoped-context-adaptation-request/v1",
+      "privacy": "runtime_private"
+    },
+    { "id": "mode-decision", "payloadKind": "six-mode-decision/v1", "privacy": "runtime_private" }
+  ],
+  "loopNodes": [
+    {
+      "id": "context-resolution",
+      "loopRef": "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/execution-preparation/context-resolution/requirements/context-resolution.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:objective-request",
+        "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:requirement-scoped-context-adaptation-request"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:inflight-context-reconciliation-decision",
+        "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:requirement-scoped-context-adaptation-decision",
+        "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:context-projection"
+      ]
+    },
+    {
+      "id": "working-memory",
+      "loopRef": "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/execution-preparation/working-memory/requirements/working-memory.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:context-projection"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding"
+      ]
+    },
+    {
+      "id": "tool-capability-resolution",
+      "loopRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/execution-preparation/tool-capability-resolution/requirements/tool-capability-resolution.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml#port:context-projection"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml#port:tool-binding-candidate"
+      ]
+    },
+    {
+      "id": "prompt-assistance",
+      "loopRef": "artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/execution-preparation/prompt-assistance/requirements/prompt-assistance.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml#port:context-projection",
+        "artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml#port:working-memory-binding",
+        "artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml#port:tool-binding-candidate",
+        "artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml#port:mode-decision"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml#port:instruction-envelope"
+      ]
+    }
+  ],
+  "inputBindings": [
+    {
+      "id": "objective-to-context",
+      "workflowInputId": "objective-request",
+      "toNodeId": "context-resolution",
+      "toPortRef": "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:objective-request"
+    },
+    {
+      "id": "requirement-scope-adaptation-to-context",
+      "workflowInputId": "requirement-scoped-context-adaptation-request",
+      "toNodeId": "context-resolution",
+      "toPortRef": "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:requirement-scoped-context-adaptation-request"
+    },
+    {
+      "id": "mode-to-prompt",
+      "workflowInputId": "mode-decision",
+      "toNodeId": "prompt-assistance",
+      "toPortRef": "artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml#port:mode-decision"
+    }
+  ],
+  "entryNodeIds": ["context-resolution"],
+  "terminalNodeIds": ["prompt-assistance"],
+  "edges": [
+    {
+      "id": "context-to-memory",
+      "fromNodeId": "context-resolution",
+      "fromPortRef": "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:context-projection",
+      "toNodeId": "working-memory",
+      "toPortRef": "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:context-projection",
+      "condition": "context projection is valid or explicitly bounded as incomplete",
+      "gateRefs": ["artifacts/gates/execution-preparation/context-sufficiency/gate.json"],
+      "failurePolicy": "hold"
+    },
+    {
+      "id": "context-to-tool",
+      "fromNodeId": "context-resolution",
+      "fromPortRef": "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:context-projection",
+      "toNodeId": "tool-capability-resolution",
+      "toPortRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml#port:context-projection",
+      "condition": "context projection contains the objective, target, risk, and capability demand",
+      "gateRefs": ["artifacts/gates/execution-preparation/context-sufficiency/gate.json"],
+      "failurePolicy": "hold"
+    },
+    {
+      "id": "context-to-prompt",
+      "fromNodeId": "context-resolution",
+      "fromPortRef": "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:context-projection",
+      "toNodeId": "prompt-assistance",
+      "toPortRef": "artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml#port:context-projection",
+      "condition": "the prompt Loop receives the exact validated or recomposed context projection revision used by the sibling Loops; a changed requirement-scope phase-contract or mode-state binding cannot reuse the predecessor projection",
+      "gateRefs": ["artifacts/gates/execution-preparation/context-sufficiency/gate.json"],
+      "failurePolicy": "hold"
+    },
+    {
+      "id": "memory-to-prompt",
+      "fromNodeId": "working-memory",
+      "fromPortRef": "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding",
+      "toNodeId": "prompt-assistance",
+      "toPortRef": "artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml#port:working-memory-binding",
+      "condition": "working-memory namespace, cursor, retention, and invalidation are classified",
+      "gateRefs": ["artifacts/gates/execution-preparation/working-memory-boundary/gate.json"],
+      "failurePolicy": "hold"
+    },
+    {
+      "id": "tool-to-prompt",
+      "fromNodeId": "tool-capability-resolution",
+      "fromPortRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml#port:tool-binding-candidate",
+      "toNodeId": "prompt-assistance",
+      "toPortRef": "artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml#port:tool-binding-candidate",
+      "condition": "tool capability, target, effect, authority requirement, fallback, and failure policy are classified",
+      "gateRefs": ["artifacts/gates/execution-preparation/tool-readiness/gate.json"],
+      "failurePolicy": "typed_fallback"
+    }
+  ],
+  "joins": [
+    {
+      "id": "prompt-input-fan-in",
+      "nodeId": "prompt-assistance",
+      "requiredEdgeIds": ["context-to-prompt", "memory-to-prompt", "tool-to-prompt"],
+      "requiredInputBindingIds": ["mode-to-prompt"],
+      "policy": "all_required",
+      "unresolvedPolicy": "emit_report_only_gap"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "requirement-scoped-context-adaptation-decision",
+      "producerNodeId": "context-resolution",
+      "portRef": "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:requirement-scoped-context-adaptation-decision"
+    },
+    {
+      "id": "prepared-instruction-envelope",
+      "producerNodeId": "prompt-assistance",
+      "portRef": "artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml#port:instruction-envelope"
+    }
+  ],
+  "convergence": {
+    "requiredNodeIds": [
+      "context-resolution",
+      "working-memory",
+      "tool-capability-resolution",
+      "prompt-assistance"
+    ],
+    "requiredOutputIds": ["requirement-scoped-context-adaptation-decision", "prepared-instruction-envelope"],
+    "terminalPolicy": "every_loop_output_is_present_or_terminally_classified_and_no_capability_effect_or_private_material_is_retained_by_the_workflow",
+    "unresolvedPolicy": "emit_report_only_gap"
+  },
+  "guardrails": [
+    "no_runtime_state",
+    "no_implicit_authority",
+    "one_primary_loop_owner_per_requirement",
+    "no_package_semantic_owner",
+    "no_loop_local_stage_copy",
+    "no_prompt_body_private_reasoning_secret_or_runtime_handle",
+    "no_workflow_level_unbounded_retry"
+  ]
+}

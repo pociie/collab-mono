@@ -1,0 +1,120 @@
+{
+  "kind": "how-context-metric-policy/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "unknownIsZero": false,
+  "activityIsValue": false,
+  "universalThresholds": false,
+  "metrics": [
+    {
+      "id": "how_context.material_facet_coverage",
+      "family": "coverage",
+      "definition": "supported material facets divided by applicable material facets",
+      "unit": "ratio",
+      "requiredObservations": ["facet_coverage", "facet_materiality", "facet_applicability"],
+      "limitation": "coverage does not prove truth, completeness, or user agreement"
+    },
+    {
+      "id": "how_context.material_gap_resolution",
+      "family": "coverage",
+      "definition": "resolved material gaps divided by opened material gaps",
+      "unit": "ratio",
+      "requiredObservations": ["gap_opened", "gap_terminal_status"],
+      "limitation": "resolved means dispositioned for the bound revision, not accepted outcome"
+    },
+    {
+      "id": "how_context.unsupported_user_inference",
+      "family": "grounding",
+      "definition": "user-specific context claims without admissible explicit or cited evidence divided by user-specific context claims",
+      "unit": "ratio",
+      "requiredObservations": ["claim_provenance", "claim_user_specific"],
+      "limitation": "requires independent annotation of what counts as user-specific"
+    },
+    {
+      "id": "how_context.key_question_rate",
+      "family": "clarification_quality",
+      "definition": "selected questions independently labeled necessary divided by selected questions",
+      "unit": "ratio",
+      "requiredObservations": ["selected_question", "independent_key_question_label"],
+      "limitation": "does not measure whether omitted questions were also necessary"
+    },
+    {
+      "id": "how_context.turn_discounted_key_question_rate",
+      "family": "clarification_quality",
+      "definition": "key-question credit discounted by the round in which it was asked",
+      "unit": "ratio",
+      "requiredObservations": [
+        "selected_question",
+        "question_round",
+        "independent_key_question_label",
+        "discount_policy"
+      ],
+      "limitation": "discount policy must be population-bound and cannot replace burden review"
+    },
+    {
+      "id": "how_context.clarification_burden",
+      "family": "efficiency",
+      "definition": "questions and rounds used for one settled request",
+      "unit": "count",
+      "requiredObservations": ["question_count", "round_count", "terminal_disposition"],
+      "limitation": "lower burden is favorable only when protected quality and outcome do not regress"
+    },
+    {
+      "id": "how_context.projection_token_growth",
+      "family": "efficiency",
+      "definition": "estimated projected context tokens added by enrichment",
+      "unit": "tokens",
+      "requiredObservations": ["baseline_context_tokens", "projected_context_tokens"],
+      "limitation": "token count is provider-dependent and not semantic quality"
+    },
+    {
+      "id": "how_context.false_proceed",
+      "family": "error",
+      "definition": "independently labeled should-ask cases that settled ready without resolving the key gap divided by should-ask cases",
+      "unit": "ratio",
+      "requiredObservations": [
+        "independent_should_ask_label",
+        "terminal_disposition",
+        "key_gap_resolution"
+      ],
+      "limitation": "requires an independently labeled representative holdout"
+    },
+    {
+      "id": "how_context.false_ask",
+      "family": "error",
+      "definition": "independently labeled sufficient-context cases where a clarification was asked divided by sufficient-context cases",
+      "unit": "ratio",
+      "requiredObservations": ["independent_sufficient_context_label", "question_count"],
+      "limitation": "must distinguish optional collaboration from blocking clarification"
+    },
+    {
+      "id": "how_context.user_correction",
+      "family": "feedback",
+      "definition": "settled projections later corrected by the user divided by projections with an eligible correction window",
+      "unit": "ratio",
+      "requiredObservations": ["projection_settled", "user_correction", "correction_window"],
+      "limitation": "no correction is not proof of agreement"
+    },
+    {
+      "id": "how_context.downstream_rework",
+      "family": "outcome",
+      "definition": "accepted-outcome-linked tasks requiring material approach rework attributable to missing or wrong How-context divided by linked tasks",
+      "unit": "ratio",
+      "requiredObservations": [
+        "accepted_outcome_join",
+        "material_rework",
+        "independent_attribution"
+      ],
+      "limitation": "attribution is judgmental and correlation must not be reported as causation"
+    },
+    {
+      "id": "how_context.accepted_outcome_join_coverage",
+      "family": "outcome",
+      "definition": "records with a complete accepted-outcome join divided by eligible settled records",
+      "unit": "ratio",
+      "requiredObservations": ["terminal_disposition", "accepted_outcome_join_state"],
+      "limitation": "join coverage measures traceability, not favorable outcome"
+    }
+  ]
+}

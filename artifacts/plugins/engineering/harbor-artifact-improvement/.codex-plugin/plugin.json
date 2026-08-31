@@ -1,0 +1,28 @@
+{
+  "name": "harbor-artifact-improvement",
+  "version": "0.7.0",
+  "description": "Compose qualified Harbor simulation, last-responsible-stage rubric, artifact-domain research, evaluation, optimization, and reusable-artifact capabilities without moving their native ownership.",
+  "author": {
+    "name": "collab-mono maintainers"
+  },
+  "repository": "https://github.com/pociie/collab-mono",
+  "keywords": ["harbor", "artifact", "evaluation", "improvement"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Harbor Artifact Improvement",
+    "shortDescription": "Run qualified artifact evaluation and improvement workflows.",
+    "longDescription": "Routes Harbor workset simulation, staged rubric operation, artifact-domain research, evidence assessment, reward evaluation, native-owner improvement, and reusable coverage through their existing contracts.",
+    "developerName": "collab-mono maintainers",
+    "category": "Developer Tools",
+    "capabilities": ["Simulation", "Timely rubric", "Artifact-domain research", "Evaluation", "Improvement", "Read-only tool references"],
+    "defaultPrompt": [
+      "Evaluate this artifact with the qualified Harbor workset flow.",
+      "Assess this Workset's domain and work-pattern requirements before selecting an execution topology.",
+      "Preserve domain discovery and concrete operation assignments without turning every unknown into a global context hold.",
+      "Apply the in-execution work-pattern rubric when observed responsibilities, handoffs, coordination, recovery, or dynamic artifacts diverge from the declared operation.",
+      "Turn settled Harbor evidence into a bounded improvement proposal.",
+      "Classify one settled Workset outcome into a task-local engineering-pattern hypothesis without promoting it.",
+      "Check whether this capability should be reused or remain task-specific."
+    ]
+  }
+}

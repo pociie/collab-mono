@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/components/mode-reasoning-control/input.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "requestRevision",
+    "routeDecision",
+    "targetScope",
+    "boundary",
+    "modeStateRevision",
+    "envelope",
+    "materialChanges",
+    "consumerRef",
+    "runtimeSelectionOwnerRef"
+  ],
+  "properties": {
+    "kind": {"const": "mode-reasoning-control-request/v1"},
+    "requestRevision": {"type": "string", "minLength": 1},
+    "routeDecision": {"type": "object"},
+    "targetScope": {"enum": ["effective_primary", "segment"]},
+    "boundary": {
+      "enum": [
+        "route_resolution",
+        "pre_execution",
+        "material_change",
+        "topology_transition",
+        "recovery",
+        "pre_aggregation",
+        "post_execution"
+      ]
+    },
+    "modeStateRevision": {"type": "string", "minLength": 1},
+    "envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "modeId", "modeStateRevision"],
+      "properties": {
+        "state": {"enum": ["absent", "eligible", "stale", "superseded", "incompatible"]},
+        "modeId": {"type": ["string", "null"]},
+        "modeStateRevision": {"type": ["string", "null"]}
+      }
+    },
+    "materialChanges": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "objective_revision",
+          "selected_mode",
+          "mode_state",
+          "target_scope",
+          "rubric_binding",
+          "artifact_binding",
+          "requirement_scope",
+          "phase_contract",
+          "context_projection",
+          "topology_only",
+          "observation_only"
+        ]
+      }
+    },
+    "consumerRef": {"type": "string", "minLength": 1},
+    "runtimeSelectionOwnerRef": {"type": "string", "minLength": 1}
+  }
+}

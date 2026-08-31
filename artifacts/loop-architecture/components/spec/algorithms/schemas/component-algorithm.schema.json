@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/schemas/component-algorithm.schema.json",
+  "title": "Loop Architecture Component Algorithm",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "id",
+    "status",
+    "authorityEffect",
+    "componentRef",
+    "purpose",
+    "researchRef",
+    "requirementRefs",
+    "mechanismClass",
+    "determinism",
+    "inputSchemaRef",
+    "outputSchemaRef",
+    "invariants",
+    "decisionSteps",
+    "failureStates",
+    "stopConditions",
+    "realization",
+    "evaluation",
+    "fallbackDisposition",
+    "promotionBoundary",
+    "runtimeStateStored"
+  ],
+  "properties": {
+    "kind": { "const": "architecture-algorithm/v1" },
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "minLength": 3 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "componentRef": { "$ref": "#/$defs/ref" },
+    "purpose": { "type": "string", "minLength": 12 },
+    "researchRef": { "$ref": "#/$defs/ref" },
+    "requirementRefs": { "$ref": "#/$defs/refs" },
+    "mechanismClass": {
+      "enum": [
+        "deterministic_rule_engine",
+        "exact_constraint_filter",
+        "bounded_state_machine",
+        "material_change_detector"
+      ]
+    },
+    "determinism": { "enum": ["exact", "bounded"] },
+    "inputSchemaRef": { "$ref": "#/$defs/ref" },
+    "outputSchemaRef": { "$ref": "#/$defs/ref" },
+    "invariants": { "$ref": "#/$defs/nonEmptyStrings" },
+    "decisionSteps": { "$ref": "#/$defs/nonEmptyStrings" },
+    "failureStates": { "$ref": "#/$defs/nonEmptyStrings" },
+    "stopConditions": { "$ref": "#/$defs/nonEmptyStrings" },
+    "realization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "implementationRef",
+        "entrypoint",
+        "implementationRole",
+        "implementationStatus",
+        "validationRefs"
+      ],
+      "properties": {
+        "kind": { "const": "python" },
+        "implementationRef": { "$ref": "#/$defs/ref" },
+        "entrypoint": { "const": "resolve" },
+        "implementationRole": { "const": "decision_engine" },
+        "implementationStatus": { "const": "qualified" },
+        "validationRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runnerRef", "casesRef", "requiredChecks", "minimumCases"],
+      "properties": {
+        "runnerRef": { "$ref": "#/$defs/ref" },
+        "casesRef": { "$ref": "#/$defs/ref" },
+        "requiredChecks": {
+          "type": "array",
+          "minItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "exact_expected_output",
+              "repeatability",
+              "input_immutability",
+              "typed_negative_cases",
+              "order_invariance",
+              "schema_conformance"
+            ]
+          }
+        },
+        "minimumCases": { "type": "integer", "minimum": 4 }
+      }
+    },
+    "fallbackDisposition": {
+      "enum": ["require_context", "hold", "human_decision_support"]
+    },
+    "promotionBoundary": { "type": "string", "minLength": 8 },
+    "runtimeStateStored": { "const": false }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 3 },
+    "refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 2 }
+    }
+  }
+}

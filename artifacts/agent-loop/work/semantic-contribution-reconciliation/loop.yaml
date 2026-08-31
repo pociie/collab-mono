@@ -1,0 +1,72 @@
+schema: harness-loop/v1
+id: semantic-contribution-reconciliation
+purposeClass: work
+status: report_only
+authorityEffect: none
+
+planMatching:
+  pathHints: [artifacts/agent-loop/work, docs/operations, docs/report]
+  titleHints: [Semantic Contribution Reconciliation, Integration Reconciliation]
+  sourceSectionHints: [Contribution, Invariant, Disposition, Integration, Validation]
+
+frameworkRefs:
+  - artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md
+  - artifacts/agent-loop/work/semantic-contribution-reconciliation/contract.md
+  - artifacts/agent-loop/work/shared-worktree-coordination/loop.yaml
+
+entrypoint:
+  structure: artifacts/agent-loop/work/semantic-contribution-reconciliation/contract.md
+
+fixedAgents: []
+
+agentComposition:
+  frameworkCatalogRef: artifacts/agents/spec/policy/agent-responsibility.policy.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: local_owner
+  projectSources: []
+  bindings:
+    - agentId: semantic-contribution-reconciliation-coordinator
+      responsibilityClass: orchestrator
+      sourceLayer: framework_default
+      activation: dynamic
+      authorityMode: advisory
+      outcomeContract: semantic-contributions-reconciled
+      outputContract: semantic-contribution-reconciliation/v1
+      decisionScopes:
+        [candidate_freezing, invariant_classification, contribution_reconciliation, handoff]
+      nonAuthority:
+        [source_mutation, semantic_acceptance, integration, delivery, phase_advance, settlement]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [unknown_source_owner, missing_invariant, unresolved_contribution, stale_target_revision]
+  humanGates: []
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+
+workflow:
+  stages:
+    - freeze-integration-candidate-and-source-contributions
+    - classify-evidence-and-governing-invariants
+    - reconcile-each-contribution-to-target
+    - validate-terminal-dispositions
+    - emit-report-only-readiness-and-handoff
+
+outputs:
+  expected:
+    - semantic-contribution-reconciliation/v1 packet
+    - invariant-by-invariant target mapping
+    - validation evidence and residual-risk handoff
+
+toolBindings:
+  reportOnly:
+    - artifacts/agent-loop/work/semantic-contribution-reconciliation/scripts/check_semantic_contribution_reconciliation.py
+
+guardrails:
+  - no_patch_application_as_semantic_acceptance
+  - no_inference_as_only_terminal_evidence
+  - no_unresolved_contribution_marked_ready
+  - no_private_reasoning_prompt_secret_or_runtime_handle
+  - no_acceptance_integration_or_delivery_authority
+
+controlStrength: report_only

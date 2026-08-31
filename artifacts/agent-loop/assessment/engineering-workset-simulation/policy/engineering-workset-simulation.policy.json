@@ -1,0 +1,38 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:engineering-evaluation:engineering-workset-simulation",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml",
+  "rules": [
+    "consume one validated Working Memory Loop binding before materializing provider state or retaining evidence",
+    "validate and digest-bind the provider-neutral simulation request before freezing source license revision population task environment verifier model effort budget and comparison arms",
+    "materialize one case-preserving operation-level population shard plan and require every lane to consume its exact request and plan digests rather than independently canonicalizing provider identities",
+    "bind each active claim and terminal receipt to one exact frozen population item derive all remaining items as pending and never generalize one representative result across a dataset shard or population",
+    "preserve distinct local task ids and provider task refs and require an immutable source revision rather than provider latest aliases",
+    "require explicit host target and qualified emulation policy whenever the task platform differs from the current host",
+    "qualify the provider adapter and current host platform before task execution",
+    "use Simulation Loop provider receipts for Harbor admission and never substitute the Orca Git GitHub external-tool context contract",
+    "run every frozen Oracle before spending model tokens",
+    "reduce observable protected route effort topology-operation and task-specific rubric criteria at route resolution pre-spend material topology change pre-aggregation recovery and post-execution boundaries without using the result as Subject-task authority",
+    "revise only a bounded trial plan with a changed fingerprint and stop an unchanged rejected fingerprint or exhausted revision budget",
+    "consume the native Work Loop Subject operation receipt after execution and project selected activated and operated states separately without creating Subject actors profile applications packets or settlement evidence while excluding Controller and benchmark-verifier events from Agent-role operation",
+    "let subject agents pursue the frozen objective autonomously through selected role Workflow Pattern Architecture and Swarm responsibilities",
+    "separate the controller topology from the subject topology and diagnose responsibility representation communication coordination operation environment algorithm and settlement gaps without private reasoning access",
+    "allow only bounded independently validated run-private structural interventions and resume only with a changed candidate fingerprint",
+    "preserve the original failure candidate dissent resumed outcome and remaining gaps as separate evidence",
+    "stop later arms on any mandatory Oracle environment verifier privacy or settlement failure",
+    "keep benchmark outcome separate from reusable Artifact and Loop Architecture rubric results",
+    "retain each failure under its exact provider platform task verifier model Artifact Workflow Architecture Swarm or evaluator class",
+    "publish metadata-only portable evidence and settle every exact provider resource"
+  ],
+  "invalidationTriggers": [
+    "working_memory_namespace_cursor_retention_or_checkpoint_change",
+    "source_or_population_change",
+    "provider_adapter_or_platform_change",
+    "environment_verifier_model_effort_or_instruction_change",
+    "artifact_projection_or_rubric_change",
+    "privacy_or_settlement_change"
+  ]
+}

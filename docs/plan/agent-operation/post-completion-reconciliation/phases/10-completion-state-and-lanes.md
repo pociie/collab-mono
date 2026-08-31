@@ -50,7 +50,7 @@ selected reusable loop inventory and current source-owner documents.
 
 ## Owned Scope
 
-Own `artifacts/agent-loop/operation/post-completion-reconciliation/**` and the
+Own `artifacts/agent-loop/work/post-completion-reconciliation/**` and the
 minimum plan documents needed for this phase.
 
 ## Non-Scope

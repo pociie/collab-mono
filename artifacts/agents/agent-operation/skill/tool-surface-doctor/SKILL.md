@@ -83,8 +83,8 @@ separately admitted workflow.
 
 Read [Qualification Protocol](references/qualification-protocol.md), the
 project [Tool Adapter Qualification](../../../../../docs/reference/operations/tool-adapter-qualification.md)
-procedure, [Tool Integration Governance](../../../../loop-architecture/core/tool-integration-governance.md),
-and [Tool Adapter Contract](../../../../loop-architecture/package/tool-adapter-contract/README.md).
+procedure, [Tool Capability Resolution Governance](../../../../agent-loop/execution-preparation/tool-capability-resolution/governance.md),
+and [Tool Adapter Contract](../../../../agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md).
 
 ## Output
 

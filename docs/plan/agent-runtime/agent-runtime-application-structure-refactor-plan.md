@@ -12,7 +12,7 @@
 - [agent-runtime-domain-collaboration-refactor-operating-plan.md](./agent-runtime-domain-collaboration-refactor-operating-plan.md)
 - [agent-runtime-domain-collaboration-interface-draft.md](./agent-runtime-domain-collaboration-interface-draft.md)
 - [domain-collaboration-refactor skill](../../skills/domain-collaboration-refactor/SKILL.md)
-- [domain-collaboration-refactor process](../../skills/domain-collaboration-refactor/references/process.md)
+- [domain-collaboration-refactor process](../../../artifacts/agents/refactor/skill/domain-collaboration-refactor/references/process.md)
 
 이 계획의 목표는 다음이다.
 

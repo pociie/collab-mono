@@ -1,0 +1,91 @@
+{
+  "kind": "prompt-work-request/v2",
+  "requestRevision": "request:loop-architecture-source-gap/v1",
+  "promptRef": "prompt:runtime-only/loop-architecture-source-gap",
+  "objectiveRevision": "objective:loop-architecture-source-gap/v1",
+  "engineeringContext": {
+    "engineeringObjective": {
+      "objectiveRef": "objective:loop-architecture-source-gap",
+      "objectiveRevision": "objective:loop-architecture-source-gap/v1",
+      "problemRef": "problem:composition-input-meaning-is-under-specified",
+      "expectedOutcomeRefs": ["outcome:revision-bound-report-only-source-contracts"]
+    },
+    "beneficiaries": [
+      {
+        "beneficiaryRef": "beneficiary:composition-consumer",
+        "intendedBenefitRef": "benefit:selection-preserves-engineering-intent",
+        "interestRefs": ["interest:compatible-source-evaluation"]
+      }
+    ],
+    "qualityScenarios": [
+      {
+        "scenarioRef": "scenario:engineering-context:complete",
+        "qualityAttributeRef": "quality:traceability",
+        "sourceRef": "source:prompt-work-request-producer",
+        "stimulusRef": "stimulus:compose-revision-bound-request",
+        "artifactRef": "artifact:default-ai-execution-control",
+        "environmentRef": "environment:report-only-source-assessment",
+        "responseRef": "response:preserve-objective-context-and-evidence",
+        "responseMeasureRef": "measure:all-required-engineering-context-fields-validate",
+        "validationRef": "validation:prompt-work-request-v2-schema-and-example"
+      }
+    ],
+    "constraints": {
+      "projectBoundaryRefs": ["project:collab-mono"],
+      "moduleBoundaryRefs": ["config/project-structure/module-boundary-map.mjs"],
+      "tradeoffRefs": ["tradeoff:compatibility-before-v1-retirement"],
+      "nonGoalRefs": ["non-goal:runtime-adapter-implementation"],
+      "riskRefs": ["risk:stale-candidate-projection"],
+      "compatibilityRefs": ["compatibility:prompt-work-request-v1-preserved"]
+    },
+    "environmentSnapshot": {
+      "snapshotRef": "environment-snapshot:local-source-assessment",
+      "snapshotRevision": "environment-snapshot:local-source-assessment/2026-08-27",
+      "snapshotDigest": "sha256:563f77fb480dada7be16f47fc6b4b390bca1f9e89527eec862bcff750292effa",
+      "observedAt": "2026-08-27T00:00:00Z",
+      "freshness": {
+        "state": "current",
+        "validUntil": "2026-09-26T00:00:00Z",
+        "invalidationConditionRefs": ["invalidate:module-boundary-map-change"]
+      },
+      "workspaceRef": "workspace:collab-mono-current-working-tree",
+      "moduleBoundaryMapRef": "config/project-structure/module-boundary-map.mjs",
+      "runtimePostureRef": "runtime-posture:report-only-no-product-effect",
+      "capabilityRefs": ["capability:json-schema-validation"],
+      "permissionRefs": ["permission:source-contract-write"],
+      "sandboxRef": "sandbox:workspace-write-no-external-effect",
+      "dataConstraintRefs": ["constraint:prompt-body-runtime-only"]
+    },
+    "acceptanceEvidence": {
+      "acceptanceCriteriaRefs": ["acceptance:v1-compatible-v2-contracts"],
+      "validationObligationRefs": ["validation:input-contract-examples"],
+      "requiredEvidenceRefs": ["evidence:schema-example-check", "evidence:composition-fitness"],
+      "acceptanceOwnerRef": "owner:loop-architecture-composition",
+      "decisionAuthorityRef": "authority:separate-acceptance-owner",
+      "rollbackRefs": ["rollback:remove-v2-bindings-preserve-v1"]
+    }
+  },
+  "functionalConcerns": [
+    {
+      "id": "concern:engineering-context-binding",
+      "purpose": "Preserve engineering intent and acceptance evidence through composition.",
+      "acceptedArtifactKinds": ["knowledge", "tool"],
+      "requiredCapabilityIds": ["capability:schema-validation"]
+    }
+  ],
+  "artifactReuse": {
+    "preferReuse": true,
+    "allowConstruction": true,
+    "allowedFallbackKinds": ["skill", "tool"]
+  },
+  "agentRequirements": {
+    "responsibilityClasses": ["responsibility:source-contract-engineering"],
+    "observedSignals": ["signal:schema-validation-result"],
+    "constraints": ["constraint:no-runtime-application-change"]
+  },
+  "routingFactsRef": "routing-facts:six-mode-single-task-source-change/v1",
+  "privacy": {
+    "promptRetention": "runtime_only",
+    "promptBodyStored": false
+  }
+}

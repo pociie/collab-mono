@@ -1,0 +1,48 @@
+{
+  "kind": "architecture-pattern/v1",
+  "schemaVersion": 1,
+  "id": "architecture-pattern:workflow-supervisor",
+  "domain": "workflow",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:loop-architecture-agentic-architecture",
+  "componentRef": "artifacts/loop-architecture/components/agentic-architecture/component.json",
+  "purpose": "Coordinate dynamic bounded work through one supervisor that routes tasks, observes bottlenecks, and preserves member settlement.",
+  "inputs": ["dynamic work queue", "qualified member bounds", "supervision policy"],
+  "outputs": ["bounded dispatch decisions", "member results", "supervisor aggregate"],
+  "invariants": [
+    "supervision does not inflate authority",
+    "all dispatches have bounded contracts",
+    "every member settles"
+  ],
+  "failureStates": [
+    "supervisor bottleneck",
+    "unbounded member creation",
+    "implicit authority delegation"
+  ],
+  "stopConditions": [
+    "queue settled",
+    "capacity boundary reached",
+    "material topology change triggers reassessment"
+  ],
+  "runtimeStateStored": false,
+  "compatibilityRefs": [],
+  "workflow": {
+    "patternId": "supervisor",
+    "contributionShape": "dynamic bounded contributors under one routing owner",
+    "dependencyShape": "supervisor-routed work with explicit aggregation and settlement",
+    "activationEvidence": [
+      "dynamic_contribution_shape",
+      "qualified_member_bounds",
+      "supervision_owner"
+    ],
+    "disqualifiers": [
+      "static_linear_work",
+      "unbounded_dynamic_membership",
+      "missing_settlement_policy"
+    ],
+    "outputContractRefs": ["artifacts/workflows/spec/README.md"],
+    "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/adaptive-supervision/coordination-policy.json",
+    "qualificationAlgorithmRef": "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/algorithm.json"
+  }
+}

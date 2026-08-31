@@ -1,0 +1,17 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:loop-assurance:loop-governance-management",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/management/loop-governance-management/loop.yaml",
+  "rules": [
+    "A rule that every reusable Loop must satisfy is managed here by source ref and applicability; it is not copied into every functional Workflow.",
+    "Framework architecture semantics may remain in loop-architecture core, but operating obligations, control strength, exceptions, and drift disposition belong to this management Loop.",
+    "A Checker produces evidence and a Hook binds lifecycle timing; neither is a rule owner, Gate decision, approval, acceptance, promotion, or effect authority.",
+    "Apply the smallest control strength that protects the bounded target scope and preserve report-only, warning, strict, hard-gate, retired, and unresolved states without implicit promotion.",
+    "Every exception names the rule, owner, reason, risk, expiry, evidence, and next action; expiry never becomes an implicit pass.",
+    "A management result never executes or mutates the Loops it manages."
+  ],
+  "failurePolicy": "hold_affected_rule_and_preserve_unaffected_baseline"
+}

@@ -1,0 +1,172 @@
+schema: harness-loop/v1
+id: runtime-context-discovery
+purposeClass: observation
+status: report_only
+authorityEffect: none
+
+planMatching:
+  pathHints:
+    - apps/components/generic-sub-domain/chat-gateway
+    - apps/components/core-domain/agent-runtime
+    - artifacts/agents
+  titleHints:
+    - Runtime Context Discovery
+    - Progressive Disclosure
+    - Agent Skill MCP Context
+    - 점진 공개
+  sourceSectionHints:
+    - Context
+    - Agent
+    - Skill
+    - MCP
+    - Runtime
+
+frameworkRefs:
+  - artifacts/loop-architecture
+  - artifacts/agent-loop/observation/runtime-context-discovery
+
+entrypoint:
+  structure: artifacts/agent-loop/observation/runtime-context-discovery/runtime-context-discovery-governance-structure.md
+  skill: artifacts/agent-loop/observation/runtime-context-discovery/skill/runtime-context-discovery-loop-operation/SKILL.md
+
+fixedAgents: []
+
+agentComposition:
+  frameworkCatalogRef: artifacts/agents/spec/policy/agent-responsibility.policy.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: local_owner
+  projectSources:
+    - artifacts/agents/agent-operation
+    - artifacts/agents/engineering
+  bindings:
+    - agentId: runtime-context-discovery-orchestrator
+      responsibilityClass: orchestrator
+      sourceLayer: framework_default
+      activation: dynamic
+      authorityMode: coordination_and_integration
+      outcomeContract: runtime-context-discovery-settled
+      outputContract: runtime-context-discovery-report
+      decisionScopes: [discovery_routing, disclosure_admission, settlement]
+      nonAuthority: [runtime_authority, tool_grant, approval_bypass, commit_creation]
+      delegationPolicy:
+        { allowed: true, maxDepth: 1, maxChildren: 2, selfClaim: ready_unclaimed_only }
+      commitBoundary: integration
+      escalationTriggers:
+        [workspace_boundary_unknown, disclosure_budget_exhausted, security_exception]
+    - agentId: context-curator
+      responsibilityClass: specialist
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/context-curator.yaml
+      activation: conditional
+      authorityMode: advisory
+      outcomeContract: runtime-context-candidates-bounded
+      outputContract: context-selection-report
+      parentAgentId: runtime-context-discovery-orchestrator
+      validatorAgentId: source-evidence-reviewer
+      decisionScopes: [context_boundary, descriptor_selection, missing_evidence]
+      nonAuthority: [source_mutation, runtime_authority, tool_grant, materialization_activation]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [context_gap, evidence_conflict, budget_exhausted]
+    - agentId: source-evidence-reviewer
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/source-evidence-reviewer.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: runtime-context-evidence-independently-validated
+      outputContract: source-evidence-review-report
+      parentAgentId: runtime-context-discovery-orchestrator
+      decisionScopes: [source_containment, source_digest, descriptor_sanitization]
+      nonAuthority: [source_mutation, runtime_authority, tool_grant, commit_creation]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [source_revision_mismatch, root_escape, redaction_failure]
+  humanGates: [security_exception, destructive_operation, public_contract_break]
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+
+phaseInference:
+  defaultCommunicationMode: local_phase_execution
+  a2a: conditional
+  profileDetail: inferred
+  preferredPatterns:
+    - pipeline
+    - generator_validator
+
+dynamicDiscovery:
+  allowedAt:
+    - loop_start
+    - context_insufficient
+    - source_revision_change
+    - disclosure_budget_remaining
+  agentDiscovery: conditional
+  skillDiscovery: allowed
+  constraints:
+    - repository_evidence_is_discovered_at_runtime
+    - descriptors_precede_body_materialization
+    - model_output_is_candidate_only
+    - opaque_ids_only_in_model_selection
+    - deterministic_policy_owns_admission
+    - no_capability_or_authority_grant_from_disclosure
+    - no_mcp_command_environment_or_secret_in_model_context
+    - no_workspace_root_or_symlink_escape
+    - bounded_round_item_body_and_token_budgets
+    - source_digest_required_for_materialization
+    - no_private_reasoning_in_outputs
+    - report_only_until_lifecycle_hardening
+
+workflow:
+  id: workflow:runtime-context-discovery:local
+  entryStageId: bind-context-demand
+  terminalStageIds: [settle-context]
+  stages:
+    - id: bind-context-demand
+      responsibility: Bind the exact objective, source boundary, unknowns, and disclosure budget.
+      outputContractRefs: [functional-requirement-request/v1]
+      failurePolicy: hold
+    - id: discover-and-admit-context
+      responsibility: Discover descriptors and deterministically admit bounded materialization.
+      outputContractRefs: [execution-context/v1]
+      failurePolicy: bounded_recovery
+    - id: settle-context
+      responsibility: Report sufficient, insufficient, conflicting, or stale context without inventing facts.
+      outputContractRefs: [artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md]
+      failurePolicy: hold
+  edges:
+    - { from: bind-context-demand, to: discover-and-admit-context }
+    - { from: discover-and-admit-context, to: settle-context }
+  checkpointStageIds: [discover-and-admit-context]
+  recoveryPolicy: rediscover_after_source_or_digest_change
+  settlement: preserve_missing_conflicting_and_rejected_context
+
+sourceEvidence:
+  discoveredAtRuntime:
+    - latest user request and selected runtime purpose
+    - workspace root and source revision
+    - governing repository and module instructions
+    - agent profile descriptors and skill frontmatter
+    - MCP capability names and sanitized descriptions
+    - active loop manifests and selected plan references
+    - current context sufficiency and disclosure budget
+
+disclosurePolicy:
+  levels: [inventory, descriptor, body]
+  executionAuthorityFromDisclosure: forbidden
+  recommendationSource: advisory
+  admissionOwner: deterministic_runtime_policy
+  sourceContainment: workspace_root_only
+  unknownSourceDisposition: reject
+  staleDigestDisposition: require_rediscovery
+  budgetExhaustionDisposition: settle_insufficient
+
+outputs:
+  expected:
+    - sanitized capability descriptor index
+    - model or deterministic candidate recommendation report
+    - deterministic disclosure admission decision
+    - source-digest-backed materialization report
+    - context sufficiency decision
+    - bounded settlement with terminal reason
+    - rejected and unresolved candidate evidence
+    - report-only trace projection

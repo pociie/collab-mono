@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["requestRevision", "binding", "agreementPolicy", "activeRoleIds", "participants", "round"],
+  "properties": {
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agentSwarmRef", "workflowPatternId", "coordinationPolicyRef", "patternAgreementMechanism", "agreementPolicySha256"],
+      "properties": {
+        "agentSwarmRef": { "type": "string", "minLength": 1 },
+        "workflowPatternId": { "type": "string", "minLength": 1 },
+        "coordinationPolicyRef": { "type": "string", "minLength": 1 },
+        "patternAgreementMechanism": { "type": "string", "minLength": 1 },
+        "agreementPolicySha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "agreementPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mechanism", "participantRoleIds", "requiredRoleIds", "decisionOwnerRoleId", "minimumApprovals", "vetoRoleIds", "abstentionPolicy", "evidenceRequired", "dissentDisposition", "timeoutDisposition"],
+      "properties": {
+        "mechanism": { "type": "string", "minLength": 1 },
+        "participantRoleIds": { "$ref": "#/$defs/nonEmptyStrings" },
+        "requiredRoleIds": { "$ref": "#/$defs/nonEmptyStrings" },
+        "decisionOwnerRoleId": { "type": ["string", "null"], "minLength": 1 },
+        "minimumApprovals": { "type": "integer", "minimum": 0 },
+        "vetoRoleIds": { "$ref": "#/$defs/strings" },
+        "abstentionPolicy": { "type": "string", "minLength": 1 },
+        "evidenceRequired": { "type": "boolean" },
+        "dissentDisposition": { "enum": ["preserve", "route_to_independent_review"] },
+        "timeoutDisposition": { "type": "string", "minLength": 1 }
+      }
+    },
+    "activeRoleIds": { "$ref": "#/$defs/nonEmptyStrings" },
+    "participants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["roleId", "decision", "evidenceRefs", "timedOut", "dissent"],
+        "properties": {
+          "roleId": { "type": "string", "minLength": 1 },
+          "decision": { "enum": ["approve", "reject", "abstain", "object", "veto", "pending", "not_required"] },
+          "evidenceRefs": { "$ref": "#/$defs/strings" },
+          "timedOut": { "type": "boolean" },
+          "dissent": { "type": ["string", "null"], "minLength": 1 }
+        }
+      }
+    },
+    "round": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ordinal", "maximumRounds", "repeatedFingerprint"],
+      "properties": {
+        "ordinal": { "type": "integer", "minimum": 1 },
+        "maximumRounds": { "type": "integer", "minimum": 1 },
+        "repeatedFingerprint": { "type": "boolean" }
+      }
+    }
+  },
+  "$defs": {
+    "strings": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "nonEmptyStrings": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+  }
+}

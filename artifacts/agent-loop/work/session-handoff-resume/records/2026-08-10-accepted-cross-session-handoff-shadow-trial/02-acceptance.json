@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "handoffId": "handoff:task_8d7e19e54dd1:trial-1",
+  "capsuleDigest": "sha256:57814f5c745e0f48355a2d960fb0be5a0fc49cc654c1c82dc5d3dd960bc43856",
+  "state": "accepted",
+  "target": {
+    "sessionRef": "session:trial-target",
+    "runRef": "run:trial-target",
+    "recoveryEpoch": 4,
+    "coordinatorRef": "coordinator:trial-target",
+    "workspaceRef": "workspace:issue42-session-handoff-runtime-r2"
+  },
+  "observed": {
+    "checkpointRef": "checkpoint:trial-source:22",
+    "canonicalEventOffset": 22,
+    "sessionRevision": 7,
+    "projectionRevision": 7,
+    "stateDigest": "sha256:d6021166cbf8519b778d4c9b8998de2414497aba3166488d8afb389edce41e38",
+    "sourceRevision": "629eeaa502c198869f7ee37a1c107e47924e462a",
+    "preconditionDigest": "sha256:e87bb094d277b9728583919687d67abd2a98f7656b165f904311865e97bc26a3"
+  },
+  "acceptedClaimRefs": ["claim:trial-source-release", "claim:trial-target-reacquire"],
+  "resolvedHumanGateRefs": ["gate:stale-orca-runtime-facts"],
+  "rejectionCodes": [],
+  "recordedAt": "2026-08-10T09:05:00.000Z"
+}

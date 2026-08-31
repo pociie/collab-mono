@@ -14,7 +14,7 @@ role:
     - environment ownership and release constraints
   skills:
     - ../../engineering/skill/source-driven-development/SKILL.md
-    - ../../../loop-architecture/skill/loop-operation/SKILL.md
+    - ../../../agent-loop/work/workflow-pattern-execution/skill/loop-operation/SKILL.md
   stop_conditions:
     - credential access or production release is required
     - infrastructure mutation lacks exact authority and rollback

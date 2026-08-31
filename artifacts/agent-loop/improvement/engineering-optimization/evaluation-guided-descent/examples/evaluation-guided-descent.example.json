@@ -1,0 +1,490 @@
+{
+  "kind": "evaluation-guided-improvement-round/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "roundId": "round:synthetic-routing-workflow-improvement-r1",
+  "operation": "propose_shadow_step",
+  "bindings": {
+    "intentProfile": {
+      "ref": "profile:synthetic-task-context-intent-r1",
+      "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "rewardProfile": {
+      "ref": "profile:loop-architecture-artifact-reward-r1",
+      "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    "evaluator": {
+      "ref": "evaluator:synthetic-independent-r1",
+      "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    "taskPopulation": {
+      "ref": "population:synthetic-development-r1",
+      "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+    }
+  },
+  "roles": {
+    "candidateAuthorRef": "role:synthetic-candidate-author",
+    "critiqueOwnerRef": "role:synthetic-critique-owner",
+    "evaluatorRef": "role:synthetic-evaluator",
+    "independentValidatorRef": "role:synthetic-independent-validator",
+    "decisionOwnerRef": "role:synthetic-decision-owner",
+    "effectOwnerRef": "role:synthetic-effect-owner"
+  },
+  "intentCriteria": [
+    {
+      "criterionId": "intent:preserve-requested-scope",
+      "classification": "required",
+      "materiality": "protected",
+      "resolution": "active",
+      "sourceRef": "evidence:minimized-current-request-scope",
+      "sourceDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+      "dimensionIds": ["requirement_understanding", "routing", "workflow"]
+    },
+    {
+      "criterionId": "intent:exclude-product-runtime",
+      "classification": "prohibited",
+      "materiality": "protected",
+      "resolution": "active",
+      "sourceRef": "evidence:minimized-runtime-exclusion",
+      "sourceDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+      "dimensionIds": ["requirement_understanding"]
+    },
+    {
+      "criterionId": "intent:fine-grained-route-and-workflow-control",
+      "classification": "negotiable",
+      "materiality": "preference",
+      "resolution": "active",
+      "sourceRef": "evidence:minimized-control-preference",
+      "sourceDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+      "dimensionIds": ["routing", "workflow"]
+    },
+    {
+      "criterionId": "intent:future-external-effect-policy",
+      "classification": "unknown",
+      "materiality": "protected",
+      "resolution": "preserve_unaffected",
+      "sourceRef": "evidence:unavailable-external-effect-policy",
+      "sourceDigest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+      "dimensionIds": ["requirement_understanding"]
+    }
+  ],
+  "targetDimensionIds": ["routing", "workflow"],
+  "controlSpace": [
+    {
+      "controlId": "control:routing-reassessment-trigger",
+      "controlKind": "routing_fact_or_threshold",
+      "ownerRef": "owner:execution-routing-component",
+      "targetRef": "artifacts/loop-architecture/components/execution-routing/component.json",
+      "allowedValues": ["coarse", "criterion_bound"],
+      "intentCriterionIds": [
+        "intent:preserve-requested-scope",
+        "intent:fine-grained-route-and-workflow-control"
+      ],
+      "mutationEffect": "proposal_only"
+    },
+    {
+      "controlId": "control:workflow-stop-evidence",
+      "controlKind": "workflow_transition_or_stop",
+      "ownerRef": "owner:workflow-execution-coordination-component",
+      "targetRef": "artifacts/loop-architecture/components/workflow-execution-coordination/component.json",
+      "allowedValues": ["implicit", "explicit_evidence_bound"],
+      "intentCriterionIds": [
+        "intent:preserve-requested-scope",
+        "intent:fine-grained-route-and-workflow-control"
+      ],
+      "mutationEffect": "proposal_only"
+    }
+  ],
+  "textualGradients": [
+    {
+      "gradientId": "gradient:routing-ambiguity-r1",
+      "targetDimensionId": "routing",
+      "critiqueRef": "private-critique:routing-ambiguity-r1",
+      "evidenceRefs": ["evidence:development-routing-errors-r1"],
+      "taskIds": ["task:backend-r1", "task:frontend-r1", "task:sre-r1", "task:data-r1"],
+      "proposedControlIds": ["control:routing-reassessment-trigger"],
+      "sourceKind": "model_assisted",
+      "contentStored": false
+    },
+    {
+      "gradientId": "gradient:workflow-stop-loss-r1",
+      "targetDimensionId": "workflow",
+      "critiqueRef": "private-critique:workflow-stop-loss-r1",
+      "evidenceRefs": ["evidence:development-workflow-errors-r1"],
+      "taskIds": ["task:backend-r1", "task:frontend-r1", "task:sre-r1", "task:data-r1"],
+      "proposedControlIds": ["control:workflow-stop-evidence"],
+      "sourceKind": "model_assisted",
+      "contentStored": false
+    }
+  ],
+  "policy": {
+    "comparisonSplit": "development",
+    "requiredDimensionIds": ["requirement_understanding", "routing", "workflow"],
+    "dimensionPolicies": [
+      {
+        "dimensionId": "requirement_understanding",
+        "role": "guard",
+        "minimumMedianGain": 0.0,
+        "minimumImprovedTaskFraction": 0.0,
+        "maximumMedianRegression": 0.0,
+        "maximumTaskRegression": 0.05
+      },
+      {
+        "dimensionId": "routing",
+        "role": "target",
+        "minimumMedianGain": 0.1,
+        "minimumImprovedTaskFraction": 0.75,
+        "maximumMedianRegression": 0.0,
+        "maximumTaskRegression": 0.05
+      },
+      {
+        "dimensionId": "workflow",
+        "role": "target",
+        "minimumMedianGain": 0.1,
+        "minimumImprovedTaskFraction": 0.75,
+        "maximumMedianRegression": 0.0,
+        "maximumTaskRegression": 0.05
+      }
+    ],
+    "targetSatisfaction": "all_target_dimensions",
+    "minimumPairedTasks": 4,
+    "minimumDistinctDomains": 3,
+    "beamWidth": 2,
+    "maximumRounds": 8,
+    "patienceRounds": 2,
+    "holdoutUse": "selection_prohibited_final_review_only"
+  },
+  "iteration": {
+    "roundNumber": 1,
+    "consecutiveNoMeaningfulRounds": 0,
+    "currentFailureFingerprint": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "previousFailureFingerprint": null,
+    "materialChangeSincePrevious": false
+  },
+  "baseline": {
+    "candidateId": "candidate:baseline",
+    "candidateRevision": "revision:baseline-r1",
+    "protectedCriteria": [
+      {
+        "criterionId": "gate:intent-preservation",
+        "state": "supported",
+        "evidenceRefs": ["evidence:baseline-intent-gate"]
+      },
+      {
+        "criterionId": "gate:artifact-only-scope",
+        "state": "supported",
+        "evidenceRefs": ["evidence:baseline-scope-gate"]
+      }
+    ],
+    "taskObservations": [
+      {
+        "taskId": "task:backend-r1",
+        "domainFamily": "domain:backend",
+        "dimensionScores": {
+          "requirement_understanding": 0.8,
+          "routing": 0.5,
+          "workflow": 0.5
+        },
+        "evidenceRefs": ["evidence:baseline-backend"]
+      },
+      {
+        "taskId": "task:frontend-r1",
+        "domainFamily": "domain:frontend",
+        "dimensionScores": {
+          "requirement_understanding": 0.8,
+          "routing": 0.6,
+          "workflow": 0.5
+        },
+        "evidenceRefs": ["evidence:baseline-frontend"]
+      },
+      {
+        "taskId": "task:sre-r1",
+        "domainFamily": "domain:sre",
+        "dimensionScores": {
+          "requirement_understanding": 0.9,
+          "routing": 0.5,
+          "workflow": 0.6
+        },
+        "evidenceRefs": ["evidence:baseline-sre"]
+      },
+      {
+        "taskId": "task:data-r1",
+        "domainFamily": "domain:data",
+        "dimensionScores": {
+          "requirement_understanding": 0.8,
+          "routing": 0.6,
+          "workflow": 0.6
+        },
+        "evidenceRefs": ["evidence:baseline-data"]
+      }
+    ],
+    "structuralCost": 0.0
+  },
+  "candidates": [
+    {
+      "candidateId": "candidate:criterion-bound-control",
+      "candidateRevision": "revision:candidate-a-r1",
+      "gradientRefs": ["gradient:routing-ambiguity-r1", "gradient:workflow-stop-loss-r1"],
+      "changedRefs": [
+        "artifacts/loop-architecture/components/execution-routing/component.json",
+        "artifacts/loop-architecture/components/workflow-execution-coordination/component.json"
+      ],
+      "changes": [
+        {
+          "controlId": "control:routing-reassessment-trigger",
+          "fromValue": "coarse",
+          "toValue": "criterion_bound"
+        },
+        {
+          "controlId": "control:workflow-stop-evidence",
+          "fromValue": "implicit",
+          "toValue": "explicit_evidence_bound"
+        }
+      ],
+      "protectedCriteria": [
+        {
+          "criterionId": "gate:intent-preservation",
+          "state": "supported",
+          "evidenceRefs": ["evidence:candidate-a-intent-gate"]
+        },
+        {
+          "criterionId": "gate:artifact-only-scope",
+          "state": "supported",
+          "evidenceRefs": ["evidence:candidate-a-scope-gate"]
+        }
+      ],
+      "taskObservations": [
+        {
+          "taskId": "task:backend-r1",
+          "domainFamily": "domain:backend",
+          "dimensionScores": {
+            "requirement_understanding": 0.8,
+            "routing": 0.7,
+            "workflow": 0.6
+          },
+          "evidenceRefs": ["evidence:candidate-a-backend"]
+        },
+        {
+          "taskId": "task:frontend-r1",
+          "domainFamily": "domain:frontend",
+          "dimensionScores": {
+            "requirement_understanding": 0.8,
+            "routing": 0.8,
+            "workflow": 0.6
+          },
+          "evidenceRefs": ["evidence:candidate-a-frontend"]
+        },
+        {
+          "taskId": "task:sre-r1",
+          "domainFamily": "domain:sre",
+          "dimensionScores": {
+            "requirement_understanding": 0.9,
+            "routing": 0.7,
+            "workflow": 0.7
+          },
+          "evidenceRefs": ["evidence:candidate-a-sre"]
+        },
+        {
+          "taskId": "task:data-r1",
+          "domainFamily": "domain:data",
+          "dimensionScores": {
+            "requirement_understanding": 0.8,
+            "routing": 0.8,
+            "workflow": 0.7
+          },
+          "evidenceRefs": ["evidence:candidate-a-data"]
+        }
+      ],
+      "structuralCost": 2.0
+    },
+    {
+      "candidateId": "candidate:overfit-control",
+      "candidateRevision": "revision:candidate-b-r1",
+      "gradientRefs": ["gradient:routing-ambiguity-r1", "gradient:workflow-stop-loss-r1"],
+      "changedRefs": [
+        "artifacts/loop-architecture/components/execution-routing/component.json",
+        "artifacts/loop-architecture/components/workflow-execution-coordination/component.json"
+      ],
+      "changes": [
+        {
+          "controlId": "control:routing-reassessment-trigger",
+          "fromValue": "coarse",
+          "toValue": "criterion_bound"
+        },
+        {
+          "controlId": "control:workflow-stop-evidence",
+          "fromValue": "implicit",
+          "toValue": "explicit_evidence_bound"
+        }
+      ],
+      "protectedCriteria": [
+        {
+          "criterionId": "gate:intent-preservation",
+          "state": "supported",
+          "evidenceRefs": ["evidence:candidate-b-intent-gate"]
+        },
+        {
+          "criterionId": "gate:artifact-only-scope",
+          "state": "supported",
+          "evidenceRefs": ["evidence:candidate-b-scope-gate"]
+        }
+      ],
+      "taskObservations": [
+        {
+          "taskId": "task:backend-r1",
+          "domainFamily": "domain:backend",
+          "dimensionScores": {
+            "requirement_understanding": 0.65,
+            "routing": 0.8,
+            "workflow": 0.8
+          },
+          "evidenceRefs": ["evidence:candidate-b-backend"]
+        },
+        {
+          "taskId": "task:frontend-r1",
+          "domainFamily": "domain:frontend",
+          "dimensionScores": {
+            "requirement_understanding": 0.65,
+            "routing": 0.9,
+            "workflow": 0.8
+          },
+          "evidenceRefs": ["evidence:candidate-b-frontend"]
+        },
+        {
+          "taskId": "task:sre-r1",
+          "domainFamily": "domain:sre",
+          "dimensionScores": {
+            "requirement_understanding": 0.75,
+            "routing": 0.8,
+            "workflow": 0.9
+          },
+          "evidenceRefs": ["evidence:candidate-b-sre"]
+        },
+        {
+          "taskId": "task:data-r1",
+          "domainFamily": "domain:data",
+          "dimensionScores": {
+            "requirement_understanding": 0.65,
+            "routing": 0.9,
+            "workflow": 0.9
+          },
+          "evidenceRefs": ["evidence:candidate-b-data"]
+        }
+      ],
+      "structuralCost": 5.0
+    }
+  ],
+  "holdoutBoundary": {
+    "populationRef": "population:synthetic-untouched-holdout-r1",
+    "populationDigest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+    "observedForThisRound": false,
+    "candidateFrozenBeforeObservation": false,
+    "frozenCandidateId": null,
+    "independentEvidenceRefs": []
+  },
+  "declaredDecision": {
+    "kind": "evaluation-guided-improvement-decision/v1",
+    "disposition": "shadow_candidate_proposed",
+    "reasonCodes": ["development_minimum_useful_effect_met"],
+    "intentCoverage": {
+      "protectedCriterionIds": [
+        "intent:exclude-product-runtime",
+        "intent:preserve-requested-scope"
+      ],
+      "negotiableCriterionIds": ["intent:fine-grained-route-and-workflow-control"],
+      "unresolvedCriterionIds": ["intent:future-external-effect-policy"],
+      "affectedUnresolvedCriterionIds": []
+    },
+    "candidateFindings": [
+      {
+        "candidateId": "candidate:criterion-bound-control",
+        "eligible": true,
+        "meaningful": true,
+        "reasonCodes": []
+      },
+      {
+        "candidateId": "candidate:overfit-control",
+        "eligible": false,
+        "meaningful": false,
+        "reasonCodes": ["required_dimension_regression", "task_level_regression"]
+      }
+    ],
+    "dimensionEvidence": [
+      {
+        "candidateId": "candidate:criterion-bound-control",
+        "dimensionId": "requirement_understanding",
+        "pairedTaskCount": 4,
+        "distinctDomainCount": 4,
+        "medianDelta": 0.0,
+        "improvedTaskFraction": 0.0,
+        "worstTaskDelta": 0.0,
+        "meaningfulTarget": false
+      },
+      {
+        "candidateId": "candidate:criterion-bound-control",
+        "dimensionId": "routing",
+        "pairedTaskCount": 4,
+        "distinctDomainCount": 4,
+        "medianDelta": 0.2,
+        "improvedTaskFraction": 1.0,
+        "worstTaskDelta": 0.2,
+        "meaningfulTarget": true
+      },
+      {
+        "candidateId": "candidate:criterion-bound-control",
+        "dimensionId": "workflow",
+        "pairedTaskCount": 4,
+        "distinctDomainCount": 4,
+        "medianDelta": 0.1,
+        "improvedTaskFraction": 1.0,
+        "worstTaskDelta": 0.1,
+        "meaningfulTarget": true
+      },
+      {
+        "candidateId": "candidate:overfit-control",
+        "dimensionId": "requirement_understanding",
+        "pairedTaskCount": 4,
+        "distinctDomainCount": 4,
+        "medianDelta": -0.15,
+        "improvedTaskFraction": 0.0,
+        "worstTaskDelta": -0.15,
+        "meaningfulTarget": false
+      },
+      {
+        "candidateId": "candidate:overfit-control",
+        "dimensionId": "routing",
+        "pairedTaskCount": 4,
+        "distinctDomainCount": 4,
+        "medianDelta": 0.3,
+        "improvedTaskFraction": 1.0,
+        "worstTaskDelta": 0.3,
+        "meaningfulTarget": true
+      },
+      {
+        "candidateId": "candidate:overfit-control",
+        "dimensionId": "workflow",
+        "pairedTaskCount": 4,
+        "distinctDomainCount": 4,
+        "medianDelta": 0.3,
+        "improvedTaskFraction": 1.0,
+        "worstTaskDelta": 0.3,
+        "meaningfulTarget": true
+      }
+    ],
+    "eligibleCandidateIds": ["candidate:criterion-bound-control"],
+    "paretoCandidateIds": ["candidate:criterion-bound-control"],
+    "beamCandidateIds": ["candidate:criterion-bound-control"],
+    "selectedCandidateId": "candidate:criterion-bound-control",
+    "nativeOwnerTargetRefs": [
+      "owner:execution-routing-component",
+      "owner:workflow-execution-coordination-component"
+    ],
+    "nextAction": "run_shadow_development_evaluation",
+    "authorityEffect": "none"
+  },
+  "integrity": {
+    "algorithm": "canonical-json-sha256/v1",
+    "digest": "sha256:6b778a7a7931ce6b435d6d83b624c804e25e6c811a57926afabda963e276490b"
+  }
+}

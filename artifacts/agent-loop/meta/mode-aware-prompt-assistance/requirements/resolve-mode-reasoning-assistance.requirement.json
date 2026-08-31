@@ -1,0 +1,37 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:meta:resolve-mode-reasoning-assistance",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/meta/mode-aware-prompt-assistance/loop.yaml",
+  "statement": "Resolve and independently validate one observable reasoning envelope for an exact caller-selected six-mode route without selecting the mode, prescribing private reasoning, or controlling provider effort.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/meta/mode-aware-prompt-assistance/loop.yaml#port:mode-reasoning-control-decision",
+    "artifacts/agent-loop/meta/mode-aware-prompt-assistance/loop.yaml#port:mode-reasoning-assistance-request"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/meta/mode-aware-prompt-assistance/loop.yaml#port:mode-reasoning-envelope"
+  ],
+  "acceptanceCriteria": [
+    "the control decision and assistance request bind the same route mode scope and revision",
+    "the exact selected mode resolves one governed profile and every mandatory operator in order",
+    "context claims are purpose evidence and operator bound while conflicts and unknowns remain explicit",
+    "universal mode task and user rubric layers are non-compensatory and expiring overlays cannot weaken inherited criteria",
+    "the advisory budget names a separate runtime owner and neither selects a model nor sets provider effort",
+    "an independent validator accepts the exact envelope schema catalog digests privacy boundary and disposition"
+  ],
+  "failureDispositions": [
+    "return_to_route_resolution_for_missing_conflicting_or_stale_mode",
+    "require_context_for_unresolved_mandatory_claim_or_criterion",
+    "emit_incompatible_for_prohibited_operator_or_failed_protected_criterion",
+    "supersede_on_material_revision_change"
+  ],
+  "invalidationTriggers": [
+    "objective_or_route_revision_change",
+    "mode_or_target_scope_change",
+    "context_correction_withdrawal_or_expiry",
+    "profile_rubric_metric_or_checker_revision_change",
+    "downstream_material_outcome_change"
+  ]
+}

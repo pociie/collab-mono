@@ -60,8 +60,8 @@ six-mode transition, specify deployment/canary rollout, or modify
 | `source:github:protected-branches` | primary-external | [GitHub protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) | observed 2026-08-17 | stale-review invalidation, last-push approval, code-owner merge mechanics | Provider enforcement is not safety, architecture, or risk acceptance. |
 | `source:ietf:rfc8342` | primary-external | [RFC 8342 NMDA](https://www.rfc-editor.org/info/rfc8342/) | Standards Track; observed 2026-08-17 | intended versus operational state and post-effect observation | Network configuration analogy; local adapters define actual receipts. |
 | `source:local:qualification` | owner-document | [Reviewer runtime qualification](reviewer-runtime-qualification-and-pair-admission.md) | current branch | actual runtime, assignment, methods, relationships and pair correlation | Current actual pair is not ready for eligibility issuance. |
-| `source:local:control-transition` | owner-document | [Assurance and control transition contract](../../loop-architecture/package/assurance-control-transition-contract/README.md) | current branch | knowledge verification, eligibility, reviews, governance and observed activation | Collapses policy-owner approval/delegation into eligibility references and has no integration admission. |
-| `source:local:authority` | owner-document | [Assurance agent authority contract](../../loop-architecture/package/assurance-agent-authority-contract/README.md) | current branch | assignment separation and bounded delegation preflight | Structural readiness only; it produces no authority receipt. |
+| `source:local:control-transition` | owner-document | [Assurance and control transition contract](../../agent-loop/assessment/engineering-gate/assurance-control-transition/contract.md) | current branch | knowledge verification, eligibility, reviews, governance and observed activation | Collapses policy-owner approval/delegation into eligibility references and has no integration admission. |
+| `source:local:authority` | owner-document | [Assurance agent authority contract](../../agent-loop/assessment/engineering-gate/assurance-agent-authority/contract.md) | current branch | assignment separation and bounded delegation preflight | Structural readiness only; it produces no authority receipt. |
 
 ## Verification Record
 
@@ -236,10 +236,10 @@ until separately supplied:
 - `knowledge:governance:reviewer-runtime-qualification-pair-admission`
 - `knowledge:governance:agent-assurance-authority-delegation`
 - `knowledge:governance:independent-assurance-control-activation`
-- [Assurance authority transition contract](../../loop-architecture/package/assurance-authority-transition-contract/README.md)
-- [Assurance control transition contract](../../loop-architecture/package/assurance-control-transition-contract/README.md)
-- [Reviewer competence evaluation contract](../../loop-architecture/package/reviewer-competence-evaluation-contract/README.md)
-- [Branch-operation governance](../../loop-architecture/core/branch-operation-governance.md)
+- [Assurance authority transition contract](../../agent-loop/assessment/engineering-gate/assurance-authority-transition/contract.md)
+- [Assurance control transition contract](../../agent-loop/assessment/engineering-gate/assurance-control-transition/contract.md)
+- [Reviewer competence evaluation contract](../../agent-loop/assessment/agent-review/reviewer-competence/contract.md)
+- [Branch-operation governance](../../agent-loop/work/shared-worktree-coordination/branch-operation-governance.md)
 
 ## Retrieval Cues
 

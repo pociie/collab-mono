@@ -1,0 +1,104 @@
+{
+  "kind": "loop-architecture-component/v1",
+  "schemaVersion": 1,
+  "id": "loop-architecture-component:work-pattern-context-resolution",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "ownerRef": "owner:loop-architecture-work-pattern-context-resolution",
+  "complianceRef": "artifacts/loop-architecture/components/work-pattern-context-resolution/compliance/requirements.json",
+  "purpose": "Project a rubric-bounded domain and work-pattern assessment into explicit Workflow, topology, coordination, and reusable-pattern-gap requirements, then expose in-execution conformance and post-outcome pattern evidence without selecting or promoting a pattern.",
+  "inputPorts": [
+    {
+      "id": "route-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "work-pattern-assessment",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "artifact-reuse-plan",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    }
+  ],
+  "outputPorts": [
+    {
+      "id": "work-pattern-context-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "in-execution-pattern-observation",
+      "valueKind": "evidence",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/schemas/in-execution-pattern-observation.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "post-outcome-pattern-observation",
+      "valueKind": "evidence",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/schemas/post-outcome-pattern-observation.schema.json"
+      ],
+      "artifactKinds": []
+    }
+  ],
+  "artifactPorts": [
+    {
+      "id": "domain-work-pattern-rubric",
+      "role": "decision_rubric",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/rubrics/"
+      ],
+      "expectedKinds": ["workset-domain-work-pattern-rubric/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/rubrics/domain-work-pattern/rubric.json"
+      ],
+      "unavailableDisposition": "require_context"
+    },
+    {
+      "id": "work-pattern-context-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "work-pattern-context-validator",
+      "role": "contract_checker",
+      "acceptedRoots": ["artifacts/loop-architecture/components/spec/tools/"],
+      "expectedKinds": ["source"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py"
+      ],
+      "unavailableDisposition": "hold"
+    }
+  ],
+  "failureDisposition": "require_context",
+  "runtimeStateStored": false
+}

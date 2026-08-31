@@ -1,0 +1,115 @@
+{
+  "kind": "gate-binding-set/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "loopRef": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/loop.yaml",
+  "definitionSetRef": "artifacts/gates/requirement-realization/functional-requirement-realization/gate-set.json",
+  "subjectRef": "requirement:loop-architecture:realize-bounded-functional-requirement",
+  "bindings": [
+    {
+      "id": "binding:loop:requirement-admission",
+      "gateDefinitionId": "gate:requirement_admission",
+      "fromStageId": null,
+      "toStageId": "admit-and-classify-requirement",
+      "placement": "loop_entry",
+      "failurePolicy": "hold",
+      "invalidationTriggers": ["objective_change", "requested_output_change"]
+    },
+    {
+      "id": "binding:loop:scope-owner-authority",
+      "gateDefinitionId": "gate:scope_owner_authority",
+      "fromStageId": "admit-and-classify-requirement",
+      "toStageId": "resolve-reuse-and-composition",
+      "placement": "stage_transition",
+      "failurePolicy": "route_to_hitl",
+      "invalidationTriggers": ["owner_change", "scope_change", "authority_ceiling_change"]
+    },
+    {
+      "id": "binding:loop:reuse-resolution",
+      "gateDefinitionId": "gate:reuse_resolution",
+      "fromStageId": "admit-and-classify-requirement",
+      "toStageId": "resolve-reuse-and-composition",
+      "placement": "stage_transition",
+      "failurePolicy": "hold",
+      "invalidationTriggers": ["inventory_change", "requirement_change"]
+    },
+    {
+      "id": "binding:loop:responsibility-boundary",
+      "gateDefinitionId": "gate:responsibility_boundary",
+      "fromStageId": "resolve-reuse-and-composition",
+      "toStageId": "realize-candidate",
+      "placement": "stage_transition",
+      "failurePolicy": "closed",
+      "invalidationTriggers": ["owner_ref_change", "composition_change"]
+    },
+    {
+      "id": "binding:loop:contract-completeness",
+      "gateDefinitionId": "gate:contract_completeness",
+      "fromStageId": "realize-candidate",
+      "toStageId": "validate-and-review",
+      "placement": "stage_transition",
+      "failurePolicy": "closed",
+      "invalidationTriggers": ["candidate_change", "contract_change"]
+    },
+    {
+      "id": "binding:loop:deterministic-validation",
+      "gateDefinitionId": "gate:deterministic_validation",
+      "fromStageId": "realize-candidate",
+      "toStageId": "validate-and-review",
+      "placement": "stage_transition",
+      "failurePolicy": "closed",
+      "invalidationTriggers": ["candidate_change", "criteria_change", "environment_change"]
+    },
+    {
+      "id": "binding:loop:independent-review",
+      "gateDefinitionId": "gate:independent_review",
+      "fromStageId": "validate-and-review",
+      "toStageId": "route-acceptance-and-integration",
+      "placement": "stage_transition",
+      "failurePolicy": "hold",
+      "invalidationTriggers": ["candidate_change", "reviewer_conflict", "criteria_change"]
+    },
+    {
+      "id": "binding:loop:authority-acceptance",
+      "gateDefinitionId": "gate:authority_acceptance",
+      "fromStageId": "validate-and-review",
+      "toStageId": "route-acceptance-and-integration",
+      "placement": "stage_transition",
+      "failurePolicy": "held",
+      "invalidationTriggers": ["candidate_change", "owner_change", "decision_expiry"]
+    },
+    {
+      "id": "binding:loop:integration-activation",
+      "gateDefinitionId": "gate:integration_activation",
+      "fromStageId": "route-acceptance-and-integration",
+      "toStageId": "settle-and-record-improvement",
+      "placement": "stage_transition",
+      "failurePolicy": "held",
+      "invalidationTriggers": [
+        "candidate_change",
+        "base_change",
+        "target_change",
+        "authority_change"
+      ]
+    },
+    {
+      "id": "binding:loop:postcondition-settlement",
+      "gateDefinitionId": "gate:postcondition_settlement",
+      "fromStageId": "route-acceptance-and-integration",
+      "toStageId": "settle-and-record-improvement",
+      "placement": "terminal_entry",
+      "failurePolicy": "held",
+      "invalidationTriggers": ["effect_state_change", "delivery_change", "resource_change"]
+    },
+    {
+      "id": "binding:loop:improvement-disposition",
+      "gateDefinitionId": "gate:improvement_disposition",
+      "fromStageId": "route-acceptance-and-integration",
+      "toStageId": "settle-and-record-improvement",
+      "placement": "terminal_entry",
+      "failurePolicy": "hold",
+      "invalidationTriggers": ["evidence_change", "consumer_change", "lifecycle_policy_change"]
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://agent-loop/spec/agent-loop/v2",
+  "title": "Reusable Agent Loop",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "revision",
+    "status",
+    "authorityEffect",
+    "domain",
+    "purposeClass",
+    "purpose",
+    "governanceRef",
+    "requirementRefs",
+    "policyRefs",
+    "skillRefs",
+    "agentArchitectureRef",
+    "agentBindings",
+    "ports",
+    "localWorkflow",
+    "gateBindings",
+    "completion",
+    "guardrails"
+  ],
+  "properties": {
+    "schema": { "const": "agent-loop/v2" },
+    "id": { "$ref": "#/$defs/id" },
+    "revision": { "$ref": "#/$defs/string" },
+    "status": { "enum": ["report_only", "pilot", "active", "deprecated", "retired"] },
+    "authorityEffect": { "const": "none" },
+    "domain": { "$ref": "#/$defs/id" },
+    "purposeClass": {
+      "enum": [
+        "work",
+        "meta",
+        "improvement",
+        "observation",
+        "document",
+        "assessment",
+        "preparation",
+        "design",
+        "management",
+        "inspection"
+      ]
+    },
+    "purpose": { "$ref": "#/$defs/string" },
+    "governanceRef": { "$ref": "#/$defs/ref" },
+    "requirementRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+    "policyRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+    "skillRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+    "pluginRefs": { "$ref": "#/$defs/refs" },
+    "agentArchitectureRef": { "$ref": "#/$defs/ref" },
+    "agentBindings": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["roleId", "profileRef", "responsibility", "nonAuthority", "outputPortRefs"],
+        "properties": {
+          "roleId": { "$ref": "#/$defs/id" },
+          "profileRef": { "$ref": "#/$defs/ref" },
+          "responsibility": { "$ref": "#/$defs/string" },
+          "nonAuthority": { "$ref": "#/$defs/nonEmptyStrings" },
+          "outputPortRefs": { "$ref": "#/$defs/refs" }
+        }
+      }
+    },
+    "ports": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inputs", "outputs"],
+      "properties": {
+        "inputs": { "$ref": "#/$defs/ports" },
+        "outputs": { "$ref": "#/$defs/nonEmptyPorts" }
+      }
+    },
+    "localWorkflow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entryStageId",
+        "terminalStageIds",
+        "stages",
+        "edges",
+        "checkpointStageIds",
+        "maxIterations",
+        "recoveryPolicy"
+      ],
+      "properties": {
+        "entryStageId": { "$ref": "#/$defs/id" },
+        "terminalStageIds": { "$ref": "#/$defs/nonEmptyStrings" },
+        "stages": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "responsibility", "outputPortRefs", "failurePolicy"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "responsibility": { "$ref": "#/$defs/string" },
+              "outputPortRefs": { "$ref": "#/$defs/refs" },
+              "failurePolicy": {
+                "enum": ["stop", "hold", "route_to_hitl", "bounded_recovery", "typed_fallback"]
+              }
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to"],
+            "properties": { "from": { "$ref": "#/$defs/id" }, "to": { "$ref": "#/$defs/id" } }
+          }
+        },
+        "checkpointStageIds": { "$ref": "#/$defs/strings" },
+        "maxIterations": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "recoveryPolicy": { "$ref": "#/$defs/string" }
+      }
+    },
+    "gateBindings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "gateRef", "stageId", "timing", "subjectRef"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "gateRef": { "$ref": "#/$defs/ref" },
+          "stageId": { "$ref": "#/$defs/id" },
+          "timing": { "enum": ["before", "after"] },
+          "subjectRef": { "$ref": "#/$defs/ref" },
+          "hookAttachmentIds": { "$ref": "#/$defs/nonEmptyRefs" }
+        }
+      }
+    },
+    "checkerBindings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "checkerRef",
+          "stageId",
+          "timing",
+          "subjectRef",
+          "evidenceKind",
+          "failurePolicy"
+        ],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "checkerRef": { "$ref": "#/$defs/ref" },
+          "stageId": { "$ref": "#/$defs/id" },
+          "timing": { "enum": ["before", "after", "convergence"] },
+          "subjectRef": { "$ref": "#/$defs/ref" },
+          "evidenceKind": { "$ref": "#/$defs/id" },
+          "failurePolicy": {
+            "enum": ["stop", "hold", "route_to_hitl", "bounded_recovery"]
+          }
+        }
+      }
+    },
+    "hookBindings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "hookRef", "stageId", "timing", "failurePolicy", "receiptRequired"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "hookRef": { "$ref": "#/$defs/ref" },
+          "stageId": { "$ref": "#/$defs/id" },
+          "timing": { "enum": ["before", "after", "on_checkpoint", "on_settlement"] },
+          "failurePolicy": {
+            "enum": ["stop", "hold", "route_to_hitl", "bounded_recovery"]
+          },
+          "receiptRequired": { "type": "boolean" }
+        }
+      }
+    },
+    "completion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requiredOutputPortRefs", "settlementPolicy", "unresolvedPolicy"],
+      "properties": {
+        "requiredOutputPortRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "settlementPolicy": { "$ref": "#/$defs/string" },
+        "unresolvedPolicy": { "enum": ["stop", "hold", "route_to_hitl", "emit_report_only_gap"] }
+      }
+    },
+    "guardrails": { "$ref": "#/$defs/nonEmptyStrings" }
+  },
+  "$defs": {
+    "string": { "type": "string", "minLength": 1 },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*\\\\).+$"
+    },
+    "strings": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/string" } },
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/string" }
+    },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "port": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "payloadKind", "requiredFields", "privacy"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "payloadKind": { "$ref": "#/$defs/id" },
+        "requiredFields": { "$ref": "#/$defs/nonEmptyStrings" },
+        "privacy": { "enum": ["public", "repository", "runtime_private", "metadata_only"] }
+      }
+    },
+    "ports": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/port" } },
+    "nonEmptyPorts": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/port" }
+    }
+  }
+}

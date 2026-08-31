@@ -17,7 +17,7 @@
       "digest": "sha256:4b83bb661cfffcb4e6e17c5e522c9607b47fa63486699784dd293665a7db887b",
       "fingerprint": "sha256:4b83bb661cfffcb4e6e17c5e522c9607b47fa63486699784dd293665a7db887b"
     },
-    "architectureRecordRef": "artifacts/loop-architecture/package/agent-review-architecture-contract/README.md@130ddfb6",
+    "architectureRecordRef": "artifacts/agent-loop/assessment/agent-review/contract.md@130ddfb6",
     "architectureRecordDigest": "sha256:9cbe07a66e3555f3fea53319ab4845987506abd65d1b51d25bf2bf3308bbf6f9",
     "policyRefs": [
       "policy:phase10-revision4-completion-contract",
@@ -67,8 +67,8 @@
       "observation": "The candidate inserts reviewInvestigationResolution before the existing reviewArchitecture tail, so selectionSignals, defaultSequence, exceptionalModes, and unresolvedPolicy parse as children of reviewInvestigationResolution rather than reviewArchitecture.",
       "expected": "Architecture-selection policy remains owned by reviewArchitecture, while reviewInvestigationResolution is an additive sibling with only investigation and resolution responsibilities.",
       "evidenceRefs": [
-        "artifacts/agent-loop/operation/agent-review/loop.yaml#reviewArchitecture",
-        "artifacts/agent-loop/operation/agent-review/loop.yaml#reviewInvestigationResolution",
+        "artifacts/agent-loop/assessment/agent-review/loop.yaml#reviewArchitecture",
+        "artifacts/agent-loop/assessment/agent-review/loop.yaml#reviewInvestigationResolution",
         "evidence:independent-yaml-object-inspection"
       ],
       "reproduction": {
@@ -76,7 +76,7 @@
           "precondition:exact-revision4-commit-tree-and-31-path-scope"
         ],
         "steps": [
-          "Parse artifacts/agent-loop/operation/agent-review/loop.yaml with the repository YAML package.",
+          "Parse artifacts/agent-loop/assessment/agent-review/loop.yaml with the repository YAML package.",
           "Inspect the keys of reviewArchitecture and reviewInvestigationResolution.",
           "Compare their ownership with the accepted baseline object shape."
         ],
@@ -176,9 +176,9 @@
       "observation": "The resolution schema and checker accept packets with a correction fingerprint different from the subject candidate, one solution option, unevidenced justified retention, contradictory closed next action, and owner collisions outside the limited reviewer and writer checks.",
       "expected": "The reusable checker rejects spoofed candidate identity, missing alternatives, contradictory lifecycle states, unevidenced retention, and every prohibited decision, writer, revalidation, acceptance, and integration role collision.",
       "evidenceRefs": [
-        "artifacts/loop-architecture/package/agent-review-architecture-contract/schemas/review-investigation-resolution.schema.json",
-        "artifacts/loop-architecture/package/agent-review-architecture-contract/scripts/check_review_investigation_resolution.cjs",
-        "artifacts/agent-loop/operation/agent-review/skill/agent-review-loop-operation/references/review-operation-protocol.md#investigate-cause-and-compare-solutions"
+        "artifacts/agent-loop/assessment/agent-review/schemas/review-investigation-resolution.schema.json",
+        "artifacts/agent-loop/assessment/agent-review/scripts/check_review_investigation_resolution.cjs",
+        "artifacts/agent-loop/assessment/agent-review/skill/agent-review-loop-operation/references/review-operation-protocol.md#investigate-cause-and-compare-solutions"
       ],
       "reproduction": {
         "preconditionRefs": [
@@ -339,6 +339,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest",
-    "digest": "sha256:ac52cd9631b2c51e9634bc45ed51321bb6ae0304d32b33ed654c47eaf5e430de"
+    "digest": "sha256:3156c8b4c210448647b4ff16351598b015fa8ebd5d7ca1a6d820e49337250762"
   }
 }

@@ -1,0 +1,25 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/execution-combination-space-materialization/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Trace complete pre-execution combination review and its separation from selection and execution to existing routing, Architecture-pattern, coordination-policy, Swarm, and Workset owners.",
+  "sources": [
+    {"id":"source:combination:routing","ref":"artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode.policy.json","role":"owner_policy","extractedFacts":["the routing vocabulary contains six distinct modes","missing or conflicting route facts remain explicit"],"limitations":["routing does not select an Agent topology"]},
+    {"id":"source:combination:architectures","ref":"artifacts/loop-architecture/components/agentic-architecture/README.md","role":"owner_policy","extractedFacts":["six reusable Workflow Architecture patterns are native descriptors","pattern qualification precedes runtime composition"],"limitations":["one pattern descriptor does not prove that the full candidate space was reviewed"]},
+    {"id":"source:combination:coordination","ref":"artifacts/loop-architecture/components/agent-architecture-coordination/README.md","role":"owner_policy","extractedFacts":["coordination policies bind communication agreement dissent timeout and settlement semantics","an agreement decision has no acceptance or effect authority"],"limitations":["coordination operates only after exact topology selection"]},
+    {"id":"source:combination:swarms","ref":"artifacts/agent-swarms/spec/README.md","role":"owner_policy","extractedFacts":["Swarm descriptors retain native Architecture and Workflow-pattern bindings","runtime availability remains separate from descriptor presence"],"limitations":["a reusable Swarm descriptor creates no live member"]},
+    {"id":"source:combination:workset","ref":"artifacts/agent-loop/assessment/engineering-workset-simulation/requirements/operate-engineering-workset-simulation.requirement.json","role":"evaluation_method","extractedFacts":["the complete six-mode by six-pattern by injected-Swarm population is formed without token admission","controller topology remains outside the subject population"],"limitations":["simulation provider state does not become reusable Architecture meaning"]}
+  ],
+  "requirements": [
+    {"id":"combination-space:complete-axes","statement":"Require exact closure of six modes six Architecture patterns all injected agreement policies and all injected Swarm candidates before claiming complete review.","sourceIds":["source:combination:routing","source:combination:architectures","source:combination:workset"],"implementedBy":["artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/execution-combination-space-materialization/implementation.py#resolve"],"evaluationCaseIds":["complete-architecture-only","complete-with-swarm","order-invariant","missing-mode-rejected","duplicate-pattern-rejected"]},
+    {"id":"combination-space:exact-native-bindings","statement":"Classify each combination from exact mode pattern policy and Swarm compatibility without inventing descriptor relationships.","sourceIds":["source:combination:coordination","source:combination:swarms"],"implementedBy":["artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/execution-combination-space-materialization/implementation.py#resolve"],"evaluationCaseIds":["complete-with-swarm","require-context-mode"]},
+    {"id":"combination-space:fail-closed-reduction","statement":"Reject structural mismatch before reducing missing context and preserve every non-eligible reason.","sourceIds":["source:combination:routing","source:combination:workset"],"implementedBy":["artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/execution-combination-space-materialization/implementation.py#resolve"],"evaluationCaseIds":["require-context-mode","ineligible-selection-rejected"]},
+    {"id":"combination-space:separate-review-selection-execution","statement":"Treat full review optional selection and actual execution as separate states with no authority effect.","sourceIds":["source:combination:architectures","source:combination:coordination","source:combination:workset"],"implementedBy":["artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/execution-combination-space-materialization/implementation.py#resolve"],"evaluationCaseIds":["complete-architecture-only","selected-arm"]}
+  ],
+  "unresolvedQuestions": ["The Workset owner still determines which eligible comparison arms fit its token budget and holdout design."],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

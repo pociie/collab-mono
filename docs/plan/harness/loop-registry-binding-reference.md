@@ -18,11 +18,11 @@
 ## Source References
 
 - [Loop Package Standard](../../artifacts/loop-architecture/package/loop-package-standard.md)
-- [Loop Context Contract](../../artifacts/loop-architecture/package/loop-context-contract.md)
-- [Loop Composition Guide](../../artifacts/loop-architecture/core/loop-composition-guide.md)
-- [Loop Skill Extraction](../../artifacts/loop-architecture/skill/skill-extraction/references/loop-skill-extraction.md)
-- [Phase Agent Capability Vocabulary](../../harness/phase-agent-capability-vocabulary.json)
-- [Phase Communication Policy Vocabulary](../../harness/phase-communication-policy-vocabulary.json)
+- [Loop Context Contract](../../../artifacts/agent-loop/spec/loop-context-contract.md)
+- [Loop Composition Guide](../../../artifacts/loop-architecture/core/loop-composition-guide.md)
+- [Loop Skill Extraction](../../../artifacts/loop-architecture/skill/skill-extraction/references/loop-skill-extraction.md)
+- [Phase Agent Capability Vocabulary](../../../artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-agent-capability-vocabulary.json)
+- [Phase Communication Policy Vocabulary](../../../artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-communication-policy-vocabulary.json)
 - [Plan Document Loop Profile Reference](./plan-document-loop-profile-reference.md)
 - [Phase A2A Communication Policy Reference](./phase-a2a-communication-policy-reference.md)
 

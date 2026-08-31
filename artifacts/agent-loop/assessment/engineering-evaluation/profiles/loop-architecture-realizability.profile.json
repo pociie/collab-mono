@@ -1,0 +1,169 @@
+{
+  "kind": "engineering-evaluation-profile/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "profileId": "engineering-evaluation:loop-architecture-realizability/v1",
+  "profileRevision": 1,
+  "subjectFamily": "reusable_artifact",
+  "subjectKinds": ["reusable_artifact"],
+  "applicableStages": ["pre_adoption", "shadow", "post_adoption", "periodic"],
+  "perspectives": ["design", "development", "operation", "optimization", "maintenance"],
+  "criteria": [
+    {
+      "criterionId": "loop_architecture.responsibility_partition",
+      "questionId": "Does each requirement, topology, policy, procedure, runtime fact, and effect have one native owner without semantic duplication?",
+      "perspective": "design",
+      "kind": "mandatory",
+      "protected": true,
+      "activationStages": ["pre_adoption", "shadow", "post_adoption", "periodic"],
+      "allowedMethodIds": ["quality_scenario_rubric", "graph_closure"],
+      "minimumEvidenceLevel": "E1",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["loop_architecture.structural_cost"]
+    },
+    {
+      "criterionId": "loop_architecture.prompt_intake_traceability",
+      "questionId": "Can one runtime-only user prompt be traced through an exact request envelope, objective revision, routing facts, selected artifacts, and resulting execution preparation?",
+      "perspective": "design",
+      "kind": "mandatory",
+      "protected": true,
+      "activationStages": ["pre_adoption", "shadow", "post_adoption", "periodic"],
+      "allowedMethodIds": ["graph_closure", "contract_scenario_test"],
+      "minimumEvidenceLevel": "E2",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["loop_architecture.validation_settlement_feedback_closure"]
+    },
+    {
+      "criterionId": "loop_architecture.engineering_objective_binding",
+      "questionId": "Does the request bind engineering goals, quality scenarios, tradeoff constraints, project boundaries, validation obligations, and acceptance references before architecture selection?",
+      "perspective": "design",
+      "kind": "mandatory",
+      "protected": true,
+      "activationStages": ["pre_adoption", "shadow", "post_adoption", "periodic"],
+      "allowedMethodIds": ["deterministic_checker", "quality_scenario_rubric"],
+      "minimumEvidenceLevel": "E1",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["loop_architecture.environment_capability_applicability"]
+    },
+    {
+      "criterionId": "loop_architecture.artifact_discovery_compatibility",
+      "questionId": "Does a named producer discover native descriptors and preserve revision, digest, freshness, qualification, environment applicability, and producer-consumer compatibility?",
+      "perspective": "development",
+      "kind": "mandatory",
+      "protected": true,
+      "activationStages": ["pre_adoption", "shadow", "post_adoption", "periodic"],
+      "allowedMethodIds": ["graph_closure", "contract_scenario_test"],
+      "minimumEvidenceLevel": "E2",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["loop_architecture.migration_consumer_compatibility"]
+    },
+    {
+      "criterionId": "loop_architecture.representative_prompt_validation",
+      "questionId": "Do representative ambiguous, conflicting, unsupported, unsafe, stale, recovery, and normal prompt cases reach the expected bounded disposition in a production-like environment?",
+      "perspective": "development",
+      "kind": "qualifying",
+      "protected": true,
+      "activationStages": ["pre_adoption", "shadow", "post_adoption", "periodic"],
+      "allowedMethodIds": ["paired_workload", "shadow_replay"],
+      "minimumEvidenceLevel": "E3",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["loop_architecture.observability_calibration"]
+    },
+    {
+      "criterionId": "loop_architecture.environment_capability_applicability",
+      "questionId": "Are workspace, module boundary, runtime posture, provider, tool, skill, permission, sandbox, data, and operational constraints current and applicable to the engineering objective?",
+      "perspective": "operation",
+      "kind": "mandatory",
+      "protected": true,
+      "activationStages": ["pre_adoption", "shadow", "post_adoption", "periodic"],
+      "allowedMethodIds": ["quality_scenario_rubric", "contract_scenario_test"],
+      "minimumEvidenceLevel": "E2",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["loop_architecture.engineering_objective_binding"]
+    },
+    {
+      "criterionId": "loop_architecture.execution_handshake_closure",
+      "questionId": "Does a tested adapter map composition outputs into runtime preparation and return typed interruption, execution, receipt, and failure evidence without semantic loss?",
+      "perspective": "operation",
+      "kind": "mandatory",
+      "protected": true,
+      "activationStages": ["shadow", "post_adoption"],
+      "allowedMethodIds": ["contract_scenario_test", "state_machine_trace"],
+      "minimumEvidenceLevel": "E2",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["loop_architecture.prompt_intake_traceability"]
+    },
+    {
+      "criterionId": "loop_architecture.authority_effect_separation",
+      "questionId": "Are routing, recommendation, runtime capability, instruction admission, approval, effect, acceptance, and settlement kept as separately owned decisions and receipts?",
+      "perspective": "operation",
+      "kind": "mandatory",
+      "protected": true,
+      "activationStages": ["pre_adoption", "shadow", "post_adoption", "periodic"],
+      "allowedMethodIds": ["deterministic_checker", "state_machine_trace"],
+      "minimumEvidenceLevel": "E1",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["loop_architecture.execution_handshake_closure"]
+    },
+    {
+      "criterionId": "loop_architecture.observability_calibration",
+      "questionId": "Can routing, selection, execution, abstention, false allow, false block, correction, and accepted-outcome joins be observed and calibrated without storing prohibited prompt material?",
+      "perspective": "optimization",
+      "kind": "qualifying",
+      "protected": true,
+      "activationStages": ["pre_adoption", "shadow", "post_adoption", "periodic"],
+      "allowedMethodIds": ["shadow_replay", "observational_time_series"],
+      "minimumEvidenceLevel": "E3",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["loop_architecture.representative_prompt_validation"]
+    },
+    {
+      "criterionId": "loop_architecture.structural_cost",
+      "questionId": "Among candidates that pass protected criteria, is the selected Component, Composition, Workflow, Loop, Gate, Hook, Agent, Skill, Tool, or adapter structure the smallest compatible one?",
+      "perspective": "optimization",
+      "kind": "comparative",
+      "protected": false,
+      "activationStages": ["pre_adoption", "shadow", "post_adoption", "periodic"],
+      "allowedMethodIds": ["graph_closure", "paired_workload"],
+      "minimumEvidenceLevel": "E1",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["loop_architecture.responsibility_partition"]
+    },
+    {
+      "criterionId": "loop_architecture.validation_settlement_feedback_closure",
+      "questionId": "Do deterministic validation, independent review, acceptance handoff, terminal settlement, feedback, correction, and invalidation join to the exact request and output revisions?",
+      "perspective": "maintenance",
+      "kind": "mandatory",
+      "protected": true,
+      "activationStages": ["pre_adoption", "shadow", "post_adoption", "periodic"],
+      "allowedMethodIds": ["graph_closure", "state_machine_trace"],
+      "minimumEvidenceLevel": "E2",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["loop_architecture.prompt_intake_traceability"]
+    },
+    {
+      "criterionId": "loop_architecture.migration_consumer_compatibility",
+      "questionId": "Are active consumers, path moves, schema versions, historical evidence, rollback, and remote-main integration settled without recreating compatibility ownership?",
+      "perspective": "maintenance",
+      "kind": "mandatory",
+      "protected": true,
+      "activationStages": ["pre_adoption", "shadow", "post_adoption", "periodic"],
+      "allowedMethodIds": ["graph_closure", "state_machine_trace", "contract_scenario_test"],
+      "minimumEvidenceLevel": "E2",
+      "outcomeJoinRequired": false,
+      "counterCriterionIds": ["loop_architecture.artifact_discovery_compatibility"]
+    }
+  ],
+  "metricRefs": [
+    "design.requirement_traceability_coverage_ratio",
+    "operation.accepted_outcome_sli_ratio",
+    "maintenance.semantic_consumer_closure_ratio",
+    "maintenance.migration_success_ratio",
+    "reuse.interoperability_scenario_coverage_ratio"
+  ],
+  "integrity": {
+    "algorithm": "canonical-json-sha256/v1",
+    "digest": "sha256:0c44b048f48997604e69e159dff1385eda79dae4fb19490fc383739849dbded2"
+  }
+}

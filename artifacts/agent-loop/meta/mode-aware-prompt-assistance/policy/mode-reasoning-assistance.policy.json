@@ -1,0 +1,22 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:meta:mode-reasoning-assistance",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/meta/mode-aware-prompt-assistance/loop.yaml",
+  "rules": [
+    "consume one exact caller-owned six-mode route and current reasoning-control decision",
+    "resolve profiles by exact mode lookup rather than inference or Controller preference",
+    "represent observable obligations and rubric evidence without storing or requesting private reasoning",
+    "minimize context and preserve missing conflicting stale sensitive and unsupported claims",
+    "apply universal mode task and user rubric layers in order without aggregate-score compensation",
+    "keep model selection provider effort execution acceptance effect and settlement outside the Meta Loop"
+  ],
+  "invalidationTriggers": [
+    "route_or_mode_state_revision_change",
+    "reasoning_control_disposition_change",
+    "profile_rubric_metric_or_context_binding_change",
+    "objective_target_or_consumer_change"
+  ]
+}

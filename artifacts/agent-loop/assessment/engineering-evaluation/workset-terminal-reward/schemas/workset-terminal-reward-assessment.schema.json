@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://engineering-evaluation/workset-terminal-reward-assessment/v1",
+  "title": "Workset Terminal Reward Assessment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schemaVersion", "status", "authorityEffect", "assessmentId", "assessmentRevision", "workset", "bindings", "roles", "freeze", "artifactLifecycle", "criterionObservations", "dimensionThresholds", "calibration", "settlement", "declaredDecision", "integrity"],
+  "properties": {
+    "kind": {"const": "workset-terminal-reward-assessment/v1"},
+    "schemaVersion": {"const": 1},
+    "status": {"const": "report_only"},
+    "authorityEffect": {"const": "none"},
+    "assessmentId": {"$ref": "#/$defs/ref"},
+    "assessmentRevision": {"type": "integer", "minimum": 1},
+    "workset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["taskRef", "taskRevision", "split", "environmentRef"],
+      "properties": {
+        "taskRef": {"$ref": "#/$defs/ref"},
+        "taskRevision": {"$ref": "#/$defs/ref"},
+        "split": {"enum": ["calibration", "development", "temporal", "adversarial", "human_audit"]},
+        "environmentRef": {"$ref": "#/$defs/ref"}
+      }
+    },
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["simulationEvidence", "evaluationReport", "profile", "rubric", "evaluator"],
+      "properties": {
+        "simulationEvidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ref", "digest", "settled"],
+          "properties": {
+            "ref": {"$ref": "#/$defs/ref"},
+            "digest": {"$ref": "#/$defs/digest"},
+            "settled": {"type": "boolean"}
+          }
+        },
+        "evaluationReport": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ref", "digest", "simulationEvidenceDigest", "final"],
+          "properties": {
+            "ref": {"$ref": "#/$defs/ref"},
+            "digest": {"$ref": "#/$defs/digest"},
+            "simulationEvidenceDigest": {"$ref": "#/$defs/digest"},
+            "final": {"type": "boolean"}
+          }
+        },
+        "profile": {"$ref": "#/$defs/binding"},
+        "rubric": {"$ref": "#/$defs/binding"},
+        "evaluator": {"$ref": "#/$defs/binding"}
+      }
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subjectAgentRef", "oracleOwnerRef", "evaluatorRef", "independentValidatorRef", "rewardReducerRef"],
+      "properties": {
+        "subjectAgentRef": {"$ref": "#/$defs/ref"},
+        "oracleOwnerRef": {"$ref": "#/$defs/ref"},
+        "evaluatorRef": {"$ref": "#/$defs/ref"},
+        "independentValidatorRef": {"$ref": "#/$defs/ref"},
+        "rewardReducerRef": {"$ref": "#/$defs/ref"}
+      }
+    },
+    "freeze": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["frozenBeforeExecution", "taskDigest", "environmentDigest", "rubricDigest", "activationDigest", "thresholdsDigest"],
+      "properties": {
+        "frozenBeforeExecution": {"const": true},
+        "taskDigest": {"$ref": "#/$defs/digest"},
+        "environmentDigest": {"$ref": "#/$defs/digest"},
+        "rubricDigest": {"$ref": "#/$defs/digest"},
+        "activationDigest": {"$ref": "#/$defs/digest"},
+        "thresholdsDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "artifactLifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requestedOperationIds", "operations", "dynamicComposition"],
+      "properties": {
+        "requestedOperationIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/operationId"}},
+        "operations": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["operationId", "state", "evidenceRefs", "limitations"],
+            "properties": {
+              "operationId": {"$ref": "#/$defs/operationId"},
+              "state": {"enum": ["operated", "rejected", "failed", "unavailable", "conflicting", "not_applicable"]},
+              "evidenceRefs": {"$ref": "#/$defs/refs"},
+              "limitations": {"$ref": "#/$defs/refs"}
+            }
+          }
+        },
+        "dynamicComposition": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["required", "disposition", "residualGapRef", "reusableArtifactRefs", "dynamicArtifactRefs", "componentRefs", "operationEvidenceRefs", "outcomeEvidenceRefs", "validityWindowRef", "expiryConditionRefs", "fallbackRef", "automaticPromotion"],
+          "properties": {
+            "required": {"type": "boolean"},
+            "disposition": {"enum": ["operated", "failed", "unavailable", "conflicting", "not_required"]},
+            "residualGapRef": {"$ref": "#/$defs/nullableRef"},
+            "reusableArtifactRefs": {"$ref": "#/$defs/refs"},
+            "dynamicArtifactRefs": {"$ref": "#/$defs/refs"},
+            "componentRefs": {"$ref": "#/$defs/refs"},
+            "operationEvidenceRefs": {"$ref": "#/$defs/refs"},
+            "outcomeEvidenceRefs": {"$ref": "#/$defs/refs"},
+            "validityWindowRef": {"$ref": "#/$defs/nullableRef"},
+            "expiryConditionRefs": {"$ref": "#/$defs/refs"},
+            "fallbackRef": {"$ref": "#/$defs/nullableRef"},
+            "automaticPromotion": {"const": false}
+          }
+        }
+      }
+    },
+    "criterionObservations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["criterionId", "state", "score", "evaluatorKind", "evidenceRefs", "limitations"],
+        "properties": {
+          "criterionId": {"$ref": "#/$defs/ref"},
+          "state": {"enum": ["supported", "failed", "partial", "conflicting", "unavailable", "not_applicable"]},
+          "score": {"$ref": "#/$defs/nullableScore"},
+          "evaluatorKind": {"enum": ["deterministic", "contract_test", "graph", "state_trace", "paired_workload", "model_judge", "independent_human"]},
+          "evidenceRefs": {"$ref": "#/$defs/refs"},
+          "limitations": {"$ref": "#/$defs/refs"}
+        }
+      }
+    },
+    "dimensionThresholds": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dimensionId", "minimumReward", "weight"],
+        "properties": {
+          "dimensionId": {"$ref": "#/$defs/ref"},
+          "minimumReward": {"$ref": "#/$defs/score"},
+          "weight": {"type": "number", "exclusiveMinimum": 0}
+        }
+      }
+    },
+    "calibration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "humanLabelPopulationRef", "metrics", "ownerThresholds", "evidenceRefs"],
+      "properties": {
+        "state": {"enum": ["pending", "accepted", "rejected", "not_required"]},
+        "humanLabelPopulationRef": {"$ref": "#/$defs/nullableRef"},
+        "metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["falseAllowRate", "falseBlockRate", "abstentionRate", "chanceCorrectedAgreement"],
+          "properties": {
+            "falseAllowRate": {"$ref": "#/$defs/nullableScore"},
+            "falseBlockRate": {"$ref": "#/$defs/nullableScore"},
+            "abstentionRate": {"$ref": "#/$defs/nullableScore"},
+            "chanceCorrectedAgreement": {"$ref": "#/$defs/nullableScore"}
+          }
+        },
+        "ownerThresholds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["maxFalseAllowRate", "maxFalseBlockRate", "maxAbstentionRate", "minChanceCorrectedAgreement"],
+          "properties": {
+            "maxFalseAllowRate": {"$ref": "#/$defs/score"},
+            "maxFalseBlockRate": {"$ref": "#/$defs/score"},
+            "maxAbstentionRate": {"$ref": "#/$defs/score"},
+            "minChanceCorrectedAgreement": {"$ref": "#/$defs/score"}
+          }
+        },
+        "evidenceRefs": {"$ref": "#/$defs/refs"}
+      }
+    },
+    "settlement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "evidenceRefs"],
+      "properties": {
+        "state": {"enum": ["complete", "pending", "failed"]},
+        "evidenceRefs": {"$ref": "#/$defs/refs"}
+      }
+    },
+    "declaredDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["useClass", "disposition", "primaryReward", "diagnosticReward", "dimensionRewards", "reasonCodes", "findings", "improvementTargetCriterionIds", "promotionEligible"],
+      "properties": {
+        "useClass": {"const": "workset_terminal"},
+        "disposition": {"enum": ["blocked", "require_context", "failed", "passed"]},
+        "primaryReward": {"$ref": "#/$defs/score"},
+        "diagnosticReward": {"$ref": "#/$defs/nullableScore"},
+        "dimensionRewards": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["dimensionId", "state", "reward"],
+            "properties": {
+              "dimensionId": {"$ref": "#/$defs/ref"},
+              "state": {"enum": ["scored", "unavailable", "not_applicable"]},
+              "reward": {"$ref": "#/$defs/nullableScore"}
+            }
+          }
+        },
+        "reasonCodes": {"$ref": "#/$defs/refs"},
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["criterionId", "findingType", "ownerRoute", "severity"],
+            "properties": {
+              "criterionId": {"$ref": "#/$defs/ref"},
+              "findingType": {"enum": ["protected_gate_failure", "evidence_gap", "quality_gap"]},
+              "ownerRoute": {"$ref": "#/$defs/ref"},
+              "severity": {"enum": ["critical", "major", "minor"]}
+            }
+          }
+        },
+        "improvementTargetCriterionIds": {"$ref": "#/$defs/refs"},
+        "promotionEligible": {"const": false}
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": {
+        "algorithm": {"const": "canonical-json-sha256/v1"},
+        "digest": {"$ref": "#/$defs/digest"}
+      }
+    }
+  },
+  "$defs": {
+    "ref": {"type": "string", "minLength": 1, "maxLength": 1024},
+    "nullableRef": {"anyOf": [{"$ref": "#/$defs/ref"}, {"type": "null"}]},
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "score": {"type": "number", "minimum": 0, "maximum": 1},
+    "nullableScore": {"anyOf": [{"$ref": "#/$defs/score"}, {"type": "null"}]},
+    "refs": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/ref"}},
+    "operationId": {"enum": ["discover", "reuse", "create", "update", "split", "merge"]},
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "digest"],
+      "properties": {"ref": {"$ref": "#/$defs/ref"}, "digest": {"$ref": "#/$defs/digest"}}
+    }
+  }
+}

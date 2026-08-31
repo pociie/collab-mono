@@ -1,0 +1,74 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:framework-source-revision-admission",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/work-queue-coordination/component.json",
+  "purpose": "Prevent dispatch or terminal-evidence admission from spanning two framework source revisions while preserving exact settlement of an already-running external operation.",
+  "researchRef": "artifacts/loop-architecture/components/work-queue-coordination/research/framework-source-revision-admission.research.json",
+  "requirementRefs": [
+    "source-admission:exact-source-set",
+    "source-admission:no-new-dispatch-on-drift",
+    "source-admission:settle-before-retry",
+    "source-admission:no-cross-revision-evidence"
+  ],
+  "mechanismClass": "deterministic_rule_engine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/schemas/output.schema.json",
+  "invariants": [
+    "the expected and observed source-set digests are exact inputs bound to one queue event head",
+    "an active claim also matches its frozen and current framework revision identities",
+    "no new dispatch is allowed after source-set or active-claim revision drift",
+    "a running external operation is observed through terminal settlement before changed-revision retry",
+    "evidence from an active claim spanning source revisions is inadmissible even when the external operation later succeeds",
+    "the decision does not terminate a process commit a claim accept an outcome or mutate queue state"
+  ],
+  "decisionSteps": [
+    "validate the exact queue claim external-execution and source-revision observation",
+    "compare the expected and observed source-set digests",
+    "for an active claim also compare the frozen and current framework revision identities",
+    "admit matching unclaimed work or continue a matching active claim",
+    "on drift refresh idle work settle a running external operation or retry a settled active claim under a changed revision"
+  ],
+  "failureStates": [
+    "invalid source-set digest",
+    "active claim without a frozen framework revision",
+    "running external execution without an active claim",
+    "unrecognized claim or execution state"
+  ],
+  "stopConditions": [
+    "dispatch or current-claim continuation is admitted",
+    "refresh is required before dispatch",
+    "external settlement is required before retry",
+    "changed-revision retry is required",
+    "input integrity fails"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 10
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "Only the runtime queue owner may re-observe the allow-listed source set, settle external processes, commit queue events, publish a changed framework fingerprint, and retry the item.",
+  "runtimeStateStored": false
+}

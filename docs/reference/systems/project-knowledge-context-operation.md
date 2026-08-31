@@ -51,7 +51,7 @@ state, acceptance, or external effects.
   for a declared task frame; the durable profile changes only when its source,
   authority, transformation, or publication policy changes.
 - Authority policy and governing scope:
-  `knowledge-contextualization-governance` plus the named project owner sources;
+  the context-resolution Loop governance plus the named project owner sources;
   non-overridable claims remain scoped prohibited constraints.
 - Source snapshots: immutable catalog/owner-source revisions for
   `artifacts/knowledge`, project owner documents, and any selected current
@@ -90,9 +90,9 @@ Derived-claim lineage remains explicit:
 | `source:reuse-procedure`      | reusable       | [Task-context knowledge reuse](../../../artifacts/knowledge/operations/task-context-knowledge-reuse.md)                             | `task-context-knowledge-reuse/v1`                 | `claim:reference:derived-view`                                                               | Needs specialization to each project target.                      |
 | `source:projection-procedure` | reusable       | [Knowledge Projection and contextualization](../../../artifacts/knowledge/operations/knowledge-projection-and-contextualization.md) | `knowledge-projection-contextualization/v1`       | `claim:reference:reconstructable-projection`, `claim:reference:execution-context-separation` | Portable model; project authority still comes from owner sources. |
 | `source:cross-validation`     | reusable       | [Evidence cross-validation agent pattern](../../../artifacts/knowledge/operations/evidence-cross-validation-agent-pattern.md)       | current branch revision                           | `claim:reference:perspective-fan-in`, `claim:reference:independence-readiness`               | Does not choose runtime workers automatically.                    |
-| `source:knowledge-governance` | owner-document | [Knowledge Governance](../../../artifacts/loop-architecture/core/knowledge-governance.md)                                           | current branch revision                           | `claim:reference:authority-separation`, `claim:reference:perspective-fan-in`                 | Provider-neutral, report-only governance.                         |
-| `source:context-contract`     | owner-contract | [Knowledge Context Contract](../../../artifacts/loop-architecture/package/knowledge-context-contract/README.md)                     | `knowledge-projection/v1`, `execution-context/v1` | `claim:reference:reconstructable-projection`, `claim:reference:execution-context-separation` | Represents evidence; does not retrieve or publish content.        |
-| `source:agent-composition`    | owner-contract | [Agent Composition Binding Contract](../../../artifacts/loop-architecture/package/agent-composition-binding-contract.md)            | current branch revision                           | `claim:reference:perspective-fan-in`, `claim:reference:independence-readiness`               | Runtime adapters still prove tool readiness and delivery.         |
+| `source:knowledge-governance` | owner-document | [Knowledge Governance](../../../artifacts/knowledge/governance/knowledge-governance.md)                                           | current branch revision                           | `claim:reference:authority-separation`, `claim:reference:perspective-fan-in`                 | Provider-neutral, report-only governance.                         |
+| `source:context-contract`     | owner-contract | [Knowledge Context Contract](../../../artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md)                     | `knowledge-projection/v1`, `execution-context/v1` | `claim:reference:reconstructable-projection`, `claim:reference:execution-context-separation` | Represents evidence; does not retrieve or publish content.        |
+| `source:agent-composition`    | owner-contract | [Agent Composition Binding Contract](../../../artifacts/agents/spec/agent-composition-binding-contract.md)            | current branch revision                           | `claim:reference:perspective-fan-in`, `claim:reference:independence-readiness`               | Runtime adapters still prove tool readiness and delivery.         |
 
 The reusable pages were selected because their stable claims define the
 store/composition boundary and evidence-processing pattern. Repository owner
@@ -169,8 +169,8 @@ authority here.
 - `knowledge:operation:evidence-cross-validation`
 - `knowledge:ai:rag-knowledge-system-lifecycle`
 - `knowledge:ai:llm-application-engineering`
-- `artifacts/loop-architecture/core/knowledge-governance.md`
-- `artifacts/loop-architecture/package/knowledge-context-contract/README.md`
+- `artifacts/knowledge/governance/knowledge-governance.md`
+- `artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md`
 - `docs/architecture/project-structure.md`
 - `docs/operations/agent-workflow.md`
 

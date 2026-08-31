@@ -1,0 +1,73 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:work-pattern-context-projection",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/work-pattern-context-resolution/component.json",
+  "purpose": "Validate and project one rubric-bounded domain/work-pattern assessment into exact downstream execution requirements without performing semantic inference or pattern selection.",
+  "researchRef": "artifacts/loop-architecture/components/work-pattern-context-resolution/research/work-pattern-context-projection.research.json",
+  "requirementRefs": [
+    "work-pattern-context:rubric-algorithm-separation",
+    "work-pattern-context:lossless-projection",
+    "work-pattern-context:criterion-level-evidence",
+    "work-pattern-context:reuse-before-candidate",
+    "work-pattern-context:non-authority"
+  ],
+  "mechanismClass": "exact_constraint_filter",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/schemas/output.schema.json",
+  "invariants": [
+    "the semantic rubric assessment precedes the deterministic projection",
+    "rubric identity alone cannot establish criterion satisfaction domain understanding or reusable coverage",
+    "the projection never invents domain meaning Workflow signals topology signals or coordination signals",
+    "assessor-classified require-context and conflicts produce a hold while nonblocking unknowns remain observable",
+    "existing structure and dynamic composition remain distinct from a reusable pattern candidate",
+    "candidate hypotheses remain non-authoritative and task-local until separately promoted"
+  ],
+  "decisionSteps": [
+    "validate exact request route scope rubric identity assessment shape and authority neutrality",
+    "normalize criterion anchors and evidence plus domain refs work requirements signals coverage unknowns and conflicts",
+    "preserve unknowns and hold only on assessor-classified require-context conflict or require-context coverage",
+    "emit one digest-bound lossless downstream context decision"
+  ],
+  "failureStates": [
+    "assessment identity or route scope does not match",
+    "rubric or evidence identity is malformed",
+    "criterion coverage stage anchor evidence or unknown binding is malformed",
+    "the assessor marks a material unknown require-context or a conflict remains",
+    "pattern coverage requires context"
+  ],
+  "stopConditions": [
+    "one work-pattern context decision is emitted",
+    "the assessment requires context",
+    "the input is invalid"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 5
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "Semantic assessment, reusable-pattern promotion, and runtime operation remain with separate native owners.",
+  "runtimeStateStored": false
+}

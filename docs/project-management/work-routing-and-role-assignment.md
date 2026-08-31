@@ -43,7 +43,7 @@ team candidate returns `ask_human` rather than choosing by confidence alone.
    settlement before Orca dispatch or source writing.
 
 Use the deterministic
-[Team Work Admission Contract](../../artifacts/loop-architecture/package/team-work-admission-contract/README.md)
+[Team Work Admission Contract](../../artifacts/agent-loop/work/issue-worktree-orchestration/team-work-admission/contract.md)
 for the final admission decision. Do not duplicate its logic in an Issue form,
 GitHub Action, webhook handler, or prompt.
 

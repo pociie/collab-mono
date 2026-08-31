@@ -142,7 +142,7 @@ external-effect interactions, while repository and registry collaborations use
 port fakes when state is relevant.
 
 The detailed reusable contract is
-[Domain-Driven Test Architecture](../../../artifacts/loop-architecture/package/operation-modeling-framework-contract/references/domain-driven-test-architecture.md).
+[Domain-Driven Test Architecture](../../../artifacts/agent-loop/meta/loop-operation-model-inspection/references/domain-driven-test-architecture.md).
 
 ## Candidate Dispositions
 
@@ -167,13 +167,13 @@ Local owner sources:
   owns decision order, evidence, safety, coupling, and promotion boundaries.
 - [Module Operating Model](../../architecture/module-operating-model.md) owns
   domain/application/adapter/composition dependency direction.
-- [Harness Phase Contract](../../../artifacts/loop-architecture/package/harness-phase-contract/README.md)
-  and [Phase Operation Protocol](../../../artifacts/loop-architecture/package/harness-phase-contract/references/phase-operation-protocol.md)
+- [Harness Phase Contract](../../../artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/contract.md)
+  and [Phase Operation Protocol](../../../artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/references/phase-operation-protocol.md)
   own phase contracts, state, retry, transition, and settlement semantics.
 - [Runtime Document Management Contract](../../plan/agent-runtime/ai-execution-mode-evidence-routing-loop/contracts/runtime-document-management.md)
   is planning evidence for document/ledger/projection separation, not active
   runtime authority.
-- [Six-Mode Offline Evaluation Contract](../../../artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/README.md)
+- [Six-Mode Offline Evaluation Contract](../../../artifacts/agent-loop/assessment/engineering-evaluation/six-mode-offline-evaluation/contract.md)
   owns the current sanitized offline privacy boundary.
 - [Workflow, Loop, And Agent Responsibility Architecture](workflow-loop-agent-responsibility-architecture.md)
   owns workflow/loop/profile/runtime-assignment separation.
@@ -451,11 +451,11 @@ boundary and must not be persisted here.
 
 - Parent decision support: [Engineering Operating Model](../../architecture/engineering-operating-model.md)
 - Responsibility model: [Workflow, Loop, And Agent Responsibility Architecture](workflow-loop-agent-responsibility-architecture.md)
-- Phase owner: [Harness Phase Contract](../../../artifacts/loop-architecture/package/harness-phase-contract/README.md)
-- Privacy input: [Six-Mode Offline Evaluation Contract](../../../artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/README.md)
+- Phase owner: [Harness Phase Contract](../../../artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/contract.md)
+- Privacy input: [Six-Mode Offline Evaluation Contract](../../../artifacts/agent-loop/assessment/engineering-evaluation/six-mode-offline-evaluation/contract.md)
 - Selected execution plan: [Loop Operation Modeling Framework Qualification Roadmap](../../plan/agent-operation/loop-operation-modeling-framework-qualification/00-roadmap.md)
 - Provider-neutral responsibility contract:
-  [Operation Modeling Framework Contract](../../../artifacts/loop-architecture/package/operation-modeling-framework-contract/README.md)
+  [Operation Modeling Framework Contract](../../../artifacts/agent-loop/meta/loop-operation-model-inspection/contract.md)
 
 ## Retrieval Cues
 

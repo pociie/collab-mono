@@ -15,8 +15,8 @@ role:
     - selected workflow pattern
   skills:
     - ../skill/context-engineering/SKILL.md
-    - ../../../loop-architecture/core/pre-route-workflow-resolution.md
-    - ../../../loop-architecture/core/agent-composition-governance.md
+    - ../../../loop-architecture/components/execution-routing/pre-route-workflow-resolution.md
+    - ../../spec/agent-composition-governance.md
   stop_conditions:
     - selected skill does not match the current context boundary
     - role selection duplicates an existing output contract

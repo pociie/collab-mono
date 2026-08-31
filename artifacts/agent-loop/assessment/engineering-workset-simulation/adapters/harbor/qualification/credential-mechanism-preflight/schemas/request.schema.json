@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schemaVersion", "requestRevision", "harborVersion", "agentKind", "selectedMechanism", "openaiApiKeyState", "authJson", "initializationProbe", "environmentAuthRevisionDigest"],
+  "properties": {
+    "kind": {"const": "harbor-codex-credential-preflight-request/v1"},
+    "schemaVersion": {"const": 1},
+    "requestRevision": {"type": "string", "minLength": 1},
+    "harborVersion": {"type": "string", "minLength": 1},
+    "agentKind": {"const": "codex"},
+    "selectedMechanism": {"enum": ["openai_api_key", "codex_auth_json"]},
+    "openaiApiKeyState": {"enum": ["missing", "empty", "nonempty"]},
+    "authJson": {"type": "object"},
+    "initializationProbe": {"type": "object"},
+    "environmentAuthRevisionDigest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+  }
+}

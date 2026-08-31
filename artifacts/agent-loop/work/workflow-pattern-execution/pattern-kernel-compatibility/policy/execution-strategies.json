@@ -1,0 +1,174 @@
+{
+  "kind": "execution-strategy-registry/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "protectedInvariants": [
+    "authority_non_effect",
+    "selection_precedes_activation",
+    "validation_independence",
+    "acceptance_separation",
+    "monotonic_lifecycle",
+    "state_conditional_output_accounting",
+    "delivery_identity",
+    "resource_settlement"
+  ],
+  "strategies": [
+    {
+      "strategyId": "strategy.local.coordinator/v1",
+      "namespace": "local",
+      "executionSurfaceCategory": "local_coordinator",
+      "supportedKernelIds": ["pipeline", "expert_pool", "generator_validator"],
+      "capabilitySchemaRef": "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/schemas/strategy-capabilities.schema.json#/$defs/local_coordinator",
+      "evidenceSchemaRef": "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/schemas/execution-strategy-evidence.schema.json#/$defs/local_coordinator",
+      "budgets": { "maxExecutionUnits": 16, "maxConcurrentUnits": 1, "maxRetries": 2 },
+      "fallback": { "routes": [], "when": "never" },
+      "runtimeTransition": {
+        "status": "unsupported",
+        "contractRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/adaptive-agent-architecture-transition/contract.md",
+        "safePointPolicies": ["before_activation_only"],
+        "candidateKernelTransitions": [],
+        "qualificationEvidenceRef": null
+      },
+      "preservesInvariants": [
+        "authority_non_effect",
+        "selection_precedes_activation",
+        "validation_independence",
+        "acceptance_separation",
+        "monotonic_lifecycle",
+        "state_conditional_output_accounting",
+        "delivery_identity",
+        "resource_settlement"
+      ],
+      "providerBinding": null,
+      "canonicalExampleRef": "artifacts/agent-loop/work/workflow-pattern-execution/examples/v2/pipeline.example.json"
+    },
+    {
+      "strategyId": "strategy.openai.codex_subagent/v1",
+      "namespace": "openai",
+      "executionSurfaceCategory": "delegated_subagent",
+      "supportedKernelIds": [
+        "pipeline",
+        "fan_out_fan_in",
+        "expert_pool",
+        "generator_validator",
+        "supervisor",
+        "hierarchical_delegation"
+      ],
+      "capabilitySchemaRef": "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/schemas/strategy-capabilities.schema.json#/$defs/delegated_subagent",
+      "evidenceSchemaRef": "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/schemas/execution-strategy-evidence.schema.json#/$defs/codex_subagent",
+      "budgets": { "maxExecutionUnits": 32, "maxConcurrentUnits": 8, "maxRetries": 2 },
+      "fallback": {
+        "routes": [
+          {
+            "strategyId": "strategy.local.coordinator/v1",
+            "kernelIds": ["pipeline", "expert_pool", "generator_validator"]
+          }
+        ],
+        "when": "before_activation_only"
+      },
+      "runtimeTransition": {
+        "status": "report_only_candidate",
+        "contractRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/adaptive-agent-architecture-transition/contract.md",
+        "safePointPolicies": ["drain_affected_closure", "checkpoint_and_fence"],
+        "candidateKernelTransitions": [
+          { "sourceKernelId": "fan_out_fan_in", "targetKernelId": "hierarchical_delegation" },
+          { "sourceKernelId": "supervisor", "targetKernelId": "hierarchical_delegation" }
+        ],
+        "qualificationEvidenceRef": null
+      },
+      "preservesInvariants": [
+        "authority_non_effect",
+        "selection_precedes_activation",
+        "validation_independence",
+        "acceptance_separation",
+        "monotonic_lifecycle",
+        "state_conditional_output_accounting",
+        "delivery_identity",
+        "resource_settlement"
+      ],
+      "providerBinding": "openai:codex-subagent",
+      "canonicalExampleRef": "artifacts/agent-loop/work/workflow-pattern-execution/examples/v2/strategy-codex-subagent.example.json"
+    },
+    {
+      "strategyId": "strategy.orca.orchestration/v1",
+      "namespace": "orca",
+      "executionSurfaceCategory": "orchestration_runtime",
+      "supportedKernelIds": [
+        "pipeline",
+        "fan_out_fan_in",
+        "expert_pool",
+        "generator_validator",
+        "supervisor",
+        "hierarchical_delegation"
+      ],
+      "capabilitySchemaRef": "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/schemas/strategy-capabilities.schema.json#/$defs/orchestration_runtime",
+      "evidenceSchemaRef": "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/schemas/execution-strategy-evidence.schema.json#/$defs/orca_orchestration",
+      "budgets": { "maxExecutionUnits": 64, "maxConcurrentUnits": 16, "maxRetries": 2 },
+      "fallback": {
+        "routes": [
+          {
+            "strategyId": "strategy.local.coordinator/v1",
+            "kernelIds": ["pipeline", "expert_pool", "generator_validator"]
+          }
+        ],
+        "when": "before_activation_only"
+      },
+      "runtimeTransition": {
+        "status": "report_only_candidate",
+        "contractRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/adaptive-agent-architecture-transition/contract.md",
+        "safePointPolicies": ["drain_affected_closure", "checkpoint_and_fence"],
+        "candidateKernelTransitions": [
+          { "sourceKernelId": "fan_out_fan_in", "targetKernelId": "hierarchical_delegation" },
+          { "sourceKernelId": "supervisor", "targetKernelId": "hierarchical_delegation" }
+        ],
+        "qualificationEvidenceRef": null
+      },
+      "preservesInvariants": [
+        "authority_non_effect",
+        "selection_precedes_activation",
+        "validation_independence",
+        "acceptance_separation",
+        "monotonic_lifecycle",
+        "state_conditional_output_accounting",
+        "delivery_identity",
+        "resource_settlement"
+      ],
+      "providerBinding": "orca:orchestration",
+      "canonicalExampleRef": "artifacts/agent-loop/work/workflow-pattern-execution/examples/v2/moderated-debate.example.json"
+    },
+    {
+      "strategyId": "strategy.portable.work_stealing/v1",
+      "namespace": "portable",
+      "executionSurfaceCategory": "orchestration_runtime",
+      "supportedKernelIds": ["fan_out_fan_in", "supervisor", "hierarchical_delegation"],
+      "capabilitySchemaRef": "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/schemas/strategy-capabilities.schema.json#/$defs/portable_work_stealing",
+      "evidenceSchemaRef": "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/schemas/execution-strategy-evidence.schema.json#/$defs/portable_work_stealing",
+      "budgets": { "maxExecutionUnits": 64, "maxConcurrentUnits": 16, "maxRetries": 2 },
+      "fallback": { "routes": [], "when": "never" },
+      "runtimeTransition": {
+        "status": "report_only_candidate",
+        "contractRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/adaptive-agent-architecture-transition/contract.md",
+        "safePointPolicies": ["checkpoint_and_fence"],
+        "candidateKernelTransitions": [
+          { "sourceKernelId": "fan_out_fan_in", "targetKernelId": "fan_out_fan_in" },
+          { "sourceKernelId": "supervisor", "targetKernelId": "supervisor" },
+          { "sourceKernelId": "hierarchical_delegation", "targetKernelId": "hierarchical_delegation" }
+        ],
+        "qualificationEvidenceRef": null
+      },
+      "preservesInvariants": [
+        "authority_non_effect",
+        "selection_precedes_activation",
+        "validation_independence",
+        "acceptance_separation",
+        "monotonic_lifecycle",
+        "state_conditional_output_accounting",
+        "delivery_identity",
+        "resource_settlement"
+      ],
+      "providerBinding": null,
+      "canonicalExampleRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/adaptive-agent-architecture-transition/examples/work-stealing-redistribution.example.json"
+    }
+  ]
+}

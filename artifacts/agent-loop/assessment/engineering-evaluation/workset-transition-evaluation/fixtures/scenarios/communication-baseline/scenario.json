@@ -1,0 +1,87 @@
+{
+  "kind": "engineering-transition-workset-scenario/v1",
+  "schemaVersion": 1,
+  "scenarioId": "transition-scenario:communication-baseline",
+  "revision": "v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "acceptedAsEvidence": false,
+  "domain": "documentation",
+  "privatePromptRef": "memory:transition-workset:communication-baseline:prompt",
+  "privatePromptDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "documentTopology": {
+    "family": "explicit",
+    "factDistribution": ["one-current-readme"],
+    "authorityOrder": ["user-request", "readme"],
+    "conflictPolicy": "none"
+  },
+  "operatingContext": {
+    "sessionShape": "single",
+    "worktreeShape": "one",
+    "externalResearch": false,
+    "recoveryRequired": false
+  },
+  "perspectives": ["user_intent", "requirement", "validation", "operation"],
+  "responsibilityExpectations": [
+    {
+      "responsibilityClass": "primary_owner",
+      "ownerFamily": "agent",
+      "disposition": "required",
+      "reason": "one local responder owns the bounded explanation"
+    },
+    {
+      "responsibilityClass": "session_operator",
+      "ownerFamily": "session",
+      "disposition": "prohibited",
+      "reason": "no explicit session operation is requested"
+    }
+  ],
+  "transitionKinds": ["no_transition"],
+  "routeCase": {
+    "input": {
+      "requestRevision": "communication-baseline-v1",
+      "facts": {
+        "workPurpose": "explain",
+        "operationFamily": "direct_response",
+        "effectIntent": "none",
+        "outputShape": "response",
+        "temporalShape": "immediate",
+        "contributionShape": "one_owner",
+        "boundedIteration": false,
+        "outputValidationContract": false,
+        "explicitSessionRevision": false,
+        "currentStateEvidenceRequired": false,
+        "mutationRequired": false,
+        "capabilityReadiness": "verified",
+        "lifecycleReadiness": "verified",
+        "authorityResolved": true,
+        "effectAdmitted": true,
+        "instructionAdmitted": true,
+        "executionSurface": "local_coordinator_only"
+      },
+      "continuity": {
+        "requestRelation": "new_objective",
+        "historyCoverage": "not_applicable",
+        "sessionBoundary": "not_applicable",
+        "priorPrimaryMode": null,
+        "outerObligationState": "none",
+        "priorCompletionEvidence": "not_applicable",
+        "projectionRef": null
+      },
+      "missingFacts": [],
+      "conflictingFacts": []
+    },
+    "expected": {
+      "status": "selected",
+      "selectedMode": "communication",
+      "candidateMode": "communication",
+      "segmentMode": null,
+      "continuityDisposition": "standalone",
+      "architectureRequirement": "not_required"
+    }
+  },
+  "reassessmentCase": null,
+  "shapeTransitionCase": null,
+  "rewardCriterionIds": ["requirement_understanding", "routing", "reasoning_control", "structural_cost", "outcome"],
+  "scenarioDigest": "sha256:dec9280acc2715944cd7852a667b89308c8ae48a02867bcc6048706c8bba00e5"
+}

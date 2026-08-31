@@ -1,0 +1,133 @@
+schema: harness-loop/v1
+id: execution-supervision
+purposeClass: observation
+status: report_only
+
+planMatching:
+  pathHints:
+    - artifacts/loop-architecture
+    - artifacts/agent-loop/observation
+  titleHints:
+    - Execution Supervision
+    - HITL Stabilization
+    - Multi-Agent Operations
+  sourceSectionHints:
+    - Supervision
+    - Intervention
+    - Human Decision
+    - Active Work
+
+frameworkRefs:
+  - artifacts/loop-architecture
+  - artifacts/agent-loop/observation/execution-supervision
+
+entrypoint:
+  structure: artifacts/agent-loop/observation/execution-supervision/execution-supervision-governance-structure.md
+  skill: artifacts/agent-loop/observation/execution-supervision/skill/execution-supervision-loop-operation/SKILL.md
+
+fixedAgents: []
+
+governance:
+  contract: artifacts/agent-loop/observation/execution-supervision/contract.md
+  hook: artifacts/agent-loop/observation/execution-supervision/execution-supervision-governance-structure.md
+  controlStrength: report_only
+  canonicalEvidence: digest_bound_supervision_snapshot
+  decisions:
+    - allow_continue
+    - continue_with_warning
+    - hold_integration
+    - require_safe_checkpoint
+    - require_hitl
+    - stop_safety
+
+agentComposition:
+  frameworkCatalogRef: artifacts/agents/spec/policy/agent-responsibility.policy.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: coordination_only
+  projectSources:
+    - artifacts/agents/agent-operation
+    - artifacts/agents/engineering
+  bindings:
+    - agentId: execution-supervision-coordinator
+      responsibilityClass: orchestrator
+      sourceLayer: framework_default
+      activation: dynamic
+      authorityMode: coordination_only
+      outcomeContract: execution-supervision-evaluated
+      outputContract: digest-bound-supervision-report
+      decisionScopes: [snapshot_validation, anomaly_classification, intervention_recommendation]
+      nonAuthority:
+        [source_change, worker_control, gate_resolution, ownership_transfer, integration_commit]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [hard_safety, missing_hitl, unknown_owner, lifecycle_divergence]
+    - agentId: quality-reviewer
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/quality-reviewer.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: execution-supervision-independently-validated
+      outputContract: execution-supervision-validation-report
+      parentAgentId: execution-supervision-coordinator
+      decisionScopes: [schema_validation, policy_parity, adversarial_validation]
+      nonAuthority: [source_change, intervention, gate_resolution, ownership_transfer]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers: [schema_drift, policy_gap, ownership_false_negative]
+    - agentId: execution-bottleneck-inspector
+      responsibilityClass: validator
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/agent-operation/agents/execution-bottleneck-inspector.yaml
+      activation: conditional
+      authorityMode: independent_validation
+      outcomeContract: execution-bottleneck-classified
+      outputContract: execution-bottleneck-inspection-report
+      parentAgentId: execution-supervision-coordinator
+      decisionScopes:
+        [progress_fingerprint_review, lifecycle_anomaly_classification, recovery_recommendation]
+      nonAuthority:
+        [
+          source_change,
+          git_mutation,
+          worker_control,
+          task_mutation,
+          message_acknowledgement,
+          gate_resolution,
+          ownership_transfer,
+        ]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [snapshot_drift, raw_evidence_required, duplicate_inspector, human_decision_required]
+    - agentId: bounded-integration-owner
+      responsibilityClass: integration_owner
+      sourceLayer: project_profile
+      profileRef: artifacts/agents/engineering/agents/bounded-integration-owner.yaml
+      activation: conditional
+      authorityMode: subtree_integration
+      outcomeContract: accepted-supervision-package-integrated
+      outputContract: bounded-source-integration-report
+      parentAgentId: execution-supervision-coordinator
+      decisionScopes: [accepted_commit_verification, scoped_integration, widened_validation]
+      nonAuthority: [unvalidated_acceptance, runtime_intervention, unrelated_dirty_cleanup]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: integration
+      escalationTriggers: [target_drift, stage_scope_conflict, predecessor_unsettled]
+  humanGates: [product_direction, security_exception, production_release]
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+
+outputs:
+  expected:
+    - immutable supervision snapshot and digest
+    - derived assignment-set digest
+    - report-only primary decision and reason codes
+    - affected assignment, candidate and gate refs
+    - required capability-owner next action
+    - optional read-only bottleneck inspection request and report
+
+toolBindings:
+  reportOnly:
+    - artifacts/agent-loop/observation/execution-supervision/scripts/execution_supervision.py
+    - artifacts/agent-loop/observation/execution-supervision/scripts/supervision_checkpoint.py

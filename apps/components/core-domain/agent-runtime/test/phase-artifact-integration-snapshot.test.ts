@@ -11,7 +11,7 @@ describe('projectAgentRuntimePhaseArtifactIntegrationSnapshot', () => {
         artifactId: 'loop-package-standard',
         artifactKind: 'loop_package',
         source: 'resources_artifacts',
-        path: 'artifacts/loop-architecture/package/loop-package-standard.md',
+        path: 'artifacts/agent-loop/spec/legacy-loop-package-standard.md',
         purpose: 'Provide reusable package structure criteria.',
         fitnessEvidence: {
           status: 'accepted',

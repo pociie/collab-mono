@@ -1,0 +1,146 @@
+{
+  "kind": "agent-swarm/v1",
+  "schemaVersion": 1,
+  "id": "agent-swarm:functional-requirement-realization",
+  "domain": "requirement-realization",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:requirement-realization-swarm-policy",
+  "purpose": "Select and coordinate the smallest qualified responsibility set needed to realize one bounded functional requirement.",
+  "agentArchitectureRef": "artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json",
+  "profileRefs": [
+    "artifacts/agents/requirement-realization/agents/requirement-orchestrator.yaml",
+    "artifacts/agents/requirement-realization/agents/requirement-domain-lead.yaml",
+    "artifacts/agents/requirement-realization/agents/artifact-builder.yaml",
+    "artifacts/agents/requirement-realization/agents/capability-specialist.yaml",
+    "artifacts/agents/requirement-realization/agents/independent-validator.yaml",
+    "artifacts/agents/requirement-realization/agents/integration-owner.yaml"
+  ],
+  "coordinator": {
+    "roleId": "orchestrator",
+    "profileRef": "artifacts/agents/requirement-realization/agents/requirement-orchestrator.yaml",
+    "mode": "coordination_only"
+  },
+  "memberPolicy": {
+    "selectionMode": "bounded_dynamic",
+    "eligibleRoleIds": [
+      "domain-lead",
+      "builder",
+      "capability-specialist",
+      "validator",
+      "integration-owner"
+    ],
+    "minimumActiveMembers": 1,
+    "maximumActiveMembers": 4,
+    "maximumConcurrency": 3,
+    "qualificationRefs": [
+      "artifacts/agents/requirement-realization/composition.json",
+      "artifacts/agents/agent-authority-map.json"
+    ],
+    "activationEvidence": [
+      "exact requirement revision",
+      "selected role and rejected role reasons",
+      "bounded input and output contract",
+      "authority intersection and expiry"
+    ]
+  },
+  "dispatchPolicy": {
+    "scheduling": "dependency_ordered",
+    "inputContractRefs": [
+      "artifacts/agents/requirement-realization/composition.json#outcome-contract"
+    ],
+    "outputContractKinds": [
+      "requirement-boundary-decision-candidate/v1",
+      "reusable-artifact-candidate/v1",
+      "capability-coverage-finding/v1",
+      "requirement-realization-validation-report/v1",
+      "requirement-realization-integration-report/v1"
+    ],
+    "maximumRevisions": 1,
+    "unchangedFailurePolicy": "replan",
+    "unchangedFailureScope": "same_work_item_and_capability",
+    "sharedFailureScopeEvidenceRequired": true
+  },
+  "topologyCompatibility": {
+    "compatibleModes": ["single_task", "loop", "orchestration"],
+    "workflowPatternBindings": [
+      {
+        "patternId": "pipeline",
+        "compatibleModes": ["single_task", "loop", "orchestration"],
+        "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+        "agreementPolicy": {
+          "mechanism": "not_required",
+          "participantRoleIds": ["orchestrator", "domain-lead", "builder", "capability-specialist", "validator", "integration-owner"],
+          "requiredRoleIds": ["orchestrator", "validator"],
+          "decisionOwnerRoleId": "orchestrator",
+          "minimumApprovals": 0,
+          "vetoRoleIds": [],
+          "abstentionPolicy": "exclude",
+          "evidenceRequired": false,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        }
+      },
+      {
+        "patternId": "generator_validator",
+        "compatibleModes": ["single_task", "loop", "orchestration"],
+        "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/bounded-revision/coordination-policy.json",
+        "agreementPolicy": {
+          "mechanism": "negotiated_revision",
+          "participantRoleIds": ["orchestrator", "domain-lead", "builder", "capability-specialist", "validator", "integration-owner"],
+          "requiredRoleIds": ["orchestrator", "validator"],
+          "decisionOwnerRoleId": "orchestrator",
+          "minimumApprovals": 0,
+          "vetoRoleIds": ["validator"],
+          "abstentionPolicy": "hold_required",
+          "evidenceRequired": true,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        }
+      }
+    ],
+    "responsibilityClasses": [
+      "orchestrator",
+      "domain_lead",
+      "builder",
+      "specialist",
+      "validator",
+      "integration_owner"
+    ],
+    "requiredSignals": [
+      "ordered_dependency",
+      "exact_output_contract",
+      "independent_validation_boundary"
+    ],
+    "disqualifiers": [
+      "multiple_independent_material_writers",
+      "missing_aggregation_owner",
+      "unbounded_revision"
+    ],
+    "structuralCost": 2
+  },
+  "aggregationPolicy": {
+    "ownerRoleId": "orchestrator",
+    "requiredPacketStates": ["accepted", "rejected", "deferred", "unresolved"],
+    "dissentPolicy": "preserve",
+    "unresolvedPolicy": "hold"
+  },
+  "stopConditions": [
+    "primary requirement owner is unknown or conflicting",
+    "required authority would exceed the accepted binding",
+    "author and independent validator would collapse",
+    "unchanged failure fingerprint reaches the revision bound",
+    "any active resource cannot be settled or explicitly retained"
+  ],
+  "settlement": {
+    "perResource": true,
+    "requiredStates": ["completed_or_held", "delivery_reconciled", "settled"],
+    "retentionPolicy": "release_or_explicitly_retain"
+  },
+  "nonAuthority": [
+    "swarm selection does not create a live assignment",
+    "member count does not prove independence or consensus",
+    "dispatch does not grant write, acceptance, integration, or effect authority",
+    "the descriptor contains no runtime worker or provider state"
+  ]
+}

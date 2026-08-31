@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schemaVersion", "requestRevision", "matrixUnitId", "classification", "topologyRequirement", "effectiveWorkflowPatternId", "selectedAgentArchitectureRef", "selectedAgentSwarmRef", "operationCapability", "modelTokenEligible", "reasonCodes", "sourceDecisionDigests", "controllerTopologySeparate", "authorityEffect"],
+  "properties": {
+    "kind": {"const": "engineering-workset-unit-qualification-decision/v1"},
+    "schemaVersion": {"const": 1},
+    "requestRevision": {"type": "string", "minLength": 1},
+    "matrixUnitId": {"type": "string", "minLength": 1},
+    "classification": {"enum": ["eligible", "no_topology", "nested_segment", "expected_hold", "incompatible"]},
+    "topologyRequirement": {"enum": ["none", "architecture_only", "architecture_and_swarm"]},
+    "effectiveWorkflowPatternId": {"oneOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
+    "selectedAgentArchitectureRef": {"oneOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
+    "selectedAgentSwarmRef": {"oneOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
+    "operationCapability": {"enum": ["not_required", "qualified", "unavailable", "unknown"]},
+    "modelTokenEligible": {"type": "boolean"},
+    "reasonCodes": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "sourceDecisionDigests": {"type": "object"},
+    "controllerTopologySeparate": {"const": true},
+    "authorityEffect": {"const": "none"}
+  }
+}

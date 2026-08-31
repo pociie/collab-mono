@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "requestRevision", "agentSwarmRef", "workflowPatternId", "coordinationPolicyRef", "agreementPolicySha256", "status", "agreementMechanism", "agreementSatisfied", "nextAction", "activeRoleIds", "missingRoleIds", "unexpectedRoleIds", "approvalRoleIds", "rejectionRoleIds", "objectionRoleIds", "abstentionRoleIds", "vetoRoleIds", "pendingRoleIds", "timedOutRoleIds", "missingEvidenceRoleIds", "dissent", "reasonCodes", "authorityEffect"],
+  "properties": {
+    "kind": { "const": "swarm-agreement-decision/v1" },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "agentSwarmRef": { "type": "string", "minLength": 1 },
+    "workflowPatternId": { "type": "string", "minLength": 1 },
+    "coordinationPolicyRef": { "type": "string", "minLength": 1 },
+    "agreementPolicySha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "status": { "enum": ["agreed", "rejected", "hold", "replan", "escalate"] },
+    "agreementMechanism": { "type": "string", "minLength": 1 },
+    "agreementSatisfied": { "type": "boolean" },
+    "nextAction": { "enum": ["aggregate", "none", "hold", "revise", "replan", "independent_review", "route_to_hitl"] },
+    "activeRoleIds": { "$ref": "#/$defs/strings" },
+    "missingRoleIds": { "$ref": "#/$defs/strings" },
+    "unexpectedRoleIds": { "$ref": "#/$defs/strings" },
+    "approvalRoleIds": { "$ref": "#/$defs/strings" },
+    "rejectionRoleIds": { "$ref": "#/$defs/strings" },
+    "objectionRoleIds": { "$ref": "#/$defs/strings" },
+    "abstentionRoleIds": { "$ref": "#/$defs/strings" },
+    "vetoRoleIds": { "$ref": "#/$defs/strings" },
+    "pendingRoleIds": { "$ref": "#/$defs/strings" },
+    "timedOutRoleIds": { "$ref": "#/$defs/strings" },
+    "missingEvidenceRoleIds": { "$ref": "#/$defs/strings" },
+    "dissent": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["roleId", "statement"], "properties": { "roleId": { "type": "string", "minLength": 1 }, "statement": { "type": "string", "minLength": 1 } } } },
+    "reasonCodes": { "$ref": "#/$defs/strings" },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": { "strings": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } } }
+}

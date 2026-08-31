@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/agent-loop/meta/requirement-context-handoff/requirement-context-resolution/input.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "requestRevision",
+    "source",
+    "boundary",
+    "statements",
+    "priorStatements"
+  ],
+  "properties": {
+    "kind": { "const": "requirement-context-resolution-request/v1" },
+    "schemaVersion": { "const": 1 },
+    "requestRevision": { "$ref": "#/$defs/token" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "messageRef", "messageDigest"],
+      "properties": {
+        "kind": { "enum": ["user", "software_agent", "human_agent"] },
+        "messageRef": { "$ref": "#/$defs/token" },
+        "messageDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "sourceSubjectRef",
+        "targetSubjectRef",
+        "targetKind",
+        "predecessorResolutionRef",
+        "predecessorResolutionDigest",
+        "receiverAcknowledgement"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/token" },
+        "kind": {
+          "enum": [
+            "request_ingress",
+            "subject_assignment",
+            "subject_handoff",
+            "subject_contribution",
+            "aggregation_input",
+            "material_change",
+            "routing_reassessment",
+            "final_response"
+          ]
+        },
+        "sourceSubjectRef": { "oneOf": [{ "$ref": "#/$defs/token" }, { "type": "null" }] },
+        "targetSubjectRef": { "$ref": "#/$defs/token" },
+        "targetKind": { "enum": ["user", "software_agent", "human_agent"] },
+        "predecessorResolutionRef": {
+          "oneOf": [{ "$ref": "#/$defs/token" }, { "type": "null" }]
+        },
+        "predecessorResolutionDigest": {
+          "oneOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }]
+        },
+        "receiverAcknowledgement": {
+          "enum": ["not_required", "pending", "acknowledged", "rejected"]
+        }
+      }
+    },
+    "statements": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/statement" }
+    },
+    "priorStatements": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/statement" }
+    }
+  },
+  "$defs": {
+    "token": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S+$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "tokens": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/token" }
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "boundedContextId",
+        "vocabularyRef",
+        "vocabularyRevision",
+        "termId",
+        "meaningRef"
+      ],
+      "properties": {
+        "boundedContextId": { "$ref": "#/$defs/token" },
+        "vocabularyRef": { "$ref": "#/$defs/token" },
+        "vocabularyRevision": { "$ref": "#/$defs/token" },
+        "termId": { "$ref": "#/$defs/token" },
+        "meaningRef": { "$ref": "#/$defs/token" }
+      }
+    },
+    "language": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "concernRef",
+        "source",
+        "target",
+        "relationshipRef",
+        "mappingKind",
+        "lossClass",
+        "requiredExcludedMeaningRefs",
+        "preservedExcludedMeaningRefs",
+        "meaningEvidenceRefs"
+      ],
+      "properties": {
+        "concernRef": { "$ref": "#/$defs/token" },
+        "source": { "$ref": "#/$defs/identity" },
+        "target": { "$ref": "#/$defs/identity" },
+        "relationshipRef": {
+          "oneOf": [{ "$ref": "#/$defs/token" }, { "type": "null" }]
+        },
+        "mappingKind": {
+          "enum": [
+            "not_required",
+            "identity",
+            "published_language",
+            "anti_corruption_translation",
+            "explicit_mapping",
+            "unresolved"
+          ]
+        },
+        "lossClass": { "enum": ["none", "bounded", "material", "unknown"] },
+        "requiredExcludedMeaningRefs": { "$ref": "#/$defs/tokens" },
+        "preservedExcludedMeaningRefs": { "$ref": "#/$defs/tokens" },
+        "meaningEvidenceRefs": { "$ref": "#/$defs/tokens" }
+      }
+    },
+    "statement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "category",
+        "modality",
+        "scope",
+        "sourceOrdinal",
+        "overrideability",
+        "blocking",
+        "supersedes",
+        "conflictsWith",
+        "language"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/token" },
+        "category": {
+          "enum": [
+            "objective",
+            "outcome",
+            "constraint",
+            "non_goal",
+            "quality",
+            "acceptance",
+            "evidence",
+            "assumption",
+            "unknown",
+            "question"
+          ]
+        },
+        "modality": {
+          "enum": ["required", "preferred", "prohibited", "asserted", "unknown"]
+        },
+        "scope": {
+          "enum": [
+            "current_request",
+            "current_objective",
+            "successor_handoff",
+            "separate_workstream"
+          ]
+        },
+        "sourceOrdinal": { "type": "integer", "minimum": 0 },
+        "overrideability": { "enum": ["allowed", "owner_only", "prohibited"] },
+        "blocking": { "type": "boolean" },
+        "supersedes": { "$ref": "#/$defs/tokens" },
+        "conflictsWith": { "$ref": "#/$defs/tokens" },
+        "language": { "$ref": "#/$defs/language" },
+        "ownerResolutionRef": { "$ref": "#/$defs/token" }
+      }
+    }
+  }
+}

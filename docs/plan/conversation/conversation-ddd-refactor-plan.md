@@ -2,7 +2,7 @@
 
 ## 목적
 
-`features/conversation` 모듈을 [typescript-interface-usecase-design.md](../../skills/typescript-interface-usecase-design.md)의 지침에 맞춰 점진적으로 리팩토링한다.
+`features/conversation` 모듈을 [typescript-interface-usecase-design.md](../../../artifacts/agents/engineering/skill/source-driven-development/references/typescript-interface-usecase-design.md)의 지침에 맞춰 점진적으로 리팩토링한다.
 
 이번 리팩토링의 목표는 동작 변경이 아니라 다음 구조를 향해 수렴하는 것이다.
 

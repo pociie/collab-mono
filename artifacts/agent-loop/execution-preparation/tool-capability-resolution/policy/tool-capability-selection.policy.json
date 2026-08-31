@@ -1,0 +1,43 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:execution-preparation:tool-capability-selection",
+  "ownerLoopRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "appliesTo": ["tool_binding_candidate", "capability_selection", "effect_preparation"],
+  "rules": [
+    {
+      "id": "least-sufficient-capability",
+      "requirement": "Select the least sufficient current capability and retain missing, stale, limited, and fallback dispositions.",
+      "failureDisposition": "unavailable"
+    },
+    {
+      "id": "exact-target-and-effect",
+      "requirement": "Every candidate binds one exact target, effect class, owner, and authority requirement.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "reconcile-mutating-effect",
+      "requirement": "A mutating candidate defines pre-read, post-read, idempotency, and unknown-outcome reconciliation before invocation.",
+      "failureDisposition": "closed"
+    },
+    {
+      "id": "capability-is-not-authority",
+      "requirement": "Discovery, installation, availability, qualification, or selection never grants assignment, permission, effect, or acceptance authority.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "protect-runtime-tool-state",
+      "requirement": "Reusable output contains no credential, provider command, raw response, mutable handle, or absolute local path.",
+      "failureDisposition": "closed"
+    }
+  ],
+  "invalidationTriggers": [
+    "target_change",
+    "capability_change",
+    "adapter_change",
+    "authority_change",
+    "provider_observation_change"
+  ]
+}

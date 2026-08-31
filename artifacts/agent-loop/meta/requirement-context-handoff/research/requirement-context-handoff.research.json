@@ -1,0 +1,191 @@
+{
+  "kind": "agent-loop-algorithm-research/v1",
+  "schemaVersion": 1,
+  "loopRef": "artifacts/agent-loop/meta/requirement-context-handoff/loop.yaml",
+  "algorithmRef": "artifacts/agent-loop/meta/requirement-context-handoff/algorithms/requirement-context-resolution/algorithm.json",
+  "status": "current",
+  "observedAt": "2026-08-29",
+  "authorityEffect": "none",
+  "purpose": "Trace architecture-independent requirement understanding, concern isolation, bounded-context translation, Agent/human-Agent acknowledgement, and quality evaluation to primary guidance and local evidence.",
+  "sources": [
+    {
+      "id": "source:requirement-context:openai-orchestration",
+      "ref": "https://developers.openai.com/api/docs/guides/agents/orchestration",
+      "role": "interaction_design",
+      "extractedFacts": [
+        "handoffs transfer conversation ownership while manager-owned specialist calls retain final-answer ownership",
+        "specialist boundaries should be explicit and handoff context should be bounded and inspectable"
+      ],
+      "limitations": [
+        "the guidance does not define this repository's bounded contexts, Gate semantics, or authority model"
+      ]
+    },
+    {
+      "id": "source:requirement-context:openai-prompting",
+      "ref": "https://developers.openai.com/api/docs/guides/prompting",
+      "role": "interface_design",
+      "extractedFacts": [
+        "task-specific details belong in user inputs rather than a globally specialized prompt",
+        "typed parameters and validated input objects create more reliable model interfaces",
+        "prompt changes require evaluation rather than intuition alone"
+      ],
+      "limitations": [
+        "typed interfaces do not by themselves prove semantic completeness or receiver understanding"
+      ]
+    },
+    {
+      "id": "source:requirement-context:a2a",
+      "ref": "https://a2a-protocol.org/latest/specification/",
+      "role": "interoperability_boundary",
+      "extractedFacts": [
+        "contextId groups related Tasks and Messages and follow-up Messages can explicitly reference a Task",
+        "input-required is a distinct continuation state",
+        "continuation after input-required preserves the same taskId and contextId instead of treating clarification as a disconnected delivery",
+        "messages with mismatching contextId and taskId are rejected",
+        "critical results should be Artifacts rather than relying on transient Message delivery"
+      ],
+      "limitations": [
+        "transport identity and Task state do not prove local domain translation, authority, or acceptance"
+      ]
+    },
+    {
+      "id": "source:requirement-context:nasa-se",
+      "ref": "https://www.nasa.gov/reference/system-engineering-handbook-appendix/",
+      "role": "requirements_quality",
+      "extractedFacts": [
+        "requirements should retain rationale, assumptions, relationships, constraints, and verification",
+        "implementation-method constraints need explicit justification"
+      ],
+      "limitations": [
+        "the handbook is systems-engineering guidance rather than a multi-Agent runtime protocol"
+      ]
+    },
+    {
+      "id": "source:requirement-context:ears",
+      "ref": "https://doi.org/10.1109/RE.2009.9",
+      "role": "requirement_structure",
+      "extractedFacts": [
+        "a small set of structural requirement patterns can reduce ambiguity, complexity, and vagueness in natural-language requirements"
+      ],
+      "limitations": [
+        "EARS templates do not replace source attribution, correction lineage, bounded-context translation, or acceptance criteria"
+      ]
+    },
+    {
+      "id": "source:requirement-context:ddd",
+      "ref": "artifacts/knowledge/domain/ddd-strategic-design.md",
+      "role": "semantic_boundary",
+      "extractedFacts": [
+        "a model expression has meaning inside a named Bounded Context",
+        "Context Map relationships and translation are explicit rather than inferred from common words"
+      ],
+      "limitations": [
+        "domain owners must still publish the concrete vocabulary and mappings used by one request"
+      ]
+    },
+    {
+      "id": "source:requirement-context:local-adaptation",
+      "ref": "artifacts/knowledge/ai/in-context-requirement-adaptation.md",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "models can omit constraints in realistic multi-constraint instructions",
+        "explicit decomposition, conflict preservation, and criterion-targeted evaluation improve observable coverage",
+        "long-context position effects require exact coverage evaluation rather than assuming all supplied context was used"
+      ],
+      "limitations": [
+        "research results do not grant local policy, authority, or one universal score threshold"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "requirement-context:source-trace-and-typed-decomposition",
+      "statement": "Bind every typed requirement candidate to one source message digest and source ordinal while preserving objective outcome constraints non-goals unknowns questions and correction lineage.",
+      "sourceIds": [
+        "source:requirement-context:openai-prompting",
+        "source:requirement-context:nasa-se",
+        "source:requirement-context:ears",
+        "source:requirement-context:local-adaptation"
+      ],
+      "implementedBy": [
+        "artifacts/agent-loop/meta/requirement-context-handoff/algorithms/requirement-context-resolution/implementation.py#resolve"
+      ],
+      "testNames": [
+        "test_user_ingress_resolves_without_storing_message_body",
+        "test_correction_cannot_silently_cross_a_concern_boundary",
+        "test_only_unknown_or_question_blocking_flags_close_readiness"
+      ]
+    },
+    {
+      "id": "requirement-context:bounded-context-language-isolation",
+      "statement": "Group requirement meaning only by exact concern and semantic coordinate and never merge equal term spelling across Bounded Contexts.",
+      "sourceIds": [
+        "source:requirement-context:ddd",
+        "source:requirement-context:local-adaptation"
+      ],
+      "implementedBy": [
+        "artifacts/agent-loop/meta/requirement-context-handoff/algorithms/requirement-context-resolution/implementation.py#_semantic_coordinate"
+      ],
+      "testNames": [
+        "test_same_term_in_distinct_concerns_is_sliced_not_merged",
+        "test_opposite_modalities_conflict_only_in_same_semantic_coordinate"
+      ]
+    },
+    {
+      "id": "requirement-context:explicit-cross-context-translation",
+      "statement": "Require a Context Map relationship mapping kind meaning evidence protected excluded meanings and acceptable loss before cross-context consumption.",
+      "sourceIds": ["source:requirement-context:ddd", "source:requirement-context:nasa-se"],
+      "implementedBy": [
+        "artifacts/agent-loop/meta/requirement-context-handoff/algorithms/requirement-context-resolution/implementation.py#_language_findings"
+      ],
+      "testNames": [
+        "test_cross_context_handoff_requires_explicit_translation",
+        "test_qualified_translation_preserves_context_boundary",
+        "test_required_excluded_meaning_cannot_be_dropped"
+      ]
+    },
+    {
+      "id": "requirement-context:pattern-independent-acknowledged-handoff",
+      "statement": "Use one semantic-boundary contract for direct, orchestrated, software-Agent, and human-Agent handoffs, and hold semantic consumption until the exact receiver projects an interpretation of the bound digest.",
+      "sourceIds": [
+        "source:requirement-context:openai-orchestration",
+        "source:requirement-context:a2a"
+      ],
+      "implementedBy": [
+        "artifacts/agent-loop/meta/requirement-context-handoff/algorithms/requirement-context-resolution/implementation.py#resolve",
+        "artifacts/gates/execution-preparation/semantic-context-fidelity/gate.json"
+      ],
+      "testNames": [
+        "test_subject_handoff_waits_for_receiver_acknowledgement",
+        "test_human_agent_uses_the_same_handoff_contract"
+      ]
+    },
+    {
+      "id": "requirement-context:receiver-understanding-alignment",
+      "statement": "Compare the receiver-produced projection with the sender-resolved statement set across meaning Bounded Context context slice excluded meanings uncertainty and intended next action; request only exact missing context and stop unchanged bounded clarification rounds.",
+      "sourceIds": [
+        "source:requirement-context:a2a",
+        "source:requirement-context:nasa-se",
+        "source:requirement-context:ddd",
+        "source:requirement-context:local-adaptation"
+      ],
+      "implementedBy": [
+        "artifacts/agent-loop/meta/requirement-context-handoff/algorithms/receiver-understanding-alignment/implementation.py#resolve",
+        "artifacts/gates/execution-preparation/semantic-context-fidelity/gate.json"
+      ],
+      "testNames": [
+        "test_exact_receiver_projection_is_aligned",
+        "test_missing_statement_requires_clarification",
+        "test_meaning_or_bounded_context_drift_is_a_conflict",
+        "test_excluded_meaning_must_be_preserved",
+        "test_next_action_mismatch_does_not_pass_understanding",
+        "test_unchanged_unresolved_fingerprint_stops_the_handoff"
+      ]
+    }
+  ],
+  "unresolvedQuestions": [
+    "Model-assisted statement extraction still needs a frozen multilingual requirement oracle and accepted-outcome calibration before enforcement.",
+    "Human-Agent identity, decision authority, and privacy remain external contracts and must not be inferred from participant kind."
+  ],
+  "runtimeStateStored": false
+}

@@ -1,0 +1,4163 @@
+{
+  "schemaVersion": 1,
+  "kind": "operation-order-lifecycle-contract/v1",
+  "candidateRef": "operation-order-lifecycle:artifact-governance-phase20-revision2",
+  "candidateRevision": 2,
+  "status": "report_only_candidate_with_blocking_findings",
+  "authorityEffect": "none",
+  "stateMutationPerformed": false,
+  "runtimeIntegrationAuthorized": false,
+  "phaseBinding": {
+    "phaseId": "phase-20-operation-order-and-lifecycle-vocabulary",
+    "phaseRevision": 2,
+    "assignmentBaseCommit": "e700c134e910ea385dfee729dbd7c79f3be1c952",
+    "assignmentBaseTree": "447a41119284a70bc85f03c0b79abc244a40a7ac",
+    "rejectedCandidateCommit": "472ddbc3fe0293bcad71e64529c65a628735bed4",
+    "rejectedCandidateTree": "0f1e232adf14a8d37d222f3e23af9dd76129c658",
+    "correctionFingerprint": "sha256:d91f5654001415c8ee6662bd8f5d1c61e7dbadca1915de0358659382accaa82d",
+    "predecessors": {
+      "phase05": {
+        "artifactRef": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/examples/artifact-architecture-domain-semantic-ir.candidate.json",
+        "artifactKind": "architecture-domain-semantic-ir/v1",
+        "artifactRefIdentity": "semantic-ir:artifact-architecture-domain-qualification-candidate",
+        "artifactRevision": 2,
+        "artifactPhaseId": "phase-05-domain-model-and-context-map-qualification",
+        "artifactContractPhaseRevision": 2,
+        "contextMapRevision": 2,
+        "currentPlanRef": "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/05-domain-model-and-context-map-qualification.md",
+        "currentPlanRevision": 4,
+        "rawDigest": "sha256:97305d8244bb8148a8722bbd8567cb280f03ef7aa7e0b8a4ee4587e45f82bbbf",
+        "internalDigest": "sha256:33dc4e18e10545bf74dae5ed40bf664e1d1b7368de21120cebc66719317756b1",
+        "acceptedInputEvidenceRef": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/semantic-rule-responsibility/examples/artifact-semantic-rule-responsibility-policy.candidate.json#/phaseBinding/phase05Candidate",
+        "acceptedInputDisposition": "accepted_input_by_dispatch_activation",
+        "compatibilityDisposition": "artifact_revision_2_accepted_input_plan_revision_4_distinct"
+      },
+      "phase10": {
+        "artifactRef": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/semantic-rule-responsibility/examples/artifact-semantic-rule-responsibility-policy.candidate.json",
+        "artifactKind": "semantic-rule-responsibility-catalog/v1",
+        "artifactRefIdentity": "semantic-rule-responsibility-catalog:artifact-governance-phase10",
+        "artifactRevision": 1,
+        "artifactPhaseId": "phase-10-semantic-rules-and-responsibility-ownership",
+        "artifactContractPhaseRevision": 2,
+        "currentPlanRef": "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/10-semantic-rules-and-responsibility-ownership.md",
+        "currentPlanRevision": 2,
+        "rawDigest": "sha256:678d453cb64194b938211135673ceddaefb6c919812bf30df7ab1ba47ff52203",
+        "internalDigest": "sha256:23dcbe4bd462d02a3f083f31e495618d12646ae73e7e2b9c1485d9c9f8b3686d",
+        "operationBindingRef": "responsibility:operation-binding",
+        "operationBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905",
+        "acceptedInputDisposition": "accepted_predecessor_by_phase20_dispatch",
+        "compatibilityDisposition": "artifact_and_plan_revision_2_compatible"
+      },
+      "compatibility": {
+        "phase05RawDigestMatchesPhase10": true,
+        "phase05InternalDigestMatchesPhase10": true,
+        "phase05PopulationDigestsMatchPhase10": true,
+        "authorityEffect": "none"
+      }
+    },
+    "authorityEffect": "none"
+  },
+  "routingDecision": {
+    "mode": "orchestration",
+    "primaryPattern": "pipeline",
+    "nestedPattern": "generator_validator",
+    "executionSurface": "orca_orchestration",
+    "writerCount": 1,
+    "contributionShape": "multiple_dependent",
+    "aggregationOwnerRef": "owner:loop-architecture",
+    "revisionLimit": 1,
+    "stopPolicy": "replan_on_rejection_or_material_owner_or_framework_change",
+    "materialChangeReassessment": "required",
+    "authorityEffect": "none"
+  },
+  "sourceBindings": [
+    {
+      "sourceRef": "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/20-operation-order-and-lifecycle-vocabulary.md",
+      "digest": "sha256:f1d214d42d47f41388eedd9fb046d222ab2f50f29d937c29179ecf905f18ee25",
+      "mode": "digest_bound_read_only"
+    },
+    {
+      "sourceRef": "docs/operations/agent-workflow.md",
+      "digest": "sha256:8853025b36e9d7432ace52523fab5df6ce8178b8bec9a4c18f456418c25f1fe5",
+      "mode": "digest_bound_read_only"
+    },
+    {
+      "sourceRef": "docs/report/engineering-work-operation/problem.md",
+      "digest": "sha256:3eec934deb656c40b07d4d493d3406d98afabf725dfb94a9fc31a063b71e6128",
+      "mode": "digest_bound_read_only"
+    },
+    {
+      "sourceRef": "docs/report/engineering-work-operation/solution.md",
+      "digest": "sha256:99741b5d78007d67e3cc14bdb696f2531fcf2201b3d1db19d374bff174c8e2c6",
+      "mode": "digest_bound_read_only"
+    },
+    {
+      "sourceRef": "artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md",
+      "digest": "sha256:391f7888395f749a1d8dd899c460ff1eb9241557ef57109dfea0c86541952eaf",
+      "mode": "digest_bound_read_only"
+    },
+    {
+      "sourceRef": "artifacts/agent-loop/meta/loop-operation-model-inspection/contract.md",
+      "digest": "sha256:968fb0f392d5d9a7bc8cd6a8d1a59473a657ee6260831f2731ea84924f50c6f6",
+      "mode": "digest_bound_read_only"
+    },
+    {
+      "sourceRef": "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/05-domain-model-and-context-map-qualification.md",
+      "digest": "sha256:f439b934b8494218fb1d2f4af2b1568018ac4133c34e98455e9e675cc940b3b6",
+      "mode": "digest_bound_read_only"
+    },
+    {
+      "sourceRef": "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/10-semantic-rules-and-responsibility-ownership.md",
+      "digest": "sha256:696e091febb6f1c699d0211216c7942e76d6a1d22ebea676ee99de0104dc9617",
+      "mode": "digest_bound_read_only"
+    },
+    {
+      "sourceRef": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/examples/artifact-architecture-domain-semantic-ir.candidate.json",
+      "digest": "sha256:97305d8244bb8148a8722bbd8567cb280f03ef7aa7e0b8a4ee4587e45f82bbbf",
+      "mode": "digest_bound_read_only"
+    },
+    {
+      "sourceRef": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/semantic-rule-responsibility/examples/artifact-semantic-rule-responsibility-policy.candidate.json",
+      "digest": "sha256:678d453cb64194b938211135673ceddaefb6c919812bf30df7ab1ba47ff52203",
+      "mode": "digest_bound_read_only"
+    },
+    {
+      "sourceRef": "artifacts/agent-loop/work/issue-worktree-orchestration/operation-order-lifecycle/schemas/operation-order-lifecycle-contract.schema.json",
+      "digest": "sha256:a825448a343767a779c1a98ce0ec45fa549ed2bb9157ada550669cc24307f473",
+      "mode": "digest_bound_read_only"
+    }
+  ],
+  "sharedDefinitions": {
+    "bindingDefinitions": [
+      {
+        "bindingRef": "binding:domain-pair:agent_responsibility_and_instruction_quality:to:authority_admission_and_assurance",
+        "edgeRefs": [
+          "edge:invalidation:instruction",
+          "edge:parallel:responsibility-effect-authority"
+        ],
+        "phase05": {
+          "sourceDomainRef": "agent_responsibility_and_instruction_quality",
+          "targetDomainRef": "authority_admission_and_assurance",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:agent_responsibility_and_instruction_quality:to:runtime_capability_tools_and_environment",
+        "edgeRefs": ["edge:parallel:responsibility-capability"],
+        "phase05": {
+          "sourceDomainRef": "agent_responsibility_and_instruction_quality",
+          "targetDomainRef": "runtime_capability_tools_and_environment",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:agent_responsibility_and_instruction_quality:to:work_coordination_and_phase_control",
+        "edgeRefs": ["edge:hard:responsibility-to-ready-join"],
+        "phase05": {
+          "sourceDomainRef": "agent_responsibility_and_instruction_quality",
+          "targetDomainRef": "work_coordination_and_phase_control",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:architecture_language_and_boundaries:to:architecture_language_and_boundaries",
+        "edgeRefs": ["edge:invalidation:owner-rule-contract"],
+        "phase05": {
+          "sourceDomainRef": "architecture_language_and_boundaries",
+          "targetDomainRef": "architecture_language_and_boundaries",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "not_applicable_same_domain",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "not_applicable",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "not_applicable",
+          "refs": []
+        },
+        "translation": {
+          "status": "not_applicable",
+          "ownerRef": null
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_same_domain_rule_pending"
+      },
+      {
+        "bindingRef": "binding:domain-pair:architecture_language_and_boundaries:to:routing_and_pattern_selection",
+        "edgeRefs": ["edge:optional:facts-to-preliminary"],
+        "phase05": {
+          "sourceDomainRef": "architecture_language_and_boundaries",
+          "targetDomainRef": "routing_and_pattern_selection",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:architecture_language_and_boundaries:to:work_coordination_and_phase_control",
+        "edgeRefs": ["edge:hard:current-to-slice"],
+        "phase05": {
+          "sourceDomainRef": "architecture_language_and_boundaries",
+          "targetDomainRef": "work_coordination_and_phase_control",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:architecture_language_and_boundaries:to:workflow_loop_and_dynamic_composition",
+        "edgeRefs": ["edge:hard:domain-to-artifact"],
+        "phase05": {
+          "sourceDomainRef": "architecture_language_and_boundaries",
+          "targetDomainRef": "workflow_loop_and_dynamic_composition",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:artifact_memory_privacy_and_retention:to:artifact_memory_privacy_and_retention",
+        "edgeRefs": [
+          "edge:hard:legacy-deletion-to-no-recreation",
+          "edge:hard:legacy-destination-to-cutover",
+          "edge:hard:legacy-digest-to-destination"
+        ],
+        "phase05": {
+          "sourceDomainRef": "artifact_memory_privacy_and_retention",
+          "targetDomainRef": "artifact_memory_privacy_and_retention",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "not_applicable_same_domain",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "not_applicable",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "not_applicable",
+          "refs": []
+        },
+        "translation": {
+          "status": "not_applicable",
+          "ownerRef": null
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_same_domain_rule_pending"
+      },
+      {
+        "bindingRef": "binding:domain-pair:artifact_memory_privacy_and_retention:to:quality_gates_evaluation_and_promotion",
+        "edgeRefs": ["edge:hard:legacy-cutover-to-validation"],
+        "phase05": {
+          "sourceDomainRef": "artifact_memory_privacy_and_retention",
+          "targetDomainRef": "quality_gates_evaluation_and_promotion",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:authority_admission_and_assurance:to:artifact_memory_privacy_and_retention",
+        "edgeRefs": ["edge:hard:legacy-owner-to-deletion"],
+        "phase05": {
+          "sourceDomainRef": "authority_admission_and_assurance",
+          "targetDomainRef": "artifact_memory_privacy_and_retention",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:authority_admission_and_assurance:to:execution_handoff_synthesis_and_review",
+        "edgeRefs": ["edge:hard:admission-to-execution"],
+        "phase05": {
+          "sourceDomainRef": "authority_admission_and_assurance",
+          "targetDomainRef": "execution_handoff_synthesis_and_review",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:authority_admission_and_assurance:to:work_coordination_and_phase_control",
+        "edgeRefs": ["edge:hard:authority-to-ready-join", "edge:parallel:effect-authority-phase"],
+        "phase05": {
+          "sourceDomainRef": "authority_admission_and_assurance",
+          "targetDomainRef": "work_coordination_and_phase_control",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:execution_handoff_synthesis_and_review:to:quality_gates_evaluation_and_promotion",
+        "edgeRefs": [
+          "edge:hard:execution-to-validation",
+          "edge:hard:review-to-causal",
+          "edge:separate-authority:review-to-acceptance"
+        ],
+        "phase05": {
+          "sourceDomainRef": "execution_handoff_synthesis_and_review",
+          "targetDomainRef": "quality_gates_evaluation_and_promotion",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:execution_handoff_synthesis_and_review:to:runtime_state_lifecycle_and_recovery",
+        "edgeRefs": ["edge:separate-authority:completion-to-settlement"],
+        "phase05": {
+          "sourceDomainRef": "execution_handoff_synthesis_and_review",
+          "targetDomainRef": "runtime_state_lifecycle_and_recovery",
+          "contextMapEdgeRef": "edge-candidate:catalog-008",
+          "relationshipDisposition": "proposed_deferred",
+          "relationshipEvidenceDigest": "sha256:7a1252d2a09e8a99e25bbf09638f8033e333995ec65c64e57ea4fc5586e118a6"
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "contract_pending",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "contract_pending",
+          "refs": []
+        },
+        "translation": {
+          "status": "pending",
+          "ownerRef": null,
+          "ownerDisposition": "owner_pending"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": ["deferment:edge-catalog-008"],
+        "defermentEvidence": [
+          {
+            "defermentRef": "deferment:edge-catalog-008",
+            "targetRef": "edge-candidate:catalog-008",
+            "status": "proposed_deferment",
+            "aspects": [
+              "consumed_contract",
+              "provided_contract",
+              "rule_mapping",
+              "translation_identity",
+              "translation_owner"
+            ],
+            "policyRef": "deferment-policy:edge-closure",
+            "digest": "sha256:38b59fea75b2ed162773637747912d1b5af96a83da46ab8830ccb4f93087f045"
+          }
+        ],
+        "disposition": "blocking_accepted_predecessor_deferment"
+      },
+      {
+        "bindingRef": "binding:domain-pair:knowledge_context_and_evidence:to:execution_handoff_synthesis_and_review",
+        "edgeRefs": ["edge:hard:evidence-to-review"],
+        "phase05": {
+          "sourceDomainRef": "knowledge_context_and_evidence",
+          "targetDomainRef": "execution_handoff_synthesis_and_review",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:knowledge_context_and_evidence:to:knowledge_context_and_evidence",
+        "edgeRefs": ["edge:optional:narrative-to-knowledge"],
+        "phase05": {
+          "sourceDomainRef": "knowledge_context_and_evidence",
+          "targetDomainRef": "knowledge_context_and_evidence",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "not_applicable_same_domain",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "not_applicable",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "not_applicable",
+          "refs": []
+        },
+        "translation": {
+          "status": "not_applicable",
+          "ownerRef": null
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_same_domain_rule_pending"
+      },
+      {
+        "bindingRef": "binding:domain-pair:knowledge_context_and_evidence:to:work_coordination_and_phase_control",
+        "edgeRefs": ["edge:invalidation:context"],
+        "phase05": {
+          "sourceDomainRef": "knowledge_context_and_evidence",
+          "targetDomainRef": "work_coordination_and_phase_control",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:observability_feedback_and_improvement:to:runtime_state_lifecycle_and_recovery",
+        "edgeRefs": ["edge:hard:observation-to-fact"],
+        "phase05": {
+          "sourceDomainRef": "observability_feedback_and_improvement",
+          "targetDomainRef": "runtime_state_lifecycle_and_recovery",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:quality_gates_evaluation_and_promotion:to:authority_admission_and_assurance",
+        "edgeRefs": ["edge:hard:legacy-validation-to-owner"],
+        "phase05": {
+          "sourceDomainRef": "quality_gates_evaluation_and_promotion",
+          "targetDomainRef": "authority_admission_and_assurance",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:quality_gates_evaluation_and_promotion:to:execution_handoff_synthesis_and_review",
+        "edgeRefs": ["edge:recovery:validation-to-execution"],
+        "phase05": {
+          "sourceDomainRef": "quality_gates_evaluation_and_promotion",
+          "targetDomainRef": "execution_handoff_synthesis_and_review",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:quality_gates_evaluation_and_promotion:to:knowledge_context_and_evidence",
+        "edgeRefs": ["edge:hard:causal-to-narrative"],
+        "phase05": {
+          "sourceDomainRef": "quality_gates_evaluation_and_promotion",
+          "targetDomainRef": "knowledge_context_and_evidence",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:quality_gates_evaluation_and_promotion:to:quality_gates_evaluation_and_promotion",
+        "edgeRefs": [
+          "edge:hard:validation-to-acceptance",
+          "edge:recovery:acceptance-to-validation"
+        ],
+        "phase05": {
+          "sourceDomainRef": "quality_gates_evaluation_and_promotion",
+          "targetDomainRef": "quality_gates_evaluation_and_promotion",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "not_applicable_same_domain",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "not_applicable",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "not_applicable",
+          "refs": []
+        },
+        "translation": {
+          "status": "not_applicable",
+          "ownerRef": null
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_same_domain_rule_pending"
+      },
+      {
+        "bindingRef": "binding:domain-pair:quality_gates_evaluation_and_promotion:to:worktree_source_control_and_delivery",
+        "edgeRefs": ["edge:hard:acceptance-to-delivery"],
+        "phase05": {
+          "sourceDomainRef": "quality_gates_evaluation_and_promotion",
+          "targetDomainRef": "worktree_source_control_and_delivery",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:routing_and_pattern_selection:to:architecture_language_and_boundaries",
+        "edgeRefs": ["edge:hard:architecture-to-domain"],
+        "phase05": {
+          "sourceDomainRef": "routing_and_pattern_selection",
+          "targetDomainRef": "architecture_language_and_boundaries",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:routing_and_pattern_selection:to:routing_and_pattern_selection",
+        "edgeRefs": [
+          "edge:hard:mode-to-architecture",
+          "edge:separate-authority:preliminary-to-effective"
+        ],
+        "phase05": {
+          "sourceDomainRef": "routing_and_pattern_selection",
+          "targetDomainRef": "routing_and_pattern_selection",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "not_applicable_same_domain",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "not_applicable",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "not_applicable",
+          "refs": []
+        },
+        "translation": {
+          "status": "not_applicable",
+          "ownerRef": null
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_same_domain_rule_pending"
+      },
+      {
+        "bindingRef": "binding:domain-pair:runtime_capability_tools_and_environment:to:runtime_capability_tools_and_environment",
+        "edgeRefs": ["edge:invalidation:adapter-capability"],
+        "phase05": {
+          "sourceDomainRef": "runtime_capability_tools_and_environment",
+          "targetDomainRef": "runtime_capability_tools_and_environment",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "not_applicable_same_domain",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "not_applicable",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "not_applicable",
+          "refs": []
+        },
+        "translation": {
+          "status": "not_applicable",
+          "ownerRef": null
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_same_domain_rule_pending"
+      },
+      {
+        "bindingRef": "binding:domain-pair:runtime_capability_tools_and_environment:to:work_coordination_and_phase_control",
+        "edgeRefs": ["edge:hard:capability-to-ready-join", "edge:parallel:capability-phase"],
+        "phase05": {
+          "sourceDomainRef": "runtime_capability_tools_and_environment",
+          "targetDomainRef": "work_coordination_and_phase_control",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:runtime_state_lifecycle_and_recovery:to:knowledge_context_and_evidence",
+        "edgeRefs": ["edge:hard:fact-to-evidence"],
+        "phase05": {
+          "sourceDomainRef": "runtime_state_lifecycle_and_recovery",
+          "targetDomainRef": "knowledge_context_and_evidence",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:runtime_state_lifecycle_and_recovery:to:observability_feedback_and_improvement",
+        "edgeRefs": ["edge:hard:settlement-to-observation"],
+        "phase05": {
+          "sourceDomainRef": "runtime_state_lifecycle_and_recovery",
+          "targetDomainRef": "observability_feedback_and_improvement",
+          "contextMapEdgeRef": "edge-candidate:catalog-012",
+          "relationshipDisposition": "proposed_deferred",
+          "relationshipEvidenceDigest": "sha256:626b2ed4f0ec0cb6fe543918fda3ea9d81778065033cad12e5162cc9c8e3a111"
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "contract_pending",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "contract_pending",
+          "refs": []
+        },
+        "translation": {
+          "status": "pending",
+          "ownerRef": null,
+          "ownerDisposition": "owner_pending"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": ["deferment:edge-catalog-012"],
+        "defermentEvidence": [
+          {
+            "defermentRef": "deferment:edge-catalog-012",
+            "targetRef": "edge-candidate:catalog-012",
+            "status": "proposed_deferment",
+            "aspects": [
+              "consumed_contract",
+              "provided_contract",
+              "rule_mapping",
+              "translation_identity",
+              "translation_owner"
+            ],
+            "policyRef": "deferment-policy:edge-closure",
+            "digest": "sha256:0012381c4c5d1a0d1f7a0a333347d6a62ef4e320b8e9b95717288bd7c31d8944"
+          }
+        ],
+        "disposition": "blocking_accepted_predecessor_deferment"
+      },
+      {
+        "bindingRef": "binding:domain-pair:runtime_state_lifecycle_and_recovery:to:work_coordination_and_phase_control",
+        "edgeRefs": ["edge:invalidation:lifecycle"],
+        "phase05": {
+          "sourceDomainRef": "runtime_state_lifecycle_and_recovery",
+          "targetDomainRef": "work_coordination_and_phase_control",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:runtime_state_lifecycle_and_recovery:to:worktree_source_control_and_delivery",
+        "edgeRefs": ["edge:recovery:settlement-to-delivery"],
+        "phase05": {
+          "sourceDomainRef": "runtime_state_lifecycle_and_recovery",
+          "targetDomainRef": "worktree_source_control_and_delivery",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:work_coordination_and_phase_control:to:agent_responsibility_and_instruction_quality",
+        "edgeRefs": ["edge:hard:ready-input-to-responsibility", "edge:invalidation:assignment"],
+        "phase05": {
+          "sourceDomainRef": "work_coordination_and_phase_control",
+          "targetDomainRef": "agent_responsibility_and_instruction_quality",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:work_coordination_and_phase_control:to:authority_admission_and_assurance",
+        "edgeRefs": ["edge:hard:ready-input-to-authority"],
+        "phase05": {
+          "sourceDomainRef": "work_coordination_and_phase_control",
+          "targetDomainRef": "authority_admission_and_assurance",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:work_coordination_and_phase_control:to:routing_and_pattern_selection",
+        "edgeRefs": ["edge:hard:slice-to-mode"],
+        "phase05": {
+          "sourceDomainRef": "work_coordination_and_phase_control",
+          "targetDomainRef": "routing_and_pattern_selection",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:work_coordination_and_phase_control:to:runtime_capability_tools_and_environment",
+        "edgeRefs": ["edge:hard:ready-input-to-capability"],
+        "phase05": {
+          "sourceDomainRef": "work_coordination_and_phase_control",
+          "targetDomainRef": "runtime_capability_tools_and_environment",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:work_coordination_and_phase_control:to:work_coordination_and_phase_control",
+        "edgeRefs": [
+          "edge:hard:phase-to-ready-join",
+          "edge:hard:ready-input-to-phase",
+          "edge:invalidation:objective"
+        ],
+        "phase05": {
+          "sourceDomainRef": "work_coordination_and_phase_control",
+          "targetDomainRef": "work_coordination_and_phase_control",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "not_applicable_same_domain",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "not_applicable",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "not_applicable",
+          "refs": []
+        },
+        "translation": {
+          "status": "not_applicable",
+          "ownerRef": null
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_same_domain_rule_pending"
+      },
+      {
+        "bindingRef": "binding:domain-pair:work_coordination_and_phase_control:to:worktree_source_control_and_delivery",
+        "edgeRefs": ["edge:hard:ready-to-preflight"],
+        "phase05": {
+          "sourceDomainRef": "work_coordination_and_phase_control",
+          "targetDomainRef": "worktree_source_control_and_delivery",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:workflow_loop_and_dynamic_composition:to:work_coordination_and_phase_control",
+        "edgeRefs": ["edge:hard:artifact-to-ready-input"],
+        "phase05": {
+          "sourceDomainRef": "workflow_loop_and_dynamic_composition",
+          "targetDomainRef": "work_coordination_and_phase_control",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:worktree_source_control_and_delivery:to:authority_admission_and_assurance",
+        "edgeRefs": ["edge:hard:preflight-to-admission"],
+        "phase05": {
+          "sourceDomainRef": "worktree_source_control_and_delivery",
+          "targetDomainRef": "authority_admission_and_assurance",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:worktree_source_control_and_delivery:to:quality_gates_evaluation_and_promotion",
+        "edgeRefs": ["edge:recovery:delivery-to-validation"],
+        "phase05": {
+          "sourceDomainRef": "worktree_source_control_and_delivery",
+          "targetDomainRef": "quality_gates_evaluation_and_promotion",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:worktree_source_control_and_delivery:to:runtime_state_lifecycle_and_recovery",
+        "edgeRefs": ["edge:hard:delivery-to-settlement"],
+        "phase05": {
+          "sourceDomainRef": "worktree_source_control_and_delivery",
+          "targetDomainRef": "runtime_state_lifecycle_and_recovery",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "missing_context_map_contract",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "missing_context_map_contract",
+          "refs": []
+        },
+        "translation": {
+          "status": "missing_context_map_contract",
+          "ownerRef": null,
+          "ownerDisposition": "missing_context_map_contract"
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_missing_context_map_contract"
+      },
+      {
+        "bindingRef": "binding:domain-pair:worktree_source_control_and_delivery:to:worktree_source_control_and_delivery",
+        "edgeRefs": ["edge:invalidation:head-tree"],
+        "phase05": {
+          "sourceDomainRef": "worktree_source_control_and_delivery",
+          "targetDomainRef": "worktree_source_control_and_delivery",
+          "contextMapEdgeRef": null,
+          "relationshipDisposition": "not_applicable_same_domain",
+          "relationshipEvidenceDigest": null
+        },
+        "phase10": {
+          "ruleRef": null,
+          "ruleDisposition": "operation_edge_rule_pending",
+          "ownerBindingRef": "responsibility:operation-binding",
+          "ownerDisposition": "bound",
+          "ownerRef": "owner:loop-architecture",
+          "ownerBindingContentDigest": "sha256:2a804552cd24a8d83ea486efa1db6388c22e0ecd9dc8835182abd6b000d71905"
+        },
+        "providedContract": {
+          "status": "not_applicable",
+          "refs": []
+        },
+        "consumedContract": {
+          "status": "not_applicable",
+          "refs": []
+        },
+        "translation": {
+          "status": "not_applicable",
+          "ownerRef": null
+        },
+        "sourceEvidenceRef": "phaseBinding.predecessors",
+        "defermentRefs": [],
+        "defermentEvidence": [],
+        "disposition": "blocking_same_domain_rule_pending"
+      }
+    ],
+    "propertySemanticsRef": "artifacts/agent-loop/work/issue-worktree-orchestration/operation-order-lifecycle/vocabularies/property-semantics.json",
+    "propertySemanticsDigest": "sha256:5287dc05fbfb7fc63d67b54a7448dc58d1c74dd305a8a3e40ca6d7909f5432e4"
+  },
+  "operationGraph": {
+    "graphRef": "operation-graph:engineering-operation/v1",
+    "graphRevision": 1,
+    "objectType": "operation_order_graph",
+    "nodeDefinitions": [
+      {
+        "nodeId": "node:acceptance:owner-decision",
+        "stage": "acceptance",
+        "domainId": "quality_gates_evaluation_and_promotion",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:admission:instruction",
+        "stage": "admission",
+        "domainId": "authority_admission_and_assurance",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:architecture:workflow-agent",
+        "stage": "architecture",
+        "domainId": "routing_and_pattern_selection",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:artifact:reusable-resolution",
+        "stage": "artifact_resolution",
+        "domainId": "workflow_loop_and_dynamic_composition",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:causal:evidence-assessment",
+        "stage": "causal_assessment",
+        "domainId": "quality_gates_evaluation_and_promotion",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:delivery:integration",
+        "stage": "delivery",
+        "domainId": "worktree_source_control_and_delivery",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:domain:contract-closure",
+        "stage": "domain_closure",
+        "domainId": "architecture_language_and_boundaries",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:evidence:immutable",
+        "stage": "investigation",
+        "domainId": "knowledge_context_and_evidence",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:execution:materialization",
+        "stage": "execution",
+        "domainId": "execution_handoff_synthesis_and_review",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:fact:canonical-runtime",
+        "stage": "investigation",
+        "domainId": "runtime_state_lifecycle_and_recovery",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:intake:current-facts",
+        "stage": "intake",
+        "domainId": "architecture_language_and_boundaries",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:knowledge:optional-promotion",
+        "stage": "knowledge_promotion",
+        "domainId": "knowledge_context_and_evidence",
+        "decisionSemantics": "preliminary",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:legacy:consumers-cut-over",
+        "stage": "deprecated_root",
+        "domainId": "artifact_memory_privacy_and_retention",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:legacy:destination-materialized",
+        "stage": "deprecated_root",
+        "domainId": "artifact_memory_privacy_and_retention",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:legacy:no-recreation-enforced",
+        "stage": "deprecated_root",
+        "domainId": "artifact_memory_privacy_and_retention",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:legacy:owner-accepted",
+        "stage": "deprecated_root",
+        "domainId": "authority_admission_and_assurance",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:legacy:relocation-validated",
+        "stage": "deprecated_root",
+        "domainId": "quality_gates_evaluation_and_promotion",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:legacy:root-deleted",
+        "stage": "deprecated_root",
+        "domainId": "artifact_memory_privacy_and_retention",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:legacy:source-digest-preserved",
+        "stage": "deprecated_root",
+        "domainId": "artifact_memory_privacy_and_retention",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:narrative:topic-update",
+        "stage": "narrative",
+        "domainId": "knowledge_context_and_evidence",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:observation:joined-outcome",
+        "stage": "observation",
+        "domainId": "observability_feedback_and_improvement",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:preflight:worktree-tool",
+        "stage": "preflight",
+        "domainId": "worktree_source_control_and_delivery",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:readiness:capability",
+        "stage": "readiness",
+        "domainId": "runtime_capability_tools_and_environment",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:readiness:effect-authority",
+        "stage": "readiness",
+        "domainId": "authority_admission_and_assurance",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:readiness:exact-join",
+        "stage": "readiness_join",
+        "domainId": "work_coordination_and_phase_control",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:readiness:inputs-frozen",
+        "stage": "readiness",
+        "domainId": "work_coordination_and_phase_control",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:readiness:phase",
+        "stage": "readiness",
+        "domainId": "work_coordination_and_phase_control",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:readiness:responsibility",
+        "stage": "readiness",
+        "domainId": "agent_responsibility_and_instruction_quality",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:review:publication",
+        "stage": "investigation",
+        "domainId": "execution_handoff_synthesis_and_review",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:routing:effective-six-mode",
+        "stage": "routing",
+        "domainId": "routing_and_pattern_selection",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:routing:preliminary-hypothesis",
+        "stage": "routing",
+        "domainId": "routing_and_pattern_selection",
+        "decisionSemantics": "preliminary",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:scope:bounded-active-slice",
+        "stage": "scope",
+        "domainId": "work_coordination_and_phase_control",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:settlement:resources",
+        "stage": "settlement",
+        "domainId": "runtime_state_lifecycle_and_recovery",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "node:validation:exact-candidate",
+        "stage": "validation",
+        "domainId": "quality_gates_evaluation_and_promotion",
+        "decisionSemantics": "effective",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "trigger:adapter-capability-change",
+        "stage": "change_trigger",
+        "domainId": "runtime_capability_tools_and_environment",
+        "decisionSemantics": "not_applicable",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "trigger:assignment-change",
+        "stage": "change_trigger",
+        "domainId": "work_coordination_and_phase_control",
+        "decisionSemantics": "not_applicable",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "trigger:context-change",
+        "stage": "change_trigger",
+        "domainId": "knowledge_context_and_evidence",
+        "decisionSemantics": "not_applicable",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "trigger:head-tree-change",
+        "stage": "change_trigger",
+        "domainId": "worktree_source_control_and_delivery",
+        "decisionSemantics": "not_applicable",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "trigger:instruction-change",
+        "stage": "change_trigger",
+        "domainId": "agent_responsibility_and_instruction_quality",
+        "decisionSemantics": "not_applicable",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "trigger:lifecycle-change",
+        "stage": "change_trigger",
+        "domainId": "runtime_state_lifecycle_and_recovery",
+        "decisionSemantics": "not_applicable",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "trigger:objective-change",
+        "stage": "change_trigger",
+        "domainId": "work_coordination_and_phase_control",
+        "decisionSemantics": "not_applicable",
+        "authorityEffect": "none"
+      },
+      {
+        "nodeId": "trigger:owner-rule-contract-change",
+        "stage": "change_trigger",
+        "domainId": "architecture_language_and_boundaries",
+        "decisionSemantics": "not_applicable",
+        "authorityEffect": "none"
+      }
+    ],
+    "edges": [
+      {
+        "edgeId": "edge:hard:acceptance-to-delivery",
+        "type": "hard",
+        "from": "node:acceptance:owner-decision",
+        "to": "node:delivery:integration",
+        "bindingRef": "binding:domain-pair:quality_gates_evaluation_and_promotion:to:worktree_source_control_and_delivery",
+        "claimRefs": ["claim:minimum-operation-chain"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:admission-to-execution",
+        "type": "hard",
+        "from": "node:admission:instruction",
+        "to": "node:execution:materialization",
+        "bindingRef": "binding:domain-pair:authority_admission_and_assurance:to:execution_handoff_synthesis_and_review",
+        "claimRefs": ["claim:minimum-operation-chain"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:architecture-to-domain",
+        "type": "hard",
+        "from": "node:architecture:workflow-agent",
+        "to": "node:domain:contract-closure",
+        "bindingRef": "binding:domain-pair:routing_and_pattern_selection:to:architecture_language_and_boundaries",
+        "claimRefs": ["claim:minimum-operation-chain"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:artifact-to-ready-input",
+        "type": "hard",
+        "from": "node:artifact:reusable-resolution",
+        "to": "node:readiness:inputs-frozen",
+        "bindingRef": "binding:domain-pair:workflow_loop_and_dynamic_composition:to:work_coordination_and_phase_control",
+        "claimRefs": ["claim:minimum-operation-chain"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:authority-to-ready-join",
+        "type": "hard",
+        "from": "node:readiness:effect-authority",
+        "to": "node:readiness:exact-join",
+        "bindingRef": "binding:domain-pair:authority_admission_and_assurance:to:work_coordination_and_phase_control",
+        "claimRefs": ["claim:minimum-operation-chain"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:capability-to-ready-join",
+        "type": "hard",
+        "from": "node:readiness:capability",
+        "to": "node:readiness:exact-join",
+        "bindingRef": "binding:domain-pair:runtime_capability_tools_and_environment:to:work_coordination_and_phase_control",
+        "claimRefs": ["claim:minimum-operation-chain"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:causal-to-narrative",
+        "type": "hard",
+        "from": "node:causal:evidence-assessment",
+        "to": "node:narrative:topic-update",
+        "bindingRef": "binding:domain-pair:quality_gates_evaluation_and_promotion:to:knowledge_context_and_evidence",
+        "claimRefs": ["claim:causal-investigation-boundary"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:current-to-slice",
+        "type": "hard",
+        "from": "node:intake:current-facts",
+        "to": "node:scope:bounded-active-slice",
+        "bindingRef": "binding:domain-pair:architecture_language_and_boundaries:to:work_coordination_and_phase_control",
+        "claimRefs": ["claim:minimum-operation-chain"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:delivery-to-settlement",
+        "type": "hard",
+        "from": "node:delivery:integration",
+        "to": "node:settlement:resources",
+        "bindingRef": "binding:domain-pair:worktree_source_control_and_delivery:to:runtime_state_lifecycle_and_recovery",
+        "claimRefs": ["claim:minimum-operation-chain"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:domain-to-artifact",
+        "type": "hard",
+        "from": "node:domain:contract-closure",
+        "to": "node:artifact:reusable-resolution",
+        "bindingRef": "binding:domain-pair:architecture_language_and_boundaries:to:workflow_loop_and_dynamic_composition",
+        "claimRefs": ["claim:minimum-operation-chain"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:evidence-to-review",
+        "type": "hard",
+        "from": "node:evidence:immutable",
+        "to": "node:review:publication",
+        "bindingRef": "binding:domain-pair:knowledge_context_and_evidence:to:execution_handoff_synthesis_and_review",
+        "claimRefs": ["claim:causal-investigation-boundary"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:execution-to-validation",
+        "type": "hard",
+        "from": "node:execution:materialization",
+        "to": "node:validation:exact-candidate",
+        "bindingRef": "binding:domain-pair:execution_handoff_synthesis_and_review:to:quality_gates_evaluation_and_promotion",
+        "claimRefs": ["claim:minimum-operation-chain"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:fact-to-evidence",
+        "type": "hard",
+        "from": "node:fact:canonical-runtime",
+        "to": "node:evidence:immutable",
+        "bindingRef": "binding:domain-pair:runtime_state_lifecycle_and_recovery:to:knowledge_context_and_evidence",
+        "claimRefs": ["claim:causal-investigation-boundary"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:legacy-cutover-to-validation",
+        "type": "hard",
+        "from": "node:legacy:consumers-cut-over",
+        "to": "node:legacy:relocation-validated",
+        "bindingRef": "binding:domain-pair:artifact_memory_privacy_and_retention:to:quality_gates_evaluation_and_promotion",
+        "claimRefs": ["claim:deprecated-root-order"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:legacy-deletion-to-no-recreation",
+        "type": "hard",
+        "from": "node:legacy:root-deleted",
+        "to": "node:legacy:no-recreation-enforced",
+        "bindingRef": "binding:domain-pair:artifact_memory_privacy_and_retention:to:artifact_memory_privacy_and_retention",
+        "claimRefs": ["claim:deprecated-root-order"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:legacy-destination-to-cutover",
+        "type": "hard",
+        "from": "node:legacy:destination-materialized",
+        "to": "node:legacy:consumers-cut-over",
+        "bindingRef": "binding:domain-pair:artifact_memory_privacy_and_retention:to:artifact_memory_privacy_and_retention",
+        "claimRefs": ["claim:deprecated-root-order"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:legacy-digest-to-destination",
+        "type": "hard",
+        "from": "node:legacy:source-digest-preserved",
+        "to": "node:legacy:destination-materialized",
+        "bindingRef": "binding:domain-pair:artifact_memory_privacy_and_retention:to:artifact_memory_privacy_and_retention",
+        "claimRefs": ["claim:deprecated-root-order"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:legacy-owner-to-deletion",
+        "type": "hard",
+        "from": "node:legacy:owner-accepted",
+        "to": "node:legacy:root-deleted",
+        "bindingRef": "binding:domain-pair:authority_admission_and_assurance:to:artifact_memory_privacy_and_retention",
+        "claimRefs": ["claim:deprecated-root-order"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:legacy-validation-to-owner",
+        "type": "hard",
+        "from": "node:legacy:relocation-validated",
+        "to": "node:legacy:owner-accepted",
+        "bindingRef": "binding:domain-pair:quality_gates_evaluation_and_promotion:to:authority_admission_and_assurance",
+        "claimRefs": ["claim:deprecated-root-order"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:mode-to-architecture",
+        "type": "hard",
+        "from": "node:routing:effective-six-mode",
+        "to": "node:architecture:workflow-agent",
+        "bindingRef": "binding:domain-pair:routing_and_pattern_selection:to:routing_and_pattern_selection",
+        "claimRefs": ["claim:minimum-operation-chain"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:observation-to-fact",
+        "type": "hard",
+        "from": "node:observation:joined-outcome",
+        "to": "node:fact:canonical-runtime",
+        "bindingRef": "binding:domain-pair:observability_feedback_and_improvement:to:runtime_state_lifecycle_and_recovery",
+        "claimRefs": ["claim:causal-investigation-boundary"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:phase-to-ready-join",
+        "type": "hard",
+        "from": "node:readiness:phase",
+        "to": "node:readiness:exact-join",
+        "bindingRef": "binding:domain-pair:work_coordination_and_phase_control:to:work_coordination_and_phase_control",
+        "claimRefs": ["claim:minimum-operation-chain"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:preflight-to-admission",
+        "type": "hard",
+        "from": "node:preflight:worktree-tool",
+        "to": "node:admission:instruction",
+        "bindingRef": "binding:domain-pair:worktree_source_control_and_delivery:to:authority_admission_and_assurance",
+        "claimRefs": ["claim:minimum-operation-chain"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:ready-input-to-authority",
+        "type": "hard",
+        "from": "node:readiness:inputs-frozen",
+        "to": "node:readiness:effect-authority",
+        "bindingRef": "binding:domain-pair:work_coordination_and_phase_control:to:authority_admission_and_assurance",
+        "claimRefs": ["claim:minimum-operation-chain"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:ready-input-to-capability",
+        "type": "hard",
+        "from": "node:readiness:inputs-frozen",
+        "to": "node:readiness:capability",
+        "bindingRef": "binding:domain-pair:work_coordination_and_phase_control:to:runtime_capability_tools_and_environment",
+        "claimRefs": ["claim:minimum-operation-chain"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:ready-input-to-phase",
+        "type": "hard",
+        "from": "node:readiness:inputs-frozen",
+        "to": "node:readiness:phase",
+        "bindingRef": "binding:domain-pair:work_coordination_and_phase_control:to:work_coordination_and_phase_control",
+        "claimRefs": ["claim:minimum-operation-chain"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:ready-input-to-responsibility",
+        "type": "hard",
+        "from": "node:readiness:inputs-frozen",
+        "to": "node:readiness:responsibility",
+        "bindingRef": "binding:domain-pair:work_coordination_and_phase_control:to:agent_responsibility_and_instruction_quality",
+        "claimRefs": ["claim:minimum-operation-chain"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:ready-to-preflight",
+        "type": "hard",
+        "from": "node:readiness:exact-join",
+        "to": "node:preflight:worktree-tool",
+        "bindingRef": "binding:domain-pair:work_coordination_and_phase_control:to:worktree_source_control_and_delivery",
+        "claimRefs": ["claim:minimum-operation-chain"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:responsibility-to-ready-join",
+        "type": "hard",
+        "from": "node:readiness:responsibility",
+        "to": "node:readiness:exact-join",
+        "bindingRef": "binding:domain-pair:agent_responsibility_and_instruction_quality:to:work_coordination_and_phase_control",
+        "claimRefs": ["claim:minimum-operation-chain"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:review-to-causal",
+        "type": "hard",
+        "from": "node:review:publication",
+        "to": "node:causal:evidence-assessment",
+        "bindingRef": "binding:domain-pair:execution_handoff_synthesis_and_review:to:quality_gates_evaluation_and_promotion",
+        "claimRefs": ["claim:causal-investigation-boundary"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:settlement-to-observation",
+        "type": "hard",
+        "from": "node:settlement:resources",
+        "to": "node:observation:joined-outcome",
+        "bindingRef": "binding:domain-pair:runtime_state_lifecycle_and_recovery:to:observability_feedback_and_improvement",
+        "claimRefs": ["claim:minimum-operation-chain"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:slice-to-mode",
+        "type": "hard",
+        "from": "node:scope:bounded-active-slice",
+        "to": "node:routing:effective-six-mode",
+        "bindingRef": "binding:domain-pair:work_coordination_and_phase_control:to:routing_and_pattern_selection",
+        "claimRefs": ["claim:minimum-operation-chain"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:hard:validation-to-acceptance",
+        "type": "hard",
+        "from": "node:validation:exact-candidate",
+        "to": "node:acceptance:owner-decision",
+        "bindingRef": "binding:domain-pair:quality_gates_evaluation_and_promotion:to:quality_gates_evaluation_and_promotion",
+        "claimRefs": ["claim:minimum-operation-chain"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:invalidation:adapter-capability",
+        "type": "invalidation",
+        "from": "trigger:adapter-capability-change",
+        "to": "node:readiness:capability",
+        "bindingRef": "binding:domain-pair:runtime_capability_tools_and_environment:to:runtime_capability_tools_and_environment",
+        "claimRefs": ["claim:recovery-and-reassessment"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:invalidation:assignment",
+        "type": "invalidation",
+        "from": "trigger:assignment-change",
+        "to": "node:readiness:responsibility",
+        "bindingRef": "binding:domain-pair:work_coordination_and_phase_control:to:agent_responsibility_and_instruction_quality",
+        "claimRefs": ["claim:recovery-and-reassessment"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:invalidation:context",
+        "type": "invalidation",
+        "from": "trigger:context-change",
+        "to": "node:scope:bounded-active-slice",
+        "bindingRef": "binding:domain-pair:knowledge_context_and_evidence:to:work_coordination_and_phase_control",
+        "claimRefs": ["claim:recovery-and-reassessment"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:invalidation:head-tree",
+        "type": "invalidation",
+        "from": "trigger:head-tree-change",
+        "to": "node:preflight:worktree-tool",
+        "bindingRef": "binding:domain-pair:worktree_source_control_and_delivery:to:worktree_source_control_and_delivery",
+        "claimRefs": ["claim:recovery-and-reassessment"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:invalidation:instruction",
+        "type": "invalidation",
+        "from": "trigger:instruction-change",
+        "to": "node:admission:instruction",
+        "bindingRef": "binding:domain-pair:agent_responsibility_and_instruction_quality:to:authority_admission_and_assurance",
+        "claimRefs": ["claim:recovery-and-reassessment"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:invalidation:lifecycle",
+        "type": "invalidation",
+        "from": "trigger:lifecycle-change",
+        "to": "node:readiness:exact-join",
+        "bindingRef": "binding:domain-pair:runtime_state_lifecycle_and_recovery:to:work_coordination_and_phase_control",
+        "claimRefs": ["claim:recovery-and-reassessment"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:invalidation:objective",
+        "type": "invalidation",
+        "from": "trigger:objective-change",
+        "to": "node:scope:bounded-active-slice",
+        "bindingRef": "binding:domain-pair:work_coordination_and_phase_control:to:work_coordination_and_phase_control",
+        "claimRefs": ["claim:recovery-and-reassessment"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:invalidation:owner-rule-contract",
+        "type": "invalidation",
+        "from": "trigger:owner-rule-contract-change",
+        "to": "node:domain:contract-closure",
+        "bindingRef": "binding:domain-pair:architecture_language_and_boundaries:to:architecture_language_and_boundaries",
+        "claimRefs": ["claim:recovery-and-reassessment"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:optional:facts-to-preliminary",
+        "type": "optional",
+        "from": "node:intake:current-facts",
+        "to": "node:routing:preliminary-hypothesis",
+        "bindingRef": "binding:domain-pair:architecture_language_and_boundaries:to:routing_and_pattern_selection",
+        "claimRefs": ["claim:preliminary-not-effective"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:optional:narrative-to-knowledge",
+        "type": "optional",
+        "from": "node:narrative:topic-update",
+        "to": "node:knowledge:optional-promotion",
+        "bindingRef": "binding:domain-pair:knowledge_context_and_evidence:to:knowledge_context_and_evidence",
+        "claimRefs": ["claim:causal-investigation-boundary"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:parallel:capability-phase",
+        "type": "parallel_safe",
+        "from": "node:readiness:capability",
+        "to": "node:readiness:phase",
+        "bindingRef": "binding:domain-pair:runtime_capability_tools_and_environment:to:work_coordination_and_phase_control",
+        "claimRefs": ["claim:readiness-parallel-safe"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:parallel:effect-authority-phase",
+        "type": "parallel_safe",
+        "from": "node:readiness:effect-authority",
+        "to": "node:readiness:phase",
+        "bindingRef": "binding:domain-pair:authority_admission_and_assurance:to:work_coordination_and_phase_control",
+        "claimRefs": ["claim:readiness-parallel-safe"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:parallel:responsibility-capability",
+        "type": "parallel_safe",
+        "from": "node:readiness:responsibility",
+        "to": "node:readiness:capability",
+        "bindingRef": "binding:domain-pair:agent_responsibility_and_instruction_quality:to:runtime_capability_tools_and_environment",
+        "claimRefs": ["claim:readiness-parallel-safe"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:parallel:responsibility-effect-authority",
+        "type": "parallel_safe",
+        "from": "node:readiness:responsibility",
+        "to": "node:readiness:effect-authority",
+        "bindingRef": "binding:domain-pair:agent_responsibility_and_instruction_quality:to:authority_admission_and_assurance",
+        "claimRefs": ["claim:readiness-parallel-safe"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:recovery:acceptance-to-validation",
+        "type": "recovery",
+        "from": "node:acceptance:owner-decision",
+        "to": "node:validation:exact-candidate",
+        "bindingRef": "binding:domain-pair:quality_gates_evaluation_and_promotion:to:quality_gates_evaluation_and_promotion",
+        "claimRefs": ["claim:recovery-and-reassessment"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:recovery:delivery-to-validation",
+        "type": "recovery",
+        "from": "node:delivery:integration",
+        "to": "node:validation:exact-candidate",
+        "bindingRef": "binding:domain-pair:worktree_source_control_and_delivery:to:quality_gates_evaluation_and_promotion",
+        "claimRefs": ["claim:recovery-and-reassessment"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:recovery:settlement-to-delivery",
+        "type": "recovery",
+        "from": "node:settlement:resources",
+        "to": "node:delivery:integration",
+        "bindingRef": "binding:domain-pair:runtime_state_lifecycle_and_recovery:to:worktree_source_control_and_delivery",
+        "claimRefs": ["claim:recovery-and-reassessment"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:recovery:validation-to-execution",
+        "type": "recovery",
+        "from": "node:validation:exact-candidate",
+        "to": "node:execution:materialization",
+        "bindingRef": "binding:domain-pair:quality_gates_evaluation_and_promotion:to:execution_handoff_synthesis_and_review",
+        "claimRefs": ["claim:recovery-and-reassessment"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:separate-authority:completion-to-settlement",
+        "type": "separate_authority",
+        "from": "node:execution:materialization",
+        "to": "node:settlement:resources",
+        "bindingRef": "binding:domain-pair:execution_handoff_synthesis_and_review:to:runtime_state_lifecycle_and_recovery",
+        "claimRefs": ["claim:separate-authority"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:separate-authority:preliminary-to-effective",
+        "type": "separate_authority",
+        "from": "node:routing:preliminary-hypothesis",
+        "to": "node:routing:effective-six-mode",
+        "bindingRef": "binding:domain-pair:routing_and_pattern_selection:to:routing_and_pattern_selection",
+        "claimRefs": ["claim:preliminary-not-effective"],
+        "authorityEffect": "none"
+      },
+      {
+        "edgeId": "edge:separate-authority:review-to-acceptance",
+        "type": "separate_authority",
+        "from": "node:review:publication",
+        "to": "node:acceptance:owner-decision",
+        "bindingRef": "binding:domain-pair:execution_handoff_synthesis_and_review:to:quality_gates_evaluation_and_promotion",
+        "claimRefs": ["claim:separate-authority"],
+        "authorityEffect": "none"
+      }
+    ],
+    "edgeTypeVocabulary": [
+      "hard",
+      "optional",
+      "parallel_safe",
+      "recovery",
+      "invalidation",
+      "separate_authority"
+    ],
+    "sourceClaims": [
+      {
+        "claimId": "claim:minimum-operation-chain",
+        "statement": "Phase 20 execution contract items 11-13",
+        "exclusion": null,
+        "edgeRefs": [
+          "edge:hard:acceptance-to-delivery",
+          "edge:hard:admission-to-execution",
+          "edge:hard:architecture-to-domain",
+          "edge:hard:artifact-to-ready-input",
+          "edge:hard:authority-to-ready-join",
+          "edge:hard:capability-to-ready-join",
+          "edge:hard:current-to-slice",
+          "edge:hard:delivery-to-settlement",
+          "edge:hard:domain-to-artifact",
+          "edge:hard:execution-to-validation",
+          "edge:hard:mode-to-architecture",
+          "edge:hard:phase-to-ready-join",
+          "edge:hard:preflight-to-admission",
+          "edge:hard:ready-input-to-authority",
+          "edge:hard:ready-input-to-capability",
+          "edge:hard:ready-input-to-phase",
+          "edge:hard:ready-input-to-responsibility",
+          "edge:hard:ready-to-preflight",
+          "edge:hard:responsibility-to-ready-join",
+          "edge:hard:settlement-to-observation",
+          "edge:hard:slice-to-mode",
+          "edge:hard:validation-to-acceptance"
+        ]
+      },
+      {
+        "claimId": "claim:preliminary-not-effective",
+        "statement": "Phase 20 execution contract item 4",
+        "exclusion": null,
+        "edgeRefs": [
+          "edge:optional:facts-to-preliminary",
+          "edge:separate-authority:preliminary-to-effective"
+        ]
+      },
+      {
+        "claimId": "claim:readiness-parallel-safe",
+        "statement": "Phase 20 execution contract item 14",
+        "exclusion": null,
+        "edgeRefs": [
+          "edge:parallel:capability-phase",
+          "edge:parallel:effect-authority-phase",
+          "edge:parallel:responsibility-capability",
+          "edge:parallel:responsibility-effect-authority"
+        ]
+      },
+      {
+        "claimId": "claim:recovery-and-reassessment",
+        "statement": "Phase 20 execution contract items 5 and 14",
+        "exclusion": null,
+        "edgeRefs": [
+          "edge:invalidation:adapter-capability",
+          "edge:invalidation:assignment",
+          "edge:invalidation:context",
+          "edge:invalidation:head-tree",
+          "edge:invalidation:instruction",
+          "edge:invalidation:lifecycle",
+          "edge:invalidation:objective",
+          "edge:invalidation:owner-rule-contract",
+          "edge:recovery:acceptance-to-validation",
+          "edge:recovery:delivery-to-validation",
+          "edge:recovery:settlement-to-delivery",
+          "edge:recovery:validation-to-execution"
+        ]
+      },
+      {
+        "claimId": "claim:causal-investigation-boundary",
+        "statement": "Phase 20 execution contract items 7-8",
+        "exclusion": null,
+        "edgeRefs": [
+          "edge:hard:causal-to-narrative",
+          "edge:hard:evidence-to-review",
+          "edge:hard:fact-to-evidence",
+          "edge:hard:observation-to-fact",
+          "edge:hard:review-to-causal",
+          "edge:optional:narrative-to-knowledge"
+        ]
+      },
+      {
+        "claimId": "claim:deprecated-root-order",
+        "statement": "Phase 20 execution contract item 9",
+        "exclusion": null,
+        "edgeRefs": [
+          "edge:hard:legacy-cutover-to-validation",
+          "edge:hard:legacy-deletion-to-no-recreation",
+          "edge:hard:legacy-destination-to-cutover",
+          "edge:hard:legacy-digest-to-destination",
+          "edge:hard:legacy-owner-to-deletion",
+          "edge:hard:legacy-validation-to-owner"
+        ]
+      },
+      {
+        "claimId": "claim:separate-authority",
+        "statement": "Phase 20 completion contract authority boundary",
+        "exclusion": null,
+        "edgeRefs": [
+          "edge:separate-authority:completion-to-settlement",
+          "edge:separate-authority:review-to-acceptance"
+        ]
+      }
+    ]
+  },
+  "topologyProjection": {
+    "projectionKind": "deterministic_hard_edge_topology",
+    "hardEdgeTypes": ["hard"],
+    "requiredHardEdgeRefs": [
+      "edge:hard:acceptance-to-delivery",
+      "edge:hard:admission-to-execution",
+      "edge:hard:architecture-to-domain",
+      "edge:hard:artifact-to-ready-input",
+      "edge:hard:authority-to-ready-join",
+      "edge:hard:capability-to-ready-join",
+      "edge:hard:causal-to-narrative",
+      "edge:hard:current-to-slice",
+      "edge:hard:delivery-to-settlement",
+      "edge:hard:domain-to-artifact",
+      "edge:hard:evidence-to-review",
+      "edge:hard:execution-to-validation",
+      "edge:hard:fact-to-evidence",
+      "edge:hard:legacy-cutover-to-validation",
+      "edge:hard:legacy-deletion-to-no-recreation",
+      "edge:hard:legacy-destination-to-cutover",
+      "edge:hard:legacy-digest-to-destination",
+      "edge:hard:legacy-owner-to-deletion",
+      "edge:hard:legacy-validation-to-owner",
+      "edge:hard:mode-to-architecture",
+      "edge:hard:observation-to-fact",
+      "edge:hard:phase-to-ready-join",
+      "edge:hard:preflight-to-admission",
+      "edge:hard:ready-input-to-authority",
+      "edge:hard:ready-input-to-capability",
+      "edge:hard:ready-input-to-phase",
+      "edge:hard:ready-input-to-responsibility",
+      "edge:hard:ready-to-preflight",
+      "edge:hard:responsibility-to-ready-join",
+      "edge:hard:review-to-causal",
+      "edge:hard:settlement-to-observation",
+      "edge:hard:slice-to-mode",
+      "edge:hard:validation-to-acceptance"
+    ],
+    "protectedMainChainNodeRefs": [
+      "node:intake:current-facts",
+      "node:scope:bounded-active-slice",
+      "node:routing:effective-six-mode",
+      "node:architecture:workflow-agent",
+      "node:domain:contract-closure",
+      "node:artifact:reusable-resolution",
+      "node:readiness:inputs-frozen",
+      "node:readiness:exact-join",
+      "node:preflight:worktree-tool",
+      "node:admission:instruction",
+      "node:execution:materialization",
+      "node:validation:exact-candidate",
+      "node:acceptance:owner-decision",
+      "node:delivery:integration",
+      "node:settlement:resources",
+      "node:observation:joined-outcome"
+    ],
+    "readinessFanIn": {
+      "sourceNodeRef": "node:readiness:inputs-frozen",
+      "gateNodeRefs": [
+        "node:readiness:capability",
+        "node:readiness:effect-authority",
+        "node:readiness:phase",
+        "node:readiness:responsibility"
+      ],
+      "joinNodeRef": "node:readiness:exact-join",
+      "semantics": "all_required_gates_must_reach_exact_join"
+    },
+    "separatelyOwnedGateNodeRefs": [
+      "node:readiness:responsibility",
+      "node:readiness:capability",
+      "node:readiness:effect-authority",
+      "node:readiness:phase",
+      "node:preflight:worktree-tool",
+      "node:admission:instruction",
+      "node:validation:exact-candidate",
+      "node:acceptance:owner-decision",
+      "node:delivery:integration",
+      "node:settlement:resources"
+    ],
+    "topologicalOrder": [
+      "node:intake:current-facts",
+      "node:knowledge:optional-promotion",
+      "node:legacy:source-digest-preserved",
+      "node:legacy:destination-materialized",
+      "node:legacy:consumers-cut-over",
+      "node:legacy:relocation-validated",
+      "node:legacy:owner-accepted",
+      "node:legacy:root-deleted",
+      "node:legacy:no-recreation-enforced",
+      "node:routing:preliminary-hypothesis",
+      "node:scope:bounded-active-slice",
+      "node:routing:effective-six-mode",
+      "node:architecture:workflow-agent",
+      "node:domain:contract-closure",
+      "node:artifact:reusable-resolution",
+      "node:readiness:inputs-frozen",
+      "node:readiness:capability",
+      "node:readiness:effect-authority",
+      "node:readiness:phase",
+      "node:readiness:responsibility",
+      "node:readiness:exact-join",
+      "node:preflight:worktree-tool",
+      "node:admission:instruction",
+      "node:execution:materialization",
+      "node:validation:exact-candidate",
+      "node:acceptance:owner-decision",
+      "node:delivery:integration",
+      "node:settlement:resources",
+      "node:observation:joined-outcome",
+      "node:fact:canonical-runtime",
+      "node:evidence:immutable",
+      "node:review:publication",
+      "node:causal:evidence-assessment",
+      "node:narrative:topic-update"
+    ],
+    "rootNodeRefs": [
+      "node:intake:current-facts",
+      "node:knowledge:optional-promotion",
+      "node:legacy:source-digest-preserved",
+      "node:routing:preliminary-hypothesis"
+    ],
+    "forwardAdjacency": {
+      "materialization": "on_demand",
+      "digest": "sha256:bd7d46f3a1f1eb8c13bffb65f4010dfa97b1355e1259da40d2b967ee482e878e"
+    },
+    "reverseAdjacency": {
+      "materialization": "on_demand",
+      "digest": "sha256:b2e2d620c3590da532fb926c0ca09d9f96d9d7d353a1ec5e9865a4d48925a3e2"
+    },
+    "nodeVisits": 34,
+    "edgeVisits": 33,
+    "cycleDetected": false
+  },
+  "invalidation": {
+    "algorithm": "minimum-hard-forward-semantic-closure/v2",
+    "cacheKeyInputs": [
+      "graph-schema-digest",
+      "owner-rule-digest",
+      "source-digests",
+      "lifecycle-digest"
+    ],
+    "missingInputDisposition": "full_validation_or_unavailable",
+    "triggers": [
+      {
+        "triggerRef": "trigger:adapter-capability-change",
+        "seedRefs": ["node:readiness:capability"],
+        "affectedNodeRefs": [
+          "node:acceptance:owner-decision",
+          "node:admission:instruction",
+          "node:causal:evidence-assessment",
+          "node:delivery:integration",
+          "node:evidence:immutable",
+          "node:execution:materialization",
+          "node:fact:canonical-runtime",
+          "node:narrative:topic-update",
+          "node:observation:joined-outcome",
+          "node:preflight:worktree-tool",
+          "node:readiness:capability",
+          "node:readiness:exact-join",
+          "node:review:publication",
+          "node:settlement:resources",
+          "node:validation:exact-candidate"
+        ],
+        "affectedSubgraphDigest": "sha256:8cc073c88b58f066034ec1128473a69dbff340e1181f684b44bc9d800d94ec26",
+        "nodeVisits": 15,
+        "edgeVisits": 14,
+        "oracleEquivalent": true,
+        "semanticOracle": {
+          "affectedEdgeCount": 22,
+          "affectedEdgeDigest": "sha256:8ea3875ed87e7f591c7505cefdc092dc344ecfd0cec8dafacb2f6b122611d710",
+          "findingCategoryCounts": {
+            "cycle": 0,
+            "reachability": 0,
+            "owner": 18,
+            "mapping": 0
+          },
+          "changeScoped": {
+            "nodeVisits": 15,
+            "edgeVisits": 14,
+            "findingCount": 18,
+            "orderedFindingDigest": "sha256:8a9c00454b34934c58d873fa0fd18dc0998ad11153e812dffddbee4061279828"
+          },
+          "fullOracle": {
+            "nodeVisits": 15,
+            "edgeVisits": 297,
+            "findingCount": 18,
+            "orderedFindingDigest": "sha256:8a9c00454b34934c58d873fa0fd18dc0998ad11153e812dffddbee4061279828"
+          },
+          "semanticEquivalent": true,
+          "stableOrder": true
+        }
+      },
+      {
+        "triggerRef": "trigger:assignment-change",
+        "seedRefs": ["node:readiness:responsibility"],
+        "affectedNodeRefs": [
+          "node:acceptance:owner-decision",
+          "node:admission:instruction",
+          "node:causal:evidence-assessment",
+          "node:delivery:integration",
+          "node:evidence:immutable",
+          "node:execution:materialization",
+          "node:fact:canonical-runtime",
+          "node:narrative:topic-update",
+          "node:observation:joined-outcome",
+          "node:preflight:worktree-tool",
+          "node:readiness:exact-join",
+          "node:readiness:responsibility",
+          "node:review:publication",
+          "node:settlement:resources",
+          "node:validation:exact-candidate"
+        ],
+        "affectedSubgraphDigest": "sha256:7a6027dd84e4c2bac5e89a8335992899374d72a7242ff1cbba7b1a507badc15a",
+        "nodeVisits": 15,
+        "edgeVisits": 14,
+        "oracleEquivalent": true,
+        "semanticOracle": {
+          "affectedEdgeCount": 23,
+          "affectedEdgeDigest": "sha256:cc16a6e25223f6821b04d74b1a03ff957a8454f13a8528114766ece0ce46a465",
+          "findingCategoryCounts": {
+            "cycle": 0,
+            "reachability": 0,
+            "owner": 20,
+            "mapping": 0
+          },
+          "changeScoped": {
+            "nodeVisits": 15,
+            "edgeVisits": 14,
+            "findingCount": 20,
+            "orderedFindingDigest": "sha256:422f2fee44b1fd7709694e107e7bbd5afc9e96233d948e791cb449c046fc01b1"
+          },
+          "fullOracle": {
+            "nodeVisits": 15,
+            "edgeVisits": 330,
+            "findingCount": 20,
+            "orderedFindingDigest": "sha256:422f2fee44b1fd7709694e107e7bbd5afc9e96233d948e791cb449c046fc01b1"
+          },
+          "semanticEquivalent": true,
+          "stableOrder": true
+        }
+      },
+      {
+        "triggerRef": "trigger:context-change",
+        "seedRefs": ["node:scope:bounded-active-slice"],
+        "affectedNodeRefs": [
+          "node:acceptance:owner-decision",
+          "node:admission:instruction",
+          "node:architecture:workflow-agent",
+          "node:artifact:reusable-resolution",
+          "node:causal:evidence-assessment",
+          "node:delivery:integration",
+          "node:domain:contract-closure",
+          "node:evidence:immutable",
+          "node:execution:materialization",
+          "node:fact:canonical-runtime",
+          "node:narrative:topic-update",
+          "node:observation:joined-outcome",
+          "node:preflight:worktree-tool",
+          "node:readiness:capability",
+          "node:readiness:effect-authority",
+          "node:readiness:exact-join",
+          "node:readiness:inputs-frozen",
+          "node:readiness:phase",
+          "node:readiness:responsibility",
+          "node:review:publication",
+          "node:routing:effective-six-mode",
+          "node:scope:bounded-active-slice",
+          "node:settlement:resources",
+          "node:validation:exact-candidate"
+        ],
+        "affectedSubgraphDigest": "sha256:0a0d2734607886d936accb7f65f1c9f98413302cf9e0407a37bf2afe519a6812",
+        "nodeVisits": 24,
+        "edgeVisits": 26,
+        "oracleEquivalent": true,
+        "semanticOracle": {
+          "affectedEdgeCount": 37,
+          "affectedEdgeDigest": "sha256:66919a59114f0aa6bc7480144364dc58478eda698754d4e5e90c8c065892f07f",
+          "findingCategoryCounts": {
+            "cycle": 0,
+            "reachability": 0,
+            "owner": 31,
+            "mapping": 0
+          },
+          "changeScoped": {
+            "nodeVisits": 24,
+            "edgeVisits": 26,
+            "findingCount": 31,
+            "orderedFindingDigest": "sha256:6aa24132678cbd96cf8d4382c666d076eb1c169f2776b0dffdc10eaf4e61410b"
+          },
+          "fullOracle": {
+            "nodeVisits": 24,
+            "edgeVisits": 429,
+            "findingCount": 31,
+            "orderedFindingDigest": "sha256:6aa24132678cbd96cf8d4382c666d076eb1c169f2776b0dffdc10eaf4e61410b"
+          },
+          "semanticEquivalent": true,
+          "stableOrder": true
+        }
+      },
+      {
+        "triggerRef": "trigger:head-tree-change",
+        "seedRefs": ["node:preflight:worktree-tool"],
+        "affectedNodeRefs": [
+          "node:acceptance:owner-decision",
+          "node:admission:instruction",
+          "node:causal:evidence-assessment",
+          "node:delivery:integration",
+          "node:evidence:immutable",
+          "node:execution:materialization",
+          "node:fact:canonical-runtime",
+          "node:narrative:topic-update",
+          "node:observation:joined-outcome",
+          "node:preflight:worktree-tool",
+          "node:review:publication",
+          "node:settlement:resources",
+          "node:validation:exact-candidate"
+        ],
+        "affectedSubgraphDigest": "sha256:85594c736105b089c2c3202223662eadb2adbe9201abb759d1537a79bf496943",
+        "nodeVisits": 13,
+        "edgeVisits": 12,
+        "oracleEquivalent": true,
+        "semanticOracle": {
+          "affectedEdgeCount": 19,
+          "affectedEdgeDigest": "sha256:8eacaa1c72ee46d29f7f5208f89dd5f773952b18e49b856eeea77b15c89bbfa6",
+          "findingCategoryCounts": {
+            "cycle": 0,
+            "reachability": 0,
+            "owner": 16,
+            "mapping": 0
+          },
+          "changeScoped": {
+            "nodeVisits": 13,
+            "edgeVisits": 12,
+            "findingCount": 16,
+            "orderedFindingDigest": "sha256:a0a509cc092f819e8821f9bd452d15be2ac04ed9b134b11eab0b38542b383bfc"
+          },
+          "fullOracle": {
+            "nodeVisits": 13,
+            "edgeVisits": 264,
+            "findingCount": 16,
+            "orderedFindingDigest": "sha256:a0a509cc092f819e8821f9bd452d15be2ac04ed9b134b11eab0b38542b383bfc"
+          },
+          "semanticEquivalent": true,
+          "stableOrder": true
+        }
+      },
+      {
+        "triggerRef": "trigger:instruction-change",
+        "seedRefs": ["node:admission:instruction"],
+        "affectedNodeRefs": [
+          "node:acceptance:owner-decision",
+          "node:admission:instruction",
+          "node:causal:evidence-assessment",
+          "node:delivery:integration",
+          "node:evidence:immutable",
+          "node:execution:materialization",
+          "node:fact:canonical-runtime",
+          "node:narrative:topic-update",
+          "node:observation:joined-outcome",
+          "node:review:publication",
+          "node:settlement:resources",
+          "node:validation:exact-candidate"
+        ],
+        "affectedSubgraphDigest": "sha256:2781017cf1990956a4ad5c776c7aed2ec5f7a1d60bd080ab430143f196f87237",
+        "nodeVisits": 12,
+        "edgeVisits": 11,
+        "oracleEquivalent": true,
+        "semanticOracle": {
+          "affectedEdgeCount": 18,
+          "affectedEdgeDigest": "sha256:7196172475cc407a180839f4bf2286bb833e8ba54207b22a47470a81b7843bc1",
+          "findingCategoryCounts": {
+            "cycle": 0,
+            "reachability": 0,
+            "owner": 15,
+            "mapping": 0
+          },
+          "changeScoped": {
+            "nodeVisits": 12,
+            "edgeVisits": 11,
+            "findingCount": 15,
+            "orderedFindingDigest": "sha256:f58d9dc8f1250dd291b600179ff9462882cb86a0202c609addf14e30f9a665ba"
+          },
+          "fullOracle": {
+            "nodeVisits": 12,
+            "edgeVisits": 231,
+            "findingCount": 15,
+            "orderedFindingDigest": "sha256:f58d9dc8f1250dd291b600179ff9462882cb86a0202c609addf14e30f9a665ba"
+          },
+          "semanticEquivalent": true,
+          "stableOrder": true
+        }
+      },
+      {
+        "triggerRef": "trigger:lifecycle-change",
+        "seedRefs": ["node:readiness:exact-join"],
+        "affectedNodeRefs": [
+          "node:acceptance:owner-decision",
+          "node:admission:instruction",
+          "node:causal:evidence-assessment",
+          "node:delivery:integration",
+          "node:evidence:immutable",
+          "node:execution:materialization",
+          "node:fact:canonical-runtime",
+          "node:narrative:topic-update",
+          "node:observation:joined-outcome",
+          "node:preflight:worktree-tool",
+          "node:readiness:exact-join",
+          "node:review:publication",
+          "node:settlement:resources",
+          "node:validation:exact-candidate"
+        ],
+        "affectedSubgraphDigest": "sha256:3e858f610922cdf6360db82f995ac99620fd251e3a07e0e47b51afab42909b60",
+        "nodeVisits": 14,
+        "edgeVisits": 13,
+        "oracleEquivalent": true,
+        "semanticOracle": {
+          "affectedEdgeCount": 20,
+          "affectedEdgeDigest": "sha256:ccd4ff24937155c43e9752f0c09587b03486ca9acdfd6df194a31f9475948509",
+          "findingCategoryCounts": {
+            "cycle": 0,
+            "reachability": 0,
+            "owner": 17,
+            "mapping": 0
+          },
+          "changeScoped": {
+            "nodeVisits": 14,
+            "edgeVisits": 13,
+            "findingCount": 17,
+            "orderedFindingDigest": "sha256:a7fc53ceba5a1ba9f5b8b219a543d86c3b629d8631f28c1db55784e675e04360"
+          },
+          "fullOracle": {
+            "nodeVisits": 14,
+            "edgeVisits": 297,
+            "findingCount": 17,
+            "orderedFindingDigest": "sha256:a7fc53ceba5a1ba9f5b8b219a543d86c3b629d8631f28c1db55784e675e04360"
+          },
+          "semanticEquivalent": true,
+          "stableOrder": true
+        }
+      },
+      {
+        "triggerRef": "trigger:objective-change",
+        "seedRefs": ["node:scope:bounded-active-slice"],
+        "affectedNodeRefs": [
+          "node:acceptance:owner-decision",
+          "node:admission:instruction",
+          "node:architecture:workflow-agent",
+          "node:artifact:reusable-resolution",
+          "node:causal:evidence-assessment",
+          "node:delivery:integration",
+          "node:domain:contract-closure",
+          "node:evidence:immutable",
+          "node:execution:materialization",
+          "node:fact:canonical-runtime",
+          "node:narrative:topic-update",
+          "node:observation:joined-outcome",
+          "node:preflight:worktree-tool",
+          "node:readiness:capability",
+          "node:readiness:effect-authority",
+          "node:readiness:exact-join",
+          "node:readiness:inputs-frozen",
+          "node:readiness:phase",
+          "node:readiness:responsibility",
+          "node:review:publication",
+          "node:routing:effective-six-mode",
+          "node:scope:bounded-active-slice",
+          "node:settlement:resources",
+          "node:validation:exact-candidate"
+        ],
+        "affectedSubgraphDigest": "sha256:0a0d2734607886d936accb7f65f1c9f98413302cf9e0407a37bf2afe519a6812",
+        "nodeVisits": 24,
+        "edgeVisits": 26,
+        "oracleEquivalent": true,
+        "semanticOracle": {
+          "affectedEdgeCount": 37,
+          "affectedEdgeDigest": "sha256:66919a59114f0aa6bc7480144364dc58478eda698754d4e5e90c8c065892f07f",
+          "findingCategoryCounts": {
+            "cycle": 0,
+            "reachability": 0,
+            "owner": 31,
+            "mapping": 0
+          },
+          "changeScoped": {
+            "nodeVisits": 24,
+            "edgeVisits": 26,
+            "findingCount": 31,
+            "orderedFindingDigest": "sha256:6aa24132678cbd96cf8d4382c666d076eb1c169f2776b0dffdc10eaf4e61410b"
+          },
+          "fullOracle": {
+            "nodeVisits": 24,
+            "edgeVisits": 429,
+            "findingCount": 31,
+            "orderedFindingDigest": "sha256:6aa24132678cbd96cf8d4382c666d076eb1c169f2776b0dffdc10eaf4e61410b"
+          },
+          "semanticEquivalent": true,
+          "stableOrder": true
+        }
+      },
+      {
+        "triggerRef": "trigger:owner-rule-contract-change",
+        "seedRefs": ["node:domain:contract-closure"],
+        "affectedNodeRefs": [
+          "node:acceptance:owner-decision",
+          "node:admission:instruction",
+          "node:artifact:reusable-resolution",
+          "node:causal:evidence-assessment",
+          "node:delivery:integration",
+          "node:domain:contract-closure",
+          "node:evidence:immutable",
+          "node:execution:materialization",
+          "node:fact:canonical-runtime",
+          "node:narrative:topic-update",
+          "node:observation:joined-outcome",
+          "node:preflight:worktree-tool",
+          "node:readiness:capability",
+          "node:readiness:effect-authority",
+          "node:readiness:exact-join",
+          "node:readiness:inputs-frozen",
+          "node:readiness:phase",
+          "node:readiness:responsibility",
+          "node:review:publication",
+          "node:settlement:resources",
+          "node:validation:exact-candidate"
+        ],
+        "affectedSubgraphDigest": "sha256:42050efe42cd0eea72e61b288fe627aab26090a03a451be69ba248b802f97d0e",
+        "nodeVisits": 21,
+        "edgeVisits": 23,
+        "oracleEquivalent": true,
+        "semanticOracle": {
+          "affectedEdgeCount": 34,
+          "affectedEdgeDigest": "sha256:9cb68eadfbd49757b5e706f98526b8ae2d2e036a17c481242b9ca21e94188cd6",
+          "findingCategoryCounts": {
+            "cycle": 0,
+            "reachability": 0,
+            "owner": 28,
+            "mapping": 0
+          },
+          "changeScoped": {
+            "nodeVisits": 21,
+            "edgeVisits": 23,
+            "findingCount": 28,
+            "orderedFindingDigest": "sha256:fc9a8975de949140272caa6c7f7f03822794d7613457b783227b4d959b3987e4"
+          },
+          "fullOracle": {
+            "nodeVisits": 21,
+            "edgeVisits": 363,
+            "findingCount": 28,
+            "orderedFindingDigest": "sha256:fc9a8975de949140272caa6c7f7f03822794d7613457b783227b4d959b3987e4"
+          },
+          "semanticEquivalent": true,
+          "stableOrder": true
+        }
+      }
+    ],
+    "fullChangeScopedFindingEquivalence": true,
+    "findingOrder": "category-code-subject"
+  },
+  "lifecycle": {
+    "namespaceDefinitions": [
+      {
+        "namespaceId": "mode",
+        "states": ["preliminary", "effective_selected", "invalidated"],
+        "authorityEffect": "none"
+      },
+      {
+        "namespaceId": "coordinator",
+        "states": ["unbound", "bound", "active", "closing", "settled"],
+        "authorityEffect": "none"
+      },
+      {
+        "namespaceId": "pattern",
+        "states": ["selected", "activated", "completed", "accepted", "converged"],
+        "authorityEffect": "none"
+      },
+      {
+        "namespaceId": "role",
+        "states": ["profiled", "selected", "assigned", "acknowledged", "completed", "settled"],
+        "authorityEffect": "none"
+      },
+      {
+        "namespaceId": "execution_surface",
+        "states": ["available", "qualified", "selected", "activated", "completed", "settled"],
+        "authorityEffect": "none"
+      },
+      {
+        "namespaceId": "reusable_artifact",
+        "states": ["discovered", "selected", "bound", "materialized", "validated", "accepted"],
+        "authorityEffect": "none"
+      },
+      {
+        "namespaceId": "worktree",
+        "states": [
+          "base_verified",
+          "owned_clean",
+          "owned_dirty",
+          "checkpointed",
+          "settlement_pending",
+          "settled",
+          "retired"
+        ],
+        "authorityEffect": "none"
+      },
+      {
+        "namespaceId": "git",
+        "states": [
+          "base_verified",
+          "branch_active",
+          "commit_created",
+          "integration_pending",
+          "integrated"
+        ],
+        "authorityEffect": "none"
+      },
+      {
+        "namespaceId": "contribution",
+        "states": ["declared", "materialized", "validated", "accepted", "integrated", "settled"],
+        "authorityEffect": "none"
+      },
+      {
+        "namespaceId": "assignment",
+        "states": ["created", "delivered", "acknowledged", "working", "completed", "released"],
+        "authorityEffect": "none"
+      },
+      {
+        "namespaceId": "session",
+        "states": ["created", "active", "closing", "closed"],
+        "authorityEffect": "none"
+      },
+      {
+        "namespaceId": "provider_effect",
+        "states": ["requested", "authorized", "attempted", "read_back", "reconciled"],
+        "authorityEffect": "none"
+      },
+      {
+        "namespaceId": "validation",
+        "states": ["planned", "running", "passed", "failed", "accepted"],
+        "authorityEffect": "none"
+      },
+      {
+        "namespaceId": "acceptance",
+        "states": ["pending", "accepted", "rejected", "invalidated"],
+        "authorityEffect": "none"
+      },
+      {
+        "namespaceId": "delivery",
+        "states": ["planned", "published", "verified", "integrated"],
+        "authorityEffect": "none"
+      },
+      {
+        "namespaceId": "settlement",
+        "states": ["open", "pending", "converged", "divergent", "closed"],
+        "authorityEffect": "none"
+      },
+      {
+        "namespaceId": "loop_package",
+        "states": ["candidate", "report_only", "operating", "hardening", "superseded", "retired"],
+        "authorityEffect": "none"
+      },
+      {
+        "namespaceId": "documentation",
+        "states": ["candidate", "current", "superseded", "retired"],
+        "authorityEffect": "none"
+      },
+      {
+        "namespaceId": "plan_readiness",
+        "states": ["planned", "selected", "active", "completed", "superseded"],
+        "authorityEffect": "none"
+      },
+      {
+        "namespaceId": "run",
+        "states": ["created", "active", "closing", "closed"],
+        "authorityEffect": "none"
+      },
+      {
+        "namespaceId": "phase",
+        "states": [
+          "planned",
+          "selected",
+          "active",
+          "validating",
+          "accepted",
+          "completed",
+          "blocked",
+          "replan"
+        ],
+        "authorityEffect": "none"
+      },
+      {
+        "namespaceId": "agent",
+        "states": [
+          "profiled",
+          "assigned",
+          "acknowledged",
+          "working",
+          "completed",
+          "released",
+          "retained"
+        ],
+        "authorityEffect": "none"
+      },
+      {
+        "namespaceId": "conformance",
+        "states": [
+          "declared",
+          "delivered",
+          "structurally_checked",
+          "runtime_observed",
+          "effect_enforced",
+          "outcome_accepted"
+        ],
+        "authorityEffect": "none"
+      }
+    ],
+    "mappings": [
+      {
+        "mappingId": "mapping:mode-effective-to-routing",
+        "namespaceRef": "mode",
+        "state": "effective_selected",
+        "operationNodeRef": "node:routing:effective-six-mode",
+        "joinRefs": ["join:routing-decision-revision"],
+        "mappingKind": "evidence_join_not_state_equivalence",
+        "authorityEffect": "none"
+      },
+      {
+        "mappingId": "mapping:pattern-activated-to-execution",
+        "namespaceRef": "pattern",
+        "state": "activated",
+        "operationNodeRef": "node:execution:materialization",
+        "joinRefs": ["join:pattern-activation-receipt"],
+        "mappingKind": "evidence_join_not_state_equivalence",
+        "authorityEffect": "none"
+      },
+      {
+        "mappingId": "mapping:role-ack-to-readiness",
+        "namespaceRef": "role",
+        "state": "acknowledged",
+        "operationNodeRef": "node:readiness:responsibility",
+        "joinRefs": ["join:assignment-acknowledgement"],
+        "mappingKind": "evidence_join_not_state_equivalence",
+        "authorityEffect": "none"
+      },
+      {
+        "mappingId": "mapping:surface-qualified-to-capability",
+        "namespaceRef": "execution_surface",
+        "state": "qualified",
+        "operationNodeRef": "node:readiness:capability",
+        "joinRefs": ["join:capability-probe"],
+        "mappingKind": "evidence_join_not_state_equivalence",
+        "authorityEffect": "none"
+      },
+      {
+        "mappingId": "mapping:artifact-bound-to-resolution",
+        "namespaceRef": "reusable_artifact",
+        "state": "bound",
+        "operationNodeRef": "node:artifact:reusable-resolution",
+        "joinRefs": ["join:artifact-revision"],
+        "mappingKind": "evidence_join_not_state_equivalence",
+        "authorityEffect": "none"
+      },
+      {
+        "mappingId": "mapping:worktree-settled-to-settlement",
+        "namespaceRef": "worktree",
+        "state": "settled",
+        "operationNodeRef": "node:settlement:resources",
+        "joinRefs": ["join:worktree-settlement-receipt"],
+        "mappingKind": "evidence_join_not_state_equivalence",
+        "authorityEffect": "none"
+      },
+      {
+        "mappingId": "mapping:git-integrated-to-delivery",
+        "namespaceRef": "git",
+        "state": "integrated",
+        "operationNodeRef": "node:delivery:integration",
+        "joinRefs": ["join:accepted-commit-tree", "join:integration-readback"],
+        "mappingKind": "evidence_join_not_state_equivalence",
+        "authorityEffect": "none"
+      },
+      {
+        "mappingId": "mapping:contribution-accepted-to-acceptance",
+        "namespaceRef": "contribution",
+        "state": "accepted",
+        "operationNodeRef": "node:acceptance:owner-decision",
+        "joinRefs": ["join:candidate-fingerprint"],
+        "mappingKind": "evidence_join_not_state_equivalence",
+        "authorityEffect": "none"
+      },
+      {
+        "mappingId": "mapping:assignment-completed-to-execution",
+        "namespaceRef": "assignment",
+        "state": "completed",
+        "operationNodeRef": "node:execution:materialization",
+        "joinRefs": ["join:output-reference"],
+        "mappingKind": "evidence_join_not_state_equivalence",
+        "authorityEffect": "none"
+      },
+      {
+        "mappingId": "mapping:session-closed-to-settlement",
+        "namespaceRef": "session",
+        "state": "closed",
+        "operationNodeRef": "node:settlement:resources",
+        "joinRefs": ["join:session-close-receipt"],
+        "mappingKind": "evidence_join_not_state_equivalence",
+        "authorityEffect": "none"
+      },
+      {
+        "mappingId": "mapping:provider-readback-to-delivery",
+        "namespaceRef": "provider_effect",
+        "state": "read_back",
+        "operationNodeRef": "node:delivery:integration",
+        "joinRefs": ["join:effect-target", "join:provider-readback"],
+        "mappingKind": "evidence_join_not_state_equivalence",
+        "authorityEffect": "none"
+      },
+      {
+        "mappingId": "mapping:validation-passed-to-validation",
+        "namespaceRef": "validation",
+        "state": "passed",
+        "operationNodeRef": "node:validation:exact-candidate",
+        "joinRefs": ["join:candidate-commit-tree"],
+        "mappingKind": "evidence_join_not_state_equivalence",
+        "authorityEffect": "none"
+      },
+      {
+        "mappingId": "mapping:acceptance-accepted-to-acceptance",
+        "namespaceRef": "acceptance",
+        "state": "accepted",
+        "operationNodeRef": "node:acceptance:owner-decision",
+        "joinRefs": ["join:owner-decision-digest"],
+        "mappingKind": "evidence_join_not_state_equivalence",
+        "authorityEffect": "none"
+      },
+      {
+        "mappingId": "mapping:delivery-integrated-to-delivery",
+        "namespaceRef": "delivery",
+        "state": "integrated",
+        "operationNodeRef": "node:delivery:integration",
+        "joinRefs": ["join:delivery-target-readback"],
+        "mappingKind": "evidence_join_not_state_equivalence",
+        "authorityEffect": "none"
+      },
+      {
+        "mappingId": "mapping:settlement-converged-to-settlement",
+        "namespaceRef": "settlement",
+        "state": "converged",
+        "operationNodeRef": "node:settlement:resources",
+        "joinRefs": ["join:resource-set"],
+        "mappingKind": "evidence_join_not_state_equivalence",
+        "authorityEffect": "none"
+      },
+      {
+        "mappingId": "mapping:loop-report-only-to-artifact",
+        "namespaceRef": "loop_package",
+        "state": "report_only",
+        "operationNodeRef": "node:artifact:reusable-resolution",
+        "joinRefs": ["join:loop-package-digest"],
+        "mappingKind": "evidence_join_not_state_equivalence",
+        "authorityEffect": "none"
+      },
+      {
+        "mappingId": "mapping:documentation-current-to-narrative",
+        "namespaceRef": "documentation",
+        "state": "current",
+        "operationNodeRef": "node:narrative:topic-update",
+        "joinRefs": ["join:document-revision"],
+        "mappingKind": "evidence_join_not_state_equivalence",
+        "authorityEffect": "none"
+      },
+      {
+        "mappingId": "mapping:plan-active-to-phase-readiness",
+        "namespaceRef": "plan_readiness",
+        "state": "active",
+        "operationNodeRef": "node:readiness:phase",
+        "joinRefs": ["join:phase-plan-digest"],
+        "mappingKind": "evidence_join_not_state_equivalence",
+        "authorityEffect": "none"
+      },
+      {
+        "mappingId": "mapping:run-active-to-coordination",
+        "namespaceRef": "run",
+        "state": "active",
+        "operationNodeRef": "node:readiness:responsibility",
+        "joinRefs": ["join:run-task-dispatch"],
+        "mappingKind": "evidence_join_not_state_equivalence",
+        "authorityEffect": "none"
+      },
+      {
+        "mappingId": "mapping:phase-accepted-to-acceptance",
+        "namespaceRef": "phase",
+        "state": "accepted",
+        "operationNodeRef": "node:acceptance:owner-decision",
+        "joinRefs": ["join:phase-transition-record"],
+        "mappingKind": "evidence_join_not_state_equivalence",
+        "authorityEffect": "none"
+      },
+      {
+        "mappingId": "mapping:agent-completed-to-execution",
+        "namespaceRef": "agent",
+        "state": "completed",
+        "operationNodeRef": "node:execution:materialization",
+        "joinRefs": ["join:worker-output"],
+        "mappingKind": "evidence_join_not_state_equivalence",
+        "authorityEffect": "none"
+      },
+      {
+        "mappingId": "mapping:conformance-accepted-to-acceptance",
+        "namespaceRef": "conformance",
+        "state": "outcome_accepted",
+        "operationNodeRef": "node:acceptance:owner-decision",
+        "joinRefs": ["join:conformance-evidence"],
+        "mappingKind": "evidence_join_not_state_equivalence",
+        "authorityEffect": "none"
+      },
+      {
+        "mappingId": "mapping:coordinator-settled-to-settlement",
+        "namespaceRef": "coordinator",
+        "state": "settled",
+        "operationNodeRef": "node:settlement:resources",
+        "joinRefs": ["join:dispatch-resource-reconciliation"],
+        "mappingKind": "evidence_join_not_state_equivalence",
+        "authorityEffect": "none"
+      }
+    ],
+    "divergenceRules": [
+      {
+        "ruleId": "divergence:worker-completed-not-phase-accepted",
+        "sourceNamespace": "agent",
+        "sourceState": "completed",
+        "targetNamespace": "phase",
+        "targetState": "accepted",
+        "disposition": "must_not_infer",
+        "findingCode": "lifecycle_divergence"
+      },
+      {
+        "ruleId": "divergence:commit-not-integrated",
+        "sourceNamespace": "git",
+        "sourceState": "commit_created",
+        "targetNamespace": "delivery",
+        "targetState": "integrated",
+        "disposition": "must_not_infer",
+        "findingCode": "lifecycle_divergence"
+      },
+      {
+        "ruleId": "divergence:worktree-settled-not-session-closed",
+        "sourceNamespace": "worktree",
+        "sourceState": "settled",
+        "targetNamespace": "session",
+        "targetState": "closed",
+        "disposition": "must_not_infer",
+        "findingCode": "lifecycle_divergence"
+      },
+      {
+        "ruleId": "divergence:provider-readback-not-settlement",
+        "sourceNamespace": "provider_effect",
+        "sourceState": "read_back",
+        "targetNamespace": "settlement",
+        "targetState": "converged",
+        "disposition": "must_not_infer",
+        "findingCode": "lifecycle_divergence"
+      },
+      {
+        "ruleId": "divergence:validation-passed-not-acceptance",
+        "sourceNamespace": "validation",
+        "sourceState": "passed",
+        "targetNamespace": "acceptance",
+        "targetState": "accepted",
+        "disposition": "must_not_infer",
+        "findingCode": "lifecycle_divergence"
+      },
+      {
+        "ruleId": "divergence:pattern-completed-not-converged",
+        "sourceNamespace": "pattern",
+        "sourceState": "completed",
+        "targetNamespace": "pattern",
+        "targetState": "converged",
+        "disposition": "must_not_infer",
+        "findingCode": "lifecycle_divergence"
+      },
+      {
+        "ruleId": "divergence:declared-not-enforced",
+        "sourceNamespace": "conformance",
+        "sourceState": "declared",
+        "targetNamespace": "conformance",
+        "targetState": "effect_enforced",
+        "disposition": "must_not_infer",
+        "findingCode": "lifecycle_divergence"
+      }
+    ],
+    "collapsePolicy": "separate_axes_exact_joins_only"
+  },
+  "contextMapBoundary": {
+    "contextMapRef": "semantic-ir:artifact-architecture-domain-qualification-candidate",
+    "contextMapArtifactRevision": 2,
+    "contextMapRevision": 2,
+    "contextMapArtifactContractPhaseRevision": 2,
+    "currentPhase05PlanRevision": 4,
+    "contextMapObjectType": "domain_collaboration_context_map",
+    "operationGraphRef": "operation-graph:engineering-operation/v1",
+    "operationGraphRevision": 1,
+    "operationGraphObjectType": "operation_order_graph",
+    "reciprocalCollaborationAllowed": true,
+    "contextEdgesImplyOperationOrder": false,
+    "compatibilityCheck": "exact_artifact_revision_bound_contract_translation_and_bypass_review",
+    "compatibilityDisposition": "artifact_contract_revision_2_is_distinct_from_current_plan_revision_4",
+    "unresolvedContextEdgeRefs": [
+      "edge-candidate:catalog-001",
+      "edge-candidate:catalog-002",
+      "edge-candidate:catalog-003",
+      "edge-candidate:catalog-004",
+      "edge-candidate:catalog-005",
+      "edge-candidate:catalog-006",
+      "edge-candidate:catalog-007",
+      "edge-candidate:catalog-008",
+      "edge-candidate:catalog-009",
+      "edge-candidate:catalog-010",
+      "edge-candidate:catalog-011",
+      "edge-candidate:catalog-012",
+      "edge-candidate:catalog-013"
+    ]
+  },
+  "causalBoundary": {
+    "causationIdMeaning": "event_lineage_only",
+    "timestampMeaning": "observation_time_only",
+    "narrativeMeaning": "authored_topic_context_only",
+    "causalClaimRequiredFields": [
+      "competingHypotheses",
+      "falsificationEvidence",
+      "joinCoverage",
+      "confidence",
+      "limitations",
+      "disposition"
+    ],
+    "missingCriticalJoinDisposition": "unavailable",
+    "legacyReconstructionStates": ["complete", "partial", "unavailable"],
+    "authorityPropagation": "none"
+  },
+  "deprecatedRootProtocol": {
+    "roots": ["artifacts/loop-architecture/evidence/**", "artifacts/review/**"],
+    "activeOutputTarget": false,
+    "outputTargetDisposition": "read_only_migration_input_never_active_output",
+    "orderedNodeRefs": [
+      "node:legacy:source-digest-preserved",
+      "node:legacy:destination-materialized",
+      "node:legacy:consumers-cut-over",
+      "node:legacy:relocation-validated",
+      "node:legacy:owner-accepted",
+      "node:legacy:root-deleted",
+      "node:legacy:no-recreation-enforced"
+    ],
+    "sourceDigestPreservationRequired": true,
+    "destinationMaterializationRequired": true,
+    "zeroConsumerRequiredBeforeDeletion": true,
+    "relocationValidationRequiredBeforeDeletion": true,
+    "authorityGateRequiredBeforeDeletion": true,
+    "ownerAcceptanceRequiredBeforeDeletion": true,
+    "deletionAuthorityRef": "responsibility:deprecated-root-deletion",
+    "relocationAuthorityRef": "responsibility:deprecated-root-relocation",
+    "noRecreationAuthorityRef": "responsibility:deprecated-root-no-recreation",
+    "responsibilityBindingDigests": {
+      "deletion": "sha256:16ebd49fde3a7832131cbd80eb01eba5f30bfa3f8581f57ec00293961b57d790",
+      "relocation": "sha256:f45903321eccbf09257323b7546d9cc55c325052f401c9f6c55b7bdf7aff9d73",
+      "noRecreation": "sha256:7094118a8d3e701d0954a46a3b02a4bb5c0bfb66ad7fdf968a926c843ade99e8"
+    }
+  },
+  "requirementDispositions": [
+    {
+      "requirementId": "P-EWO-002",
+      "disposition": "represented_with_blocking_owner_bindings",
+      "authorityEffect": "none"
+    },
+    {
+      "requirementId": "P-EWO-004",
+      "disposition": "represented_report_only",
+      "authorityEffect": "none"
+    },
+    {
+      "requirementId": "P-EWO-007",
+      "disposition": "represented_with_exact_join_requirements",
+      "authorityEffect": "none"
+    },
+    {
+      "requirementId": "P-EWO-011",
+      "disposition": "represented_with_context_map_separation_and_blocking_contract_findings",
+      "authorityEffect": "none"
+    },
+    {
+      "requirementId": "P-EWO-012",
+      "disposition": "represented_with_deterministic_indexes_and_incremental_oracle",
+      "authorityEffect": "none"
+    }
+  ],
+  "findings": [
+    {
+      "findingId": "finding:binding-domain-pair-agent_responsibility_and_instruction_quality-to-authority_admission_and_assurance",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:agent_responsibility_and_instruction_quality:to:authority_admission_and_assurance",
+      "edgeRefs": [
+        "edge:invalidation:instruction",
+        "edge:parallel:responsibility-effect-authority"
+      ],
+      "bindingDigest": "sha256:3f0296e4249c9af22854b4d29ed71f87cc2e6eec9a7ff58c792909aadf14352c",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-agent_responsibility_and_instruction_quality-to-runtime_capability_tools_and_environment",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:agent_responsibility_and_instruction_quality:to:runtime_capability_tools_and_environment",
+      "edgeRefs": ["edge:parallel:responsibility-capability"],
+      "bindingDigest": "sha256:5008ae78c8ff5931345546f607f22715620f1100a6e80abe20fe5b5e7d6d8db0",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-agent_responsibility_and_instruction_quality-to-work_coordination_and_phase_control",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:agent_responsibility_and_instruction_quality:to:work_coordination_and_phase_control",
+      "edgeRefs": ["edge:hard:responsibility-to-ready-join"],
+      "bindingDigest": "sha256:1288bdb6069a77c6807517e51c08ad754f2edd687addb85d6a39f6f1f28cfe45",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-architecture_language_and_boundaries-to-routing_and_pattern_selection",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:architecture_language_and_boundaries:to:routing_and_pattern_selection",
+      "edgeRefs": ["edge:optional:facts-to-preliminary"],
+      "bindingDigest": "sha256:a41d343c9ce2421547e2d2c24abfd26a38ea0c191bc360e61f7380b2313367e5",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-architecture_language_and_boundaries-to-work_coordination_and_phase_control",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:architecture_language_and_boundaries:to:work_coordination_and_phase_control",
+      "edgeRefs": ["edge:hard:current-to-slice"],
+      "bindingDigest": "sha256:69525382f923b6ee5fc3e2abd22ade6f45bd57293e0689297566ae9d07ed78ec",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-architecture_language_and_boundaries-to-workflow_loop_and_dynamic_composition",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:architecture_language_and_boundaries:to:workflow_loop_and_dynamic_composition",
+      "edgeRefs": ["edge:hard:domain-to-artifact"],
+      "bindingDigest": "sha256:3e55da715ee9b7fae75a60003799fa90de88699599a9117a22ee79ec5e525e1c",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-artifact_memory_privacy_and_retention-to-quality_gates_evaluation_and_promotion",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:artifact_memory_privacy_and_retention:to:quality_gates_evaluation_and_promotion",
+      "edgeRefs": ["edge:hard:legacy-cutover-to-validation"],
+      "bindingDigest": "sha256:3431fd1ab973aa0fcfe4bdb5d58afae4385c287eea79f3a422e1656c2acbc7e1",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-authority_admission_and_assurance-to-artifact_memory_privacy_and_retention",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:authority_admission_and_assurance:to:artifact_memory_privacy_and_retention",
+      "edgeRefs": ["edge:hard:legacy-owner-to-deletion"],
+      "bindingDigest": "sha256:156dca71b562ee1ff24a0d0b34bf4f0c89b82a07f6d6be8d53b9a1f55373fc2d",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-authority_admission_and_assurance-to-execution_handoff_synthesis_and_review",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:authority_admission_and_assurance:to:execution_handoff_synthesis_and_review",
+      "edgeRefs": ["edge:hard:admission-to-execution"],
+      "bindingDigest": "sha256:9e1bace20233e45ea3969e326ed375dcb45d9f10f16001602d86c404a19482cc",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-authority_admission_and_assurance-to-work_coordination_and_phase_control",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:authority_admission_and_assurance:to:work_coordination_and_phase_control",
+      "edgeRefs": ["edge:hard:authority-to-ready-join", "edge:parallel:effect-authority-phase"],
+      "bindingDigest": "sha256:2ca4c62dd81ab5c2bc1ecd8b888e9584360b080587c8d0fef47afc092b886262",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-execution_handoff_synthesis_and_review-to-quality_gates_evaluation_and_promotion",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:execution_handoff_synthesis_and_review:to:quality_gates_evaluation_and_promotion",
+      "edgeRefs": [
+        "edge:hard:execution-to-validation",
+        "edge:hard:review-to-causal",
+        "edge:separate-authority:review-to-acceptance"
+      ],
+      "bindingDigest": "sha256:68c064510b859a56d1974e3b3a55750f12f21814e8e7eb8955f32945e6dc57c5",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-knowledge_context_and_evidence-to-execution_handoff_synthesis_and_review",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:knowledge_context_and_evidence:to:execution_handoff_synthesis_and_review",
+      "edgeRefs": ["edge:hard:evidence-to-review"],
+      "bindingDigest": "sha256:773cf761401e98959ca6fdda3ec68e9d3391e673d427eeddeed1f6e877f027b2",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-knowledge_context_and_evidence-to-work_coordination_and_phase_control",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:knowledge_context_and_evidence:to:work_coordination_and_phase_control",
+      "edgeRefs": ["edge:invalidation:context"],
+      "bindingDigest": "sha256:da64aa2a11828c0f0005d80913a1b38ac1c3302cc4423817a39c99963f086722",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-observability_feedback_and_improvement-to-runtime_state_lifecycle_and_recovery",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:observability_feedback_and_improvement:to:runtime_state_lifecycle_and_recovery",
+      "edgeRefs": ["edge:hard:observation-to-fact"],
+      "bindingDigest": "sha256:244a4b86537fc13f4476d5213882190ad434a11af2a1f725345705ad20c79de0",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-quality_gates_evaluation_and_promotion-to-authority_admission_and_assurance",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:quality_gates_evaluation_and_promotion:to:authority_admission_and_assurance",
+      "edgeRefs": ["edge:hard:legacy-validation-to-owner"],
+      "bindingDigest": "sha256:7bd2ff561a2b688ac7e1cfbd88fcdc7efef7ae70d38f9162af69786c9c4b4d89",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-quality_gates_evaluation_and_promotion-to-execution_handoff_synthesis_and_review",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:quality_gates_evaluation_and_promotion:to:execution_handoff_synthesis_and_review",
+      "edgeRefs": ["edge:recovery:validation-to-execution"],
+      "bindingDigest": "sha256:985af361c22ab3b6c05935bd064144482f5ce9c757bab1c886446120bd785b19",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-quality_gates_evaluation_and_promotion-to-knowledge_context_and_evidence",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:quality_gates_evaluation_and_promotion:to:knowledge_context_and_evidence",
+      "edgeRefs": ["edge:hard:causal-to-narrative"],
+      "bindingDigest": "sha256:682e3dfaf2067095550153c8d45546d8dcd2313dfe5175572d150e6666882894",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-quality_gates_evaluation_and_promotion-to-worktree_source_control_and_delivery",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:quality_gates_evaluation_and_promotion:to:worktree_source_control_and_delivery",
+      "edgeRefs": ["edge:hard:acceptance-to-delivery"],
+      "bindingDigest": "sha256:5a33e0c85fd2db12498556245379bbd9b675f8378824c69a1761586f13f7c197",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-routing_and_pattern_selection-to-architecture_language_and_boundaries",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:routing_and_pattern_selection:to:architecture_language_and_boundaries",
+      "edgeRefs": ["edge:hard:architecture-to-domain"],
+      "bindingDigest": "sha256:e79a1ecf3820d578716cfa98bc2b3788671712f517f1e61a4f55252ae31703b9",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-runtime_capability_tools_and_environment-to-work_coordination_and_phase_control",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:runtime_capability_tools_and_environment:to:work_coordination_and_phase_control",
+      "edgeRefs": ["edge:hard:capability-to-ready-join", "edge:parallel:capability-phase"],
+      "bindingDigest": "sha256:2565901d147c518de2a340ae7c442614dd2349c59a51aef251c5d12546f2e75e",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-runtime_state_lifecycle_and_recovery-to-knowledge_context_and_evidence",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:runtime_state_lifecycle_and_recovery:to:knowledge_context_and_evidence",
+      "edgeRefs": ["edge:hard:fact-to-evidence"],
+      "bindingDigest": "sha256:464707a253f958b82166cc26327492e0309c1def37870df5948b16cf14c81d79",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-runtime_state_lifecycle_and_recovery-to-work_coordination_and_phase_control",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:runtime_state_lifecycle_and_recovery:to:work_coordination_and_phase_control",
+      "edgeRefs": ["edge:invalidation:lifecycle"],
+      "bindingDigest": "sha256:7fe28ebd5f511daf9a0637d631760d3e36967aff312be5188ee501ceb6a2294e",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-runtime_state_lifecycle_and_recovery-to-worktree_source_control_and_delivery",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:runtime_state_lifecycle_and_recovery:to:worktree_source_control_and_delivery",
+      "edgeRefs": ["edge:recovery:settlement-to-delivery"],
+      "bindingDigest": "sha256:1ee162a3e9f6a09ca809e18182a51822de174c8e71cd341af7a3a90c18debead",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-work_coordination_and_phase_control-to-agent_responsibility_and_instruction_quality",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:work_coordination_and_phase_control:to:agent_responsibility_and_instruction_quality",
+      "edgeRefs": ["edge:hard:ready-input-to-responsibility", "edge:invalidation:assignment"],
+      "bindingDigest": "sha256:94351b013269c3d9eb8cf6bec100f3deaf83c3edb9996299eeffd673baef6a3b",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-work_coordination_and_phase_control-to-authority_admission_and_assurance",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:work_coordination_and_phase_control:to:authority_admission_and_assurance",
+      "edgeRefs": ["edge:hard:ready-input-to-authority"],
+      "bindingDigest": "sha256:9d15d2d7799570a3f1eb8a9bb278dee9f6455fce973851f928544b34813a6a31",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-work_coordination_and_phase_control-to-routing_and_pattern_selection",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:work_coordination_and_phase_control:to:routing_and_pattern_selection",
+      "edgeRefs": ["edge:hard:slice-to-mode"],
+      "bindingDigest": "sha256:b220a0bb239d3485748f95bd97a73dbeea4df04e1815c3c5355459b1cae9e487",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-work_coordination_and_phase_control-to-runtime_capability_tools_and_environment",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:work_coordination_and_phase_control:to:runtime_capability_tools_and_environment",
+      "edgeRefs": ["edge:hard:ready-input-to-capability"],
+      "bindingDigest": "sha256:0e1b32049e10e464bb6ced9cc17c8e3be73bb811b4c227a4b0c38733e95c4827",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-work_coordination_and_phase_control-to-worktree_source_control_and_delivery",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:work_coordination_and_phase_control:to:worktree_source_control_and_delivery",
+      "edgeRefs": ["edge:hard:ready-to-preflight"],
+      "bindingDigest": "sha256:1cf88898284dd9f773223548328ce63d899502c7d21bb632dbee8846acb407d4",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-workflow_loop_and_dynamic_composition-to-work_coordination_and_phase_control",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:workflow_loop_and_dynamic_composition:to:work_coordination_and_phase_control",
+      "edgeRefs": ["edge:hard:artifact-to-ready-input"],
+      "bindingDigest": "sha256:86e285b61b94ffa2fba0abce63d599765683690462bb0aaf650aa5a654c3e5ea",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-worktree_source_control_and_delivery-to-authority_admission_and_assurance",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:worktree_source_control_and_delivery:to:authority_admission_and_assurance",
+      "edgeRefs": ["edge:hard:preflight-to-admission"],
+      "bindingDigest": "sha256:6fa5ad666210c1d50f1f5d77604196fffe4de27d9acd9450ca215f0886a4d471",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-worktree_source_control_and_delivery-to-quality_gates_evaluation_and_promotion",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:worktree_source_control_and_delivery:to:quality_gates_evaluation_and_promotion",
+      "edgeRefs": ["edge:recovery:delivery-to-validation"],
+      "bindingDigest": "sha256:e0a0a45220409a3fffbcd8f26c5ab3241f051ee15d23fcc8aa8763f239bd5a1c",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-worktree_source_control_and_delivery-to-runtime_state_lifecycle_and_recovery",
+      "severity": "blocking",
+      "code": "operation_edge_context_map_contract_missing",
+      "subjectRef": "binding:domain-pair:worktree_source_control_and_delivery:to:runtime_state_lifecycle_and_recovery",
+      "edgeRefs": ["edge:hard:delivery-to-settlement"],
+      "bindingDigest": "sha256:a609ca835a40a30addb1f6a99dfd7acd2c211e20d9f9b327e258478c718f6153",
+      "disposition": "blocked_by_missing_context_map_contract"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-execution_handoff_synthesis_and_review-to-runtime_state_lifecycle_and_recovery",
+      "severity": "blocking",
+      "code": "operation_edge_rule_contract_translation_deferred",
+      "subjectRef": "binding:domain-pair:execution_handoff_synthesis_and_review:to:runtime_state_lifecycle_and_recovery",
+      "edgeRefs": ["edge:separate-authority:completion-to-settlement"],
+      "bindingDigest": "sha256:6a4a10be7253c77c7a9172e707c70104d714d611c5f00e4905cb3f8b09c6640a",
+      "disposition": "blocked_by_accepted_predecessor_deferment"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-runtime_state_lifecycle_and_recovery-to-observability_feedback_and_improvement",
+      "severity": "blocking",
+      "code": "operation_edge_rule_contract_translation_deferred",
+      "subjectRef": "binding:domain-pair:runtime_state_lifecycle_and_recovery:to:observability_feedback_and_improvement",
+      "edgeRefs": ["edge:hard:settlement-to-observation"],
+      "bindingDigest": "sha256:2710a5a40bd5b8e144806754a2571cb20ef0c8b6aefbbcfeba5f5b98bc1e582c",
+      "disposition": "blocked_by_accepted_predecessor_deferment"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-architecture_language_and_boundaries-to-architecture_language_and_boundaries",
+      "severity": "blocking",
+      "code": "operation_edge_rule_pending",
+      "subjectRef": "binding:domain-pair:architecture_language_and_boundaries:to:architecture_language_and_boundaries",
+      "edgeRefs": ["edge:invalidation:owner-rule-contract"],
+      "bindingDigest": "sha256:ee0deca81dbcd73a74d500dc5c955723cbc185cc8509ea7e08ecbefecefb4508",
+      "disposition": "blocked_by_same_domain_operation_rule_decision"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-artifact_memory_privacy_and_retention-to-artifact_memory_privacy_and_retention",
+      "severity": "blocking",
+      "code": "operation_edge_rule_pending",
+      "subjectRef": "binding:domain-pair:artifact_memory_privacy_and_retention:to:artifact_memory_privacy_and_retention",
+      "edgeRefs": [
+        "edge:hard:legacy-deletion-to-no-recreation",
+        "edge:hard:legacy-destination-to-cutover",
+        "edge:hard:legacy-digest-to-destination"
+      ],
+      "bindingDigest": "sha256:32f7de044f5d3a3e670c1ae45ab2dfc65687161a973a81401903f92b9a5eae6a",
+      "disposition": "blocked_by_same_domain_operation_rule_decision"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-knowledge_context_and_evidence-to-knowledge_context_and_evidence",
+      "severity": "blocking",
+      "code": "operation_edge_rule_pending",
+      "subjectRef": "binding:domain-pair:knowledge_context_and_evidence:to:knowledge_context_and_evidence",
+      "edgeRefs": ["edge:optional:narrative-to-knowledge"],
+      "bindingDigest": "sha256:db7d65352ff3cba9fbe9afcf14db6ddb835870210ea4517da3563ef76f048cc9",
+      "disposition": "blocked_by_same_domain_operation_rule_decision"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-quality_gates_evaluation_and_promotion-to-quality_gates_evaluation_and_promotion",
+      "severity": "blocking",
+      "code": "operation_edge_rule_pending",
+      "subjectRef": "binding:domain-pair:quality_gates_evaluation_and_promotion:to:quality_gates_evaluation_and_promotion",
+      "edgeRefs": ["edge:hard:validation-to-acceptance", "edge:recovery:acceptance-to-validation"],
+      "bindingDigest": "sha256:04135b8bd23d3b5e6c5889b2e6a019555ed9751d3a8add5f959ce000a3db5759",
+      "disposition": "blocked_by_same_domain_operation_rule_decision"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-routing_and_pattern_selection-to-routing_and_pattern_selection",
+      "severity": "blocking",
+      "code": "operation_edge_rule_pending",
+      "subjectRef": "binding:domain-pair:routing_and_pattern_selection:to:routing_and_pattern_selection",
+      "edgeRefs": [
+        "edge:hard:mode-to-architecture",
+        "edge:separate-authority:preliminary-to-effective"
+      ],
+      "bindingDigest": "sha256:8fb8ea9342fa8c0f83db17d73e675c62053e3e14a348a6781de69943ae664433",
+      "disposition": "blocked_by_same_domain_operation_rule_decision"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-runtime_capability_tools_and_environment-to-runtime_capability_tools_and_environment",
+      "severity": "blocking",
+      "code": "operation_edge_rule_pending",
+      "subjectRef": "binding:domain-pair:runtime_capability_tools_and_environment:to:runtime_capability_tools_and_environment",
+      "edgeRefs": ["edge:invalidation:adapter-capability"],
+      "bindingDigest": "sha256:20d277f824fa5598d7a547d6fb8ac7b6ebf37e8720a315a7ebccec4a1e2101b1",
+      "disposition": "blocked_by_same_domain_operation_rule_decision"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-work_coordination_and_phase_control-to-work_coordination_and_phase_control",
+      "severity": "blocking",
+      "code": "operation_edge_rule_pending",
+      "subjectRef": "binding:domain-pair:work_coordination_and_phase_control:to:work_coordination_and_phase_control",
+      "edgeRefs": [
+        "edge:hard:phase-to-ready-join",
+        "edge:hard:ready-input-to-phase",
+        "edge:invalidation:objective"
+      ],
+      "bindingDigest": "sha256:ea9aa94a1b97c2e137acbadb38e286b994985dc62d446a361d6f12e01be49248",
+      "disposition": "blocked_by_same_domain_operation_rule_decision"
+    },
+    {
+      "findingId": "finding:binding-domain-pair-worktree_source_control_and_delivery-to-worktree_source_control_and_delivery",
+      "severity": "blocking",
+      "code": "operation_edge_rule_pending",
+      "subjectRef": "binding:domain-pair:worktree_source_control_and_delivery:to:worktree_source_control_and_delivery",
+      "edgeRefs": ["edge:invalidation:head-tree"],
+      "bindingDigest": "sha256:5cfda99e550a4adf766b9a8532a875901d2ba3f129ead4ad8fce465a53e47fa8",
+      "disposition": "blocked_by_same_domain_operation_rule_decision"
+    }
+  ],
+  "validation": {
+    "structuralValidity": true,
+    "hardGraphAcyclic": true,
+    "reachabilityValid": true,
+    "orphanFree": true,
+    "mappingValid": true,
+    "proseDriftFree": true,
+    "lifecycleDivergenceProtected": true,
+    "changeScopedFullEquivalent": true,
+    "semanticAcceptance": "required_independent",
+    "successorActivation": "none"
+  },
+  "generatedEffect": {
+    "producerCommand": "npm --prefix apps/tools/loop-operation-modeling run build",
+    "outputRoot": "apps/tools/loop-operation-modeling/dist/",
+    "trackingDisposition": "ignored_reproducible_generated_effect",
+    "sourceRef": "final_candidate_commit_required",
+    "retainPolicy": "retain_for_independent_validator_when_build_succeeds",
+    "observedStatus": "ready_on_supported_runtime",
+    "buildStatus": "succeeded_with_existing_prepared_dependencies",
+    "capabilitiesOutcome": "ready",
+    "toolVersion": "0.1.0",
+    "nodeCompatibility": {
+      "repositoryRequirement": ">=22.22 <23",
+      "observedRuntime": "v22.23.1",
+      "disposition": "supported_runtime"
+    },
+    "failureCode": null,
+    "authorityEffect": "none"
+  },
+  "propertySemanticsBinding": {
+    "ref": "artifacts/agent-loop/work/issue-worktree-orchestration/operation-order-lifecycle/vocabularies/property-semantics.json",
+    "digest": "sha256:5287dc05fbfb7fc63d67b54a7448dc58d1c74dd305a8a3e40ca6d7909f5432e4",
+    "digestKind": "canonical_sorted_json",
+    "coverage": "every_candidate_property_pointer",
+    "overheadDisposition": "observed_not_gate"
+  },
+  "optimizationMeasurements": {
+    "interpretation": "observed_values_not_budgets",
+    "methods": [
+      "utf8_repository_formatted_bytes",
+      "recursive_object_property_count",
+      "recursive_array_item_count",
+      "exact_repeated_strings_at_least_32_bytes",
+      "hard_graph_node_and_edge_visits",
+      "minimum_forward_invalidation_closure",
+      "on_demand_single_hop_adjacency"
+    ],
+    "payload": {
+      "bytes": 174937,
+      "objectProperties": 2894,
+      "arrayItems": 942
+    },
+    "repeatedStrings": {
+      "minimumStringBytes": 32,
+      "valueCount": 130,
+      "occurrences": 732,
+      "repeatedBytes": 30158,
+      "digest": "sha256:764b99ef496b4422168c4248d35301cb5afe74b6f87f625c631fd7ee2e5363a6"
+    },
+    "graph": {
+      "nodes": 42,
+      "edges": 54,
+      "hardNodeVisits": 34,
+      "hardEdgeVisits": 33,
+      "maximumInvalidationFanOut": 24,
+      "averageInvalidationFanOutMilli": 17250,
+      "forwardLookupHops": 1,
+      "reverseLookupHops": 1
+    },
+    "runtimeObservation": {
+      "status": "local_execution_envelope_only",
+      "coldWarmRequired": true,
+      "dimensions": ["wall_ms", "cpu_user_us", "cpu_system_us", "rss_kib", "finding_order_digest"]
+    },
+    "thresholds": "owner_decision_required"
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "sorted-json-without-integrity-digest/v1",
+    "digest": "sha256:aead816433e9bb966b88b2afa097e4b29e83e598ba409b91c5bb74f2b5a3603e"
+  }
+}

@@ -1,5 +1,0 @@
-{
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "conformance-record.schema.json",
-  "$ref": "semantic-rule-responsibility-catalog.schema.json#/$defs/conformanceRecord"
-}

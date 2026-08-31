@@ -1,0 +1,98 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:work-change-propagation-resolution",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/adaptive-execution-control/component.json",
+  "purpose": "Understand propagated work against current work state, derive multi-dimensional work-item and Component impact, and compose the qualified successor, control surface, and next tool-neutral runtime operation.",
+  "researchRef": "artifacts/loop-architecture/components/adaptive-execution-control/research/work-change-propagation-resolution.research.json",
+  "requirementRefs": [
+    "adaptation:understand-propagated-work",
+    "adaptation:derive-work-item-impact",
+    "adaptation:derive-affected-component-closure",
+    "adaptation:derive-current-structure-view",
+    "adaptation:select-tool-neutral-propagation-path",
+    "adaptation:emit-portable-runtime-operation",
+    "adaptation:reconcile-propagation-receipts"
+  ],
+  "mechanismClass": "bounded_state_machine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/schemas/output.schema.json",
+  "invariants": [
+    "work impact is derived from propagated-work semantics and current work-item state before any structure view is resolved",
+    "an open semantic boundary binds both the source resolution digest and a receiver-understanding alignment digest whose status permits consumption",
+    "objective outcome requirement concern Bounded Context responsibility dependency contract capability effect acceptance structure lifecycle-state and evidence are independent impact dimensions",
+    "every affected work-item decision preserves its exact relation evidence current state and disposition while unrelated work remains unchanged",
+    "the affected Component closure begins at the earliest prior resume owner or newly discovered affected-work owner and contains only active Components",
+    "a structure view is activated only for structurally affected work or an observed environment structure change",
+    "a structure-dependent successor cannot proceed until affected work binds actual current structure refs",
+    "the successor candidate must bind the currently observed structure revision",
+    "direct structured and HITL boundaries do not imply a fixed Agent Architecture or provider",
+    "a coordination plan or Workflow ready frontier is a selectable control surface rather than a mandatory message transport",
+    "the algorithm emits no message delivery Task mutation or provider effect",
+    "owner acceptance application verification and accepted-outcome join remain distinct digest-bound receipts",
+    "transport evidence cannot satisfy any required propagation receipt",
+    "an unchanged blocker cannot emit another equivalent runtime operation"
+  ],
+  "decisionSteps": [
+    "consume the exact material-change reassessment decision propagated-work semantics current-work snapshot and active Component set",
+    "compare propagated work to every current work item across semantic dimensions using exact overlaps and declared relations",
+    "derive per-work-item continue rebind replan admission revalidation supersession or hold dispositions",
+    "derive the affected active-Component suffix from the earliest prior or newly discovered resume owner",
+    "derive a current structure view only when affected work or the observed environment requires it and emit structure-resolution before owner acceptance",
+    "bind the qualified successor or reallocation candidate without mutating its predecessor",
+    "validate the semantic-context resolution receiver-understanding alignment Gate and direct structured or HITL boundary",
+    "select component-successor coordination-plan or Workflow-ready-frontier control from explicit facts",
+    "reconcile exact owner-acceptance application verification and accepted-outcome-join receipts",
+    "emit the next provider-neutral runtime operation request or a closed hold or completion decision"
+  ],
+  "failureStates": [
+    "propagated-work or current-work revisions do not match the material-change decision",
+    "the propagated work lacks meaningful semantic content or no affected work relationship can be established",
+    "a work relation conflicts blocks or remains unknown",
+    "the resume Component is not active",
+    "the successor candidate is missing",
+    "the current environment structure revision is unknown stale or affected work lacks current structure bindings",
+    "the semantic boundary or receiver-understanding alignment is unresolved blocked rejected or non-convergent",
+    "a structured or Workflow control surface lacks its decision ref",
+    "HITL is required without a human decision ref",
+    "the runtime owner is unavailable",
+    "a lifecycle receipt is stale mismatched rejected or out of order"
+  ],
+  "stopConditions": [
+    "stop with no_change for a non-material revision",
+    "hold on an unchanged blocker missing candidate unresolved boundary owner or stale receipt",
+    "emit structure-resolution before owner acceptance when the Component structure changed",
+    "emit exactly one next runtime operation until the accepted-outcome join completes",
+    "complete only after the conditionally required structure receipt and all four lifecycle receipts match the same propagation identity and successor revision"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/tests/test_implementation.py",
+      "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/evaluation/rubric.json"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 6
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "The algorithm qualifies a portable next-operation request and selects a stage-specific non-compensatory rubric; a native Loop or runtime owner still observes the actual structure and performs the operation under separate ownership capability effect acceptance and settlement decisions.",
+  "runtimeStateStored": false
+}

@@ -16,8 +16,8 @@ role:
     - applicable loop package governance
   skills:
     - ../skill/context-engineering/SKILL.md
-    - ../../../loop-architecture/hooks/context-selection.md
-    - ../../../loop-architecture/core/agent-composition-governance.md
+    - ../../../agent-loop/execution-preparation/ai-execution-governance.md
+    - ../../spec/agent-composition-governance.md
   stop_conditions:
     - required source boundary cannot be identified
     - context conflicts cannot be resolved from source evidence

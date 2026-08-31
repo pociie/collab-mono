@@ -47,11 +47,11 @@ the [solution ledger](../../../../report/worktree-request-coordination/solution.
 ## Validation
 
 ```sh
-python3 artifacts/agent-loop/operation/active-work-change-impact/scripts/work_coordination_shadow_replay.py \
-  --input artifacts/agent-loop/operation/active-work-change-impact/fixtures/work-coordination-graph/shadow-suite.json \
+python3 artifacts/agent-loop/work/active-work-change-impact/scripts/work_coordination_shadow_replay.py \
+  --input artifacts/agent-loop/work/active-work-change-impact/fixtures/work-coordination-graph/shadow-suite.json \
   --format json
 python3 -m unittest discover \
-  -s artifacts/agent-loop/operation/active-work-change-impact/scripts \
+  -s artifacts/agent-loop/work/active-work-change-impact/scripts \
   -p 'test_*.py'
 git diff --check
 ```

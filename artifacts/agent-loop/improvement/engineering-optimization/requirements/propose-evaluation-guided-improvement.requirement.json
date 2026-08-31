@@ -1,0 +1,28 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:engineering-optimization:propose-evaluation-guided-improvement",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml",
+  "statement": "Transform settled evaluation and reward evidence plus one closed round into a bounded native-owner Artifact improvement decision while preserving user intent, protected constraints, uncertainty, negative-transfer guards, holdout isolation, and owner authority.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:evaluation-report",
+    "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:reward-decision",
+    "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:improvement-round"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:improvement-decision"
+  ],
+  "acceptanceCriteria": [
+    "evaluation, reward, intent, control-space, population, candidate, split, role and round revisions are exact",
+    "required or prohibited intent and protected reward failures are non-compensatory",
+    "candidate selection uses only development evidence and frozen holdout review evaluates exactly one preselected candidate",
+    "paired dimension and domain evidence meets frozen minimum useful-effect and regression policies",
+    "the selected candidate is Pareto-eligible and targets only the smallest native owner",
+    "round, patience and unchanged-fingerprint limits prevent equivalent retries",
+    "the decision grants no source mutation, acceptance, integration, promotion, or effect authority"
+  ],
+  "failureDispositions": ["require_context", "blocked", "no_meaningful_descent", "shadow_candidate_proposed", "meaningful_holdout_gain_report_only"],
+  "invalidationTriggers": ["evaluation_or_reward_change", "intent_or_control_space_change", "candidate_or_population_change", "policy_or_round_change", "holdout_boundary_change", "settlement_change"]
+}

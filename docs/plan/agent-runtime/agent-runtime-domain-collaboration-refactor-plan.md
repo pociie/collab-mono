@@ -59,7 +59,7 @@ The first task is to classify what each helper is actually doing.
 This plan must be used with the local skill:
 
 - [domain-collaboration-refactor](../../skills/domain-collaboration-refactor/SKILL.md)
-- [domain-collaboration-refactor process](../../skills/domain-collaboration-refactor/references/process.md)
+- [domain-collaboration-refactor process](../../../artifacts/agents/refactor/skill/domain-collaboration-refactor/references/process.md)
 
 The skill establishes the working order:
 

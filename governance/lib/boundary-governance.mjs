@@ -7,6 +7,7 @@ export const projectRoot = resolve('.');
 export const sourceExtensions = new Set(['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs']);
 
 export const ignoredSegments = new Set([
+  '.collab',
   '.git',
   '.turbo',
   '.tmp',

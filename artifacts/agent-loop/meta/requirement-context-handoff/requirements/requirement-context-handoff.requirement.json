@@ -1,0 +1,46 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:meta:requirement-context-handoff",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/meta/requirement-context-handoff/loop.yaml",
+  "statement": "Preserve requirement intent and bounded-context meaning across every user, software-Agent, and human-Agent semantic boundary independently of the selected execution or coordination architecture.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/meta/requirement-context-handoff/loop.yaml#port:requirement-context-resolution-request",
+    "artifacts/agent-loop/meta/requirement-context-handoff/loop.yaml#port:receiver-understanding-alignment-request"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/meta/requirement-context-handoff/loop.yaml#port:requirement-context-resolution-decision",
+    "artifacts/agent-loop/meta/requirement-context-handoff/loop.yaml#port:receiver-understanding-alignment-decision",
+    "artifacts/agent-loop/meta/requirement-context-handoff/loop.yaml#port:semantic-context-handoff-receipt"
+  ],
+  "acceptanceCriteria": [
+    "one source message digest and sender-to-receiver boundary are exact",
+    "objective outcome constraint non-goal quality acceptance evidence assumption unknown and question statements remain separately attributable",
+    "every material statement is bound to one concern and exact bounded-context vocabulary term and meaning identity",
+    "equal spelling never merges distinct bounded-context meanings",
+    "cross-context translation preserves excluded meanings unknowns conflicts and evidence",
+    "software-Agent and human-Agent receivers project their interpretation of the exact resolution digest",
+    "sender and receiver align non-compensatorily on statement coverage meaning Bounded Context context slice excluded meanings uncertainty and expected next action",
+    "clarification is bounded and an unchanged unresolved fingerprint stops equivalent coordination rounds",
+    "the same contract is invoked at ingress assignment handoff contribution aggregation material change reassessment and final response",
+    "the result stores no message body or private reasoning and grants no authority"
+  ],
+  "failureDispositions": [
+    "hold_semantic_consumption",
+    "request_context_from_source_or_meaning_owner",
+    "preserve_rejection_and_return_to_source"
+  ],
+  "invalidationTriggers": [
+    "source_message_revision_change",
+    "requirement_correction_or_supersession",
+    "sender_or_receiver_change",
+    "concern_or_bounded_context_change",
+    "vocabulary_or_context_map_revision_change",
+    "translation_evidence_change",
+    "receiver_acknowledgement_change",
+    "receiver_projection_or_intended_action_change",
+    "material_unknown_or_conflict_change"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "kind": "knowledge-context-adoption-work-item-binding/v1",
+  "status": "historical_example",
+  "authorityEffect": "none",
+  "phaseRef": "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/40-knowledge-context-and-prompt-contract-binding.md",
+  "phaseRevision": 2,
+  "baseCommit": "dc5ad021da7028b19c033ecaa3349a8dd8683c9a",
+  "baseTree": "a126ea1ac9a1b14d3f0197340295d5c1eb706371",
+  "candidateId": "knowledge-context-adoption:phase-40-revision-2",
+  "projectionId": "knowledge-projection:phase-40-context-writer",
+  "baseContextId": "execution-context:phase-40-context-writer-base",
+  "fullContextId": "execution-context:phase-40-context-writer-full",
+  "deltaId": "execution-context-delta:phase-40-context-writer",
+  "profileIds": {
+    "writer": "context-profile:phase-40-context-contract-writer",
+    "validator": "context-profile:phase-40-independent-validator",
+    "integration": "context-profile:phase-40-integration-owner"
+  }
+}

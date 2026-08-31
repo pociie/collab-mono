@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "fanInOnlyPaths": [
+    {
+      "path": "artifacts/knowledge/index.md",
+      "reason": "reusable knowledge catalog aggregation belongs to the integration owner"
+    },
+    {
+      "path": "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
+      "reason": "reusable artifact inventory projection belongs to the integration owner"
+    },
+    {
+      "path": "artifacts/loop-architecture/registry/by-reusable-artifact-kind.md",
+      "reason": "reusable artifact by-kind projection belongs to the integration owner"
+    },
+    {
+      "path": "docs/reference/index.md",
+      "reason": "project reference catalog aggregation belongs to the integration owner"
+    }
+  ]
+}

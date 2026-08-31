@@ -1,0 +1,37 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:loop-architecture:separate-work-item-bindings",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/workflow.loop.yaml",
+  "statement": "Separate reusable semantic ownership from concrete work-item, runtime, person, repository, plan, phase, and evidence bindings before resolving reusable coverage.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/workflow.loop.yaml#port:requirement-route"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/workflow.loop.yaml#port:coverage-disposition"
+  ],
+  "acceptanceCriteria": [
+    "reusable contracts schemas policies vocabularies loops agents gates knowledge and skills contain no selected work-item binding",
+    "historical or illustrative bindings are explicitly non-authoritative examples",
+    "exceptional tracked work-item corpora are named records under records/<work-item> and are not consumed as reusable policy",
+    "new immutable and mutable runtime bindings are routed to .collab/artifacts and .collab/memory respectively",
+    "only reusable invariants extracted from a record are admitted to the semantic owner"
+  ],
+  "failureDispositions": [
+    "move_to_example",
+    "move_to_named_record",
+    "route_to_runtime_artifact",
+    "route_to_runtime_memory",
+    "extract_reusable_invariant",
+    "hold"
+  ],
+  "invalidationTriggers": [
+    "subject_revision_change",
+    "binding_classification_change",
+    "consumer_change",
+    "runtime_root_change",
+    "owner_change"
+  ]
+}

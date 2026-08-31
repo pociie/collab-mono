@@ -68,7 +68,7 @@ Run-specific selectors, decisions, acknowledgements and observations belong in
 | `source:ietf:rfc8342`         | primary-external | [RFC 8342 Network Management Datastore Architecture](https://www.rfc-editor.org/info/rfc8342/)                        | requested/intended versus operational state and unknown origin                             | Network configuration model; local adapters must produce equivalent mode observations.     |
 | `source:aws:step-functions`   | primary-external | [AWS Step Functions workflow types](https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html) | persisted transition history, execution identity and duplicate-start semantics             | Provider workflow behavior; it does not define local effect authority.                     |
 | `source:aws:tla`              | primary-external | [Use of Formal Methods at Amazon Web Services](https://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf)       | value of state-machine invariants and counterexample search for subtle concurrent behavior | Industrial evidence, not a proof of this implementation.                                   |
-| `source:local:mode-operation` | owner-document   | [AI Execution Mode Operation Governance](../../loop-architecture/core/ai-execution-mode-operation-governance.md)      | canonical six modes, primary ladder and session branch                                     | Report-only and provider-neutral.                                                          |
+| `source:local:mode-operation` | owner-document   | [AI Execution Mode Operation Governance](../../agent-loop/meta/mode-aware-prompt-assistance/ai-execution-mode-operation-governance.md)      | canonical six modes, primary ladder and session branch                                     | Report-only and provider-neutral.                                                          |
 
 ## Transition Vocabulary
 
@@ -166,9 +166,9 @@ No composite score may override a hard invariant.
 - `knowledge:operation:ai-execution-mode-operation`
 - `knowledge:operation:ai-execution-routing-decision-intelligence`
 - `knowledge:governance:independent-assurance-control-activation`
-- [AI Execution Mode Transition Contract](../../loop-architecture/package/ai-execution-mode-transition-contract/README.md)
-- [Instruction Execution Admission Contract](../../loop-architecture/package/instruction-execution-admission-contract/README.md)
-- [Work Objective Change Contract](../../loop-architecture/package/work-objective-change-contract/README.md)
+- [AI Execution Mode Transition Contract](../../agent-loop/meta/mode-aware-prompt-assistance/mode-transition/contract.md)
+- [Instruction Execution Admission Contract](../../agent-loop/assessment/engineering-gate/instruction-execution-admission/contract.md)
+- [Work Objective Change Contract](../../agent-loop/work/active-work-change-impact/contract.md)
 
 ## Retrieval Cues
 

@@ -23,8 +23,7 @@ const githubPreflight = readJsonIfPresent(
   '.tmp/ci-woodpecker/github-scorecard-token-preflight.json',
 );
 const workflowText = readTextIfPresent('.woodpecker/ci-governance-policy.yml') ?? '';
-const governancePolicyRunnerCommand =
-  'node governance/ci/run-governance-policy-tooling.mjs --woodpecker --require-live-openssf';
+const governancePolicyRunnerCommand = 'node config/cicd/scripts/pipeline/run-task.mjs governance';
 const usesGovernancePolicyRunner = workflowText.includes(governancePolicyRunnerCommand);
 const governancePlanText =
   readTextIfPresent('docs/plan/project-structure/governance-constraint-tooling-plan.md') ?? '';

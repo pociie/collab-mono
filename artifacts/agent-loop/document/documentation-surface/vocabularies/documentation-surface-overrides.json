@@ -1,0 +1,240 @@
+{
+  "kind": "documentation-surface-overrides/v1",
+  "candidateRegisteredRefs": [
+    "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/contract.md",
+    "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/records/phase-50-package-migration/contract.md",
+    "artifacts/agent-loop/document/documentation-surface/contract.md"
+  ],
+  "additionalSurfaces": [
+    {
+      "artifactRef": "artifacts/loop-architecture/README.md",
+      "title": "Loop Architecture Start Here",
+      "documentRole": "navigation_entry",
+      "authorityClass": "routing_only",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "routing",
+      "audienceIds": ["loop_worker"],
+      "primaryDomainId": "architecture_language_and_boundaries",
+      "defaultContext": true
+    },
+    {
+      "artifactRef": "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
+      "title": "Reusable Artifact Inventory",
+      "documentRole": "machine_vocabulary",
+      "authorityClass": "generated_projection",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "implementation_detail",
+      "audienceIds": ["package_owner", "reviewer"],
+      "primaryDomainId": "architecture_language_and_boundaries",
+      "defaultContext": false
+    },
+    {
+      "artifactRef": "artifacts/gates/hooks/README.md",
+      "title": "Reusable Gate Hook Protocols",
+      "documentRole": "navigation_entry",
+      "authorityClass": "routing_only",
+      "lifecycleStatus": "operating",
+      "disclosureTier": "routing",
+      "audienceIds": ["loop_worker", "package_owner"],
+      "primaryDomainId": "workflow_loop_and_dynamic_composition",
+      "defaultContext": false
+    },
+    {
+      "artifactRef": "artifacts/workflows/spec/legacy-loop-phase-workflow-candidate.md",
+      "title": "Loop Phase Workflow Candidate V2 Compatibility Router",
+      "documentRole": "navigation_entry",
+      "authorityClass": "routing_only",
+      "lifecycleStatus": "superseded",
+      "disclosureTier": "history_or_explicit_review",
+      "audienceIds": ["package_owner", "reviewer"],
+      "primaryDomainId": "workflow_loop_and_dynamic_composition",
+      "defaultContext": false
+    },
+    {
+      "artifactRef": "docs/report/documentation-progressive-disclosure/improvement-plan.md",
+      "title": "Loop Documentation Progressive-Disclosure Improvement Plan",
+      "documentRole": "candidate_plan",
+      "authorityClass": "evidence_only",
+      "lifecycleStatus": "candidate",
+      "disclosureTier": "history_or_explicit_review",
+      "audienceIds": ["reviewer"],
+      "primaryDomainId": "architecture_language_and_boundaries",
+      "defaultContext": false
+    },
+    {
+      "artifactRef": "docs/report/documentation-progressive-disclosure/architecture-review.md",
+      "title": "Loop Documentation Information-Architecture Review",
+      "documentRole": "review_evidence",
+      "authorityClass": "evidence_only",
+      "lifecycleStatus": "candidate",
+      "disclosureTier": "history_or_explicit_review",
+      "audienceIds": ["reviewer"],
+      "primaryDomainId": "quality_gates_evaluation_and_promotion",
+      "defaultContext": false
+    },
+    {
+      "artifactRef": "docs/report/loop-architecture-artifact-migration/phase-50-migration-candidate.md",
+      "title": "Phase 50 Artifact-Package Migration Candidate",
+      "documentRole": "review_evidence",
+      "authorityClass": "evidence_only",
+      "lifecycleStatus": "candidate",
+      "disclosureTier": "history_or_explicit_review",
+      "audienceIds": ["package_owner", "reviewer"],
+      "primaryDomainId": "execution_handoff_synthesis_and_review",
+      "defaultContext": false
+    }
+  ],
+  "responsibilityBindings": [
+    {
+      "responsibilityId": "documentation_roles",
+      "canonicalOwnerRef": "artifacts/agent-loop/execution-preparation/context-resolution/context-documentation-governance.md",
+      "consumerRefs": [
+        "artifacts/agent-loop/document/documentation-surface/contract.md"
+      ]
+    },
+    {
+      "responsibilityId": "artifact_discovery",
+      "canonicalOwnerRef": "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
+      "consumerRefs": ["artifacts/loop-architecture/README.md"]
+    },
+    {
+      "responsibilityId": "workflow_pattern_selection",
+      "canonicalOwnerRef": "artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md",
+      "consumerRefs": [
+        "artifacts/agent-loop/work/workflow-pattern-execution/workflow-pattern-execution-governance-structure.md"
+      ]
+    },
+    {
+      "responsibilityId": "workflow_pattern_execution",
+      "canonicalOwnerRef": "artifacts/agent-loop/work/workflow-pattern-execution/workflow-pattern-execution-governance-structure.md",
+      "consumerRefs": [
+        "artifacts/agent-loop/observation/execution-supervision/operational-observability/contract.md"
+      ]
+    },
+    {
+      "responsibilityId": "pattern_observation",
+      "canonicalOwnerRef": "artifacts/agent-loop/observation/execution-supervision/operational-observability/contract.md",
+      "consumerRefs": [
+        "artifacts/agent-loop/work/workflow-pattern-execution/workflow-pattern-execution-governance-structure.md"
+      ]
+    },
+    {
+      "responsibilityId": "loop_package_lifecycle",
+      "canonicalOwnerRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/lifecycle/loop-package-lifecycle.md",
+      "consumerRefs": ["artifacts/loop-architecture/registry/reusable-artifact-inventory.json"]
+    },
+    {
+      "responsibilityId": "current_candidate_evidence",
+      "canonicalOwnerRef": "docs/report/documentation-progressive-disclosure/architecture-review.md",
+      "consumerRefs": []
+    }
+  ],
+  "intentRoutes": [
+    {
+      "intentId": "understand_documentation_surface",
+      "entryRef": "artifacts/agent-loop/execution-preparation/context-resolution/context-documentation-governance.md",
+      "nextRefs": ["artifacts/agent-loop/document/documentation-surface/contract.md"],
+      "stopCondition": "Do not treat generated navigation, candidate evidence, or registration as authority."
+    },
+    {
+      "intentId": "operate_loop",
+      "entryRef": "artifacts/agent-loop/management/loop-governance-management/governance.md",
+      "nextRefs": ["artifacts/workflows/loop-assurance/governance-managed-loop-inspection/workflow.json"],
+      "stopCondition": "Stop when the objective, owner, or active slice is unknown."
+    },
+    {
+      "intentId": "plan_bounded_slice",
+      "entryRef": "artifacts/agent-loop/document/plan-execution-readiness/plan-execution-efficiency-governance.md",
+      "nextRefs": ["artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md"],
+      "stopCondition": "Stop when no accepted active slice exists."
+    },
+    {
+      "intentId": "select_workflow_pattern",
+      "entryRef": "artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md",
+      "nextRefs": ["artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json"],
+      "stopCondition": "Keep the candidate report-only while blockers or capability facts are missing."
+    },
+    {
+      "intentId": "execute_selected_pattern",
+      "entryRef": "artifacts/agent-loop/work/workflow-pattern-execution/workflow-pattern-execution-governance-structure.md",
+      "nextRefs": [
+        "artifacts/agent-loop/work/session-slice-delivery/session-slice-delivery-governance-structure.md"
+      ],
+      "stopCondition": "Return to pre-route when the accepted candidate or runtime binding is stale."
+    },
+    {
+      "intentId": "review_candidate",
+      "entryRef": "artifacts/agent-loop/assessment/agent-review/contract.md",
+      "nextRefs": [
+        "artifacts/agent-loop/assessment/agent-review/reviewer-competence/contract.md"
+      ],
+      "stopCondition": "A reviewer cannot mutate or independently accept its own subject."
+    },
+    {
+      "intentId": "coordinate_worktrees",
+      "entryRef": "artifacts/agent-loop/work/shared-worktree-coordination/worktree-lifecycle-governance.md",
+      "nextRefs": [
+        "artifacts/agent-loop/work/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md"
+      ],
+      "stopCondition": "Unresolved dirty ownership permits read-only review only."
+    },
+    {
+      "intentId": "compose_knowledge",
+      "entryRef": "artifacts/knowledge/governance/knowledge-governance.md",
+      "nextRefs": ["artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md"],
+      "stopCondition": "Retrieval never supplies authority or publication acceptance."
+    },
+    {
+      "intentId": "observe_and_improve",
+      "entryRef": "artifacts/agent-loop/observation/execution-supervision/operational-observability/operational-observability-governance.md",
+      "nextRefs": [
+        "artifacts/agent-loop/observation/execution-supervision/operational-observability/contract.md"
+      ],
+      "stopCondition": "Weak joins suppress outcome and efficiency conclusions."
+    },
+    {
+      "intentId": "deliver_and_integrate",
+      "entryRef": "artifacts/agent-loop/work/session-slice-delivery/slice-delivery-observability-governance.md",
+      "nextRefs": [
+        "artifacts/agent-loop/work/shared-worktree-coordination/source-control-governance.md",
+        "artifacts/agent-loop/work/shared-worktree-coordination/branch-operation-governance.md"
+      ],
+      "stopCondition": "Validation, acceptance, integration, and settlement remain separate decisions."
+    },
+    {
+      "intentId": "create_or_improve_package",
+      "entryRef": "artifacts/agent-loop/spec/legacy-loop-package-standard.md",
+      "nextRefs": [
+        "artifacts/agent-loop/spec/loop-context-contract.md",
+        "artifacts/agent-loop/spec/loop-fitness-checks.md"
+      ],
+      "stopCondition": "Do not register one-off task state as a reusable package."
+    }
+  ],
+  "patternProfiles": [
+    {
+      "patternId": "pipeline",
+      "selectionSignal": "Ordered outputs become later inputs."
+    },
+    {
+      "patternId": "fan_out_fan_in",
+      "selectionSignal": "Static independent lanes share one immutable input and require lossless fan-in."
+    },
+    {
+      "patternId": "expert_pool",
+      "selectionSignal": "One capability-specific specialist must be selected from alternatives."
+    },
+    {
+      "patternId": "generator_validator",
+      "selectionSignal": "A bounded candidate is produced, independently checked, and revised or stopped."
+    },
+    {
+      "patternId": "supervisor",
+      "selectionSignal": "Assignments must change from runtime observations within finite caps."
+    },
+    {
+      "patternId": "hierarchical_delegation",
+      "selectionSignal": "Real nested ownership requires local synthesis at each level."
+    }
+  ]
+}

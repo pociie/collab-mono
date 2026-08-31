@@ -23,9 +23,9 @@ user request
 ## Source Evidence
 
 - [Loop Architecture](../../artifacts/loop-architecture/README.md)
-- [Loop Governance](../../artifacts/loop-architecture/core/loop-governance.md)
-- [Loop Composition Guide](../../artifacts/loop-architecture/core/loop-composition-guide.md)
-- [Loop Execution Guardrails](../../artifacts/loop-architecture/core/loop-execution-guardrails.md)
+- [Loop Governance](../../../artifacts/loop-architecture/core/loop-governance.md)
+- [Loop Composition Guide](../../../artifacts/loop-architecture/core/loop-composition-guide.md)
+- [Loop Execution Guardrails](../../../artifacts/loop-architecture/core/loop-execution-guardrails.md)
 - [Pre Route Agent Workflow Framework Reference](./pre-route-agent-workflow-framework-reference.md)
 - [Chat AI Response Flow Reference](./chat-ai-response-flow-reference.md)
 - [Route Workflow Expectation Slice](./route-workflow-expectation-slice.md)

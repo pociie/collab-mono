@@ -10,7 +10,7 @@ The goal is not to create an interface for every gateway class.
 The goal is to identify where prompt-run mediation, route mediation, pre-execution interruption, workspace approval, coordination, status projection, and transport publishing should collaborate so that gateway application use cases become thinner and the module stops duplicating `conversation` or `agent-runtime` responsibilities.
 
 This document follows the guidance in
-[typescript-interface-usecase-design](../../skills/typescript-interface-usecase-design.md).
+[typescript-interface-usecase-design](../../../artifacts/agents/engineering/skill/source-driven-development/references/typescript-interface-usecase-design.md).
 
 ## Design Position
 

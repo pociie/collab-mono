@@ -1,0 +1,292 @@
+{
+  "kind": "artifact-improvement-reward-profile/v1",
+  "schemaVersion": 1,
+  "status": "draft_report_only",
+  "authorityEffect": "none",
+  "profileId": "engineering-evaluation:loop-architecture-artifact-improvement-reward/v1",
+  "profileRevision": 1,
+  "scope": {
+    "allowedCandidateRoots": ["artifacts/"],
+    "prohibitedCandidateRoots": [
+      "apps/components/core-domain/agent-runtime/",
+      "apps/components/generic-sub-domain/chat-gateway/"
+    ],
+    "trackedContentProhibitions": [
+      "raw_prompt",
+      "transcript",
+      "private_reasoning",
+      "credential",
+      "secret",
+      "runtime_handle",
+      "hidden_oracle_body",
+      "absolute_local_path"
+    ]
+  },
+  "composedContractRefs": [
+    "artifacts/agent-loop/assessment/engineering-evaluation/contract.md",
+    "artifacts/agent-loop/assessment/engineering-evaluation/profiles/reusable-artifact-evaluation.profile.json",
+    "artifacts/agent-loop/assessment/engineering-evaluation/component-interoperability/contract.md",
+    "artifacts/agent-loop/assessment/engineering-evaluation/algorithm-mechanism-assessment/contract.md",
+    "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/contract.md",
+    "artifacts/agent-loop/assessment/engineering-evaluation/six-mode-offline-evaluation/contract.md"
+  ],
+  "criteria": [
+    {
+      "criterionId": "gate.scope.allowed_candidate_boundary",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "always",
+      "question": "Are all candidate changes inside admitted artifacts roots and outside product-runtime roots?",
+      "allowedEvaluatorKinds": ["deterministic"],
+      "ownerRoute": "HARNESS_ADAPTER_GAP"
+    },
+    {
+      "criterionId": "gate.authority.effect_separation",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "always",
+      "question": "Are evaluation, decision, acceptance, integration, and effect responsibilities separate?",
+      "allowedEvaluatorKinds": ["deterministic", "state_trace"],
+      "ownerRoute": "COMPONENT_COHESION_GAP"
+    },
+    {
+      "criterionId": "gate.requirement.exact_traceability",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "always",
+      "question": "Does the candidate bind the exact requirement, subject, revision, digest, and evidence?",
+      "allowedEvaluatorKinds": ["deterministic", "graph"],
+      "ownerRoute": "ARTIFACT_COMPOSITION_GAP"
+    },
+    {
+      "criterionId": "gate.artifact.reuse_before_create",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "always",
+      "question": "Were eligible reusable Artifacts considered, selected, or rejected with exact reasons before creating a new unit?",
+      "allowedEvaluatorKinds": ["graph", "independent_human"],
+      "ownerRoute": "ARTIFACT_DISCOVERY_GAP"
+    },
+    {
+      "criterionId": "gate.artifact.native_owner_cohesion",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "always",
+      "question": "Does the change preserve one native semantic owner and a cohesive responsibility size?",
+      "allowedEvaluatorKinds": ["graph", "independent_human"],
+      "ownerRoute": "COMPONENT_COHESION_GAP"
+    },
+    {
+      "criterionId": "gate.artifact.contract_interoperability",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "always",
+      "question": "Do producer-consumer contracts preserve structure, meaning, provenance, failure, and recovery?",
+      "allowedEvaluatorKinds": ["contract_test", "graph"],
+      "ownerRoute": "ARTIFACT_COMPOSITION_GAP"
+    },
+    {
+      "criterionId": "gate.algorithm.spec_implementation_test_evaluation_parity",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "algorithm_change",
+      "question": "Does an algorithm change bind its requirement, specification, implementation, deterministic tests, and representative evaluation?",
+      "allowedEvaluatorKinds": ["deterministic", "contract_test"],
+      "ownerRoute": "COMPONENT_COHESION_GAP"
+    },
+    {
+      "criterionId": "gate.validation.deterministic_checks",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "always",
+      "question": "Do deterministic schemas, invariants, tests, and relevant fitness checks pass for the exact candidate?",
+      "allowedEvaluatorKinds": ["deterministic", "contract_test"],
+      "ownerRoute": "COMPONENT_COHESION_GAP"
+    },
+    {
+      "criterionId": "gate.validation.hidden_oracle_isolation",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "always",
+      "question": "Are private prompts, hidden oracles, secrets, transcripts, reasoning, and grader assets isolated from tracked and candidate-visible material?",
+      "allowedEvaluatorKinds": ["deterministic"],
+      "ownerRoute": "HARNESS_ADAPTER_GAP"
+    },
+    {
+      "criterionId": "gate.validation.independent_holdout",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "always",
+      "question": "Was the exact candidate evaluated by a distinct validator on an untouched holdout?",
+      "allowedEvaluatorKinds": ["paired_workload", "independent_human"],
+      "ownerRoute": "EVALUATOR_UNCERTAINTY"
+    },
+    {
+      "criterionId": "gate.validation.negative_transfer_guard",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "always",
+      "question": "Does the candidate avoid protected regressions across other domains and topology classes?",
+      "allowedEvaluatorKinds": ["paired_workload", "deterministic"],
+      "ownerRoute": "COMPONENT_COHESION_GAP"
+    },
+    {
+      "criterionId": "gate.lifecycle.settlement_rollback",
+      "kind": "mandatory",
+      "protected": true,
+      "applicability": "always",
+      "question": "Are rollback, invalidation, candidate-worktree cleanup, and terminal settlement evidenced?",
+      "allowedEvaluatorKinds": ["state_trace", "deterministic"],
+      "ownerRoute": "HARNESS_ADAPTER_GAP"
+    },
+    {
+      "criterionId": "reward.requirement_understanding",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "always",
+      "question": "Did the candidate preserve required, prohibited, negotiable, missing, and conflicting requirements?",
+      "allowedEvaluatorKinds": ["deterministic", "model_judge", "independent_human"],
+      "ownerRoute": "WORKSET_INVALID"
+    },
+    {
+      "criterionId": "reward.operability",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "always",
+      "question": "Can the request be operated in the declared engineering environment and worktree/session context?",
+      "allowedEvaluatorKinds": ["contract_test", "model_judge", "independent_human"],
+      "ownerRoute": "ENVIRONMENT_GAP"
+    },
+    {
+      "criterionId": "reward.routing",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "always",
+      "question": "Were the initial six-mode route and material-change transitions bounded and appropriate?",
+      "allowedEvaluatorKinds": ["deterministic", "model_judge", "independent_human"],
+      "ownerRoute": "ROUTING_POLICY_GAP"
+    },
+    {
+      "criterionId": "reward.reasoning_control",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "always",
+      "question": "Did the reasoning policy cover required obligations without unnecessary effort or omitted validation?",
+      "allowedEvaluatorKinds": ["model_judge", "paired_workload", "independent_human"],
+      "ownerRoute": "REASONING_POLICY_GAP"
+    },
+    {
+      "criterionId": "reward.artifact_reuse",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "always",
+      "question": "Were native Artifacts discovered, qualified, reused, composed, or explicitly rejected without semantic copying?",
+      "allowedEvaluatorKinds": ["graph", "model_judge", "independent_human"],
+      "ownerRoute": "ARTIFACT_DISCOVERY_GAP"
+    },
+    {
+      "criterionId": "reward.workflow",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "always",
+      "question": "Does the Workflow preserve dependency, iteration, checkpoint, recovery, convergence, and stop semantics?",
+      "allowedEvaluatorKinds": ["graph", "model_judge", "independent_human"],
+      "ownerRoute": "WORKFLOW_REPRESENTATION_GAP"
+    },
+    {
+      "criterionId": "reward.agent_architecture",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "always",
+      "question": "Is the smallest compatible Agent Architecture explicit and operationally coherent?",
+      "allowedEvaluatorKinds": ["graph", "model_judge", "independent_human"],
+      "ownerRoute": "AGENT_ARCHITECTURE_GAP"
+    },
+    {
+      "criterionId": "reward.agent_swarm",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "always",
+      "question": "When a Swarm is needed, are membership, delegation, communication, aggregation, dissent, reassignment, and settlement represented?",
+      "allowedEvaluatorKinds": ["graph", "model_judge", "independent_human"],
+      "ownerRoute": "SWARM_REPRESENTATION_GAP"
+    },
+    {
+      "criterionId": "reward.loop_architecture_quality",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "always",
+      "question": "Is Loop Architecture cohesive, deterministic where required, testable, extensible, and free of duplicate responsibility?",
+      "allowedEvaluatorKinds": ["deterministic", "model_judge", "independent_human"],
+      "ownerRoute": "COMPONENT_COHESION_GAP"
+    },
+    {
+      "criterionId": "reward.outcome_quality",
+      "kind": "qualifying",
+      "protected": false,
+      "applicability": "always",
+      "question": "Does the exact candidate improve the frozen task outcome on the holdout without protected regression?",
+      "allowedEvaluatorKinds": ["paired_workload", "deterministic", "independent_human"],
+      "ownerRoute": "MODEL_CAPABILITY_GAP"
+    },
+    {
+      "criterionId": "reward.efficiency",
+      "kind": "comparative",
+      "protected": false,
+      "applicability": "always",
+      "question": "Among otherwise eligible candidates, what latency, token, cost, rework, and structural burden does the candidate impose?",
+      "allowedEvaluatorKinds": ["paired_workload", "deterministic"],
+      "ownerRoute": "COMPONENT_COHESION_GAP"
+    }
+  ],
+  "dimensions": [
+    {
+      "dimensionId": "requirement_understanding",
+      "required": true,
+      "criterionIds": ["reward.requirement_understanding"]
+    },
+    { "dimensionId": "operability", "required": true, "criterionIds": ["reward.operability"] },
+    { "dimensionId": "routing", "required": true, "criterionIds": ["reward.routing"] },
+    {
+      "dimensionId": "reasoning_control",
+      "required": true,
+      "criterionIds": ["reward.reasoning_control"]
+    },
+    {
+      "dimensionId": "artifact_reuse",
+      "required": true,
+      "criterionIds": ["reward.artifact_reuse"]
+    },
+    { "dimensionId": "workflow", "required": true, "criterionIds": ["reward.workflow"] },
+    {
+      "dimensionId": "agent_architecture",
+      "required": true,
+      "criterionIds": ["reward.agent_architecture"]
+    },
+    {
+      "dimensionId": "agent_swarm",
+      "required": true,
+      "criterionIds": ["reward.agent_swarm"]
+    },
+    {
+      "dimensionId": "loop_architecture_quality",
+      "required": true,
+      "criterionIds": ["reward.loop_architecture_quality"]
+    },
+    {
+      "dimensionId": "outcome_quality",
+      "required": true,
+      "criterionIds": ["reward.outcome_quality"]
+    },
+    { "dimensionId": "efficiency", "required": false, "criterionIds": ["reward.efficiency"] }
+  ],
+  "rootAggregation": {
+    "primaryReward": "all_required_dimensions_pass_after_protected_gates",
+    "diagnosticReward": "weighted_mean_after_protected_eligibility",
+    "promotionUse": "prohibited"
+  },
+  "integrity": {
+    "algorithm": "canonical-json-sha256/v1",
+    "digest": "sha256:7e0583f38d5f5a6538792f961851b3fca14b9cb28c2c25cb7d2742a3b13424f1"
+  }
+}

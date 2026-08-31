@@ -42,9 +42,9 @@ approval service, settlement source, or public package API.
 | --- | --- | --- | --- | --- | --- |
 | `source:loop-model-cli:package` | owner-document | [Tool package README](../../../apps/tools/loop-operation-modeling/README.md) | package `0.1.0` source | bounded current surface | Build readiness is environment-specific. |
 | `source:loop-model-cli:qualification` | owner-document | [Framework qualification reference](../../../docs/reference/operations/loop-operation-modeling-framework-qualification.md) | accepted non-runtime qualification | framework adoption and limits | Does not activate agent use. |
-| `source:loop-model-cli:framework-contract` | owner-document | [Operation modeling framework contract](../../loop-architecture/package/operation-modeling-framework-contract/README.md) | v1 | responsibility boundary | Report-only contract. |
+| `source:loop-model-cli:framework-contract` | owner-document | [Operation modeling framework contract](../../agent-loop/meta/loop-operation-model-inspection/contract.md) | v1 | responsibility boundary | Report-only contract. |
 | `source:loop-model-cli:module-policy` | owner-document | [Module operating model](../../../docs/architecture/module-operating-model.md) | current branch | DDD and adapter direction | General module policy. |
-| `source:loop-model-cli:tool-contract` | owner-document | [Tool adapter contract](../../loop-architecture/package/tool-adapter-contract/README.md) | v1 | capability/effect/evidence boundary | Live availability still needs observation. |
+| `source:loop-model-cli:tool-contract` | owner-document | [Tool adapter contract](../../agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md) | v1 | capability/effect/evidence boundary | Live availability still needs observation. |
 | `source:loop-model-cli:agent-workflow` | owner-document | [Agent workflow](../../../docs/operations/agent-workflow.md) | current branch | preflight and portable evidence | Does not grant tool access. |
 
 ## Verification Record

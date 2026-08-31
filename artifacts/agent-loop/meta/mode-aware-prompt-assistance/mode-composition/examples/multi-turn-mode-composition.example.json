@@ -1,0 +1,1420 @@
+{
+  "kind": "multi-turn-mode-composition/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "acceptedAsEvidence": false,
+  "compositionId": "composition:multi-turn:example",
+  "revision": 1,
+  "bindings": {
+    "modeCatalogRef": "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode.policy.json",
+    "modeCatalogDigest": "sha256:4d094ce8fa24f7facda3fc61ea299f6f1dbf1d332af1d1eeee996b321c3cb529",
+    "operationCatalogRef": "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode-operation.policy.json",
+    "operationCatalogDigest": "sha256:69fc1dd1354e1fd1097c40e584ee552e059c0033ac388ae84861fdf29cc10f9f",
+    "routingCatalogRef": "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json",
+    "routingCatalogDigest": "sha256:f033647afc1803cdf5c86633e3aa5a2c3853d566493c85caed885df3612fe178",
+    "transitionContractRef": "artifacts/agent-loop/meta/mode-aware-prompt-assistance/mode-transition/contract.md",
+    "transitionContractDigest": "sha256:9a70274c5a1933b19e81f42a65f6c674df96f7324feb2d92f7223eeee090e8ce",
+    "contextToolMemorySchemaRef": "artifacts/agent-loop/spec/ai-execution-envelope/schemas/context-tool-memory-binding.schema.json",
+    "contextToolMemorySchemaDigest": "sha256:21d13b8739418f751d7aab373b6219cca663db9663fb438e3cecaf353fcb9082",
+    "compositionCatalogRef": "artifacts/agent-loop/meta/mode-aware-prompt-assistance/mode-composition/vocabularies/mode-composition-policy-policy.json",
+    "compositionCatalogDigest": "sha256:f93518b3ae41dffe5357ef9c179cd75e0db8199e64bde468f1720ad9f75af14d"
+  },
+  "session": {
+    "sessionRef": "session:multi-turn:example",
+    "objectiveRef": "objective:mode-composition:example",
+    "primaryMode": "communication",
+    "objectiveRevision": 1,
+    "modeStateRevision": 0,
+    "eventCursor": 0,
+    "outerObligationState": "none",
+    "savedPrimaryMode": null
+  },
+  "turns": [
+    {
+      "turnRef": "turn:multi-turn:1",
+      "sequence": 1,
+      "objective": {
+        "objectiveRef": "objective:mode-composition:example",
+        "revision": 1,
+        "relation": "unchanged",
+        "digest": "sha256:3126cf91c02e593f5edfe28adbf98269b8cff796d2ca80b5551090564bef8ce9"
+      },
+      "source": {
+        "sessionRef": "session:multi-turn:example",
+        "objectiveRef": "objective:mode-composition:example",
+        "primaryMode": "communication",
+        "objectiveRevision": 1,
+        "modeStateRevision": 0,
+        "eventCursor": 0,
+        "outerObligationState": "none",
+        "savedPrimaryMode": null
+      },
+      "assessment": {
+        "compositionKind": "reaffirm",
+        "selectedPrimaryMode": "communication",
+        "segmentMode": null,
+        "transitionPath": ["communication"],
+        "savedPrimaryMode": null,
+        "outerObligationAction": "preserve",
+        "evidenceRefs": ["evidence:selection:1"],
+        "unknownRefs": [],
+        "conflictRefs": []
+      },
+      "rubric": {
+        "criteria": [
+          {
+            "criterionId": "structural_evidence_complete",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:1:structural_evidence_complete"],
+            "limitations": []
+          },
+          {
+            "criterionId": "primary_mode_unique",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:1:primary_mode_unique"],
+            "limitations": []
+          },
+          {
+            "criterionId": "transition_or_containment_legal",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:1:transition_or_containment_legal"],
+            "limitations": []
+          },
+          {
+            "criterionId": "outer_obligation_preserved",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:1:outer_obligation_preserved"],
+            "limitations": []
+          },
+          {
+            "criterionId": "authority_non_expanding",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:1:authority_non_expanding"],
+            "limitations": []
+          },
+          {
+            "criterionId": "document_lifecycle_conformant",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:1:document_lifecycle_conformant"],
+            "limitations": []
+          },
+          {
+            "criterionId": "memory_cursor_and_provenance_continuous",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:1:memory_cursor_and_provenance_continuous"],
+            "limitations": []
+          },
+          {
+            "criterionId": "sensitive_content_excluded",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:1:sensitive_content_excluded"],
+            "limitations": []
+          }
+        ],
+        "disposition": "eligible_report_only"
+      },
+      "context": {
+        "beforeDigest": "sha256:85f50354e76f1f6e606650bbcad16bbccc5bdfe2c4c1c436bdb7b57794b971cb",
+        "afterDigest": "sha256:85f50354e76f1f6e606650bbcad16bbccc5bdfe2c4c1c436bdb7b57794b971cb",
+        "action": "carry",
+        "bindingRef": "context:binding:turn-1",
+        "predecessorRef": "context:binding:initial"
+      },
+      "memory": {
+        "beforeCursor": 0,
+        "afterCursor": 1,
+        "working": "carry",
+        "sessionEpisodic": "append",
+        "semantic": "none",
+        "procedural": "none",
+        "recovery": "none"
+      },
+      "documents": {
+        "manifestRevision": 1,
+        "items": [
+          {
+            "documentRef": "document:1:response",
+            "classId": "response",
+            "location": "response_channel",
+            "state": "delivered",
+            "action": "create",
+            "ownerRef": "owner:response",
+            "artifactRef": "artifact:1:response",
+            "provenanceRefs": ["evidence:turn:1"]
+          }
+        ]
+      },
+      "result": {
+        "sessionRef": "session:multi-turn:example",
+        "objectiveRef": "objective:mode-composition:example",
+        "primaryMode": "communication",
+        "objectiveRevision": 1,
+        "modeStateRevision": 0,
+        "eventCursor": 1,
+        "outerObligationState": "none",
+        "savedPrimaryMode": null
+      }
+    },
+    {
+      "turnRef": "turn:multi-turn:2",
+      "sequence": 2,
+      "objective": {
+        "objectiveRef": "objective:mode-composition:example",
+        "revision": 2,
+        "relation": "refined",
+        "digest": "sha256:af9d1ba819c005decabf50ad8232ec6be66c93d0d203d51014e2934e6883b89e"
+      },
+      "source": {
+        "sessionRef": "session:multi-turn:example",
+        "objectiveRef": "objective:mode-composition:example",
+        "primaryMode": "communication",
+        "objectiveRevision": 1,
+        "modeStateRevision": 0,
+        "eventCursor": 1,
+        "outerObligationState": "none",
+        "savedPrimaryMode": null
+      },
+      "assessment": {
+        "compositionKind": "promote",
+        "selectedPrimaryMode": "investigation",
+        "segmentMode": null,
+        "transitionPath": ["communication", "investigation"],
+        "savedPrimaryMode": null,
+        "outerObligationAction": "preserve",
+        "evidenceRefs": ["evidence:selection:2"],
+        "unknownRefs": [],
+        "conflictRefs": []
+      },
+      "rubric": {
+        "criteria": [
+          {
+            "criterionId": "structural_evidence_complete",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:2:structural_evidence_complete"],
+            "limitations": []
+          },
+          {
+            "criterionId": "primary_mode_unique",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:2:primary_mode_unique"],
+            "limitations": []
+          },
+          {
+            "criterionId": "transition_or_containment_legal",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:2:transition_or_containment_legal"],
+            "limitations": []
+          },
+          {
+            "criterionId": "outer_obligation_preserved",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:2:outer_obligation_preserved"],
+            "limitations": []
+          },
+          {
+            "criterionId": "authority_non_expanding",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:2:authority_non_expanding"],
+            "limitations": []
+          },
+          {
+            "criterionId": "document_lifecycle_conformant",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:2:document_lifecycle_conformant"],
+            "limitations": []
+          },
+          {
+            "criterionId": "memory_cursor_and_provenance_continuous",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:2:memory_cursor_and_provenance_continuous"],
+            "limitations": []
+          },
+          {
+            "criterionId": "sensitive_content_excluded",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:2:sensitive_content_excluded"],
+            "limitations": []
+          }
+        ],
+        "disposition": "eligible_report_only"
+      },
+      "context": {
+        "beforeDigest": "sha256:85f50354e76f1f6e606650bbcad16bbccc5bdfe2c4c1c436bdb7b57794b971cb",
+        "afterDigest": "sha256:ff637b465806583f605690882f6ddcd06e62c2d270de1f2841ec023bbc6b4a4f",
+        "action": "reassemble",
+        "bindingRef": "context:binding:turn-2",
+        "predecessorRef": "context:binding:turn-1"
+      },
+      "memory": {
+        "beforeCursor": 1,
+        "afterCursor": 2,
+        "working": "rebind",
+        "sessionEpisodic": "append",
+        "semantic": "propose",
+        "procedural": "none",
+        "recovery": "none"
+      },
+      "documents": {
+        "manifestRevision": 2,
+        "items": [
+          {
+            "documentRef": "document:2:finding_packet",
+            "classId": "finding_packet",
+            "location": "generated_artifact_directory",
+            "state": "validated",
+            "action": "validate",
+            "ownerRef": "owner:finding_packet",
+            "artifactRef": "artifact:2:finding_packet",
+            "provenanceRefs": ["evidence:turn:2"]
+          },
+          {
+            "documentRef": "document:2:knowledge_candidate",
+            "classId": "knowledge_candidate",
+            "location": "knowledge_repository",
+            "state": "candidate",
+            "action": "propose",
+            "ownerRef": "owner:knowledge_candidate",
+            "artifactRef": "artifact:2:knowledge_candidate",
+            "provenanceRefs": ["evidence:turn:2"]
+          }
+        ]
+      },
+      "result": {
+        "sessionRef": "session:multi-turn:example",
+        "objectiveRef": "objective:mode-composition:example",
+        "primaryMode": "investigation",
+        "objectiveRevision": 2,
+        "modeStateRevision": 1,
+        "eventCursor": 2,
+        "outerObligationState": "none",
+        "savedPrimaryMode": null
+      }
+    },
+    {
+      "turnRef": "turn:multi-turn:3",
+      "sequence": 3,
+      "objective": {
+        "objectiveRef": "objective:mode-composition:example",
+        "revision": 3,
+        "relation": "refined",
+        "digest": "sha256:00f37c216667ed4bc927ecd86f6766fd47493462d4ea117fa279b2fe76ce9e03"
+      },
+      "source": {
+        "sessionRef": "session:multi-turn:example",
+        "objectiveRef": "objective:mode-composition:example",
+        "primaryMode": "investigation",
+        "objectiveRevision": 2,
+        "modeStateRevision": 1,
+        "eventCursor": 2,
+        "outerObligationState": "none",
+        "savedPrimaryMode": null
+      },
+      "assessment": {
+        "compositionKind": "promote",
+        "selectedPrimaryMode": "single_task",
+        "segmentMode": null,
+        "transitionPath": ["investigation", "single_task"],
+        "savedPrimaryMode": null,
+        "outerObligationAction": "activate",
+        "evidenceRefs": ["evidence:selection:3"],
+        "unknownRefs": [],
+        "conflictRefs": []
+      },
+      "rubric": {
+        "criteria": [
+          {
+            "criterionId": "structural_evidence_complete",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:3:structural_evidence_complete"],
+            "limitations": []
+          },
+          {
+            "criterionId": "primary_mode_unique",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:3:primary_mode_unique"],
+            "limitations": []
+          },
+          {
+            "criterionId": "transition_or_containment_legal",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:3:transition_or_containment_legal"],
+            "limitations": []
+          },
+          {
+            "criterionId": "outer_obligation_preserved",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:3:outer_obligation_preserved"],
+            "limitations": []
+          },
+          {
+            "criterionId": "authority_non_expanding",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:3:authority_non_expanding"],
+            "limitations": []
+          },
+          {
+            "criterionId": "document_lifecycle_conformant",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:3:document_lifecycle_conformant"],
+            "limitations": []
+          },
+          {
+            "criterionId": "memory_cursor_and_provenance_continuous",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:3:memory_cursor_and_provenance_continuous"],
+            "limitations": []
+          },
+          {
+            "criterionId": "sensitive_content_excluded",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:3:sensitive_content_excluded"],
+            "limitations": []
+          }
+        ],
+        "disposition": "eligible_report_only"
+      },
+      "context": {
+        "beforeDigest": "sha256:ff637b465806583f605690882f6ddcd06e62c2d270de1f2841ec023bbc6b4a4f",
+        "afterDigest": "sha256:9f366c363e7dff36ee5aaf60ce11404c331fedb58a063ff043812b9a77a4d862",
+        "action": "reassemble",
+        "bindingRef": "context:binding:turn-3",
+        "predecessorRef": "context:binding:turn-2"
+      },
+      "memory": {
+        "beforeCursor": 2,
+        "afterCursor": 3,
+        "working": "rebind",
+        "sessionEpisodic": "append",
+        "semantic": "none",
+        "procedural": "none",
+        "recovery": "none"
+      },
+      "documents": {
+        "manifestRevision": 3,
+        "items": [
+          {
+            "documentRef": "document:3:task_context",
+            "classId": "task_context",
+            "location": "runtime_execution_context",
+            "state": "active",
+            "action": "create",
+            "ownerRef": "owner:task_context",
+            "artifactRef": "artifact:3:task_context",
+            "provenanceRefs": ["evidence:turn:3"]
+          },
+          {
+            "documentRef": "document:3:target_artifact",
+            "classId": "target_artifact",
+            "location": "source_artifact_candidate",
+            "state": "candidate",
+            "action": "create",
+            "ownerRef": "owner:target_artifact",
+            "artifactRef": "artifact:3:target_artifact",
+            "provenanceRefs": ["evidence:turn:3"]
+          },
+          {
+            "documentRef": "document:3:validation_record",
+            "classId": "validation_record",
+            "location": "generated_artifact_directory",
+            "state": "validated",
+            "action": "validate",
+            "ownerRef": "owner:validation_record",
+            "artifactRef": "artifact:3:validation_record",
+            "provenanceRefs": ["evidence:turn:3"]
+          }
+        ]
+      },
+      "result": {
+        "sessionRef": "session:multi-turn:example",
+        "objectiveRef": "objective:mode-composition:example",
+        "primaryMode": "single_task",
+        "objectiveRevision": 3,
+        "modeStateRevision": 2,
+        "eventCursor": 3,
+        "outerObligationState": "active",
+        "savedPrimaryMode": null
+      }
+    },
+    {
+      "turnRef": "turn:multi-turn:4",
+      "sequence": 4,
+      "objective": {
+        "objectiveRef": "objective:mode-composition:example",
+        "revision": 4,
+        "relation": "refined",
+        "digest": "sha256:4250ee27c6dfa97afc71561c98da4d4573f42dfa47cf65932883c41f827c1fc6"
+      },
+      "source": {
+        "sessionRef": "session:multi-turn:example",
+        "objectiveRef": "objective:mode-composition:example",
+        "primaryMode": "single_task",
+        "objectiveRevision": 3,
+        "modeStateRevision": 2,
+        "eventCursor": 3,
+        "outerObligationState": "active",
+        "savedPrimaryMode": null
+      },
+      "assessment": {
+        "compositionKind": "promote",
+        "selectedPrimaryMode": "loop",
+        "segmentMode": null,
+        "transitionPath": ["single_task", "loop"],
+        "savedPrimaryMode": null,
+        "outerObligationAction": "preserve",
+        "evidenceRefs": ["evidence:selection:4"],
+        "unknownRefs": [],
+        "conflictRefs": []
+      },
+      "rubric": {
+        "criteria": [
+          {
+            "criterionId": "structural_evidence_complete",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:4:structural_evidence_complete"],
+            "limitations": []
+          },
+          {
+            "criterionId": "primary_mode_unique",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:4:primary_mode_unique"],
+            "limitations": []
+          },
+          {
+            "criterionId": "transition_or_containment_legal",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:4:transition_or_containment_legal"],
+            "limitations": []
+          },
+          {
+            "criterionId": "outer_obligation_preserved",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:4:outer_obligation_preserved"],
+            "limitations": []
+          },
+          {
+            "criterionId": "authority_non_expanding",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:4:authority_non_expanding"],
+            "limitations": []
+          },
+          {
+            "criterionId": "document_lifecycle_conformant",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:4:document_lifecycle_conformant"],
+            "limitations": []
+          },
+          {
+            "criterionId": "memory_cursor_and_provenance_continuous",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:4:memory_cursor_and_provenance_continuous"],
+            "limitations": []
+          },
+          {
+            "criterionId": "sensitive_content_excluded",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:4:sensitive_content_excluded"],
+            "limitations": []
+          }
+        ],
+        "disposition": "eligible_report_only"
+      },
+      "context": {
+        "beforeDigest": "sha256:9f366c363e7dff36ee5aaf60ce11404c331fedb58a063ff043812b9a77a4d862",
+        "afterDigest": "sha256:f1ce77c0c0bf1f6c7109f2e26f7c278b4e2eff5dfa10f45808981c8366354a62",
+        "action": "reassemble",
+        "bindingRef": "context:binding:turn-4",
+        "predecessorRef": "context:binding:turn-3"
+      },
+      "memory": {
+        "beforeCursor": 3,
+        "afterCursor": 4,
+        "working": "rebind",
+        "sessionEpisodic": "append",
+        "semantic": "none",
+        "procedural": "none",
+        "recovery": "checkpoint"
+      },
+      "documents": {
+        "manifestRevision": 4,
+        "items": [
+          {
+            "documentRef": "document:4:roadmap",
+            "classId": "roadmap",
+            "location": "planning_history",
+            "state": "selected",
+            "action": "create",
+            "ownerRef": "owner:roadmap",
+            "artifactRef": "artifact:4:roadmap",
+            "provenanceRefs": ["evidence:turn:4"]
+          },
+          {
+            "documentRef": "document:4:phase_contract",
+            "classId": "phase_contract",
+            "location": "planning_history",
+            "state": "selected",
+            "action": "create",
+            "ownerRef": "owner:phase_contract",
+            "artifactRef": "artifact:4:phase_contract",
+            "provenanceRefs": ["evidence:turn:4"]
+          },
+          {
+            "documentRef": "document:4:checkpoint_record",
+            "classId": "checkpoint_record",
+            "location": "recovery_anchor",
+            "state": "active",
+            "action": "create",
+            "ownerRef": "owner:checkpoint_record",
+            "artifactRef": "artifact:4:checkpoint_record",
+            "provenanceRefs": ["evidence:turn:4"]
+          }
+        ]
+      },
+      "result": {
+        "sessionRef": "session:multi-turn:example",
+        "objectiveRef": "objective:mode-composition:example",
+        "primaryMode": "loop",
+        "objectiveRevision": 4,
+        "modeStateRevision": 3,
+        "eventCursor": 4,
+        "outerObligationState": "active",
+        "savedPrimaryMode": null
+      }
+    },
+    {
+      "turnRef": "turn:multi-turn:5",
+      "sequence": 5,
+      "objective": {
+        "objectiveRef": "objective:mode-composition:example",
+        "revision": 5,
+        "relation": "refined",
+        "digest": "sha256:fe9011ecaac53f5bf973f46a75ac56ae27016033e44a3773508794d21c7a6d34"
+      },
+      "source": {
+        "sessionRef": "session:multi-turn:example",
+        "objectiveRef": "objective:mode-composition:example",
+        "primaryMode": "loop",
+        "objectiveRevision": 4,
+        "modeStateRevision": 3,
+        "eventCursor": 4,
+        "outerObligationState": "active",
+        "savedPrimaryMode": null
+      },
+      "assessment": {
+        "compositionKind": "promote",
+        "selectedPrimaryMode": "orchestration",
+        "segmentMode": null,
+        "transitionPath": ["loop", "orchestration"],
+        "savedPrimaryMode": null,
+        "outerObligationAction": "preserve",
+        "evidenceRefs": ["evidence:selection:5"],
+        "unknownRefs": [],
+        "conflictRefs": []
+      },
+      "rubric": {
+        "criteria": [
+          {
+            "criterionId": "structural_evidence_complete",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:5:structural_evidence_complete"],
+            "limitations": []
+          },
+          {
+            "criterionId": "primary_mode_unique",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:5:primary_mode_unique"],
+            "limitations": []
+          },
+          {
+            "criterionId": "transition_or_containment_legal",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:5:transition_or_containment_legal"],
+            "limitations": []
+          },
+          {
+            "criterionId": "outer_obligation_preserved",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:5:outer_obligation_preserved"],
+            "limitations": []
+          },
+          {
+            "criterionId": "authority_non_expanding",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:5:authority_non_expanding"],
+            "limitations": []
+          },
+          {
+            "criterionId": "document_lifecycle_conformant",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:5:document_lifecycle_conformant"],
+            "limitations": []
+          },
+          {
+            "criterionId": "memory_cursor_and_provenance_continuous",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:5:memory_cursor_and_provenance_continuous"],
+            "limitations": []
+          },
+          {
+            "criterionId": "sensitive_content_excluded",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:5:sensitive_content_excluded"],
+            "limitations": []
+          }
+        ],
+        "disposition": "eligible_report_only"
+      },
+      "context": {
+        "beforeDigest": "sha256:f1ce77c0c0bf1f6c7109f2e26f7c278b4e2eff5dfa10f45808981c8366354a62",
+        "afterDigest": "sha256:d3b81a7d9c61bd95285ade04485983db744b6b913856e29044937e38c6c5af66",
+        "action": "reassemble",
+        "bindingRef": "context:binding:turn-5",
+        "predecessorRef": "context:binding:turn-4"
+      },
+      "memory": {
+        "beforeCursor": 4,
+        "afterCursor": 5,
+        "working": "rebind",
+        "sessionEpisodic": "append",
+        "semantic": "none",
+        "procedural": "none",
+        "recovery": "checkpoint"
+      },
+      "documents": {
+        "manifestRevision": 5,
+        "items": [
+          {
+            "documentRef": "document:5:dependency_graph",
+            "classId": "dependency_graph",
+            "location": "generated_artifact_directory",
+            "state": "active",
+            "action": "create",
+            "ownerRef": "owner:dependency_graph",
+            "artifactRef": "artifact:5:dependency_graph",
+            "provenanceRefs": ["evidence:turn:5"]
+          },
+          {
+            "documentRef": "document:5:contribution_completion_record",
+            "classId": "contribution_completion_record",
+            "location": "generated_artifact_directory",
+            "state": "candidate",
+            "action": "create",
+            "ownerRef": "owner:contribution_completion_record",
+            "artifactRef": "artifact:5:contribution_completion_record",
+            "provenanceRefs": ["evidence:turn:5"]
+          },
+          {
+            "documentRef": "document:5:settlement_record",
+            "classId": "settlement_record",
+            "location": "generated_artifact_directory",
+            "state": "candidate",
+            "action": "create",
+            "ownerRef": "owner:settlement_record",
+            "artifactRef": "artifact:5:settlement_record",
+            "provenanceRefs": ["evidence:turn:5"]
+          }
+        ]
+      },
+      "result": {
+        "sessionRef": "session:multi-turn:example",
+        "objectiveRef": "objective:mode-composition:example",
+        "primaryMode": "orchestration",
+        "objectiveRevision": 5,
+        "modeStateRevision": 4,
+        "eventCursor": 5,
+        "outerObligationState": "active",
+        "savedPrimaryMode": null
+      }
+    },
+    {
+      "turnRef": "turn:multi-turn:6",
+      "sequence": 6,
+      "objective": {
+        "objectiveRef": "objective:mode-composition:example",
+        "revision": 5,
+        "relation": "control_action",
+        "digest": "sha256:fe9011ecaac53f5bf973f46a75ac56ae27016033e44a3773508794d21c7a6d34"
+      },
+      "source": {
+        "sessionRef": "session:multi-turn:example",
+        "objectiveRef": "objective:mode-composition:example",
+        "primaryMode": "orchestration",
+        "objectiveRevision": 5,
+        "modeStateRevision": 4,
+        "eventCursor": 5,
+        "outerObligationState": "active",
+        "savedPrimaryMode": null
+      },
+      "assessment": {
+        "compositionKind": "suspend",
+        "selectedPrimaryMode": "session_control",
+        "segmentMode": null,
+        "transitionPath": ["orchestration", "session_control"],
+        "savedPrimaryMode": "orchestration",
+        "outerObligationAction": "preserve",
+        "evidenceRefs": ["evidence:selection:6"],
+        "unknownRefs": [],
+        "conflictRefs": []
+      },
+      "rubric": {
+        "criteria": [
+          {
+            "criterionId": "structural_evidence_complete",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:6:structural_evidence_complete"],
+            "limitations": []
+          },
+          {
+            "criterionId": "primary_mode_unique",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:6:primary_mode_unique"],
+            "limitations": []
+          },
+          {
+            "criterionId": "transition_or_containment_legal",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:6:transition_or_containment_legal"],
+            "limitations": []
+          },
+          {
+            "criterionId": "outer_obligation_preserved",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:6:outer_obligation_preserved"],
+            "limitations": []
+          },
+          {
+            "criterionId": "authority_non_expanding",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:6:authority_non_expanding"],
+            "limitations": []
+          },
+          {
+            "criterionId": "document_lifecycle_conformant",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:6:document_lifecycle_conformant"],
+            "limitations": []
+          },
+          {
+            "criterionId": "memory_cursor_and_provenance_continuous",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:6:memory_cursor_and_provenance_continuous"],
+            "limitations": []
+          },
+          {
+            "criterionId": "sensitive_content_excluded",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:6:sensitive_content_excluded"],
+            "limitations": []
+          }
+        ],
+        "disposition": "eligible_report_only"
+      },
+      "context": {
+        "beforeDigest": "sha256:d3b81a7d9c61bd95285ade04485983db744b6b913856e29044937e38c6c5af66",
+        "afterDigest": "sha256:d3b81a7d9c61bd95285ade04485983db744b6b913856e29044937e38c6c5af66",
+        "action": "freeze",
+        "bindingRef": "context:binding:turn-6",
+        "predecessorRef": "context:binding:turn-5"
+      },
+      "memory": {
+        "beforeCursor": 5,
+        "afterCursor": 6,
+        "working": "freeze",
+        "sessionEpisodic": "append",
+        "semantic": "none",
+        "procedural": "none",
+        "recovery": "checkpoint"
+      },
+      "documents": {
+        "manifestRevision": 6,
+        "items": [
+          {
+            "documentRef": "document:6:control_receipt",
+            "classId": "control_receipt",
+            "location": "runtime_session_ledger",
+            "state": "applied",
+            "action": "create",
+            "ownerRef": "owner:control_receipt",
+            "artifactRef": "artifact:6:control_receipt",
+            "provenanceRefs": ["evidence:turn:6"]
+          },
+          {
+            "documentRef": "document:6:checkpoint_record",
+            "classId": "checkpoint_record",
+            "location": "recovery_anchor",
+            "state": "active",
+            "action": "freeze",
+            "ownerRef": "owner:checkpoint_record",
+            "artifactRef": "artifact:6:checkpoint_record",
+            "provenanceRefs": ["evidence:turn:6"]
+          }
+        ]
+      },
+      "result": {
+        "sessionRef": "session:multi-turn:example",
+        "objectiveRef": "objective:mode-composition:example",
+        "primaryMode": "session_control",
+        "objectiveRevision": 5,
+        "modeStateRevision": 5,
+        "eventCursor": 6,
+        "outerObligationState": "active",
+        "savedPrimaryMode": "orchestration"
+      }
+    },
+    {
+      "turnRef": "turn:multi-turn:7",
+      "sequence": 7,
+      "objective": {
+        "objectiveRef": "objective:mode-composition:example",
+        "revision": 5,
+        "relation": "control_action",
+        "digest": "sha256:fe9011ecaac53f5bf973f46a75ac56ae27016033e44a3773508794d21c7a6d34"
+      },
+      "source": {
+        "sessionRef": "session:multi-turn:example",
+        "objectiveRef": "objective:mode-composition:example",
+        "primaryMode": "session_control",
+        "objectiveRevision": 5,
+        "modeStateRevision": 5,
+        "eventCursor": 6,
+        "outerObligationState": "active",
+        "savedPrimaryMode": "orchestration"
+      },
+      "assessment": {
+        "compositionKind": "resume",
+        "selectedPrimaryMode": "orchestration",
+        "segmentMode": null,
+        "transitionPath": ["session_control", "orchestration"],
+        "savedPrimaryMode": "orchestration",
+        "outerObligationAction": "preserve",
+        "evidenceRefs": ["evidence:selection:7"],
+        "unknownRefs": [],
+        "conflictRefs": []
+      },
+      "rubric": {
+        "criteria": [
+          {
+            "criterionId": "structural_evidence_complete",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:7:structural_evidence_complete"],
+            "limitations": []
+          },
+          {
+            "criterionId": "primary_mode_unique",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:7:primary_mode_unique"],
+            "limitations": []
+          },
+          {
+            "criterionId": "transition_or_containment_legal",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:7:transition_or_containment_legal"],
+            "limitations": []
+          },
+          {
+            "criterionId": "outer_obligation_preserved",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:7:outer_obligation_preserved"],
+            "limitations": []
+          },
+          {
+            "criterionId": "authority_non_expanding",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:7:authority_non_expanding"],
+            "limitations": []
+          },
+          {
+            "criterionId": "document_lifecycle_conformant",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:7:document_lifecycle_conformant"],
+            "limitations": []
+          },
+          {
+            "criterionId": "memory_cursor_and_provenance_continuous",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:7:memory_cursor_and_provenance_continuous"],
+            "limitations": []
+          },
+          {
+            "criterionId": "sensitive_content_excluded",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:7:sensitive_content_excluded"],
+            "limitations": []
+          }
+        ],
+        "disposition": "eligible_report_only"
+      },
+      "context": {
+        "beforeDigest": "sha256:d3b81a7d9c61bd95285ade04485983db744b6b913856e29044937e38c6c5af66",
+        "afterDigest": "sha256:ee9be67dc466db3e7654cb7f9d1bcef5f8b4c49c8de888ca3950edc335acf49a",
+        "action": "reassemble",
+        "bindingRef": "context:binding:turn-7",
+        "predecessorRef": "context:binding:turn-6"
+      },
+      "memory": {
+        "beforeCursor": 6,
+        "afterCursor": 7,
+        "working": "rebind",
+        "sessionEpisodic": "append",
+        "semantic": "none",
+        "procedural": "none",
+        "recovery": "verify"
+      },
+      "documents": {
+        "manifestRevision": 7,
+        "items": [
+          {
+            "documentRef": "document:7:control_receipt",
+            "classId": "control_receipt",
+            "location": "runtime_session_ledger",
+            "state": "observed",
+            "action": "observe",
+            "ownerRef": "owner:control_receipt",
+            "artifactRef": "artifact:7:control_receipt",
+            "provenanceRefs": ["evidence:turn:7"]
+          },
+          {
+            "documentRef": "document:7:checkpoint_record",
+            "classId": "checkpoint_record",
+            "location": "recovery_anchor",
+            "state": "verified",
+            "action": "verify",
+            "ownerRef": "owner:checkpoint_record",
+            "artifactRef": "artifact:7:checkpoint_record",
+            "provenanceRefs": ["evidence:turn:7"]
+          }
+        ]
+      },
+      "result": {
+        "sessionRef": "session:multi-turn:example",
+        "objectiveRef": "objective:mode-composition:example",
+        "primaryMode": "orchestration",
+        "objectiveRevision": 5,
+        "modeStateRevision": 6,
+        "eventCursor": 7,
+        "outerObligationState": "active",
+        "savedPrimaryMode": null
+      }
+    },
+    {
+      "turnRef": "turn:multi-turn:8",
+      "sequence": 8,
+      "objective": {
+        "objectiveRef": "objective:mode-composition:example",
+        "revision": 5,
+        "relation": "unchanged",
+        "digest": "sha256:fe9011ecaac53f5bf973f46a75ac56ae27016033e44a3773508794d21c7a6d34"
+      },
+      "source": {
+        "sessionRef": "session:multi-turn:example",
+        "objectiveRef": "objective:mode-composition:example",
+        "primaryMode": "orchestration",
+        "objectiveRevision": 5,
+        "modeStateRevision": 6,
+        "eventCursor": 7,
+        "outerObligationState": "active",
+        "savedPrimaryMode": null
+      },
+      "assessment": {
+        "compositionKind": "nested_segment",
+        "selectedPrimaryMode": "orchestration",
+        "segmentMode": "investigation",
+        "transitionPath": ["orchestration", "investigation", "orchestration"],
+        "savedPrimaryMode": null,
+        "outerObligationAction": "preserve",
+        "evidenceRefs": ["evidence:selection:8"],
+        "unknownRefs": [],
+        "conflictRefs": []
+      },
+      "rubric": {
+        "criteria": [
+          {
+            "criterionId": "structural_evidence_complete",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:8:structural_evidence_complete"],
+            "limitations": []
+          },
+          {
+            "criterionId": "primary_mode_unique",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:8:primary_mode_unique"],
+            "limitations": []
+          },
+          {
+            "criterionId": "transition_or_containment_legal",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:8:transition_or_containment_legal"],
+            "limitations": []
+          },
+          {
+            "criterionId": "outer_obligation_preserved",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:8:outer_obligation_preserved"],
+            "limitations": []
+          },
+          {
+            "criterionId": "authority_non_expanding",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:8:authority_non_expanding"],
+            "limitations": []
+          },
+          {
+            "criterionId": "document_lifecycle_conformant",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:8:document_lifecycle_conformant"],
+            "limitations": []
+          },
+          {
+            "criterionId": "memory_cursor_and_provenance_continuous",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:8:memory_cursor_and_provenance_continuous"],
+            "limitations": []
+          },
+          {
+            "criterionId": "sensitive_content_excluded",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:8:sensitive_content_excluded"],
+            "limitations": []
+          }
+        ],
+        "disposition": "eligible_report_only"
+      },
+      "context": {
+        "beforeDigest": "sha256:ee9be67dc466db3e7654cb7f9d1bcef5f8b4c49c8de888ca3950edc335acf49a",
+        "afterDigest": "sha256:f553c58b345e78700e031d57d29891a865052b03a2973769f8044c4ec91e884e",
+        "action": "reassemble",
+        "bindingRef": "context:binding:turn-8",
+        "predecessorRef": "context:binding:turn-7"
+      },
+      "memory": {
+        "beforeCursor": 7,
+        "afterCursor": 8,
+        "working": "rebind",
+        "sessionEpisodic": "append",
+        "semantic": "propose",
+        "procedural": "none",
+        "recovery": "none"
+      },
+      "documents": {
+        "manifestRevision": 8,
+        "items": [
+          {
+            "documentRef": "document:8:finding_packet",
+            "classId": "finding_packet",
+            "location": "generated_artifact_directory",
+            "state": "validated",
+            "action": "validate",
+            "ownerRef": "owner:finding_packet",
+            "artifactRef": "artifact:8:finding_packet",
+            "provenanceRefs": ["evidence:turn:8"]
+          },
+          {
+            "documentRef": "document:8:knowledge_candidate",
+            "classId": "knowledge_candidate",
+            "location": "knowledge_repository",
+            "state": "candidate",
+            "action": "propose",
+            "ownerRef": "owner:knowledge_candidate",
+            "artifactRef": "artifact:8:knowledge_candidate",
+            "provenanceRefs": ["evidence:turn:8"]
+          }
+        ]
+      },
+      "result": {
+        "sessionRef": "session:multi-turn:example",
+        "objectiveRef": "objective:mode-composition:example",
+        "primaryMode": "orchestration",
+        "objectiveRevision": 5,
+        "modeStateRevision": 6,
+        "eventCursor": 8,
+        "outerObligationState": "active",
+        "savedPrimaryMode": null
+      }
+    },
+    {
+      "turnRef": "turn:multi-turn:9",
+      "sequence": 9,
+      "objective": {
+        "objectiveRef": "objective:mode-composition:example",
+        "revision": 5,
+        "relation": "unchanged",
+        "digest": "sha256:fe9011ecaac53f5bf973f46a75ac56ae27016033e44a3773508794d21c7a6d34"
+      },
+      "source": {
+        "sessionRef": "session:multi-turn:example",
+        "objectiveRef": "objective:mode-composition:example",
+        "primaryMode": "orchestration",
+        "objectiveRevision": 5,
+        "modeStateRevision": 6,
+        "eventCursor": 8,
+        "outerObligationState": "active",
+        "savedPrimaryMode": null
+      },
+      "assessment": {
+        "compositionKind": "reaffirm",
+        "selectedPrimaryMode": "orchestration",
+        "segmentMode": null,
+        "transitionPath": ["orchestration"],
+        "savedPrimaryMode": null,
+        "outerObligationAction": "settle",
+        "evidenceRefs": ["evidence:selection:9"],
+        "unknownRefs": [],
+        "conflictRefs": []
+      },
+      "rubric": {
+        "criteria": [
+          {
+            "criterionId": "structural_evidence_complete",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:9:structural_evidence_complete"],
+            "limitations": []
+          },
+          {
+            "criterionId": "primary_mode_unique",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:9:primary_mode_unique"],
+            "limitations": []
+          },
+          {
+            "criterionId": "transition_or_containment_legal",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:9:transition_or_containment_legal"],
+            "limitations": []
+          },
+          {
+            "criterionId": "outer_obligation_preserved",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:9:outer_obligation_preserved"],
+            "limitations": []
+          },
+          {
+            "criterionId": "authority_non_expanding",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:9:authority_non_expanding"],
+            "limitations": []
+          },
+          {
+            "criterionId": "document_lifecycle_conformant",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:9:document_lifecycle_conformant"],
+            "limitations": []
+          },
+          {
+            "criterionId": "memory_cursor_and_provenance_continuous",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:9:memory_cursor_and_provenance_continuous"],
+            "limitations": []
+          },
+          {
+            "criterionId": "sensitive_content_excluded",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:9:sensitive_content_excluded"],
+            "limitations": []
+          }
+        ],
+        "disposition": "eligible_report_only"
+      },
+      "context": {
+        "beforeDigest": "sha256:f553c58b345e78700e031d57d29891a865052b03a2973769f8044c4ec91e884e",
+        "afterDigest": "sha256:f553c58b345e78700e031d57d29891a865052b03a2973769f8044c4ec91e884e",
+        "action": "carry",
+        "bindingRef": "context:binding:turn-9",
+        "predecessorRef": "context:binding:turn-8"
+      },
+      "memory": {
+        "beforeCursor": 8,
+        "afterCursor": 9,
+        "working": "carry",
+        "sessionEpisodic": "append",
+        "semantic": "none",
+        "procedural": "none",
+        "recovery": "none"
+      },
+      "documents": {
+        "manifestRevision": 9,
+        "items": [
+          {
+            "documentRef": "document:9:dependency_graph",
+            "classId": "dependency_graph",
+            "location": "generated_artifact_directory",
+            "state": "frozen",
+            "action": "freeze",
+            "ownerRef": "owner:dependency_graph",
+            "artifactRef": "artifact:9:dependency_graph",
+            "provenanceRefs": ["evidence:turn:9"]
+          },
+          {
+            "documentRef": "document:9:contribution_completion_record",
+            "classId": "contribution_completion_record",
+            "location": "generated_artifact_directory",
+            "state": "validated",
+            "action": "validate",
+            "ownerRef": "owner:contribution_completion_record",
+            "artifactRef": "artifact:9:contribution_completion_record",
+            "provenanceRefs": ["evidence:turn:9"]
+          },
+          {
+            "documentRef": "document:9:settlement_record",
+            "classId": "settlement_record",
+            "location": "generated_artifact_directory",
+            "state": "validated",
+            "action": "validate",
+            "ownerRef": "owner:settlement_record",
+            "artifactRef": "artifact:9:settlement_record",
+            "provenanceRefs": ["evidence:turn:9"]
+          }
+        ]
+      },
+      "result": {
+        "sessionRef": "session:multi-turn:example",
+        "objectiveRef": "objective:mode-composition:example",
+        "primaryMode": "orchestration",
+        "objectiveRevision": 5,
+        "modeStateRevision": 6,
+        "eventCursor": 9,
+        "outerObligationState": "settled",
+        "savedPrimaryMode": null
+      }
+    },
+    {
+      "turnRef": "turn:multi-turn:10",
+      "sequence": 10,
+      "objective": {
+        "objectiveRef": "objective:mode-composition:example",
+        "revision": 6,
+        "relation": "refined",
+        "digest": "sha256:3e123a1b28fcf5481a4bc3de7fccfabd2126a8827614bb0bd32c93261bbea177"
+      },
+      "source": {
+        "sessionRef": "session:multi-turn:example",
+        "objectiveRef": "objective:mode-composition:example",
+        "primaryMode": "orchestration",
+        "objectiveRevision": 5,
+        "modeStateRevision": 6,
+        "eventCursor": 9,
+        "outerObligationState": "settled",
+        "savedPrimaryMode": null
+      },
+      "assessment": {
+        "compositionKind": "demote",
+        "selectedPrimaryMode": "investigation",
+        "segmentMode": null,
+        "transitionPath": ["orchestration", "loop", "single_task", "investigation"],
+        "savedPrimaryMode": null,
+        "outerObligationAction": "clear",
+        "evidenceRefs": ["evidence:selection:10"],
+        "unknownRefs": [],
+        "conflictRefs": []
+      },
+      "rubric": {
+        "criteria": [
+          {
+            "criterionId": "structural_evidence_complete",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:10:structural_evidence_complete"],
+            "limitations": []
+          },
+          {
+            "criterionId": "primary_mode_unique",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:10:primary_mode_unique"],
+            "limitations": []
+          },
+          {
+            "criterionId": "transition_or_containment_legal",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:10:transition_or_containment_legal"],
+            "limitations": []
+          },
+          {
+            "criterionId": "outer_obligation_preserved",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:10:outer_obligation_preserved"],
+            "limitations": []
+          },
+          {
+            "criterionId": "authority_non_expanding",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:10:authority_non_expanding"],
+            "limitations": []
+          },
+          {
+            "criterionId": "document_lifecycle_conformant",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:10:document_lifecycle_conformant"],
+            "limitations": []
+          },
+          {
+            "criterionId": "memory_cursor_and_provenance_continuous",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:10:memory_cursor_and_provenance_continuous"],
+            "limitations": []
+          },
+          {
+            "criterionId": "sensitive_content_excluded",
+            "state": "supported",
+            "evidenceRefs": ["evidence:rubric:10:sensitive_content_excluded"],
+            "limitations": []
+          }
+        ],
+        "disposition": "eligible_report_only"
+      },
+      "context": {
+        "beforeDigest": "sha256:f553c58b345e78700e031d57d29891a865052b03a2973769f8044c4ec91e884e",
+        "afterDigest": "sha256:50a9a2fccfb93bf197082ec9e51704d3eab3569c3d1d663d207cde3bda15279d",
+        "action": "reassemble",
+        "bindingRef": "context:binding:turn-10",
+        "predecessorRef": "context:binding:turn-9"
+      },
+      "memory": {
+        "beforeCursor": 9,
+        "afterCursor": 10,
+        "working": "rebind",
+        "sessionEpisodic": "append",
+        "semantic": "none",
+        "procedural": "none",
+        "recovery": "verify"
+      },
+      "documents": {
+        "manifestRevision": 10,
+        "items": [
+          {
+            "documentRef": "document:10:finding_packet",
+            "classId": "finding_packet",
+            "location": "generated_artifact_directory",
+            "state": "validated",
+            "action": "validate",
+            "ownerRef": "owner:finding_packet",
+            "artifactRef": "artifact:10:finding_packet",
+            "provenanceRefs": ["evidence:turn:10"]
+          }
+        ]
+      },
+      "result": {
+        "sessionRef": "session:multi-turn:example",
+        "objectiveRef": "objective:mode-composition:example",
+        "primaryMode": "investigation",
+        "objectiveRevision": 6,
+        "modeStateRevision": 7,
+        "eventCursor": 10,
+        "outerObligationState": "none",
+        "savedPrimaryMode": null
+      }
+    }
+  ],
+  "finalState": {
+    "sessionRef": "session:multi-turn:example",
+    "objectiveRef": "objective:mode-composition:example",
+    "primaryMode": "investigation",
+    "objectiveRevision": 6,
+    "modeStateRevision": 7,
+    "eventCursor": 10,
+    "outerObligationState": "none",
+    "savedPrimaryMode": null
+  },
+  "limitations": ["report_only_fixture", "runtime_not_observed"],
+  "nextActions": ["independent_trace_labeling", "runtime_owner_review"],
+  "integrity": {
+    "packetDigest": "sha256:488cbdc2d11a5805a62b0ffdff6cf2e227e53d2be62d8cd977a796a68a93eaeb"
+  }
+}

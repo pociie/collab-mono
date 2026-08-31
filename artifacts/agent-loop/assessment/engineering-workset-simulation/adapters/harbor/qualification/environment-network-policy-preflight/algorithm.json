@@ -1,0 +1,15 @@
+{
+  "kind": "provider-adapter-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "provider-adapter-algorithm:harbor-environment-network-policy-preflight",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:engineering-workset-simulation-harbor-adapter",
+  "purpose": "Qualify every Harbor task, Agent, verifier, and step network policy against version-bound provider capabilities before environment construction or model-token spend.",
+  "implementationRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/adapters/harbor/qualification/environment-network-policy-preflight/implementation.py",
+  "entrypoint": "resolve",
+  "validationRefs": [
+    "artifacts/agent-loop/assessment/engineering-workset-simulation/adapters/harbor/qualification/environment-network-policy-preflight/tests/test_implementation.py"
+  ],
+  "runtimeStateStored": false
+}

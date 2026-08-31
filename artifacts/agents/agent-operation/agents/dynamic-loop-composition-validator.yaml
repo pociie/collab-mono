@@ -21,8 +21,8 @@ role:
     - expiry and composition-improvement disposition
   skills:
     - ../../../knowledge/operations/runtime-generated-loop-agent-artifacts.md
-    - ../../../loop-architecture/core/loop-composition-guide.md
-    - ../../../loop-architecture/package/dynamic-loop-composition-contract/README.md
+    - ../../../agent-loop/work/workflow-pattern-execution/skill/loop-operation/references/loop-composition-guide.md
+    - ../../../agent-loop/spec/dynamic-loop-composition/contract.md
   stop_conditions:
     - candidate revision or digest changes during review
     - required catalog, authority, worktree or instruction evidence is unavailable
@@ -51,7 +51,7 @@ role:
     authority_effect: none
   instruction_contract:
     stable_instruction_refs:
-      - ../../../loop-architecture/package/dynamic-loop-composition-contract/README.md
+      - ../../../agent-loop/spec/dynamic-loop-composition/contract.md
     assembly_order:
       - framework_boundary
       - reusable_catalog

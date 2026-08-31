@@ -40,10 +40,10 @@ observation or a close request, and repeats whenever a relevant fact changes.
 
 | Source ID                             | Authority                 | Locator                                                                                                                                               | Revision or observation | Supports                     | Limitations                               |
 | ------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | ---------------------------- | ----------------------------------------- |
-| `source:contract:post-completion`     | executable owner contract | [Post-completion loop](../../../artifacts/agent-loop/operation/post-completion-reconciliation/post-completion-reconciliation-governance-structure.md) | snapshot v1             | axes, lane routing and roles | Report-only; adapters perform effects.    |
-| `source:contract:issue-orchestration` | owner document            | [Issue orchestration](../../../artifacts/agent-loop/operation/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md)      | loop v2                 | always-on composition        | Runtime materialization remains separate. |
-| `source:contract:branch-operation`    | owner document            | [Branch operation governance](../../../artifacts/loop-architecture/core/branch-operation-governance.md)                                               | current baseline        | PR and post-merge delivery   | Provider facts need current observation.  |
-| `source:contract:runtime-convergence` | owner document            | [Runtime convergence](../../../artifacts/loop-architecture/package/runtime-operation-convergence-contract.md)                                         | current baseline        | session close                | Canonical reader is external.             |
+| `source:contract:post-completion`     | executable owner contract | [Post-completion loop](../../../artifacts/agent-loop/observation/post-completion-reconciliation/post-completion-reconciliation-governance-structure.md) | snapshot v1             | axes, lane routing and roles | Report-only; adapters perform effects.    |
+| `source:contract:issue-orchestration` | owner document            | [Issue orchestration](../../../artifacts/agent-loop/work/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md)      | loop v2                 | always-on composition        | Runtime materialization remains separate. |
+| `source:contract:branch-operation`    | owner document            | [Branch operation governance](../../../artifacts/agent-loop/work/shared-worktree-coordination/branch-operation-governance.md)                                               | current baseline        | PR and post-merge delivery   | Provider facts need current observation.  |
+| `source:contract:runtime-convergence` | owner document            | [Runtime convergence](../../../artifacts/agent-loop/observation/post-completion-reconciliation/runtime-operation-convergence-contract.md)                                         | current baseline        | session close                | Canonical reader is external.             |
 | `source:knowledge:portable`           | curated source            | [Portable post-completion knowledge](../../../artifacts/knowledge/operations/post-completion-reconciliation.md)                                       | 2026-08-12              | provider-neutral claims      | Project adapters specialize it.           |
 
 ## Operating Flow
@@ -65,7 +65,7 @@ completion or delivery event
 The router is deterministic and report-only:
 
 ```sh
-python3 artifacts/agent-loop/operation/post-completion-reconciliation/scripts/post_completion_router.py \
+python3 artifacts/agent-loop/observation/post-completion-reconciliation/scripts/post_completion_router.py \
   --input <post-completion-snapshot.json> --format markdown
 ```
 

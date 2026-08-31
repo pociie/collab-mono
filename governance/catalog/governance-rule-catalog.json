@@ -649,7 +649,7 @@
       "currentMode": "strict",
       "blocking": true,
       "evidence": [
-        "artifacts/loop-architecture/package/harness-engineering/**",
+        "artifacts/loop-architecture/components/harness-engineering/**",
         "docs/plan/harness/**"
       ],
       "promotionCriteria": "Harness cleanup has been promoted into root governance fitness",
@@ -673,12 +673,13 @@
       "category": "governance-process",
       "owner": "project-structure",
       "script": "governance/config/config-script-ownership-fitness.mjs",
-      "scopeSource": "config/cicd/script-paths.mjs",
+      "scopeSource": "config/cicd/scripts/core/verification.operation.yml",
       "defaultMode": "strict",
       "currentMode": "strict",
       "blocking": true,
       "evidence": [
-        "config/cicd/script-paths.mjs",
+        "config/cicd/scripts/core/verification.operation.yml",
+        "config/cicd/pipeline/file-compliance.mjs",
         "config/cicd/scripts/**",
         "config/deploy/scripts/**",
         "governance/ci/**",
@@ -861,11 +862,13 @@
       "category": "documentation",
       "owner": "knowledge",
       "script": "governance/documentation/knowledge-repository-gate-policy-fitness.mjs",
-      "scopeSource": "artifacts/loop-architecture/package/knowledge-repository-gate-policy.json",
+      "scopeSource": "artifacts/agent-loop/execution-preparation/context-resolution/policy/knowledge-repository-gate.policy.json",
       "defaultMode": "strict",
       "currentMode": "strict",
       "blocking": true,
-      "evidence": ["artifacts/loop-architecture/package/knowledge-repository-gate-policy.json"],
+      "evidence": [
+        "artifacts/agent-loop/execution-preparation/context-resolution/policy/knowledge-repository-gate.policy.json"
+      ],
       "promotionCriteria": "Knowledge repository gate strength and hard-gate non-activation are already root fitness constraints",
       "waiverPolicy": "Knowledge owner approval and expiry-bound plan record",
       "valueProtected": "Knowledge repository controls preserve explicit strength, evidence, rollback, and waiver semantics without implicit hard-gate activation.",

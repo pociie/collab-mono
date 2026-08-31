@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/output.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "routeRevision",
+    "status",
+    "selectedPatternId",
+    "selectedCoordinationPolicyRef",
+    "selectedEvidenceBasis",
+    "selectedQualificationBindingDigest",
+    "eligiblePatternIds",
+    "rejectedPatterns",
+    "tieBreak",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "agentic-architecture-decision/v1" },
+    "routeRevision": { "type": "string" },
+    "status": { "enum": ["selected", "hold"] },
+    "selectedPatternId": { "type": ["string", "null"] },
+    "selectedCoordinationPolicyRef": { "type": ["string", "null"] },
+    "selectedEvidenceBasis": {
+      "type": ["string", "null"],
+      "enum": ["observed_signals", "qualified_candidate_binding", null]
+    },
+    "selectedQualificationBindingDigest": {
+      "type": ["string", "null"],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "eligiblePatternIds": { "type": "array", "items": { "type": "string" } },
+    "rejectedPatterns": { "type": "array", "items": { "type": "object" } },
+    "tieBreak": { "const": "structural_cost_then_pattern_id" },
+    "authorityEffect": { "const": "none" }
+  }
+}

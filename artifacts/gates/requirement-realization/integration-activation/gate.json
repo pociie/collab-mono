@@ -1,0 +1,32 @@
+{
+  "kind": "gate-definition/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "gate:integration_activation",
+  "subjectClass": "integration_effect",
+  "evaluatorRef": "evaluator:integration-preflight/v1",
+  "policyRef": "policy:candidate-base-environment-lock-authority/v1",
+  "normalizedStates": [
+    "unresolved",
+    "open",
+    "closed",
+    "held",
+    "routed_to_hitl",
+    "expired",
+    "unavailable",
+    "not_applicable"
+  ],
+  "lifetime": "integration_attempt",
+  "failurePolicy": "held",
+  "exceptionPolicyRef": "exception-policy:no-stale-activation/v1",
+  "requiredAuthorityClass": "authority:integration-owner",
+  "invalidationTriggers": [
+    "candidate_change",
+    "base_change",
+    "environment_change",
+    "lock_change",
+    "authority_change"
+  ]
+}

@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 import { existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { cicdLocalPaths, cicdManifests, cicdScripts } from '../../script-paths.mjs';
 import { parseOptions } from '../local-smoke/local-service-common.mjs';
 
+const DEFAULT_WOODPECKER_ENV = 'config/cicd/woodpecker/woodpecker.env';
+const DEFAULT_COMPOSE_FILE = 'config/cicd/woodpecker/docker-compose.yml';
+const VALIDATE_ENV_SCRIPT = 'config/cicd/scripts/woodpecker/validate-woodpecker-env.mjs';
 const ALLOWED_ACTIONS = new Set(['config', 'up', 'down', 'ps', 'logs']);
 
 function fail(message) {
@@ -33,8 +35,8 @@ function redactSecrets(text) {
 
 const options = parseOptions(process.argv.slice(2));
 const action = options.action || 'config';
-const envFile = options.woodpecker_env || options.env_file || cicdLocalPaths.woodpeckerEnv;
-const composeFile = options.compose_file || cicdManifests.woodpeckerDockerCompose;
+const envFile = options.woodpecker_env || options.env_file || DEFAULT_WOODPECKER_ENV;
+const composeFile = options.compose_file || DEFAULT_COMPOSE_FILE;
 
 if (!ALLOWED_ACTIONS.has(action)) {
   fail(`Unsupported action: ${action}. Use one of ${[...ALLOWED_ACTIONS].join(', ')}.`);
@@ -47,7 +49,7 @@ if (!commandExists('docker')) {
 if (action === 'up') {
   const envValidation = spawnSync(
     process.execPath,
-    [cicdScripts.woodpecker.validateEnv, '--woodpecker-env', envFile],
+    [VALIDATE_ENV_SCRIPT, '--woodpecker-env', envFile],
     {
       cwd: process.cwd(),
       env: process.env,

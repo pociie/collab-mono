@@ -1,0 +1,126 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/agent-architecture-coordination/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Trace six Workflow coordination patterns to deterministic binding, structural, closure, and authority constraints.",
+  "sources": [
+    {
+      "id": "source:coordination:local-knowledge",
+      "ref": "artifacts/knowledge/operations/agent-consensus-communication-and-coordination.md",
+      "role": "implementation_method",
+      "extractedFacts": [
+        "workflow communication agreement and authority are independent axes",
+        "each pattern needs finite closure attribution and settlement"
+      ],
+      "limitations": ["the procedure does not provide runtime participants or transport"]
+    },
+    {
+      "id": "source:coordination:orchestration-research",
+      "ref": "artifacts/knowledge/sources/agent-workflow-orchestration-transition-and-reallocation.md",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "code-selected structured coordination is deterministic",
+        "contract-net selection requires candidates deadlines and explicit disposition"
+      ],
+      "limitations": ["external frameworks do not define repository authority"]
+    },
+    {
+      "id": "source:coordination:pattern-contract",
+      "ref": "artifacts/loop-architecture/components/spec/patterns/README.md",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "Workflow and coordination patterns are separately owned descriptors",
+        "exact pattern compatibility precedes activation"
+      ],
+      "limitations": ["the common envelope does not activate a selected topology"]
+    },
+    {
+      "id": "source:coordination:workflow-qualification-contract",
+      "ref": "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/schemas/output.schema.json",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "the selected Workflow decision records whether eligibility came from observed signals or an independently qualified dynamic candidate binding",
+        "the qualification binding is pre-operation evidence and grants no topology or authority effect"
+      ],
+      "limitations": [
+        "the decision does not replace policy topology role closure or settlement validation"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "coordination:exact-binding",
+      "statement": "Require the exact revision-bound selected-topology receipt and preserve its canonical digest, route digest, and target scope while checking Workflow pattern, policy, Agent Architecture, and optional Agent Swarm compatibility.",
+      "sourceIds": ["source:coordination:local-knowledge", "source:coordination:pattern-contract"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "pipeline-ready",
+        "architecture-only-ready",
+        "policy-mismatch-hold",
+        "stale-topology-selection-hold"
+      ]
+    },
+    {
+      "id": "coordination:workflow-qualification-binding",
+      "statement": "Consume the exact Workflow qualification decision and permit a qualified candidate binding to replace only the missing raw pattern signal while every downstream policy, topology, role, authority, closure, and settlement check remains mandatory.",
+      "sourceIds": [
+        "source:coordination:workflow-qualification-contract",
+        "source:coordination:pattern-contract"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["pipeline-ready", "policy-mismatch-hold"]
+    },
+    {
+      "id": "coordination:pattern-invariants",
+      "statement": "Apply separate structural constraints for all six supported Workflow patterns.",
+      "sourceIds": [
+        "source:coordination:local-knowledge",
+        "source:coordination:orchestration-research"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "fan-out-ready-a",
+        "fan-out-ready-b",
+        "expert-pool-ready",
+        "generator-validator-ready",
+        "supervisor-ready",
+        "hierarchical-ready"
+      ]
+    },
+    {
+      "id": "coordination:finite-closure",
+      "statement": "Carry finite concurrency rounds closure conditions and settlement requirements into the plan.",
+      "sourceIds": [
+        "source:coordination:local-knowledge",
+        "source:coordination:orchestration-research"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["pipeline-ready", "generator-validator-ready", "supervisor-ready"]
+    },
+    {
+      "id": "coordination:non-authority",
+      "statement": "Keep coordination planning separate from runtime dispatch agreement truth acceptance and effect authority.",
+      "sourceIds": ["source:coordination:local-knowledge", "source:coordination:pattern-contract"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["pipeline-ready", "policy-mismatch-hold", "invalid-pattern"]
+    }
+  ],
+  "unresolvedQuestions": [
+    "Runtime transport acknowledgement and settlement fidelity remain provider-specific."
+  ],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

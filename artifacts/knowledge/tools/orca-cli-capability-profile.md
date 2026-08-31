@@ -48,8 +48,8 @@ command-specific help. Project guardrails can narrow every capability.
 | `source:orca:skill-guide`      | owner-document      | `orca skills get orca-cli`                                                                 | selected installed binary guide, observed 2026-08-17 | `claim:orca:guide`, `claim:orca:lineage`, `claim:orca:worktree-projection`, `claim:orca:handles`, `claim:orca:artifact-gate` | Reload after binary/runtime change.                                                                 |
 | `source:orca:help`             | runtime-observation | `orca --help` and command-group `--help`                                                   | installed command surface, observed 2026-08-12       | `claim:orca:surface`                                                                                                         | Presence of a command does not prove auth, permission, runtime readiness, or project authorization. |
 | `source:orca:status`           | runtime-observation | redacted `orca status --json`                                                              | Orca 1.4.183 capability names, observed 2026-08-17   | `claim:orca:capability-observation`                                                                                          | Runtime identifiers are mutable and intentionally excluded.                                         |
-| `source:local:source-control`  | owner-document      | [Source Control Governance](../../loop-architecture/core/source-control-governance.md)     | current branch revision                              | `claim:orca:lineage`, `claim:orca:worktree-projection`                                                                       | Project governance, not Orca product documentation.                                                 |
-| `source:local:tool-governance` | owner-document      | [Tool Integration Governance](../../loop-architecture/core/tool-integration-governance.md) | current branch revision                              | `claim:orca:capability-observation`, `claim:orca:consumer-boundary`                                                          | Project capability/authority boundary, not Orca product internals.                                  |
+| `source:local:source-control`  | owner-document      | [Source Control Governance](../../agent-loop/work/shared-worktree-coordination/source-control-governance.md)     | current branch revision                              | `claim:orca:lineage`, `claim:orca:worktree-projection`                                                                       | Project governance, not Orca product documentation.                                                 |
+| `source:local:tool-governance` | owner-document      | [Tool Capability Resolution Governance](../../agent-loop/execution-preparation/tool-capability-resolution/governance.md) | current branch revision                              | `claim:orca:capability-observation`, `claim:orca:consumer-boundary`                                                          | Project capability/authority boundary, not Orca product internals.                                  |
 
 ## Verification Record
 
@@ -122,8 +122,8 @@ reload the guide immediately before unfamiliar or destructive commands.
 - `knowledge:tool:github`
 - `knowledge:operation:external-tool-context-acquisition`
 - `knowledge:operation:evidence-cross-validation`
-- [Tool Integration Governance](../../loop-architecture/core/tool-integration-governance.md)
-- [Worktree Lifecycle Governance](../../loop-architecture/core/worktree-lifecycle-governance.md)
+- [Tool Capability Resolution Governance](../../agent-loop/execution-preparation/tool-capability-resolution/governance.md)
+- [Worktree Lifecycle Governance](../../agent-loop/work/shared-worktree-coordination/worktree-lifecycle-governance.md)
 
 ## Retrieval Cues
 

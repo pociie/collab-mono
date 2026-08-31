@@ -9,7 +9,7 @@
 - [agent-runtime-responsibility-boundary.md](./agent-runtime-responsibility-boundary.md)
 - [agent-runtime-domain-collaboration-interface-draft.md](./agent-runtime-domain-collaboration-interface-draft.md)
 - [domain-collaboration-refactor skill](../../skills/domain-collaboration-refactor/SKILL.md)
-- [domain-collaboration-refactor process](../../skills/domain-collaboration-refactor/references/process.md)
+- [domain-collaboration-refactor process](../../../artifacts/agents/refactor/skill/domain-collaboration-refactor/references/process.md)
 
 이 계획의 목표는 새 기능을 추가하는 것이 아니라, 이미 제공되는 런타임 준비, 컨텍스트, 핸드오프, 도구, 동적 워크플로, 신뢰 판단, 관찰, 품질, 개선 흐름을 더 풍부한 도메인 협력으로 표현하는 것이다.
 
@@ -24,7 +24,7 @@
 후속 작업자는 다음 순서로 컨텍스트를 적재한다.
 
 1. [domain-collaboration-refactor skill](../../skills/domain-collaboration-refactor/SKILL.md)을 읽는다.
-2. [domain-collaboration-refactor process](../../skills/domain-collaboration-refactor/references/process.md)를 읽는다.
+2. [domain-collaboration-refactor process](../../../artifacts/agents/refactor/skill/domain-collaboration-refactor/references/process.md)를 읽는다.
 3. [agent-runtime-responsibility-boundary.md](./agent-runtime-responsibility-boundary.md)에서 모듈 책임과 경계 컨텍스트를 확인한다.
 4. [agent-runtime-domain-collaboration-interface-draft.md](./agent-runtime-domain-collaboration-interface-draft.md)에서 aggregate, policy, factory, domain service 코드 패턴을 확인한다.
 5. 이 문서의 작업 slice, stop condition, 검증 기준을 기준으로 실제 코드를 변경한다.
@@ -90,7 +90,7 @@ slice가 다음 조건 중 하나를 요구하면 구현을 멈추고 모델 변
 작업자는 다음 문서를 같은 세트로 읽고 판단한다.
 
 - [domain-collaboration-refactor skill](../../skills/domain-collaboration-refactor/SKILL.md)
-- [domain-collaboration-refactor process](../../skills/domain-collaboration-refactor/references/process.md)
+- [domain-collaboration-refactor process](../../../artifacts/agents/refactor/skill/domain-collaboration-refactor/references/process.md)
 - [agent-runtime-responsibility-boundary.md](./agent-runtime-responsibility-boundary.md)
 - [agent-runtime-domain-collaboration-interface-draft.md](./agent-runtime-domain-collaboration-interface-draft.md)
 - [agent-runtime-domain-object-relationship-map.svg](./agent-runtime-domain-object-relationship-map.svg)
@@ -2091,7 +2091,7 @@ export class ContextPackage {
 - [agent-runtime-responsibility-boundary.md](./agent-runtime-responsibility-boundary.md)
 - [agent-runtime-domain-collaboration-interface-draft.md](./agent-runtime-domain-collaboration-interface-draft.md)
 - [domain-collaboration-refactor skill](../../skills/domain-collaboration-refactor/SKILL.md)
-- [domain-collaboration-refactor process](../../skills/domain-collaboration-refactor/references/process.md)
+- [domain-collaboration-refactor process](../../../artifacts/agents/refactor/skill/domain-collaboration-refactor/references/process.md)
 
 이 계획은 위 문서의 원칙을 구현 작업으로 옮기기 위한 것이다.
 따라서 현재 source file 이름을 미래 구조로 그대로 옮기는 것이 아니라, 외부 use case를 만족하는 협력 단위가 어디에 있어야 하는지를 먼저 판단한다.

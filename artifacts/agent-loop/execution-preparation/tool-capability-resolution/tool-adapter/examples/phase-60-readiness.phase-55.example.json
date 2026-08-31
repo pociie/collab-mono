@@ -1,0 +1,176 @@
+{
+  "schemaVersion": "engineering-operation-readiness-packet/v1",
+  "repositoryRuntime": {
+    "selectedVersion": "22.22.0",
+    "engineRange": ">=22.22 <23",
+    "inputs": {
+      "selector": {
+        "ref": ".nvmrc",
+        "digest": "sha256:4137094e7792cb49fe1afddc3f87208f0ef4adfef7d3acd1def0198786d393c2",
+        "value": "22.22.0"
+      },
+      "engine": {
+        "ref": "package.json",
+        "digest": "sha256:45e9578218398674c7327cb1d5cc8d32e9c2f3b232016a5d4ccd7c64e994184c",
+        "jsonPointer": "/engines/node",
+        "value": ">=22.22 <23"
+      }
+    },
+    "executablePathStored": false,
+    "identityDigest": "sha256:dad12f6a22b334b14e16f14bb09ef54b2d882fa0f539889419dab170c42ef83d"
+  },
+  "predecessor": {
+    "phaseId": "phase-55-engineering-operation-binding-and-tool-qualification",
+    "phaseRevision": 5,
+    "candidateRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/examples/engineering-operation-binding.phase-55.candidate.json",
+    "candidateIdentity": "phase-55-revision-5-pre-delivery-candidate",
+    "exactCommitBinding": "run_local_post_commit_receipt_required"
+  },
+  "contractBindings": [
+    {
+      "ref": ".nvmrc",
+      "digest": "sha256:4137094e7792cb49fe1afddc3f87208f0ef4adfef7d3acd1def0198786d393c2",
+      "role": "repository_node_selector"
+    },
+    {
+      "ref": "artifacts/agent-loop/assessment/engineering-gate/instruction-execution-admission/contract.md",
+      "digest": "sha256:0a510ea9314f1fb6a475c6710a8ced7554719bf7815ffa0813e5e9db83717cc0",
+      "role": "instruction_admission_owner"
+    },
+    {
+      "ref": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/governance.md",
+      "digest": "sha256:3f7eb5127aef58611cde7736ed74a1de0af4802e5ccead39eebe8df7bd4a777e",
+      "role": "tool_integration_owner"
+    },
+    {
+      "ref": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md",
+      "digest": "sha256:ff07f5dc91abb53b8b1c93458f3356cbb4f301ee228c4fea9ca34bfc6477d89b",
+      "role": "adapter_contract_owner"
+    },
+    {
+      "ref": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/examples/phase-55-engineering-operation-source.example.json",
+      "digest": "sha256:2edc8f716286a75831d3ce59cb8cb61e4e62dbafdd3117b6732983a41a5fe037",
+      "role": "phase_55_source_record"
+    },
+    {
+      "ref": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/schemas/engineering-operation-binding.schema.json",
+      "digest": "sha256:23432703ffd0023ad15ea51e6958c3891630c1ad261e21eca4cd75698d22dc37",
+      "role": "phase_55_binding_schema"
+    },
+    {
+      "ref": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/schemas/engineering-operation-readiness-packet.schema.json",
+      "digest": "sha256:a071ca50f8cbede73990e05071fa1b7d24d33b6e7e271f1f7801a34aa8961cf1",
+      "role": "engineering_operation_readiness_schema"
+    },
+    {
+      "ref": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/scripts/generate_engineering_operation_binding.cjs",
+      "digest": "sha256:939b1828bf67e005477f15b0d68ba4469c1df5ca265b47b9a0c6fe8d04a9422f",
+      "role": "phase_55_binding_generator"
+    },
+    {
+      "ref": "artifacts/agent-loop/improvement/engineering-optimization/contract.md",
+      "digest": "sha256:c8f3ee96814fac66a5c24e24c45d444d39e19cca288e832b6240fcada2c4fa59",
+      "role": "checker_optimization_owner"
+    },
+    {
+      "ref": "artifacts/agent-loop/improvement/engineering-optimization/examples/checker-execution-model.phase-55.example.json",
+      "digest": "sha256:fc3a85b2f479fb259646a64664c1603902211af2ed32667862d14f3f5a3ad4f6",
+      "role": "shared_checker_execution_model"
+    },
+    {
+      "ref": "artifacts/agent-loop/improvement/engineering-optimization/scripts/render_prettier_json.cjs",
+      "digest": "sha256:0e75db0ca0b8eae6b958a8353845b57c00b05227a7e5400470feffc9a37be94f",
+      "role": "generator_json_renderer"
+    },
+    {
+      "ref": "artifacts/agent-loop/improvement/engineering-optimization/vocabularies/formatter-identity.json",
+      "digest": "sha256:ce73ddd75779a2e06a165cbfd61b2d41f128e38552626e0cb3e7b25a249e33fe",
+      "role": "formatter_identity"
+    },
+    {
+      "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/records/phase-50-package-migration/contract.md",
+      "digest": "sha256:95e45e06897004f77980df852fcc2fea226271277e24f75f62f1e699c6c7e8a4",
+      "role": "predecessor_migration_owner"
+    },
+    {
+      "ref": "artifacts/agent-loop/observation/execution-supervision/operational-observability/contract.md",
+      "digest": "sha256:af168e1291701783af8926ec29089195fcb09112b2880a7d95d28e416da8da92",
+      "role": "observation_owner"
+    },
+    {
+      "ref": "artifacts/agent-loop/work/issue-worktree-orchestration/work-execution-binding/contract.md",
+      "digest": "sha256:fc52212988a6c10e434d8148ddc1488a82a0e1a0613ce40d04d21086941e9236",
+      "role": "work_binding_owner"
+    },
+    {
+      "ref": "artifacts/agent-loop/work/shared-worktree-coordination/source-control-governance.md",
+      "digest": "sha256:57fc5ef52c2a6482900fa15459314f77da15efd9c42cfddf3c74a6eac9ddd769",
+      "role": "git_state_owner"
+    },
+    {
+      "ref": "artifacts/agent-loop/work/shared-worktree-coordination/worktree-lifecycle-governance.md",
+      "digest": "sha256:899a84f0deac23b9557a5869465f35638e269334641679a1343527717161002f",
+      "role": "worktree_state_owner"
+    },
+    {
+      "ref": "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/55-engineering-operation-binding-and-tool-qualification.md",
+      "digest": "sha256:df030c4dd035120c21210d3140e94f208cd467afb4be77360fdc0b6548607351",
+      "role": "phase_contract"
+    },
+    {
+      "ref": "package.json",
+      "digest": "sha256:45e9578218398674c7327cb1d5cc8d32e9c2f3b232016a5d4ccd7c64e994184c",
+      "role": "repository_node_engine_range"
+    }
+  ],
+  "adapterDispositions": [
+    { "adapterId": "adapter:git-cli-local", "disposition": "incomplete" },
+    { "adapterId": "adapter:orca-orchestration-public-cli", "disposition": "incomplete" },
+    { "adapterId": "adapter:local-validation-process", "disposition": "incomplete" },
+    { "adapterId": "adapter:model-provider", "disposition": "unavailable" },
+    { "adapterId": "adapter:github-provider", "disposition": "unavailable" }
+  ],
+  "supportedPaths": ["isolated_local_source_candidate", "deterministic_contract_validation"],
+  "degradedPaths": [
+    "git_run_local_stage_evidence_unavailable",
+    "orca_process_session_capability_input_and_instruction_evidence_unavailable",
+    "orca_output_completion_closure_archive_release",
+    "validation_receipt_pending"
+  ],
+  "unavailablePaths": ["model_provider_runtime_parity", "github_provider_readback_and_delivery"],
+  "rollback": {
+    "ownerRef": "owner:phase-55-local-candidate-delivery",
+    "action": "remove candidate bindings and projections while preserving truthful qualification findings",
+    "externalCompensationRequired": false
+  },
+  "observabilityRequirements": [
+    "preserve exact state-axis joins and typed divergence",
+    "bind run-local cold and warm checker measurement receipt",
+    "keep high-cardinality runtime refs outside tracked metrics",
+    "separate runtime observation, effect enforcement and outcome acceptance"
+  ],
+  "unresolvedOwnerDecisions": [
+    "Phase 60 runtime consumer adoption and parity",
+    "Orca post-output lifecycle qualification after independent validation",
+    "model-provider and GitHub capability observation if later selected",
+    "phase transition, integration, external delivery and runtime activation"
+  ],
+  "measurement": {
+    "sourceModelRef": "artifacts/agent-loop/improvement/engineering-optimization/examples/checker-execution-model.phase-55.example.json",
+    "sourceModelDigest": "sha256:fc3a85b2f479fb259646a64664c1603902211af2ed32667862d14f3f5a3ad4f6",
+    "runLocalReceiptRequired": true,
+    "acceptedConditions": ["cold", "warm"]
+  },
+  "limitations": [
+    "The tracked packet is pre-delivery and cannot contain its own future commit identity.",
+    "Unavailable and degraded stages remain blockers for the affected Phase 60 runtime path.",
+    "The packet has no activation, acceptance, integration, settlement or external-effect authority."
+  ],
+  "decision": "ready_with_limitations",
+  "authorityEffect": "none",
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "sorted-json-without-integrity-digest/v1",
+    "digest": "sha256:05a2c6e79a8f43577cb39d4c8e005eb5f6e4e0f4b78dc8f163336fabdfe8163b"
+  }
+}

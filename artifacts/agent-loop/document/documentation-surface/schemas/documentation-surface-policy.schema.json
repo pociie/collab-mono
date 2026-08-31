@@ -1,0 +1,335 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "documentation-surface-policy.schema.json",
+  "title": "Documentation Surface Catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "bindings",
+    "surfaces",
+    "responsibilityBindings",
+    "intentRoutes",
+    "patternRepresentation",
+    "phase30",
+    "validation",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "documentation-surface-catalog/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "registryRef",
+        "registryDigest",
+        "coverageIndexRef",
+        "coverageIndexDigest",
+        "patternVocabularyRef",
+        "patternVocabularyDigest",
+        "kernelRegistryRef",
+        "kernelRegistryDigest",
+        "strategyRegistryRef",
+        "strategyRegistryDigest",
+        "deliveryRegistryRef",
+        "deliveryRegistryDigest"
+      ],
+      "properties": {
+        "registryRef": { "$ref": "#/$defs/artifactRef" },
+        "registryDigest": { "$ref": "#/$defs/digest" },
+        "coverageIndexRef": { "$ref": "#/$defs/artifactRef" },
+        "coverageIndexDigest": { "$ref": "#/$defs/digest" },
+        "patternVocabularyRef": { "$ref": "#/$defs/artifactRef" },
+        "patternVocabularyDigest": { "$ref": "#/$defs/digest" },
+        "kernelRegistryRef": { "$ref": "#/$defs/artifactRef" },
+        "kernelRegistryDigest": { "$ref": "#/$defs/digest" },
+        "strategyRegistryRef": { "$ref": "#/$defs/artifactRef" },
+        "strategyRegistryDigest": { "$ref": "#/$defs/digest" },
+        "deliveryRegistryRef": { "$ref": "#/$defs/artifactRef" },
+        "deliveryRegistryDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "surfaces": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/surface" }
+    },
+    "responsibilityBindings": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/responsibilityBinding" }
+    },
+    "intentRoutes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/intentRoute" }
+    },
+    "patternRepresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selectionOwnerRef", "executionOwnerRef", "profiles"],
+      "properties": {
+        "selectionOwnerRef": { "$ref": "#/$defs/artifactRef" },
+        "executionOwnerRef": { "$ref": "#/$defs/artifactRef" },
+        "profiles": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/patternProfile" }
+        }
+      }
+    },
+    "phase30": {
+      "type": "object",
+      "required": [
+        "phaseId",
+        "phaseRevision",
+        "lifecycle",
+        "authorityEffect",
+        "sourceBindings",
+        "defaultRouter",
+        "surfaceFacets",
+        "intentRoutes",
+        "domainRoutes",
+        "relationshipRoutes",
+        "ruleRoutes",
+        "responsibilityRoutes",
+        "routeFamilies",
+        "reportTopics",
+        "admissionFindings",
+        "consumerMigration",
+        "newFileAdmissions",
+        "knownLimitations",
+        "incrementalInvalidation",
+        "coverage",
+        "readerTasks",
+        "optimization"
+      ],
+      "properties": {
+        "phaseId": { "const": "phase-30-progressive-disclosure-and-documentation-surfaces" },
+        "phaseRevision": { "const": 2 },
+        "lifecycle": { "const": "report_only_candidate" },
+        "authorityEffect": { "const": "none" },
+        "sourceBindings": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/sourceBinding" }
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checkerRef", "controlStrength", "limitations"],
+      "properties": {
+        "checkerRef": { "$ref": "#/$defs/artifactRef" },
+        "controlStrength": { "const": "report_only" },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        }
+      }
+    },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "nonEmpty": { "type": "string", "minLength": 1 },
+    "code": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]*$" },
+    "artifactRef": {
+      "type": "string",
+      "pattern": "^(?:artifacts|docs/report)/(?!.*(?:^|/)\\.\\.(?:/|$))[^\\s\\\\]+$"
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "codes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/code" }
+    },
+    "artifactRefs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/artifactRef" }
+    },
+    "sourceBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceId",
+        "ref",
+        "digest",
+        "digestKind",
+        "projectionFields",
+        "lifecycle",
+        "authorityEffect"
+      ],
+      "properties": {
+        "sourceId": { "enum": ["domain", "rule", "lifecycle", "routing", "reportIndex"] },
+        "ref": { "$ref": "#/$defs/nonEmpty" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "digestKind": {
+          "enum": ["canonical_route_input_projection_sha256", "raw_sha256"]
+        },
+        "projectionFields": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        },
+        "lifecycle": { "const": "accepted_input_or_current_owner_projection" },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "surface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifactRef",
+        "title",
+        "registered",
+        "documentRole",
+        "authorityClass",
+        "lifecycleStatus",
+        "disclosureTier",
+        "audienceIds",
+        "primaryDomainId",
+        "defaultContext",
+        "secondaryDomainIds",
+        "ownedRuleIds",
+        "providedContractRefs",
+        "consumedContractRefs",
+        "crossDomainEdgeRefs",
+        "limitationRefs",
+        "ownerTerminalStatus"
+      ],
+      "properties": {
+        "artifactRef": { "$ref": "#/$defs/artifactRef" },
+        "title": { "$ref": "#/$defs/nonEmpty" },
+        "registered": { "type": "boolean" },
+        "documentRole": {
+          "enum": [
+            "navigation_entry",
+            "generated_navigation",
+            "normative_governance",
+            "contract_entry",
+            "machine_vocabulary",
+            "execution_package_entry",
+            "agent_package_entry",
+            "knowledge_entry",
+            "research_reference",
+            "candidate_plan",
+            "review_evidence"
+          ]
+        },
+        "authorityClass": {
+          "enum": [
+            "routing_only",
+            "generated_projection",
+            "normative_governance",
+            "structural_contract",
+            "machine_contract",
+            "execution_governance",
+            "agent_governance",
+            "curated_knowledge",
+            "evidence_only"
+          ]
+        },
+        "lifecycleStatus": {
+          "enum": ["candidate", "draft", "operating", "hardening", "superseded", "retired"]
+        },
+        "disclosureTier": {
+          "enum": [
+            "routing",
+            "overview",
+            "owner_contract",
+            "implementation_detail",
+            "history_or_explicit_review"
+          ]
+        },
+        "audienceIds": { "$ref": "#/$defs/codes" },
+        "primaryDomainId": { "$ref": "#/$defs/code" },
+        "defaultContext": { "type": "boolean" },
+        "secondaryDomainIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/code" }
+        },
+        "ownedRuleIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        },
+        "providedContractRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        },
+        "consumedContractRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        },
+        "crossDomainEdgeRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        },
+        "limitationRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        },
+        "ownerTerminalStatus": { "enum": ["canonical_owner", "owner_pending", "unavailable"] }
+      }
+    },
+    "responsibilityBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["responsibilityId", "canonicalOwnerRef", "consumerRefs"],
+      "properties": {
+        "responsibilityId": { "$ref": "#/$defs/code" },
+        "canonicalOwnerRef": { "$ref": "#/$defs/artifactRef" },
+        "consumerRefs": { "$ref": "#/$defs/artifactRefs" }
+      }
+    },
+    "intentRoute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["intentId", "entryRef", "nextRefs", "stopCondition"],
+      "properties": {
+        "intentId": { "$ref": "#/$defs/code" },
+        "entryRef": { "$ref": "#/$defs/artifactRef" },
+        "nextRefs": { "$ref": "#/$defs/artifactRefs" },
+        "stopCondition": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "patternProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["patternId", "protocolRef", "exampleRef", "selectionSignal"],
+      "properties": {
+        "patternId": { "$ref": "#/$defs/code" },
+        "protocolRef": { "$ref": "#/$defs/artifactRef" },
+        "exampleRef": { "$ref": "#/$defs/artifactRef" },
+        "selectionSignal": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "canonicalization", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "canonicalization": { "const": "sorted-json-without-integrity-digest/v1" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}

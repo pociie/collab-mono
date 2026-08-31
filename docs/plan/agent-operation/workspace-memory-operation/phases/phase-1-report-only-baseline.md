@@ -45,7 +45,7 @@ One serialized owner adds:
 - Normative operation rules belong in `artifacts/loop-architecture/core/` and
   `artifacts/loop-architecture/hooks/`.
 - Machine-readable report-only shapes and tools belong in
-  `artifacts/loop-architecture/package/workspace-memory-operation-contract/`.
+  `artifacts/agent-loop/execution-preparation/working-memory/`.
 - Current local diagnosis belongs in `docs/report/workspace-memory-operation/`.
 - Stable future-run routing belongs as one concise rule in root `AGENTS.md`.
 - Mutable or raw local capture bytes belong only in ignored
@@ -115,8 +115,8 @@ not enter the reusable context capsule.
 ## Validation Ladder
 
 ```sh
-python3 artifacts/loop-architecture/package/workspace-memory-operation-contract/scripts/test_workspace_memory_operation.py
-python3 artifacts/loop-architecture/package/workspace-memory-operation-contract/scripts/check_workspace_memory_manifest.py artifacts/loop-architecture/package/workspace-memory-operation-contract/examples/workspace-memory-manifest.example.json
+python3 artifacts/agent-loop/execution-preparation/working-memory/scripts/test_workspace_memory_operation.py
+python3 artifacts/agent-loop/execution-preparation/working-memory/scripts/check_workspace_memory_manifest.py artifacts/agent-loop/execution-preparation/working-memory/examples/workspace-memory-manifest.example.json
 python3 artifacts/loop-architecture/scripts/check_loop_architecture.py
 python3 artifacts/loop-architecture/scripts/check_links.py
 npm run format:check

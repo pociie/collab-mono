@@ -1,0 +1,26 @@
+{
+  "kind": "gate-definition/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "gate:independent_review",
+  "subjectClass": "acceptance_entry",
+  "evaluatorRef": "evaluator:independent-semantic-review/v1",
+  "policyRef": "policy:author-validator-separation/v1",
+  "normalizedStates": [
+    "unresolved",
+    "open",
+    "closed",
+    "held",
+    "routed_to_hitl",
+    "expired",
+    "unavailable",
+    "not_applicable"
+  ],
+  "lifetime": "frozen_candidate_review",
+  "failurePolicy": "hold",
+  "exceptionPolicyRef": "exception-policy:explicit-low-risk-review-limit/v1",
+  "requiredAuthorityClass": "authority:independent-validation",
+  "invalidationTriggers": ["candidate_change", "reviewer_conflict", "criteria_change"]
+}

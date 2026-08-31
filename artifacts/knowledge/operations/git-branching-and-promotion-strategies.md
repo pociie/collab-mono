@@ -53,9 +53,9 @@ permissions, CI status, and deployment evidence to their owners.
 | `source:trunk:overview`              | primary-external | [Trunk Based Development](https://trunkbaseddevelopment.com/)                                                     | author site observed 2026-08-13   | `claim:git-flow:trunk-fit`                                                                          | Practice guidance; team and CI capability remain contextual.               |
 | `source:git:worktree`                | primary-external | [`git-worktree` documentation](https://git-scm.com/docs/git-worktree)                                             | official docs observed 2026-08-13 | `claim:git-flow:worktree-isolation`                                                                 | Installed Git version may expose a smaller option set.                     |
 | `source:woodpecker:conditions`       | primary-external | [Woodpecker workflow syntax](https://woodpecker-ci.org/docs/usage/workflow-syntax#when---conditional-execution)   | official docs observed 2026-08-13 | `claim:git-flow:promotion-fit`, `claim:git-flow:ci-event-separation`                                | Actual forge webhook and pipeline configuration require live validation.   |
-| `source:local:worktree-coordination` | owner-document   | [Shared Worktree Coordination Contract](../../loop-architecture/package/shared-worktree-coordination-contract.md) | current branch revision           | `claim:git-flow:worktree-isolation`                                                                 | Project ownership policy, not Git behavior.                                |
-| `source:local:branch-governance`     | owner-document   | [Branch Operation Governance](../../loop-architecture/core/branch-operation-governance.md)                        | current branch revision           | `claim:git-flow:published-update`                                                                   | Project-specific delivery policy.                                          |
-| `source:local:source-control`        | owner-document   | [Source Control Governance](../../loop-architecture/core/source-control-governance.md)                            | current branch revision           | `claim:git-flow:published-update`                                                                   | Does not prove provider state.                                             |
+| `source:local:worktree-coordination` | owner-document   | [Shared Worktree Coordination Contract](../../agent-loop/work/shared-worktree-coordination/contract.md) | current branch revision           | `claim:git-flow:worktree-isolation`                                                                 | Project ownership policy, not Git behavior.                                |
+| `source:local:branch-governance`     | owner-document   | [Branch Operation Governance](../../agent-loop/work/shared-worktree-coordination/branch-operation-governance.md)                        | current branch revision           | `claim:git-flow:published-update`                                                                   | Project-specific delivery policy.                                          |
+| `source:local:source-control`        | owner-document   | [Source Control Governance](../../agent-loop/work/shared-worktree-coordination/source-control-governance.md)                            | current branch revision           | `claim:git-flow:published-update`                                                                   | Does not prove provider state.                                             |
 
 ## Verification Record
 
@@ -142,7 +142,7 @@ are never deleted as routine cleanup.
 - `knowledge:tool:github`
 - `knowledge:operation:github-organization-repository-collaboration`
 - `knowledge:operation:post-completion-reconciliation`
-- [Worktree Lifecycle Governance](../../loop-architecture/core/worktree-lifecycle-governance.md)
+- [Worktree Lifecycle Governance](../../agent-loop/work/shared-worktree-coordination/worktree-lifecycle-governance.md)
 
 ## Retrieval Cues
 

@@ -18,7 +18,7 @@ labels:
 
 steps:
   - name: branch-policy
-    image: node:22
+    image: node:22.22.0-bookworm
     environment:
       GITHUB_AUTH_TOKEN:
         from_secret: github_token

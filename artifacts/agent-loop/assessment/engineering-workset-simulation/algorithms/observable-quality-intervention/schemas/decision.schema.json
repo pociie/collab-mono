@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schemaVersion", "requestRevision", "checkpoint", "trialFingerprint", "status", "topologyDisposition", "failedProtectedCriteria", "failedRequiredCriteria", "unknownRequiredCriteria", "diagnosticFailures", "diagnosticCodes", "interventionTargetRefs", "nextCheckpoint", "privateReasoningRequired", "authorityEffect"],
+  "properties": {
+    "kind": {"const": "engineering-workset-quality-intervention-decision/v1"},
+    "schemaVersion": {"const": 1},
+    "requestRevision": {"type": "string", "minLength": 1},
+    "checkpoint": {"enum": ["route_resolution", "pre_execution", "topology_transition", "pre_aggregation", "recovery", "post_execution"]},
+    "trialFingerprint": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+    "status": {"enum": ["proceed", "revise_trial_plan", "reassess_route", "continue_without_topology", "require_context", "hold", "stop_unchanged", "stop_budget"]},
+    "topologyDisposition": {"enum": ["retain", "omit", "reassess"]},
+    "failedProtectedCriteria": {"$ref": "#/$defs/strings"},
+    "failedRequiredCriteria": {"$ref": "#/$defs/strings"},
+    "unknownRequiredCriteria": {"$ref": "#/$defs/strings"},
+    "diagnosticFailures": {"$ref": "#/$defs/strings"},
+    "diagnosticCodes": {"$ref": "#/$defs/strings"},
+    "interventionTargetRefs": {"$ref": "#/$defs/strings"},
+    "nextCheckpoint": {"type": ["string", "null"]},
+    "privateReasoningRequired": {"const": false},
+    "authorityEffect": {"const": "none"}
+  },
+  "$defs": {"strings": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}}
+}

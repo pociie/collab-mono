@@ -1,0 +1,405 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/input.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "changeDecision",
+    "activeComponentIds",
+    "successorCandidate",
+    "path",
+    "semanticBoundary",
+    "workImpact",
+    "receipts"
+  ],
+  "properties": {
+    "kind": { "const": "work-change-propagation-request/v1" },
+    "changeDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "previousRevision",
+        "successorRevision",
+        "status",
+        "changedMaterialPaths",
+        "resumeComponentId",
+        "reasonCodes",
+        "repeatedBlocker",
+        "authorityEffect"
+      ],
+      "properties": {
+        "kind": { "const": "material-change-reassessment-decision/v1" },
+        "previousRevision": { "$ref": "#/$defs/ref" },
+        "successorRevision": { "$ref": "#/$defs/ref" },
+        "status": { "enum": ["reassess", "hold", "no_change"] },
+        "changedMaterialPaths": { "$ref": "#/$defs/refs" },
+        "resumeComponentId": { "oneOf": [{ "$ref": "#/$defs/componentId" }, { "type": "null" }] },
+        "reasonCodes": { "$ref": "#/$defs/refs" },
+        "repeatedBlocker": { "type": "boolean" },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "activeComponentIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/componentId" }
+    },
+    "successorCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "candidateRef", "reallocationRef", "structureRevision"],
+      "properties": {
+        "kind": {
+          "enum": [
+            "none",
+            "component_reassessment",
+            "execution_shape",
+            "topology_reallocation",
+            "workflow_successor"
+          ]
+        },
+        "candidateRef": { "type": ["string", "null"] },
+        "reallocationRef": { "type": ["string", "null"] },
+        "structureRevision": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "path": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "boundaryKind",
+        "controlSurface",
+        "controlRef",
+        "runtimeOwnerRef",
+        "humanDecisionRef"
+      ],
+      "properties": {
+        "boundaryKind": { "enum": ["direct", "structured", "hitl"] },
+        "controlSurface": {
+          "enum": ["component_successor", "coordination_plan", "workflow_ready_frontier"]
+        },
+        "controlRef": { "type": ["string", "null"] },
+        "runtimeOwnerRef": { "type": ["string", "null"] },
+        "humanDecisionRef": { "type": ["string", "null"] }
+      }
+    },
+    "semanticBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decisionDigest",
+        "alignmentDecisionDigest",
+        "alignmentStatus",
+        "gateDisposition"
+      ],
+      "properties": {
+        "decisionDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "alignmentDecisionDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "alignmentStatus": {
+          "enum": [
+            "aligned",
+            "aligned_with_qualifications",
+            "clarification_required",
+            "conflict",
+            "rejected",
+            "round_limit_reached"
+          ]
+        },
+        "gateDisposition": { "enum": ["open", "hold", "block"] }
+      }
+    },
+    "workImpact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["propagatedWork", "currentWorkState", "declaredRelations"],
+      "properties": {
+        "propagatedWork": { "$ref": "#/$defs/propagatedWork" },
+        "currentWorkState": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "revision",
+            "structureState",
+            "previousStructureRevision",
+            "currentStructureRevision",
+            "items"
+          ],
+          "properties": {
+            "revision": { "$ref": "#/$defs/ref" },
+            "structureState": { "enum": ["unchanged", "changed", "unknown"] },
+            "previousStructureRevision": { "$ref": "#/$defs/ref" },
+            "currentStructureRevision": { "$ref": "#/$defs/ref" },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/currentWorkItem" }
+            }
+          }
+        },
+        "declaredRelations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["workItemRef", "dimension", "relation", "sourceRefs"],
+            "properties": {
+              "workItemRef": { "$ref": "#/$defs/ref" },
+              "dimension": { "$ref": "#/$defs/impactDimension" },
+              "relation": {
+                "enum": [
+                  "overlaps",
+                  "depends_on",
+                  "blocks",
+                  "invalidates",
+                  "supersedes",
+                  "conflicts",
+                  "unknown",
+                  "unaffected"
+                ]
+              },
+              "sourceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+            }
+          }
+        }
+      }
+    },
+    "receipts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "structureResolution",
+        "ownerAcceptance",
+        "application",
+        "verification",
+        "acceptedOutcomeJoin"
+      ],
+      "properties": {
+        "structureResolution": {
+          "oneOf": [{ "$ref": "#/$defs/structureResolutionReceipt" }, { "type": "null" }]
+        },
+        "ownerAcceptance": {
+          "oneOf": [{ "$ref": "#/$defs/ownerAcceptanceReceipt" }, { "type": "null" }]
+        },
+        "application": {
+          "oneOf": [{ "$ref": "#/$defs/basicReceipt" }, { "type": "null" }]
+        },
+        "verification": {
+          "oneOf": [{ "$ref": "#/$defs/verificationReceipt" }, { "type": "null" }]
+        },
+        "acceptedOutcomeJoin": {
+          "oneOf": [{ "$ref": "#/$defs/basicReceipt" }, { "type": "null" }]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "componentId": {
+      "enum": [
+        "execution-routing",
+        "mode-reasoning-control",
+        "artifact-reuse-resolution",
+        "execution-topology-requirement",
+        "agentic-architecture",
+        "agent-execution-topology-selection",
+        "agent-architecture-coordination",
+        "workflow-execution-coordination",
+        "work-queue-coordination",
+        "adaptive-execution-control"
+      ]
+    },
+    "impactDimension": {
+      "enum": [
+        "objective",
+        "outcome",
+        "requirement",
+        "concern",
+        "bounded_context",
+        "responsibility",
+        "dependency",
+        "contract",
+        "capability",
+        "effect",
+        "acceptance",
+        "structure",
+        "lifecycle_state",
+        "evidence"
+      ]
+    },
+    "propagatedWork": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workRef",
+        "revision",
+        "objectiveRefs",
+        "outcomeRefs",
+        "requirementRefs",
+        "concernRefs",
+        "boundedContextRefs",
+        "responsibilityRefs",
+        "dependencyRefs",
+        "contractRefs",
+        "capabilityRefs",
+        "effectRefs",
+        "acceptanceRefs",
+        "structureRefs",
+        "lifecycleStateRefs",
+        "evidenceRefs",
+        "invalidatedEvidenceRefs"
+      ],
+      "properties": {
+        "workRef": { "$ref": "#/$defs/ref" },
+        "revision": { "$ref": "#/$defs/ref" },
+        "objectiveRefs": { "$ref": "#/$defs/refs" },
+        "outcomeRefs": { "$ref": "#/$defs/refs" },
+        "requirementRefs": { "$ref": "#/$defs/refs" },
+        "concernRefs": { "$ref": "#/$defs/refs" },
+        "boundedContextRefs": { "$ref": "#/$defs/refs" },
+        "responsibilityRefs": { "$ref": "#/$defs/refs" },
+        "dependencyRefs": { "$ref": "#/$defs/refs" },
+        "contractRefs": { "$ref": "#/$defs/refs" },
+        "capabilityRefs": { "$ref": "#/$defs/refs" },
+        "effectRefs": { "$ref": "#/$defs/refs" },
+        "acceptanceRefs": { "$ref": "#/$defs/refs" },
+        "structureRefs": { "$ref": "#/$defs/refs" },
+        "lifecycleStateRefs": { "$ref": "#/$defs/refs" },
+        "evidenceRefs": { "$ref": "#/$defs/refs" },
+        "invalidatedEvidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "currentWorkItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workItemRef",
+        "revision",
+        "state",
+        "componentIds",
+        "objectiveRefs",
+        "outcomeRefs",
+        "requirementRefs",
+        "concernRefs",
+        "boundedContextRefs",
+        "responsibilityRefs",
+        "dependencyRefs",
+        "contractRefs",
+        "capabilityRefs",
+        "effectRefs",
+        "acceptanceRefs",
+        "structureRefs",
+        "lifecycleStateRefs",
+        "evidenceRefs",
+        "invalidatedEvidenceRefs"
+      ],
+      "properties": {
+        "workItemRef": { "$ref": "#/$defs/ref" },
+        "revision": { "$ref": "#/$defs/ref" },
+        "state": {
+          "enum": ["planned", "ready", "active", "held", "settled", "failed", "superseded"]
+        },
+        "componentIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/componentId" }
+        },
+        "objectiveRefs": { "$ref": "#/$defs/refs" },
+        "outcomeRefs": { "$ref": "#/$defs/refs" },
+        "requirementRefs": { "$ref": "#/$defs/refs" },
+        "concernRefs": { "$ref": "#/$defs/refs" },
+        "boundedContextRefs": { "$ref": "#/$defs/refs" },
+        "responsibilityRefs": { "$ref": "#/$defs/refs" },
+        "dependencyRefs": { "$ref": "#/$defs/refs" },
+        "contractRefs": { "$ref": "#/$defs/refs" },
+        "capabilityRefs": { "$ref": "#/$defs/refs" },
+        "effectRefs": { "$ref": "#/$defs/refs" },
+        "acceptanceRefs": { "$ref": "#/$defs/refs" },
+        "structureRefs": { "$ref": "#/$defs/refs" },
+        "lifecycleStateRefs": { "$ref": "#/$defs/refs" },
+        "evidenceRefs": { "$ref": "#/$defs/refs" },
+        "invalidatedEvidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "basicReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "propagationId", "successorRevision", "status"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "propagationId": { "$ref": "#/$defs/ref" },
+        "successorRevision": { "$ref": "#/$defs/ref" },
+        "status": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "structureResolutionReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "propagationId",
+        "successorRevision",
+        "status",
+        "structureRevision",
+        "resolvedStructureRefs",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "propagationId": { "$ref": "#/$defs/ref" },
+        "successorRevision": { "$ref": "#/$defs/ref" },
+        "status": { "$ref": "#/$defs/ref" },
+        "structureRevision": { "$ref": "#/$defs/ref" },
+        "resolvedStructureRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "ownerAcceptanceReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "propagationId",
+        "successorRevision",
+        "status",
+        "semanticDecisionDigest",
+        "alignmentDecisionDigest"
+      ],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "propagationId": { "$ref": "#/$defs/ref" },
+        "successorRevision": { "$ref": "#/$defs/ref" },
+        "status": { "$ref": "#/$defs/ref" },
+        "semanticDecisionDigest": { "$ref": "#/$defs/digest" },
+        "alignmentDecisionDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "verificationReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "propagationId", "successorRevision", "status", "evidenceRefs"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "propagationId": { "$ref": "#/$defs/ref" },
+        "successorRevision": { "$ref": "#/$defs/ref" },
+        "status": { "$ref": "#/$defs/ref" },
+        "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    }
+  }
+}

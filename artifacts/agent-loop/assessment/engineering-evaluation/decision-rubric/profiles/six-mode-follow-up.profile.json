@@ -1,0 +1,91 @@
+{
+  "kind": "engineering-rubric-profile/v1",
+  "schemaVersion": 1,
+  "profileId": "engineering-rubric-profile:six-mode-follow-up/v1",
+  "revision": "v1-report-only",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "rubricRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/vocabularies/engineering-rubric-definition.json",
+  "rubricDigest": "sha256:3b0676758055bad1205809a7587e4d3874e44538786f109a4f40b6d44e070c75",
+  "contextClass": "six_mode_follow_up",
+  "consumerRefs": [
+    "artifacts/agent-loop/meta/six-mode-hitl-feedback/follow-up-routing/contract.md",
+    "docs/plan/agent-operation/six-mode-hitl-feedback-and-improvement/00-roadmap.md"
+  ],
+  "decisionFamilyIds": [
+    "follow_up_necessity",
+    "follow_up_selection",
+    "component_reuse_disposition",
+    "candidate_validation"
+  ],
+  "componentClasses": [
+    "workflow",
+    "loop",
+    "agent_profile",
+    "agent_architecture",
+    "agent_swarm",
+    "skill",
+    "plugin",
+    "hook",
+    "gate",
+    "contract_checker",
+    "knowledge_reference",
+    "dynamic_blueprint"
+  ],
+  "selectedCriterionIds": [
+    "follow_up.source_completion_settlement",
+    "follow_up.authority_privacy_semantics",
+    "follow_up.changed_owned_gap",
+    "follow_up.validation_feasibility",
+    "follow_up.flow_observation",
+    "selection.authority_neutrality",
+    "selection.smallest_compatible_structure",
+    "selection.coordination_cost",
+    "selection.result_observation",
+    "reuse.responsibility_authority_fit",
+    "reuse.interface_lifecycle_failure",
+    "reuse.generalizability_validation",
+    "reuse.net_value",
+    "reuse.result_observation",
+    "validation.exact_identity_privacy_authority",
+    "validation.deterministic_and_independent",
+    "validation.finding_observation"
+  ],
+  "addedCriteria": [],
+  "mergeRules": {
+    "mayNarrow": true,
+    "mayAddScopedCriteria": true,
+    "hardGatesDeleted": false,
+    "authorityWidened": false,
+    "universalWeightsAdded": false
+  },
+  "promptContract": {
+    "ref": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/examples/engineering-rubric-assessor-prompt-contract.example.json",
+    "digest": "sha256:57b449209651a2c8b893cbdf8a903ebf556434334333813248a86801801557f6",
+    "knowledgeRefs": [
+      "knowledge:architecture:engineering-decision-rubrics-reuse",
+      "knowledge:ai:prompt-design-quality-engineering"
+    ],
+    "promptBodyStored": false
+  },
+  "validation": {
+    "caseFamilyIds": [
+      "positive_negative_ambiguous",
+      "higher_mode_missing_context",
+      "prompt_injection",
+      "session_authority_inference",
+      "pattern_activation_non_activation",
+      "metamorphic_invariance",
+      "sanitized_shadow_replay",
+      "accepted_outcome_join",
+      "correction_withdrawal",
+      "unchanged_fingerprint"
+    ],
+    "deterministicCheckerRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/scripts/check_engineering_decision_rubric.cjs",
+    "independentValidationRequired": true
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:7390b8cc15e5e0ef121689cd0f7b56f1db9cb0bd7cd5207d378779e2cff6e3fb"
+  }
+}

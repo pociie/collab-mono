@@ -1,0 +1,325 @@
+{
+  "kind": "workflow-composition/v2",
+  "schemaVersion": 2,
+  "workflowId": "workflow:loop-architecture:functional-requirement-realization",
+  "revision": "v2-report-only",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "domain": "loop-architecture-requirement-realization",
+  "purpose": "Compose preparation, meta, improvement, work, assessment, observation, and document Loops to satisfy one bounded Loop Architecture requirement.",
+  "requirementRefs": [
+    "artifacts/agent-loop/execution-preparation/context-resolution/requirements/context-resolution.requirement.json",
+    "artifacts/agent-loop/meta/loop-architecture-requirement-realization/requirements/route-requirement.requirement.json",
+    "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/requirements/separate-work-item-bindings.requirement.json",
+    "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/requirements/resolve-reusable-coverage.requirement.json",
+    "artifacts/agent-loop/work/workflow-pattern-execution/requirements/realize-functional-requirement.requirement.json",
+    "artifacts/agent-loop/assessment/engineering-evaluation/requirements/assess-functional-requirement.requirement.json",
+    "artifacts/agent-loop/observation/post-completion-reconciliation/requirements/observe-functional-requirement-settlement.requirement.json",
+    "artifacts/agent-loop/improvement/engineering-optimization/requirements/disposition-functional-requirement-improvement.requirement.json",
+    "artifacts/agent-loop/document/documentation-surface/requirements/document-functional-requirement.requirement.json"
+  ],
+  "componentCompositionRefs": [
+    "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json"
+  ],
+  "executionTopologyBindings": [
+    {
+      "id": "realization-agent-swarm",
+      "nodeId": "realize-candidate",
+      "bindingScope": "loop_operation",
+      "componentCompositionRef": "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json",
+      "eligibleTopologies": [
+        {
+          "workflowPatternRef": "artifacts/loop-architecture/components/agentic-architecture/patterns/pipeline/workflow-pattern.json",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+          "agentArchitectureRef": "artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json",
+          "topologyRequirement": "architecture_and_swarm",
+          "agentSwarmRef": "artifacts/agent-swarms/requirement-realization/functional-requirement-realization/swarm.json"
+        },
+        {
+          "workflowPatternRef": "artifacts/loop-architecture/components/agentic-architecture/patterns/generator-validator/workflow-pattern.json",
+          "workflowPatternId": "generator_validator",
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/bounded-revision/coordination-policy.json",
+          "agentArchitectureRef": "artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json",
+          "topologyRequirement": "architecture_and_swarm",
+          "agentSwarmRef": "artifacts/agent-swarms/requirement-realization/functional-requirement-realization/swarm.json"
+        }
+      ],
+    "requiredComponentOutputIds": [
+      "route-decision",
+      "mode-reasoning-control-decision",
+      "artifact-reuse-plan",
+      "dynamic-artifact-composition-plan",
+      "topology-requirement-decision",
+      "reusable-agent-swarm-candidates",
+      "selected-workflow-pattern",
+      "agentic-architecture-decision",
+      "topology-selection-decision",
+      "subject-operation-scope-binding",
+      "selected-agent-architecture",
+      "selected-agent-swarm",
+      "coordination-result",
+      "coordination-plan",
+      "swarm-agreement-decision",
+      "role-context-projection",
+      "workflow-orchestration-decision",
+      "execution-structure-admission-decision",
+      "reassessment-decision",
+      "topology-transition-decision",
+      "execution-shape-transition-decision"
+    ],
+      "activationPolicy": "select_qualified_compatible_topology_before_node_activation",
+      "closureRequirement": "exact_topology_binding_and_coordination_closed",
+      "failurePolicy": "hold"
+    }
+  ],
+  "workflowInputs": [
+    {
+      "id": "objective-request",
+      "payloadKind": "objective-request/v1",
+      "privacy": "runtime_private"
+    }
+  ],
+  "loopNodes": [
+    {
+      "id": "prepare-context",
+      "loopRef": "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/execution-preparation/context-resolution/requirements/context-resolution.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:objective-request"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:context-projection"
+      ]
+    },
+    {
+      "id": "route-and-compose",
+      "loopRef": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/workflow.loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/meta/loop-architecture-requirement-realization/requirements/route-requirement.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/meta/loop-architecture-requirement-realization/workflow.loop.yaml#port:context-projection"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/meta/loop-architecture-requirement-realization/workflow.loop.yaml#port:requirement-route"
+      ]
+    },
+    {
+      "id": "resolve-coverage",
+      "loopRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/workflow.loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/requirements/separate-work-item-bindings.requirement.json",
+        "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/requirements/resolve-reusable-coverage.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/workflow.loop.yaml#port:requirement-route"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/workflow.loop.yaml#port:coverage-disposition"
+      ]
+    },
+    {
+      "id": "realize-candidate",
+      "loopRef": "artifacts/agent-loop/work/workflow-pattern-execution/workflow.loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/work/workflow-pattern-execution/requirements/realize-functional-requirement.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/work/workflow-pattern-execution/workflow.loop.yaml#port:coverage-disposition"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/work/workflow-pattern-execution/workflow.loop.yaml#port:realized-candidate"
+      ]
+    },
+    {
+      "id": "assess-candidate",
+      "loopRef": "artifacts/agent-loop/assessment/engineering-evaluation/workflow.loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/assessment/engineering-evaluation/requirements/assess-functional-requirement.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/assessment/engineering-evaluation/workflow.loop.yaml#port:realized-candidate"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/assessment/engineering-evaluation/workflow.loop.yaml#port:assessment-report"
+      ]
+    },
+    {
+      "id": "observe-settlement",
+      "loopRef": "artifacts/agent-loop/observation/post-completion-reconciliation/workflow.loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/observation/post-completion-reconciliation/requirements/observe-functional-requirement-settlement.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/observation/post-completion-reconciliation/workflow.loop.yaml#port:assessment-report"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/observation/post-completion-reconciliation/workflow.loop.yaml#port:settlement-observation"
+      ]
+    },
+    {
+      "id": "disposition-improvement",
+      "loopRef": "artifacts/agent-loop/improvement/engineering-optimization/workflow.loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/improvement/engineering-optimization/requirements/disposition-functional-requirement-improvement.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/improvement/engineering-optimization/workflow.loop.yaml#port:settlement-observation"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/improvement/engineering-optimization/workflow.loop.yaml#port:improvement-disposition"
+      ]
+    },
+    {
+      "id": "document-handoff",
+      "loopRef": "artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/document/documentation-surface/requirements/document-functional-requirement.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml#port:improvement-disposition"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml#port:documentation-handoff"
+      ]
+    }
+  ],
+  "inputBindings": [
+    {
+      "id": "objective-to-context",
+      "workflowInputId": "objective-request",
+      "toNodeId": "prepare-context",
+      "toPortRef": "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:objective-request"
+    }
+  ],
+  "entryNodeIds": ["prepare-context"],
+  "terminalNodeIds": ["document-handoff"],
+  "edges": [
+    {
+      "id": "context-to-routing",
+      "fromNodeId": "prepare-context",
+      "fromPortRef": "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:context-projection",
+      "toNodeId": "route-and-compose",
+      "toPortRef": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/workflow.loop.yaml#port:context-projection",
+      "condition": "the requirement context is sufficient or explicitly bounded by unresolved facts",
+      "gateRefs": ["artifacts/gates/requirement-realization/requirement-admission/gate.json"],
+      "failurePolicy": "hold"
+    },
+    {
+      "id": "routing-to-coverage",
+      "fromNodeId": "route-and-compose",
+      "fromPortRef": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/workflow.loop.yaml#port:requirement-route",
+      "toNodeId": "resolve-coverage",
+      "toPortRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/workflow.loop.yaml#port:requirement-route",
+      "condition": "the primary native owner and composition boundary are explicit",
+      "gateRefs": ["artifacts/gates/requirement-realization/scope-owner-authority/gate.json"],
+      "failurePolicy": "route_to_hitl"
+    },
+    {
+      "id": "coverage-to-realization",
+      "fromNodeId": "resolve-coverage",
+      "fromPortRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/workflow.loop.yaml#port:coverage-disposition",
+      "toNodeId": "realize-candidate",
+      "toPortRef": "artifacts/agent-loop/work/workflow-pattern-execution/workflow.loop.yaml#port:coverage-disposition",
+      "condition": "reusable coverage or one finite residual-gap blueprint exists",
+      "gateRefs": [
+        "artifacts/gates/requirement-realization/reuse-resolution/gate.json",
+        "artifacts/gates/requirement-realization/responsibility-boundary/gate.json"
+      ],
+      "failurePolicy": "hold"
+    },
+    {
+      "id": "realization-to-assessment",
+      "fromNodeId": "realize-candidate",
+      "fromPortRef": "artifacts/agent-loop/work/workflow-pattern-execution/workflow.loop.yaml#port:realized-candidate",
+      "toNodeId": "assess-candidate",
+      "toPortRef": "artifacts/agent-loop/assessment/engineering-evaluation/workflow.loop.yaml#port:realized-candidate",
+      "condition": "the candidate identity outputs provenance and validation criteria are frozen",
+      "gateRefs": [
+        "artifacts/gates/requirement-realization/contract-completeness/gate.json",
+        "artifacts/gates/requirement-realization/deterministic-validation/gate.json"
+      ],
+      "failurePolicy": "bounded_recovery"
+    },
+    {
+      "id": "assessment-to-observation",
+      "fromNodeId": "assess-candidate",
+      "fromPortRef": "artifacts/agent-loop/assessment/engineering-evaluation/workflow.loop.yaml#port:assessment-report",
+      "toNodeId": "observe-settlement",
+      "toPortRef": "artifacts/agent-loop/observation/post-completion-reconciliation/workflow.loop.yaml#port:assessment-report",
+      "condition": "the exact candidate assessment preserves failures dissent limitations and separate acceptance state",
+      "gateRefs": ["artifacts/gates/requirement-realization/independent-review/gate.json"],
+      "failurePolicy": "hold"
+    },
+    {
+      "id": "observation-to-improvement",
+      "fromNodeId": "observe-settlement",
+      "fromPortRef": "artifacts/agent-loop/observation/post-completion-reconciliation/workflow.loop.yaml#port:settlement-observation",
+      "toNodeId": "disposition-improvement",
+      "toPortRef": "artifacts/agent-loop/improvement/engineering-optimization/workflow.loop.yaml#port:settlement-observation",
+      "condition": "postconditions resource states and unresolved owners are terminally classified",
+      "gateRefs": ["artifacts/gates/requirement-realization/postcondition-settlement/gate.json"],
+      "failurePolicy": "hold"
+    },
+    {
+      "id": "improvement-to-documentation",
+      "fromNodeId": "disposition-improvement",
+      "fromPortRef": "artifacts/agent-loop/improvement/engineering-optimization/workflow.loop.yaml#port:improvement-disposition",
+      "toNodeId": "document-handoff",
+      "toPortRef": "artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml#port:improvement-disposition",
+      "condition": "the improvement disposition is report-only and bound to exact settled observations",
+      "gateRefs": ["artifacts/gates/requirement-realization/improvement-disposition/gate.json"],
+      "failurePolicy": "hold"
+    }
+  ],
+  "joins": [],
+  "outputs": [
+    {
+      "id": "settlement-observation",
+      "producerNodeId": "observe-settlement",
+      "portRef": "artifacts/agent-loop/observation/post-completion-reconciliation/workflow.loop.yaml#port:settlement-observation"
+    },
+    {
+      "id": "improvement-disposition",
+      "producerNodeId": "disposition-improvement",
+      "portRef": "artifacts/agent-loop/improvement/engineering-optimization/workflow.loop.yaml#port:improvement-disposition"
+    },
+    {
+      "id": "documentation-handoff",
+      "producerNodeId": "document-handoff",
+      "portRef": "artifacts/agent-loop/document/documentation-surface/workflow.loop.yaml#port:documentation-handoff"
+    }
+  ],
+  "convergence": {
+    "requiredNodeIds": [
+      "prepare-context",
+      "route-and-compose",
+      "resolve-coverage",
+      "realize-candidate",
+      "assess-candidate",
+      "observe-settlement",
+      "disposition-improvement",
+      "document-handoff"
+    ],
+    "requiredOutputIds": [
+      "settlement-observation",
+      "improvement-disposition",
+      "documentation-handoff"
+    ],
+    "terminalPolicy": "every_loop_output_is_present_or_terminally_classified_and_acceptance_integration_effect_and_lifecycle_authority_remain_external",
+    "unresolvedPolicy": "emit_report_only_gap"
+  },
+  "guardrails": [
+    "no_runtime_state",
+    "no_implicit_authority",
+    "one_primary_loop_owner_per_requirement",
+    "no_package_semantic_owner",
+    "no_loop_local_stage_copy",
+    "no_workflow_level_unbounded_retry",
+    "no_catalog_membership_owner"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:atomic-lane-claim-admission",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/work-queue-coordination/component.json",
+  "purpose": "Deterministically arbitrate concurrent lane-claim proposals against one immutable queue identity and emit an atomic compare-and-swap commit precondition.",
+  "researchRef": "artifacts/loop-architecture/components/work-queue-coordination/research/atomic-lane-claim-admission.research.json",
+  "requirementRefs": ["claim:stale-snapshot-fence", "claim:bounded-capacity", "claim:identity-exclusion", "claim:deterministic-fairness", "claim:atomic-commit-boundary"],
+  "mechanismClass": "deterministic_rule_engine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/work-queue-coordination/algorithms/atomic-lane-claim-admission/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/work-queue-coordination/algorithms/atomic-lane-claim-admission/schemas/output.schema.json",
+  "invariants": [
+    "existing active claims reserve capacity and lane worker item identities",
+    "a proposal bound to a stale revision cursor or event head is never admitted",
+    "one observation admits at most one claim per lane worker and item",
+    "priority descending sequence ascending and stable proposal identity determine order",
+    "the decision grants no claim or runtime effect"
+  ],
+  "decisionSteps": [
+    "validate immutable queue identity active claims and proposal closure",
+    "reserve active capacity and identities",
+    "order proposals deterministically",
+    "reject stale conflicting or over-capacity proposals",
+    "emit admitted bindings and exact compare-and-swap precondition"
+  ],
+  "failureStates": ["duplicate active lane worker or item", "duplicate proposal identity", "active claims exceed ceiling", "invalid queue digest cursor or closed record shape"],
+  "stopConditions": ["every proposal is admitted or rejected", "input integrity fails"],
+  "realization": {"kind":"python","implementationRef":"artifacts/loop-architecture/components/work-queue-coordination/algorithms/atomic-lane-claim-admission/implementation.py","entrypoint":"resolve","implementationRole":"decision_engine","implementationStatus":"qualified","validationRefs":["artifacts/loop-architecture/components/work-queue-coordination/algorithms/atomic-lane-claim-admission/tests/test_implementation.py"]},
+  "evaluation": {"runnerRef":"artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py","casesRef":"artifacts/loop-architecture/components/work-queue-coordination/algorithms/atomic-lane-claim-admission/evaluation/cases.json","requiredChecks":["exact_expected_output","repeatability","input_immutability","typed_negative_cases","order_invariance","schema_conformance"],"minimumCases":8},
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "Only the runtime queue owner may compare-and-swap the exact queue revision cursor and event head, append claim events, and publish a successor snapshot.",
+  "runtimeStateStored": false
+}

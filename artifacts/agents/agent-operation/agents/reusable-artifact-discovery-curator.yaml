@@ -20,8 +20,8 @@ role:
     - deterministic selector and checker revisions
   skills:
     - ../skill/reusable-artifact-lifecycle-management/SKILL.md
-    - ../../../loop-architecture/package/reusable-artifact-capability-lifecycle-contract/README.md
-    - ../../../loop-architecture/package/reusable-artifact-assessment-contract/README.md
+    - ../../../agent-loop/improvement/reusable-artifact-capability-lifecycle/contract.md
+    - ../../../agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/contract.md
   stop_conditions:
     - request or inventory digest is stale or malformed
     - exact artifact, base class or relationship vocabulary cannot be resolved
@@ -49,7 +49,7 @@ role:
     authority_effect: none
   instruction_contract:
     stable_instruction_refs:
-      - ../../../loop-architecture/package/reusable-artifact-capability-lifecycle-contract/README.md
+      - ../../../agent-loop/improvement/reusable-artifact-capability-lifecycle/contract.md
     assembly_order:
       - framework_boundary
       - request_contract

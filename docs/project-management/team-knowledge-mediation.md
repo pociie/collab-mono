@@ -24,7 +24,7 @@ For one goal, select the smallest current context from:
 6. authority, review, integration, and effect constraints.
 
 Compose portable catalog/query/result evidence through the existing
-[Knowledge Context Contract](../../artifacts/loop-architecture/package/knowledge-context-contract/README.md).
+[Knowledge Context Contract](../../artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md).
 Private runtime locators, raw prompts/transcripts, credentials, and replayable
 authority do not enter the portable team knowledge packet.
 

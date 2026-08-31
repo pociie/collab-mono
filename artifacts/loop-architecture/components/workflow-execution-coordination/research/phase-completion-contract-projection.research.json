@@ -1,0 +1,94 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/workflow-execution-coordination/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/phase-completion-contract-projection/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Trace explicit Workflow convergence, routing completion-boundary, Harbor verifier/reward, and settlement requirements to a provider-neutral phase completion projection.",
+  "sources": [
+    {
+      "id": "source:workflow:convergence-owner",
+      "ref": "artifacts/workflows/spec/README.md",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "Workflow owns terminal outputs and convergence",
+        "provider execution does not itself establish Workflow closure"
+      ],
+      "limitations": ["the reusable descriptor does not observe runtime evidence"]
+    },
+    {
+      "id": "source:routing:completion-boundary",
+      "ref": "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/algorithm.json",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "multi-phase one-owner work requires an explicit completion boundary",
+        "routing consumes a digest-bound contract ref stop condition and checkpoint policy"
+      ],
+      "limitations": ["routing neither owns Workflow convergence nor phase authority"]
+    },
+    {
+      "id": "source:harbor:reward-and-verifier",
+      "ref": "artifacts/knowledge/sources/agent-engineering-workset-evaluation-frameworks.md",
+      "role": "implementation_method",
+      "extractedFacts": [
+        "a Harbor task combines a workspace execution environment and verifier",
+        "multi-reward evidence is evaluation evidence rather than execution authority"
+      ],
+      "limitations": ["provider result fields require local version qualification"]
+    },
+    {
+      "id": "source:workflow:frontier-settlement",
+      "ref": "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/workflow-frontier-resolution/algorithm.json",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "terminal convergence requires output-ready settled observations",
+        "failed or held observations do not prove convergence"
+      ],
+      "limitations": ["frontier resolution consumes observations and does not create them"]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "workflow:project-explicit-phase-completion-boundary",
+      "statement": "Project one exact terminal node stop condition and checkpoint policy for a Workflow revision before routing treats multi-phase work as bounded.",
+      "sourceIds": [
+        "source:workflow:convergence-owner",
+        "source:routing:completion-boundary"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/phase-completion-contract-projection/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["item-boundary-a", "item-boundary-b", "another-item-boundary"]
+    },
+    {
+      "id": "workflow:bind-completion-to-runtime-evidence",
+      "statement": "Require digest-bound source inputs and terminal settlement evidence rather than treating provider success as completion.",
+      "sourceIds": [
+        "source:harbor:reward-and-verifier",
+        "source:workflow:frontier-settlement"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/phase-completion-contract-projection/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["item-boundary-a", "phase-boundary", "missing-item-settlement"]
+    },
+    {
+      "id": "workflow:keep-completion-authority-neutral",
+      "statement": "Emit only a report-only completion contract; actual terminal settlement remains an independently observed Workflow lifecycle event.",
+      "sourceIds": [
+        "source:workflow:convergence-owner",
+        "source:routing:completion-boundary"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/phase-completion-contract-projection/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["item-boundary-a", "minimal-settlement-boundary"]
+    }
+  ],
+  "unresolvedQuestions": [
+    "Runtime adapters still need provider-qualified evidence normalization for each execution environment."
+  ],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

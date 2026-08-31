@@ -42,7 +42,7 @@ authorize live provider effects or production runtime adoption.
 
 | Source ID                              | Authority      | Locator                                                                                                                                | Revision or observation | Supports                                                        | Limitations                                 |
 | -------------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | --------------------------------------------------------------- | ------------------------------------------- |
-| `source:local:tool-boundary-contract`  | owner-document | [Work Coordination Tool Boundary Contract](../../loop-architecture/package/work-coordination-tool-boundary-contract.md)                | current branch revision | fact vocabulary, digest, admission, failure and authority rules | Report-only; no production adapters.        |
+| `source:local:tool-boundary-contract`  | owner-document | [Work Coordination Tool Boundary Contract](../../agent-loop/work/issue-worktree-orchestration/work-coordination-tool-boundary-contract.md)                | current branch revision | fact vocabulary, digest, admission, failure and authority rules | Report-only; no production adapters.        |
 | `source:local:responsibility-analysis` | secondary      | [Responsibility, Domain Boundary And Algorithm Evaluation](../sources/responsibility-domain-tool-boundary-and-algorithm-evaluation.md) | reviewed 2026-08-15     | RDD, DDD, ports/adapters and evaluation methodology             | General evidence requires local mapping.    |
 | `source:local:external-tool-operation` | owner-document | [External Tool Context Operation](../../../docs/reference/operations/external-tool-context-operation.md)                               | current branch revision | current tool owners, live target, privacy and reread boundaries | Exact live capability is not persisted.     |
 | `source:local:graph-evaluation`        | owner-document | [Work Coordination Graph POC Evaluation](./work-coordination-graph-poc-evaluation.md)                                                  | reviewed 2026-08-14     | graph hard gates, corpus and promotion boundary                 | Production edge collection remains unknown. |
@@ -183,7 +183,7 @@ source analysis and existing graph contract. It does not require changes to
 - `knowledge:operation:work-coordination-graph-poc-evaluation`
 - `knowledge:operation:worktree-multi-session-request-coordination`
 - `knowledge:operation:external-tool-context-acquisition`
-- [Work Coordination Tool Boundary Contract](../../loop-architecture/package/work-coordination-tool-boundary-contract.md)
+- [Work Coordination Tool Boundary Contract](../../agent-loop/work/issue-worktree-orchestration/work-coordination-tool-boundary-contract.md)
 - [Tool Boundary POC Roadmap](../../../docs/plan/agent-operation/worktree-request-coordination/tool-boundary-poc-roadmap.md)
 
 ## Retrieval Cues

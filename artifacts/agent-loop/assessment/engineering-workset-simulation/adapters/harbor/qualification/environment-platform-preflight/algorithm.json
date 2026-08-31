@@ -1,0 +1,13 @@
+{
+  "kind": "provider-adapter-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "provider-adapter-algorithm:harbor-environment-platform-preflight",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:engineering-workset-simulation-harbor-adapter",
+  "purpose": "Qualify native or emulated host-to-task-image platform compatibility before a Harbor job begins.",
+  "implementationRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/adapters/harbor/qualification/environment-platform-preflight/implementation.py",
+  "entrypoint": "resolve",
+  "validationRefs": ["artifacts/agent-loop/assessment/engineering-workset-simulation/adapters/harbor/qualification/environment-platform-preflight/tests/test_implementation.py"],
+  "runtimeStateStored": false
+}

@@ -65,11 +65,11 @@ Create an impact and reuse plan:
 
 ```bash
 python3 artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/plan_validation_cache.py \
-  --scope-map .collab.artifact/example-workstream/_shared/validation-scope-map.json \
+  --scope-map .collab/artifacts/example-workstream/_shared/validation-scope-map.json \
   --workspace-root . \
-  --cache-root .collab.artifact/validation-cache \
+  --cache-root .collab/artifacts/validation-cache \
   --changed-paths path/to/changed-paths.json \
-  --output .collab.artifact/example-workstream/run-001/validation-plan.json \
+  --output .collab/artifacts/example-workstream/run-001/validation-plan.json \
   --source-revision revision-id
 ```
 
@@ -77,8 +77,8 @@ After executing one `execute` entry, record its real outcome:
 
 ```bash
 python3 artifacts/agent-loop/evidence-validation-reuse/skill/evidence-validation-reuse-loop-operation/scripts/record_validation_receipt.py \
-  --plan .collab.artifact/example-workstream/run-001/validation-plan.json \
-  --cache-root .collab.artifact/validation-cache \
+  --plan .collab/artifacts/example-workstream/run-001/validation-plan.json \
+  --cache-root .collab/artifacts/validation-cache \
   --validation-id package-typecheck \
   --result passed \
   --duration-ms 12000 \

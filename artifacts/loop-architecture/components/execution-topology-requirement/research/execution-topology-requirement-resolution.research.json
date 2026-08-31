@@ -1,0 +1,84 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/execution-topology-requirement/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Trace the initial none, Architecture-only, and Architecture-plus-Swarm requirement boundary to routing, transition, and reusable Artifact owners.",
+  "sources": [
+    {
+      "id": "source:six-mode-route",
+      "ref": "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/algorithm.json",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "orchestration requires architecture selection while single_task and loop are only eligible",
+        "routing does not select Workflow patterns or reusable Agent artifacts"
+      ],
+      "limitations": ["a route decision does not prove a topology can be operated"]
+    },
+    {
+      "id": "source:shape-transition",
+      "ref": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/algorithm.json",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "execution shape distinguishes none Architecture-only and Architecture-plus-Swarm",
+        "successor transitions preserve the topology level explicitly"
+      ],
+      "limitations": ["the transition algorithm does not resolve an initial topology requirement"]
+    },
+    {
+      "id": "source:agent-role-composition",
+      "ref": "artifacts/knowledge/operations/agent-role-persona-and-dynamic-composition.md",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "static responsibility separation and dynamic membership are different design decisions",
+        "dynamic membership requires explicit coordination and settlement boundaries"
+      ],
+      "limitations": ["knowledge guidance grants no worker or provider capability"]
+    },
+    {
+      "id": "source:artifact-composition",
+      "ref": "docs/architecture/loop-architecture-artifact-composition.md",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "Loop Architecture composes Agent Architecture and Agent Swarm by reference",
+        "the least compatible reusable structure should be selected"
+      ],
+      "limitations": ["the architecture document is decision support rather than runtime evidence"]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "topology-requirement:mode-boundary",
+      "statement": "The topology level must consume an exact route digest and explicit effective-primary or segment scope, then respect six-mode boundaries without giving routing ownership of reusable Agent artifacts; contradictory multi-contribution, dynamic-membership, or independently accountable validation obligations on a no-topology mode remain explicit blockers, while responsibility vocabulary alone does not create an Agent owner.",
+      "sourceIds": ["source:six-mode-route", "source:shape-transition"],
+      "implementedBy": ["artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/implementation.py"],
+      "evaluationCaseIds": ["communication-none", "orchestration-operable", "route-scope-mismatch", "investigation-multi-contribution-hold"]
+    },
+    {
+      "id": "topology-requirement:least-structure",
+      "statement": "single_task and loop must select none unless observable independently accountable responsibility separation or dynamic membership requires more structure; responsibility labels, delegation, or worker surface alone are insufficient.",
+      "sourceIds": ["source:six-mode-route", "source:agent-role-composition", "source:artifact-composition"],
+      "implementedBy": ["artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/implementation.py"],
+      "evaluationCaseIds": ["single-owner-none", "delegated-single-writer-none", "static-architecture", "static-architecture-reordered", "dynamic-swarm"]
+    },
+    {
+      "id": "topology-requirement:operation-capability",
+      "statement": "A required Architecture or Swarm capability must be operable rather than merely selected.",
+      "sourceIds": ["source:agent-role-composition", "source:artifact-composition"],
+      "implementedBy": ["artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/implementation.py"],
+      "evaluationCaseIds": ["static-capability-hold", "orchestration-capability-hold", "invalid-role-count"]
+    },
+    {
+      "id": "topology-requirement:non-authority",
+      "statement": "The requirement decision is report-only and cannot create workers, assignment, approval, or execution authority.",
+      "sourceIds": ["source:artifact-composition"],
+      "implementedBy": ["artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/implementation.py"],
+      "evaluationCaseIds": ["single-owner-none"]
+    }
+  ],
+  "unresolvedQuestions": [],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

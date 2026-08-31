@@ -1,6 +1,6 @@
 {
   "schemaVersion": "phase-topology-reference/v1",
-  "sourceRef": "artifacts/loop-architecture/package/harness-phase-contract/scripts/phase_transition_record_report.py",
+  "sourceRef": "artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/scripts/phase_transition_record_report.py",
   "sourceSha256": "f6fa021fc5b6955918033c2d679ee7113b559e6b28fb0e390e09f2f125f3c522",
   "states": [
     "planned",

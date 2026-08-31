@@ -1,0 +1,17 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:engineering-evaluation:simulation-evidence-assessment",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml",
+  "rules": [
+    "accept only settled portable simulation evidence bound to a validated Working Memory Loop projection from the Simulation Loop",
+    "freeze the subject criteria methods controls and evaluator boundary before interpreting outcomes",
+    "keep benchmark outcome reusable Artifact quality and Loop Architecture quality as separate dimensions",
+    "preserve provider platform task verifier model Artifact Workflow Architecture Swarm and evaluator failure ownership",
+    "do not compensate mandatory failures with scalar reward diagnostic criteria agent count or model confidence",
+    "emit report-only blocked require_context or eligible disposition without acceptance or source effect"
+  ],
+  "invalidationTriggers": ["subject_change", "evidence_change", "method_or_rubric_change", "independent_review_change", "settlement_change"]
+}

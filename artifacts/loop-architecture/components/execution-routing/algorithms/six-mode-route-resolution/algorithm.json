@@ -1,0 +1,92 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:six-mode-route-resolution",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/execution-routing/component.json",
+  "purpose": "Resolve one work request to the smallest eligible candidate mode while preserving an active primary mode across same-session and cross-session follow-ups and deferring Workflow-pattern, Agent Architecture, Agent Swarm, and coordination-policy selection to their owning Components.",
+  "researchRef": "artifacts/loop-architecture/components/execution-routing/research/six-mode-route-resolution.research.json",
+  "requirementRefs": [
+    "routing:preserve-unknown-conflicts",
+    "routing:apply-noncompensatory-blockers",
+    "routing:select-least-cost-mode",
+    "routing:preserve-request-continuity",
+    "routing:separate-execution-surface-from-contribution-shape",
+    "routing:separate-business-aggregation-from-contribution-aggregation",
+    "routing:separate-information-acquisition-from-criteria-evaluation",
+    "routing:require-explicit-loop-completion-boundary",
+    "routing:split-information-acquisition-and-mutation",
+    "routing:defer-agent-architecture-selection",
+    "routing:remain-authority-neutral"
+  ],
+  "mechanismClass": "deterministic_rule_engine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/schemas/output.schema.json",
+  "invariants": [
+    "routing does not grant phase authority, capability, approval, acceptance, settlement, or external effect",
+    "unknown and conflicting facts remain explicit",
+    "a more expensive mode is selected only when a lower mode is disqualified",
+    "an active higher primary mode is preserved when the current candidate is a legal lower bounded segment",
+    "Architecture eligibility and structural signals are explicitly scoped to the effective primary mode or bounded segment and never merged",
+    "a delegated writer or worker count alone never implies orchestration",
+    "business-data aggregation remains a one-owner artifact unless independently owned material contributions require synthesis",
+    "read-only criteria evaluation remains eligible for single-task, loop, or orchestration rather than investigation",
+    "investigation owns one accountable research contribution; multiple material research contributions require orchestration with bounded investigation segments",
+    "multi-phase one-owner work with no bounded iteration is held until a phase completion contract is known",
+    "information acquisition combined with mutation is held for compound-instruction decomposition rather than silently reclassified",
+    "orchestration records multi-contribution structure without selecting fan-out/fan-in or another Agentic Architecture pattern"
+  ],
+  "decisionSteps": [
+    "normalize request relation, chronology coverage, prior primary mode, outer obligation, purpose, semantic operation family, effect, output, temporal, contribution, execution surface, uncertainty, risk, reversibility, validation, readiness, and urgency facts",
+    "apply non-compensatory authority, capability, effect, lifecycle, and instruction-admission blockers",
+    "turn an unbounded multi-phase one-owner request into an explicit phase-completion context hold and split information-acquisition-plus-mutation into compound obligations",
+    "evaluate communication, investigation, single-task, loop, orchestration, and session-control eligibility in increasing structural cost, rejecting investigation when material contribution ownership is not one-owner",
+    "select one candidate mode, then preserve, reaffirm, or propose transition from the prior primary mode",
+    "keep execution surface separate from semantic contribution shape and emit separately scoped primary and segment architecture-neutral structural signals",
+    "defer Workflow-pattern, Agent Architecture, Agent Swarm, and pattern-specific coordination selection to their owning Components",
+    "emit the effective primary mode and any bounded segment mode with disqualifiers, missing facts, and reassessment triggers",
+    "emit a report-only routing decision without creating execution authority"
+  ],
+  "failureStates": [
+    "required routing fact is missing",
+    "a multi-phase request has no completion boundary",
+    "information acquisition and mutation were collapsed into one unsplittable obligation",
+    "material facts conflict",
+    "follow-up chronology is incomplete or conflicting",
+    "prior completion or outer-obligation evidence is unresolved",
+    "all modes are disqualified",
+    "selection evidence cannot be traced to the exact request revision"
+  ],
+  "stopConditions": [
+    "hold when a non-compensatory blocker is unresolved",
+    "reassess when a material routing fact changes",
+    "stop after one exact mode and its evidence are emitted"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "schema_conformance"
+    ],
+    "minimumCases": 14
+  },
+  "fallbackDisposition": "require_context",
+  "promotionBoundary": "Qualification covers pure decision semantics only; runtime execution still requires separately admitted inputs, capability, authority, and effects.",
+  "runtimeStateStored": false
+}

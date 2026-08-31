@@ -7,7 +7,7 @@
 - Objective: supervise Orca assignments through canonical events, activate one
   read-only bottleneck inspector only after a repeated no-progress
   fingerprint, and route material decisions through resumable HITL.
-- Owner: `artifacts/agent-loop/operation/issue-worktree-orchestration` composed
+- Owner: `artifacts/agent-loop/work/issue-worktree-orchestration` composed
   with the existing `execution-supervision` operation.
 - Accepted base: `1e4989bc73700507052c1868bbcea8dbdd49a941`.
 - GitHub work item: `pociie/collab-mono#67`.

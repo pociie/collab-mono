@@ -1,0 +1,79 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:execution-shape-transition",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/adaptive-execution-control/component.json",
+  "purpose": "Resolve a material successor across six-mode routing and none, Architecture-only, or Architecture-plus-Swarm execution shapes before work reallocation.",
+  "researchRef": "artifacts/loop-architecture/components/adaptive-execution-control/research/execution-shape-transition.research.json",
+  "requirementRefs": [
+    "adaptation:preserve-mode-transition-policy",
+    "adaptation:distinguish-topology-levels",
+    "adaptation:settle-predecessor-shape",
+    "adaptation:chain-bounded-reallocation",
+    "adaptation:bind-qualified-successor-evidence",
+    "adaptation:reject-invalid-shape"
+  ],
+  "mechanismClass": "bounded_state_machine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/schemas/output.schema.json",
+  "invariants": [
+    "communication and session control carry no Agent execution topology",
+    "orchestration requires an exact Workflow Pattern Agent Architecture Agent Swarm and coordination-policy binding",
+    "an investigation must transition to orchestration before a Swarm is selected",
+    "a predecessor shape is settled held or explicitly retained before a successor is ready",
+    "a successor topology is bound to descriptor qualification and operation-capability evidence from the same request revision",
+    "a ready Architecture-plus-Swarm successor is passed to bounded work reallocation without dispatch effect"
+  ],
+  "decisionSteps": [
+    "validate current and proposed six-mode execution shapes",
+    "suppress an unchanged fingerprint or missing material change",
+    "validate the requested mode edge against the injected allowed target set",
+    "validate topology-level completeness and predecessor settlement",
+    "validate digest-bound Architecture and optional Swarm qualification evidence for the request revision",
+    "emit a ready report-only successor or typed hold reasons",
+    "route only a complete Architecture-plus-Swarm successor to the separate reallocation algorithm"
+  ],
+  "failureStates": [
+    "the proposed mode edge is not allowed",
+    "the mode and topology requirement conflict",
+    "required Workflow Architecture Swarm or coordination refs are incomplete",
+    "the predecessor or resources are unsettled",
+    "a candidate Architecture or Swarm is unqualified",
+    "qualification evidence is missing stale or inconsistent with the proposed topology level"
+  ],
+  "stopConditions": [
+    "no material change exists",
+    "one complete successor shape is ready",
+    "a typed incompatibility or settlement gap holds the transition",
+    "input identity or shape is invalid"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 7
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "An authorized runtime owner must separately accept the mode edge, dispose the predecessor, activate the successor, and dispatch or reallocate work.",
+  "runtimeStateStored": false
+}

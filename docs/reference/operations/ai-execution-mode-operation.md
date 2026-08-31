@@ -78,27 +78,27 @@ mutable session/worktree handles. E2E work still follows `e2e/AGENTS.md`.
 
 ## Sources And Provenance
 
-| Source ID                             | Authority           | Locator                                                                                                                                                | Revision or observation                           | Supports                                           | Limitations                                                                |
-| ------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------- |
-| `source:project:agent-workflow`       | owner-document      | [Agent workflow](../../operations/agent-workflow.md)                                                                                                   | current branch revision                           | context, plans, worktree, validation, delivery     | requires fresh live state                                                  |
-| `source:project:engineering-model`    | owner-document      | [Engineering operating model](../../architecture/engineering-operating-model.md)                                                                       | current branch revision                           | tradeoff and evidence expectations                 | decision support, not runtime authority                                    |
-| `source:common:mode-operation`        | owner-document      | [AI execution mode operation governance](../../../artifacts/loop-architecture/core/ai-execution-mode-operation-governance.md)                          | operation catalog v1                              | selection, context, tools, transitions, recovery   | report-only                                                                |
-| `source:common:routing-policy`        | owner-document      | [AI execution routing policy catalog](../../../artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json)                           | routing catalog v1                                | routing dimensions, profiles, blockers, indicators | report-only; no authority or runtime activation                            |
-| `source:common:pre-route`             | owner-document      | [Pre-route workflow resolution](../../../artifacts/loop-architecture/core/pre-route-workflow-resolution.md)                                            | current branch revision                           | agent architecture evidence                        | selection does not prove activation                                        |
-| `source:common:objective-change`      | owner-document      | [Work objective change contract](../../../artifacts/loop-architecture/package/work-objective-change-contract/README.md)                                | current branch revision                           | revision delivery, acknowledgement, convergence    | requires accepted successor authority                                      |
-| `source:common:recovery`              | owner-document      | [Work history, checkpoint, and recovery contract](../../../artifacts/loop-architecture/package/work-history-checkpoint-recovery-contract.md)           | current branch revision                           | checkpoint and non-destructive recovery            | live recovery mutation remains separately authorized                       |
-| `source:common:instruction-admission` | owner-document      | [Instruction execution admission contract](../../../artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md)            | v1 report-only contract                           | instruction/worktree/phase/completion cross-check  | cannot grant authority, accept output, or enforce execution                |
-| `source:runtime:shape`                | owner-document      | `apps/components/core-domain/agent-runtime/domain/execution-routing/operating-shape-selection-policy.ts`                                               | repository baseline 95c0e126                      | structural precedence and missing context          | source behavior, not proof of deployed runtime                             |
-| `source:runtime:mode-policy`          | owner-document      | `apps/components/core-domain/agent-runtime/domain/execution-mode/runtime-mode-policy.ts`                                                               | repository baseline 95c0e126                      | legacy budgets and capabilities                    | explicitly compatibility policy                                            |
-| `source:knowledge:mode-operation`     | owner-document      | [Reusable AI execution mode operation](../../../artifacts/knowledge/operations/ai-execution-mode-operation.md)                                         | ai-execution-mode-operation/v2                    | portable procedure                                 | must be composed with project sources                                      |
-| `source:knowledge:routing`            | owner-document      | [AI execution routing decision intelligence](../../../artifacts/knowledge/operations/ai-execution-routing-decision-intelligence.md)                    | routing-decision-intelligence/v1                  | multi-dimensional routing and evaluation           | project thresholds and live readiness remain separate                      |
-| `source:knowledge:codex`              | runtime-observation | [Codex CLI capability profile](../../../artifacts/knowledge/tools/codex-cli-capability-profile.md)                                                     | Codex CLI 0.147.0 observation                     | Codex commands, freshness, session boundary        | local version observation                                                  |
-| `source:knowledge:orca`               | runtime-observation | [Orca CLI capability profile](../../../artifacts/knowledge/tools/orca-cli-capability-profile.md)                                                       | Orca 1.4.180 observation                          | Orca worktree, terminal, orchestration surface     | environment capability can differ                                          |
-| `source:knowledge:post-completion`    | owner-document      | [Post-completion reconciliation](../../../artifacts/knowledge/operations/post-completion-reconciliation.md)                                            | current content revision                          | independent completion axes                        | portable procedure                                                         |
-| `source:project:plan`                 | work-item           | [Selected six-mode engineering operation roadmap](../../plan/agent-operation/six-mode-engineering-operation/six-mode-engineering-operation-roadmap.md) | roadmap revision 4                                | active phase order and execution-contract routing  | planning context, not reusable runtime authority                           |
-| `source:project:historical-plan`      | historical input    | [Historical AI execution mode operation plan](../../plan/agent-runtime/ai-execution-mode-operation/README.md)                                          | historical plan commit 32148a6                    | predecessor context only                           | not the selected plan or execution authority                               |
-| `source:observation:local-history`    | runtime-observation | sanitized metadata-only Orca/Codex/Git/worktree inventory                                                                                              | observed 2026-08-13                               | population and failure examples                    | counts are a dated snapshot; no content bodies or mutable handles retained |
-| `source:git:history`                  | runtime-observation | repository commit summaries and branch/worktree topology                                                                                               | observed at baseline 95c0e126 plus all local refs | example work shapes                                | commit messages are signals, not sufficient mode or acceptance evidence    |
+| Source ID                             | Authority           | Locator                                                                                                                                                                              | Revision or observation                           | Supports                                           | Limitations                                                                |
+| ------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------- |
+| `source:project:agent-workflow`       | owner-document      | [Agent workflow](../../operations/agent-workflow.md)                                                                                                                                 | current branch revision                           | context, plans, worktree, validation, delivery     | requires fresh live state                                                  |
+| `source:project:engineering-model`    | owner-document      | [Engineering operating model](../../architecture/engineering-operating-model.md)                                                                                                     | current branch revision                           | tradeoff and evidence expectations                 | decision support, not runtime authority                                    |
+| `source:common:mode-operation`        | owner-document      | [AI execution mode operation governance](../../../artifacts/agent-loop/meta/mode-aware-prompt-assistance/ai-execution-mode-operation-governance.md)                                                        | operation catalog v1                              | selection, context, tools, transitions, recovery   | report-only                                                                |
+| `source:common:routing-policy`        | owner-document      | [AI execution routing policy catalog](../../../artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json) | routing catalog v1                                | routing dimensions, profiles, blockers, indicators | report-only; no authority or runtime activation                            |
+| `source:common:pre-route`             | owner-document      | [Pre-route workflow resolution](../../../artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md)                                                                          | current branch revision                           | agent architecture evidence                        | selection does not prove activation                                        |
+| `source:common:objective-change`      | owner-document      | [Work objective change contract](../../../artifacts/agent-loop/work/active-work-change-impact/contract.md)                                                                           | current branch revision                           | revision delivery, acknowledgement, convergence    | requires accepted successor authority                                      |
+| `source:common:recovery`              | owner-document      | [Work history, checkpoint, and recovery contract](../../../artifacts/agent-loop/work/session-handoff-resume/work-history-checkpoint-recovery-contract.md)                            | current branch revision                           | checkpoint and non-destructive recovery            | live recovery mutation remains separately authorized                       |
+| `source:common:instruction-admission` | owner-document      | [Instruction execution admission contract](../../../artifacts/agent-loop/assessment/engineering-gate/instruction-execution-admission/contract.md)                                    | v1 report-only contract                           | instruction/worktree/phase/completion cross-check  | cannot grant authority, accept output, or enforce execution                |
+| `source:runtime:shape`                | owner-document      | `apps/components/core-domain/agent-runtime/domain/execution-routing/operating-shape-selection-policy.ts`                                                                             | repository baseline 95c0e126                      | structural precedence and missing context          | source behavior, not proof of deployed runtime                             |
+| `source:runtime:mode-policy`          | owner-document      | `apps/components/core-domain/agent-runtime/domain/execution-mode/runtime-mode-policy.ts`                                                                                             | repository baseline 95c0e126                      | legacy budgets and capabilities                    | explicitly compatibility policy                                            |
+| `source:knowledge:mode-operation`     | owner-document      | [Reusable AI execution mode operation](../../../artifacts/knowledge/operations/ai-execution-mode-operation.md)                                                                       | ai-execution-mode-operation/v2                    | portable procedure                                 | must be composed with project sources                                      |
+| `source:knowledge:routing`            | owner-document      | [AI execution routing decision intelligence](../../../artifacts/knowledge/operations/ai-execution-routing-decision-intelligence.md)                                                  | routing-decision-intelligence/v1                  | multi-dimensional routing and evaluation           | project thresholds and live readiness remain separate                      |
+| `source:knowledge:codex`              | runtime-observation | [Codex CLI capability profile](../../../artifacts/knowledge/tools/codex-cli-capability-profile.md)                                                                                   | Codex CLI 0.147.0 observation                     | Codex commands, freshness, session boundary        | local version observation                                                  |
+| `source:knowledge:orca`               | runtime-observation | [Orca CLI capability profile](../../../artifacts/knowledge/tools/orca-cli-capability-profile.md)                                                                                     | Orca 1.4.180 observation                          | Orca worktree, terminal, orchestration surface     | environment capability can differ                                          |
+| `source:knowledge:post-completion`    | owner-document      | [Post-completion reconciliation](../../../artifacts/knowledge/operations/post-completion-reconciliation.md)                                                                          | current content revision                          | independent completion axes                        | portable procedure                                                         |
+| `source:project:plan`                 | work-item           | [Selected six-mode engineering operation roadmap](../../plan/agent-operation/six-mode-engineering-operation/six-mode-engineering-operation-roadmap.md)                               | roadmap revision 4                                | active phase order and execution-contract routing  | planning context, not reusable runtime authority                           |
+| `source:project:historical-plan`      | historical input    | [Historical AI execution mode operation plan](../../plan/agent-runtime/ai-execution-mode-operation/README.md)                                                                        | historical plan commit 32148a6                    | predecessor context only                           | not the selected plan or execution authority                               |
+| `source:observation:local-history`    | runtime-observation | sanitized metadata-only Orca/Codex/Git/worktree inventory                                                                                                                            | observed 2026-08-13                               | population and failure examples                    | counts are a dated snapshot; no content bodies or mutable handles retained |
+| `source:git:history`                  | runtime-observation | repository commit summaries and branch/worktree topology                                                                                                                             | observed at baseline 95c0e126 plus all local refs | example work shapes                                | commit messages are signals, not sufficient mode or acceptance evidence    |
 
 ## Reusable Knowledge Inputs
 
@@ -202,7 +202,7 @@ typecheck and fitness when module boundaries are crossed.
 
 ## Agent Architecture Activation
 
-Use [Pre-route workflow resolution](../../../artifacts/loop-architecture/core/pre-route-workflow-resolution.md)
+Use [Pre-route workflow resolution](../../../artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md)
 to prove the pattern rather than infer it from role names:
 
 - `pipeline`: two or more ordered stages with explicit handoff;
@@ -299,11 +299,11 @@ does not prove delivery or acceptance.
 ### Loop
 
 ```sh
-python3 artifacts/loop-architecture/scripts/review_plan_readiness.py <selected-plan> --format json
-python3 artifacts/loop-architecture/scripts/check_work_history_contract.py
-python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/worktree_settlement.py --input <snapshot.json> --format json
-python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/shared_worktree_preflight.py --input <assignment.json> --format json
-python3 artifacts/agent-loop/operation/active-work-change-impact/scripts/active_work_change_impact.py --input <change.json> --format json
+python3 artifacts/agent-loop/document/plan-execution-readiness/scripts/review_plan_readiness.py <selected-plan> --format json
+python3 artifacts/agent-loop/work/session-handoff-resume/scripts/check_work_history_contract.py
+python3 artifacts/agent-loop/work/shared-worktree-coordination/scripts/worktree_settlement.py --input <snapshot.json> --format json
+python3 artifacts/agent-loop/work/shared-worktree-coordination/scripts/shared_worktree_preflight.py --input <assignment.json> --format json
+python3 artifacts/agent-loop/work/active-work-change-impact/scripts/active_work_change_impact.py --input <change.json> --format json
 ```
 
 The plan-readiness and worktree tools are report-only. A digest-bound transition
@@ -314,7 +314,7 @@ record, not a roadmap row or Run-wide Task count, advances a phase.
 Start with a bounded lane decision and then smoke-test the exact worker path:
 
 ```sh
-python3 artifacts/agent-loop/operation/issue-worktree-orchestration/scripts/bounded_lane_planner.py --input <lane-input.json> --output <lane-decision.json>
+python3 artifacts/agent-loop/work/issue-worktree-orchestration/scripts/bounded_lane_planner.py --input <lane-input.json> --output <lane-decision.json>
 orca orchestration run-create --objective '<objective>' --json
 orca orchestration task-create --run <run-id> --task-title '<title>' --spec '<bounded-output-contract>' --deps '<json-array>' --json
 orca orchestration worker-start --run <run-id> --task <task-id> --worktree <exact-selector> --agent codex --json
@@ -393,7 +393,7 @@ settlement is claimed.
 8. Run:
 
    ```sh
-   node artifacts/loop-architecture/package/instruction-execution-admission-contract/scripts/check_instruction_execution_admission.cjs --input <packet.json> --json
+   node artifacts/agent-loop/assessment/engineering-gate/instruction-execution-admission/scripts/check_instruction_execution_admission.cjs --input <packet.json> --json
    ```
 
 9. Treat `report_only_candidate` as input to the owning runtime decision,
@@ -417,7 +417,7 @@ communication -> investigation -> single_task -> loop -> orchestration
 
 Mode promotion is a structural transition, not deployment or control-strength
 activation. Use the
-[AI Execution Mode Transition Contract](../../../artifacts/loop-architecture/package/ai-execution-mode-transition-contract/README.md)
+[AI Execution Mode Transition Contract](../../../artifacts/agent-loop/meta/mode-aware-prompt-assistance/mode-transition/contract.md)
 to bind the current mode/state revision, selected target, complete adjacent
 path, required context/plan/capability/authority/admission/settlement guards,
 and a separate observed-state receipt. Existing catalog `transitionTargets`
@@ -523,11 +523,11 @@ not be persisted here.
 
 ## Relationships
 
-- [AI execution mode operation governance](../../../artifacts/loop-architecture/core/ai-execution-mode-operation-governance.md)
-- [AI execution mode operation catalog](../../../artifacts/loop-architecture/package/ai-execution-mode-operation-catalog.json)
-- [AI execution routing policy catalog](../../../artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json)
-- [Instruction execution admission contract](../../../artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md)
-- [Pre-route workflow resolution](../../../artifacts/loop-architecture/core/pre-route-workflow-resolution.md)
+- [AI execution mode operation governance](../../../artifacts/agent-loop/meta/mode-aware-prompt-assistance/ai-execution-mode-operation-governance.md)
+- [AI execution mode operation catalog](../../../artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode-operation.policy.json)
+- [AI execution routing policy catalog](../../../artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json)
+- [Instruction execution admission contract](../../../artifacts/agent-loop/assessment/engineering-gate/instruction-execution-admission/contract.md)
+- [Pre-route workflow resolution](../../../artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md)
 - [Reusable AI execution mode operation](../../../artifacts/knowledge/operations/ai-execution-mode-operation.md)
 - [AI execution routing decision intelligence](../../../artifacts/knowledge/operations/ai-execution-routing-decision-intelligence.md)
 - [Project knowledge context operation](../systems/project-knowledge-context-operation.md)

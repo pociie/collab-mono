@@ -77,8 +77,8 @@ approve an effect, or replace independent validation.
 | `source:anthropic:claude-hooks`    | primary-external | [Claude Code Hooks reference](https://code.claude.com/docs/en/hooks)                                                                                   | observed 2026-08-13             | event/matcher/handler model, event-specific decisions, timeout and handler types  | Provider-specific handler and exit behavior must not be generalized without an adapter.        |
 | `source:langchain:middleware`      | primary-external | [LangChain custom middleware](https://docs.langchain.com/oss/python/langchain/middleware/custom)                                                       | observed 2026-08-13             | before/after/wrap taxonomy and composition order                                  | Framework graph middleware, not shell-hook or project authority policy.                        |
 | `source:github:action-metadata`    | primary-external | [GitHub Actions metadata syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/metadata-syntax)                                   | observed 2026-08-13             | pre/main/post lifecycle, conditional setup/cleanup, local-action limitation       | CI action lifecycle rather than an agent harness.                                              |
-| `source:local:loop-hooks`          | owner-document   | [Loop Hooks](../../loop-architecture/hooks/README.md)                                                                                                  | repository candidate 2026-08-13 | report-only checkpoint meaning and receipt requirements                           | Describes operational protocols, not provider runtime loading.                                 |
-| `source:local:harness-engineering` | owner-document   | [Harness Engineering Governance](../../loop-architecture/package/harness-engineering/harness-engineering-governance-structure.md)                      | repository candidate 2026-08-13 | package ownership and report-only boundary                                        | Project implementation may evolve.                                                             |
+| `source:local:loop-hooks`          | owner-document   | [Gate Hooks](../../gates/hooks/README.md)                                                                                                              | repository candidate 2026-08-13 | report-only checkpoint meaning and receipt requirements                           | Describes Gate-attached protocols, not provider runtime loading.                               |
+| `source:local:harness-engineering` | owner-document   | [Harness Engineering Governance](../../loop-architecture/components/harness-engineering/harness-engineering-governance-structure.md)                   | repository candidate 2026-08-13 | package ownership and report-only boundary                                        | Project implementation may evolve.                                                             |
 | `source:local:engineering-model`   | owner-document   | [Engineering Operating Model](../../../docs/architecture/engineering-operating-model.md)                                                               | repository candidate 2026-08-13 | authority, evidence, recoverability, and promotion tiers                          | Decision support only; no runtime authority.                                                   |
 
 ## Verification Record
@@ -99,8 +99,8 @@ containment, and provider replacement over feature-count parity.
 
 ## Relationships
 
-- [Harness Engineering Governance](../../loop-architecture/package/harness-engineering/harness-engineering-governance-structure.md)
-- [Loop Hooks](../../loop-architecture/hooks/README.md)
+- [Harness Engineering Governance](../../loop-architecture/components/harness-engineering/harness-engineering-governance-structure.md)
+- [Gate Hooks](../../gates/hooks/README.md)
 - [Engineering Operating Model](../../../docs/architecture/engineering-operating-model.md)
 - Project Projection: `knowledge:operation:harness-pre-post-hook-management`
 - Plan: [GitHub work-item Phase 30](../../../docs/plan/github-work-item-standardization/phases/30-repository-enforcement-and-migration.md)

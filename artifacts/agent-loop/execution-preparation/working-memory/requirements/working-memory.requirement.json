@@ -1,0 +1,34 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:execution-preparation:bind-working-memory",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml",
+  "statement": "Bind the runtime-private working-memory projection, canonical session cursor, checkpoint candidates, retention, and invalidation rules for one objective without merging memory classes or peer namespaces.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:context-projection"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding"
+  ],
+  "acceptanceCriteria": [
+    "working, episodic, semantic, procedural, and recovery memory classes remain distinct",
+    "the binding names one objective revision, runtime namespace, session cursor, retention, expiry, and invalidation policy",
+    "peer memory is never merged into the active runtime root and tracked output contains metadata only",
+    "memory presence is not treated as completion, acceptance, authority, or current truth"
+  ],
+  "failureDispositions": [
+    "hold_for_namespace_or_cursor",
+    "reject_private_publication",
+    "emit_metadata_only_gap"
+  ],
+  "invalidationTriggers": [
+    "objective_change",
+    "session_cursor_change",
+    "namespace_change",
+    "sensitivity_change",
+    "retention_change",
+    "checkpoint_change"
+  ]
+}

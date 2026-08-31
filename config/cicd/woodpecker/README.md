@@ -170,6 +170,32 @@ Validate repository workflow contracts and Woodpecker CLI lint locally with:
 node config/cicd/scripts/woodpecker/validate-woodpecker-workflows.mjs --require-cli-lint && node config/cicd/scripts/woodpecker/validate-woodpecker-required-checks.mjs --strict
 ```
 
+The required verification DAG is generated from
+`config/cicd/pipeline/definition.mjs`. Make pipeline changes in that module and
+regenerate `.woodpecker/ci-governance-policy.yml`:
+
+```sh
+node config/cicd/scripts/pipeline/generate-woodpecker-pipeline.mjs --write
+node config/cicd/scripts/pipeline/generate-woodpecker-pipeline.mjs --check
+```
+
+The DAG installs dependencies once. Quality runs repository policy validation,
+real lint, and Prettier checks. Coverage runs readiness validation and then the
+threshold-bearing `turbo run coverage` task. All Turbo steps share `.turbo/ci`
+and the configured remote cache. Packages with a `coverage` task are excluded
+from the ordinary test lane, so one test suite is not paid for twice. PR tasks
+receive an explicit merge-base filter; main and manual runs are full and add a
+separate TypeScript project-reference task. Every lane writes run-, commit-,
+and profile-bound JSON evidence, and `governance-policy` uses OPA to deny
+missing, failed, stale, or cross-profile evidence. Individual lane failures
+are ignored only long enough for that final deterministic policy step to run.
+
+PR governance installs and evaluates pinned policy tools but avoids live GitHub
+capability probes and live OpenSSF execution. The main/manual promotion profile
+requires both, and OPA verifies that the promotion governance command requested
+live evidence. The separate remote-cache verifier no longer adds another
+`npm ci` to every PR; it runs on main, manual, or an explicitly configured cron.
+
 The branch-protection check contract is declared separately:
 
 ```text
@@ -182,44 +208,70 @@ Validate it with:
 node config/cicd/scripts/woodpecker/validate-woodpecker-required-checks.mjs
 ```
 
-The manifest maps expected GitHub required checks to Woodpecker workflow steps
-using `matchPatterns`. Use patterns such as `woodpecker` plus the step name so
-the repository can tolerate provider-specific status context prefixes while
-still proving that the intended checks are required.
+The manifest maps expected GitHub status projections to Woodpecker workflow
+steps using `matchPatterns`. Use patterns such as `woodpecker` plus the step
+name so the repository can tolerate provider-specific status context prefixes.
+These entries prove that a status was observed; they do not claim that GitHub
+requires it.
 
-## GitHub Free Branch Policy
+## GitHub Free compensating control
 
-This private repository uses GitHub Free, so provider branch protection and
-rulesets are unavailable. `.woodpecker/ci-branch-policy.yml` provides a
-fail-closed compensating status check:
+`required-checks.json` records the current provider capability explicitly:
+this is a private repository on GitHub Free, so Rulesets, protected branches,
+and provider-required status checks are not represented as available. The file
+name remains stable for existing operator commands, but its v3 schema describes
+status projections and compensating observations rather than provider
+enforcement.
+
+The generated DAG and `.woodpecker/ci-branch-policy.yml` apply the same bounded
+branch-flow control:
 
 - ordinary `agent/`, `docs/`, `infra/`, and `fix/` PRs target `integration`;
 - only `integration` promotion or `hotfix/` PRs target `main`;
 - `main` and `integration` pushes must match the exact merge commit of an
   accepted source/target PR, except exact `main` reconciliation to
   `integration`;
-- the push check reads commit-to-PR evidence using the Woodpecker
+- the push or manual promotion check reads commit-to-PR evidence using the Woodpecker
   `github_token` secret and retries bounded provider lag;
-- missing, stale, unmerged, or ambiguous provider evidence fails the status.
+- missing, stale, unmerged, or ambiguous provider evidence fails the CI status.
 
-All category workflows set `merge-pull-request: true`, so PR validation runs on
+This control cannot stop a GitHub merge or direct push before it happens. It
+can reject the CI admission decision, expose a failed status, and fence the
+repository-owned deployment path after GitHub reports the commit. Keep write
+access narrow, use PR-only changes as an operating rule, treat a failed
+branch-flow status as an incident, and recover with a reviewed revert or
+reconciliation PR rather than history rewriting.
+
+All required source-validation workflows set `merge-pull-request: true`, so PR validation runs on
 the target-merged candidate. Use merge commit or squash merge. Do not use rebase
 merge because the resulting protected-branch commits do not satisfy the exact
 `merge_commit_sha` provenance contract.
 
-The required PR status group contains branch-policy, loop architecture,
-quality, fitness, typecheck, test, coverage, build, and governance policy.
+The expected PR status group contains branch-policy, loop architecture, and
+the generated governance-policy workflow. The final workflow status represents
+the OPA decision over quality, fitness, typecheck, test, executable coverage,
+build, and governance evidence.
 Remote-cache verification is advisory because it depends on an external cache
 provider. `main-local-smoke` waits for the required PR status group before the
-repository-owned local deployment path runs.
+repository-owned local deployment path runs. It also has native workflow
+dependencies on branch policy (optional for manual runs), loop architecture,
+and the governed CI pipeline, plus a concurrency limit of one for the
+`deploy-macbook-local` target. Branch-flow evidence is evaluated in the
+governed pipeline; the local deployment does not repeat a long status poll.
+
+This deployment still rebuilds the accepted commit in the local deployment
+root. Build-once artifact promotion is intentionally not claimed until an
+artifact store, immutable digest handoff, provenance attestation, and
+rollback-by-digest contract are selected.
 
 This does not reject a direct push before GitHub accepts it. It records a failed
 status after the push and fences the declared deployment path. Keep write access
 narrow, treat the failure as an incident, and restore the branch through a new
 reviewed revert/reconciliation PR rather than rewriting history. If the plan or
-repository visibility later enables provider rules, bind the same status names
-from `required-checks.json` as required checks and keep this workflow as defense
-in depth.
+repository visibility later enables provider rules, migrate the manifest to an
+enforcement-capable schema, bind the same status names as required checks, and
+keep this workflow as defense in depth. Do not reinterpret the current
+compensating-control declaration as enforcement.
 
 After GitHub OAuth login and repository activation, verify Woodpecker can see
 the active repository. A local CLI verification requires a Woodpecker user
@@ -246,19 +298,15 @@ node config/cicd/scripts/woodpecker-secrets/trigger-vercel-woodpecker-secret-syn
 ```
 
 After a Woodpecker pipeline has run, verify GitHub can see the Woodpecker status
-or check-run before switching branch protection away from GitHub Actions:
+or check-run:
 
 ```sh
 GITHUB_TOKEN=<github-token> node config/cicd/scripts/woodpecker/verify-github-woodpecker-status.mjs
 ```
 
-The token must be able to read repository commit statuses. To verify branch
-protection required checks, it also needs permission to read repository
-administration settings.
-For private repositories, GitHub can still reject the branch-protection API with
-`Upgrade to GitHub Pro or make this repository public to enable this feature.`
-In that case the token is being used, but the repository/account plan does not
-allow branch-protection verification or enforcement for the private repository.
+The token must be able to read repository commit statuses. The current manifest
+causes branch-protection lookup to be skipped because the declared GitHub Free
+private-repository mode cannot enforce it.
 `GITHUB_TOKEN` may be provided as a shell variable or in the ignored
 `config/cicd/woodpecker/woodpecker.env` file. If it is omitted, the verifier also
 tries an authenticated GitHub CLI session and then the local git credential
@@ -271,10 +319,11 @@ workflow files and `config/cicd/woodpecker/required-checks.json`. GitHub status
 checks can only be published for committed and pushed pipeline files, so run
 this after committing and pushing the CI/CD changes.
 
-The strict GitHub verification compares visible commit statuses and main branch
-protection against `required-checks.json`. If the script reports missing
-expected checks, first trigger a Woodpecker pipeline from GitHub, then update
-GitHub branch protection so the required status checks match the manifest.
+The strict GitHub verification compares visible commit statuses with
+`required-checks.json`. If the script reports missing expected observations,
+first trigger the corresponding Woodpecker pipeline from GitHub and confirm
+that the integration can publish commit status. It does not treat visibility as
+proof of provider enforcement.
 
 Use focused checks for the durable CI/CD invariants:
 
@@ -440,10 +489,12 @@ commit a populated `.env` file.
 
 ## Local Backend Agent
 
-The `main-local-smoke` workflow deploys local processes on the MacBook. That
-workflow must run on a Woodpecker local backend agent, not inside the Docker
-backend. The local backend executes commands on the host without isolation, so
-use it only for this trusted private repository.
+The `main-local-smoke` workflow deploys local processes on the MacBook. The
+target contract classifies this as a non-production local deployment with no
+production-promotion authority. It must run on the dedicated Woodpecker local
+backend agent, not inside the Docker backend. The local backend executes
+commands on the host without isolation, so use it only for this trusted private
+repository.
 
 Recommended local agent environment:
 

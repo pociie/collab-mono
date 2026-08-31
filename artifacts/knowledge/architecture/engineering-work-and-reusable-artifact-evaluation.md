@@ -130,8 +130,8 @@ activity, reuse count, or an aggregate score.
 | `source:google:canary`             | primary-external | [Google SRE Canarying Releases](https://sre.google/workbook/canarying-releases/)                                                           | observed 2026-08-24                   | `claim:evaluation:representative-attributable`                                                       | Operational practice; local stop and rollback policy remains owner-controlled. |
 | `source:zheng:llm-judge`           | primary-external | [Zheng et al., 2023](https://arxiv.org/abs/2306.05685)                                                                                     | arXiv:2306.05685; observed 2026-08-24 | `claim:evaluation:model-judge-bias`                                                                  | Studied settings do not cover every model, task, language, or rubric.          |
 | `source:local:eom`                 | owner-document   | [Engineering Operating Model](../../../docs/architecture/engineering-operating-model.md)                                                   | current branch revision               | `claim:evaluation:framework-method-separation`, `claim:evaluation:noncompensatory-project-synthesis` | Decision support only.                                                         |
-| `source:local:rubric-contract`     | owner-document   | [Engineering Rubric Operation Contract](../../loop-architecture/package/engineering-rubric-operation-contract/README.md)                   | current branch revision               | `claim:evaluation:noncompensatory-project-synthesis`                                                 | Rubric operation does not prove an evaluated outcome.                          |
-| `source:local:evaluation-contract` | owner-document   | [Engineering Evaluation Contract](../../loop-architecture/package/engineering-evaluation-contract/README.md)                               | v1 draft; 2026-08-24                  | `claim:evaluation:noncompensatory-project-synthesis`                                                 | Passing fixtures prove contract coherence only.                                |
+| `source:local:rubric-contract`     | owner-document   | [Engineering Rubric Operation Contract](../../agent-loop/assessment/engineering-evaluation/rubric-operation/contract.md)                   | current branch revision               | `claim:evaluation:noncompensatory-project-synthesis`                                                 | Rubric operation does not prove an evaluated outcome.                          |
+| `source:local:evaluation-contract` | owner-document   | [Engineering Evaluation Contract](../../agent-loop/assessment/engineering-evaluation/contract.md)                               | v1 draft; 2026-08-24                  | `claim:evaluation:noncompensatory-project-synthesis`                                                 | Passing fixtures prove contract coherence only.                                |
 | `source:local:knowledge-bias`      | owner-document   | [Contextual Knowledge And Repository Bias Control](../governance/contextual-knowledge-and-repository-bias-control.md)                      | current branch revision               | contextual facets and non-inference boundary                                                         | No claim of a bias-free repository.                                            |
 
 ## Verification Record
@@ -202,9 +202,9 @@ outcome joins. Unjoined cases are unavailable, not successes.
 - `knowledge:architecture:governed-recursive-artifact-improvement`
 - `knowledge:governance:contextual-knowledge-bias-control`
 - `knowledge:operation:agent-workflow-pattern-selection-evaluation`
-- [Engineering Evaluation Governance](../../loop-architecture/core/engineering-evaluation-governance.md)
-- [Engineering Evaluation Operation](../../agent-loop/operation/engineering-evaluation/engineering-evaluation-governance-structure.md)
-- [Artifact RSI Evaluation Contract](../../loop-architecture/package/artifact-rsi-evaluation-contract/README.md)
+- [Engineering Evaluation Governance](../../agent-loop/assessment/engineering-evaluation/engineering-evaluation-governance.md)
+- [Engineering Evaluation Operation](../../agent-loop/assessment/engineering-evaluation/engineering-evaluation-governance-structure.md)
+- [Artifact RSI Evaluation Contract](../../agent-loop/improvement/engineering-optimization/artifact-rsi-evaluation/contract.md)
 
 ## Retrieval Cues
 

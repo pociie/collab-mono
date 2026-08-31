@@ -3,7 +3,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { cicdManifests } from '../../../config/cicd/script-paths.mjs';
 import {
   governancePolicyTools,
   governanceToolBinaryPath,
@@ -107,6 +106,14 @@ const failedCliEvaluation =
 
 const report = {
   tool: 'Open Policy Agent',
+  subject: {
+    gitSha: process.env.CI_COMMIT_SHA ?? gitValue(['rev-parse', 'HEAD']) ?? 'unresolved',
+    repository: process.env.CI_REPO ?? repositoryFromGit(),
+    branch:
+      process.env.CI_COMMIT_SOURCE_BRANCH ??
+      process.env.CI_COMMIT_BRANCH ??
+      gitValue(['branch', '--show-current']),
+  },
   reportOnly: true,
   ok: !missingRequiredCli && !failedCliEvaluation,
   cliAvailable,
@@ -140,6 +147,17 @@ console.log(`[opa governance] ${report.status}`);
 
 if (!report.ok) {
   process.exitCode = 1;
+}
+
+function gitValue(args) {
+  const result = spawnSync('git', args, { cwd: projectRoot, encoding: 'utf8' });
+  return result.status === 0 ? result.stdout.trim() || null : null;
+}
+
+function repositoryFromGit() {
+  const remote = gitValue(['remote', 'get-url', 'origin']);
+  const match = remote?.match(/github\.com[:/](?<owner>[^/]+)\/(?<repo>[^/.]+?)(?:\.git)?$/);
+  return match?.groups ? `${match.groups.owner}/${match.groups.repo}` : null;
 }
 
 function buildPolicyInput(catalog, profile, waiverMarkdown) {
@@ -226,13 +244,12 @@ function readJsonIfPresent(path) {
 function buildCicdInput() {
   const governanceWorkflowPath = '.woodpecker/ci-governance-policy.yml';
   const workflowText = readTextIfPresent(governanceWorkflowPath);
-  const governancePolicyRunnerCommand =
-    'node governance/ci/run-governance-policy-tooling.mjs --woodpecker --require-live-openssf';
+  const governancePolicyRunnerCommand = 'node config/cicd/scripts/pipeline/run-task.mjs governance';
   const usesGovernancePolicyRunner = workflowText?.includes(governancePolicyRunnerCommand) ?? false;
   const governanceEvidenceSequence = commandSequenceEvidence(workflowText, [
     governancePolicyRunnerCommand,
   ]);
-  const vercelManifestPath = cicdManifests.vercelEnv;
+  const vercelManifestPath = 'config/vercel/env.manifest.json';
   const vercelManifest = readJsonIfPresent(vercelManifestPath);
   return {
     runMode: {

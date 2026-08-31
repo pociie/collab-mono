@@ -1,0 +1,67 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:phase-completion-contract-projection",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/workflow-execution-coordination/component.json",
+  "purpose": "Project a runtime-owned terminal and checkpoint boundary into an exact phase completion contract without manufacturing phase completion or authority.",
+  "researchRef": "artifacts/loop-architecture/components/workflow-execution-coordination/research/phase-completion-contract-projection.research.json",
+  "requirementRefs": [
+    "workflow:project-explicit-phase-completion-boundary",
+    "workflow:bind-completion-to-runtime-evidence",
+    "workflow:keep-completion-authority-neutral"
+  ],
+  "mechanismClass": "deterministic_rule_engine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/phase-completion-contract-projection/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/phase-completion-contract-projection/schemas/output.schema.json",
+  "invariants": [
+    "the projected boundary is bound to one Workflow revision and terminal node",
+    "item or phase settlement evidence is mandatory and provider success alone is insufficient",
+    "source evidence refs and digests are exact duplicate-free inputs",
+    "the projection grants no phase execution completion acceptance or settlement authority"
+  ],
+  "decisionSteps": [
+    "validate the exact Workflow terminal checkpoint and source bindings",
+    "require a terminal settlement evidence kind",
+    "canonicalize order-insensitive evidence and source bindings",
+    "content-address the completion contract and emit the four-field routing projection"
+  ],
+  "failureStates": [
+    "terminal settlement evidence absent",
+    "unsupported checkpoint boundary",
+    "invalid or duplicate source binding",
+    "authority-bearing request"
+  ],
+  "stopConditions": [
+    "a deterministic phase completion contract projection is emitted",
+    "the exact input contract is invalid"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/phase-completion-contract-projection/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/phase-completion-contract-projection/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/phase-completion-contract-projection/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 5
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "A runtime adapter must independently qualify the source evidence, persist the run-private contract, execute the Workflow, and observe terminal settlement.",
+  "runtimeStateStored": false
+}

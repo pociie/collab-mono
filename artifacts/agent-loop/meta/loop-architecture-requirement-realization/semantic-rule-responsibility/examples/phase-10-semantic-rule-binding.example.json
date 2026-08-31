@@ -1,0 +1,8 @@
+{
+  "kind": "semantic-rule-responsibility-work-item-binding/v1",
+  "status": "historical_example",
+  "authorityEffect": "none",
+  "sourceCommit": "2fcf9c55723ca5bbc1e00756ed88c7ff749326c9",
+  "sourceTree": "16f828fcca6287793a02942167d6cbfa3c49a30d",
+  "phasePlanRef": "docs/plan/agent-operation/loop-architecture-artifact-governance-refactor/phases/10-semantic-rules-and-responsibility-ownership.md"
+}

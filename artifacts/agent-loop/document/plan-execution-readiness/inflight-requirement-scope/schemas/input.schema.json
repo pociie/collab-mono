@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "requestRevision", "planRef", "activePhaseRef", "activePhaseRevision", "sourceInstructionRef", "items"],
+  "properties": {
+    "kind": {"const": "inflight-requirement-scope-request/v1"},
+    "requestRevision": {"type": "string", "minLength": 1},
+    "planRef": {"type": "string", "minLength": 1},
+    "activePhaseRef": {"type": "string", "minLength": 1},
+    "activePhaseRevision": {"type": "string", "minLength": 1},
+    "sourceInstructionRef": {"type": "string", "minLength": 1},
+    "items": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/item"}}
+  },
+  "$defs": {
+    "refs": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requirementId", "ownerRef", "affectsCurrentPhase", "affectsSuccessorPhases", "changesPlanWideInvariant", "changesCurrentPhaseContract", "changesSuccessorContract", "evidenceRefs", "missingFacts", "conflictingFacts"],
+      "properties": {
+        "requirementId": {"type": "string", "minLength": 1},
+        "ownerRef": {"type": ["string", "null"], "minLength": 1},
+        "affectsCurrentPhase": {"type": "boolean"},
+        "affectsSuccessorPhases": {"type": "boolean"},
+        "changesPlanWideInvariant": {"type": "boolean"},
+        "changesCurrentPhaseContract": {"type": "boolean"},
+        "changesSuccessorContract": {"type": "boolean"},
+        "evidenceRefs": {"$ref": "#/$defs/refs"},
+        "missingFacts": {"$ref": "#/$defs/refs"},
+        "conflictingFacts": {"$ref": "#/$defs/refs"}
+      }
+    }
+  }
+}

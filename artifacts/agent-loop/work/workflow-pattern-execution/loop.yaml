@@ -1,0 +1,129 @@
+schema: agent-loop/v2
+id: work-workflow-pattern-execution
+revision: v2-subject-operation
+status: report_only
+authorityEffect: none
+domain: agentic-workflow-operation
+purposeClass: work
+purpose: Operate one already selected Workflow Pattern through late-bound reusable Subject Agent profiles and return content-bound execution and settlement evidence.
+governanceRef: artifacts/agent-loop/work/workflow-pattern-execution/governance.md
+
+requirementRefs:
+  - artifacts/agent-loop/work/workflow-pattern-execution/requirements/operate-selected-workflow-pattern.requirement.json
+policyRefs:
+  - artifacts/agent-loop/work/workflow-pattern-execution/policy/selected-workflow-pattern-operation.policy.json
+skillRefs:
+  - artifacts/agent-loop/work/workflow-pattern-execution/skill/execute-workflow-pattern/SKILL.md
+  - artifacts/agent-loop/work/workflow-pattern-execution/skill/loop-operation/SKILL.md
+
+agentArchitectureRef: artifacts/agents/agent-operation/architectures/workflow-pattern-operation.supervisor.json
+agentBindings:
+  - roleId: operation-coordinator
+    profileRef: artifacts/agents/agent-operation/agents/work-orchestration-coordinator.yaml
+    responsibility: Bind exact native decisions and runtime capability evidence, coordinate the selected Pattern operation boundary, and preserve every Subject packet and lifecycle disposition without becoming a Subject actor.
+    nonAuthority: [route_selection, reasoning_profile_selection, subject_actor_instantiation, subject_packet_authorship, independent_validation, acceptance, source_effect]
+    outputPortRefs:
+      - artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:subject-operation-request
+      - artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:workflow-pattern-execution-record
+      - artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:subject-topology-operation-receipt
+  - roleId: operation-validator
+    profileRef: artifacts/agents/engineering/agents/quality-reviewer.yaml
+    responsibility: Independently validate exact decision descriptor profile packet runtime-attestation Workflow-record and settlement content without repairing or accepting the Subject result.
+    nonAuthority: [candidate_authorship, subject_execution, packet_authorship, provider_effect, acceptance, integration]
+    outputPortRefs:
+      - artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:subject-topology-operation-receipt
+
+ports:
+  inputs:
+    - id: accepted-composition-binding
+      payloadKind: default-ai-execution-control-decision-bundle/v1
+      requiredFields: [routeDecision, modeReasoningControlDecision, artifactReusePlan, topologyRequirementDecision, workflowPattern, topologySelectionDecision, subjectOperationScopeBindingDecision, coordinationPlan, roleContextProjection, workflowDecision, authorityEffect]
+      privacy: metadata_only
+    - id: runtime-capability-binding
+      payloadKind: subject-operation-runtime-capability-binding/v1
+      requiredFields: [providerRef, subjectRuntimeRef, capabilityEvidenceRef, capabilityEvidenceDigest, controllerActorRef, privacy, authorityEffect]
+      privacy: runtime_private
+    - id: mode-reasoning-envelope
+      payloadKind: mode-reasoning-envelope/v1
+      requiredFields: [recordId, revision, status, authorityEffect, acceptedAsExecutionEvidence, input, catalogBinding, profile, context, reasoningEnvelope, rubric, reasoningBudgetHint, observations, result, integrity]
+      privacy: metadata_only
+  outputs:
+    - id: subject-operation-request
+      payloadKind: subject-topology-operation-request/v1
+      requiredFields: [requestId, requestRevision, subjectRef, mode, targetScope, workflowPatternId, topologyRequirement, decisionBindings, agentArchitectureRef, agentArchitectureDigest, agentSwarmRef, agentSwarmDigest, coordinationPolicyRef, coordinationPolicyDigest, responsibilitySlots, runtimeBinding, operationContracts, controllerMaySelect, subjectOwnsActivation, status, authorityEffect]
+      privacy: metadata_only
+    - id: workflow-pattern-execution-record
+      payloadKind: workflow-pattern-execution-record/v2
+      requiredFields: [recordRef, objective, pattern, executionStrategy, responsibilityBindings, executionUnits, handoffs, outputAccounting, lifecycle, validation, deliveryResolution, declaredResourceUniverse, settlement, status, authorityEffect]
+      privacy: metadata_only
+    - id: subject-topology-operation-receipt
+      payloadKind: subject-topology-operation-receipt/v2
+      requiredFields: [receiptId, requestRef, requestDigest, activation, controller, packets, operation, workflowExecutionRecordRef, workflowExecutionRecordDigest, settlement, validation, status, authorityEffect]
+      privacy: metadata_only
+
+localWorkflow:
+  entryStageId: bind-native-composition
+  terminalStageIds: [settle-pattern-operation]
+  stages:
+    - id: bind-native-composition
+      responsibility: Verify and content-bind exact route mode-reasoning control and envelope Artifact-reuse Pattern topology coordination Workflow and provider-capability decisions without selecting or changing them.
+      outputPortRefs: [artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:subject-operation-request]
+      failurePolicy: hold
+    - id: activate-and-operate-subject-topology
+      responsibility: Hand the request to the Subject runtime so selected reusable Agent profiles receive the exact native role-context projection and finite operation turn plan, own actor activation and role-result declarations, consume only addressed packets, and author contribution validation dissent aggregation handoff reassignment or recovery emissions; one terminal aggregation replay is allowed only when the native plan requires an earlier aggregation owner to consume later evidence, runtime-observed qualification acknowledgement and settlement remain distinguishable from actor declarations, and the Loop coordinator remains outside the Subject population.
+      outputPortRefs: [artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:workflow-pattern-execution-record]
+      failurePolicy: bounded_recovery
+    - id: validate-subject-operation-evidence
+      responsibility: Independently validate the exact request descriptor profile-application Subject-packet runtime-attestation Workflow-record and settlement content and emit not-operated partial or operated evidence without repair.
+      outputPortRefs: [artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:subject-topology-operation-receipt]
+      failurePolicy: hold
+    - id: settle-pattern-operation
+      responsibility: Preserve every selected activated operated completed accepted converged dissenting held and per-resource disposition and return unresolved gaps to their exact native owners.
+      outputPortRefs:
+        - artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:workflow-pattern-execution-record
+        - artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:subject-topology-operation-receipt
+      failurePolicy: hold
+  edges:
+    - {from: bind-native-composition, to: activate-and-operate-subject-topology}
+    - {from: activate-and-operate-subject-topology, to: validate-subject-operation-evidence}
+    - {from: validate-subject-operation-evidence, to: settle-pattern-operation}
+  checkpointStageIds: [activate-and-operate-subject-topology, validate-subject-operation-evidence]
+  maxIterations: 2
+  recoveryPolicy: retry_only_after_route_mode_topology_provider_or_failure_fingerprint_change
+
+gateBindings: []
+checkerBindings:
+  - id: check-workflow-pattern-execution-record
+    checkerRef: artifacts/agent-loop/work/workflow-pattern-execution/scripts/check_workflow_pattern_execution_record_v2.cjs
+    stageId: validate-subject-operation-evidence
+    timing: before
+    subjectRef: artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:workflow-pattern-execution-record
+    evidenceKind: workflow-pattern-execution-record/v2
+    failurePolicy: hold
+  - id: check-subject-topology-operation-receipt
+    checkerRef: artifacts/agent-loop/work/workflow-pattern-execution/scripts/check_subject_topology_operation_v2.py
+    stageId: validate-subject-operation-evidence
+    timing: after
+    subjectRef: artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:subject-topology-operation-receipt
+    evidenceKind: subject-topology-operation-receipt/v2
+    failurePolicy: hold
+
+completion:
+  requiredOutputPortRefs:
+    - artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:subject-operation-request
+    - artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:workflow-pattern-execution-record
+    - artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml#port:subject-topology-operation-receipt
+  settlementPolicy: preserve_exact_subject_role_packet_workflow_validation_dissent_and_per_resource_dispositions
+  unresolvedPolicy: emit_report_only_gap_to_exact_native_owner
+
+guardrails:
+  - no_route_or_reasoning_profile_selection
+  - no_controller_provider_adapter_or_benchmark_verifier_as_subject_actor
+  - no_coverage_ambient_or_controller_topology_as_subject_operation_scope
+  - no_fixed_subject_roles_outside_selected_agent_architecture_and_swarm
+  - no_provider_reconstructed_role_context_outside_native_projection
+  - no_addressed_handoff_without_target_role_consumption_evidence
+  - no_selected_or_successful_claim_as_operated_without_content_bound_subject_packets
+  - no_prompt_body_private_reasoning_transcript_secret_or_runtime_handle_in_tracked_evidence
+  - no_self_validation_acceptance_integration_or_provider_effect
+  - no_unchanged_rejected_fingerprint_retry

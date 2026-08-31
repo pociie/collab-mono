@@ -1,5 +1,6 @@
 schema: harness-loop/v1
 id: frontend-design-source
+purposeClass: design
 status: report_only
 
 planMatching:
@@ -51,7 +52,7 @@ fixedAgents:
   - validation-bridge
 
 agentComposition:
-  frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
+  frameworkCatalogRef: artifacts/agents/spec/policy/agent-responsibility.policy.json
   projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
   contractMergeOrder:
     - framework_default

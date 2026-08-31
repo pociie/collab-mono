@@ -16,9 +16,9 @@ role:
     - current target implementation and validation evidence
     - objective and plan revision plus change-impact receipts
   skills:
-    - ../../../loop-architecture/core/semantic-contribution-integration-governance.md
-    - ../../../loop-architecture/package/semantic-contribution-reconciliation/README.md
-    - ../../../loop-architecture/core/ubiquitous-language-governance.md
+    - ../../../agent-loop/work/semantic-contribution-reconciliation/semantic-contribution-integration-governance.md
+    - ../../../agent-loop/work/semantic-contribution-reconciliation/contract.md
+    - ../../../knowledge/governance/ubiquitous-language-governance.md
   stop_conditions:
     - source contribution or retained reference is unavailable
     - accepted intent or invariant cannot be reconstructed from allowed evidence

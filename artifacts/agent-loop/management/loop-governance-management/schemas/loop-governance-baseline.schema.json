@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://agent-loop/management/loop-governance-baseline/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "authorityEffect",
+    "targetScope",
+    "targetLoopRefs",
+    "ruleBindings",
+    "unresolved",
+    "digest"
+  ],
+  "properties": {
+    "kind": { "const": "loop-governance-baseline/v1" },
+    "schemaVersion": { "const": 1 },
+    "authorityEffect": { "const": "none" },
+    "targetScope": { "enum": ["all_agent_loops", "domain", "explicit_refs"] },
+    "targetLoopRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^artifacts/agent-loop/.+\\.ya?ml$" }
+    },
+    "ruleBindings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "ownerRef",
+          "applicability",
+          "controlStrength",
+          "checkerRefs",
+          "hookRefs",
+          "failureDisposition",
+          "invalidationTriggers"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:-]+$" },
+          "ownerRef": { "type": "string", "minLength": 3 },
+          "applicability": { "enum": ["applicable", "not_applicable", "unresolved"] },
+          "controlStrength": {
+            "enum": ["report_only", "warning", "strict", "hard_gate", "retired"]
+          },
+          "checkerRefs": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+          "hookRefs": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+          "failureDisposition": { "enum": ["hold", "warn", "route_to_hitl", "not_applicable"] },
+          "invalidationTriggers": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 2 }
+          }
+        }
+      }
+    },
+    "unresolved": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+  }
+}

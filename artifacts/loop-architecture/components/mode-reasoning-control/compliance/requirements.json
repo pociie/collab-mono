@@ -1,0 +1,56 @@
+{
+  "kind": "loop-architecture-component-compliance/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/mode-reasoning-control/component.json",
+  "status": "active",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "requiredInputPortIds": [
+    "route-decision",
+    "reasoning-control-request",
+    "mode-user-support-delivery-binding"
+  ],
+  "requiredOutputPortIds": [
+    "reasoning-control-decision",
+    "validated-mode-user-support-delivery-binding"
+  ],
+  "requiredArtifactPortIds": [
+    "reasoning-control-algorithm",
+    "reasoning-control-validator",
+    "user-support-delivery-validator"
+  ],
+  "localAlgorithmRefs": [
+    "artifacts/loop-architecture/components/mode-reasoning-control/algorithms/mode-reasoning-control-resolution/algorithm.json"
+  ],
+  "requiredAlgorithmChecks": [
+    "exact_expected_output",
+    "repeatability",
+    "input_immutability",
+    "typed_negative_cases",
+    "order_invariance",
+    "schema_conformance",
+    "research_traceability"
+  ],
+  "invariants": [
+    "the exact route revision and effective-primary or segment mode remain caller owned",
+    "an absent user-support projection is explicit and a present projection retains exact ref digest consumer binding and expiry through composition and Meta Loop handoff",
+    "individual context and team shared context remain separately sourced and neither can be inferred from the other",
+    "each selected mode binds the reusable mode-aware reasoning Meta Loop before execution",
+    "material mode or rubric changes supersede the prior envelope before resume",
+    "an effective-primary scope and every admitted bounded segment use distinct mode-state and reasoning-envelope bindings",
+    "a phase-contract requirement-scope or validated context-Projection change invalidates the affected envelope and invokes the Meta Loop before changed-fingerprint resumption",
+    "sequential mode transitions preserve prior evidence but never combine multiple mode profiles into one envelope",
+    "topology-only continuity does not manufacture a mode change",
+    "reasoning budget remains advisory and runtime owned"
+  ],
+  "prohibitedResponsibilities": [
+    "select or change a six-mode route",
+    "generate a prompt body or inspect private reasoning or transcripts",
+    "select a model provider or reasoning effort",
+    "create Agents workers assignments approvals or effects",
+    "treat an evaluation Controller as the Subject reasoning owner"
+  ],
+  "failureDisposition": "require_context",
+  "packageDependencyAllowed": false,
+  "runtimeStateStored": false
+}

@@ -1,0 +1,24 @@
+{
+  "kind": "gate-hook/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "hook:lifecycle-transition",
+  "ownerRef": "owner:gate-hook-protocol",
+  "protocolClass": "gate_evidence_adapter",
+  "protocolRef": "artifacts/gates/hooks/lifecycle-transition/protocol.md",
+  "allowedAttachmentPoints": ["before_evaluation", "after_evaluation", "on_checkpoint"],
+  "semanticOwnerRefs": [
+    "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/contract.md"
+  ],
+  "receiptKind": "lifecycle-transition-hook-receipt/v1",
+  "failurePolicies": ["stop", "hold", "route_to_hitl", "bounded_recovery"],
+  "sideEffectPolicy": "none",
+  "guardrails": [
+    "no_transition_eligibility_decision",
+    "no_promotion_or_retirement_effect",
+    "no_gate_resolution"
+  ]
+}

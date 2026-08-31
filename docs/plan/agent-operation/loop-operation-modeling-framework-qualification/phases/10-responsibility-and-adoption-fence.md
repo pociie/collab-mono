@@ -61,7 +61,7 @@ adoption and all runtime integration remain outside this phase.
 - `artifacts/loop-architecture/package/operation-modeling-framework-contract/**`;
 - the matching loop-artifact index entry.
 - `artifacts/loop-architecture/package/agent-review-architecture-contract/**`;
-- `artifacts/agent-loop/operation/agent-review/**` and the bounded engineering
+- `artifacts/agent-loop/meta/agent-review/**` and the bounded engineering
   reviewer profile/reporting fields adopted by the reusable review process;
 - `docs/reference/operations/agent-review-architecture.md` and matching
   loop-architecture registry/readme entries.

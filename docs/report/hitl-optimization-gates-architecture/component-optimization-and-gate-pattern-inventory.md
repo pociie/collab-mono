@@ -126,7 +126,7 @@ loop-package-standard
 loop-phase-workflow-candidate
 model-execution-cost-policy-contract
 model-execution-policy-catalog.json
-openai-gpt-5-6-provider-catalog.json
+artifacts/external/model-provider/openai-gpt-5-6/provider-catalog.json
 operation-modeling-framework-contract
 operational-observability-contract
 prompt-engineering-contract
@@ -151,12 +151,11 @@ work-execution-binding-contract
 work-history-checkpoint-recovery-catalog.json
 work-history-checkpoint-recovery-contract
 work-objective-change-contract
-workspace-memory-operation-contract
 worktree-lifecycle-recovery-contract
 worktree-request-coordination-contract
 ```
 
-### 3.3 Hook protocols — 33
+### 3.3 Hook protocols — 32
 
 ```text
 active-work-change-impact-review
@@ -239,9 +238,9 @@ canonical calibration run:
 | Component                                                 | Added responsibility                                                                           | Preserved owner boundary                                                                    |
 | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | `artifacts/agents/evidence-governance/`                   | exact-plan collection-readiness curation and content-free custody verification                 | owner authorization, data stewardship, reviewer eligibility, and acceptance remain separate |
-| `artifacts/agent-loop/operation/engineering-calibration/` | ordered readiness → custody → HITL owner decision → canonical run → freeze → assurance handoff | coordination has no collection, review, runtime, or successor effect                        |
+| `artifacts/agent-loop/meta/engineering-calibration/` | ordered readiness → custody → HITL owner decision → canonical run → freeze → assurance handoff | coordination has no collection, review, runtime, or successor effect                        |
 | `artifacts/agents/successor-governance/`                  | explicit successor classification, persona projection and actual-response facilitation         | identity, consent, effect authority, review and acceptance remain separate                  |
-| `artifacts/agent-loop/operation/successor-activation/`    | deterministic intent router and bounded collection/review/delivery/later-effect handoffs       | coordinator has no participant, effect or acceptance authority                              |
+| `artifacts/agent-loop/work/successor-activation/`    | deterministic intent router and bounded collection/review/delivery/later-effect handoffs       | coordinator has no participant, effect or acceptance authority                              |
 
 These components reuse the existing
 `engineering-representative-calibration-plan/v1` and

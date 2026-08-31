@@ -1,0 +1,872 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:work-queue-coordination",
+  "cases": [
+    {
+      "id": "five-lane-frontier-a",
+      "equivalenceGroup": "five-lane",
+      "input": {
+        "queueId": "queue:harbor-hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 7,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frameworkRevision": "framework-r1",
+        "intakeClosed": false,
+        "maxConcurrency": 12,
+        "lanes": [
+          {
+            "laneId": "lane-1",
+            "workerId": "worker-1",
+            "state": "idle",
+            "loadedFrameworkRevision": "framework-r1",
+            "currentItemId": null
+          },
+          {
+            "laneId": "lane-2",
+            "workerId": "worker-2",
+            "state": "idle",
+            "loadedFrameworkRevision": "framework-r1",
+            "currentItemId": null
+          },
+          {
+            "laneId": "lane-3",
+            "workerId": "worker-3",
+            "state": "idle",
+            "loadedFrameworkRevision": "framework-r1",
+            "currentItemId": null
+          },
+          {
+            "laneId": "lane-4",
+            "workerId": "worker-4",
+            "state": "idle",
+            "loadedFrameworkRevision": "framework-r1",
+            "currentItemId": null
+          },
+          {
+            "laneId": "lane-5",
+            "workerId": "worker-5",
+            "state": "idle",
+            "loadedFrameworkRevision": "framework-r1",
+            "currentItemId": null
+          }
+        ],
+        "items": [
+          {
+            "itemId": "item-1",
+            "laneId": "lane-1",
+            "sequence": 1,
+            "priority": 10,
+            "status": "pending",
+            "qualification": "eligible",
+            "requiredFrameworkRevision": "framework-r1",
+            "predecessorItemIds": [],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": null,
+            "claimFrameworkRevision": null,
+            "settled": false,
+            "operationAttempted": false,
+            "attemptState": "not_started",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          },
+          {
+            "itemId": "item-2",
+            "laneId": "lane-2",
+            "sequence": 1,
+            "priority": 10,
+            "status": "pending",
+            "qualification": "eligible",
+            "requiredFrameworkRevision": "framework-r1",
+            "predecessorItemIds": [],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": null,
+            "claimFrameworkRevision": null,
+            "settled": false,
+            "operationAttempted": false,
+            "attemptState": "not_started",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          },
+          {
+            "itemId": "item-3",
+            "laneId": "lane-3",
+            "sequence": 1,
+            "priority": 10,
+            "status": "pending",
+            "qualification": "eligible",
+            "requiredFrameworkRevision": "framework-r1",
+            "predecessorItemIds": [],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": null,
+            "claimFrameworkRevision": null,
+            "settled": false,
+            "operationAttempted": false,
+            "attemptState": "not_started",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          },
+          {
+            "itemId": "item-4",
+            "laneId": "lane-4",
+            "sequence": 1,
+            "priority": 10,
+            "status": "pending",
+            "qualification": "eligible",
+            "requiredFrameworkRevision": "framework-r1",
+            "predecessorItemIds": [],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": null,
+            "claimFrameworkRevision": null,
+            "settled": false,
+            "operationAttempted": false,
+            "attemptState": "not_started",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          },
+          {
+            "itemId": "item-5",
+            "laneId": "lane-5",
+            "sequence": 1,
+            "priority": 10,
+            "status": "pending",
+            "qualification": "eligible",
+            "requiredFrameworkRevision": "framework-r1",
+            "predecessorItemIds": [],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": null,
+            "claimFrameworkRevision": null,
+            "settled": false,
+            "operationAttempted": false,
+            "attemptState": "not_started",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          }
+        ],
+        "resourceObservation": {
+          "queueRevision": "queue-r1",
+          "eventCursor": 7,
+          "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "activeItemIds": [],
+          "runningItemIds": []
+        }
+      },
+      "expectedSha256": "d0a0b7ab52d378e74db8a3ac16f2b6cc8bc3b181895cd497783a89d7401698ae"
+    },
+    {
+      "id": "five-lane-frontier-b",
+      "equivalenceGroup": "five-lane",
+      "input": {
+        "queueId": "queue:harbor-hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 7,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frameworkRevision": "framework-r1",
+        "intakeClosed": false,
+        "maxConcurrency": 12,
+        "lanes": [
+          {
+            "laneId": "lane-5",
+            "workerId": "worker-5",
+            "state": "idle",
+            "loadedFrameworkRevision": "framework-r1",
+            "currentItemId": null
+          },
+          {
+            "laneId": "lane-4",
+            "workerId": "worker-4",
+            "state": "idle",
+            "loadedFrameworkRevision": "framework-r1",
+            "currentItemId": null
+          },
+          {
+            "laneId": "lane-3",
+            "workerId": "worker-3",
+            "state": "idle",
+            "loadedFrameworkRevision": "framework-r1",
+            "currentItemId": null
+          },
+          {
+            "laneId": "lane-2",
+            "workerId": "worker-2",
+            "state": "idle",
+            "loadedFrameworkRevision": "framework-r1",
+            "currentItemId": null
+          },
+          {
+            "laneId": "lane-1",
+            "workerId": "worker-1",
+            "state": "idle",
+            "loadedFrameworkRevision": "framework-r1",
+            "currentItemId": null
+          }
+        ],
+        "items": [
+          {
+            "itemId": "item-5",
+            "laneId": "lane-5",
+            "sequence": 1,
+            "priority": 10,
+            "status": "pending",
+            "qualification": "eligible",
+            "requiredFrameworkRevision": "framework-r1",
+            "predecessorItemIds": [],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": null,
+            "claimFrameworkRevision": null,
+            "settled": false,
+            "operationAttempted": false,
+            "attemptState": "not_started",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          },
+          {
+            "itemId": "item-4",
+            "laneId": "lane-4",
+            "sequence": 1,
+            "priority": 10,
+            "status": "pending",
+            "qualification": "eligible",
+            "requiredFrameworkRevision": "framework-r1",
+            "predecessorItemIds": [],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": null,
+            "claimFrameworkRevision": null,
+            "settled": false,
+            "operationAttempted": false,
+            "attemptState": "not_started",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          },
+          {
+            "itemId": "item-3",
+            "laneId": "lane-3",
+            "sequence": 1,
+            "priority": 10,
+            "status": "pending",
+            "qualification": "eligible",
+            "requiredFrameworkRevision": "framework-r1",
+            "predecessorItemIds": [],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": null,
+            "claimFrameworkRevision": null,
+            "settled": false,
+            "operationAttempted": false,
+            "attemptState": "not_started",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          },
+          {
+            "itemId": "item-2",
+            "laneId": "lane-2",
+            "sequence": 1,
+            "priority": 10,
+            "status": "pending",
+            "qualification": "eligible",
+            "requiredFrameworkRevision": "framework-r1",
+            "predecessorItemIds": [],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": null,
+            "claimFrameworkRevision": null,
+            "settled": false,
+            "operationAttempted": false,
+            "attemptState": "not_started",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          },
+          {
+            "itemId": "item-1",
+            "laneId": "lane-1",
+            "sequence": 1,
+            "priority": 10,
+            "status": "pending",
+            "qualification": "eligible",
+            "requiredFrameworkRevision": "framework-r1",
+            "predecessorItemIds": [],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": null,
+            "claimFrameworkRevision": null,
+            "settled": false,
+            "operationAttempted": false,
+            "attemptState": "not_started",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          }
+        ],
+        "resourceObservation": {
+          "queueRevision": "queue-r1",
+          "eventCursor": 7,
+          "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "activeItemIds": [],
+          "runningItemIds": []
+        }
+      },
+      "expectedSha256": "d0a0b7ab52d378e74db8a3ac16f2b6cc8bc3b181895cd497783a89d7401698ae"
+    },
+    {
+      "id": "settled-lane-continues",
+      "input": {
+        "queueId": "queue:harbor-hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 7,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frameworkRevision": "framework-r1",
+        "intakeClosed": false,
+        "maxConcurrency": 2,
+        "lanes": [
+          {
+            "laneId": "lane-1",
+            "workerId": "worker-1",
+            "state": "idle",
+            "loadedFrameworkRevision": "framework-r1",
+            "currentItemId": null
+          },
+          {
+            "laneId": "lane-2",
+            "workerId": "worker-2",
+            "state": "working",
+            "loadedFrameworkRevision": "framework-r1",
+            "currentItemId": "item-2"
+          }
+        ],
+        "items": [
+          {
+            "itemId": "item-1",
+            "laneId": "lane-1",
+            "sequence": 1,
+            "priority": 10,
+            "status": "completed",
+            "qualification": "eligible",
+            "requiredFrameworkRevision": "framework-r1",
+            "predecessorItemIds": [],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": null,
+            "claimFrameworkRevision": null,
+            "settled": true,
+            "operationAttempted": true,
+            "attemptState": "finished",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          },
+          {
+            "itemId": "item-2",
+            "laneId": "lane-2",
+            "sequence": 1,
+            "priority": 10,
+            "status": "claimed",
+            "qualification": "eligible",
+            "requiredFrameworkRevision": "framework-r1",
+            "predecessorItemIds": [],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": "worker-2",
+            "claimFrameworkRevision": "framework-r1",
+            "settled": false,
+            "operationAttempted": false,
+            "attemptState": "admitted_not_started",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          },
+          {
+            "itemId": "item-3",
+            "laneId": "lane-1",
+            "sequence": 2,
+            "priority": 10,
+            "status": "pending",
+            "qualification": "eligible",
+            "requiredFrameworkRevision": "framework-r1",
+            "predecessorItemIds": [],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": null,
+            "claimFrameworkRevision": null,
+            "settled": false,
+            "operationAttempted": false,
+            "attemptState": "not_started",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          }
+        ],
+        "resourceObservation": {
+          "queueRevision": "queue-r1",
+          "eventCursor": 7,
+          "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "activeItemIds": [
+            "item-2"
+          ],
+          "runningItemIds": []
+        }
+      },
+      "expectedSha256": "9fce06fbd1f63239aa8927486e2cbbe2975a64797752c1d446aff131b09db163"
+    },
+    {
+      "id": "framework-revision-propagation",
+      "input": {
+        "queueId": "queue:harbor-hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 7,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frameworkRevision": "framework-r1",
+        "intakeClosed": false,
+        "maxConcurrency": 2,
+        "lanes": [
+          {
+            "laneId": "lane-1",
+            "workerId": "worker-1",
+            "state": "idle",
+            "loadedFrameworkRevision": "framework-r0",
+            "currentItemId": null
+          },
+          {
+            "laneId": "lane-2",
+            "workerId": "worker-2",
+            "state": "working",
+            "loadedFrameworkRevision": "framework-r0",
+            "currentItemId": "item-2"
+          }
+        ],
+        "items": [
+          {
+            "itemId": "item-1",
+            "laneId": "lane-1",
+            "sequence": 1,
+            "priority": 10,
+            "status": "pending",
+            "qualification": "eligible",
+            "requiredFrameworkRevision": "framework-r1",
+            "predecessorItemIds": [],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": null,
+            "claimFrameworkRevision": null,
+            "settled": false,
+            "operationAttempted": false,
+            "attemptState": "not_started",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          },
+          {
+            "itemId": "item-2",
+            "laneId": "lane-2",
+            "sequence": 1,
+            "priority": 10,
+            "status": "claimed",
+            "qualification": "eligible",
+            "requiredFrameworkRevision": "framework-r0",
+            "predecessorItemIds": [],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": "worker-2",
+            "claimFrameworkRevision": "framework-r0",
+            "settled": false,
+            "operationAttempted": false,
+            "attemptState": "admitted_not_started",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          }
+        ],
+        "resourceObservation": {
+          "queueRevision": "queue-r1",
+          "eventCursor": 7,
+          "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "activeItemIds": [
+            "item-2"
+          ],
+          "runningItemIds": []
+        }
+      },
+      "expectedSha256": "1fe32c620663bfec93bda8820ddc99960421f9f13d176f0d1d2b406ffb0ba160"
+    },
+    {
+      "id": "qualification-and-dependency-hold",
+      "input": {
+        "queueId": "queue:harbor-hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 7,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frameworkRevision": "framework-r1",
+        "intakeClosed": true,
+        "maxConcurrency": 12,
+        "lanes": [
+          {
+            "laneId": "lane-1",
+            "workerId": "worker-1",
+            "state": "idle",
+            "loadedFrameworkRevision": "framework-r1",
+            "currentItemId": null
+          },
+          {
+            "laneId": "lane-2",
+            "workerId": "worker-2",
+            "state": "idle",
+            "loadedFrameworkRevision": "framework-r1",
+            "currentItemId": null
+          },
+          {
+            "laneId": "lane-3",
+            "workerId": "worker-3",
+            "state": "idle",
+            "loadedFrameworkRevision": "framework-r1",
+            "currentItemId": null
+          }
+        ],
+        "items": [
+          {
+            "itemId": "item-1",
+            "laneId": "lane-1",
+            "sequence": 1,
+            "priority": 10,
+            "status": "failed",
+            "qualification": "eligible",
+            "requiredFrameworkRevision": "framework-r1",
+            "predecessorItemIds": [],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": null,
+            "claimFrameworkRevision": null,
+            "settled": true,
+            "operationAttempted": true,
+            "attemptState": "aborted",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          },
+          {
+            "itemId": "item-2",
+            "laneId": "lane-2",
+            "sequence": 1,
+            "priority": 10,
+            "status": "pending",
+            "qualification": "unknown",
+            "requiredFrameworkRevision": "framework-r1",
+            "predecessorItemIds": [],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": null,
+            "claimFrameworkRevision": null,
+            "settled": false,
+            "operationAttempted": false,
+            "attemptState": "not_started",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          },
+          {
+            "itemId": "item-3",
+            "laneId": "lane-3",
+            "sequence": 1,
+            "priority": 10,
+            "status": "pending",
+            "qualification": "eligible",
+            "requiredFrameworkRevision": "framework-r1",
+            "predecessorItemIds": [
+              "item-1"
+            ],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": null,
+            "claimFrameworkRevision": null,
+            "settled": false,
+            "operationAttempted": false,
+            "attemptState": "not_started",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          }
+        ],
+        "resourceObservation": {
+          "queueRevision": "queue-r1",
+          "eventCursor": 7,
+          "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "activeItemIds": [],
+          "runningItemIds": []
+        }
+      },
+      "expectedSha256": "07aa5fc0c012ebd90272176c761687f8bfd39f1757ff940013d5f39626964ab8"
+    },
+    {
+      "id": "closed-queue-converged",
+      "input": {
+        "queueId": "queue:harbor-hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 7,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frameworkRevision": "framework-r1",
+        "intakeClosed": true,
+        "maxConcurrency": 12,
+        "lanes": [
+          {
+            "laneId": "lane-1",
+            "workerId": "worker-1",
+            "state": "idle",
+            "loadedFrameworkRevision": "framework-r1",
+            "currentItemId": null
+          }
+        ],
+        "items": [
+          {
+            "itemId": "item-1",
+            "laneId": "lane-1",
+            "sequence": 1,
+            "priority": 10,
+            "status": "completed",
+            "qualification": "eligible",
+            "requiredFrameworkRevision": "framework-r1",
+            "predecessorItemIds": [],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": null,
+            "claimFrameworkRevision": null,
+            "settled": true,
+            "operationAttempted": true,
+            "attemptState": "finished",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          }
+        ],
+        "resourceObservation": {
+          "queueRevision": "queue-r1",
+          "eventCursor": 7,
+          "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "activeItemIds": [],
+          "runningItemIds": []
+        }
+      },
+      "expectedSha256": "27059cc4def1593fb716a30f3d6752f7971e067b83ee2ccdfb5f4846d34708e7"
+    },
+    {
+      "id": "open-queue-awaits-intake",
+      "input": {
+        "queueId": "queue:harbor-hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 7,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frameworkRevision": "framework-r1",
+        "intakeClosed": false,
+        "maxConcurrency": 12,
+        "lanes": [
+          {
+            "laneId": "lane-1",
+            "workerId": "worker-1",
+            "state": "idle",
+            "loadedFrameworkRevision": "framework-r1",
+            "currentItemId": null
+          }
+        ],
+        "items": [],
+        "resourceObservation": {
+          "queueRevision": "queue-r1",
+          "eventCursor": 7,
+          "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "activeItemIds": [],
+          "runningItemIds": []
+        }
+      },
+      "expectedSha256": "58401863dc268d192b13274e3a942854d2c42e306d03b2e45264c558c09f3d60"
+    },
+    {
+      "id": "active-claims-over-capacity-rejected",
+      "input": {
+        "queueId": "queue:harbor-hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 7,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frameworkRevision": "framework-r1",
+        "intakeClosed": false,
+        "maxConcurrency": 1,
+        "lanes": [
+          {
+            "laneId": "lane-1",
+            "workerId": "worker-1",
+            "state": "working",
+            "loadedFrameworkRevision": "framework-r1",
+            "currentItemId": "item-1"
+          },
+          {
+            "laneId": "lane-2",
+            "workerId": "worker-2",
+            "state": "working",
+            "loadedFrameworkRevision": "framework-r1",
+            "currentItemId": "item-2"
+          }
+        ],
+        "items": [
+          {
+            "itemId": "item-1",
+            "laneId": "lane-1",
+            "sequence": 1,
+            "priority": 10,
+            "status": "claimed",
+            "qualification": "eligible",
+            "requiredFrameworkRevision": "framework-r1",
+            "predecessorItemIds": [],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": "worker-1",
+            "claimFrameworkRevision": "framework-r1",
+            "settled": false,
+            "operationAttempted": false,
+            "attemptState": "admitted_not_started",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          },
+          {
+            "itemId": "item-2",
+            "laneId": "lane-2",
+            "sequence": 1,
+            "priority": 10,
+            "status": "claimed",
+            "qualification": "eligible",
+            "requiredFrameworkRevision": "framework-r1",
+            "predecessorItemIds": [],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": "worker-2",
+            "claimFrameworkRevision": "framework-r1",
+            "settled": false,
+            "operationAttempted": false,
+            "attemptState": "admitted_not_started",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          }
+        ],
+        "resourceObservation": {
+          "queueRevision": "queue-r1",
+          "eventCursor": 7,
+          "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "activeItemIds": [
+            "item-1",
+            "item-2"
+          ],
+          "runningItemIds": []
+        }
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "active claims exceed maxConcurrency"
+      }
+    },
+    {
+      "id": "claim-revision-mismatch-rejected",
+      "input": {
+        "queueId": "queue:harbor-hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 7,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frameworkRevision": "framework-r1",
+        "intakeClosed": false,
+        "maxConcurrency": 12,
+        "lanes": [
+          {
+            "laneId": "lane-1",
+            "workerId": "worker-1",
+            "state": "working",
+            "loadedFrameworkRevision": "framework-r1",
+            "currentItemId": "item-1"
+          }
+        ],
+        "items": [
+          {
+            "itemId": "item-1",
+            "laneId": "lane-1",
+            "sequence": 1,
+            "priority": 10,
+            "status": "claimed",
+            "qualification": "eligible",
+            "requiredFrameworkRevision": "framework-r1",
+            "predecessorItemIds": [],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": "worker-1",
+            "claimFrameworkRevision": "framework-r0",
+            "settled": false,
+            "operationAttempted": false,
+            "attemptState": "admitted_not_started",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          }
+        ],
+        "resourceObservation": {
+          "queueRevision": "queue-r1",
+          "eventCursor": 7,
+          "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "activeItemIds": [
+            "item-1"
+          ],
+          "runningItemIds": []
+        }
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "lane current item must match its exact active claim"
+      }
+    },
+    {
+      "id": "cyclic-dependency-rejected",
+      "input": {
+        "queueId": "queue:harbor-hub",
+        "queueRevision": "queue-r1",
+        "eventCursor": 7,
+        "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frameworkRevision": "framework-r1",
+        "intakeClosed": false,
+        "maxConcurrency": 12,
+        "lanes": [
+          {
+            "laneId": "lane-1",
+            "workerId": "worker-1",
+            "state": "idle",
+            "loadedFrameworkRevision": "framework-r1",
+            "currentItemId": null
+          },
+          {
+            "laneId": "lane-2",
+            "workerId": "worker-2",
+            "state": "idle",
+            "loadedFrameworkRevision": "framework-r1",
+            "currentItemId": null
+          }
+        ],
+        "items": [
+          {
+            "itemId": "item-1",
+            "laneId": "lane-1",
+            "sequence": 1,
+            "priority": 10,
+            "status": "pending",
+            "qualification": "eligible",
+            "requiredFrameworkRevision": "framework-r1",
+            "predecessorItemIds": [
+              "item-2"
+            ],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": null,
+            "claimFrameworkRevision": null,
+            "settled": false,
+            "operationAttempted": false,
+            "attemptState": "not_started",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          },
+          {
+            "itemId": "item-2",
+            "laneId": "lane-2",
+            "sequence": 1,
+            "priority": 10,
+            "status": "pending",
+            "qualification": "eligible",
+            "requiredFrameworkRevision": "framework-r1",
+            "predecessorItemIds": [
+              "item-1"
+            ],
+            "workRef": "workset:terminal-round",
+            "claimWorkerId": null,
+            "claimFrameworkRevision": null,
+            "settled": false,
+            "operationAttempted": false,
+            "attemptState": "not_started",
+            "wakeConditionRef": null,
+            "wakeConditionSha256": null
+          }
+        ],
+        "resourceObservation": {
+          "queueRevision": "queue-r1",
+          "eventCursor": 7,
+          "eventHeadSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "activeItemIds": [],
+          "runningItemIds": []
+        }
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "item dependency graph must be acyclic"
+      }
+    }
+  ]
+}

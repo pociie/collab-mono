@@ -1,0 +1,194 @@
+{
+  "kind": "workset-domain-work-pattern-rubric/v1",
+  "schemaVersion": 1,
+  "id": "workset-domain-work-pattern-rubric:default/v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "purpose": "Discover task-domain meaning and engineering work-pattern requirements at the last responsible stage, prefer existing reusable structures, and retain any residual pattern as a bounded hypothesis.",
+  "applicationStages": [
+    {
+      "id": "semantic_facts",
+      "criterionIds": [
+        "domain.purpose_and_boundary",
+        "domain.business_outcome_and_invariants",
+        "domain.collaborators_language_and_evidence"
+      ]
+    },
+    {
+      "id": "pre_topology_requirement",
+      "criterionIds": [
+        "work.contribution_dependency_and_ownership",
+        "work.validation_agreement_and_recovery",
+        "reuse.existing_structure_coverage"
+      ]
+    },
+    {
+      "id": "pre_subject_binding",
+      "criterionIds": [
+        "projection.role_context_fidelity",
+        "projection.dynamic_artifact_boundary"
+      ]
+    },
+    {
+      "id": "in_execution_adaptation",
+      "criterionIds": [
+        "execution.declared_observed_shape_conformance",
+        "execution.architecture_swarm_coordination_fitness",
+        "execution.dynamic_artifact_adoption_and_effect",
+        "discovery.repeated_deviation_and_pattern_signal"
+      ]
+    },
+    {
+      "id": "post_outcome_observation",
+      "criterionIds": [
+        "outcome.domain_invariant_evidence",
+        "outcome.pattern_gap_and_counterexample",
+        "discovery.pattern_classification_and_overlap",
+        "discovery.structural_novelty_and_recurrence",
+        "discovery.transferability_and_native_owner"
+      ]
+    }
+  ],
+  "criteria": [
+    {
+      "id": "domain.purpose_and_boundary",
+      "kind": "mandatory",
+      "question": "Are the business purpose, bounded context or explicit scope, excluded meanings, and affected actors known for this task?",
+      "unknownDisposition": "require_context"
+    },
+    {
+      "id": "domain.business_outcome_and_invariants",
+      "kind": "mandatory_when_applicable",
+      "question": "Are expected business outcomes, policies, invariants, lifecycle states or events, and prohibited regressions represented without converting implementation detail into domain truth?",
+      "unknownDisposition": "preserve_unknown"
+    },
+    {
+      "id": "domain.collaborators_language_and_evidence",
+      "kind": "qualifying",
+      "question": "Are collaborators, commands queries or events, Ubiquitous Language, evidence refs, freshness, conflicts, assumptions, and limitations explicit?",
+      "unknownDisposition": "preserve_unknown"
+    },
+    {
+      "id": "work.contribution_dependency_and_ownership",
+      "kind": "mandatory",
+      "question": "Are contribution shape, dependency shape, responsibility classes, and the required decision, handoff, and settlement ownership capabilities classified without requiring concrete runtime actor assignments before operation resolution?",
+      "unknownDisposition": "defer_instance_assignment_to_operation_resolution"
+    },
+    {
+      "id": "work.validation_agreement_and_recovery",
+      "kind": "mandatory",
+      "question": "Are independent validation, dissent, agreement, aggregation, membership change, reassignment, recovery, and finite stop needs classified independently from worker count while concrete participants and policies remain assignable by operation resolution?",
+      "unknownDisposition": "defer_instance_assignment_to_operation_resolution"
+    },
+    {
+      "id": "reuse.existing_structure_coverage",
+      "kind": "mandatory",
+      "question": "Can existing Workflow patterns, Agent Architectures, Agent Swarms, coordination policies, Loops, Skills, or dynamic composition express the requirement before proposing a new pattern?",
+      "unknownDisposition": "candidate_evaluation_required"
+    },
+    {
+      "id": "projection.role_context_fidelity",
+      "kind": "qualifying",
+      "question": "Does each selected role receive the minimum domain obligations, evidence, constraints, unknowns, and expected output needed for its responsibility without copying the whole task context?",
+      "unknownDisposition": "hold_subject_binding"
+    },
+    {
+      "id": "projection.dynamic_artifact_boundary",
+      "kind": "qualifying",
+      "question": "Does every residual task-local dynamic Artifact declare purpose, inputs, gap, owner, scope, expiry, validation, fallback, and reuse-candidate disposition?",
+      "unknownDisposition": "hold_subject_binding"
+    },
+    {
+      "id": "execution.declared_observed_shape_conformance",
+      "kind": "observational",
+      "question": "Do observed responsibility, dependency, handoff, and settlement boundaries conform to the declared work-pattern context, with deviations and unavailable observations preserved at the boundary where they occur?",
+      "unknownDisposition": "retain_execution_unknown"
+    },
+    {
+      "id": "execution.architecture_swarm_coordination_fitness",
+      "kind": "observational",
+      "question": "Can the selected Agent Architecture, optional Agent Swarm, and coordination policy still express the observed independence, dissent, agreement, aggregation, membership, reallocation, and recovery needs without collapsing responsibilities?",
+      "unknownDisposition": "request_operation_reassessment"
+    },
+    {
+      "id": "execution.dynamic_artifact_adoption_and_effect",
+      "kind": "observational",
+      "question": "When a task-local dynamic Artifact is used, is its exact revision delivered to the responsible role and is its claimed contribution evidenced separately from provider success or final outcome?",
+      "unknownDisposition": "retain_dynamic_artifact_unverified"
+    },
+    {
+      "id": "discovery.repeated_deviation_and_pattern_signal",
+      "kind": "observational",
+      "question": "Does a repeated execution deviation indicate a bounded task-local pattern hypothesis after existing owners and counterexamples are checked, without treating one attempt, one domain label, or one recovery as reusable-pattern evidence?",
+      "unknownDisposition": "retain_task_local"
+    },
+    {
+      "id": "outcome.domain_invariant_evidence",
+      "kind": "observational",
+      "question": "Does accepted outcome evidence show which domain outcomes and invariants held, failed, or remained unobserved?",
+      "unknownDisposition": "retain_unavailable"
+    },
+    {
+      "id": "outcome.pattern_gap_and_counterexample",
+      "kind": "observational",
+      "question": "Does the result distinguish an execution failure from a recurring representation gap and retain supporting and counterexample evidence without self-promotion?",
+      "unknownDisposition": "retain_hypothesis"
+    },
+    {
+      "id": "discovery.pattern_classification_and_overlap",
+      "kind": "observational",
+      "question": "Is the observed need classified by the responsibility it changes—business-domain meaning, Workflow dependency or iteration, static Agent role topology, dynamic Swarm membership or dispatch, coordination or agreement, engineering mechanism, Plugin packaging, or task-local support—and compared with existing owners before proposing a new unit?",
+      "unknownDisposition": "retain_task_local"
+    },
+    {
+      "id": "discovery.structural_novelty_and_recurrence",
+      "kind": "observational",
+      "question": "Is the residual need a responsibility or coordination mechanism not already expressible by composition, and has the same structural need recurred across materially different domains or consumers with counterexamples retained?",
+      "unknownDisposition": "retain_task_local"
+    },
+    {
+      "id": "discovery.transferability_and_native_owner",
+      "kind": "observational",
+      "question": "Can the candidate be stated without product-domain truth, with typed inputs outputs failures lifecycle and a smallest native owner, while preserving migration rollback invalidation and retirement boundaries?",
+      "unknownDisposition": "retain_task_local"
+    }
+  ],
+  "assessmentAnchors": [
+    "not_applicable",
+    "unavailable",
+    "conflicting",
+    "fails_mandatory",
+    "partially_supported",
+    "supported",
+    "independently_verified"
+  ],
+  "coverageDispositions": [
+    "not_applicable",
+    "candidate_evaluation_required",
+    "existing_structure",
+    "dynamic_composition",
+    "task_local_hypothesis",
+    "reusable_pattern_candidate",
+    "require_context"
+  ],
+  "promotionBoundary": {
+    "automaticPromotion": false,
+    "requiredEvidence": [
+      "distinct_responsibility_or_mechanism",
+      "independent_cross_context_recurrence",
+      "counterexample_or_negative_case",
+      "typed_contract_and_failure_boundary",
+      "independent_validation",
+      "accepted_outcome_join",
+      "migration_rollback_and_retirement"
+    ],
+    "ownerRouting": {
+      "business_domain_meaning": "knowledge_or_product_domain_owner",
+      "workflow_dependency_iteration": "loop_architecture_agentic_architecture",
+      "static_role_topology": "artifacts_agents",
+      "dynamic_membership_dispatch_settlement": "artifacts_agent_swarms",
+      "agreement_handoff_aggregation": "loop_architecture_agent_architecture_coordination",
+      "host_packaging_and_projection": "artifacts_plugins"
+    }
+  }
+}

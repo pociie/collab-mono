@@ -1,0 +1,4 @@
+interface:
+  display_name: "Loop Plan Generation"
+  short_description: 'Create repeatable loop planning documents'
+  default_prompt: 'Use $loop-plan-generation to create or update a loop plan document from current project context, preserving public contracts and adding validation criteria.'

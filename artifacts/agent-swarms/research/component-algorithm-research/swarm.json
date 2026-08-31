@@ -1,0 +1,181 @@
+{
+  "kind": "agent-swarm/v1",
+  "schemaVersion": 1,
+  "id": "agent-swarm:component-algorithm-research",
+  "domain": "research",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:component-algorithm-research-swarm",
+  "purpose": "Dynamically activate the smallest qualified local-first research role set needed to produce and independently validate one component-algorithm-research/v1 candidate.",
+  "agentArchitectureRef": "artifacts/agents/research/architectures/component-algorithm-research.pipeline.json",
+  "profileRefs": [
+    "artifacts/agents/research/agents/component-research-coordinator.yaml",
+    "artifacts/agents/agent-operation/agents/knowledge-demand-planner.yaml",
+    "artifacts/agents/agent-operation/agents/context-curator.yaml",
+    "artifacts/agents/agent-operation/agents/external-evidence-scout.yaml",
+    "artifacts/agents/research/agents/component-research-synthesizer.yaml",
+    "artifacts/agents/engineering/agents/source-evidence-reviewer.yaml"
+  ],
+  "coordinator": {
+    "roleId": "coordinator",
+    "profileRef": "artifacts/agents/research/agents/component-research-coordinator.yaml",
+    "mode": "coordination_only"
+  },
+  "memberPolicy": {
+    "selectionMode": "bounded_dynamic",
+    "eligibleRoleIds": [
+      "demand-planner",
+      "context-curator",
+      "external-scout",
+      "synthesizer",
+      "validator"
+    ],
+    "minimumActiveMembers": 4,
+    "maximumActiveMembers": 5,
+    "maximumConcurrency": 2,
+    "qualificationRefs": [
+      "artifacts/agents/spec/README.md",
+      "artifacts/agent-loop/work/progressive-knowledge-research/contract.md",
+      "artifacts/knowledge/operations/evidence-cross-validation-agent-pattern.md"
+    ],
+    "activationEvidence": [
+      "exact component algorithm and research candidate revisions",
+      "bounded competency questions and local source coverage",
+      "selected roles and rejected roles with capability reasons",
+      "external evidence gap when external scout is selected",
+      "author-validator independence and finite research budget"
+    ]
+  },
+  "dispatchPolicy": {
+    "scheduling": "dependency_ordered",
+    "inputContractRefs": [
+      "artifacts/loop-architecture/components/spec/algorithms/schemas/component-algorithm-research.schema.json",
+      "artifacts/agent-loop/work/progressive-knowledge-research/contract.md"
+    ],
+    "outputContractKinds": [
+      "component-research-coordination-report/v1",
+      "knowledge-demand-model/v1",
+      "context-selection-report",
+      "external-evidence-packet/v1",
+      "component-algorithm-research/v1",
+      "source-evidence-review-report"
+    ],
+    "maximumRevisions": 2,
+    "unchangedFailurePolicy": "replan",
+    "unchangedFailureScope": "same_work_item_and_capability",
+    "sharedFailureScopeEvidenceRequired": true
+  },
+  "topologyCompatibility": {
+    "compatibleModes": ["single_task", "loop", "orchestration"],
+    "workflowPatternBindings": [
+      {
+        "patternId": "pipeline",
+        "compatibleModes": ["single_task", "loop", "orchestration"],
+        "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+        "agreementPolicy": {
+          "mechanism": "not_required",
+          "participantRoleIds": ["coordinator", "demand-planner", "context-curator", "external-scout", "synthesizer", "validator"],
+          "requiredRoleIds": ["coordinator", "synthesizer", "validator"],
+          "decisionOwnerRoleId": "coordinator",
+          "minimumApprovals": 0,
+          "vetoRoleIds": [],
+          "abstentionPolicy": "exclude",
+          "evidenceRequired": false,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        }
+      },
+      {
+        "patternId": "expert_pool",
+        "compatibleModes": ["single_task", "loop", "orchestration"],
+        "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/capability-route-selection/coordination-policy.json",
+        "agreementPolicy": {
+          "mechanism": "owner_decides_after_advice",
+          "participantRoleIds": ["coordinator", "demand-planner", "context-curator", "external-scout", "synthesizer", "validator"],
+          "requiredRoleIds": ["coordinator", "synthesizer", "validator"],
+          "decisionOwnerRoleId": "coordinator",
+          "minimumApprovals": 0,
+          "vetoRoleIds": ["validator"],
+          "abstentionPolicy": "exclude",
+          "evidenceRequired": true,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "replan"
+        }
+      },
+      {
+        "patternId": "fan_out_fan_in",
+        "compatibleModes": ["orchestration"],
+        "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/independent-fan-in/coordination-policy.json",
+        "agreementPolicy": {
+          "mechanism": "evidence_adjudication",
+          "participantRoleIds": ["coordinator", "demand-planner", "context-curator", "external-scout", "synthesizer", "validator"],
+          "requiredRoleIds": ["coordinator", "synthesizer", "validator"],
+          "decisionOwnerRoleId": "coordinator",
+          "minimumApprovals": 0,
+          "vetoRoleIds": ["validator"],
+          "abstentionPolicy": "hold_required",
+          "evidenceRequired": true,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        }
+      },
+      {
+        "patternId": "generator_validator",
+        "compatibleModes": ["single_task", "loop", "orchestration"],
+        "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/bounded-revision/coordination-policy.json",
+        "agreementPolicy": {
+          "mechanism": "negotiated_revision",
+          "participantRoleIds": ["coordinator", "demand-planner", "context-curator", "external-scout", "synthesizer", "validator"],
+          "requiredRoleIds": ["coordinator", "synthesizer", "validator"],
+          "decisionOwnerRoleId": "coordinator",
+          "minimumApprovals": 0,
+          "vetoRoleIds": ["validator"],
+          "abstentionPolicy": "hold_required",
+          "evidenceRequired": true,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        }
+      }
+    ],
+    "responsibilityClasses": ["orchestrator", "specialist", "synthesizer", "validator"],
+    "requiredSignals": [
+      "bounded_research_question",
+      "local_owner_source_route",
+      "exact_research_output_contract",
+      "independent_validation_boundary"
+    ],
+    "disqualifiers": [
+      "external_research_without_gap",
+      "author_validator_role_collapse",
+      "missing_source_revision",
+      "unbounded_research_rounds",
+      "publication_or_acceptance_requested"
+    ],
+    "structuralCost": 4
+  },
+  "aggregationPolicy": {
+    "ownerRoleId": "coordinator",
+    "requiredPacketStates": ["accepted", "rejected", "deferred", "dissenting", "unresolved"],
+    "dissentPolicy": "preserve",
+    "unresolvedPolicy": "hold"
+  },
+  "stopConditions": [
+    "component algorithm or candidate revision changes",
+    "a mandatory source revision or local owner route is unresolved",
+    "external research is requested without a typed local coverage gap",
+    "author and independent validator responsibilities collapse",
+    "the same rejected candidate fingerprint repeats",
+    "any active role or evidence resource cannot be settled"
+  ],
+  "settlement": {
+    "perResource": true,
+    "requiredStates": ["completed_or_held", "delivery_reconciled", "settled"],
+    "retentionPolicy": "release_or_explicitly_retain"
+  },
+  "nonAuthority": [
+    "the Swarm descriptor does not create a live research assignment",
+    "external source access and provider capability require separate current evidence",
+    "agent agreement and validation do not establish semantic truth or publication acceptance",
+    "the descriptor grants no Workflow mutation effect or settlement authority"
+  ]
+}

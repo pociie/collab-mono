@@ -43,9 +43,9 @@ and external effects remain outside this policy.
 | ------------------------------------ | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | `source:w3c:prov-o`                  | primary-external | [W3C PROV-O Recommendation](https://www.w3.org/TR/prov-o/)                                                                          | W3C Recommendation, observed 2026-08-12 | `claim:policy:provenance`                                           | Supplies a provenance vocabulary, not this repository workflow.                      |
 | `source:nist:ai-rmf`                 | primary-external | [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1)                                                                            | NIST AI 100-1, observed 2026-08-12      | `claim:policy:contextual-trust`, `claim:policy:agent-consensus`     | Voluntary AI risk framework; repository controls are a local application.            |
-| `source:local:knowledge-contract`    | owner-document   | [Knowledge Context Contract](../../loop-architecture/package/knowledge-context-contract/README.md)                                  | PR knowledge-context/v1 baseline        | `claim:policy:authority-separation`                                 | Report-only until a separately accepted lifecycle promotion.                         |
-| `source:local:knowledge-governance`  | owner-document   | [Knowledge Governance](../../loop-architecture/core/knowledge-governance.md)                                                        | current branch revision                 | `claim:policy:authority-separation`, `claim:policy:agent-consensus` | Provider-neutral; this page specializes the artifact store.                          |
-| `source:local:phase-evidence-policy` | owner-document   | [Phase runtime evidence policy](../../loop-architecture/package/harness-phase-contract/references/phase-runtime-evidence-policy.md) | Issue #49 report-only v1 baseline       | `claim:policy:storage-boundary`, `claim:policy:tracked-erasure`     | Governs runtime evidence routing; runtime migration and enforcement remain disabled. |
+| `source:local:knowledge-contract`    | owner-document   | [Knowledge Context Contract](../../agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md)                                  | PR knowledge-context/v1 baseline        | `claim:policy:authority-separation`                                 | Report-only until a separately accepted lifecycle promotion.                         |
+| `source:local:knowledge-governance`  | owner-document   | [Knowledge Governance](knowledge-governance.md)                                                        | current branch revision                 | `claim:policy:authority-separation`, `claim:policy:agent-consensus` | Provider-neutral; this page specializes the artifact store.                          |
+| `source:local:phase-evidence-policy` | owner-document   | [Phase runtime evidence policy](../../agent-loop/work/issue-worktree-orchestration/harness-phase/references/phase-runtime-evidence-policy.md) | Issue #49 report-only v1 baseline       | `claim:policy:storage-boundary`, `claim:policy:tracked-erasure`     | Governs runtime evidence routing; runtime migration and enforcement remain disabled. |
 
 ## Verification Record
 
@@ -78,7 +78,7 @@ claim, expected-base check, link/index validation, and sensitive-content scan.
 
 `artifacts/knowledge/**` is one sanitized publication destination, not a runtime
 artifact bucket. Apply the
-[Phase runtime evidence policy](../../loop-architecture/package/harness-phase-contract/references/phase-runtime-evidence-policy.md)
+[Phase runtime evidence policy](../../agent-loop/work/issue-worktree-orchestration/harness-phase/references/phase-runtime-evidence-policy.md)
 before composing operational evidence into a page.
 
 | Surface                      | Knowledge-store relationship                                                                    |
@@ -134,10 +134,10 @@ proposals. It does not copy a claim into a second owner surface.
 ## Relationships
 
 - `knowledge:operation:evidence-cross-validation`
-- [Knowledge Governance](../../loop-architecture/core/knowledge-governance.md)
-- [Knowledge Discovery Hook](../../loop-architecture/hooks/knowledge-discovery.md)
-- [Knowledge Change Publication Hook](../../loop-architecture/hooks/knowledge-change-publication.md)
-- [Phase runtime evidence policy](../../loop-architecture/package/harness-phase-contract/references/phase-runtime-evidence-policy.md)
+- [Knowledge Governance](knowledge-governance.md)
+- [Context Resolution Governance](../../agent-loop/execution-preparation/context-resolution/governance.md)
+- [Knowledge Change Publication Hook](../../agent-loop/document/documentation-surface/shared-document-publication-governance.md)
+- [Phase runtime evidence policy](../../agent-loop/work/issue-worktree-orchestration/harness-phase/references/phase-runtime-evidence-policy.md)
 
 ## Retrieval Cues
 

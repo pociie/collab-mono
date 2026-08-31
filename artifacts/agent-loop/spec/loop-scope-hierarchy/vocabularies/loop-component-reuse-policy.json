@@ -1,0 +1,75 @@
+{
+  "kind": "loop-component-reuse-catalog/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "baseCatalogRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/vocabularies/component-responsibility-policy.json",
+  "components": [
+    {
+      "id": "workflow_pattern_kernel",
+      "baseResponsibilityClass": "workflow",
+      "stableUnit": "provider-neutral topology, typed handoffs, fan-in, failure transitions, and convergence",
+      "requiredReuseEvidence": ["topology_stability", "handoff_compatibility", "failure_transition", "accepted_outcome"],
+      "mustNotOwn": ["execution_authority", "provider_identity", "live_assignment"]
+    },
+    {
+      "id": "agent_capability_package",
+      "baseResponsibilityClass": "agent_profile",
+      "stableUnit": "versioned profiles, skills, initialization assets, and default-deny capability declarations",
+      "requiredReuseEvidence": ["responsibility_fit", "output_contract", "version_compatibility", "narrowing_only_projection"],
+      "mustNotOwn": ["live_worker", "runtime_selection", "effect_authority"]
+    },
+    {
+      "id": "tool_capability_profile",
+      "baseResponsibilityClass": "knowledge_reference",
+      "stableUnit": "version-matched capability, limitation, freshness, and compatibility knowledge",
+      "requiredReuseEvidence": ["owner_source", "capability_freshness", "limitation_coverage", "drift_trigger"],
+      "mustNotOwn": ["effect_execution", "credential", "approval"]
+    },
+    {
+      "id": "tool_adapter",
+      "baseResponsibilityClass": "contract_checker",
+      "stableUnit": "exact input, target, effect, receipt, read-back, idempotency, failure, and fallback contract",
+      "requiredReuseEvidence": ["schema_compatibility", "effect_boundary", "readback", "failure_recovery"],
+      "mustNotOwn": ["business_decision", "implicit_approval", "provider_as_domain_model"]
+    },
+    {
+      "id": "mcp_binding",
+      "baseResponsibilityClass": "contract_checker",
+      "stableUnit": "server identity, trust, capability negotiation, allowed tools, approval, disclosure, read-back, and drift policy",
+      "requiredReuseEvidence": ["server_trust", "capability_allowlist", "approval_policy", "data_disclosure", "capability_drift"],
+      "mustNotOwn": ["effect_authority", "credential_material", "unbounded_tool_discovery"]
+    },
+    {
+      "id": "context_projection",
+      "baseResponsibilityClass": "knowledge_reference",
+      "stableUnit": "consumer-specific selected claims, provenance, conflicts, limits, freshness, and token budget",
+      "requiredReuseEvidence": ["consumer_fit", "provenance", "conflict_preservation", "freshness", "privacy"],
+      "mustNotOwn": ["complete_repository_context", "private_reasoning", "acceptance"]
+    },
+    {
+      "id": "memory_policy",
+      "baseResponsibilityClass": "contract_checker",
+      "stableUnit": "namespace, selection, retention, sanitization, sharing, recovery, and deletion rules",
+      "requiredReuseEvidence": ["namespace_isolation", "retention", "sanitization", "recovery", "deletion"],
+      "mustNotOwn": ["raw_prompt_publication", "peer_memory_merge", "completion_inference"]
+    }
+  ],
+  "commonReuseEvidence": [
+    "representative_contexts",
+    "accepted_outcomes",
+    "failure_recovery",
+    "validation_parity",
+    "owner_versioning",
+    "migration_rollback",
+    "retirement",
+    "net_reuse_value"
+  ],
+  "prohibitedInferences": [
+    "tool_declaration_grants_effect",
+    "mcp_connection_grants_approval",
+    "agent_count_proves_architecture",
+    "use_count_proves_generality",
+    "metric_improvement_promotes_component"
+  ]
+}

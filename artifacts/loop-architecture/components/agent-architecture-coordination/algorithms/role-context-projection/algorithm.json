@@ -1,0 +1,88 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:role-context-projection",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/agent-architecture-coordination/component.json",
+  "purpose": "Project one exact selected Agent Architecture, optional Agent Swarm, and coordination policy into bounded per-role communication context without copying provider state or private reasoning.",
+  "researchRef": "artifacts/loop-architecture/components/agent-architecture-coordination/research/role-context-projection.research.json",
+  "requirementRefs": [
+    "role-context:exact-descriptor-lineage",
+    "role-context:least-context",
+    "role-context:active-edge-closure",
+    "role-context:dependency-wave-operation",
+    "role-context:bounded-aggregation-replay",
+    "role-context:explicit-role-semantics",
+    "role-context:independent-validation-order",
+    "role-context:non-authority"
+  ],
+  "mechanismClass": "deterministic_rule_engine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/schemas/output.schema.json",
+  "invariants": [
+    "the exact Architecture optional Swarm and coordination refs and digests survive in every role context",
+    "each role receives only its selected binding active inbound and outbound edges and shared settlement constraints",
+    "omitted conditional roles and inactive edges remain explicit rather than disappearing",
+    "role profile and responsibility class match the exact Architecture binding and every active edge has known unique endpoints",
+    "dependency waves and per-turn actor and runtime obligations are provider-neutral native output",
+    "author validator aggregator and coordinator semantics derive from exact descriptor fields rather than task-specific responsibility wording or role order",
+    "every active independent validator runs after author contribution and any required aggregation replay and emits an explicit validation packet",
+    "membership-oriented Patterns require runtime member qualification even when the selected topology is Architecture-only",
+    "every aggregating Pattern and every active feedback edge to an earlier aggregation owner creates exactly one terminal aggregation replay turn",
+    "Swarm member bounds mode compatibility Pattern binding and Architecture identity fail closed",
+    "the projection grants no dispatch acceptance authority provider or private-reasoning effect"
+  ],
+  "decisionSteps": [
+    "validate exact selected descriptor responsibility-slot identities and explicit author validator aggregator and coordinator bindings",
+    "validate Architecture Pattern and optional Swarm compatibility",
+    "preserve inactive edges in an omitted-edge ledger and fail closed on invalid or cyclic active dependencies",
+    "project bounded role topology coordination and communication context with a canonical digest",
+    "derive stable author dependency waves and Pattern-specific native actor and runtime obligations",
+    "append one aggregation replay after all material contributions for an aggregating Pattern or a later return edge",
+    "schedule explicit validators after candidate contribution and aggregation without inferring their role from responsibility text"
+  ],
+  "failureStates": [
+    "role outside selected Agent Architecture",
+    "role profile or responsibility class mismatch",
+    "duplicate role or delivery edge",
+    "unknown edge endpoint or cyclic active dependency",
+    "unknown inactive duplicated or overlapping author validator role semantics",
+    "validator used as the aggregation owner or referenced outside the declared validator set",
+    "Pattern or coordination mismatch",
+    "Swarm Architecture mode Pattern policy or member-bound mismatch",
+    "inactive aggregation owner"
+  ],
+  "stopConditions": [
+    "one digest-bound context exists for every selected role",
+    "one or more typed hold reasons remain",
+    "input identity or shape is invalid"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 4
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "A Subject runtime must still activate actors deliver only admitted packets and attest actual turns; this projection is not execution evidence.",
+  "runtimeStateStored": false
+}

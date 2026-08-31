@@ -143,7 +143,7 @@ Known problematic combinations:
 ## Portable Prompt Contract
 
 For material reusable components, generated loops, or dynamic agents, compose
-the [Prompt Engineering Contract](../../loop-architecture/package/prompt-engineering-contract/README.md).
+the [Prompt Engineering Contract](../../agent-loop/execution-preparation/prompt-assistance/README.md).
 The portable record contains only:
 
 - consumer and objective references;

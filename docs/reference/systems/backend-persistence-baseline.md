@@ -161,7 +161,7 @@ data concerns that require separate decisions.
 - [Project Structure](../../architecture/project-structure.md)
 - [Module Operating Model](../../architecture/module-operating-model.md)
 - [Engineering Operating Model](../../architecture/engineering-operating-model.md)
-- [Knowledge Context Contract](../../../artifacts/loop-architecture/package/knowledge-context-contract/README.md)
+- [Knowledge Context Contract](../../../artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md)
 
 ## Retrieval Cues
 

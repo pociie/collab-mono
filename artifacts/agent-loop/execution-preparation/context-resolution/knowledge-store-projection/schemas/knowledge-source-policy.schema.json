@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "knowledge-source-policy.schema.json",
+  "title": "Knowledge source catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "catalogId",
+    "repository",
+    "purpose",
+    "admissionPolicyRef",
+    "sources",
+    "integrity",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "knowledge-source-catalog/v1" },
+    "catalogId": { "type": "string", "minLength": 1 },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repositoryId", "revisionRef"],
+      "properties": {
+        "repositoryId": { "type": "string", "minLength": 1 },
+        "revisionRef": { "type": "string", "minLength": 1 }
+      }
+    },
+    "purpose": { "enum": ["current_context", "historical_analysis", "fixture_evaluation"] },
+    "admissionPolicyRef": { "type": "string", "minLength": 1 },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sourceId",
+          "knowledgeId",
+          "storeRole",
+          "sourceClass",
+          "locator",
+          "contentDigest",
+          "lifecycleStatus",
+          "freshness",
+          "sensitivity",
+          "admission"
+        ],
+        "properties": {
+          "sourceId": { "type": "string", "minLength": 1 },
+          "knowledgeId": { "type": "string", "minLength": 1 },
+          "storeRole": { "enum": ["owner_source", "reusable_store", "contextual_reference"] },
+          "sourceClass": {
+            "enum": [
+              "owner_source",
+              "reusable_knowledge",
+              "project_projection",
+              "historical_plan",
+              "generated_artifact",
+              "runtime_private"
+            ]
+          },
+          "locator": { "type": "string", "minLength": 1 },
+          "contentDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+          "lifecycleStatus": { "enum": ["draft", "current", "superseded", "archived"] },
+          "freshness": { "enum": ["current", "stale", "unknown"] },
+          "sensitivity": { "enum": ["public", "internal", "restricted", "unknown"] },
+          "admission": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["disposition", "reasonCodes"],
+            "properties": {
+              "disposition": { "enum": ["admitted", "excluded", "quarantined"] },
+              "reasonCodes": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["catalogDigest"],
+      "properties": { "catalogDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" } }
+    },
+    "authorityEffect": { "const": "none" }
+  }
+}

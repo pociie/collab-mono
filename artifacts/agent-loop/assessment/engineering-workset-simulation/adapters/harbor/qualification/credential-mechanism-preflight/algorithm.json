@@ -1,0 +1,17 @@
+{
+  "kind": "provider-adapter-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "provider-adapter-algorithm:harbor-codex-credential-mechanism-preflight",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:engineering-workset-simulation-harbor-adapter",
+  "purpose": "Fail closed before model-token spend when Harbor Codex selects an absent empty unreadable unrecognized or unprobed credential mechanism.",
+  "inputSchemaRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/adapters/harbor/qualification/credential-mechanism-preflight/schemas/request.schema.json",
+  "outputSchemaRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/adapters/harbor/qualification/credential-mechanism-preflight/schemas/decision.schema.json",
+  "implementationRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/adapters/harbor/qualification/credential-mechanism-preflight/implementation.py",
+  "entrypoint": "resolve",
+  "validationRefs": [
+    "artifacts/agent-loop/assessment/engineering-workset-simulation/adapters/harbor/qualification/credential-mechanism-preflight/tests/test_implementation.py"
+  ],
+  "runtimeStateStored": false
+}

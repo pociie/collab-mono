@@ -1,0 +1,48 @@
+{
+  "kind": "architecture-pattern/v1",
+  "schemaVersion": 1,
+  "id": "architecture-pattern:workflow-expert-pool",
+  "domain": "workflow",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:loop-architecture-agentic-architecture",
+  "componentRef": "artifacts/loop-architecture/components/agentic-architecture/component.json",
+  "purpose": "Select one or more qualified specialists for bounded advisory contributions while retaining one decision owner.",
+  "inputs": ["capability requirements", "qualified specialist candidates", "decision owner"],
+  "outputs": ["selected advice packets", "selection rationale", "owner disposition"],
+  "invariants": [
+    "capability is verified before selection",
+    "advice does not grant decision authority",
+    "rejected candidates remain explainable"
+  ],
+  "failureStates": [
+    "unknown capability",
+    "advisor treated as owner",
+    "opaque specialist selection"
+  ],
+  "stopConditions": [
+    "required advice collected",
+    "no qualified specialist",
+    "decision owner closes consultation"
+  ],
+  "runtimeStateStored": false,
+  "compatibilityRefs": [],
+  "workflow": {
+    "patternId": "expert_pool",
+    "contributionShape": "capability-routed advisory contributions",
+    "dependencyShape": "independent advice feeding one retained decision owner",
+    "activationEvidence": [
+      "specialized_capability_required",
+      "qualified_candidates_available",
+      "decision_owner_retained"
+    ],
+    "disqualifiers": [
+      "capability_readiness_unknown",
+      "advisor_needs_effect_authority",
+      "missing_decision_owner"
+    ],
+    "outputContractRefs": ["artifacts/workflows/spec/README.md"],
+    "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/capability-route-selection/coordination-policy.json",
+    "qualificationAlgorithmRef": "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/algorithm.json"
+  }
+}

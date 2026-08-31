@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/work-queue/atomic-lane-claim-admission-input.schema.json",
+  "type": "object", "additionalProperties": false,
+  "required": ["queueId", "queueRevision", "eventCursor", "eventHeadSha256", "maxConcurrency", "activeClaims", "proposals"],
+  "properties": {
+    "queueId": {"type": "string", "minLength": 1}, "queueRevision": {"type": "string", "minLength": 1},
+    "eventCursor": {"type": "integer", "minimum": 0}, "eventHeadSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "maxConcurrency": {"type": "integer", "minimum": 1},
+    "activeClaims": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
+    "proposals": {"type": "array", "items": {"$ref": "#/$defs/proposal"}}
+  },
+  "$defs": {
+    "claim": {"type": "object", "additionalProperties": false, "required": ["laneId", "workerId", "itemId"], "properties": {"laneId":{"type":"string","minLength":1},"workerId":{"type":"string","minLength":1},"itemId":{"type":"string","minLength":1}}},
+    "proposal": {"type": "object", "additionalProperties": false, "required": ["proposalId", "laneId", "workerId", "itemId", "priority", "sequence", "expectedQueueRevision", "expectedEventCursor", "expectedEventHeadSha256"], "properties": {"proposalId":{"type":"string","minLength":1},"laneId":{"type":"string","minLength":1},"workerId":{"type":"string","minLength":1},"itemId":{"type":"string","minLength":1},"priority":{"type":"integer","minimum":0},"sequence":{"type":"integer","minimum":1},"expectedQueueRevision":{"type":"string","minLength":1},"expectedEventCursor":{"type":"integer","minimum":0},"expectedEventHeadSha256":{"type":"string","pattern":"^[0-9a-f]{64}$"}}}
+  }
+}

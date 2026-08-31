@@ -1,0 +1,147 @@
+schema: agent-loop/v2
+id: execution-preparation-prompt-assistance
+revision: v2-report-only
+status: report_only
+authorityEffect: none
+domain: execution-preparation
+purposeClass: preparation
+purpose: Produce one lean, reference-only instruction envelope after context, memory, tool, and mode owners have resolved their inputs.
+governanceRef: artifacts/agent-loop/execution-preparation/prompt-assistance/governance.md
+
+requirementRefs:
+  - artifacts/agent-loop/execution-preparation/prompt-assistance/requirements/prompt-assistance.requirement.json
+policyRefs:
+  - artifacts/agent-loop/execution-preparation/prompt-assistance/policy/instruction-envelope.policy.json
+skillRefs:
+  - artifacts/agent-loop/execution-preparation/prompt-assistance/skill/prepare-instruction-envelope/SKILL.md
+
+agentArchitectureRef: artifacts/agents/execution-preparation/architectures/focused-preparation-generator-validator.json
+agentBindings:
+  - roleId: preparation-curator
+    profileRef: artifacts/agents/execution-preparation/agents/execution-preparation-curator.yaml
+    responsibility: Select the smallest instruction method set and bind ordered source, context, memory, tool, evaluation, budget, retry, stop, privacy, and handoff refs.
+    nonAuthority:
+      [mode_selection, model_selection, prompt_materialization, tool_grant, execution, acceptance]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml#port:instruction-envelope,
+      ]
+  - roleId: preparation-validator
+    profileRef: artifacts/agents/execution-preparation/agents/execution-preparation-validator.yaml
+    responsibility: Independently validate outcome coverage, input revision joins, method activation, boundedness, privacy, and non-authority.
+    nonAuthority: [candidate_repair, prompt_materialization, execution, acceptance]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml#port:instruction-envelope,
+      ]
+
+ports:
+  inputs:
+    - id: context-projection
+      payloadKind: context-projection/v2
+      requiredFields:
+        [objective_revision, included_claim_refs, excluded_claim_refs, conflicts, unknowns, digest]
+      privacy: runtime_private
+    - id: working-memory-binding
+      payloadKind: working-memory-binding/v1
+      requiredFields:
+        [objective_revision, namespace_ref, session_cursor, retention, invalidation, digest]
+      privacy: metadata_only
+    - id: tool-binding-candidate
+      payloadKind: tool-binding-candidate/v1
+      requiredFields:
+        [
+          capability_ref,
+          target_ref,
+          effect_class,
+          authority_requirement,
+          fallback,
+          failure_policy,
+          digest,
+        ]
+      privacy: metadata_only
+    - id: mode-decision
+      payloadKind: six-mode-decision/v1
+      requiredFields: [mode, mode_revision, objective_revision, operation_envelope_ref]
+      privacy: runtime_private
+  outputs:
+    - id: instruction-envelope
+      payloadKind: instruction-envelope/v2
+      requiredFields:
+        [
+          consumer_ref,
+          objective_revision,
+          mode_revision,
+          instruction_layer_refs,
+          method_decisions,
+          context_ref,
+          memory_ref,
+          tool_ref,
+          evaluation_ref,
+          budgets,
+          retry,
+          stop,
+          privacy,
+          downstream_owner_ref,
+          digest,
+        ]
+      privacy: runtime_private
+
+localWorkflow:
+  entryStageId: bind-instruction-demand
+  terminalStageIds: [settle-instruction-envelope]
+  stages:
+    - id: bind-instruction-demand
+      responsibility: Join exact objective, mode, context, working-memory, and tool revisions without copying their content.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: select-instruction-methods
+      responsibility: Start from direct outcome instructions and add only methods with named failure and activation evidence.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml#port:instruction-envelope,
+        ]
+      failurePolicy: bounded_recovery
+    - id: validate-instruction-envelope
+      responsibility: Independently validate coverage, joins, boundedness, privacy, evaluation, stop, and non-authority.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml#port:instruction-envelope,
+        ]
+      failurePolicy: hold
+    - id: settle-instruction-envelope
+      responsibility: Emit an eligible, incomplete, incompatible, superseded, or held reference-only envelope.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml#port:instruction-envelope,
+        ]
+      failurePolicy: hold
+  edges:
+    - { from: bind-instruction-demand, to: select-instruction-methods }
+    - { from: select-instruction-methods, to: validate-instruction-envelope }
+    - { from: validate-instruction-envelope, to: settle-instruction-envelope }
+  checkpointStageIds: [select-instruction-methods]
+  maxIterations: 2
+  recoveryPolicy: revise_once_only_for_changed_external_validation_fingerprint
+
+gateBindings:
+  - id: prompt-envelope-completeness-after-validation
+    gateRef: artifacts/gates/execution-preparation/prompt-envelope-completeness/gate.json
+    stageId: validate-instruction-envelope
+    timing: after
+    subjectRef: artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml#port:instruction-envelope
+
+completion:
+  requiredOutputPortRefs:
+    [
+      artifacts/agent-loop/execution-preparation/prompt-assistance/loop.yaml#port:instruction-envelope,
+    ]
+  settlementPolicy: preserve_method_activation_rejection_limitation_and_downstream_handoff_without_prompt_materialization
+  unresolvedPolicy: emit_report_only_gap
+
+guardrails:
+  - no_package_semantic_owner
+  - no_prompt_body_message_transcript_private_reasoning_secret_or_runtime_handle
+  - no_mode_model_tool_or_effect_selection_authority
+  - no_unbounded_method_composition_search_or_revision
+  - no_instruction_layer_authority_widening

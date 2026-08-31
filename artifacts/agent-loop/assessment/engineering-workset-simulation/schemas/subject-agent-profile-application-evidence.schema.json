@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "subject-agent-profile-application-evidence.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "applicationId",
+    "actorRef",
+    "roleId",
+    "profileRef",
+    "responsibilityClass",
+    "agentArchitectureRef",
+    "runtimeOperationRef",
+    "runtimeOperationDigest",
+    "actorClass",
+    "profileApplied",
+    "benchmarkVerifier",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": {"const": "subject-agent-profile-application-evidence/v1"},
+    "schemaVersion": {"const": 1},
+    "applicationId": {"type": "string", "minLength": 1},
+    "actorRef": {"type": "string", "pattern": "^subject-agent:"},
+    "roleId": {"type": "string", "minLength": 1},
+    "profileRef": {"type": "string", "pattern": "^artifacts/agents/"},
+    "responsibilityClass": {"type": "string", "minLength": 1},
+    "agentArchitectureRef": {"type": "string", "pattern": "^artifacts/agents/"},
+    "runtimeOperationRef": {"type": "string", "pattern": "^agent-runtime:"},
+    "runtimeOperationDigest": {"$ref": "#/$defs/digest"},
+    "actorClass": {"const": "subject_agent"},
+    "profileApplied": {"const": true},
+    "benchmarkVerifier": {"const": false},
+    "authorityEffect": {"const": "none"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+  }
+}

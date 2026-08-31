@@ -1,4 +1,0 @@
-interface:
-  display_name: "Skill Extraction"
-  short_description: "Extract reusable skills consistently"
-  default_prompt: "Use $skill-extraction to turn repeated loop behavior into a concise, validated skill."

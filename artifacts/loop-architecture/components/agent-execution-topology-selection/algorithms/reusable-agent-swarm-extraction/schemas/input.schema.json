@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/algorithms/reusable-agent-swarm-extraction/input.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestRevision",
+    "selectedMode",
+    "workflowPatternId",
+    "requiredResponsibilityClasses",
+    "observedSignals",
+    "constraints",
+    "artifacts"
+  ],
+  "properties": {
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "selectedMode": { "enum": ["single_task", "loop", "orchestration"] },
+    "workflowPatternId": { "type": "string", "minLength": 1 },
+    "requiredResponsibilityClasses": { "$ref": "#/$defs/requiredStrings" },
+    "observedSignals": { "$ref": "#/$defs/strings" },
+    "constraints": { "$ref": "#/$defs/strings" },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "artifactRef",
+          "availability",
+          "qualification",
+          "qualificationEvidenceRefs",
+          "swarm",
+          "architecture"
+        ],
+        "properties": {
+          "artifactRef": { "type": "string", "minLength": 1 },
+          "availability": { "enum": ["available", "unavailable", "unknown"] },
+          "qualification": { "enum": ["qualified", "unqualified", "unknown"] },
+          "qualificationEvidenceRefs": { "$ref": "#/$defs/strings" },
+          "swarm": { "$ref": "#/$defs/swarm" },
+          "architecture": { "$ref": "#/$defs/architecture" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "strings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "requiredStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "swarm": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id",
+        "status",
+        "agentArchitectureRef",
+        "coordinator",
+        "memberPolicy",
+        "topologyCompatibility"
+      ],
+      "properties": {
+        "kind": { "enum": ["agent-swarm/v1", "agent-swarm/v2", "agent-swarm/v3"] },
+        "id": { "type": "string", "minLength": 1 },
+        "status": { "type": "string", "minLength": 1 },
+        "agentArchitectureRef": { "type": "string", "minLength": 1 },
+        "coordinator": {
+          "type": "object",
+          "required": ["roleId"],
+          "properties": { "roleId": { "type": "string", "minLength": 1 } }
+        },
+        "memberPolicy": {
+          "type": "object",
+          "required": ["eligibleRoleIds"],
+          "properties": { "eligibleRoleIds": { "$ref": "#/$defs/requiredStrings" } }
+        },
+        "topologyCompatibility": {
+          "type": "object",
+          "required": [
+            "compatibleModes",
+            "workflowPatternBindings",
+            "responsibilityClasses",
+            "requiredSignals",
+            "disqualifiers",
+            "structuralCost"
+          ],
+          "properties": {
+            "compatibleModes": { "$ref": "#/$defs/requiredStrings" },
+            "workflowPatternBindings": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["patternId", "compatibleModes", "coordinationPolicyRef", "agreementPolicy"],
+                "properties": {
+                  "patternId": { "type": "string", "minLength": 1 },
+                  "compatibleModes": { "$ref": "#/$defs/requiredStrings" },
+                  "coordinationPolicyRef": { "type": "string", "minLength": 1 },
+                  "agreementPolicy": { "$ref": "#/$defs/agreementPolicy" }
+                }
+              }
+            },
+            "responsibilityClasses": { "$ref": "#/$defs/requiredStrings" },
+            "requiredSignals": { "$ref": "#/$defs/strings" },
+            "disqualifiers": { "$ref": "#/$defs/strings" },
+            "structuralCost": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "architecture": {
+      "type": "object",
+      "required": ["artifactRef", "primaryPattern", "nestedPatterns", "roleBindings", "selection"],
+      "properties": {
+        "artifactRef": { "type": "string", "minLength": 1 },
+        "primaryPattern": { "type": "string", "minLength": 1 },
+        "nestedPatterns": { "$ref": "#/$defs/strings" },
+        "roleBindings": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "responsibilityClass"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "responsibilityClass": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "selection": {
+          "type": "object",
+          "required": ["requiredSignals", "disqualifiers"],
+          "properties": {
+            "requiredSignals": { "$ref": "#/$defs/strings" },
+            "disqualifiers": { "$ref": "#/$defs/strings" }
+          }
+        }
+      }
+    },
+    "agreementPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mechanism", "participantRoleIds", "requiredRoleIds", "decisionOwnerRoleId", "minimumApprovals", "vetoRoleIds", "abstentionPolicy", "evidenceRequired", "dissentDisposition", "timeoutDisposition"],
+      "properties": {
+        "mechanism": { "enum": ["not_required", "all_required", "quorum_with_veto", "consent_no_material_objection", "evidence_adjudication", "owner_decides_after_advice", "negotiated_revision", "human_mediation"] },
+        "participantRoleIds": { "$ref": "#/$defs/requiredStrings" },
+        "requiredRoleIds": { "$ref": "#/$defs/requiredStrings" },
+        "decisionOwnerRoleId": { "type": ["string", "null"], "minLength": 1 },
+        "minimumApprovals": { "type": "integer", "minimum": 0 },
+        "vetoRoleIds": { "$ref": "#/$defs/strings" },
+        "abstentionPolicy": { "enum": ["exclude", "count_as_not_approved", "hold_required"] },
+        "evidenceRequired": { "type": "boolean" },
+        "dissentDisposition": { "enum": ["preserve", "route_to_independent_review"] },
+        "timeoutDisposition": { "enum": ["hold", "replan", "route_to_hitl"] }
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "kind": "gate-definition/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "gate:contract_completeness",
+  "subjectClass": "candidate_validation_entry",
+  "evaluatorRef": "evaluator:contract-completeness/v1",
+  "policyRef": "policy:vocabulary-schema-example-failure-checker/v1",
+  "normalizedStates": [
+    "unresolved",
+    "open",
+    "closed",
+    "held",
+    "routed_to_hitl",
+    "expired",
+    "unavailable",
+    "not_applicable"
+  ],
+  "lifetime": "candidate_digest",
+  "failurePolicy": "closed",
+  "exceptionPolicyRef": "exception-policy:typed-missing-contract/v1",
+  "requiredAuthorityClass": "authority:none",
+  "invalidationTriggers": ["candidate_change", "schema_change", "checker_change"]
+}

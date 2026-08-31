@@ -8,8 +8,8 @@ selected into bounded context packets for `artifacts/agent-loop/**` and
 
 This directory stores curated content. Provider-neutral meanings, query/context
 records, optimistic change sets, and publication boundaries remain in
-[Knowledge Governance](../loop-architecture/core/knowledge-governance.md) and
-the [Knowledge Context Contract](../loop-architecture/package/knowledge-context-contract/README.md).
+[Knowledge Governance](governance/knowledge-governance.md) and
+the [Knowledge Context Contract](../agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md).
 Project- or work-item-specific research can remain in
 [`docs/reference/**`](../../docs/reference/README.md) and relate to a stable
 knowledge ID here.
@@ -22,6 +22,7 @@ artifacts/knowledge/
   index.md
   ai/            reusable LLM, retrieval, evaluation, and AI-system knowledge
   governance/    repository policy and assurance workflow
+    vocabularies/ machine-readable projections governed by Knowledge pages
   architecture/  quality attributes, tradeoffs, and decision practice
   domain/        reusable domain-modeling theory and applicability notes
   operations/    knowledge acquisition, validation, and publication patterns
@@ -36,8 +37,10 @@ artifacts/knowledge/
 | architecture review, quality attribute, tradeoff, emergent value                                          | `knowledge:architecture:characteristics-tradeoffs`                                | ADR practice and a domain page                                                                      |
 | engineering rubric, follow-up-loop eligibility, component or agent reuse                                  | `knowledge:architecture:engineering-decision-rubrics-reuse`                       | characteristics, routing, composition, extraction, and prompt guidance                              |
 | bounded work-result evaluation, reusable-artifact adoption, claim-method selection, evaluator calibration | `knowledge:architecture:engineering-work-reusable-artifact-evaluation`            | engineering rubric, artifact discovery, interoperability, observability, RSI, and accepted outcomes |
+| reward engine, protected eligibility, multi-reward, model-judge calibration, reward hacking               | `knowledge:source:reward-gated-artifact-improvement-evaluation`                   | engineering evaluation, Workset framework evidence, holdouts, and independent assurance             |
 | multi-objective optimization, value composition, Pareto, causal/tail evidence                             | `knowledge:architecture:multi-objective-engineering-optimization`                 | characteristics, observability, workflow patterns, configuration, and HITL                          |
 | personalized rubric, preference evidence, opposing traits, robust ranking, scope/purpose/impact           | `knowledge:architecture:personalized-rubric-preference-evidence`                  | multi-objective optimization, engineering rubric, HITL, privacy, and competence                     |
+| prompt-to-artifact realizability, engineering context, runtime adapter, migration compatibility           | `knowledge:architecture:prompt-driven-loop-architecture-realizability`            | engineering evaluation, prompt design, routing, runtime preparation, and interoperability           |
 | contextual domain/time/environment/culture facets, Markdown projection profiles, repository bias          | `knowledge:governance:contextual-knowledge-bias-control`                          | progressive acquisition, projection/context, repository policy, and retrieval evaluation            |
 | decision rationale, alternatives, consequences, supersession                                              | `knowledge:architecture:decision-records`                                         | characteristic tradeoff page                                                                        |
 | DDD, Core Domain, value proposition, Domain Vision Statement                                              | `knowledge:domain:ddd-strategic-design`                                           | repository boundary and owner documents                                                             |

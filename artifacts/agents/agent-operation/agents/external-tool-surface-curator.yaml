@@ -21,8 +21,8 @@ role:
     - selected adapter or operation-binding refs, freshness, gaps, conflicts and invalidation triggers
   skills:
     - ../skill/external-tool-surface-management/SKILL.md
-    - ../../../loop-architecture/package/tool-adapter-contract/README.md
-    - ../../../loop-architecture/package/prompt-engineering-contract/README.md
+    - ../../../agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md
+    - ../../../agent-loop/execution-preparation/prompt-assistance/README.md
     - ../../../knowledge/ai/prompt-design-and-quality-engineering.md
   stop_conditions:
     - consumer-side use and product implementation are not distinguished

@@ -1,0 +1,248 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/output.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "propagationId",
+    "status",
+    "previousRevision",
+    "successorRevision",
+    "affectedComponentIds",
+    "resumeComponentId",
+    "selectedPath",
+    "successorCandidate",
+    "impactAssessment",
+    "nextOperation",
+    "requiredReceiptKinds",
+    "satisfiedReceiptKinds",
+    "reasonCodes",
+    "evidenceRefs",
+    "rubricRef",
+    "rubricStage",
+    "authorityEffect",
+    "runtimeEffect"
+  ],
+  "properties": {
+    "kind": { "const": "work-change-propagation-decision/v1" },
+    "propagationId": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "status": {
+      "enum": [
+        "no_change",
+        "hold",
+        "awaiting_structure_resolution",
+        "ready_for_runtime",
+        "awaiting_application",
+        "awaiting_verification",
+        "awaiting_outcome_join",
+        "complete"
+      ]
+    },
+    "previousRevision": { "$ref": "#/$defs/ref" },
+    "successorRevision": { "$ref": "#/$defs/ref" },
+    "affectedComponentIds": { "$ref": "#/$defs/refs" },
+    "resumeComponentId": { "type": ["string", "null"] },
+    "selectedPath": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "boundaryKind",
+        "controlSurface",
+        "controlRef",
+        "runtimeOwnerRef",
+        "humanDecisionRef"
+      ],
+      "properties": {
+        "boundaryKind": { "enum": ["direct", "structured", "hitl"] },
+        "controlSurface": {
+          "enum": ["component_successor", "coordination_plan", "workflow_ready_frontier"]
+        },
+        "controlRef": { "type": ["string", "null"] },
+        "runtimeOwnerRef": { "type": ["string", "null"] },
+        "humanDecisionRef": { "type": ["string", "null"] }
+      }
+    },
+    "successorCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "candidateRef", "reallocationRef", "structureRevision"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/ref" },
+        "candidateRef": { "type": ["string", "null"] },
+        "reallocationRef": { "type": ["string", "null"] },
+        "structureRevision": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "impactAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "propagatedWorkRef",
+        "propagatedWorkRevision",
+        "currentWorkRevision",
+        "affectedWorkItemRefs",
+        "unaffectedWorkItemRefs",
+        "impactDimensions",
+        "workItemDecisions",
+        "structureAssessment",
+        "directlyAffectedComponentIds",
+        "relationEvidenceRefs"
+      ],
+      "properties": {
+        "propagatedWorkRef": { "$ref": "#/$defs/ref" },
+        "propagatedWorkRevision": { "$ref": "#/$defs/ref" },
+        "currentWorkRevision": { "$ref": "#/$defs/ref" },
+        "affectedWorkItemRefs": { "$ref": "#/$defs/refs" },
+        "unaffectedWorkItemRefs": { "$ref": "#/$defs/refs" },
+        "impactDimensions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/impactDimension" }
+        },
+        "workItemDecisions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "workItemRef",
+              "currentRevision",
+              "currentState",
+              "componentIds",
+              "affected",
+              "impactDimensions",
+              "relations",
+              "invalidatedEvidenceRefs",
+              "currentStructureRefs",
+              "disposition"
+            ],
+            "properties": {
+              "workItemRef": { "$ref": "#/$defs/ref" },
+              "currentRevision": { "$ref": "#/$defs/ref" },
+              "currentState": { "$ref": "#/$defs/ref" },
+              "componentIds": { "$ref": "#/$defs/nonEmptyRefs" },
+              "affected": { "type": "boolean" },
+              "impactDimensions": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": { "$ref": "#/$defs/impactDimension" }
+              },
+              "relations": { "type": "array", "items": { "type": "object" } },
+              "invalidatedEvidenceRefs": { "$ref": "#/$defs/refs" },
+              "currentStructureRefs": { "$ref": "#/$defs/refs" },
+              "disposition": {
+                "enum": [
+                  "continue",
+                  "rebind_context",
+                  "replan",
+                  "require_admission",
+                  "revalidate",
+                  "supersede",
+                  "hold"
+                ]
+              }
+            }
+          }
+        },
+        "structureAssessment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "required",
+            "state",
+            "previousRevision",
+            "currentRevision",
+            "affectedWorkItemRefs",
+            "resolvedCurrentRefs",
+            "missingBindingWorkItemRefs"
+          ],
+          "properties": {
+            "required": { "type": "boolean" },
+            "state": { "enum": ["unchanged", "changed", "unknown"] },
+            "previousRevision": { "$ref": "#/$defs/ref" },
+            "currentRevision": { "$ref": "#/$defs/ref" },
+            "affectedWorkItemRefs": { "$ref": "#/$defs/refs" },
+            "resolvedCurrentRefs": { "$ref": "#/$defs/refs" },
+            "missingBindingWorkItemRefs": { "$ref": "#/$defs/refs" }
+          }
+        },
+        "directlyAffectedComponentIds": { "$ref": "#/$defs/refs" },
+        "relationEvidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "nextOperation": { "type": ["object", "null"] },
+    "requiredReceiptKinds": {
+      "type": "array",
+      "minItems": 4,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/receiptKind" }
+    },
+    "satisfiedReceiptKinds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/receiptKind" }
+    },
+    "reasonCodes": { "$ref": "#/$defs/refs" },
+    "evidenceRefs": { "$ref": "#/$defs/refs" },
+    "rubricRef": {
+      "const": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/evaluation/rubric.json"
+    },
+    "rubricStage": {
+      "enum": [
+        "impact_assessment",
+        "blocked_evidence_review",
+        "structure_resolution",
+        "owner_acceptance",
+        "application",
+        "verification",
+        "accepted_outcome_join",
+        "post_application_observation"
+      ]
+    },
+    "authorityEffect": { "const": "none" },
+    "runtimeEffect": { "const": "none" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "impactDimension": {
+      "enum": [
+        "objective",
+        "outcome",
+        "requirement",
+        "concern",
+        "bounded_context",
+        "responsibility",
+        "dependency",
+        "contract",
+        "capability",
+        "effect",
+        "acceptance",
+        "structure",
+        "lifecycle_state",
+        "evidence"
+      ]
+    },
+    "receiptKind": {
+      "enum": [
+        "structure_resolution",
+        "owner_acceptance",
+        "application",
+        "verification",
+        "accepted_outcome_join"
+      ]
+    }
+  }
+}

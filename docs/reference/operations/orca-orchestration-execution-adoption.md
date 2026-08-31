@@ -58,16 +58,16 @@ not an accepted assignment, and a Codex subagent result is not an Orca
 
 ## Sources And Provenance
 
-| Source ID                     | Authority        | Locator                                                                                                                            | Revision/observation                    | Supports                                                             | Limitations                                     |
-| ----------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------- |
-| `source:loop-contracts`       | owner-contract   | `artifacts/loop-architecture/**`                                                                                                   | current candidate base                  | graph, authority and evidence boundaries                             | report-only; no live provider truth             |
-| `source:phase-candidate`      | owner-contract   | [Loop Phase Workflow Candidate](../../../artifacts/loop-architecture/package/loop-phase-workflow-candidate.md)                     | v2                                      | execution surface, dispatch plan, provenance and output requirements | no concrete provider resources                  |
-| `source:execution-provenance` | owner-contract   | [Execution Provenance Governance](../../../artifacts/loop-architecture/core/execution-provenance-governance.md)                    | current candidate base                  | Task/Dispatch and worker lifecycle evidence                          | cannot authenticate provider claims             |
-| `source:admission-contract`   | owner-contract   | [Instruction Execution Admission](../../../artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md) | v2                                      | six-stage capability probe and pre/post admission boundary           | report-only                                     |
-| `source:runtime-convergence`  | owner-contract   | [Runtime Operation Convergence](../../../artifacts/loop-architecture/package/runtime-operation-convergence-contract.md)            | v2                                      | Dispatch, terminal and resource convergence                          | post-execution evidence only                    |
-| `source:orca-guides`          | primary-external | installed version-matched `orca-cli` and `orchestration` guides                                                                    | Orca app `1.4.185`, observed 2026-08-20 | exact public CLI schema and lifecycle procedure                      | mutable local observation; no project authority |
-| `source:openai-multi-agent`   | primary-external | [OpenAI multi-agent guidance](https://developers.openai.com/api/docs/guides/responses-multi-agent)                                 | observed 2026-08-20                     | fit and limits of model-directed subagents                           | provider-specific and changeable                |
-| `source:tool-governance`      | owner-document   | [Tool Integration Governance](../../../artifacts/loop-architecture/core/tool-integration-governance.md)                            | current candidate base                  | common/adapter/owner-guide/effect separation                         | provider-neutral                                |
+| Source ID                     | Authority        | Locator                                                                                                                            | Revision/observation                    | Supports                                                   | Limitations                                     |
+| ----------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------- |
+| `source:loop-contracts`       | owner-contract   | `artifacts/loop-architecture/**`                                                                                                   | current candidate base                  | graph, authority and evidence boundaries                   | report-only; no live provider truth             |
+| `source:phase-candidate`      | owner-contract   | [Phase Workflow Composition Contract](../../../artifacts/workflows/spec/phase-workflow-composition/contract.md)  | v1                                      | ref-based phase Workflow composition and owner boundaries  | no concrete provider resources                  |
+| `source:execution-provenance` | owner-contract   | [Execution Provenance Governance](../../../artifacts/agent-loop/observation/execution-supervision/execution-provenance-governance.md)                    | current candidate base                  | Task/Dispatch and worker lifecycle evidence                | cannot authenticate provider claims             |
+| `source:admission-contract`   | owner-contract   | [Instruction Execution Admission](../../../artifacts/agent-loop/assessment/engineering-gate/instruction-execution-admission/contract.md) | v2                                      | six-stage capability probe and pre/post admission boundary | report-only                                     |
+| `source:runtime-convergence`  | owner-contract   | [Runtime Operation Convergence](../../../artifacts/agent-loop/observation/post-completion-reconciliation/runtime-operation-convergence-contract.md)            | v2                                      | Dispatch, terminal and resource convergence                | post-execution evidence only                    |
+| `source:orca-guides`          | primary-external | installed version-matched `orca-cli` and `orchestration` guides                                                                    | Orca app `1.4.185`, observed 2026-08-20 | exact public CLI schema and lifecycle procedure            | mutable local observation; no project authority |
+| `source:openai-multi-agent`   | primary-external | [OpenAI multi-agent guidance](https://developers.openai.com/api/docs/guides/responses-multi-agent)                                 | observed 2026-08-20                     | fit and limits of model-directed subagents                 | provider-specific and changeable                |
+| `source:tool-governance`      | owner-document   | [Tool Capability Resolution Governance](../../../artifacts/agent-loop/execution-preparation/tool-capability-resolution/governance.md) | current candidate base                  | common/adapter/owner-guide/effect separation               | provider-neutral                                |
 
 ## Required Input
 
@@ -84,7 +84,7 @@ Before materialization, freeze:
    transport and worker-side acknowledgement requirements.
 
 The execution candidate should compose the existing
-`loop-phase-workflow-candidate`, bounded-lane plan,
+`phase-workflow-composition/v1`, bounded-lane plan,
 `instruction-execution-admission/v2`, execution provenance and runtime
 convergence contracts. Do not create a second generic DAG schema when those
 contracts already describe the required facts.
@@ -244,9 +244,9 @@ activation authority.
 - `knowledge:operation:event-driven-orchestration-runtime`
 - `knowledge:operation:bounded-parallel-lane-planning`
 - `knowledge:operation:tool-adapter-qualification`
-- [Execution Provenance Governance](../../../artifacts/loop-architecture/core/execution-provenance-governance.md)
-- [Instruction Execution Admission](../../../artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md)
-- [Runtime Operation Convergence](../../../artifacts/loop-architecture/package/runtime-operation-convergence-contract.md)
+- [Execution Provenance Governance](../../../artifacts/agent-loop/observation/execution-supervision/execution-provenance-governance.md)
+- [Instruction Execution Admission](../../../artifacts/agent-loop/assessment/engineering-gate/instruction-execution-admission/contract.md)
+- [Runtime Operation Convergence](../../../artifacts/agent-loop/observation/post-completion-reconciliation/runtime-operation-convergence-contract.md)
 
 ## Retrieval Cues
 

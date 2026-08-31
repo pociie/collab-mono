@@ -1,0 +1,430 @@
+{
+  "kind": "workflow-composition/v2",
+  "schemaVersion": 2,
+  "workflowId": "workflow:engineering-evaluation:reward-guided-artifact-improvement-round",
+  "revision": "v1-report-only",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "domain": "engineering-evaluation",
+  "purpose": "Operate one memory-bound Workset simulation, assess one exact reusable Artifact or Loop Architecture subject, reduce its protected reward, and derive one bounded native-owner improvement decision without giving the provider, reward, Workflow, Architecture, or Swarm source-effect authority.",
+  "requirementRefs": [
+    "artifacts/agent-loop/execution-preparation/working-memory/requirements/working-memory.requirement.json",
+    "artifacts/agent-loop/assessment/engineering-workset-simulation/requirements/operate-engineering-workset-simulation.requirement.json",
+    "artifacts/agent-loop/assessment/engineering-evaluation/requirements/assess-simulation-evidence.requirement.json",
+    "artifacts/agent-loop/assessment/engineering-evaluation/requirements/reduce-artifact-improvement-reward.requirement.json",
+    "artifacts/agent-loop/improvement/engineering-optimization/requirements/propose-evaluation-guided-improvement.requirement.json"
+  ],
+  "componentCompositionRefs": [
+    "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json"
+  ],
+  "executionTopologyBindings": [
+    {
+      "id": "workset-simulation-controller-topology",
+      "nodeId": "workset-simulation",
+      "bindingScope": "loop_operation",
+      "componentCompositionRef": "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json",
+      "eligibleTopologies": [
+        {
+          "workflowPatternRef": "artifacts/loop-architecture/components/agentic-architecture/patterns/supervisor/workflow-pattern.json",
+          "workflowPatternId": "supervisor",
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/adaptive-supervision/coordination-policy.json",
+          "agentArchitectureRef": "artifacts/agents/evidence-governance/architectures/engineering-workset-structure-intervention.supervisor.json",
+          "topologyRequirement": "architecture_only",
+          "agentSwarmRef": null
+        }
+      ],
+      "requiredComponentOutputIds": [
+        "route-decision",
+        "mode-reasoning-control-decision",
+        "artifact-reuse-plan",
+        "dynamic-artifact-composition-plan",
+        "topology-requirement-decision",
+        "reusable-agent-swarm-candidates",
+        "selected-workflow-pattern",
+        "agentic-architecture-decision",
+        "topology-selection-decision",
+        "subject-operation-scope-binding",
+        "selected-agent-architecture",
+        "selected-agent-swarm",
+        "coordination-result",
+        "coordination-plan",
+        "swarm-agreement-decision",
+        "role-context-projection",
+        "workflow-orchestration-decision",
+        "execution-structure-admission-decision",
+        "reassessment-decision",
+        "topology-transition-decision",
+        "execution-shape-transition-decision"
+      ],
+      "activationPolicy": "select_qualified_compatible_topology_before_node_activation",
+      "closureRequirement": "exact_topology_binding_and_coordination_closed",
+      "failurePolicy": "hold"
+    },
+    {
+      "id": "evaluation-generator-validator-topology",
+      "nodeId": "engineering-evaluation",
+      "bindingScope": "loop_operation",
+      "componentCompositionRef": "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json",
+      "eligibleTopologies": [
+        {
+          "workflowPatternRef": "artifacts/loop-architecture/components/agentic-architecture/patterns/generator-validator/workflow-pattern.json",
+          "workflowPatternId": "generator_validator",
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/bounded-revision/coordination-policy.json",
+          "agentArchitectureRef": "artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json",
+          "topologyRequirement": "architecture_and_swarm",
+          "agentSwarmRef": "artifacts/agent-swarms/requirement-realization/functional-requirement-realization/swarm.json"
+        }
+      ],
+      "requiredComponentOutputIds": [
+        "route-decision",
+        "mode-reasoning-control-decision",
+        "artifact-reuse-plan",
+        "dynamic-artifact-composition-plan",
+        "topology-requirement-decision",
+        "reusable-agent-swarm-candidates",
+        "selected-workflow-pattern",
+        "agentic-architecture-decision",
+        "topology-selection-decision",
+        "subject-operation-scope-binding",
+        "selected-agent-architecture",
+        "selected-agent-swarm",
+        "coordination-result",
+        "coordination-plan",
+        "swarm-agreement-decision",
+        "role-context-projection",
+        "workflow-orchestration-decision",
+        "execution-structure-admission-decision",
+        "reassessment-decision",
+        "topology-transition-decision",
+        "execution-shape-transition-decision"
+      ],
+      "activationPolicy": "select_qualified_compatible_topology_before_node_activation",
+      "closureRequirement": "exact_topology_binding_and_coordination_closed",
+      "failurePolicy": "hold"
+    },
+    {
+      "id": "reward-generator-validator-topology",
+      "nodeId": "reward-evaluation",
+      "bindingScope": "loop_operation",
+      "componentCompositionRef": "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json",
+      "eligibleTopologies": [
+        {
+          "workflowPatternRef": "artifacts/loop-architecture/components/agentic-architecture/patterns/generator-validator/workflow-pattern.json",
+          "workflowPatternId": "generator_validator",
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/bounded-revision/coordination-policy.json",
+          "agentArchitectureRef": "artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json",
+          "topologyRequirement": "architecture_and_swarm",
+          "agentSwarmRef": "artifacts/agent-swarms/requirement-realization/functional-requirement-realization/swarm.json"
+        }
+      ],
+      "requiredComponentOutputIds": [
+        "route-decision",
+        "mode-reasoning-control-decision",
+        "artifact-reuse-plan",
+        "dynamic-artifact-composition-plan",
+        "topology-requirement-decision",
+        "reusable-agent-swarm-candidates",
+        "selected-workflow-pattern",
+        "agentic-architecture-decision",
+        "topology-selection-decision",
+        "subject-operation-scope-binding",
+        "selected-agent-architecture",
+        "selected-agent-swarm",
+        "coordination-result",
+        "coordination-plan",
+        "swarm-agreement-decision",
+        "role-context-projection",
+        "workflow-orchestration-decision",
+        "execution-structure-admission-decision",
+        "reassessment-decision",
+        "topology-transition-decision",
+        "execution-shape-transition-decision"
+      ],
+      "activationPolicy": "select_qualified_compatible_topology_before_node_activation",
+      "closureRequirement": "exact_topology_binding_and_coordination_closed",
+      "failurePolicy": "hold"
+    },
+    {
+      "id": "improvement-generator-validator-topology",
+      "nodeId": "evaluation-guided-improvement",
+      "bindingScope": "loop_operation",
+      "componentCompositionRef": "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json",
+      "eligibleTopologies": [
+        {
+          "workflowPatternRef": "artifacts/loop-architecture/components/agentic-architecture/patterns/generator-validator/workflow-pattern.json",
+          "workflowPatternId": "generator_validator",
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/bounded-revision/coordination-policy.json",
+          "agentArchitectureRef": "artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json",
+          "topologyRequirement": "architecture_and_swarm",
+          "agentSwarmRef": "artifacts/agent-swarms/requirement-realization/functional-requirement-realization/swarm.json"
+        }
+      ],
+      "requiredComponentOutputIds": [
+        "route-decision",
+        "mode-reasoning-control-decision",
+        "artifact-reuse-plan",
+        "dynamic-artifact-composition-plan",
+        "topology-requirement-decision",
+        "reusable-agent-swarm-candidates",
+        "selected-workflow-pattern",
+        "agentic-architecture-decision",
+        "topology-selection-decision",
+        "subject-operation-scope-binding",
+        "selected-agent-architecture",
+        "selected-agent-swarm",
+        "coordination-result",
+        "coordination-plan",
+        "swarm-agreement-decision",
+        "role-context-projection",
+        "workflow-orchestration-decision",
+        "execution-structure-admission-decision",
+        "reassessment-decision",
+        "topology-transition-decision",
+        "execution-shape-transition-decision"
+      ],
+      "activationPolicy": "select_qualified_compatible_topology_before_node_activation",
+      "closureRequirement": "exact_topology_binding_and_coordination_closed",
+      "failurePolicy": "hold"
+    }
+  ],
+  "workflowInputs": [
+    {"id": "context-projection", "payloadKind": "context-projection/v2", "privacy": "runtime_private"},
+    {"id": "simulation-request", "payloadKind": "engineering-workset-simulation-request/v1", "privacy": "runtime_private"},
+    {"id": "subject-topology-operation-receipt", "payloadKind": "subject-topology-operation-receipt/v2", "privacy": "metadata_only"},
+    {"id": "evaluation-subject", "payloadKind": "engineering-evaluation-subject/v1", "privacy": "metadata_only"},
+    {"id": "reward-assessment", "payloadKind": "artifact-improvement-reward-assessment/v1", "privacy": "metadata_only"},
+    {"id": "improvement-round", "payloadKind": "evaluation-guided-improvement-round/v1", "privacy": "metadata_only"}
+  ],
+  "loopNodes": [
+    {
+      "id": "working-memory",
+      "loopRef": "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml",
+      "requirementRefs": ["artifacts/agent-loop/execution-preparation/working-memory/requirements/working-memory.requirement.json"],
+      "inputPortRefs": ["artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:context-projection"],
+      "outputPortRefs": ["artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding"]
+    },
+    {
+      "id": "workset-simulation",
+      "loopRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml",
+      "requirementRefs": ["artifacts/agent-loop/assessment/engineering-workset-simulation/requirements/operate-engineering-workset-simulation.requirement.json"],
+      "inputPortRefs": [
+        "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-request",
+        "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:working-memory-binding",
+        "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:subject-topology-operation-receipt"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:quality-intervention-decision",
+        "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:subject-topology-operation-observation",
+        "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-evidence"
+      ]
+    },
+    {
+      "id": "engineering-evaluation",
+      "loopRef": "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml",
+      "requirementRefs": ["artifacts/agent-loop/assessment/engineering-evaluation/requirements/assess-simulation-evidence.requirement.json"],
+      "inputPortRefs": [
+        "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-subject",
+        "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:simulation-evidence"
+      ],
+      "outputPortRefs": ["artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-report"]
+    },
+    {
+      "id": "reward-evaluation",
+      "loopRef": "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml",
+      "requirementRefs": ["artifacts/agent-loop/assessment/engineering-evaluation/requirements/reduce-artifact-improvement-reward.requirement.json"],
+      "inputPortRefs": [
+        "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml#port:simulation-evidence",
+        "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml#port:reward-assessment"
+      ],
+      "outputPortRefs": ["artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml#port:reward-decision"]
+    },
+    {
+      "id": "evaluation-guided-improvement",
+      "loopRef": "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml",
+      "requirementRefs": ["artifacts/agent-loop/improvement/engineering-optimization/requirements/propose-evaluation-guided-improvement.requirement.json"],
+      "inputPortRefs": [
+        "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:evaluation-report",
+        "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:reward-decision",
+        "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:improvement-round"
+      ],
+      "outputPortRefs": ["artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:improvement-decision"]
+    }
+  ],
+  "inputBindings": [
+    {
+      "id": "context-to-working-memory",
+      "workflowInputId": "context-projection",
+      "toNodeId": "working-memory",
+      "toPortRef": "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:context-projection"
+    },
+    {
+      "id": "request-to-simulation",
+      "workflowInputId": "simulation-request",
+      "toNodeId": "workset-simulation",
+      "toPortRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-request"
+    },
+    {
+      "id": "subject-operation-receipt-to-simulation",
+      "workflowInputId": "subject-topology-operation-receipt",
+      "toNodeId": "workset-simulation",
+      "toPortRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:subject-topology-operation-receipt"
+    },
+    {
+      "id": "subject-to-evaluation",
+      "workflowInputId": "evaluation-subject",
+      "toNodeId": "engineering-evaluation",
+      "toPortRef": "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-subject"
+    },
+    {
+      "id": "assessment-to-reward",
+      "workflowInputId": "reward-assessment",
+      "toNodeId": "reward-evaluation",
+      "toPortRef": "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml#port:reward-assessment"
+    },
+    {
+      "id": "round-to-improvement",
+      "workflowInputId": "improvement-round",
+      "toNodeId": "evaluation-guided-improvement",
+      "toPortRef": "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:improvement-round"
+    }
+  ],
+  "entryNodeIds": ["working-memory"],
+  "terminalNodeIds": ["evaluation-guided-improvement"],
+  "edges": [
+    {
+      "id": "memory-binding-to-simulation",
+      "fromNodeId": "working-memory",
+      "fromPortRef": "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding",
+      "toNodeId": "workset-simulation",
+      "toPortRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:working-memory-binding",
+      "condition": "the exact objective namespace cursor checkpoints retention expiry invalidation and digest binding is present",
+      "gateRefs": ["artifacts/gates/execution-preparation/working-memory-boundary/gate.json"],
+      "failurePolicy": "hold"
+    },
+    {
+      "id": "simulation-to-evaluation",
+      "fromNodeId": "workset-simulation",
+      "fromPortRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-evidence",
+      "toNodeId": "engineering-evaluation",
+      "toPortRef": "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:simulation-evidence",
+      "condition": "the provider population Oracle trials privacy and every exact resource are terminally classified",
+      "gateRefs": ["artifacts/gates/requirement-realization/postcondition-settlement/gate.json"],
+      "failurePolicy": "hold"
+    },
+    {
+      "id": "simulation-to-reward",
+      "fromNodeId": "workset-simulation",
+      "fromPortRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:simulation-evidence",
+      "toNodeId": "reward-evaluation",
+      "toPortRef": "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml#port:simulation-evidence",
+      "condition": "the reward assessment can be joined to the exact settled simulation population and evidence digest",
+      "gateRefs": ["artifacts/gates/requirement-realization/postcondition-settlement/gate.json"],
+      "failurePolicy": "hold"
+    },
+    {
+      "id": "evaluation-to-improvement",
+      "fromNodeId": "engineering-evaluation",
+      "fromPortRef": "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-report",
+      "toNodeId": "evaluation-guided-improvement",
+      "toPortRef": "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:evaluation-report",
+      "condition": "the exact subject has a settled provider-neutral evaluation with typed owners limitations and disposition",
+      "gateRefs": ["artifacts/gates/requirement-realization/independent-review/gate.json"],
+      "failurePolicy": "hold"
+    },
+    {
+      "id": "reward-to-improvement",
+      "fromNodeId": "reward-evaluation",
+      "fromPortRef": "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml#port:reward-decision",
+      "toNodeId": "evaluation-guided-improvement",
+      "toPortRef": "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:reward-decision",
+      "condition": "the protected-gate-first reward decision is deterministic independently reviewed and report-only",
+      "gateRefs": ["artifacts/gates/requirement-realization/independent-review/gate.json"],
+      "failurePolicy": "hold"
+    }
+  ],
+  "joins": [
+    {
+      "id": "memory-and-simulation-request",
+      "nodeId": "workset-simulation",
+      "requiredEdgeIds": ["memory-binding-to-simulation"],
+      "requiredInputBindingIds": ["request-to-simulation", "subject-operation-receipt-to-simulation"],
+      "policy": "all_required",
+      "unresolvedPolicy": "emit_report_only_gap"
+    },
+    {
+      "id": "subject-and-simulation-evidence",
+      "nodeId": "engineering-evaluation",
+      "requiredEdgeIds": ["simulation-to-evaluation"],
+      "requiredInputBindingIds": ["subject-to-evaluation"],
+      "policy": "all_required",
+      "unresolvedPolicy": "emit_report_only_gap"
+    },
+    {
+      "id": "assessment-and-simulation-evidence",
+      "nodeId": "reward-evaluation",
+      "requiredEdgeIds": ["simulation-to-reward"],
+      "requiredInputBindingIds": ["assessment-to-reward"],
+      "policy": "all_required",
+      "unresolvedPolicy": "emit_report_only_gap"
+    },
+    {
+      "id": "evaluation-reward-and-round",
+      "nodeId": "evaluation-guided-improvement",
+      "requiredEdgeIds": ["evaluation-to-improvement", "reward-to-improvement"],
+      "requiredInputBindingIds": ["round-to-improvement"],
+      "policy": "all_required",
+      "unresolvedPolicy": "emit_report_only_gap"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "quality-intervention-decision",
+      "producerNodeId": "workset-simulation",
+      "portRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:quality-intervention-decision"
+    },
+    {
+      "id": "subject-topology-operation-observation",
+      "producerNodeId": "workset-simulation",
+      "portRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml#port:subject-topology-operation-observation"
+    },
+    {
+      "id": "evaluation-report",
+      "producerNodeId": "engineering-evaluation",
+      "portRef": "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml#port:evaluation-report"
+    },
+    {
+      "id": "reward-decision",
+      "producerNodeId": "reward-evaluation",
+      "portRef": "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml#port:reward-decision"
+    },
+    {
+      "id": "improvement-decision",
+      "producerNodeId": "evaluation-guided-improvement",
+      "portRef": "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml#port:improvement-decision"
+    }
+  ],
+  "convergence": {
+    "requiredNodeIds": ["working-memory", "workset-simulation", "engineering-evaluation", "reward-evaluation", "evaluation-guided-improvement"],
+    "requiredOutputIds": ["quality-intervention-decision", "subject-topology-operation-observation", "evaluation-report", "reward-decision", "improvement-decision"],
+    "terminalPolicy": "one round converges only after memory binding simulation settlement provider-neutral assessment protected reward reduction and bounded native-owner improvement decision; another round is a new invocation after material change",
+    "unresolvedPolicy": "emit_report_only_gap"
+  },
+  "guardrails": [
+    "no_runtime_state",
+    "no_implicit_authority",
+    "one_primary_loop_owner_per_requirement",
+    "no_package_semantic_owner",
+    "no_provider_as_artifact_or_loop_architecture_owner",
+    "no_controller_intervention_as_subject_operation_evidence",
+    "no_architecture_or_swarm_operation_without_native_subject_receipt",
+    "no_model_arm_before_observable_quality_intervention",
+    "no_architecture_or_swarm_operation_claim_without_digest_bound_evidence",
+    "no_reward_as_acceptance_promotion_or_effect",
+    "no_cycle_inside_workflow_composition",
+    "no_successor_round_without_material_change_and_new_memory_checkpoint",
+    "no_holdout_feedback_for_candidate_selection",
+    "no_product_agent_runtime_or_chat_gateway_dependency",
+    "no_prompt_transcript_hidden_verifier_private_reasoning_secret_credential_or_runtime_handle"
+  ]
+}

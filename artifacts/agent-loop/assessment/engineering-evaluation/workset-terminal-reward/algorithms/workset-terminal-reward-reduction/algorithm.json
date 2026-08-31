@@ -1,0 +1,66 @@
+{
+  "kind": "agent-loop-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "agent-loop-algorithm:workset-terminal-reward-reduction",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml",
+  "purpose": "Reduce one exact item-scoped settled Workset, current source-bound rubric and evaluator, final evaluation, Artifact lifecycle, dynamic composition, protected criteria, and active quality dimensions into one terminal report-only reward decision.",
+  "requirementRefs": [
+    "artifacts/agent-loop/assessment/engineering-evaluation/requirements/reduce-workset-terminal-reward.requirement.json"
+  ],
+  "mechanismClass": "protected_gate_first_conditional_multidimensional_reduction",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward/schemas/workset-terminal-reward-assessment.schema.json",
+  "outputKind": "workset-terminal-reward-decision/v1",
+  "invariants": [
+    "reward reduction occurs only after a final evaluation bound to the settled simulation digest",
+    "rubric and evaluator refs resolve to current repository source files whose exact digests match the assessment",
+    "one terminal assessment supplies a disposition only for its exact frozen population item",
+    "protected failures cannot be compensated by dimension or provider rewards",
+    "inactive Artifact lifecycle operations are explicit and excluded from numeric aggregation",
+    "required dynamic composition binds reusable and dynamic Artifacts to high-level Components with residual-gap lifecycle and outcome evidence",
+    "model-judge observations require accepted population-bound calibration",
+    "terminal reward never grants promotion or reopens the completed Workset"
+  ],
+  "decisionSteps": [
+    "validate closed profile and assessment identity, bindings, roles, freeze, settlement, and integrity",
+    "activate always, Artifact-operation, and dynamic-composition criteria from the frozen lifecycle record",
+    "validate operation coverage and required dynamic composition structure",
+    "reduce structural and protected failures before unresolved and qualifying states",
+    "admit model-judge observations only through accepted calibration",
+    "compute each active dimension and exclude not-applicable dimensions",
+    "derive primary and diagnostic rewards without scalar compensation",
+    "emit deterministic owner-routed findings and improvement targets with promotion disabled"
+  ],
+  "failureStates": [
+    "evaluation report does not bind the settled simulation",
+    "rubric or evaluator source binding is stale unresolved or outside the repository",
+    "one representative or sampled result is used as another population item's disposition",
+    "Artifact lifecycle applicability or operation evidence is incomplete",
+    "required dynamic composition lacks reusable or dynamic members, Component binding, residual gap, outcome, expiry, or fallback evidence",
+    "protected criterion fails or remains unresolved",
+    "required active dimension is unavailable or below threshold",
+    "model judge is uncalibrated",
+    "declared decision differs from deterministic reduction"
+  ],
+  "stopConditions": [
+    "passed after every protected gate and required active dimension passes",
+    "failed after complete below-threshold quality evidence",
+    "require context on unresolved required evidence",
+    "blocked on protected failure",
+    "always stop the current Workset after emitting the terminal decision"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward/algorithms/workset-terminal-reward-reduction/implementation.py",
+    "entrypoint": "evaluate",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward/algorithms/workset-terminal-reward-reduction/tests/test_implementation.py"
+    ]
+  },
+  "promotionBoundary": "The result is one Workset terminal evaluation. Artifact improvement and promotion require a separate candidate-bound holdout contract.",
+  "runtimeStateStored": false
+}

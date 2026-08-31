@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "requestRevision",
+    "selectedMode",
+    "targetScope",
+    "assessmentSha256",
+    "status",
+    "criterionAssessments",
+    "rubricAssessmentSummary",
+    "domainContext",
+    "workRequirements",
+    "patternCoverageDisposition",
+    "existingPatternRefs",
+    "candidateHypothesisRef",
+    "evidenceRefs",
+    "unknowns",
+    "conflicts",
+    "blockers",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": {"const": "work-pattern-context-decision/v1"},
+    "requestRevision": {"type": "string", "minLength": 1},
+    "selectedMode": {"enum": ["communication", "investigation", "single_task", "loop", "orchestration", "session_control"]},
+    "targetScope": {"enum": ["effective_primary", "segment"]},
+    "assessmentSha256": {"type": "string", "minLength": 71},
+    "status": {"enum": ["selected", "hold"]},
+    "criterionAssessments": {"type": "array", "minItems": 1},
+    "rubricAssessmentSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "criterionCount", "expectedCriterionCount", "stageCriterionCounts", "mandatoryUnresolvedCriterionIds"],
+      "properties": {
+        "status": {"enum": ["open", "hold"]},
+        "criterionCount": {"type": "integer", "minimum": 1},
+        "expectedCriterionCount": {"type": "integer", "minimum": 1},
+        "stageCriterionCounts": {"type": "object"},
+        "mandatoryUnresolvedCriterionIds": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}
+      }
+    },
+    "domainContext": {"type": "object"},
+    "workRequirements": {"type": "object"},
+    "patternCoverageDisposition": {"enum": ["not_applicable", "candidate_evaluation_required", "existing_structure", "dynamic_composition", "task_local_hypothesis", "reusable_pattern_candidate", "require_context"]},
+    "existingPatternRefs": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "candidateHypothesisRef": {"type": ["string", "null"]},
+    "evidenceRefs": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+    "unknowns": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "conflicts": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "blockers": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "authorityEffect": {"const": "none"}
+  }
+}

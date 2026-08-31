@@ -1,0 +1,92 @@
+schema: harness-loop/v1
+id: human-decision
+purposeClass: work
+status: report_only
+
+planMatching:
+  pathHints: [artifacts/loop-architecture, artifacts/agent-loop/work]
+  titleHints: [Human Decision, HITL, Review, Approval, Acceptance]
+  sourceSectionHints: [Human Decision, Rubric, Last Responsible Point, Resume]
+
+frameworkRefs:
+  - artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md
+  - artifacts/agent-loop/work/human-decision/human-in-the-loop-governance.md
+  - artifacts/agent-loop/work/human-decision/contract.md
+  - artifacts/agent-loop/meta/mode-aware-prompt-assistance/user-understanding/contract.md
+  - artifacts/agent-loop/work/human-decision/profiles/human-decision-user-understanding.profile.json
+  - artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/contract.md
+
+entrypoint:
+  structure: artifacts/agent-loop/work/human-decision/human-decision-governance-structure.md
+
+fixedAgents: []
+
+agentComposition:
+  frameworkCatalogRef: artifacts/agents/spec/policy/agent-responsibility.policy.json
+  projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
+  contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
+  coordinatorMode: local_owner
+  projectSources: [artifacts/agents/agent-operation, artifacts/agents/engineering]
+  bindings:
+    - agentId: human-decision-contract-specialist
+      responsibilityClass: specialist
+      sourceLayer: framework_default
+      activation: dynamic
+      authorityMode: advisory
+      outcomeContract: exact-human-decision-receipt-or-terminal-no-decision
+      outputContract: human-decision-loop/v2
+      decisionScopes:
+        [request_composition, contract_validation, response_normalization, resume_correlation]
+      nonAuthority:
+        [human_response, authority_grant, candidate_acceptance, successor_activation, effect]
+      delegationPolicy: { allowed: false, maxDepth: 0, maxChildren: 0, selfClaim: forbidden }
+      commitBoundary: none
+      escalationTriggers:
+        [purpose_conflict, owner_ineligible, packet_unusable, stale_binding, prohibited_bypass]
+  humanGates: [unresolved_user_intent, authority_expansion, out_of_envelope_risk_acceptance]
+  unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
+
+phaseInference:
+  defaultCommunicationMode: local_phase_execution
+  a2a: disabled
+  profileDetail: inferred
+  preferredPatterns: [pipeline, generator_validator]
+
+workflow:
+  stages:
+    - pre_route_and_waiting_operation_binding
+    - last_responsible_point_admission
+    - individual_and_team_user_support_binding
+    - rubric_and_evidence_projection
+    - request_semantic_alignment_and_acknowledgement
+    - request_validation
+    - response_semantic_alignment_and_correction
+    - typed_response_or_no_answer
+    - receipt_validation
+    - correction_appeal_drift
+    - owner_re_evaluation_request
+    - post_outcome_join
+    - settlement
+
+outputs:
+  expected:
+    - report-only human-decision-loop/v2 request and optional decision receipt
+    - exact human_agent mode-user-support delivery binding for individual and team context
+    - request and response semantic alignment receipts with timely rubric checkpoints
+    - typed non-affirmative no-answer or invalidation disposition
+    - exact waiting-operation re-evaluation correlation
+    - post-outcome join correlation without accepted-outcome inference
+    - privacy, accessibility, correction and appeal limitations
+
+guardrails:
+  - no_inferred_human_response
+  - no_silence_as_affirmative
+  - no_private_interaction_in_tracked_artifacts
+  - no_hard_failure_or_prohibited_capability_bypass
+  - no_authority_acceptance_activation_or_effect_inference
+  - no_stale_receipt_replay
+  - no_team_context_as_individual_intent_or_individual_preference_as_team_truth
+  - no_affirmative_result_without_exact_semantic_acknowledgement
+  - no_delivery_acknowledgement_as_decision_or_outcome_acceptance
+
+controlStrength: report_only

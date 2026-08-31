@@ -3,10 +3,10 @@
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { cicdLocalPaths } from '../../script-paths.mjs';
 import { parseOptions, readEnvFile } from '../local-smoke/local-service-common.mjs';
 import { runVercel } from './vercel-cli-common.mjs';
 
+const DEFAULT_WOODPECKER_ENV = 'config/cicd/woodpecker/woodpecker.env';
 const DEFAULT_METADATA_PATH = '.tmp/ci-woodpecker/public-tunnel.json';
 const DEFAULT_REPORT_PATH = '.tmp/ci-woodpecker/gateway-validation.json';
 const DEFAULT_ORIGIN_KEY = 'woodpeckerOrigin';
@@ -100,7 +100,7 @@ async function readEdgeConfigItemWithCli({ edgeConfig, key }) {
 }
 
 const options = parseOptions(process.argv.slice(2));
-const envFile = options.env_file || options.woodpecker_env || cicdLocalPaths.woodpeckerEnv;
+const envFile = options.env_file || options.woodpecker_env || DEFAULT_WOODPECKER_ENV;
 const fileEnv = existsSync(envFile) ? await readEnvFile(envFile) : {};
 const env = { ...fileEnv, ...process.env };
 const gatewayUrl = normalizeBaseUrl(

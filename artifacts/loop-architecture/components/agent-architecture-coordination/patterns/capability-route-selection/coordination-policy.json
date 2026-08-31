@@ -1,0 +1,46 @@
+{
+  "kind": "architecture-pattern/v1",
+  "schemaVersion": 1,
+  "id": "architecture-pattern:coordination-capability-route-selection",
+  "domain": "coordination",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:loop-architecture-coordination",
+  "componentRef": "artifacts/loop-architecture/components/agent-architecture-coordination/component.json",
+  "purpose": "Route bounded advisory work to qualified specialists and return evidence to one retained decision owner.",
+  "inputs": ["capability predicate", "qualified candidates", "advice deadline"],
+  "outputs": ["selection record", "advice packets", "decision-owner disposition"],
+  "invariants": [
+    "selection is capability-based",
+    "advice remains non-authoritative",
+    "unselected candidates are explained"
+  ],
+  "failureStates": ["capability unknown", "opaque selection", "advisor authority inflation"],
+  "stopConditions": [
+    "required advice received",
+    "no qualified candidate",
+    "decision owner closes request"
+  ],
+  "runtimeStateStored": false,
+  "compatibilityRefs": [],
+  "coordination": {
+    "patternId": "expert_pool",
+    "communicationTopology": "contract_net selection followed by direct request_reply",
+    "deliverySemantics": "one immutable advisory request per selected capability",
+    "acknowledgement": "specialist acknowledges capability, scope, and deadline",
+    "agreementMechanism": "owner_decides_after_advice",
+    "closureConditions": [
+      "required advice classes are terminal",
+      "decision owner records each advice disposition"
+    ],
+    "dissentPolicy": "retain contrary advice and its evidence even when not selected",
+    "timeoutPolicy": "select another qualified candidate or mark the advice unavailable",
+    "escalationPolicy": "request human decision support when the required capability is unavailable",
+    "settlementRequirements": [
+      "candidate selection reconciliation",
+      "per-advisor disposition",
+      "decision-owner closure"
+    ],
+    "closureAlgorithmRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/algorithm.json"
+  }
+}

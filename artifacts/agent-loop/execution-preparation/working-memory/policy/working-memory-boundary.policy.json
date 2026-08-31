@@ -1,0 +1,48 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:execution-preparation:working-memory-boundary",
+  "ownerLoopRef": "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "appliesTo": [
+    "working_memory_binding",
+    "workspace_memory_inventory",
+    "checkpoint_recovery_binding"
+  ],
+  "rules": [
+    {
+      "id": "one-active-runtime-root",
+      "requirement": "Each worktree has one canonical active .collab/memory root; archives and shared projections never become runtime fallbacks.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "preserve-source-namespace",
+      "requirement": "Cross-worktree inventory and preservation retain source namespaces and every divergent digest variant.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "metadata-before-materialization",
+      "requirement": "Inventory is metadata-only by default and materialization requires a new ignored destination outside every active memory root.",
+      "failureDisposition": "closed"
+    },
+    {
+      "id": "protect-private-memory",
+      "requirement": "Restricted secrets, raw transcripts, private reasoning, and personal data are never copied into tracked or unreviewed output.",
+      "failureDisposition": "closed"
+    },
+    {
+      "id": "memory-does-not-prove-completion",
+      "requirement": "Memory presence, selection, checkpoint, archive, Git, or control-plane state does not prove completion, acceptance, or settlement.",
+      "failureDisposition": "hold"
+    }
+  ],
+  "invalidationTriggers": [
+    "objective_change",
+    "session_cursor_change",
+    "namespace_change",
+    "sensitivity_change",
+    "retention_change",
+    "source_digest_change"
+  ]
+}

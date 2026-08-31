@@ -1,0 +1,114 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/work-queue-coordination/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Trace persistent lane continuation, bounded concurrency, safe revision adoption, and opaque work binding to a deterministic queue frontier.",
+  "sources": [
+    {
+      "id": "source:queue:workflow-owner",
+      "ref": "artifacts/workflows/spec/README.md",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "Workflow owns inter-Loop ordering joins outputs and convergence",
+        "an external queue may select a new bounded Workflow invocation but cannot rewrite its graph"
+      ],
+      "limitations": ["the Workflow descriptor does not store mutable provider queue state"]
+    },
+    {
+      "id": "source:queue:workset-frameworks",
+      "ref": "artifacts/knowledge/sources/agent-engineering-workset-evaluation-frameworks.md",
+      "role": "implementation_method",
+      "extractedFacts": [
+        "Harbor datasets are collections of tasks and may be composed into targeted evaluation groups",
+        "Harbor exposes bounded concurrent trials while provider inventory limits and availability remain mutable facts"
+      ],
+      "limitations": ["Harbor does not own local routing reward Artifact Architecture or Swarm semantics"]
+    },
+    {
+      "id": "source:queue:improvement-owner",
+      "ref": "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-descent/contract.md",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "an improvement successor requires a material changed fingerprint",
+        "unchanged rejected fingerprints and protected regressions stop equivalent retries"
+      ],
+      "limitations": ["the optimization Loop does not own worker claims or queue storage"]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "queue:no-global-barrier",
+      "statement": "Dispatch the next eligible item for a settled lane without waiting for unrelated lanes.",
+      "sourceIds": ["source:queue:workflow-owner", "source:queue:workset-frameworks"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["five-lane-frontier-a", "five-lane-frontier-b", "settled-lane-continues"]
+    },
+    {
+      "id": "queue:bounded-concurrency",
+      "statement": "Count active claims before selecting at most one successor per ready lane under the supplied ceiling.",
+      "sourceIds": ["source:queue:workset-frameworks"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["five-lane-frontier-a", "settled-lane-continues", "active-claims-over-capacity-rejected"]
+    },
+    {
+      "id": "queue:revision-safe-continuation",
+      "statement": "Let a working claim finish under its frozen revision while requiring idle lanes to refresh before their next dispatch.",
+      "sourceIds": ["source:queue:improvement-owner", "source:queue:workflow-owner"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["framework-revision-propagation", "claim-revision-mismatch-rejected"]
+    },
+    {
+      "id": "queue:opaque-work-binding",
+      "statement": "Preserve one opaque work reference on a dispatch without copying or interpreting lane-local evaluation semantics.",
+      "sourceIds": ["source:queue:workflow-owner"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["five-lane-frontier-a", "settled-lane-continues"]
+    },
+    {
+      "id": "queue:fail-closed-integrity",
+      "statement": "Reject inconsistent claims dependencies or terminal settlement and hold unqualified stale or blocked items.",
+      "sourceIds": ["source:queue:workflow-owner", "source:queue:improvement-owner"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "qualification-and-dependency-hold",
+        "closed-queue-converged",
+        "open-queue-awaits-intake",
+        "active-claims-over-capacity-rejected",
+        "claim-revision-mismatch-rejected",
+        "cyclic-dependency-rejected"
+      ]
+    },
+    {
+      "id": "queue:current-resource-observation",
+      "statement": "Reject frontier and convergence decisions unless the runtime resource observation binds the same queue revision cursor event head active items and running items.",
+      "sourceIds": ["source:queue:workset-frameworks", "source:queue:workflow-owner"],
+      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/implementation.py#resolve"],
+      "evaluationCaseIds": ["closed-queue-converged", "settled-lane-continues"]
+    },
+    {
+      "id": "queue:disposition-execution-separation",
+      "statement": "Report population disposition closure separately and withhold convergence while any held item lacks a terminal operation attempt.",
+      "sourceIds": ["source:queue:workflow-owner", "source:queue:improvement-owner"],
+      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/implementation.py#resolve"],
+      "evaluationCaseIds": ["closed-queue-converged", "qualification-and-dependency-hold"]
+    }
+  ],
+  "unresolvedQuestions": [
+    "Runtime claim authenticity lease expiry provider cancellation and event-log durability remain adapter and Working Memory responsibilities."
+  ],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

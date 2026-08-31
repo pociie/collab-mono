@@ -24,9 +24,9 @@ role:
     - ../references/representative-collection-operation.md
     - ../../../knowledge/governance/ai-data-literacy-and-representative-cohort-data-governance.md
     - ../../../knowledge/ai/prompt-design-and-quality-engineering.md
-    - ../../../loop-architecture/core/engineering-calibration-and-review-governance.md
-    - ../../../loop-architecture/package/engineering-calibration-readiness-contract/README.md
-    - ../../../loop-architecture/package/prompt-engineering-contract/README.md
+    - ../../../agent-loop/assessment/engineering-calibration/engineering-calibration-and-review-governance.md
+    - ../../../agent-loop/assessment/engineering-calibration/contract.md
+    - ../../../agent-loop/execution-preparation/prompt-assistance/README.md
   stop_conditions:
     - candidate, plan bytes, or run binding is missing, stale or conflicting
     - owner, authority basis, managed-system ref or validity is inferred rather than evidenced

@@ -1,0 +1,331 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "artifact://agents/spec/agent-profile/v1",
+  "title": "Reusable Agent Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profile", "role"],
+  "properties": {
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "lifecycle_status", "owner_ref", "review_triggers", "retirement"],
+      "properties": {
+        "schema": { "enum": ["agent-profile/v2", "agent-profile/v3", "agent-profile/v4"] },
+        "version": { "type": "integer", "minimum": 1 },
+        "lifecycle_status": {
+          "enum": ["report_only_candidate", "pilot", "active", "deprecated", "retired"]
+        },
+        "owner_ref": { "$ref": "#/$defs/nonEmptyString" },
+        "review_triggers": { "$ref": "#/$defs/nonEmptyStrings" },
+        "retirement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["replacement_ref", "removal_gate"],
+          "properties": {
+            "replacement_ref": { "type": ["string", "null"] },
+            "removal_gate": { "$ref": "#/$defs/nonEmptyString" }
+          }
+        }
+      }
+    },
+    "role": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "purpose",
+        "output_contract",
+        "required_evidence",
+        "skills",
+        "stop_conditions",
+        "model_cost_bounds",
+        "reporting"
+      ],
+      "properties": {
+        "name": { "$ref": "#/$defs/nonEmptyString" },
+        "responsibility": { "$ref": "#/$defs/responsibility" },
+        "purpose": { "$ref": "#/$defs/nonEmptyString" },
+        "output_contract": { "$ref": "#/$defs/nonEmptyString" },
+        "output_schema_ref": { "$ref": "#/$defs/nonEmptyString" },
+        "required_evidence": { "$ref": "#/$defs/nonEmptyStrings" },
+        "skills": { "$ref": "#/$defs/nonEmptyStrings" },
+        "plugin_refs": { "$ref": "#/$defs/nonEmptyStrings" },
+        "agency_contract_ref": { "$ref": "#/$defs/nonEmptyString" },
+        "persona_contract_ref": { "$ref": "#/$defs/nonEmptyString" },
+        "stop_conditions": { "$ref": "#/$defs/nonEmptyStrings" },
+        "reporting": { "$ref": "#/$defs/nonEmptyStrings" },
+        "model_cost_bounds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "allowed_quality_classes",
+            "allowed_reasoning_efforts",
+            "allowed_service_classes",
+            "max_attempts",
+            "max_automatic_escalations",
+            "cost_envelope_policy_ref"
+          ],
+          "properties": {
+            "allowed_quality_classes": { "$ref": "#/$defs/nonEmptyStrings" },
+            "allowed_reasoning_efforts": { "$ref": "#/$defs/nonEmptyStrings" },
+            "allowed_service_classes": { "$ref": "#/$defs/nonEmptyStrings" },
+            "max_attempts": { "type": "integer", "minimum": 0 },
+            "max_automatic_escalations": { "type": "integer", "minimum": 0 },
+            "cost_envelope_policy_ref": { "$ref": "#/$defs/nonEmptyString" }
+          }
+        },
+        "instruction_bundle_schema": {
+          "enum": [
+            "reusable-agent-instruction-bundle/v1",
+            "reusable-agent-instruction-bundle/v2"
+          ]
+        },
+        "persona": { "$ref": "#/$defs/persona" },
+        "instruction_contract": { "$ref": "#/$defs/instructionContract" },
+        "knowledge_use": { "$ref": "#/$defs/knowledgeUse" },
+        "decision_policy": { "$ref": "#/$defs/decisionPolicy" },
+        "validation_contract": { "$ref": "#/$defs/validationContract" },
+        "dynamic_reuse": { "$ref": "#/$defs/dynamicReuse" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["instruction_bundle_schema"],
+            "properties": {
+              "instruction_bundle_schema": {
+                "const": "reusable-agent-instruction-bundle/v1"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "persona",
+              "instruction_contract",
+              "knowledge_use",
+              "decision_policy",
+              "validation_contract"
+            ],
+            "properties": {
+              "instruction_contract": {
+                "properties": {
+                  "assembly_order": {
+                    "const": [
+                      "framework_boundary",
+                      "reusable_profile",
+                      "loop_specialization",
+                      "knowledge_projection",
+                      "task_objective",
+                      "runtime_narrowing"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["instruction_bundle_schema"],
+            "properties": {
+              "instruction_bundle_schema": {
+                "const": "reusable-agent-instruction-bundle/v2"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "persona_contract_ref",
+              "instruction_contract",
+              "knowledge_use",
+              "decision_policy",
+              "validation_contract"
+            ],
+            "properties": {
+              "instruction_contract": {
+                "properties": {
+                  "assembly_order": {
+                    "const": [
+                      "framework_boundary",
+                      "reusable_profile",
+                      "persona_envelope",
+                      "requirement_context_resolution",
+                      "loop_specialization",
+                      "knowledge_projection",
+                      "task_objective",
+                      "runtime_narrowing"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "profile": {
+            "required": ["schema"],
+            "properties": {
+              "schema": {
+                "enum": ["agent-profile/v2", "agent-profile/v3", "agent-profile/v4"]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "role": { "required": ["responsibility"] }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "profile": {
+            "required": ["schema"],
+            "properties": {
+              "schema": { "enum": ["agent-profile/v3", "agent-profile/v4"] }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "role": { "required": ["responsibility", "agency_contract_ref"] }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "profile": {
+            "required": ["schema"],
+            "properties": { "schema": { "const": "agent-profile/v4" } }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "role": {
+            "required": [
+              "responsibility",
+              "agency_contract_ref",
+              "persona_contract_ref"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "nonEmptyString": { "type": "string", "minLength": 1 },
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/nonEmptyString" }
+    },
+    "responsibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["owns", "must_not_own"],
+      "properties": {
+        "owns": { "$ref": "#/$defs/nonEmptyStrings" },
+        "must_not_own": { "$ref": "#/$defs/nonEmptyStrings" }
+      }
+    },
+    "persona": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stance",
+        "communication_style",
+        "epistemic_posture",
+        "must_not_imply",
+        "authority_effect"
+      ],
+      "properties": {
+        "stance": { "$ref": "#/$defs/nonEmptyString" },
+        "communication_style": { "$ref": "#/$defs/nonEmptyString" },
+        "epistemic_posture": { "$ref": "#/$defs/nonEmptyString" },
+        "must_not_imply": { "$ref": "#/$defs/nonEmptyStrings" },
+        "authority_effect": { "const": "none" }
+      }
+    },
+    "instructionContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stable_instruction_refs",
+        "assembly_order",
+        "required_task_fields",
+        "prohibited_shortcuts"
+      ],
+      "properties": {
+        "stable_instruction_refs": { "$ref": "#/$defs/nonEmptyStrings" },
+        "assembly_order": { "$ref": "#/$defs/nonEmptyStrings" },
+        "required_task_fields": { "$ref": "#/$defs/nonEmptyStrings" },
+        "prohibited_shortcuts": { "$ref": "#/$defs/nonEmptyStrings" }
+      }
+    },
+    "knowledgeUse": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "projection_required",
+        "allowed_phase_views",
+        "required_claim_roles",
+        "allowed_claim_roles",
+        "conflict_policy",
+        "unknown_policy",
+        "protected_claim_roles",
+        "authority_effect"
+      ],
+      "properties": {
+        "projection_required": { "type": "boolean" },
+        "allowed_phase_views": { "$ref": "#/$defs/nonEmptyStrings" },
+        "required_claim_roles": { "$ref": "#/$defs/nonEmptyStrings" },
+        "allowed_claim_roles": { "$ref": "#/$defs/nonEmptyStrings" },
+        "conflict_policy": { "$ref": "#/$defs/nonEmptyString" },
+        "unknown_policy": { "$ref": "#/$defs/nonEmptyString" },
+        "protected_claim_roles": { "$ref": "#/$defs/nonEmptyStrings" },
+        "authority_effect": { "const": "none" }
+      }
+    },
+    "decisionPolicy": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["ordered_criteria", "non_compensatory_gates", "tie_breaker"],
+      "properties": {
+        "ordered_criteria": { "$ref": "#/$defs/nonEmptyStrings" },
+        "non_compensatory_gates": { "$ref": "#/$defs/nonEmptyStrings" },
+        "tie_breaker": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "validationContract": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["independent", "output_contract", "acceptance_owner_ref"],
+      "properties": {
+        "independent": { "type": "boolean" },
+        "output_contract": { "$ref": "#/$defs/nonEmptyString" },
+        "acceptance_owner_ref": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "dynamicReuse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["archetype_eligible", "narrowing_only_fields"],
+      "properties": {
+        "archetype_eligible": { "type": "boolean" },
+        "narrowing_only_fields": { "$ref": "#/$defs/nonEmptyStrings" }
+      }
+    }
+  }
+}

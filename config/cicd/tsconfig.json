@@ -1,0 +1,37 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "declaration": false,
+    "declarationMap": false,
+    "exactOptionalPropertyTypes": true,
+    "noEmit": true,
+    "noUncheckedIndexedAccess": true,
+    "sourceMap": false,
+    "resolveJsonModule": true,
+    "useUnknownInCatchVariables": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": [
+    "operation-manifest.mjs",
+    "operation-manifest.typecheck.mjs",
+    "pipeline/contracts.mjs",
+    "pipeline/coverage-threshold-policy.mjs",
+    "pipeline/definition.mjs",
+    "pipeline/affected.mjs",
+    "pipeline/execution-program.mjs",
+    "pipeline/evidence.mjs",
+    "pipeline/file-compliance.mjs",
+    "pipeline/quality-suite.mjs",
+    "scripts/core/run-command.mjs",
+    "scripts/core/run-turbo-task.mjs",
+    "scripts/core/run-verification.mjs",
+    "scripts/core/verification-operation.mjs",
+    "scripts/local-smoke/local-runtime-readiness-compliance.mjs",
+    "scripts/pipeline/evaluate-pipeline-policy.mjs",
+    "scripts/pipeline/prepare-pipeline.mjs",
+    "scripts/pipeline/run-task.mjs",
+    "scripts/woodpecker/validate-branch-flow-policy.mjs"
+  ]
+}

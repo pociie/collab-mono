@@ -1,16 +1,62 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Collab Woodpecker Required Checks Manifest",
+  "title": "Collab Woodpecker Status Projection Manifest",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "branch", "pullRequestMerge", "mainPushSmoke"],
+  "required": ["schemaVersion", "branch", "providerControl", "pullRequestMerge", "mainPushSmoke"],
   "properties": {
     "schemaVersion": {
-      "const": "collab-woodpecker-required-checks/v1"
+      "const": "collab-woodpecker-status-projections/v3"
     },
     "branch": {
       "type": "string",
       "minLength": 1
+    },
+    "providerControl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "plan",
+        "repositoryVisibility",
+        "mode",
+        "branches",
+        "enforcement",
+        "observations",
+        "limitations"
+      ],
+      "properties": {
+        "plan": { "const": "github-free" },
+        "repositoryVisibility": { "const": "private" },
+        "mode": { "const": "compensating-control" },
+        "branches": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "enforcement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rulesets", "protectedBranches", "requiredStatusChecks"],
+          "properties": {
+            "rulesets": { "const": false },
+            "protectedBranches": { "const": false },
+            "requiredStatusChecks": { "const": false }
+          }
+        },
+        "observations": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
     },
     "pullRequestMerge": {
       "type": "array",

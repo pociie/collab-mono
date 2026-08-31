@@ -20,8 +20,8 @@ role:
   skills:
     - ../references/progressive-knowledge-research-agent-instructions.md
     - ../../../knowledge/operations/progressive-knowledge-acquisition-and-modeling.md
-    - ../../../loop-architecture/package/progressive-knowledge-acquisition-contract/README.md
-    - ../../../loop-architecture/package/prompt-engineering-contract/README.md
+    - ../../../agent-loop/work/progressive-knowledge-research/contract.md
+    - ../../../agent-loop/execution-preparation/prompt-assistance/README.md
   stop_conditions:
     - requirement, consumer or decision boundary is unresolved
     - required catalog or owner-source identity is unavailable

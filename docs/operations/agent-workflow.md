@@ -72,7 +72,7 @@ Before a material Orca, Git, GitHub, CLI, MCP, API, or runtime effect, use
 [External tool context operation](../reference/operations/external-tool-context-operation.md)
 to select only the required capability knowledge. Produce a valid
 `external-tool-context/v1` using the
-[Tool Adapter Contract](../../artifacts/loop-architecture/package/tool-adapter-contract/README.md),
+[Tool Adapter Contract](../../artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md),
 then add exact mutable locators and current provider/auth observations only in
 the local execution envelope immediately before the effect.
 
@@ -88,12 +88,12 @@ or project-owned implementation evidence.
 
 When project instructions request follow-up work or an existing backlog needs
 reclassification, use the
-[GitHub issue planning loop](../../artifacts/agent-loop/operation/github-issue-planning/github-issue-planning-governance-structure.md)
+[GitHub issue planning loop](../../artifacts/agent-loop/work/github-issue-planning/github-issue-planning-governance-structure.md)
 and [issue operations runbook](github-issue-operations.md). Discover and compose
 durable context through
-[Knowledge Governance](../../artifacts/loop-architecture/core/knowledge-governance.md)
+[Knowledge Governance](../../artifacts/knowledge/governance/knowledge-governance.md)
 and the
-[Knowledge Context Contract](../../artifacts/loop-architecture/package/knowledge-context-contract/README.md).
+[Knowledge Context Contract](../../artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/contract.md).
 Project-specific prose and source maps belong in the `docs/reference/**`
 knowledge wiki; the issue must state one outcome, one next bounded action,
 relationships, classification, environment, entry/stop gates, validation,
@@ -111,7 +111,7 @@ issues select and link a phase contract; they do not become writer assignments.
 
 Before any ready issue opens a writer lane, run the always-on pre-route intake
 from
-[`issue-worktree-orchestration`](../../artifacts/agent-loop/operation/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md).
+[`issue-worktree-orchestration`](../../artifacts/agent-loop/work/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md).
 It must bind a bounded knowledge packet, reusable loop/agent inventory, one
 active phase plan and readiness decision, worktree/tool preflight, validation
 ladder, a validated component-derived lane plan, and event-driven supervision policy into a valid
@@ -186,12 +186,12 @@ routes to replan or HITL. A changed blocker digest permits reassessment, not an
 automatic implementation retry.
 
 Use the report-only protocol and checker in
-[`harness-phase-contract`](../../artifacts/loop-architecture/package/harness-phase-contract/references/phase-operation-protocol.md)
+[`harness-phase-contract`](../../artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/references/phase-operation-protocol.md)
 until an independently accepted lifecycle decision promotes stronger
 enforcement.
 
 Before constructing the snapshot, project Tasks and workers with the
-[phase runtime projection](../../artifacts/loop-architecture/package/harness-phase-contract/references/phase-runtime-projection.md).
+[phase runtime projection](../../artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/references/phase-runtime-projection.md).
 Do not copy Run-wide Task totals or `worker-list.counts.retained` into the
 current phase. A Task counts as an attempt only with the exact phase id,
 revision, and fingerprint. A retained row blocks settlement only when the
@@ -209,7 +209,7 @@ source plan/revision, source-phase projection, and canonical-phase projection;
 predecessor disposition; stage-appropriate contiguous transition evidence;
 assignment acknowledgements; output and validation contract; completion
 signal; and per-resource settlement through the report-only
-[Instruction Execution Admission Contract](../../artifacts/loop-architecture/package/instruction-execution-admission-contract/README.md).
+[Instruction Execution Admission Contract](../../artifacts/agent-loop/assessment/engineering-gate/instruction-execution-admission/contract.md).
 
 Use v1 only for compatibility with existing packets. New worker-backed
 orchestration uses v2: bind a transport receipt and a distinct worker-side Task
@@ -222,7 +222,7 @@ presence or Task status.
 Run the project command against the runtime-local packet:
 
 ```sh
-node artifacts/loop-architecture/package/instruction-execution-admission-contract/scripts/check_instruction_execution_admission.cjs --input <packet.json> --json
+node artifacts/agent-loop/assessment/engineering-gate/instruction-execution-admission/scripts/check_instruction_execution_admission.cjs --input <packet.json> --json
 ```
 
 `report_only_candidate` is decision support, not permission or acceptance.
@@ -252,7 +252,7 @@ transcripts, credentials, or private reasoning in a tracked packet.
 
 When normalized facts change the selected execution mode, also use the
 report-only
-[AI Execution Mode Transition Contract](../../artifacts/loop-architecture/package/ai-execution-mode-transition-contract/README.md).
+[AI Execution Mode Transition Contract](../../artifacts/agent-loop/meta/mode-aware-prompt-assistance/mode-transition/contract.md).
 Bind the current state revision, canonical adjacent primary-ladder path or
 saved-primary session branch, required guards, and separate observed state.
 Mode promotion is an operating-shape transition, not deployment, control
@@ -261,7 +261,7 @@ activation, effect authority, phase acceptance, or output acceptance.
 ## Lifecycle Hook Gate
 
 Use the provider-neutral
-[Harness PreHook/PostHook Contract](../../artifacts/loop-architecture/package/harness-engineering/references/harness-pre-post-hook-contract.md)
+[Harness PreHook/PostHook Contract](../../artifacts/loop-architecture/components/harness-engineering/references/harness-pre-post-hook-contract.md)
 when a repeatable check belongs immediately before or after a named lifecycle
 boundary. A `PreHook` evaluates readiness before an effect and may recommend
 continue, hold, stop, or HITL within its declared authority. A `PostHook`
@@ -285,14 +285,14 @@ Before relying on a hook result:
   runtime.
 
 The GitHub planning loop binds its current report-only hooks in
-[`github-work-item-hook-set.json`](../../artifacts/agent-loop/operation/github-issue-planning/hooks/github-work-item-hook-set.json).
+[`github-work-item-hook-set.json`](../../artifacts/agent-loop/work/github-issue-planning/hooks/github-work-item-hook-set.json).
 The manifest documents when the existing protocols apply; it does not install
 runtime command hooks.
 
 For a GitHub work-item shadow pilot, validate
-[`github-shadow-pilot-record/v1`](../../artifacts/agent-loop/operation/github-issue-planning/schemas/github-shadow-pilot-record.schema.json)
+[`github-shadow-pilot-record/v1`](../../artifacts/agent-loop/work/github-issue-planning/schemas/github-shadow-pilot-record.schema.json)
 through the
-[shadow pilot protocol](../../artifacts/agent-loop/operation/github-issue-planning/references/github-shadow-pilot-protocol.md).
+[shadow pilot protocol](../../artifacts/agent-loop/work/github-issue-planning/references/github-shadow-pilot-protocol.md).
 A valid pre-entry record can remain non-executable; do not select a payload,
 emit Phase 40 invocations, or create a writer dispatch before predecessor
 acceptance, default-branch verification, independent review, settlement, and
@@ -392,7 +392,7 @@ specialized, and do not use the number of directories, retained workers, or
 available terminals as the component count.
 
 Run the report-only bounded lane planner in
-`artifacts/agent-loop/operation/issue-worktree-orchestration/` before creating
+`artifacts/agent-loop/work/issue-worktree-orchestration/` before creating
 Tasks. Freeze shared-contract decisions first; build writer conflict edges for
 overlapping paths, semantic domains, or mutable resources; then schedule waves
 within the smallest worker, writer, review, integration, child-worktree,
@@ -402,7 +402,7 @@ validator that depends on all component lanes and a single integration owner
 that depends on validator acceptance.
 
 Before parallel repository work, use the
-[shared-worktree coordination package](../../artifacts/agent-loop/operation/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md).
+[shared-worktree coordination package](../../artifacts/agent-loop/work/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md).
 The dedicated Task Root is the default ownership boundary: coordinator, researchers, one
 serialized writer, read-only validator, and integration owner use separate
 dispatches in that same worktree. Use a delegated child only for actual
@@ -424,7 +424,7 @@ verification before agent start.
 
 Before continuing in the current checkout, resuming an interrupted chat, or
 retiring a child, apply the
-[worktree settlement hook](../../artifacts/loop-architecture/hooks/worktree-settlement.md).
+[worktree settlement hook](../../artifacts/gates/hooks/worktree-settlement/hook.json).
 The current checkout remains eligible only when one writer owns every dirty
 path in the accepted slice and the worktree checkpoint is fresh. Route a known
 disjoint writer to a child; quarantine writes and resolve ownership when the
@@ -504,20 +504,20 @@ report-only regression fixture before governance is strengthened.
 After an accepted material change, publish one next objective and plan revision
 and deliver a revision-bound change envelope to every affected assignment. Use
 the provider-neutral
-`artifacts/loop-architecture/package/work-objective-change-contract/` and bind
+`artifacts/agent-loop/work/active-work-change-impact/` and bind
 a concrete message adapter in composition. Delivery, acknowledgement, plan
 acceptance, Task mutation, ownership transfer, and source integration are
 separate receipts and authorities. Hold only dependent fan-in while a required
 recipient is missing, stale, unknown, or escalated; preserve independent work.
 
 For issue-driven parallel work, use
-`artifacts/agent-loop/operation/issue-worktree-orchestration/`. Concurrency is
+`artifacts/agent-loop/work/issue-worktree-orchestration/`. Concurrency is
 bounded by isolated writer ownership and by integration, validation, and human
 review capacity. Reusable agent profiles are resolved into revision-bound live
 assignments; profiles never prove a worker ran or grant runtime authority.
 
 Use canonical terms from
-`artifacts/loop-architecture/core/ubiquitous-language-governance.md`. Keep
+`artifacts/knowledge/governance/ubiquitous-language-governance.md`. Keep
 provider terminology behind explicit mappings: a GitHub issue is a work-item
 adapter record, an Orca Task is a runtime DAG node, a Dispatch is one attempt,
 and a Git worktree is not Orca lineage. External tools bind through
@@ -529,7 +529,7 @@ fallback boundaries.
 
 After `worker_done`, phase acceptance, PR publication/update, merge,
 post-merge observation, or a close request, run
-`artifacts/agent-loop/operation/post-completion-reconciliation/`. Do not mark
+`artifacts/agent-loop/observation/post-completion-reconciliation/`. Do not mark
 the session or work item completed from one of those events alone.
 
 Evaluate these axes independently:

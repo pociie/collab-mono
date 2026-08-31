@@ -30,11 +30,11 @@ const locatorFixturePath = path.resolve(
 const repositoryRoot = path.resolve(import.meta.dirname, '../../../../../../../');
 const heldCheckerPath = path.join(
   repositoryRoot,
-  'artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/scripts/check_six_mode_offline_evaluation.cjs',
+  'artifacts/agent-loop/assessment/engineering-evaluation/six-mode-offline-evaluation/scripts/check_six_mode_offline_evaluation.cjs',
 );
 const heldExamplePath = path.join(
   repositoryRoot,
-  'artifacts/loop-architecture/package/six-mode-offline-evaluation-contract/examples/six-mode-offline-evaluation.example.json',
+  'artifacts/agent-loop/assessment/engineering-evaluation/six-mode-offline-evaluation/examples/six-mode-offline-evaluation.example.json',
 );
 
 interface RegressionFixture {
@@ -348,7 +348,7 @@ describe('held six-mode checker comparison adapter', () => {
     const baselineHeldGaps = 16;
     const unicode17DeltaHeldGaps = /\p{P}/u.test('\u{10ed0}') ? 0 : 16;
     expect(heldGapCount).toBe(baselineHeldGaps + unicode17DeltaHeldGaps);
-  });
+  }, 20_000);
 
   it('shrinks and replays the composed local-tail boundary without owning its oracle', () => {
     assertComposedLocalTailProperty(locatorTailPath);

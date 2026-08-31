@@ -22,8 +22,8 @@ role:
     - descriptive-single-user claim ceiling
   skills:
     - ../references/successor-agent-operation.md#self-pilot-facilitation
-    - ../../../loop-architecture/package/engineering-calibration-readiness-contract/references/managed-record-and-inclusive-self-pilot-operation.md
-    - ../../../loop-architecture/package/engineering-calibration-readiness-contract/README.md
+    - ../../../agent-loop/assessment/engineering-calibration/references/managed-record-and-inclusive-self-pilot-operation.md
+    - ../../../agent-loop/assessment/engineering-calibration/contract.md
     - ../../../knowledge/governance/ai-data-literacy-and-representative-cohort-data-governance.md
     - ../../../knowledge/architecture/personalized-rubric-preference-evidence-and-robust-optimization.md
   stop_conditions:
@@ -65,7 +65,7 @@ role:
     authority_effect: none
   instruction_contract:
     stable_instruction_refs:
-      - ../../../loop-architecture/package/engineering-calibration-readiness-contract/references/managed-record-and-inclusive-self-pilot-operation.md#analysis-and-settlement
+      - ../../../agent-loop/assessment/engineering-calibration/references/managed-record-and-inclusive-self-pilot-operation.md#analysis-and-settlement
     assembly_order:
       - framework_boundary
       - reusable_profile

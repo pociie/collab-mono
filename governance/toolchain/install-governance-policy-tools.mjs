@@ -1,6 +1,14 @@
 #!/usr/bin/env node
 
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -13,6 +21,9 @@ import {
   projectRoot,
   relativeToProject,
 } from './governance-policy-tool-paths.mjs';
+
+const DEFAULT_SCORECARD_VERSION = 'v5.5.0';
+const DEFAULT_OPA_VERSION = 'v1.18.2';
 
 const reportPath = resolve(projectRoot, '.tmp/governance/tool-installation-report.json');
 const checkOnly = process.argv.includes('--check-only');
@@ -36,7 +47,9 @@ const report = {
   strict,
   checkOnly,
   toolRoot: 'governance/toolchain',
-  binDirs: governancePolicyTools.map(tool => relativeToProject(governanceToolBinDir(tool.packageName))),
+  binDirs: governancePolicyTools.map(tool =>
+    relativeToProject(governanceToolBinDir(tool.packageName)),
+  ),
   tools,
   checkedAt: new Date().toISOString(),
 };
@@ -54,23 +67,26 @@ if (!report.ok && strict) {
 }
 
 async function ensureScorecard() {
+  const version = process.env.GOVERNANCE_SCORECARD_VERSION ?? DEFAULT_SCORECARD_VERSION;
   const fixed = verifyFixedTool(scorecardTool, ['version']);
-  if (fixed.ok) {
-    return fixedToolReport(scorecardTool, fixed, scorecardVersion(fixed.stdout || fixed.stderr));
+  const fixedVersion = scorecardVersion(fixed.stdout || fixed.stderr);
+  if (fixed.ok && versionsMatch(fixedVersion, version)) {
+    return fixedToolReport(scorecardTool, fixed, fixedVersion);
   }
 
   const existing = verifyCommand('scorecard', ['version']);
   if (checkOnly) {
     return missingTool(
       'scorecard',
-      existing.ok
-        ? `scorecard CLI is available on PATH (${existing.path}) but is not installed in governance/toolchain/openssf-scorecard/bin`
-        : 'scorecard CLI is not installed in governance/toolchain/openssf-scorecard/bin',
+      fixed.ok
+        ? `fixed scorecard version ${fixedVersion} does not match required ${version}`
+        : existing.ok
+          ? `scorecard CLI is available on PATH (${existing.path}) but is not installed in governance/toolchain/openssf-scorecard/bin`
+          : 'scorecard CLI is not installed in governance/toolchain/openssf-scorecard/bin',
       existing,
     );
   }
 
-  const version = process.env.GOVERNANCE_SCORECARD_VERSION ?? 'latest';
   try {
     const release = await scorecardRelease(version);
     const asset = selectScorecardAsset(release);
@@ -96,13 +112,18 @@ async function ensureScorecard() {
     rmSync(tmp, { recursive: true, force: true });
 
     const installed = verifyFixedTool(scorecardTool, ['version']);
+    const installedVersion = scorecardVersion(installed.stdout || installed.stderr);
+    const versionMatches = versionsMatch(installedVersion, version);
     return {
       name: 'scorecard',
-      ok: installed.ok,
-      status: installed.ok ? 'installed-governance-toolchain-bin' : 'installed-but-not-verified',
+      ok: installed.ok && versionMatches,
+      status:
+        installed.ok && versionMatches
+          ? 'installed-governance-toolchain-bin'
+          : 'installed-but-not-verified',
       path: installed.path ?? target,
       fixedPath: relativeToProject(target),
-      version: scorecardVersion(installed.stdout || installed.stderr),
+      version: installedVersion,
       installSource: asset.browser_download_url,
       release: release.tag_name,
       archiveSha256,
@@ -116,7 +137,12 @@ async function ensureScorecard() {
         verifiedCommand: installed.ok,
         checksumStatus: 'recorded-download-sha256',
       },
-      error: installed.ok ? null : installed.stderr || installed.stdout,
+      error:
+        installed.ok && !versionMatches
+          ? `installed scorecard version ${installedVersion} does not match required ${version}`
+          : installed.ok
+            ? null
+            : installed.stderr || installed.stdout,
     };
   } catch (error) {
     return failedTool('scorecard', error.message);
@@ -124,23 +150,26 @@ async function ensureScorecard() {
 }
 
 async function ensureOpa() {
+  const version = process.env.GOVERNANCE_OPA_VERSION ?? DEFAULT_OPA_VERSION;
   const fixed = verifyFixedTool(opaTool, ['version']);
-  if (fixed.ok) {
-    return fixedToolReport(opaTool, fixed, opaVersion(fixed.stdout));
+  const fixedVersion = opaVersion(fixed.stdout);
+  if (fixed.ok && versionsMatch(fixedVersion, version)) {
+    return fixedToolReport(opaTool, fixed, fixedVersion);
   }
 
   const existing = verifyCommand('opa', ['version']);
   if (checkOnly) {
     return missingTool(
       'opa',
-      existing.ok
-        ? `opa CLI is available on PATH (${existing.path}) but is not installed in governance/toolchain/opa/bin`
-        : 'opa CLI is not installed in governance/toolchain/opa/bin',
+      fixed.ok
+        ? `fixed OPA version ${fixedVersion} does not match required ${version}`
+        : existing.ok
+          ? `opa CLI is available on PATH (${existing.path}) but is not installed in governance/toolchain/opa/bin`
+          : 'opa CLI is not installed in governance/toolchain/opa/bin',
       existing,
     );
   }
 
-  const version = process.env.GOVERNANCE_OPA_VERSION ?? 'latest';
   const url = opaDownloadUrl(version);
   const target = governanceToolBinaryPath(opaTool);
 
@@ -148,13 +177,18 @@ async function ensureOpa() {
     const binarySha256 = await downloadFile(url, target);
     chmodSync(target, 0o755);
     const installed = verifyFixedTool(opaTool, ['version']);
+    const installedVersion = opaVersion(installed.stdout);
+    const versionMatches = versionsMatch(installedVersion, version);
     return {
       name: 'opa',
-      ok: installed.ok,
-      status: installed.ok ? 'installed-governance-toolchain-bin' : 'installed-but-not-verified',
+      ok: installed.ok && versionMatches,
+      status:
+        installed.ok && versionMatches
+          ? 'installed-governance-toolchain-bin'
+          : 'installed-but-not-verified',
       path: installed.path ?? target,
       fixedPath: relativeToProject(target),
-      version: opaVersion(installed.stdout),
+      version: installedVersion,
       installSource: url,
       binarySha256,
       checksumStatus: 'recorded-download-sha256',
@@ -166,7 +200,12 @@ async function ensureOpa() {
         verifiedCommand: installed.ok,
         checksumStatus: 'recorded-download-sha256',
       },
-      error: installed.ok ? null : installed.stderr || installed.stdout,
+      error:
+        installed.ok && !versionMatches
+          ? `installed OPA version ${installedVersion} does not match required ${version}`
+          : installed.ok
+            ? null
+            : installed.stderr || installed.stdout,
     };
   } catch (error) {
     return failedTool('opa', error.message);
@@ -352,6 +391,11 @@ function scorecardVersion(text) {
 
 function opaVersion(stdout) {
   return stdout?.match(/^Version:\s*(.+)$/m)?.[1] ?? firstLine(stdout);
+}
+
+function versionsMatch(actual, required) {
+  const normalize = value => value?.trim().replace(/^v/, '') ?? null;
+  return normalize(actual) === normalize(required);
 }
 
 function missingTool(name, error, fallback = null) {

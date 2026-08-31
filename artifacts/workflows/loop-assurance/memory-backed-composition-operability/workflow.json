@@ -1,0 +1,169 @@
+{
+  "kind": "workflow-composition/v2",
+  "schemaVersion": 2,
+  "workflowId": "workflow:loop-assurance:memory-backed-composition-operability",
+  "revision": "v2-report-only",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "domain": "loop-assurance",
+  "purpose": "Bind one objective-scoped working-memory view, operate an exact reusable parallel research topology, and emit a metadata-only non-compensatory Composition operability proof.",
+  "requirementRefs": [
+    "artifacts/agent-loop/execution-preparation/working-memory/requirements/working-memory.requirement.json",
+    "artifacts/agent-loop/observation/composition-operability-evidence/requirements/retain-composition-operability-evidence.requirement.json"
+  ],
+  "componentCompositionRefs": [
+    "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json"
+  ],
+  "executionTopologyBindings": [
+    {
+      "id": "composition-evidence-parallel-research",
+      "nodeId": "composition-operability-evidence",
+      "bindingScope": "loop_operation",
+      "componentCompositionRef": "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json",
+      "eligibleTopologies": [
+        {
+          "workflowPatternRef": "artifacts/loop-architecture/components/agentic-architecture/patterns/fan-out-fan-in/workflow-pattern.json",
+          "workflowPatternId": "fan_out_fan_in",
+          "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/independent-fan-in/coordination-policy.json",
+          "agentArchitectureRef": "artifacts/agents/research/architectures/component-algorithm-research.pipeline.json",
+          "topologyRequirement": "architecture_and_swarm",
+          "agentSwarmRef": "artifacts/agent-swarms/research/component-algorithm-research/swarm.json"
+        }
+      ],
+    "requiredComponentOutputIds": [
+      "route-decision",
+      "mode-reasoning-control-decision",
+      "artifact-reuse-plan",
+      "dynamic-artifact-composition-plan",
+      "topology-requirement-decision",
+      "reusable-agent-swarm-candidates",
+      "selected-workflow-pattern",
+      "agentic-architecture-decision",
+      "topology-selection-decision",
+      "subject-operation-scope-binding",
+      "selected-agent-architecture",
+      "selected-agent-swarm",
+      "coordination-result",
+      "coordination-plan",
+      "swarm-agreement-decision",
+      "role-context-projection",
+      "workflow-orchestration-decision",
+      "execution-structure-admission-decision",
+      "reassessment-decision",
+      "topology-transition-decision",
+      "execution-shape-transition-decision"
+    ],
+      "activationPolicy": "select_qualified_compatible_topology_before_node_activation",
+      "closureRequirement": "exact_topology_binding_and_coordination_closed",
+      "failurePolicy": "hold"
+    }
+  ],
+  "workflowInputs": [
+    {
+      "id": "context-projection",
+      "payloadKind": "context-projection/v2",
+      "privacy": "runtime_private"
+    },
+    {
+      "id": "composition-operation-observation",
+      "payloadKind": "composition-operation-observation/v1",
+      "privacy": "metadata_only"
+    }
+  ],
+  "loopNodes": [
+    {
+      "id": "working-memory",
+      "loopRef": "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/execution-preparation/working-memory/requirements/working-memory.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:context-projection"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding"
+      ]
+    },
+    {
+      "id": "composition-operability-evidence",
+      "loopRef": "artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/observation/composition-operability-evidence/requirements/retain-composition-operability-evidence.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:working-memory-binding",
+        "artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operation-observation"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operability-evidence"
+      ]
+    }
+  ],
+  "inputBindings": [
+    {
+      "id": "context-to-working-memory",
+      "workflowInputId": "context-projection",
+      "toNodeId": "working-memory",
+      "toPortRef": "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:context-projection"
+    },
+    {
+      "id": "operation-to-evidence",
+      "workflowInputId": "composition-operation-observation",
+      "toNodeId": "composition-operability-evidence",
+      "toPortRef": "artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operation-observation"
+    }
+  ],
+  "entryNodeIds": ["working-memory"],
+  "terminalNodeIds": ["composition-operability-evidence"],
+  "edges": [
+    {
+      "id": "memory-binding-to-composition-evidence",
+      "fromNodeId": "working-memory",
+      "fromPortRef": "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding",
+      "toNodeId": "composition-operability-evidence",
+      "toPortRef": "artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:working-memory-binding",
+      "condition": "the exact namespace, session cursor, checkpoint, retention, invalidation, and digest binding is present",
+      "gateRefs": [
+        "artifacts/gates/execution-preparation/working-memory-boundary/gate.json"
+      ],
+      "failurePolicy": "hold"
+    }
+  ],
+  "joins": [
+    {
+      "id": "memory-and-operation-fan-in",
+      "nodeId": "composition-operability-evidence",
+      "requiredEdgeIds": ["memory-binding-to-composition-evidence"],
+      "requiredInputBindingIds": ["operation-to-evidence"],
+      "policy": "all_required",
+      "unresolvedPolicy": "emit_report_only_gap"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "composition-operability-evidence",
+      "producerNodeId": "composition-operability-evidence",
+      "portRef": "artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml#port:composition-operability-evidence"
+    }
+  ],
+  "convergence": {
+    "requiredNodeIds": ["working-memory", "composition-operability-evidence"],
+    "requiredOutputIds": ["composition-operability-evidence"],
+    "terminalPolicy": "the memory binding and every selected parallel contribution are terminally classified, the exact topology is closed, the mandatory rubric is reduced without compensation, and every resource is settled or explicitly held",
+    "unresolvedPolicy": "emit_report_only_gap"
+  },
+  "guardrails": [
+    "no_runtime_state",
+    "no_implicit_authority",
+    "no_package_semantic_owner",
+    "no_runtime_or_authority_effect",
+    "one_primary_loop_owner_per_requirement",
+    "no_loop_local_stage_copy",
+    "no_memory_content_peer_namespace_merge_or_file_presence_inference",
+    "no_unattributed_parallel_packet_or_lossy_fan_in",
+    "no_scalar_compensation_for_mandatory_failure",
+    "no_prompt_transcript_private_reasoning_secret_credential_or_replayable_handle",
+    "no_worker_completion_as_acceptance_or_settlement"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:dynamic-artifact-composition-resolution",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/artifact-reuse-resolution/component.json",
+  "purpose": "Resolve qualified reusable coverage first and then select the smallest validated run-private dynamic Artifact composition that covers current residual gaps without claiming native topology operation.",
+  "researchRef": "artifacts/loop-architecture/components/artifact-reuse-resolution/research/dynamic-artifact-composition-resolution.research.json",
+  "requirementRefs": ["dynamic:reuse-first", "dynamic:residual-gap-only", "dynamic:bounded-lifecycle", "dynamic:separate-topology-evidence", "dynamic:no-promotion"],
+  "mechanismClass": "exact_constraint_filter",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/schemas/output.schema.json",
+  "invariants": [
+    "qualified reusable coverage is consumed before any dynamic candidate",
+    "a dynamic Artifact covers only declared residual gaps and remains under .collab/artifacts with an exact digest and revision-bound validated expiring invalidatable reversible bindings",
+    "a non-topology dynamic Artifact may support provider-projected task work without a native Architecture or Swarm receipt",
+    "a topology-bearing dynamic blueprint may be admitted before execution but requires an exact native topology receipt ref and digest before post-operation evaluation or promotion",
+    "dynamic-composition operation reward never becomes native Architecture or Swarm reward and automatic promotion is false"
+  ],
+  "decisionSteps": [
+    "normalize residual gaps reusable coverage and dynamic candidates",
+    "subtract qualified reusable coverage",
+    "reject unvalidated non-private or incompatible dynamic candidates during candidate admission",
+    "select maximum residual-gap coverage then minimum structural cost and stable ref",
+    "require a content-bound native receipt only during post-operation evaluation of a selected topology-bearing candidate",
+    "emit exact validity expiry invalidation fallback Component and operation-evidence bindings"
+  ],
+  "failureStates": ["duplicate identities", "unvalidated dynamic candidate", "uncovered residual gap", "post-operation topology evaluation without native receipt"],
+  "stopConditions": ["reusable coverage is complete", "one bounded dynamic composition covers all remaining gaps", "remaining gaps require context", "input is invalid"],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": ["artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/tests/test_implementation.py"]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/evaluation/cases.json",
+    "requiredChecks": ["exact_expected_output", "repeatability", "input_immutability", "typed_negative_cases", "order_invariance", "schema_conformance"],
+    "minimumCases": 4
+  },
+  "fallbackDisposition": "require_context",
+  "promotionBoundary": "The lane Controller may materialize and operate only the validated run-private plan; reusable-source promotion and native topology claims remain separate owner decisions.",
+  "runtimeStateStored": false
+}

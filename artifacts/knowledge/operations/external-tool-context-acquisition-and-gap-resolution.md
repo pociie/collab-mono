@@ -45,9 +45,9 @@ ship that product.
 
 | Source ID                       | Authority           | Locator                                                                                    | Revision or observation                    | Supports                                                                                                                          | Limitations                                                       |
 | ------------------------------- | ------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `source:local:tool-governance`  | owner-document      | [Tool Integration Governance](../../loop-architecture/core/tool-integration-governance.md) | current branch revision                    | `claim:tool-context:capability-first`, `claim:tool-context:consumer-source-boundary`, `claim:tool-context:progressive-disclosure` | Provider-neutral; does not enumerate current provider capability. |
+| `source:local:tool-governance`  | owner-document      | [Tool Capability Resolution Governance](../../agent-loop/execution-preparation/tool-capability-resolution/governance.md) | current branch revision                    | `claim:tool-context:capability-first`, `claim:tool-context:consumer-source-boundary`, `claim:tool-context:progressive-disclosure` | Provider-neutral; does not enumerate current provider capability. |
 | `source:local:knowledge-policy` | owner-document      | [Knowledge repository policy](../governance/knowledge-repository-policy.md)                | current branch revision                    | `claim:tool-context:capability-first`, `claim:tool-context:evidence-hierarchy`, `claim:tool-context:gap-is-data`                  | Publication policy, not runtime readiness.                        |
-| `source:local:knowledge-hook`   | owner-document      | [Knowledge Discovery Hook](../../loop-architecture/hooks/knowledge-discovery.md)           | current branch revision                    | `claim:tool-context:gap-is-data`, `claim:tool-context:progressive-disclosure`                                                     | Requires specialization for external tools.                       |
+| `source:local:knowledge-hook`   | owner-document      | [Context Resolution Governance](../../agent-loop/execution-preparation/context-resolution/governance.md)                    | current branch revision                    | `claim:tool-context:gap-is-data`, `claim:tool-context:progressive-disclosure`                                                     | Requires specialization for external tools.                       |
 | `source:orca:version-guide`     | runtime-observation | `orca skills get orca-cli`                                                                 | installed binary guide observed 2026-08-12 | `claim:tool-context:evidence-hierarchy`, `claim:tool-context:surface-variance`                                                    | Local installation; refresh after runtime change.                 |
 | `source:github:mcp-owner`       | primary-external    | [GitHub MCP Server](https://github.com/github/github-mcp-server)                           | owner repository observed 2026-08-12       | `claim:tool-context:consumer-source-boundary`, `claim:tool-context:surface-variance`                                              | Host configuration and granted permissions remain local facts.    |
 
@@ -131,7 +131,7 @@ knowledge.
 - `knowledge:tool:git`
 - `knowledge:tool:github`
 - `knowledge:operation:task-context-knowledge-reuse`
-- [Tool Adapter And Procedural Extension Contract](../../loop-architecture/package/tool-adapter-contract/README.md)
+- [Tool Adapter And Procedural Extension Contract](../../agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md)
 
 ## Retrieval Cues
 

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://agent-loop/execution-preparation/working-memory/working-memory-binding/v1",
+  "title": "Working Memory Binding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "objective_revision",
+    "namespace_ref",
+    "session_cursor",
+    "memory_class_refs",
+    "checkpoint_refs",
+    "retention",
+    "expiry",
+    "invalidation",
+    "digest",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "working-memory-binding/v1" },
+    "objective_revision": { "$ref": "#/$defs/string" },
+    "namespace_ref": { "$ref": "#/$defs/ref" },
+    "session_cursor": { "$ref": "#/$defs/ref" },
+    "memory_class_refs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["working", "episodic", "semantic", "procedural", "recovery"],
+      "properties": {
+        "working": { "$ref": "#/$defs/ref" },
+        "episodic": { "$ref": "#/$defs/ref" },
+        "semantic": { "$ref": "#/$defs/ref" },
+        "procedural": { "$ref": "#/$defs/ref" },
+        "recovery": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "checkpoint_refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "retention": { "$ref": "#/$defs/string" },
+    "expiry": { "$ref": "#/$defs/string" },
+    "invalidation": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/string" }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workspace_ref",
+        "worktree_ref",
+        "head",
+        "workflow_ref",
+        "workflow_sha256",
+        "composition_ref",
+        "composition_sha256"
+      ],
+      "properties": {
+        "workspace_ref": { "$ref": "#/$defs/ref" },
+        "worktree_ref": { "$ref": "#/$defs/ref" },
+        "head": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+        "workflow_ref": { "$ref": "#/$defs/ref" },
+        "workflow_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "composition_ref": { "$ref": "#/$defs/ref" },
+        "composition_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "string": { "type": "string", "minLength": 1 },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*\\\\).+$"
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:lane-settlement-normalization",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/work-queue-coordination/component.json",
+  "purpose": "Bind one opaque lane-local terminal-round receipt to an exact persistent queue claim and derive resource closure plus safe next-lane action without inspecting receipt semantics.",
+  "researchRef": "artifacts/loop-architecture/components/work-queue-coordination/research/lane-settlement-normalization.research.json",
+  "requirementRefs": [
+    "settlement:exact-claim-binding",
+    "settlement:opaque-terminal-receipt",
+    "settlement:resource-closure",
+    "settlement:safe-successor",
+    "settlement:operation-attempt-boundary"
+  ],
+  "mechanismClass": "bounded_state_machine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/schemas/output.schema.json",
+  "invariants": [
+    "the returned lane and item bind the exact active claim and frozen framework revision",
+    "the lane terminal receipt remains opaque and is content-bound by portable ref plus digest",
+    "the receipt supplies a disposition only for the exact bound item and never for a shard or population",
+    "terminal disposition and completed operation attempt are independent facts",
+    "a completed failed or cancelled result requires a terminal operation attempt while a no-attempt disposition is represented only as held or require-context with an exact wake condition",
+    "unsettled resources never permit a successor claim",
+    "a stale lane refreshes before its next claim"
+  ],
+  "decisionSteps": [
+    "validate lane item claim cursor and framework identity closure",
+    "bind the opaque terminal receipt ref and digest without inspecting its content",
+    "validate operation-attempt state and any exact wake-condition evidence",
+    "reduce resource settlement before item outcome",
+    "derive terminal item status and safe lane successor action"
+  ],
+  "failureStates": [
+    "lane item or claim identity mismatch",
+    "invalid or missing terminal receipt identity",
+    "terminal work retains unsettled resources",
+    "result disposition contradicts the observed operation-attempt state"
+  ],
+  "stopConditions": [
+    "a normalized settlement permits the next claim",
+    "a framework refresh is required before the next claim",
+    "resource settlement is required",
+    "a require-context receipt becomes a terminal queue hold",
+    "the input identity or shape is invalid"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 9
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "The lane-local Workflow validates terminal receipt contents; a Working Memory and queue runtime owner validates provenance, appends the settlement event, updates the snapshot, refreshes stale lanes, and atomically claims any successor.",
+  "runtimeStateStored": false
+}

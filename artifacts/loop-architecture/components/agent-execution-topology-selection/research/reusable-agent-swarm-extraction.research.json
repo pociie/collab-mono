@@ -1,0 +1,111 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/reusable-agent-swarm-extraction/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Trace reusable Agent Swarm extraction to native family ownership, coordination knowledge, runtime qualification, and deterministic evaluation.",
+  "sources": [
+    {
+      "id": "source:swarm:native-spec",
+      "ref": "artifacts/agent-swarms/spec/README.md",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "Agent Swarm owns bounded membership dispatch aggregation stop settlement and pattern-local agreement input policy",
+        "a static Agent Architecture or Agent count alone does not establish a reusable swarm"
+      ],
+      "limitations": ["the native descriptor does not prove current runtime availability"]
+    },
+    {
+      "id": "source:swarm:coordination-knowledge",
+      "ref": "artifacts/knowledge/operations/agent-consensus-communication-and-coordination.md",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "Workflow dependency communication agreement and authority are independent axes",
+        "the simplest bounded coordination pattern is preferred and dissent remains attributable"
+      ],
+      "limitations": ["knowledge guidance cannot activate a participant or grant authority"]
+    },
+    {
+      "id": "source:swarm:workflow-selection",
+      "ref": "artifacts/knowledge/operations/agent-workflow-pattern-selection-and-evaluation.md",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "Workflow pattern activation requires distinct evidence and finite stop conditions",
+        "selected patterns require pattern-specific aggregation and settlement evidence"
+      ],
+      "limitations": ["pattern selection does not prove provider capability"]
+    },
+    {
+      "id": "source:swarm:reuse-admission",
+      "ref": "artifacts/knowledge/operations/reusable-artifact-lifecycle-and-capability-admission.md",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "reusable source identity remains separate from runtime availability and qualification",
+        "unknown qualification fails closed instead of becoming implicit reuse"
+      ],
+      "limitations": ["the lifecycle procedure does not discover repository files"]
+    },
+    {
+      "id": "source:swarm:evaluation-method",
+      "ref": "artifacts/knowledge/sources/responsibility-domain-tool-boundary-and-algorithm-evaluation.md",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "provider-neutral decision kernels require exact repeatable fail-closed evaluation"
+      ],
+      "limitations": ["deterministic fixtures do not prove live orchestration reliability"]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "swarm:source-integrity",
+      "statement": "Project a candidate only from one native swarm and the exact Agent Architecture it references.",
+      "sourceIds": ["source:swarm:native-spec", "source:swarm:evaluation-method"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/reusable-agent-swarm-extraction/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["ready-order-a", "ready-order-b", "duplicate-ref"]
+    },
+    {
+      "id": "swarm:pattern-compatibility",
+      "statement": "Preserve each exact Workflow-pattern and coordination-policy binding together with a normalized agreement-policy digest, and require the selected pair, roles, signals, and constraints to be compatible before extraction.",
+      "sourceIds": [
+        "source:swarm:native-spec",
+        "source:swarm:coordination-knowledge",
+        "source:swarm:workflow-selection"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/reusable-agent-swarm-extraction/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["ready-order-a", "pattern-mismatch-hold"]
+    },
+    {
+      "id": "swarm:runtime-qualification",
+      "statement": "Reject a native descriptor when current availability or qualification evidence is not proven, and preserve the qualification evidence references in every projected candidate.",
+      "sourceIds": ["source:swarm:reuse-admission", "source:swarm:evaluation-method"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/reusable-agent-swarm-extraction/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["unqualified-hold"]
+    },
+    {
+      "id": "swarm:non-authority",
+      "statement": "Keep reusable candidate extraction report-only and separate from assignment execution acceptance and settlement effects.",
+      "sourceIds": [
+        "source:swarm:native-spec",
+        "source:swarm:coordination-knowledge",
+        "source:swarm:reuse-admission"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/reusable-agent-swarm-extraction/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["ready-order-b", "unqualified-hold"]
+    }
+  ],
+  "unresolvedQuestions": [
+    "No runtime repository-discovery adapter currently proves live provider capability or participant settlement."
+  ],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

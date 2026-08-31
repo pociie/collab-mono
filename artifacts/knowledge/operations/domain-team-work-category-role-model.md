@@ -200,7 +200,7 @@ full of discovery or integration work remains visible.
 - `knowledge:operation:github-organization-repository-collaboration`
 - `knowledge:operation:git-branching-promotion-strategies`
 - `knowledge:operation:agent-role-persona-dynamic-composition`
-- [GitHub Work Item Governance](../../loop-architecture/core/github-work-item-governance.md)
+- [GitHub Work Item Governance](../../agent-loop/work/github-issue-planning/github-work-item-governance.md)
 - [Engineering Operating Model](../../../docs/architecture/engineering-operating-model.md)
 
 ## Retrieval Cues

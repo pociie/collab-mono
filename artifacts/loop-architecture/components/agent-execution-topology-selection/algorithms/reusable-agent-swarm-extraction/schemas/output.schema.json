@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/algorithms/reusable-agent-swarm-extraction/output.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "requestRevision",
+    "selectedMode",
+    "workflowPatternId",
+    "status",
+    "swarmCandidates",
+    "rejectedArtifacts",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "reusable-agent-swarm-candidate-projection/v1" },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "selectedMode": { "enum": ["single_task", "loop", "orchestration"] },
+    "workflowPatternId": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["ready", "hold"] },
+    "swarmCandidates": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/candidate" }
+    },
+    "rejectedArtifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["artifactRef", "reasons"],
+        "properties": {
+          "artifactRef": { "type": "string", "minLength": 1 },
+          "reasons": { "$ref": "#/$defs/requiredStrings" }
+        }
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "strings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "requiredStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifactRef",
+        "swarmId",
+        "descriptorKind",
+        "agentArchitectureRef",
+        "eligibleResponsibilityClasses",
+        "workflowPatternBindings",
+        "compatibleModes",
+        "availability",
+        "qualificationEvidenceRefs",
+        "structuralCost"
+      ],
+      "properties": {
+        "artifactRef": { "type": "string", "minLength": 1 },
+        "swarmId": { "type": "string", "minLength": 1 },
+        "descriptorKind": { "enum": ["agent-swarm/v1", "agent-swarm/v2", "agent-swarm/v3"] },
+        "agentArchitectureRef": { "type": "string", "minLength": 1 },
+        "eligibleResponsibilityClasses": { "$ref": "#/$defs/requiredStrings" },
+        "workflowPatternBindings": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/workflowPatternBinding" }
+        },
+        "compatibleModes": { "$ref": "#/$defs/requiredStrings" },
+        "availability": { "const": "available" },
+        "qualificationEvidenceRefs": { "$ref": "#/$defs/requiredStrings" },
+        "structuralCost": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "workflowPatternBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["patternId", "compatibleModes", "coordinationPolicyRef", "agreementPolicySha256"],
+      "properties": {
+        "patternId": { "type": "string", "minLength": 1 },
+        "compatibleModes": { "$ref": "#/$defs/requiredStrings" },
+        "coordinationPolicyRef": { "type": "string", "minLength": 1 },
+        "agreementPolicySha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    }
+  }
+}

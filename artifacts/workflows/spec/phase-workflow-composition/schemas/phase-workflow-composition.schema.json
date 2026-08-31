@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "phase-workflow-composition.schema.json",
+  "title": "Phase Workflow Composition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "compositionRef",
+    "phaseRef",
+    "requirementRefs",
+    "primaryLoopRef",
+    "loopLocalWorkflowRef",
+    "workflowPatternBinding",
+    "agentBinding",
+    "gateBindingRefs",
+    "capabilityBindings",
+    "contractRefs",
+    "checkerRefs",
+    "runtimeEvidenceContractRefs",
+    "phaseRealizationContractRef",
+    "executionBindingRef",
+    "deliveryAdapterRef",
+    "convergenceContractRef",
+    "limitations"
+  ],
+  "properties": {
+    "kind": { "const": "phase-workflow-composition/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "compositionRef": { "$ref": "#/$defs/stableId" },
+    "phaseRef": { "$ref": "#/$defs/stableId" },
+    "requirementRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+    "primaryLoopRef": { "$ref": "#/$defs/repositoryRef" },
+    "loopLocalWorkflowRef": { "$ref": "#/$defs/repositoryRef" },
+    "workflowPatternBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["registryRef", "primaryPattern", "nestedPatterns"],
+      "properties": {
+        "registryRef": { "$ref": "#/$defs/repositoryRef" },
+        "primaryPattern": { "$ref": "#/$defs/pattern" },
+        "nestedPatterns": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/pattern" }
+        }
+      }
+    },
+    "agentBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["architectureRef", "profileRefs", "dynamicAgentContractRefs"],
+      "properties": {
+        "architectureRef": { "$ref": "#/$defs/repositoryRef" },
+        "profileRefs": { "$ref": "#/$defs/repositoryRefs" },
+        "dynamicAgentContractRefs": { "$ref": "#/$defs/repositoryRefs" }
+      }
+    },
+    "gateBindingRefs": { "$ref": "#/$defs/nonEmptyRepositoryRefs" },
+    "capabilityBindings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/capabilityBinding" }
+    },
+    "contractRefs": { "$ref": "#/$defs/nonEmptyRepositoryRefs" },
+    "checkerRefs": { "$ref": "#/$defs/nonEmptyRepositoryRefs" },
+    "runtimeEvidenceContractRefs": { "$ref": "#/$defs/nonEmptyRepositoryRefs" },
+    "phaseRealizationContractRef": { "$ref": "#/$defs/repositoryRef" },
+    "executionBindingRef": { "$ref": "#/$defs/repositoryRef" },
+    "deliveryAdapterRef": { "$ref": "#/$defs/repositoryRef" },
+    "convergenceContractRef": { "$ref": "#/$defs/repositoryRef" },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "stableId": { "type": "string", "pattern": "^[a-z][a-z0-9._:-]{2,127}$" },
+    "repositoryRef": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?![A-Za-z]:[\\\\/])(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+    },
+    "repositoryRefs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/repositoryRef" }
+    },
+    "nonEmptyRepositoryRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/repositoryRef" }
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/stableId" }
+    },
+    "pattern": {
+      "enum": [
+        "pipeline",
+        "fan_out_fan_in",
+        "expert_pool",
+        "generator_validator",
+        "supervisor",
+        "hierarchical_delegation"
+      ]
+    },
+    "capabilityBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "capabilityRef",
+        "applicationPortRef",
+        "qualificationRef",
+        "effectClass",
+        "fallback",
+        "failurePolicy"
+      ],
+      "properties": {
+        "kind": { "enum": ["skill", "tool", "mcp", "external_capability"] },
+        "capabilityRef": { "$ref": "#/$defs/repositoryRef" },
+        "applicationPortRef": { "$ref": "#/$defs/repositoryRef" },
+        "qualificationRef": { "$ref": "#/$defs/repositoryRef" },
+        "effectClass": { "enum": ["none", "read", "write", "external"] },
+        "fallback": { "enum": ["stop", "ask_owner", "qualified_alternative"] },
+        "failurePolicy": { "enum": ["fail_closed", "degrade_report_only"] }
+      }
+    }
+  }
+}

@@ -60,10 +60,10 @@ quality, latency, authority, or context benefit.
 | `source:openai:agent-orchestration`       | primary-external | [Agent orchestration](https://openai.github.io/openai-agents-python/multi_agent/)                                                      | observed 2026-08-12                       | agents-as-tools, handoffs, code-driven pipeline/parallel/evaluator choices | SDK examples are implementation guidance, not local runtime proof.     |
 | `source:openai:handoffs`                  | primary-external | [Handoffs](https://openai.github.io/openai-agents-python/handoffs/)                                                                    | observed 2026-08-12                       | structured handoff input, routing ownership, context filtering             | A same-run SDK handoff differs from Orca cross-worker delivery.        |
 | `source:google:agent-pattern-selection`   | primary-external | [Choose a design pattern for an agentic AI system](https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system) | observed 2026-08-12                       | parallel gather overhead and pattern selection tradeoffs                   | Cloud-specific examples require local mapping.                         |
-| `source:local:workflow-resolution`        | owner-document   | [Pre-route workflow resolution](../../loop-architecture/core/pre-route-workflow-resolution.md)                                         | current repository baseline               | local patterns, binding, execution evidence                                | Report-only until lifecycle promotion.                                 |
+| `source:local:workflow-resolution`        | owner-document   | [Pre-route workflow resolution](../../loop-architecture/components/execution-routing/pre-route-workflow-resolution.md)                                         | current repository baseline               | local patterns, binding, execution evidence                                | Report-only until lifecycle promotion.                                 |
 | `source:local:event-supervision`          | owner-document   | [Event-driven orchestration supervision](event-driven-orchestration-supervision.md)                                                    | event supervision v1                      | delivery acknowledgement, liveness and completion separation               | Provider adapters own actual delivery.                                 |
 | `source:local:post-completion`            | owner-document   | [Post-completion reconciliation](post-completion-reconciliation.md)                                                                    | current repository baseline               | accepted output and final convergence boundary                             | Does not define provider event fields.                                 |
-| `source:local:observability`              | owner-document   | [Operational observability contract](../../loop-architecture/package/operational-observability-contract/README.md)                     | snapshot and pattern observation v1       | data quality, join coverage, report-only metric boundary                   | A valid observation cannot mutate lifecycle state.                     |
+| `source:local:observability`              | owner-document   | [Operational observability contract](../../agent-loop/observation/execution-supervision/operational-observability/contract.md)                     | snapshot and pattern observation v1       | data quality, join coverage, report-only metric boundary                   | A valid observation cannot mutate lifecycle state.                     |
 
 ## Verification Record
 
@@ -93,8 +93,8 @@ No threshold becomes enforcement through this knowledge page.
 - `knowledge:operation:bounded-parallel-lane-planning`
 - `knowledge:operation:event-driven-orchestration`
 - `knowledge:operation:post-completion-reconciliation`
-- [Pre-route workflow resolution](../../loop-architecture/core/pre-route-workflow-resolution.md)
-- [Operational observability contract](../../loop-architecture/package/operational-observability-contract/README.md)
+- [Pre-route workflow resolution](../../loop-architecture/components/execution-routing/pre-route-workflow-resolution.md)
+- [Operational observability contract](../../agent-loop/observation/execution-supervision/operational-observability/contract.md)
 - [Project operating projection](../../../docs/reference/operations/agent-workflow-pattern-reliability-and-observability.md)
 
 ## Retrieval Cues

@@ -16,7 +16,7 @@ observation into authority.
 
 - `apps/components/generic-sub-domain/reporting/README.md`
 - `apps/components/generic-sub-domain/provenance/README.md`
-- `artifacts/loop-architecture/core/operational-observability-governance.md`
+- `artifacts/agent-loop/observation/execution-supervision/operational-observability/operational-observability-governance.md`
 
 ## Vocabulary And Invariant Cues
 

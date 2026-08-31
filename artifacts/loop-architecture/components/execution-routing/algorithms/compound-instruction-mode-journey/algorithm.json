@@ -1,0 +1,64 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:compound-instruction-mode-journey",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/execution-routing/component.json",
+  "purpose": "Resolve one admitted compound user instruction as an ordered journey of bounded six-mode scopes while preserving one outer objective, explicit Workflow handoffs, and one Mode Reasoning Meta Loop envelope requirement per activated primary or nested-segment mode.",
+  "researchRef": "artifacts/loop-architecture/components/execution-routing/research/compound-instruction-mode-journey.research.json",
+  "requirementRefs": [
+    "routing:compound-obligation-coverage",
+    "routing:ordered-mode-journey",
+    "routing:per-scope-reasoning-envelope",
+    "routing:defer-branching-to-workflow",
+    "routing:remain-authority-neutral"
+  ],
+  "mechanismClass": "deterministic_rule_engine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/schemas/output.schema.json",
+  "invariants": [
+    "the algorithm consumes typed obligation facts and never parses or stores a raw prompt",
+    "every admitted obligation receives an exact six-mode route or an explicit dependency hold",
+    "compatible lower responsibilities remain nested segments under an active higher primary mode",
+    "higher or incompatible responsibilities produce sequential primary transition candidates rather than a blended mode",
+    "every activated primary or segment mode emits a distinct Mode Reasoning envelope requirement",
+    "branching parallelism joins Agent Architecture and Agent Swarm selection remain with Workflow and topology owners"
+  ],
+  "decisionSteps": [
+    "validate one sanitized outer objective and a total ordered chain of typed requirement obligations",
+    "invoke the native six-mode route resolver once per obligation against the evolving outer continuity",
+    "preserve nested segments or emit explicit primary transition candidates without settling the outer objective",
+    "block ordered successors when a predecessor route requires context or has no eligible mode",
+    "emit typed Workflow handoffs and one Mode Reasoning control requirement for every selected scope",
+    "defer branching and topology selection to their native owners"
+  ],
+  "failureStates": [
+    "an obligation is missing or duplicated",
+    "the dependency chain branches or skips an obligation",
+    "a route requires missing or conflicting context",
+    "an obligation cannot select an eligible mode"
+  ],
+  "stopConditions": [
+    "hold the first unresolved obligation and its dependent successors",
+    "stop after every typed obligation has a selected or held disposition"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": ["artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/tests/test_implementation.py"]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/evaluation/cases.json",
+    "requiredChecks": ["exact_expected_output", "repeatability", "input_immutability", "typed_negative_cases", "schema_conformance"],
+    "minimumCases": 4
+  },
+  "fallbackDisposition": "require_context",
+  "promotionBoundary": "Qualification covers typed ordered scope composition only; prompt interpretation, branching Workflow design, topology selection, instruction admission, and runtime effects remain separately owned.",
+  "runtimeStateStored": false
+}

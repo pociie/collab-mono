@@ -2,13 +2,25 @@
 import { spawnSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { cicdScripts, deployTargetPath } from '../../script-paths.mjs';
+import { verificationCommand } from '../core/verification-operation.mjs';
 import {
   loadTarget,
   parseOptions,
   servicePorts,
   targetProcessEnv,
 } from './local-service-common.mjs';
+
+const CHECK_PREREQUISITES_SCRIPT = 'config/cicd/scripts/local-smoke/check-local-prerequisites.mjs';
+const VALIDATE_TARGET_SCRIPT = 'config/deploy/scripts/validate-target.mjs';
+const STOP_SERVICES_SCRIPT = 'config/cicd/scripts/local-smoke/stop-local-services.mjs';
+const START_SERVICES_SCRIPT = 'config/cicd/scripts/local-smoke/start-local-services.mjs';
+const WAIT_HTTP_SCRIPT = 'config/cicd/scripts/core/wait-on-http.mjs';
+const WAIT_GRPC_SCRIPT = 'config/cicd/scripts/core/wait-on-grpc.mjs';
+const RUN_SMOKE_COMMAND_SCRIPT = 'config/cicd/scripts/local-smoke/run-smoke-command.mjs';
+
+function deployTargetPath(targetId) {
+  return `config/deploy/targets/${targetId}.json`;
+}
 
 function nowIso() {
   return new Date().toISOString();
@@ -51,6 +63,11 @@ function run(command, args, options = {}) {
     throw new Error(`${command} ${args.join(' ')} failed with status ${result.status ?? 1}`);
   }
   return step;
+}
+
+function runVerification(action, options = {}) {
+  const [command, ...args] = verificationCommand(action);
+  return run(command, args, options);
 }
 
 async function writeReport(reportPath, summary) {
@@ -118,7 +135,7 @@ try {
   run(
     'node',
     [
-      cicdScripts.localSmoke.checkLocalPrerequisites,
+      CHECK_PREREQUISITES_SCRIPT,
       '--profile',
       profile === 'dapr-chat' ? 'dapr-chat' : 'local-smoke',
       '--target',
@@ -126,28 +143,28 @@ try {
     ],
     { env: runtimeEnv, name: 'check-local-prerequisites', steps },
   );
-  run('node', [cicdScripts.deploy.validateTarget, deployTargetPath(targetId)], {
+  run('node', [VALIDATE_TARGET_SCRIPT, deployTargetPath(targetId)], {
     env: runtimeEnv,
     name: 'validate-target',
     steps,
   });
-  run('node', [cicdScripts.core.runBuild], {
+  runVerification('build', {
     env: runtimeEnv,
     name: 'build',
     steps,
   });
-  run('node', [cicdScripts.localSmoke.stopLocalServices, '--target', targetId, '--if-owned'], {
+  run('node', [STOP_SERVICES_SCRIPT, '--target', targetId, '--if-owned'], {
     env: runtimeEnv,
     name: 'stop-previous-owned-services',
     steps,
   });
 
   if (services.length > 0) {
-    run(
-      'node',
-      [cicdScripts.localSmoke.startLocalServices, '--target', targetId, '--profile', profile],
-      { env: runtimeEnv, name: 'start-local-services', steps },
-    );
+    run('node', [START_SERVICES_SCRIPT, '--target', targetId, '--profile', profile], {
+      env: runtimeEnv,
+      name: 'start-local-services',
+      steps,
+    });
     summary.serviceState = 'started';
 
     for (const service of services) {
@@ -156,7 +173,7 @@ try {
         run(
           'node',
           [
-            cicdScripts.core.waitOnGrpc,
+            WAIT_GRPC_SCRIPT,
             '--name',
             service.id,
             '--address',
@@ -170,7 +187,7 @@ try {
         run(
           'node',
           [
-            cicdScripts.core.waitOnHttp,
+            WAIT_HTTP_SCRIPT,
             '--name',
             service.id,
             '--url',
@@ -187,7 +204,7 @@ try {
   }
 
   for (const smokeCommand of smokeCommands) {
-    run('node', [cicdScripts.localSmoke.runSmokeCommand, '--', ...smokeCommand], {
+    run('node', [RUN_SMOKE_COMMAND_SCRIPT, '--', ...smokeCommand], {
       env: runtimeEnv,
       name: `smoke:${smokeCommand.join(' ')}`,
       steps,
@@ -210,19 +227,15 @@ try {
       finishedAt: nowIso(),
     });
   } else {
-    const stopResult = spawnSync(
-      'node',
-      [cicdScripts.localSmoke.stopLocalServices, '--target', targetId],
-      {
-        cwd: process.cwd(),
-        env: runtimeEnv,
-        stdio: 'inherit',
-        shell: false,
-      },
-    );
+    const stopResult = spawnSync('node', [STOP_SERVICES_SCRIPT, '--target', targetId], {
+      cwd: process.cwd(),
+      env: runtimeEnv,
+      stdio: 'inherit',
+      shell: false,
+    });
     cleanupSteps.push({
       name: 'cleanup-stop-local-services',
-      command: ['node', cicdScripts.localSmoke.stopLocalServices, '--target', targetId],
+      command: ['node', STOP_SERVICES_SCRIPT, '--target', targetId],
       status: stopResult.status ?? (stopResult.error ? 1 : 0),
       finishedAt: nowIso(),
     });

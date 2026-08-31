@@ -1,0 +1,40 @@
+{
+  "kind": "architecture-pattern/v1",
+  "schemaVersion": 1,
+  "id": "architecture-pattern:workflow-generator-validator",
+  "domain": "workflow",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:loop-architecture-agentic-architecture",
+  "componentRef": "artifacts/loop-architecture/components/agentic-architecture/component.json",
+  "purpose": "Separate candidate construction from validation and permit only bounded evidence-driven revision.",
+  "inputs": ["generator contract", "independent validation criteria", "revision budget"],
+  "outputs": ["frozen candidate", "validation report", "revision or terminal disposition"],
+  "invariants": [
+    "generator and validator responsibilities remain distinct",
+    "criteria are frozen before validation",
+    "revision preserves prior evidence"
+  ],
+  "failureStates": ["self-validation", "criteria drift", "unchanged rejected fingerprint"],
+  "stopConditions": [
+    "candidate validated",
+    "revision budget exhausted",
+    "unchanged failure requires replan"
+  ],
+  "runtimeStateStored": false,
+  "compatibilityRefs": [],
+  "workflow": {
+    "patternId": "generator_validator",
+    "contributionShape": "one candidate author and one independent validator",
+    "dependencyShape": "construct, freeze, validate, then bounded revise or close",
+    "activationEvidence": ["separable_validation", "frozen_criteria", "bounded_revision"],
+    "disqualifiers": [
+      "author_validator_collapse",
+      "mutable_acceptance_criteria",
+      "unbounded_revision"
+    ],
+    "outputContractRefs": ["artifacts/workflows/spec/README.md"],
+    "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/bounded-revision/coordination-policy.json",
+    "qualificationAlgorithmRef": "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/algorithm.json"
+  }
+}

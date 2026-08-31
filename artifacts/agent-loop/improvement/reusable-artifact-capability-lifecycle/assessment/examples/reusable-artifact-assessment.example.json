@@ -1,0 +1,162 @@
+{
+  "kind": "reusable-artifact-assessment/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "acceptedAsEvidence": false,
+  "automaticPromotion": false,
+  "assessmentId": "assessment:reusable-artifact-contract-phase-10",
+  "objective": "Evaluate whether the frozen report-only contract candidate has a bounded improvement path without inferring acceptance.",
+  "subject": {
+    "artifactId": "contract:reusable-artifact-assessment",
+    "artifactVersion": "1",
+    "cardRef": "git:ddcc5e07461e32e53ffc9e6e2fab082fdce99708:artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/examples/reusable-artifact-responsibility-card.example.json",
+    "cardDigest": "09c1a5d3396ecdd5213cf0e9632cc03d1ae32f08ab01debec062f9b344248a03",
+    "inventoryRef": "git:ddcc5e07461e32e53ffc9e6e2fab082fdce99708:artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
+    "inventoryDigest": "623ca2277ea1412efb1a0d74242affd9b1c0781cf78f531cea871f78e07096e3"
+  },
+  "observationWindow": {
+    "start": "2026-08-23T00:00:00+09:00",
+    "end": "2026-08-23T23:59:59+09:00",
+    "populationRef": ".collab/artifacts/reusable-artifact-improvement-program/phase-10/validation.md"
+  },
+  "evaluators": {
+    "assessor": "reusable-artifact-candidate-writer",
+    "independentReviewer": null,
+    "independentReviewStatus": "unavailable"
+  },
+  "evidenceFacts": [
+    {
+      "id": "fact:card-boundary",
+      "classification": "exact",
+      "ref": "git:ddcc5e07461e32e53ffc9e6e2fab082fdce99708:artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/examples/reusable-artifact-responsibility-card.example.json",
+      "digest": "09c1a5d3396ecdd5213cf0e9632cc03d1ae32f08ab01debec062f9b344248a03",
+      "current": true,
+      "applicable": true,
+      "summary": "The example binds one stable contract responsibility and explicit forbidden ownership."
+    },
+    {
+      "id": "fact:deterministic-validation",
+      "classification": "exact",
+      "ref": ".collab/artifacts/reusable-artifact-improvement-program/phase-10/validation.md",
+      "digest": null,
+      "current": true,
+      "applicable": true,
+      "summary": "Focused generation, parity, privacy-negative, integrity, link, and architecture checks passed."
+    },
+    {
+      "id": "fact:inventory-unresolved-scope",
+      "classification": "derived",
+      "ref": "git:ddcc5e07461e32e53ffc9e6e2fab082fdce99708:artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
+      "digest": "623ca2277ea1412efb1a0d74242affd9b1c0781cf78f531cea871f78e07096e3",
+      "current": true,
+      "applicable": true,
+      "summary": "The inventory preserves unresolved membership and scope instead of inventing defaults."
+    },
+    {
+      "id": "fact:independent-review",
+      "classification": "unavailable",
+      "ref": ".collab/artifacts/reusable-artifact-improvement-program/phase-10/candidate-freeze.json",
+      "digest": null,
+      "current": null,
+      "applicable": true,
+      "summary": "No independent semantic reviewer was assigned or authorized."
+    }
+  ],
+  "criteria": {
+    "mandatory": [
+      {
+        "id": "criterion:responsibility-cohesion",
+        "status": "supported",
+        "evidenceFactIds": [
+          "fact:card-boundary"
+        ]
+      },
+      {
+        "id": "criterion:authority-privacy",
+        "status": "supported",
+        "evidenceFactIds": [
+          "fact:card-boundary",
+          "fact:deterministic-validation"
+        ]
+      },
+      {
+        "id": "criterion:failure-recovery",
+        "status": "supported",
+        "evidenceFactIds": [
+          "fact:deterministic-validation"
+        ]
+      }
+    ],
+    "qualifying": [
+      {
+        "id": "criterion:independent-validation",
+        "status": "unavailable",
+        "evidenceFactIds": [
+          "fact:independent-review"
+        ]
+      }
+    ],
+    "comparative": [
+      {
+        "id": "criterion:improve-existing-before-new",
+        "status": "supported",
+        "evidenceFactIds": [
+          "fact:card-boundary",
+          "fact:inventory-unresolved-scope"
+        ]
+      }
+    ],
+    "observational": [
+      {
+        "id": "criterion:scope-coverage",
+        "status": "partially_supported",
+        "evidenceFactIds": [
+          "fact:inventory-unresolved-scope"
+        ]
+      }
+    ]
+  },
+  "alternatives": [
+    {
+      "disposition": "improve_existing",
+      "targetRefs": [
+        "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/contract.md"
+      ],
+      "evidenceFactIds": [
+        "fact:card-boundary",
+        "fact:inventory-unresolved-scope"
+      ]
+    },
+    {
+      "disposition": "report_only_candidate",
+      "targetRefs": [
+        "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/contract.md"
+      ],
+      "evidenceFactIds": [
+        "fact:independent-review"
+      ]
+    }
+  ],
+  "disposition": "improve_existing",
+  "mandatoryFailures": [],
+  "unavailableFacts": [
+    "fact:independent-review"
+  ],
+  "conflictingFacts": [],
+  "counterevidenceRefs": [
+    ".collab/artifacts/reusable-artifact-improvement-program/phase-10/candidate-freeze.json"
+  ],
+  "limitations": [
+    "The assessment is authored by the candidate writer and is not independent.",
+    "Passing deterministic checks does not prove semantic correctness or reuse value."
+  ],
+  "migration": "Keep existing artifacts grandfathered; add cards only through bounded owner-selected migrations.",
+  "rollback": "Remove report-only discovery routing and generated views while retaining immutable findings.",
+  "retirement": "No retirement is proposed until consumers, replacement, migration, and owner acceptance are exact.",
+  "nextReviewTrigger": "Independent semantic review or a changed classification, ownership, privacy, or compatibility finding.",
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "6818d2858d0caf8794472db2479783716371728854c206931be45ac415f63887"
+  }
+}

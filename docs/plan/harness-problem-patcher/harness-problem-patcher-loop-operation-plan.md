@@ -37,9 +37,9 @@ Read these in order when operating the patcher loop.
 | checker plan | [Chat Gateway Prompt Loop Operation Validation Plan](../harness-problem-checker/chat-gateway-prompt-loop-operation-validation-plan.md) |
 | checker findings | `docs/plan/harness-problem-checker/problem-ledger.md`, if present |
 | checker run index | `docs/plan/harness-problem-checker/run-index.md`, if present |
-| common loop governance | [Loop Governance](../../artifacts/loop-architecture/core/loop-governance.md) |
-| common loop guardrails | [Loop Execution Guardrails](../../artifacts/loop-architecture/core/loop-execution-guardrails.md) |
-| loop composition | [Loop Composition Guide](../../artifacts/loop-architecture/core/loop-composition-guide.md) |
+| common loop governance | [Loop Governance](../../../artifacts/loop-architecture/core/loop-governance.md) |
+| common loop guardrails | [Loop Execution Guardrails](../../../artifacts/loop-architecture/core/loop-execution-guardrails.md) |
+| loop composition | [Loop Composition Guide](../../../artifacts/loop-architecture/core/loop-composition-guide.md) |
 | chat-gateway boundary | [Chat Gateway Responsibility Boundary](../chat-gateway/chat-gateway-responsibility-boundary.md) |
 | agent-runtime boundary | [Agent Runtime Responsibility Boundary](../agent-runtime/agent-runtime-responsibility-boundary.md) |
 | conversation boundary | [Conversation Responsibility Boundary](../conversation/conversation-responsibility-boundary.md) |

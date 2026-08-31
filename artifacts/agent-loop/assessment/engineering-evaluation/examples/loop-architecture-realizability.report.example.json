@@ -1,0 +1,339 @@
+{
+  "kind": "engineering-evaluation-report/v1",
+  "schemaVersion": 1,
+  "status": "report_only_evaluation",
+  "authorityEffect": "none",
+  "evaluationId": "evaluation:loop-architecture-realizability:2026-08-27",
+  "evaluationRevision": 1,
+  "evaluationStage": "pre_adoption",
+  "subject": {
+    "subjectKind": "reusable_artifact",
+    "subjectRef": "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json",
+    "subjectRevision": "v2-report-only-local-working-tree-2026-08-27",
+    "subjectDigest": "sha256:104bcfb0a2a04a9356a4230d0fa9ab20536d76b7fc1cb50e31230c68cee6c3ac",
+    "componentClass": "composition"
+  },
+  "bindings": {
+    "plan": {
+      "ref": "artifacts/agent-loop/assessment/engineering-evaluation/examples/loop-architecture-realizability.plan.example.json",
+      "digest": "sha256:a1abb53b3a1f4ec53dc85401b8462975090b653873132f3f014e237876dfc3bc"
+    },
+    "profile": {
+      "ref": "artifacts/agent-loop/assessment/engineering-evaluation/profiles/loop-architecture-realizability.profile.json",
+      "digest": "sha256:d41cc1efb5fb6355e833ba8956c81acd929694e7bcaf8d9e4101cf52d8dbf6cd"
+    },
+    "methodCatalog": {
+      "ref": "artifacts/agent-loop/assessment/engineering-evaluation/vocabularies/evaluation-method-policy.json",
+      "digest": "sha256:293b29514b623c0b01f9964f40afac698b373627d7d74340bc9a7ae80270eb79"
+    }
+  },
+  "criterionResults": [
+    {
+      "criterionId": "loop_architecture.responsibility_partition",
+      "claimId": "evaluation:loop-architecture-realizability:claim-01",
+      "methodId": "quality_scenario_rubric",
+      "state": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": [
+        "docs/architecture/loop-architecture-artifact-composition.md",
+        "docs/architecture/reusable-artifact-project-structure.md"
+      ],
+      "evaluatorRef": "role:loop-architecture-evaluator",
+      "limitations": ["Source ownership is coherent but runtime use is evaluated separately."]
+    },
+    {
+      "criterionId": "loop_architecture.prompt_intake_traceability",
+      "claimId": "evaluation:loop-architecture-realizability:claim-02",
+      "methodId": "graph_closure",
+      "state": "partial",
+      "evidenceLevel": "E1",
+      "evidenceRefs": [
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/prompt-work-request.v2.schema.json",
+        "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/context/prompt-run-routing-context.ts"
+      ],
+      "evaluatorRef": "role:loop-architecture-evaluator",
+      "limitations": [
+        "No typed edge joins the prompt-run projection to the composition request and runtime-preparation outputs."
+      ]
+    },
+    {
+      "criterionId": "loop_architecture.engineering_objective_binding",
+      "claimId": "evaluation:loop-architecture-realizability:claim-03",
+      "methodId": "deterministic_checker",
+      "state": "supported",
+      "evidenceLevel": "E1",
+      "evidenceRefs": [
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/prompt-work-request.v2.schema.json",
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/examples/prompt-work-request.v2.example.json",
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/scripts/check_input_contract_examples.cjs",
+        "docs/architecture/engineering-operating-model.md"
+      ],
+      "evaluatorRef": "role:loop-architecture-evaluator",
+      "limitations": [
+        "The source contract requires operating-model meaning and evidence bindings; semantic quality and runtime production require separate review."
+      ]
+    },
+    {
+      "criterionId": "loop_architecture.artifact_discovery_compatibility",
+      "claimId": "evaluation:loop-architecture-realizability:claim-04",
+      "methodId": "contract_scenario_test",
+      "state": "partial",
+      "evidenceLevel": "E1",
+      "evidenceRefs": [
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/artifact-candidate-projection.v2.schema.json",
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/examples/artifact-candidate-projection.v2.example.json",
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/scripts/check_input_contract_examples.cjs",
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/README.md"
+      ],
+      "evaluatorRef": "role:loop-architecture-evaluator",
+      "limitations": [
+        "Revision, digest, freshness, applicability, compatibility, invalidation, Knowledge normalization, and qualification are checked at source level, but no named runtime producer and E2 producer-consumer scenario suite is bound."
+      ]
+    },
+    {
+      "criterionId": "loop_architecture.representative_prompt_validation",
+      "claimId": "evaluation:loop-architecture-realizability:claim-05",
+      "methodId": "shadow_replay",
+      "state": "unavailable",
+      "evidenceLevel": "E0",
+      "evidenceRefs": [],
+      "evaluatorRef": "role:loop-architecture-evaluator",
+      "limitations": [
+        "No sanitized representative prompt workload, independent labels, or composition-to-runtime shadow adapter is bound."
+      ]
+    },
+    {
+      "criterionId": "loop_architecture.environment_capability_applicability",
+      "claimId": "evaluation:loop-architecture-realizability:claim-06",
+      "methodId": "contract_scenario_test",
+      "state": "partial",
+      "evidenceLevel": "E1",
+      "evidenceRefs": [
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/prompt-work-request.v2.schema.json",
+        "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/context/prompt-run-routing-context-types.ts",
+        "apps/components/core-domain/agent-runtime/domain/runtime-preparation/runtime-preparation.ts"
+      ],
+      "evaluatorRef": "role:loop-architecture-evaluator",
+      "limitations": [
+        "The request now binds an exact environment snapshot, but E2 producer-consumer scenarios do not yet prove current runtime capability applicability."
+      ]
+    },
+    {
+      "criterionId": "loop_architecture.authority_effect_separation",
+      "claimId": "evaluation:loop-architecture-realizability:claim-08",
+      "methodId": "state_machine_trace",
+      "state": "supported",
+      "evidenceLevel": "E2",
+      "evidenceRefs": [
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json",
+        "apps/components/generic-sub-domain/chat-gateway/domain/prompt-run/route/prompt-route-execution-authority.ts",
+        "apps/components/core-domain/agent-runtime/domain/runtime-preparation/runtime-preparation.ts"
+      ],
+      "evaluatorRef": "role:loop-architecture-evaluator",
+      "limitations": ["Runtime parity must be rechecked when the missing adapter is introduced."]
+    },
+    {
+      "criterionId": "loop_architecture.observability_calibration",
+      "claimId": "evaluation:loop-architecture-realizability:claim-09",
+      "methodId": "shadow_replay",
+      "state": "unavailable",
+      "evidenceLevel": "E0",
+      "evidenceRefs": [],
+      "evaluatorRef": "role:loop-architecture-evaluator",
+      "limitations": [
+        "No exact prompt-to-route-to-candidate-to-runtime-to-accepted-outcome join or false-allow and false-block calibration population is bound."
+      ]
+    },
+    {
+      "criterionId": "loop_architecture.structural_cost",
+      "claimId": "evaluation:loop-architecture-realizability:claim-10",
+      "methodId": "graph_closure",
+      "state": "partial",
+      "evidenceLevel": "E1",
+      "evidenceRefs": [
+        "docs/architecture/loop-architecture-artifact-composition.md",
+        "artifacts/loop-architecture/components/harness-engineering/harness-engineering-governance-structure.md"
+      ],
+      "evaluatorRef": "role:loop-architecture-evaluator",
+      "limitations": [
+        "Harness engineering is explicitly a compatibility holding boundary for procedures, tools, assessments, and Hook checks; its future migration still requires separately selected consumer settlement."
+      ]
+    },
+    {
+      "criterionId": "loop_architecture.validation_settlement_feedback_closure",
+      "claimId": "evaluation:loop-architecture-realizability:claim-11",
+      "methodId": "state_machine_trace",
+      "state": "partial",
+      "evidenceLevel": "E1",
+      "evidenceRefs": [
+        "artifacts/workflows/requirement-realization/functional-requirement-realization/workflow.json",
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json"
+      ],
+      "evaluatorRef": "role:loop-architecture-evaluator",
+      "limitations": [
+        "Report-only workflows describe review and settlement, but no live request-revision trace joins execution and accepted outcomes."
+      ]
+    },
+    {
+      "criterionId": "loop_architecture.migration_consumer_compatibility",
+      "claimId": "evaluation:loop-architecture-realizability:claim-12",
+      "methodId": "state_machine_trace",
+      "state": "partial",
+      "evidenceLevel": "E1",
+      "evidenceRefs": [
+        "git:origin/main@f3b99b29a2947370e37b25a26c73bb6d40012edd",
+        "artifacts/loop-architecture/registry/reusable-artifact-inventory.json"
+      ],
+      "evaluatorRef": "role:loop-architecture-evaluator",
+      "limitations": [
+        "The local native-owner migration is coherent, but origin/main still exposes core, hooks, and package roots and no exact rollout settlement record binds the two layouts."
+      ]
+    }
+  ],
+  "perspectiveResults": [
+    {
+      "perspective": "design",
+      "state": "partial",
+      "criterionIds": [
+        "loop_architecture.responsibility_partition",
+        "loop_architecture.prompt_intake_traceability",
+        "loop_architecture.engineering_objective_binding"
+      ]
+    },
+    {
+      "perspective": "development",
+      "state": "partial",
+      "criterionIds": [
+        "loop_architecture.artifact_discovery_compatibility",
+        "loop_architecture.representative_prompt_validation"
+      ]
+    },
+    {
+      "perspective": "operation",
+      "state": "partial",
+      "criterionIds": [
+        "loop_architecture.environment_capability_applicability",
+        "loop_architecture.authority_effect_separation"
+      ]
+    },
+    {
+      "perspective": "optimization",
+      "state": "partial",
+      "criterionIds": [
+        "loop_architecture.observability_calibration",
+        "loop_architecture.structural_cost"
+      ]
+    },
+    {
+      "perspective": "maintenance",
+      "state": "partial",
+      "criterionIds": [
+        "loop_architecture.validation_settlement_feedback_closure",
+        "loop_architecture.migration_consumer_compatibility"
+      ]
+    }
+  ],
+  "metricObservations": [
+    {
+      "metricRef": "design.requirement_traceability_coverage_ratio",
+      "role": "guardrail",
+      "status": "unavailable",
+      "value": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ratio",
+      "windowRef": "window:pre-adoption-static-review",
+      "evidenceLevel": "E0",
+      "outcomeJoin": "not_required",
+      "evidenceRefs": [],
+      "limitations": ["Typed end-to-end trace edges are incomplete."]
+    },
+    {
+      "metricRef": "reuse.interoperability_scenario_coverage_ratio",
+      "role": "guardrail",
+      "status": "unavailable",
+      "value": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ratio",
+      "windowRef": "window:pre-adoption-static-review",
+      "evidenceLevel": "E0",
+      "outcomeJoin": "not_required",
+      "evidenceRefs": [],
+      "limitations": ["No adapter scenario population is bound."]
+    },
+    {
+      "metricRef": "operation.accepted_outcome_sli_ratio",
+      "role": "primary_outcome",
+      "status": "unavailable",
+      "value": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ratio",
+      "windowRef": "window:no-runtime-observation",
+      "evidenceLevel": "E0",
+      "outcomeJoin": "unavailable",
+      "evidenceRefs": [],
+      "limitations": ["No accepted-outcome join exists."]
+    },
+    {
+      "metricRef": "maintenance.semantic_consumer_closure_ratio",
+      "role": "sustainability",
+      "status": "unavailable",
+      "value": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ratio",
+      "windowRef": "window:working-tree-only",
+      "evidenceLevel": "E0",
+      "outcomeJoin": "not_required",
+      "evidenceRefs": [],
+      "limitations": ["Dynamic and remote consumers are not exhaustively settled."]
+    },
+    {
+      "metricRef": "maintenance.migration_success_ratio",
+      "role": "sustainability",
+      "status": "unavailable",
+      "value": null,
+      "numerator": null,
+      "denominator": null,
+      "unit": "ratio",
+      "windowRef": "window:origin-main-comparison",
+      "evidenceLevel": "E0",
+      "outcomeJoin": "not_required",
+      "evidenceRefs": [],
+      "limitations": ["No accepted integration or rollback observation is bound."]
+    }
+  ],
+  "outcomeJoin": {
+    "state": "not_required",
+    "acceptedOutcomeRef": null,
+    "evidenceRefs": []
+  },
+  "independentReview": {
+    "state": "pending",
+    "reviewerRef": "role:independent-runtime-validator",
+    "evidenceRefs": []
+  },
+  "decision": {
+    "disposition": "require_context",
+    "reasonCodes": [
+      "named_discovery_producer_and_e2_compatibility_evidence_unavailable",
+      "environment_capability_e2_evidence_unavailable",
+      "representative_runtime_evidence_unavailable",
+      "remote_layout_migration_settlement_partial"
+    ],
+    "nextActionCodes": [
+      "bind_discovery_producer_and_compatibility_contract",
+      "run_shadow_prompt_parity_suite",
+      "settle_remote_main_path_migration"
+    ]
+  },
+  "limitations": [
+    "This is a report-only static pre-adoption assessment. It grants no plan selection, runtime activation, acceptance, integration, or effect authority."
+  ],
+  "integrity": {
+    "algorithm": "canonical-json-sha256/v1",
+    "digest": "sha256:bb6527965aac95fbf6358c7cf324e7809a736d3e2e1f84d91b0aa495ff34466d"
+  }
+}

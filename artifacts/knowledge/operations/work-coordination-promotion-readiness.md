@@ -45,11 +45,11 @@ runtime adapter.
 
 | Source ID                         | Authority      | Locator                                                                                                                             | Revision or observation     | Supports                                                          | Limitations                                        |
 | --------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ----------------------------------------------------------------- | -------------------------------------------------- |
-| `source:local:promotion-contract` | owner-document | [Work Coordination Promotion Readiness Contract](../../loop-architecture/package/work-coordination-promotion-readiness-contract.md) | current branch candidate    | completeness, overflow, recovery, review and acceptance semantics | Report-only candidate; not independently accepted. |
-| `source:local:graph-contract`     | owner-document | [Work Coordination Graph Contract](../../loop-architecture/package/work-coordination-graph-contract.md)                             | current branch candidate    | graph identity, edge semantics and promotion prerequisites        | Does not prove collector completeness.             |
+| `source:local:promotion-contract` | owner-document | [Work Coordination Promotion Readiness Contract](../../agent-loop/work/issue-worktree-orchestration/work-coordination-promotion-readiness-contract.md) | current branch candidate    | completeness, overflow, recovery, review and acceptance semantics | Report-only candidate; not independently accepted. |
+| `source:local:graph-contract`     | owner-document | [Work Coordination Graph Contract](../../agent-loop/work/issue-worktree-orchestration/work-coordination-graph-contract.md)                             | current branch candidate    | graph identity, edge semantics and promotion prerequisites        | Does not prove collector completeness.             |
 | `source:local:graph-evaluation`   | owner-document | [Work Coordination Graph POC Evaluation](./work-coordination-graph-poc-evaluation.md)                                               | reviewed 2026-08-14         | hard gates, corpus separation and residual risks                  | Synthetic/history coverage remains bounded.        |
 | `source:local:engineering-model`  | owner-document | [Engineering Operating Model](../../../docs/architecture/engineering-operating-model.md#eom-decision-protocol)                      | current repository revision | non-compensable hard gates and independent review routing         | Decision support, not runtime authority.           |
-| `source:local:tool-governance`    | owner-document | [Tool Integration Governance](../../loop-architecture/core/tool-integration-governance.md)                                          | current repository revision | adapter/effect authority separation                               | Live capabilities require execution-time evidence. |
+| `source:local:tool-governance`    | owner-document | [Tool Capability Resolution Governance](../../agent-loop/execution-preparation/tool-capability-resolution/governance.md)            | current repository revision | adapter/effect authority separation                               | Live capabilities require execution-time evidence. |
 
 ## Verification Record
 
@@ -140,8 +140,8 @@ review.
 - `knowledge:operation:work-coordination-graph-poc-evaluation`
 - `knowledge:source:work-coordination-graph-algorithms`
 - [Promotion Readiness Roadmap](../../../docs/plan/agent-operation/worktree-request-coordination/work-coordination-promotion-readiness-roadmap.md)
-- [Recovery Runbook](../../agent-loop/operation/active-work-change-impact/references/work-coordination-recovery-runbook.md)
-- [Promotion Review Protocol](../../agent-loop/operation/active-work-change-impact/references/work-coordination-promotion-review-protocol.md)
+- [Recovery Runbook](../../agent-loop/work/active-work-change-impact/references/work-coordination-recovery-runbook.md)
+- [Promotion Review Protocol](../../agent-loop/work/active-work-change-impact/references/work-coordination-promotion-review-protocol.md)
 
 ## Retrieval Cues
 

@@ -63,7 +63,7 @@ the model does not own that decision.
 wiring. It may invoke repository discovery and shadow comparison through Agent
 Runtime public contracts, then publish sanitized trace/manifest projections.
 
-`artifacts/agent-loop/operation/runtime-context-discovery` owns the reusable,
+`artifacts/agent-loop/work/runtime-context-discovery` owns the reusable,
 task-neutral operating protocol for repository-evidence discovery and
 progressive disclosure. It does not contain current branch status, live run
 state, or product source code.
@@ -210,7 +210,7 @@ Forbidden placement:
 새 reusable package는 다음 shape를 갖는다.
 
 ```text
-artifacts/agent-loop/operation/runtime-context-discovery/
+artifacts/agent-loop/work/runtime-context-discovery/
   loop.yaml
   runtime-context-discovery-governance-structure.md
   skill/
@@ -346,7 +346,7 @@ Stop if:
 Validation:
 
 ```sh
-python3 artifacts/loop-architecture/scripts/loop_fitness.py artifacts/agent-loop/operation/runtime-context-discovery
+python3 artifacts/loop-architecture/scripts/loop_fitness.py artifacts/agent-loop/work/runtime-context-discovery
 node artifacts/loop-architecture/scripts/check_agent_composition.cjs
 ```
 
@@ -560,7 +560,7 @@ Accepted execution candidate for this work order:
 Focused and owner checks:
 
 ```sh
-python3 artifacts/loop-architecture/scripts/loop_fitness.py artifacts/agent-loop/operation/runtime-context-discovery
+python3 artifacts/loop-architecture/scripts/loop_fitness.py artifacts/agent-loop/work/runtime-context-discovery
 node artifacts/loop-architecture/scripts/check_agent_composition.cjs
 npm --prefix apps/components/core-domain/agent-runtime test -- domain/runtime-context-discovery
 npm --prefix apps/components/core-domain/agent-runtime run typecheck

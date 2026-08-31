@@ -1,0 +1,320 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:agent-execution-topology-selection",
+  "cases": [
+    {
+      "id": "ready-order-a",
+      "equivalenceGroup": "native-order",
+      "input": {
+        "requestRevision": "swarm-extraction-1",
+        "selectedMode": "orchestration",
+        "workflowPatternId": "pipeline",
+        "requiredResponsibilityClasses": ["orchestrator", "builder", "validator"],
+        "observedSignals": ["ordered_dependency"],
+        "constraints": [],
+        "artifacts": [
+          {
+            "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+            "availability": "available",
+            "qualification": "qualified",
+            "qualificationEvidenceRefs": ["evidence:swarm-check"],
+            "swarm": {
+              "kind": "agent-swarm/v3",
+              "id": "agent-swarm:example",
+              "status": "report_only",
+              "agentArchitectureRef": "artifacts/agents/example/architecture.json",
+              "coordinator": { "roleId": "coordinator" },
+              "memberPolicy": { "eligibleRoleIds": ["builder", "validator"] },
+              "topologyCompatibility": {
+                "compatibleModes": ["loop", "orchestration"],
+                "workflowPatternBindings": [
+                  {
+                    "patternId": "pipeline",
+                    "compatibleModes": ["loop", "orchestration"],
+                    "coordinationPolicyRef": "coordination:pipeline",
+                    "agreementPolicy": {"mechanism": "not_required", "participantRoleIds": ["coordinator", "builder", "validator"], "requiredRoleIds": ["coordinator", "validator"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 0, "vetoRoleIds": [], "abstentionPolicy": "exclude", "evidenceRequired": false, "dissentDisposition": "preserve", "timeoutDisposition": "hold"}
+                  }
+                ],
+                "responsibilityClasses": ["orchestrator", "builder", "validator"],
+                "requiredSignals": ["ordered_dependency"],
+                "disqualifiers": ["shared_writer"],
+                "structuralCost": 2
+              }
+            },
+            "architecture": {
+              "artifactRef": "artifacts/agents/example/architecture.json",
+              "primaryPattern": "pipeline",
+              "nestedPatterns": [],
+              "roleBindings": [
+                { "id": "coordinator", "responsibilityClass": "orchestrator" },
+                { "id": "builder", "responsibilityClass": "builder" },
+                { "id": "validator", "responsibilityClass": "validator" }
+              ],
+              "selection": {
+                "requiredSignals": ["ordered_dependency"],
+                "disqualifiers": ["shared_writer"]
+              }
+            }
+          }
+        ]
+      },
+      "expectedSha256": "c5457f828abf2eb03a03254659c9883894e3bcaeb20eeb8d35e8d2f9abe3cd6c"
+    },
+    {
+      "id": "ready-order-b",
+      "equivalenceGroup": "native-order",
+      "input": {
+        "requestRevision": "swarm-extraction-1",
+        "selectedMode": "orchestration",
+        "workflowPatternId": "pipeline",
+        "requiredResponsibilityClasses": ["validator", "builder", "orchestrator"],
+        "observedSignals": ["ordered_dependency"],
+        "constraints": [],
+        "artifacts": [
+          {
+            "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+            "availability": "available",
+            "qualification": "qualified",
+            "qualificationEvidenceRefs": ["evidence:swarm-check"],
+            "swarm": {
+              "kind": "agent-swarm/v3",
+              "id": "agent-swarm:example",
+              "status": "report_only",
+              "agentArchitectureRef": "artifacts/agents/example/architecture.json",
+              "coordinator": { "roleId": "coordinator" },
+              "memberPolicy": { "eligibleRoleIds": ["validator", "builder"] },
+              "topologyCompatibility": {
+                "compatibleModes": ["orchestration", "loop"],
+                "workflowPatternBindings": [
+                  {
+                    "patternId": "pipeline",
+                    "compatibleModes": ["loop", "orchestration"],
+                    "coordinationPolicyRef": "coordination:pipeline",
+                    "agreementPolicy": {"mechanism": "not_required", "participantRoleIds": ["validator", "builder", "coordinator"], "requiredRoleIds": ["validator", "coordinator"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 0, "vetoRoleIds": [], "abstentionPolicy": "exclude", "evidenceRequired": false, "dissentDisposition": "preserve", "timeoutDisposition": "hold"}
+                  }
+                ],
+                "responsibilityClasses": ["validator", "builder", "orchestrator"],
+                "requiredSignals": ["ordered_dependency"],
+                "disqualifiers": ["shared_writer"],
+                "structuralCost": 2
+              }
+            },
+            "architecture": {
+              "artifactRef": "artifacts/agents/example/architecture.json",
+              "primaryPattern": "pipeline",
+              "nestedPatterns": [],
+              "roleBindings": [
+                { "id": "validator", "responsibilityClass": "validator" },
+                { "id": "builder", "responsibilityClass": "builder" },
+                { "id": "coordinator", "responsibilityClass": "orchestrator" }
+              ],
+              "selection": {
+                "requiredSignals": ["ordered_dependency"],
+                "disqualifiers": ["shared_writer"]
+              }
+            }
+          }
+        ]
+      },
+      "expectedSha256": "c5457f828abf2eb03a03254659c9883894e3bcaeb20eeb8d35e8d2f9abe3cd6c"
+    },
+    {
+      "id": "unqualified-hold",
+      "input": {
+        "requestRevision": "swarm-extraction-2",
+        "selectedMode": "orchestration",
+        "workflowPatternId": "pipeline",
+        "requiredResponsibilityClasses": ["orchestrator", "builder"],
+        "observedSignals": ["ordered_dependency"],
+        "constraints": [],
+        "artifacts": [
+          {
+            "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+            "availability": "available",
+            "qualification": "unknown",
+            "qualificationEvidenceRefs": [],
+            "swarm": {
+              "kind": "agent-swarm/v2",
+              "id": "agent-swarm:example",
+              "status": "report_only",
+              "agentArchitectureRef": "artifacts/agents/example/architecture.json",
+              "coordinator": { "roleId": "coordinator" },
+              "memberPolicy": { "eligibleRoleIds": ["builder"] },
+              "topologyCompatibility": {
+                "compatibleModes": ["orchestration"],
+                "workflowPatternBindings": [
+                  {
+                    "patternId": "pipeline",
+                    "compatibleModes": ["orchestration"],
+                    "coordinationPolicyRef": "coordination:pipeline",
+                    "agreementPolicy": {"mechanism": "not_required", "participantRoleIds": ["coordinator", "builder"], "requiredRoleIds": ["coordinator", "builder"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 0, "vetoRoleIds": [], "abstentionPolicy": "exclude", "evidenceRequired": false, "dissentDisposition": "preserve", "timeoutDisposition": "hold"}
+                  }
+                ],
+                "responsibilityClasses": ["orchestrator", "builder"],
+                "requiredSignals": ["ordered_dependency"],
+                "disqualifiers": ["shared_writer"],
+                "structuralCost": 2
+              }
+            },
+            "architecture": {
+              "artifactRef": "artifacts/agents/example/architecture.json",
+              "primaryPattern": "pipeline",
+              "nestedPatterns": [],
+              "roleBindings": [
+                { "id": "coordinator", "responsibilityClass": "orchestrator" },
+                { "id": "builder", "responsibilityClass": "builder" }
+              ],
+              "selection": {
+                "requiredSignals": ["ordered_dependency"],
+                "disqualifiers": ["shared_writer"]
+              }
+            }
+          }
+        ]
+      },
+      "expectedSha256": "9458e2394ccf9ebc9c76796d0fd6a01c3cee908c6ab3c9948329dc78bbf8ddcc"
+    },
+    {
+      "id": "pattern-mismatch-hold",
+      "input": {
+        "requestRevision": "swarm-extraction-3",
+        "selectedMode": "orchestration",
+        "workflowPatternId": "supervisor",
+        "requiredResponsibilityClasses": ["orchestrator", "builder"],
+        "observedSignals": ["ordered_dependency"],
+        "constraints": [],
+        "artifacts": [
+          {
+            "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+            "availability": "available",
+            "qualification": "qualified",
+            "qualificationEvidenceRefs": ["evidence:swarm-check"],
+            "swarm": {
+              "kind": "agent-swarm/v1",
+              "id": "agent-swarm:example",
+              "status": "report_only",
+              "agentArchitectureRef": "artifacts/agents/example/architecture.json",
+              "coordinator": { "roleId": "coordinator" },
+              "memberPolicy": { "eligibleRoleIds": ["builder"] },
+              "topologyCompatibility": {
+                "compatibleModes": ["orchestration"],
+                "workflowPatternBindings": [
+                  {
+                    "patternId": "pipeline",
+                    "compatibleModes": ["orchestration"],
+                    "coordinationPolicyRef": "coordination:pipeline",
+                    "agreementPolicy": {"mechanism": "not_required", "participantRoleIds": ["coordinator", "builder"], "requiredRoleIds": ["coordinator", "builder"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 0, "vetoRoleIds": [], "abstentionPolicy": "exclude", "evidenceRequired": false, "dissentDisposition": "preserve", "timeoutDisposition": "hold"}
+                  }
+                ],
+                "responsibilityClasses": ["orchestrator", "builder"],
+                "requiredSignals": ["ordered_dependency"],
+                "disqualifiers": ["shared_writer"],
+                "structuralCost": 2
+              }
+            },
+            "architecture": {
+              "artifactRef": "artifacts/agents/example/architecture.json",
+              "primaryPattern": "pipeline",
+              "nestedPatterns": [],
+              "roleBindings": [
+                { "id": "coordinator", "responsibilityClass": "orchestrator" },
+                { "id": "builder", "responsibilityClass": "builder" }
+              ],
+              "selection": {
+                "requiredSignals": ["ordered_dependency"],
+                "disqualifiers": ["shared_writer"]
+              }
+            }
+          }
+        ]
+      },
+      "expectedSha256": "fa38d6593784c3f67810b3aaa9eb54a3e46029f33619ba5dfafa2c92010e5ff6"
+    },
+    {
+      "id": "duplicate-ref",
+      "input": {
+        "requestRevision": "swarm-extraction-4",
+        "selectedMode": "loop",
+        "workflowPatternId": "pipeline",
+        "requiredResponsibilityClasses": ["orchestrator", "builder"],
+        "observedSignals": ["ordered_dependency"],
+        "constraints": [],
+        "artifacts": [
+          {
+            "artifactRef": "duplicate",
+            "availability": "available",
+            "qualification": "qualified",
+            "qualificationEvidenceRefs": [],
+            "swarm": {
+              "kind": "agent-swarm/v1",
+              "id": "agent-swarm:a",
+              "status": "report_only",
+              "agentArchitectureRef": "architecture:a",
+              "coordinator": { "roleId": "coordinator" },
+              "memberPolicy": { "eligibleRoleIds": ["builder"] },
+              "topologyCompatibility": {
+                "compatibleModes": ["loop"],
+                "workflowPatternBindings": [
+                  { "patternId": "pipeline", "compatibleModes": ["loop"], "coordinationPolicyRef": "coordination:pipeline", "agreementPolicy": {"mechanism": "not_required", "participantRoleIds": ["coordinator", "builder"], "requiredRoleIds": ["coordinator", "builder"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 0, "vetoRoleIds": [], "abstentionPolicy": "exclude", "evidenceRequired": false, "dissentDisposition": "preserve", "timeoutDisposition": "hold"} }
+                ],
+                "responsibilityClasses": ["orchestrator", "builder"],
+                "requiredSignals": ["ordered_dependency"],
+                "disqualifiers": [],
+                "structuralCost": 1
+              }
+            },
+            "architecture": {
+              "artifactRef": "architecture:a",
+              "primaryPattern": "pipeline",
+              "nestedPatterns": [],
+              "roleBindings": [
+                { "id": "coordinator", "responsibilityClass": "orchestrator" },
+                { "id": "builder", "responsibilityClass": "builder" }
+              ],
+              "selection": { "requiredSignals": ["ordered_dependency"], "disqualifiers": [] }
+            }
+          },
+          {
+            "artifactRef": "duplicate",
+            "availability": "available",
+            "qualification": "qualified",
+            "qualificationEvidenceRefs": [],
+            "swarm": {
+              "kind": "agent-swarm/v1",
+              "id": "agent-swarm:b",
+              "status": "report_only",
+              "agentArchitectureRef": "architecture:b",
+              "coordinator": { "roleId": "coordinator" },
+              "memberPolicy": { "eligibleRoleIds": ["builder"] },
+              "topologyCompatibility": {
+                "compatibleModes": ["loop"],
+                "workflowPatternBindings": [
+                  { "patternId": "pipeline", "compatibleModes": ["loop"], "coordinationPolicyRef": "coordination:pipeline", "agreementPolicy": {"mechanism": "not_required", "participantRoleIds": ["coordinator", "builder"], "requiredRoleIds": ["coordinator", "builder"], "decisionOwnerRoleId": "coordinator", "minimumApprovals": 0, "vetoRoleIds": [], "abstentionPolicy": "exclude", "evidenceRequired": false, "dissentDisposition": "preserve", "timeoutDisposition": "hold"} }
+                ],
+                "responsibilityClasses": ["orchestrator", "builder"],
+                "requiredSignals": ["ordered_dependency"],
+                "disqualifiers": [],
+                "structuralCost": 1
+              }
+            },
+            "architecture": {
+              "artifactRef": "architecture:b",
+              "primaryPattern": "pipeline",
+              "nestedPatterns": [],
+              "roleBindings": [
+                { "id": "coordinator", "responsibilityClass": "orchestrator" },
+                { "id": "builder", "responsibilityClass": "builder" }
+              ],
+              "selection": { "requiredSignals": ["ordered_dependency"], "disqualifiers": [] }
+            }
+          }
+        ]
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "Agent Swarm artifact refs must be unique"
+      }
+    }
+  ]
+}

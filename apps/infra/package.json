@@ -17,6 +17,7 @@
     "build": "tsc -p tsconfig.json",
     "test": "vitest run --exclude 'dist/**'",
     "test:coverage": "vitest run --coverage --exclude 'dist/**'",
+    "coverage": "npm run test:coverage",
     "dev": "tsc -p tsconfig.json --watch",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",

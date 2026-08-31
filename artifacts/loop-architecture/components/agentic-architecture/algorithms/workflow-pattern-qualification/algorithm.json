@@ -1,0 +1,72 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:agentic-architecture-selection",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/agentic-architecture/component.json",
+  "purpose": "Resolve the smallest Agentic Architecture whose Workflow contribution, dependency, validation, aggregation, and stop semantics fit the routed work.",
+  "researchRef": "artifacts/loop-architecture/components/agentic-architecture/research/workflow-pattern-qualification.research.json",
+  "requirementRefs": [
+    "workflow:require-exact-eligibility",
+    "workflow:select-least-structural-cost",
+    "workflow:bind-matching-coordination",
+    "workflow:accept-qualified-candidate-binding",
+    "workflow:preserve-rejections"
+  ],
+  "mechanismClass": "exact_constraint_filter",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/schemas/output.schema.json",
+  "invariants": [
+    "pattern selection cannot compensate for missing authority or capability",
+    "a digest-bound qualified candidate binding may satisfy pre-operation activation evidence but never a mode incompatibility, disqualifier, authority gap, or post-operation receipt obligation",
+    "observed signals remain preferred when both observed evidence and a qualified candidate binding are available",
+    "every selected pattern has an aggregation owner and a finite stop condition",
+    "nested patterns preserve the outer workflow owner and exact boundary"
+  ],
+  "decisionSteps": [
+    "derive contribution and dependency shapes from routed facts",
+    "exclude patterns whose disqualifiers match the work",
+    "require exact observed activation evidence or an exact digest-bound independently qualified candidate binding for each remaining pattern",
+    "choose the least structurally expensive eligible pattern",
+    "bind its matching coordination policy and preserve rejected alternatives"
+  ],
+  "failureStates": [
+    "no workflow pattern satisfies the exact dependency shape",
+    "aggregation ownership is absent",
+    "validation independence conflicts with the selected pattern",
+    "revision or concurrency is unbounded"
+  ],
+  "stopConditions": [
+    "hold when no pattern qualifies",
+    "stop after one primary pattern and any bounded nested pattern are selected",
+    "requalify after material dependency, contribution, or validation change"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 4
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "The selector is qualified for materialized candidates; candidate loading and runtime activation remain separate admitted adapters.",
+  "runtimeStateStored": false
+}

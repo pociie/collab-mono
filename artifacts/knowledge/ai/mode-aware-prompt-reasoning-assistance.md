@@ -45,14 +45,14 @@ A fixed sequence such as “understand, research, plan, compose” duplicates th
 six-mode system and gives one meta-loop excessive responsibility. The required
 observable obligations differ materially:
 
-| Mode              | Required assistance focus                                                             | Must remain outside                    |
-| ----------------- | ------------------------------------------------------------------------------------- | -------------------------------------- |
-| `communication`   | intent, response boundary, evidence/caveat, response shape                            | retrieval and effects                  |
-| `investigation`   | question, sources, conflict/bias, calibrated findings                                 | mutation and implementation            |
-| `single_task`     | target, mechanism, effects, implementation, validation, completion                    | iteration and decomposition            |
-| `loop`            | checkpoint, delta, bounded next action, feedback, convergence/stop                    | phase advance and dispatch             |
-| `orchestration`   | decomposition, dependencies, contribution contracts, dissent, aggregation, settlement | capability grant and acceptance        |
-| `session_control` | identity, revision, action precondition, recovery, receipt                            | control effect and inherited authority |
+| Mode              | Required assistance focus                                                                                              | Must remain outside                                      |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `communication`   | intent, response boundary, evidence/caveat, response shape                                                             | retrieval and effects                                    |
+| `investigation`   | question, sources, conflict/bias, calibrated findings                                                                  | mutation and implementation                              |
+| `single_task`     | target, mechanism, effects, implementation, validation, completion                                                     | iteration and decomposition                              |
+| `loop`            | checkpoint, delta, bounded next action, feedback, convergence/stop                                                     | phase advance and dispatch                               |
+| `orchestration`   | decomposition, dependencies, contribution contracts, dissent, selected-architecture completion/composition, settlement | architecture selection, capability grant, and acceptance |
+| `session_control` | identity, revision, action precondition, recovery, receipt                                                             | control effect and inherited authority                   |
 
 The assistance layer therefore performs exact profile lookup after routing,
 not a second mode inference. A mode change supersedes the envelope.
@@ -142,17 +142,17 @@ candidate author, validator, decision owner, and effect owner.
 
 ## Sources And Provenance
 
-| Source ID                                      | Authority        | Locator                                                                                                               | Revision or observation        | Supports                                                               | Limitations                                                      |
-| ---------------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ---------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `source:mode-prompt:openai-model-guidance`     | primary-external | [OpenAI model guidance](https://developers.openai.com/api/docs/guides/latest-model)                                   | observed 2026-08-24            | outcome/context contract, observable boundary, evaluation-bound budget | Provider/model guidance can change and needs local evaluation.   |
-| `source:mode-prompt:openai-prompt-engineering` | primary-external | [OpenAI prompt engineering guide](https://developers.openai.com/api/docs/guides/prompt-engineering)                   | observed 2026-08-24            | outcome/context contract                                               | Provider-specific examples do not grant local authority.         |
-| `source:mode-prompt:nist-sp1270`               | primary-external | [NIST SP 1270](https://doi.org/10.6028/NIST.SP.1270)                                                                  | NIST 2022; observed 2026-08-24 | socio-technical bias and context controls                              | AI bias taxonomy; local prompt adaptation is synthesized.        |
-| `source:mode-prompt:nist-ai-rmf`               | primary-external | [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1)                                                              | NIST 2023; observed 2026-08-24 | context, measurement, governance and feedback                          | Voluntary framework; supplies no project threshold or authority. |
-| `source:mode-prompt:local-mode-governance`     | owner-document   | [AI Execution Mode Operation Governance](../../loop-architecture/core/ai-execution-mode-operation-governance.md)      | current branch                 | six-mode responsibilities and transition boundary                      | Structural decision support does not perform work.               |
-| `source:mode-prompt:local-prompt-contract`     | owner-document   | [Prompt Engineering Contract](../../loop-architecture/package/prompt-engineering-contract/README.md)                  | current branch                 | portable prompt boundary and private materialization                   | Structural validity does not prove prompt quality.               |
-| `source:mode-prompt:local-prompt-knowledge`    | owner-document   | [Prompt Design And Quality Engineering](prompt-design-and-quality-engineering.md)                                     | current branch                 | method selection and evaluation                                        | Method effects remain workload/model dependent.                  |
-| `source:mode-prompt:local-rubric-governance`   | owner-document   | [Engineering Rubric Operation Governance](../../loop-architecture/core/engineering-rubric-operation-governance.md)    | current branch                 | layered non-compensatory rubrics                                       | Rubric evidence grants no effect or acceptance.                  |
-| `source:mode-prompt:local-bias-control`        | owner-document   | [Contextual Knowledge And Repository Bias Control](../governance/contextual-knowledge-and-repository-bias-control.md) | current branch                 | source, context, culture, bias and projection boundary                 | No local artifact can establish neutrality.                      |
+| Source ID                                      | Authority        | Locator                                                                                                                                                   | Revision or observation        | Supports                                                               | Limitations                                                      |
+| ---------------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ---------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `source:mode-prompt:openai-model-guidance`     | primary-external | [OpenAI model guidance](https://developers.openai.com/api/docs/guides/latest-model)                                                                       | observed 2026-08-24            | outcome/context contract, observable boundary, evaluation-bound budget | Provider/model guidance can change and needs local evaluation.   |
+| `source:mode-prompt:openai-prompt-engineering` | primary-external | [OpenAI prompt engineering guide](https://developers.openai.com/api/docs/guides/prompt-engineering)                                                       | observed 2026-08-24            | outcome/context contract                                               | Provider-specific examples do not grant local authority.         |
+| `source:mode-prompt:nist-sp1270`               | primary-external | [NIST SP 1270](https://doi.org/10.6028/NIST.SP.1270)                                                                                                      | NIST 2022; observed 2026-08-24 | socio-technical bias and context controls                              | AI bias taxonomy; local prompt adaptation is synthesized.        |
+| `source:mode-prompt:nist-ai-rmf`               | primary-external | [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1)                                                                                                  | NIST 2023; observed 2026-08-24 | context, measurement, governance and feedback                          | Voluntary framework; supplies no project threshold or authority. |
+| `source:mode-prompt:local-mode-governance`     | owner-document   | [AI Execution Mode Operation Governance](../../agent-loop/meta/mode-aware-prompt-assistance/ai-execution-mode-operation-governance.md)                    | current branch                 | six-mode responsibilities and transition boundary                      | Structural decision support does not perform work.               |
+| `source:mode-prompt:local-prompt-contract`     | owner-document   | [Prompt Engineering Contract](../../agent-loop/execution-preparation/prompt-assistance/README.md)                                                         | current branch                 | portable prompt boundary and private materialization                   | Structural validity does not prove prompt quality.               |
+| `source:mode-prompt:local-prompt-knowledge`    | owner-document   | [Prompt Design And Quality Engineering](prompt-design-and-quality-engineering.md)                                                                         | current branch                 | method selection and evaluation                                        | Method effects remain workload/model dependent.                  |
+| `source:mode-prompt:local-rubric-governance`   | owner-document   | [Engineering Rubric Operation Governance](../../agent-loop/assessment/engineering-evaluation/rubric-operation/engineering-rubric-operation-governance.md) | current branch                 | layered non-compensatory rubrics                                       | Rubric evidence grants no effect or acceptance.                  |
+| `source:mode-prompt:local-bias-control`        | owner-document   | [Contextual Knowledge And Repository Bias Control](../governance/contextual-knowledge-and-repository-bias-control.md)                                     | current branch                 | source, context, culture, bias and projection boundary                 | No local artifact can establish neutrality.                      |
 
 ## Verification Record
 
@@ -166,8 +166,8 @@ candidate author, validator, decision owner, and effect owner.
 - `knowledge:ai:prompt-design-quality-engineering`
 - `knowledge:ai:prompt-how-context-enrichment`
 - `knowledge:governance:contextual-knowledge-bias-control`
-- [Mode Reasoning Assistance Contract](../../loop-architecture/package/mode-reasoning-assistance-contract/README.md)
-- [Mode-Aware Prompt Assistance Loop](../../agent-loop/operation/mode-aware-prompt-assistance/mode-aware-prompt-assistance-governance-structure.md)
+- [Mode Reasoning Assistance Contract](../../agent-loop/meta/mode-aware-prompt-assistance/contract.md)
+- [Mode-Aware Prompt Assistance Loop](../../agent-loop/meta/mode-aware-prompt-assistance/mode-aware-prompt-assistance-governance-structure.md)
 
 ## Retrieval Cues
 

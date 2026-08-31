@@ -23,7 +23,7 @@ or destructive cleanup.
 - [Agent Workflow](../../../operations/agent-workflow.md)
 - [Engineering Operating Model](../../../architecture/engineering-operating-model.md)
 - [Shared Worktree Coordination Contract](../../../../artifacts/loop-architecture/package/shared-worktree-coordination-contract.md)
-- [Worktree Lifecycle And Recovery Contract](../../../../artifacts/loop-architecture/package/worktree-lifecycle-recovery-contract.md)
+- [Worktree Lifecycle And Recovery Contract](../../../../artifacts/agent-loop/work/shared-worktree-coordination/worktree-lifecycle-recovery-contract.md)
 - [Worktree Settlement Hook](../../../../artifacts/loop-architecture/hooks/worktree-settlement.md)
 - [Branch Operation Governance](../../../../artifacts/loop-architecture/core/branch-operation-governance.md)
 - repository `loop-plan-generation` skill and its plan/readiness references;
@@ -181,16 +181,16 @@ Focused:
 
 ```sh
 python3 -m unittest discover \
-  -s artifacts/agent-loop/operation/shared-worktree-coordination/scripts \
+  -s artifacts/agent-loop/work/shared-worktree-coordination/scripts \
   -p 'test_*.py'
-python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/test_worktree_claim_registry.py
+python3 artifacts/agent-loop/work/shared-worktree-coordination/scripts/test_worktree_claim_registry.py
 ```
 
 Package and documentation:
 
 ```sh
 python3 artifacts/loop-architecture/scripts/check_loop_package.py \
-  artifacts/agent-loop/operation/shared-worktree-coordination --strict
+  artifacts/agent-loop/work/shared-worktree-coordination --strict
 node governance/documentation/artifact-knowledge-fitness.mjs
 node governance/documentation/reference-knowledge-fitness.mjs
 python3 artifacts/loop-architecture/scripts/check_loop_links.py \

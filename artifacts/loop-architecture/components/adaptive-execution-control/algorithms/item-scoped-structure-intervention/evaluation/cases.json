@@ -1,0 +1,108 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:adaptive-execution-control",
+  "cases": [
+    {
+      "id": "no-gap",
+      "input": {
+        "kind": "item-scoped-structure-intervention-request/v1", "schemaVersion": 1, "requestRevision": "r1",
+        "claim": {"identityDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "laneId": "lane-1", "queueRevision": "q1", "activeStructureFingerprint": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+        "observation": {"observed": false, "stage": "routing", "failureClass": null, "scope": "item", "gapClasses": [], "evidenceRefs": [], "sharedPreconditionEvidenceRefs": [], "affectedRoleIds": []},
+        "candidate": {"status": "absent", "interventionKind": "none", "targetGapClasses": [], "ref": null, "digest": null, "changedFingerprint": null, "validationStatus": "not_run", "validationEvidenceRefs": [], "acknowledgedRoleIds": [], "residualGapClasses": []},
+        "budget": {"interventionsUsed": 0, "maxInterventions": 1, "retryCount": 0, "maxTransientRetries": 1}
+      },
+      "expectedSha256": "74a4838e63f9bb6d59a9bcabdafd8b283cee0df27c6bc983130dce720c781e72"
+    },
+    {
+      "id": "transient-retry",
+      "input": {
+        "kind": "item-scoped-structure-intervention-request/v1", "schemaVersion": 1, "requestRevision": "r2",
+        "claim": {"identityDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "laneId": "lane-2", "queueRevision": "q1", "activeStructureFingerprint": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+        "observation": {"observed": true, "stage": "execution", "failureClass": "provider_timeout", "scope": "item", "gapClasses": ["provider_transient"], "evidenceRefs": ["runtime/failure.json"], "sharedPreconditionEvidenceRefs": [], "affectedRoleIds": []},
+        "candidate": {"status": "absent", "interventionKind": "none", "targetGapClasses": [], "ref": null, "digest": null, "changedFingerprint": null, "validationStatus": "not_run", "validationEvidenceRefs": [], "acknowledgedRoleIds": [], "residualGapClasses": []},
+        "budget": {"interventionsUsed": 0, "maxInterventions": 1, "retryCount": 0, "maxTransientRetries": 1}
+      },
+      "expectedSha256": "0951d26d01f6fde61241435880fa66003c5ce2c8f18ca7c2fb24e553c2bd3b82"
+    },
+    {
+      "id": "transient-budget-hold",
+      "input": {
+        "kind": "item-scoped-structure-intervention-request/v1", "schemaVersion": 1, "requestRevision": "r3",
+        "claim": {"identityDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "laneId": "lane-2", "queueRevision": "q1", "activeStructureFingerprint": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+        "observation": {"observed": true, "stage": "execution", "failureClass": "provider_timeout", "scope": "item", "gapClasses": ["provider_transient"], "evidenceRefs": ["runtime/failure.json"], "sharedPreconditionEvidenceRefs": [], "affectedRoleIds": []},
+        "candidate": {"status": "absent", "interventionKind": "none", "targetGapClasses": [], "ref": null, "digest": null, "changedFingerprint": null, "validationStatus": "not_run", "validationEvidenceRefs": [], "acknowledgedRoleIds": [], "residualGapClasses": []},
+        "budget": {"interventionsUsed": 0, "maxInterventions": 1, "retryCount": 1, "maxTransientRetries": 1}
+      },
+      "expectedSha256": "1fb08e95bc61205d3b39c8affabfcf981c512e027f5f4302a0dd0a4afef92049"
+    },
+    {
+      "id": "unproven-population-scope",
+      "input": {
+        "kind": "item-scoped-structure-intervention-request/v1", "schemaVersion": 1, "requestRevision": "r4",
+        "claim": {"identityDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "laneId": "lane-3", "queueRevision": "q1", "activeStructureFingerprint": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+        "observation": {"observed": true, "stage": "topology_resolution", "failureClass": "coordination_gap", "scope": "population", "gapClasses": ["coordination_gap"], "evidenceRefs": ["runtime/failure.json"], "sharedPreconditionEvidenceRefs": [], "affectedRoleIds": ["coordinator"]},
+        "candidate": {"status": "absent", "interventionKind": "none", "targetGapClasses": [], "ref": null, "digest": null, "changedFingerprint": null, "validationStatus": "not_run", "validationEvidenceRefs": [], "acknowledgedRoleIds": [], "residualGapClasses": []},
+        "budget": {"interventionsUsed": 0, "maxInterventions": 1, "retryCount": 0, "maxTransientRetries": 1}
+      },
+      "expectedSha256": "c5e8fece5e9e2b68db42833da155a4a6ae43b5ad5c2b21a0346d332e55a9255d"
+    },
+    {
+      "id": "shared-lane-scope",
+      "input": {
+        "kind": "item-scoped-structure-intervention-request/v1", "schemaVersion": 1, "requestRevision": "r5",
+        "claim": {"identityDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "laneId": "lane-4", "queueRevision": "q1", "activeStructureFingerprint": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+        "observation": {"observed": true, "stage": "execution", "failureClass": "provider_capability_missing", "scope": "lane", "gapClasses": ["provider_capability_gap"], "evidenceRefs": ["runtime/failure.json"], "sharedPreconditionEvidenceRefs": ["runtime/shared.json"], "affectedRoleIds": []},
+        "candidate": {"status": "absent", "interventionKind": "none", "targetGapClasses": [], "ref": null, "digest": null, "changedFingerprint": null, "validationStatus": "not_run", "validationEvidenceRefs": [], "acknowledgedRoleIds": [], "residualGapClasses": []},
+        "budget": {"interventionsUsed": 0, "maxInterventions": 1, "retryCount": 0, "maxTransientRetries": 1}
+      },
+      "expectedSha256": "2d1022ccb4cf29d2f46d4236663ec86f0f9a2aac364c4951a90188e0a8720ec9"
+    },
+    {
+      "id": "candidate-needs-ack",
+      "input": {
+        "kind": "item-scoped-structure-intervention-request/v1", "schemaVersion": 1, "requestRevision": "r6",
+        "claim": {"identityDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "laneId": "lane-5", "queueRevision": "q1", "activeStructureFingerprint": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+        "observation": {"observed": true, "stage": "workflow_resolution", "failureClass": "workflow_gap", "scope": "item", "gapClasses": ["workflow_gap"], "evidenceRefs": ["runtime/failure.json"], "sharedPreconditionEvidenceRefs": [], "affectedRoleIds": ["planner", "validator"]},
+        "candidate": {"status": "proposed", "interventionKind": "workflow_binding", "targetGapClasses": ["workflow_gap"], "ref": "runtime/candidate.json", "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "changedFingerprint": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "validationStatus": "passed", "validationEvidenceRefs": ["runtime/validation.json"], "acknowledgedRoleIds": ["planner"], "residualGapClasses": []},
+        "budget": {"interventionsUsed": 0, "maxInterventions": 1, "retryCount": 0, "maxTransientRetries": 1}
+      },
+      "expectedSha256": "ac0c7564c48afb30bbdf01a523d53a755f8334b2969fe8fda5c69904cb41bb4b"
+    },
+    {
+      "id": "candidate-resume",
+      "equivalenceGroup": "candidate-order",
+      "input": {
+        "kind": "item-scoped-structure-intervention-request/v1", "schemaVersion": 1, "requestRevision": "r7",
+        "claim": {"identityDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "laneId": "lane-5", "queueRevision": "q1", "activeStructureFingerprint": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+        "observation": {"observed": true, "stage": "topology_resolution", "failureClass": "topology_gap", "scope": "item", "gapClasses": ["architecture_gap", "swarm_gap"], "evidenceRefs": ["runtime/failure.json"], "sharedPreconditionEvidenceRefs": [], "affectedRoleIds": ["coordinator", "worker"]},
+        "candidate": {"status": "proposed", "interventionKind": "topology_overlay", "targetGapClasses": ["architecture_gap", "swarm_gap"], "ref": "runtime/candidate.json", "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "changedFingerprint": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "validationStatus": "passed", "validationEvidenceRefs": ["runtime/validation.json"], "acknowledgedRoleIds": ["coordinator", "worker"], "residualGapClasses": []},
+        "budget": {"interventionsUsed": 0, "maxInterventions": 1, "retryCount": 0, "maxTransientRetries": 1}
+      },
+      "expectedSha256": "443c00d393ce4fcd16ba3d44bc98ea3f92c7d846de96b0852c249a7d7a917265"
+    },
+    {
+      "id": "candidate-resume-reordered",
+      "equivalenceGroup": "candidate-order",
+      "input": {
+        "kind": "item-scoped-structure-intervention-request/v1", "schemaVersion": 1, "requestRevision": "r7",
+        "claim": {"identityDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "laneId": "lane-5", "queueRevision": "q1", "activeStructureFingerprint": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+        "observation": {"observed": true, "stage": "topology_resolution", "failureClass": "topology_gap", "scope": "item", "gapClasses": ["swarm_gap", "architecture_gap"], "evidenceRefs": ["runtime/failure.json"], "sharedPreconditionEvidenceRefs": [], "affectedRoleIds": ["worker", "coordinator"]},
+        "candidate": {"status": "proposed", "interventionKind": "topology_overlay", "targetGapClasses": ["swarm_gap", "architecture_gap"], "ref": "runtime/candidate.json", "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "changedFingerprint": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "validationStatus": "passed", "validationEvidenceRefs": ["runtime/validation.json"], "acknowledgedRoleIds": ["worker", "coordinator"], "residualGapClasses": []},
+        "budget": {"interventionsUsed": 0, "maxInterventions": 1, "retryCount": 0, "maxTransientRetries": 1}
+      },
+      "expectedSha256": "443c00d393ce4fcd16ba3d44bc98ea3f92c7d846de96b0852c249a7d7a917265"
+    },
+    {
+      "id": "unchanged-candidate",
+      "input": {
+        "kind": "item-scoped-structure-intervention-request/v1", "schemaVersion": 1, "requestRevision": "r8",
+        "claim": {"identityDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "laneId": "lane-5", "queueRevision": "q1", "activeStructureFingerprint": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+        "observation": {"observed": true, "stage": "workflow_resolution", "failureClass": "workflow_gap", "scope": "item", "gapClasses": ["workflow_gap"], "evidenceRefs": ["runtime/failure.json"], "sharedPreconditionEvidenceRefs": [], "affectedRoleIds": []},
+        "candidate": {"status": "proposed", "interventionKind": "workflow_binding", "targetGapClasses": ["workflow_gap"], "ref": "runtime/candidate.json", "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "changedFingerprint": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "validationStatus": "passed", "validationEvidenceRefs": ["runtime/validation.json"], "acknowledgedRoleIds": [], "residualGapClasses": []},
+        "budget": {"interventionsUsed": 0, "maxInterventions": 1, "retryCount": 0, "maxTransientRetries": 1}
+      },
+      "expectedError": {"type": "ValueError", "message": "candidate fingerprint must change"}
+    }
+  ]
+}

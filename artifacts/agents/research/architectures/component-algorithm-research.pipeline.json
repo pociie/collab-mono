@@ -1,0 +1,141 @@
+{
+  "kind": "agent-architecture-profile/v1",
+  "schemaVersion": 1,
+  "id": "agent-architecture:component-algorithm-research-pipeline",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:research-agent-architecture",
+  "purpose": "Produce and independently validate one source-grounded component-algorithm research candidate while preserving local-first discovery, external-gap routing, attribution, and settlement.",
+  "primaryPattern": "pipeline",
+  "nestedPatterns": ["expert_pool", "fan_out_fan_in", "generator_validator"],
+  "roleBindings": [
+    {
+      "id": "coordinator",
+      "responsibilityClass": "orchestrator",
+      "profileRef": "artifacts/agents/research/agents/component-research-coordinator.yaml",
+      "activation": "required",
+      "parentRoleId": null,
+      "validatorRoleId": "validator",
+      "outputContract": "component-research-coordination-report/v1"
+    },
+    {
+      "id": "demand-planner",
+      "responsibilityClass": "specialist",
+      "profileRef": "artifacts/agents/agent-operation/agents/knowledge-demand-planner.yaml",
+      "activation": "required",
+      "parentRoleId": "coordinator",
+      "validatorRoleId": "validator",
+      "outputContract": "knowledge-demand-model/v1"
+    },
+    {
+      "id": "context-curator",
+      "responsibilityClass": "specialist",
+      "profileRef": "artifacts/agents/agent-operation/agents/context-curator.yaml",
+      "activation": "required",
+      "parentRoleId": "coordinator",
+      "validatorRoleId": "validator",
+      "outputContract": "context-selection-report"
+    },
+    {
+      "id": "external-scout",
+      "responsibilityClass": "specialist",
+      "profileRef": "artifacts/agents/agent-operation/agents/external-evidence-scout.yaml",
+      "activation": "conditional_on_proven_gap",
+      "parentRoleId": "coordinator",
+      "validatorRoleId": "validator",
+      "outputContract": "external-evidence-packet/v1"
+    },
+    {
+      "id": "synthesizer",
+      "responsibilityClass": "synthesizer",
+      "profileRef": "artifacts/agents/research/agents/component-research-synthesizer.yaml",
+      "activation": "required_after_evidence_settlement",
+      "parentRoleId": "coordinator",
+      "validatorRoleId": "validator",
+      "outputContract": "component-algorithm-research/v1"
+    },
+    {
+      "id": "validator",
+      "responsibilityClass": "validator",
+      "profileRef": "artifacts/agents/engineering/agents/source-evidence-reviewer.yaml",
+      "activation": "required_for_candidate",
+      "parentRoleId": "coordinator",
+      "validatorRoleId": null,
+      "outputContract": "source-evidence-review-report"
+    }
+  ],
+  "edges": [
+    {
+      "from": "coordinator",
+      "to": "demand-planner",
+      "handoffContract": "component-research-question-handoff/v1"
+    },
+    {
+      "from": "demand-planner",
+      "to": "context-curator",
+      "handoffContract": "local-knowledge-demand-handoff/v1"
+    },
+    {
+      "from": "demand-planner",
+      "to": "external-scout",
+      "handoffContract": "proven-external-gap-handoff/v1"
+    },
+    {
+      "from": "context-curator",
+      "to": "synthesizer",
+      "handoffContract": "local-source-evidence-handoff/v1"
+    },
+    {
+      "from": "external-scout",
+      "to": "synthesizer",
+      "handoffContract": "external-source-evidence-handoff/v1"
+    },
+    {
+      "from": "synthesizer",
+      "to": "validator",
+      "handoffContract": "frozen-research-candidate-handoff/v1"
+    },
+    {
+      "from": "validator",
+      "to": "coordinator",
+      "handoffContract": "research-validation-settlement-handoff/v1"
+    }
+  ],
+  "aggregation": {
+    "ownerRoleId": "coordinator",
+    "rule": "preserve every source role candidate revision accepted rejected deferred dissenting and unresolved packet by exact origin",
+    "dissentPolicy": "retain source and validator dissent without averaging or majority inference",
+    "unresolvedPolicy": "hold the dependent candidate and return exact source gap or revision wake condition"
+  },
+  "independence": {
+    "authorRoleIds": ["demand-planner", "context-curator", "external-scout", "synthesizer"],
+    "validatorRoleIds": ["validator"],
+    "acceptanceOwnerExternal": true
+  },
+  "settlement": {
+    "perRoleDispositionRequired": true,
+    "requiredStates": ["not_selected", "completed", "rejected", "held", "settled"],
+    "incompletePolicy": "retain the exact role source gap candidate revision and wake condition"
+  },
+  "selection": {
+    "requiredSignals": [
+      "bounded_research_question",
+      "local_owner_source_route",
+      "exact_research_output_contract",
+      "independent_validation_boundary"
+    ],
+    "disqualifiers": [
+      "external_research_without_gap",
+      "author_validator_role_collapse",
+      "missing_source_revision",
+      "unbounded_research_rounds",
+      "publication_or_acceptance_requested"
+    ]
+  },
+  "nonAuthority": [
+    "research topology selection does not dispatch providers or agents",
+    "source count or agent agreement does not establish truth",
+    "validation does not publish knowledge or accept an algorithm",
+    "coordination does not grant Workflow phase effect or settlement authority"
+  ]
+}

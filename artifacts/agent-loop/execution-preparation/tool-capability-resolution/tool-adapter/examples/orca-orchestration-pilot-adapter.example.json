@@ -1,0 +1,86 @@
+{
+  "kind": "tool-adapter-manifest/v1",
+  "adapterId": "adapter:orca-orchestration-pilot",
+  "revision": 1,
+  "status": "pilot",
+  "provider": {
+    "id": "orca",
+    "bindingLayer": "composition"
+  },
+  "capabilities": [
+    "orchestration_read",
+    "orchestration_mutate",
+    "message_deliver",
+    "message_acknowledge",
+    "worker_place",
+    "task_instruction_submit",
+    "task_instruction_ack_observe",
+    "worker_completion_observe",
+    "completion_signal_send",
+    "dispatch_terminal_observe",
+    "terminal_disposition_observe",
+    "terminal_disposition_mutate",
+    "resource_release",
+    "resource_release_observe",
+    "artifact_read",
+    "runtime_observe"
+  ],
+  "inputSchemaRefs": [
+    "phase-workflow-composition/v1",
+    "bounded-lane-plan-decision/v1",
+    "instruction-execution-admission/v2"
+  ],
+  "outputSchemaRefs": [
+    "instruction-execution-admission-report/v2",
+    "runtime-operation-convergence-report/v2"
+  ],
+  "authority": {
+    "effectClass": "orchestration_mutation",
+    "requiredGateRefs": [
+      "gate:six-mode-routing-current",
+      "gate:phase-and-effect-admitted",
+      "gate:instruction-execution-admission-v2",
+      "gate:external-tool-context-current",
+      "gate:worktree-settlement-allows-writer",
+      "gate:exact-run-worktree-head-and-tree",
+      "gate:version-matched-orca-guides-current"
+    ],
+    "canWidenAssignment": false
+  },
+  "execution": {
+    "idempotency": "required",
+    "timeoutMs": 900000,
+    "maxAttempts": 2,
+    "cancellation": "checkpoint_only",
+    "fallback": "fail_closed"
+  },
+  "evidence": {
+    "normalizedResult": true,
+    "providerRefsOpaque": true,
+    "rawOutputRetention": "policy_bounded"
+  },
+  "failures": [
+    "unsupported",
+    "degraded",
+    "authority_missing",
+    "stale_revision",
+    "timeout",
+    "cancelled",
+    "retry_exhausted",
+    "invalid_input",
+    "invalid_output",
+    "external_outcome_unknown",
+    "lifecycle_rejected",
+    "release_rejected",
+    "capability_unproven"
+  ],
+  "compatibility": {
+    "adapterVersion": "orca-app:1.4.185:observed-2026-08-20",
+    "contractRange": "orchestration.contract.v1",
+    "ownerRef": "owner:orca-orchestration-adapter",
+    "reviewTrigger": "orca-guide-version-capability-or-project-contract-change"
+  },
+  "extension": {
+    "mode": "declarative"
+  }
+}

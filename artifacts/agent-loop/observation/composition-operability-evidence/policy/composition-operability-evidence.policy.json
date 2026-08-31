@@ -1,0 +1,64 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:loop-assurance:composition-operability-evidence",
+  "ownerLoopRef": "artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "appliesTo": [
+    "composition_operation_observation",
+    "topology_contributor_packet",
+    "composition_operability_evidence",
+    "root_reward"
+  ],
+  "mandatoryDimensions": [
+    "scope_binding",
+    "reusable_artifact_selection",
+    "workflow_operation",
+    "architecture_swarm_operation",
+    "deterministic_validation",
+    "privacy_boundary",
+    "resource_settlement"
+  ],
+  "rules": [
+    {
+      "id": "memory-is-binding-not-proof",
+      "requirement": "Use the working-memory binding for namespace, cursor, checkpoint, retention, and invalidation joins; memory content or presence is never outcome evidence.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "attributed-topology-contributions",
+      "requirement": "Every selected topology contribution has one Task, Dispatch, role, profile, digest, terminal packet state, and settlement state; missing and dissenting packets remain explicit.",
+      "failureDisposition": "closed"
+    },
+    {
+      "id": "end-to-end-composition-proof",
+      "requirement": "A passing architecture_swarm_operation dimension references pattern qualification, Swarm extraction, topology selection, coordination plan, coordination closure, and Workflow frontier evidence for the same exact topology tuple.",
+      "failureDisposition": "closed"
+    },
+    {
+      "id": "noncompensatory-root",
+      "requirement": "Root reward equals one if and only if every mandatory dimension passes and resource settlement is complete.",
+      "failureDisposition": "closed"
+    },
+    {
+      "id": "metadata-only-projection",
+      "requirement": "Tracked evidence contains opaque refs, digests, classifications, states, timestamps, and limitations only; private bodies and replayable runtime handles remain run-private.",
+      "failureDisposition": "closed"
+    },
+    {
+      "id": "separate-observation-acceptance-settlement",
+      "requirement": "Observation and reward produce no authority, acceptance, integration, publication, promotion, or settlement effect.",
+      "failureDisposition": "hold"
+    }
+  ],
+  "invalidationTriggers": [
+    "scope_change",
+    "source_digest_change",
+    "topology_binding_change",
+    "participant_change",
+    "evaluation_profile_change",
+    "settlement_change",
+    "privacy_change"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "kind": "agent-architecture-profile/v1",
+  "schemaVersion": 1,
+  "id": "agent-architecture:execution-preparation:focused-generator-validator",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:execution-preparation-agent-architecture",
+  "purpose": "Produce and independently validate one bounded execution-preparation output without combining authoring, validation, or acceptance.",
+  "primaryPattern": "pipeline",
+  "nestedPatterns": ["generator_validator"],
+  "roleBindings": [
+    {
+      "id": "preparation-curator",
+      "responsibilityClass": "builder",
+      "profileRef": "artifacts/agents/execution-preparation/agents/execution-preparation-curator.yaml",
+      "activation": "required",
+      "parentRoleId": null,
+      "validatorRoleId": "preparation-validator",
+      "outputContract": "loop-owned-output-port-candidate"
+    },
+    {
+      "id": "preparation-validator",
+      "responsibilityClass": "validator",
+      "profileRef": "artifacts/agents/execution-preparation/agents/execution-preparation-validator.yaml",
+      "activation": "required",
+      "parentRoleId": null,
+      "validatorRoleId": null,
+      "outputContract": "loop-owned-output-port-validation"
+    }
+  ],
+  "edges": [
+    {
+      "from": "preparation-curator",
+      "to": "preparation-validator",
+      "handoffContract": "frozen-loop-output-with-requirement-revision"
+    }
+  ],
+  "aggregation": {
+    "ownerRoleId": "preparation-validator",
+    "rule": "classify_every_criterion_without_repairing_the_candidate",
+    "dissentPolicy": "preserve_unresolved_and_rejected_findings",
+    "unresolvedPolicy": "hold_the_loop_output"
+  },
+  "independence": {
+    "authorRoleIds": ["preparation-curator"],
+    "validatorRoleIds": ["preparation-validator"],
+    "acceptanceOwnerExternal": true
+  },
+  "settlement": {
+    "perRoleDispositionRequired": true,
+    "requiredStates": ["settled", "completed", "rejected", "held", "not_applicable"],
+    "incompletePolicy": "hold_without_workflow_successor_activation"
+  },
+  "selection": {
+    "requiredSignals": ["one_bounded_preparation_output", "independent_validation_available"],
+    "disqualifiers": [
+      "unbounded_iteration",
+      "validator_must_author_repair",
+      "effect_authority_required"
+    ]
+  },
+  "nonAuthority": [
+    "runtime_assignment",
+    "tool_grant",
+    "prompt_materialization",
+    "acceptance",
+    "activation",
+    "settlement_authority"
+  ]
+}

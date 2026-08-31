@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/agent-loop/meta/requirement-context-handoff/requirement-context-resolution/output.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "requestRevision",
+    "source",
+    "boundary",
+    "status",
+    "objectiveStatementId",
+    "outcomeStatementIds",
+    "statementIndex",
+    "contextSlices",
+    "supersessionLedger",
+    "conflicts",
+    "languageFindings",
+    "languageMixingRisks",
+    "unknownStatementIds",
+    "clarificationQuestionIds",
+    "readiness",
+    "rawMessageStored",
+    "privateReasoningStored",
+    "authorityEffect",
+    "decisionDigest"
+  ],
+  "properties": {
+    "kind": { "const": "requirement-context-resolution-decision/v1" },
+    "schemaVersion": { "const": 1 },
+    "requestRevision": { "$ref": "#/$defs/token" },
+    "source": { "type": "object" },
+    "boundary": { "type": "object" },
+    "status": {
+      "enum": ["resolved", "require_context", "await_acknowledgement"]
+    },
+    "objectiveStatementId": {
+      "oneOf": [{ "$ref": "#/$defs/token" }, { "type": "null" }]
+    },
+    "outcomeStatementIds": { "$ref": "#/$defs/tokens" },
+    "statementIndex": { "type": "array", "items": { "type": "object" } },
+    "contextSlices": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "concernRef",
+          "boundedContextId",
+          "vocabularyRef",
+          "vocabularyRevision",
+          "statementIds"
+        ],
+        "properties": {
+          "concernRef": { "$ref": "#/$defs/token" },
+          "boundedContextId": { "$ref": "#/$defs/token" },
+          "vocabularyRef": { "$ref": "#/$defs/token" },
+          "vocabularyRevision": { "$ref": "#/$defs/token" },
+          "statementIds": { "$ref": "#/$defs/nonEmptyTokens" }
+        }
+      }
+    },
+    "supersessionLedger": { "type": "array", "items": { "type": "object" } },
+    "conflicts": { "type": "array", "items": { "type": "object" } },
+    "languageFindings": { "type": "array", "items": { "type": "object" } },
+    "languageMixingRisks": { "type": "array", "items": { "type": "object" } },
+    "unknownStatementIds": { "$ref": "#/$defs/tokens" },
+    "clarificationQuestionIds": { "$ref": "#/$defs/tokens" },
+    "readiness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "consumerReady",
+        "missingRequirementClasses",
+        "blockingStatementIds",
+        "reasonCodes"
+      ],
+      "properties": {
+        "consumerReady": { "type": "boolean" },
+        "missingRequirementClasses": { "$ref": "#/$defs/tokens" },
+        "blockingStatementIds": { "$ref": "#/$defs/tokens" },
+        "reasonCodes": { "$ref": "#/$defs/nonEmptyTokens" }
+      }
+    },
+    "rawMessageStored": { "const": false },
+    "privateReasoningStored": { "const": false },
+    "authorityEffect": { "const": "none" },
+    "decisionDigest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "token": { "type": "string", "minLength": 1, "pattern": "^\\S+$" },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "tokens": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/token" }
+    },
+    "nonEmptyTokens": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/token" }
+    }
+  }
+}

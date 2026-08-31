@@ -1,0 +1,445 @@
+{
+  "kind": "workflow-pattern-execution-record/v2",
+  "schemaVersion": 2,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "recordRef": "pattern-execution:v2:supervisor",
+  "objective": {
+    "objectiveRef": "objective:canonical-v2-examples",
+    "objectiveRevision": "revision:1",
+    "phaseRef": "phase:supervisor",
+    "phaseRevision": "revision:1"
+  },
+  "pattern": {
+    "kernelId": "supervisor",
+    "registryRef": "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/policy/workflow-pattern-kernels.json",
+    "configSchemaRef": "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/schemas/pattern-configs.schema.json#/$defs/supervisor",
+    "semanticValidatorId": "kernel.supervisor/v1",
+    "config": {
+      "assignmentRuleRef": "rule:runtime-gap-discovery",
+      "workerCap": 2,
+      "taskCap": 3,
+      "interruptionPolicy": "freeze_dynamic_task_set",
+      "frozenTaskSetRef": "task-set:supervisor:frozen:r1",
+      "discoveredTaskRefs": ["task:discovered-1", "task:discovered-2"],
+      "aggregationOwnerRef": "responsibility:supervisor"
+    },
+    "compositionModifiers": []
+  },
+  "executionStrategy": {
+    "resolution": "selected",
+    "registryRef": "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/policy/execution-strategies.json",
+    "strategyId": "strategy.orca.orchestration/v1",
+    "executionSurfaceCategory": "orchestration_runtime",
+    "evidenceSchemaRef": "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/schemas/execution-strategy-evidence.schema.json#/$defs/orca_orchestration",
+    "capabilityEvidenceRefs": ["capability:verified"],
+    "capabilityEvidence": {
+      "taskDispatch": true,
+      "workerAcknowledgement": true,
+      "completionDelivery": true,
+      "resourceSettlement": true
+    },
+    "budget": {
+      "maxExecutionUnits": 64,
+      "maxConcurrentUnits": 16,
+      "maxRetries": 2
+    },
+    "evidence": {
+      "unitReceipts": [
+        {
+          "unitRef": "task:discovered-1",
+          "ownerRef": "responsibility:worker:1",
+          "taskRef": "task:task:discovered-1",
+          "dispatchRef": "dispatch:task:discovered-1",
+          "workerRef": "worker:task:discovered-1",
+          "terminalRef": "terminal:task:discovered-1",
+          "claimRefs": ["claim:task:discovered-1"],
+          "taskAcknowledgementRef": "receipt:task:discovered-1:task-acknowledged",
+          "outputDeliveryRef": "receipt:task:discovered-1:output-delivered",
+          "workerDoneAcceptanceRef": "receipt:task:discovered-1:worker-done-accepted",
+          "dispatchClosureRef": "receipt:task:discovered-1:dispatch-closed",
+          "terminalDispositionRef": "receipt:task:discovered-1:terminal-disposed",
+          "claimDispositionRefs": ["receipt:task:discovered-1:claim-disposed"]
+        },
+        {
+          "unitRef": "task:discovered-2",
+          "ownerRef": "responsibility:worker:2",
+          "taskRef": "task:task:discovered-2",
+          "dispatchRef": "dispatch:task:discovered-2",
+          "workerRef": "worker:task:discovered-2",
+          "terminalRef": "terminal:task:discovered-2",
+          "claimRefs": ["claim:task:discovered-2"],
+          "taskAcknowledgementRef": "receipt:task:discovered-2:task-acknowledged",
+          "outputDeliveryRef": "receipt:task:discovered-2:output-delivered",
+          "workerDoneAcceptanceRef": "receipt:task:discovered-2:worker-done-accepted",
+          "dispatchClosureRef": "receipt:task:discovered-2:dispatch-closed",
+          "terminalDispositionRef": "receipt:task:discovered-2:terminal-disposed",
+          "claimDispositionRefs": ["receipt:task:discovered-2:claim-disposed"]
+        },
+        {
+          "unitRef": "synthesis:supervisor",
+          "ownerRef": "responsibility:supervisor",
+          "taskRef": "task:synthesis:supervisor",
+          "dispatchRef": "dispatch:synthesis:supervisor",
+          "workerRef": "worker:synthesis:supervisor",
+          "terminalRef": "terminal:synthesis:supervisor",
+          "claimRefs": ["claim:synthesis:supervisor"],
+          "taskAcknowledgementRef": "receipt:synthesis:supervisor:task-acknowledged",
+          "outputDeliveryRef": "receipt:synthesis:supervisor:output-delivered",
+          "workerDoneAcceptanceRef": "receipt:synthesis:supervisor:worker-done-accepted",
+          "dispatchClosureRef": "receipt:synthesis:supervisor:dispatch-closed",
+          "terminalDispositionRef": "receipt:synthesis:supervisor:terminal-disposed",
+          "claimDispositionRefs": ["receipt:synthesis:supervisor:claim-disposed"]
+        }
+      ]
+    }
+  },
+  "responsibilityBindings": {
+    "profileRef": "responsibility-profile:example:supervisor/v1",
+    "sourceKind": "dynamic",
+    "assignments": [
+      {
+        "slotId": "supervisor",
+        "responsibilityClass": "coordination",
+        "assigneeRefs": ["responsibility:supervisor"]
+      },
+      {
+        "slotId": "worker",
+        "responsibilityClass": "contribution",
+        "assigneeRefs": ["responsibility:worker:1", "responsibility:worker:2"]
+      },
+      {
+        "slotId": "validator",
+        "responsibilityClass": "validation",
+        "assigneeRefs": ["responsibility:validator"]
+      }
+    ]
+  },
+  "executionUnits": [
+    {
+      "unitRef": "task:discovered-1",
+      "unitKind": "task",
+      "slotId": "worker",
+      "inputRefs": ["input:canonical-v2"],
+      "declaredOutputRefs": ["output:task:discovered-1"],
+      "state": "completed",
+      "strategyEvidenceRefs": ["evidence:strategy"],
+      "assignmentEvidenceRef": "assignment-evidence:task:discovered-1",
+      "taskSetRef": "task-set:supervisor:frozen:r1",
+      "assigneeRef": "responsibility:worker:1"
+    },
+    {
+      "unitRef": "task:discovered-2",
+      "unitKind": "task",
+      "slotId": "worker",
+      "inputRefs": ["input:canonical-v2"],
+      "declaredOutputRefs": ["output:task:discovered-2"],
+      "state": "completed",
+      "strategyEvidenceRefs": ["evidence:strategy"],
+      "assignmentEvidenceRef": "assignment-evidence:task:discovered-2",
+      "taskSetRef": "task-set:supervisor:frozen:r1",
+      "assigneeRef": "responsibility:worker:2"
+    },
+    {
+      "unitRef": "synthesis:supervisor",
+      "unitKind": "synthesis",
+      "slotId": "supervisor",
+      "inputRefs": ["output:task:discovered-1", "output:task:discovered-2"],
+      "declaredOutputRefs": ["output:synthesis:supervisor"],
+      "state": "completed",
+      "strategyEvidenceRefs": ["evidence:strategy"],
+      "assigneeRef": "responsibility:supervisor"
+    }
+  ],
+  "handoffs": [
+    {
+      "handoffRef": "handoff:task:1:to-synthesis",
+      "fromUnitRef": "task:discovered-1",
+      "toUnitRef": "synthesis:supervisor",
+      "payloadRefs": ["output:task:discovered-1"],
+      "state": "acknowledged"
+    },
+    {
+      "handoffRef": "handoff:task:2:to-synthesis",
+      "fromUnitRef": "task:discovered-2",
+      "toUnitRef": "synthesis:supervisor",
+      "payloadRefs": ["output:task:discovered-2"],
+      "state": "acknowledged"
+    }
+  ],
+  "outputAccounting": {
+    "policyId": "accounting.supervisor/v1",
+    "entries": [
+      {
+        "outputRef": "output:task:discovered-1",
+        "state": "present",
+        "presentEvidenceRef": "evidence:output:task:discovered-1"
+      },
+      {
+        "outputRef": "output:task:discovered-2",
+        "state": "present",
+        "presentEvidenceRef": "evidence:output:task:discovered-2"
+      },
+      {
+        "outputRef": "output:synthesis:supervisor",
+        "state": "present",
+        "presentEvidenceRef": "evidence:output:synthesis:supervisor"
+      }
+    ],
+    "complete": true
+  },
+  "lifecycle": {
+    "selected": {
+      "state": "selected",
+      "evidenceRefs": ["evidence:selection"]
+    },
+    "activated": {
+      "state": "activated",
+      "evidenceRefs": ["evidence:activation"]
+    },
+    "completed": {
+      "state": "completed",
+      "evidenceRefs": ["evidence:completion"]
+    },
+    "accepted": {
+      "state": "not_reached",
+      "evidenceRefs": []
+    },
+    "converged": {
+      "state": "not_reached",
+      "evidenceRefs": []
+    }
+  },
+  "validation": {
+    "validatorRef": "responsibility:validator",
+    "candidateRefs": ["output:synthesis:supervisor"],
+    "candidateDigest": "sha256:bdf47ea8d90df9bd980838790520ffb3c4cd09ce4000c65ed8f62e7a65cf2724",
+    "criteriaRef": "criteria:supervisor",
+    "criteriaRevision": "criteria-revision:supervisor:v1",
+    "decision": "pending",
+    "independentFromRefs": [
+      "responsibility:supervisor",
+      "responsibility:worker:1",
+      "responsibility:worker:2"
+    ],
+    "decisionEvidence": []
+  },
+  "deliveryResolution": {
+    "registryRef": "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/policy/delivery-adapters.json",
+    "adapterId": "delivery.supervisor.v2",
+    "resolvedParentChain": ["delivery.supervisor.v2"],
+    "executionSurfaceCategory": "orchestration_runtime",
+    "candidateRefs": ["output:synthesis:supervisor"],
+    "candidateDigest": "sha256:bdf47ea8d90df9bd980838790520ffb3c4cd09ce4000c65ed8f62e7a65cf2724",
+    "disposition": "pending"
+  },
+  "declaredResourceUniverse": {
+    "universeRef": "resource-universe:supervisor:v1",
+    "bindingRef": "resource-inventory-binding:supervisor:v1",
+    "universeDigest": "sha256:03dcfb7fd71c301a36d26a11c8d6dc60238b7290fdae924514fe408afb1afe7d",
+    "resources": [
+      {
+        "resourceRef": "task:task:discovered-1",
+        "kind": "task",
+        "ownerRef": "responsibility:worker:1",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "dispatch:task:discovered-1",
+        "kind": "dispatch",
+        "ownerRef": "responsibility:worker:1",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "worker:task:discovered-1",
+        "kind": "worker",
+        "ownerRef": "responsibility:worker:1",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "terminal:task:discovered-1",
+        "kind": "terminal",
+        "ownerRef": "responsibility:worker:1",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "claim:task:discovered-1",
+        "kind": "claim",
+        "ownerRef": "responsibility:worker:1",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "task:task:discovered-2",
+        "kind": "task",
+        "ownerRef": "responsibility:worker:2",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "dispatch:task:discovered-2",
+        "kind": "dispatch",
+        "ownerRef": "responsibility:worker:2",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "worker:task:discovered-2",
+        "kind": "worker",
+        "ownerRef": "responsibility:worker:2",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "terminal:task:discovered-2",
+        "kind": "terminal",
+        "ownerRef": "responsibility:worker:2",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "claim:task:discovered-2",
+        "kind": "claim",
+        "ownerRef": "responsibility:worker:2",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "task:synthesis:supervisor",
+        "kind": "task",
+        "ownerRef": "responsibility:supervisor",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "dispatch:synthesis:supervisor",
+        "kind": "dispatch",
+        "ownerRef": "responsibility:supervisor",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "worker:synthesis:supervisor",
+        "kind": "worker",
+        "ownerRef": "responsibility:supervisor",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "terminal:synthesis:supervisor",
+        "kind": "terminal",
+        "ownerRef": "responsibility:supervisor",
+        "expectedDisposition": "settled"
+      },
+      {
+        "resourceRef": "claim:synthesis:supervisor",
+        "kind": "claim",
+        "ownerRef": "responsibility:supervisor",
+        "expectedDisposition": "settled"
+      }
+    ]
+  },
+  "settlement": {
+    "resourceUniverseRef": "resource-universe:supervisor:v1",
+    "resourceUniverseDigest": "sha256:03dcfb7fd71c301a36d26a11c8d6dc60238b7290fdae924514fe408afb1afe7d",
+    "resources": [
+      {
+        "resourceRef": "task:task:discovered-1",
+        "kind": "task",
+        "ownerRef": "responsibility:worker:1",
+        "disposition": "settled",
+        "evidenceRef": "settlement:task:task:discovered-1"
+      },
+      {
+        "resourceRef": "dispatch:task:discovered-1",
+        "kind": "dispatch",
+        "ownerRef": "responsibility:worker:1",
+        "disposition": "settled",
+        "evidenceRef": "settlement:dispatch:task:discovered-1"
+      },
+      {
+        "resourceRef": "worker:task:discovered-1",
+        "kind": "worker",
+        "ownerRef": "responsibility:worker:1",
+        "disposition": "settled",
+        "evidenceRef": "settlement:worker:task:discovered-1"
+      },
+      {
+        "resourceRef": "terminal:task:discovered-1",
+        "kind": "terminal",
+        "ownerRef": "responsibility:worker:1",
+        "disposition": "settled",
+        "evidenceRef": "settlement:terminal:task:discovered-1"
+      },
+      {
+        "resourceRef": "claim:task:discovered-1",
+        "kind": "claim",
+        "ownerRef": "responsibility:worker:1",
+        "disposition": "settled",
+        "evidenceRef": "settlement:claim:task:discovered-1"
+      },
+      {
+        "resourceRef": "task:task:discovered-2",
+        "kind": "task",
+        "ownerRef": "responsibility:worker:2",
+        "disposition": "settled",
+        "evidenceRef": "settlement:task:task:discovered-2"
+      },
+      {
+        "resourceRef": "dispatch:task:discovered-2",
+        "kind": "dispatch",
+        "ownerRef": "responsibility:worker:2",
+        "disposition": "settled",
+        "evidenceRef": "settlement:dispatch:task:discovered-2"
+      },
+      {
+        "resourceRef": "worker:task:discovered-2",
+        "kind": "worker",
+        "ownerRef": "responsibility:worker:2",
+        "disposition": "settled",
+        "evidenceRef": "settlement:worker:task:discovered-2"
+      },
+      {
+        "resourceRef": "terminal:task:discovered-2",
+        "kind": "terminal",
+        "ownerRef": "responsibility:worker:2",
+        "disposition": "settled",
+        "evidenceRef": "settlement:terminal:task:discovered-2"
+      },
+      {
+        "resourceRef": "claim:task:discovered-2",
+        "kind": "claim",
+        "ownerRef": "responsibility:worker:2",
+        "disposition": "settled",
+        "evidenceRef": "settlement:claim:task:discovered-2"
+      },
+      {
+        "resourceRef": "task:synthesis:supervisor",
+        "kind": "task",
+        "ownerRef": "responsibility:supervisor",
+        "disposition": "settled",
+        "evidenceRef": "settlement:task:synthesis:supervisor"
+      },
+      {
+        "resourceRef": "dispatch:synthesis:supervisor",
+        "kind": "dispatch",
+        "ownerRef": "responsibility:supervisor",
+        "disposition": "settled",
+        "evidenceRef": "settlement:dispatch:synthesis:supervisor"
+      },
+      {
+        "resourceRef": "worker:synthesis:supervisor",
+        "kind": "worker",
+        "ownerRef": "responsibility:supervisor",
+        "disposition": "settled",
+        "evidenceRef": "settlement:worker:synthesis:supervisor"
+      },
+      {
+        "resourceRef": "terminal:synthesis:supervisor",
+        "kind": "terminal",
+        "ownerRef": "responsibility:supervisor",
+        "disposition": "settled",
+        "evidenceRef": "settlement:terminal:synthesis:supervisor"
+      },
+      {
+        "resourceRef": "claim:synthesis:supervisor",
+        "kind": "claim",
+        "ownerRef": "responsibility:supervisor",
+        "disposition": "settled",
+        "evidenceRef": "settlement:claim:synthesis:supervisor"
+      }
+    ],
+    "overall": "settled"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/compositions/default-ai-execution-control/prompt-work-request.schema.json",
+  "title": "Prompt-derived work request envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "requestRevision",
+    "promptRef",
+    "objectiveRevision",
+    "functionalConcerns",
+    "artifactReuse",
+    "agentRequirements",
+    "routingFactsRef",
+    "privacy"
+  ],
+  "properties": {
+    "kind": { "const": "prompt-work-request/v1" },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "promptRef": { "type": "string", "minLength": 3 },
+    "objectiveRevision": { "type": "string", "minLength": 1 },
+    "functionalConcerns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "purpose", "acceptedArtifactKinds", "requiredCapabilityIds"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "purpose": { "type": "string", "minLength": 8 },
+          "acceptedArtifactKinds": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "requiredCapabilityIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "artifactReuse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["preferReuse", "allowConstruction", "allowedFallbackKinds"],
+      "properties": {
+        "preferReuse": { "const": true },
+        "allowConstruction": { "type": "boolean" },
+        "allowedFallbackKinds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["skill", "tool", "mcp", "external_capability"] }
+        }
+      }
+    },
+    "agentRequirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["responsibilityClasses", "observedSignals", "constraints"],
+      "properties": {
+        "responsibilityClasses": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "observedSignals": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "constraints": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "routingFactsRef": { "type": "string", "minLength": 3 },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["promptRetention", "promptBodyStored"],
+      "properties": {
+        "promptRetention": { "const": "runtime_only" },
+        "promptBodyStored": { "const": false }
+      }
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "kind": "reusable-artifact-pilot/v1",
+  "schemaVersion": 1,
+  "status": "completed_report_only",
+  "authorityEffect": "none",
+  "acceptedAsEvidence": false,
+  "pilotId": "pilot:personal-safe-template",
+  "pilotKind": "personal_safe",
+  "objective": "Validate an identity-free personal template boundary without reading or emitting personal preference or memory content.",
+  "scope": {
+    "value": "personal",
+    "evidenceClassification": "derived",
+    "evidenceRefs": [
+      "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/reusable-artifact-improvement-governance.md#scope-aware-operation"
+    ]
+  },
+  "components": [
+    {
+      "id": "contract:reusable-artifact-assessment-contract",
+      "digest": "2e95629743ce9ddac43e4c4c4ff0043e24fc55acfeb959f0fd6fdf159f5aea34"
+    }
+  ],
+  "bindings": {
+    "contextRefs": [
+      "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/templates/reusable-artifact-responsibility-card.md"
+    ],
+    "toolRefs": [
+      "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/scripts/check_reusable_artifact_pilot.py"
+    ],
+    "memoryRefs": [
+      "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml"
+    ]
+  },
+  "budgets": {
+    "attempts": 1,
+    "toolCalls": 0,
+    "externalEffects": 0
+  },
+  "scenarios": [
+    "privacy_negative",
+    "recovery"
+  ],
+  "operations": {
+    "externalEffects": 0,
+    "secretAccessed": false,
+    "personalDataCaptured": false,
+    "contentTelemetryCaptured": false
+  },
+  "outcome": {
+    "state": "validated_candidate",
+    "acceptedOutcome": false,
+    "firstPassValidation": true,
+    "recoveryObserved": true
+  },
+  "validationRefs": [
+    "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/scripts/test_reusable_artifact_pilot.py"
+  ],
+  "dispositions": [
+    "compose_existing"
+  ],
+  "limitations": [
+    "This is an identity-free contract simulation; no personal runtime selection or preference was loaded."
+  ],
+  "settlement": {
+    "state": "settled",
+    "retainedResources": 0,
+    "unresolvedEffects": 0
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "f62ad75550e34a5c1995ab954659d74e55acf117e25f666753969da26b8ab572"
+  }
+}

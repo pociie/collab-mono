@@ -1,0 +1,19 @@
+{
+  "kind": "gate-set/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "gateRefs": [
+    "artifacts/gates/requirement-realization/requirement-admission/gate.json",
+    "artifacts/gates/requirement-realization/scope-owner-authority/gate.json",
+    "artifacts/gates/requirement-realization/reuse-resolution/gate.json",
+    "artifacts/gates/requirement-realization/responsibility-boundary/gate.json",
+    "artifacts/gates/requirement-realization/contract-completeness/gate.json",
+    "artifacts/gates/requirement-realization/deterministic-validation/gate.json",
+    "artifacts/gates/requirement-realization/independent-review/gate.json",
+    "artifacts/gates/requirement-realization/authority-acceptance/gate.json",
+    "artifacts/gates/requirement-realization/integration-activation/gate.json",
+    "artifacts/gates/requirement-realization/postcondition-settlement/gate.json",
+    "artifacts/gates/requirement-realization/improvement-disposition/gate.json"
+  ]
+}

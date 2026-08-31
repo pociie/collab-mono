@@ -175,7 +175,7 @@ createManifestSnapshot(...)
 ### UI (필요 최소 수정 — 사용자 승인된 범위)
 
 - 계약 타입 `RunTraceEventDto.type` 유니온에 `'context_inspection'` 추가
-  ([chat-session-contract.ts](../../apps/web/react/src/lib/chat-client/chat-session-contract.ts)).
+  ([chat-session-contract.ts](../../../apps/web/react/src/lib/chat-client/chat-session-contract.ts)).
 - WorkflowAgentPanel의 `TRACE_TYPE_META`에 라벨 1줄 추가(없어도 fallback 렌더되지만 한국어 라벨 제공).
 - **레이아웃/스타일 변경 없음**: 기존 RuntimeTraceItem 렌더 경로를 그대로 사용한다.
 

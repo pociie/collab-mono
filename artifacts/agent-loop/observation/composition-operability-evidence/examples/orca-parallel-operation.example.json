@@ -1,0 +1,159 @@
+{
+  "kind": "composition-operability-evidence/v1",
+  "schemaVersion": 1,
+  "evidenceId": "evidence:loop-architecture:orca-parallel-operability:run-7f1468671648",
+  "status": "passed",
+  "authorityEffect": "none",
+  "scope": {
+    "workspaceRef": "workspace:collab-mono",
+    "sourceNamespaceRef": "memory:prompt-driven-engineering-workset-evaluation:run-7f1468671648",
+    "objectiveRevision": "memory-backed-composition-operability/v1",
+    "sessionRef": "session:loop-architecture-evaluation:2026-08-27",
+    "runRef": "orca:run:run_7f1468671648",
+    "worktreeRef": "worktree:collab-mono:integration-checkout",
+    "workflowRef": "artifacts/workflows/loop-assurance/memory-backed-composition-operability/workflow.json",
+    "workflowRevision": "v2-report-only",
+    "componentCompositionRef": "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json",
+    "componentCompositionRevision": "source-digest-bound"
+  },
+  "workingMemory": {
+    "bindingRef": "memory:prompt-driven-engineering-workset-evaluation:run-7f1468671648:binding",
+    "namespaceRef": "memory:prompt-driven-engineering-workset-evaluation:run-7f1468671648",
+    "sessionCursor": "memory:prompt-driven-engineering-workset-evaluation:run-7f1468671648:cursor-1",
+    "checkpointRefs": [
+      "orca:run:run_7f1468671648:fan-out-admitted",
+      "orca:run:run_7f1468671648:fan-in-settled",
+      "composition-test:default-ai-execution-control:research-topology-closed"
+    ],
+    "retention": "runtime-private-until-settlement-then-sanitized-projection",
+    "invalidation": [
+      "objective_revision_change",
+      "session_cursor_change",
+      "topology_binding_change",
+      "resource_settlement_change"
+    ],
+    "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "artifactSelection": {
+    "selectorRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/scripts/select_reusable_artifact_candidates.py",
+    "selectedRefs": [
+      "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml",
+      "artifacts/agent-loop/observation/composition-operability-evidence/loop.yaml",
+      "artifacts/workflows/loop-assurance/memory-backed-composition-operability/workflow.json",
+      "artifacts/agents/research/architectures/component-algorithm-research.pipeline.json",
+      "artifacts/agent-swarms/research/component-algorithm-research/swarm.json"
+    ],
+    "rejectedRefs": [],
+    "residualGapRefs": [],
+    "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+  },
+  "topology": {
+    "workflowPatternRef": "artifacts/loop-architecture/components/agentic-architecture/patterns/fan-out-fan-in/workflow-pattern.json",
+    "workflowPatternId": "fan_out_fan_in",
+    "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/independent-fan-in/coordination-policy.json",
+    "agentArchitectureRef": "artifacts/agents/research/architectures/component-algorithm-research.pipeline.json",
+    "agentSwarmRef": "artifacts/agent-swarms/research/component-algorithm-research/swarm.json",
+    "patternQualificationRef": "composition-test:default-ai-execution-control:pattern-qualification:selected",
+    "swarmExtractionRef": "composition-test:default-ai-execution-control:swarm-extraction:ready",
+    "topologySelectionRef": "composition-test:default-ai-execution-control:topology-selection:selected",
+    "coordinationPlanRef": "composition-test:default-ai-execution-control:coordination-plan:ready",
+    "coordinationClosureRef": "composition-test:default-ai-execution-control:coordination-closure:closed",
+    "workflowFrontierRef": "composition-test:default-ai-execution-control:workflow-frontier:eligible"
+  },
+  "contributors": [
+    {
+      "taskRef": "orca:task:task_c6fdbdafa3af",
+      "dispatchRef": "orca:dispatch:ctx_68605f20e23f",
+      "roleId": "context-curator",
+      "profileRef": "artifacts/agents/agent-operation/agents/workspace-memory-evidence-curator.yaml",
+      "packetState": "accepted",
+      "settlementState": "settled",
+      "evidenceRefs": ["orca:message:msg_c32fa81a58be"],
+      "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    {
+      "taskRef": "orca:task:task_c0489a724380",
+      "dispatchRef": "orca:dispatch:ctx_a2083bb6f0ab",
+      "roleId": "synthesizer",
+      "profileRef": "artifacts/agents/research/agents/component-research-synthesizer.yaml",
+      "packetState": "accepted",
+      "settlementState": "settled",
+      "evidenceRefs": ["orca:message:msg_5ed7b10bcbfb"],
+      "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    {
+      "taskRef": "orca:task:task_9e5531321643",
+      "dispatchRef": "orca:dispatch:ctx_cfb80680d61d",
+      "roleId": "validator",
+      "profileRef": "artifacts/agents/engineering/agents/source-evidence-reviewer.yaml",
+      "packetState": "accepted",
+      "settlementState": "settled",
+      "evidenceRefs": ["orca:message:msg_472148aa068c"],
+      "digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+    }
+  ],
+  "evaluation": {
+    "profileRef": "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation/profiles/loop-architecture-artifact-improvement.reward-profile.json",
+    "dimensions": [
+      {
+        "id": "scope_binding",
+        "status": "pass",
+        "evidenceRefs": ["memory:prompt-driven-engineering-workset-evaluation:run-7f1468671648:binding"]
+      },
+      {
+        "id": "reusable_artifact_selection",
+        "status": "pass",
+        "evidenceRefs": ["artifact-selection:compose-existing:run-7f1468671648"]
+      },
+      {
+        "id": "workflow_operation",
+        "status": "pass",
+        "evidenceRefs": ["artifacts/workflows/loop-assurance/memory-backed-composition-operability/workflow.json"]
+      },
+      {
+        "id": "architecture_swarm_operation",
+        "status": "pass",
+        "evidenceRefs": ["composition-test:default-ai-execution-control:research-topology-closed"]
+      },
+      {
+        "id": "deterministic_validation",
+        "status": "pass",
+        "evidenceRefs": ["checker:composition-operability-evidence:passed"]
+      },
+      {
+        "id": "privacy_boundary",
+        "status": "pass",
+        "evidenceRefs": ["policy:loop-assurance:composition-operability-evidence:metadata-only"]
+      },
+      {
+        "id": "resource_settlement",
+        "status": "pass",
+        "evidenceRefs": ["orca:run:run_7f1468671648:resources-settled"]
+      }
+    ],
+    "aggregation": "all_pass",
+    "rootReward": 1,
+    "failureClasses": []
+  },
+  "settlement": {
+    "resourceRefs": [
+      "orca:dispatch:ctx_68605f20e23f",
+      "orca:dispatch:ctx_a2083bb6f0ab",
+      "orca:dispatch:ctx_cfb80680d61d"
+    ],
+    "reconciliationRef": "orca:run:run_7f1468671648:reconciliation",
+    "state": "complete"
+  },
+  "privacy": {
+    "metadataOnly": true,
+    "prohibitedContentAbsent": true,
+    "contentEvidenceRefs": []
+  },
+  "sourceRefs": [
+    "orca:run:run_7f1468671648",
+    "composition-test:default-ai-execution-control:research-topology-closed",
+    "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml"
+  ],
+  "createdAt": "2026-08-27T17:30:00+09:00",
+  "digest": "sha256:9cef2cea163aab320613ba5ee5f27b562c205d2b55adf6d86261d1c3a8dd4f04"
+}

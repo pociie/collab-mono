@@ -1,0 +1,126 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:adaptive-execution-control",
+  "cases": [
+    {
+      "id": "earliest-change-a",
+      "equivalenceGroup": "path-order",
+      "input": {
+        "previousRevision": "adapt-eval-1",
+        "currentRevision": "adapt-eval-2",
+        "previousFacts": {
+          "routing": { "effect": "none" },
+          "workflow": { "dependency": "ordered" },
+          "coordination": { "swarm": "s1" }
+        },
+        "currentFacts": {
+          "routing": { "effect": "local_mutation" },
+          "workflow": { "dependency": "independent" },
+          "coordination": { "swarm": "s1" }
+        },
+        "materialPathOwners": [
+          { "path": "routing.effect", "componentId": "execution-routing" },
+          { "path": "workflow.dependency", "componentId": "agentic-architecture" },
+          { "path": "coordination.swarm", "componentId": "agent-architecture-coordination" }
+        ],
+        "previousBlockerFingerprint": null,
+        "currentBlockerFingerprint": null
+      },
+      "expectedSha256": "f9a45c6ee215a444b550f7591cb7bfcb5c172aafed644ba7d1a5060d45d015ea"
+    },
+    {
+      "id": "earliest-change-b",
+      "equivalenceGroup": "path-order",
+      "input": {
+        "previousRevision": "adapt-eval-1",
+        "currentRevision": "adapt-eval-2",
+        "previousFacts": {
+          "routing": { "effect": "none" },
+          "workflow": { "dependency": "ordered" },
+          "coordination": { "swarm": "s1" }
+        },
+        "currentFacts": {
+          "routing": { "effect": "local_mutation" },
+          "workflow": { "dependency": "independent" },
+          "coordination": { "swarm": "s1" }
+        },
+        "materialPathOwners": [
+          { "path": "coordination.swarm", "componentId": "agent-architecture-coordination" },
+          { "path": "workflow.dependency", "componentId": "agentic-architecture" },
+          { "path": "routing.effect", "componentId": "execution-routing" }
+        ],
+        "previousBlockerFingerprint": null,
+        "currentBlockerFingerprint": null
+      },
+      "expectedSha256": "f9a45c6ee215a444b550f7591cb7bfcb5c172aafed644ba7d1a5060d45d015ea"
+    },
+    {
+      "id": "unchanged-blocker",
+      "input": {
+        "previousRevision": "adapt-eval-3",
+        "currentRevision": "adapt-eval-4",
+        "previousFacts": { "routing": { "effect": "none" } },
+        "currentFacts": { "routing": { "effect": "none" } },
+        "materialPathOwners": [{ "path": "routing.effect", "componentId": "execution-routing" }],
+        "previousBlockerFingerprint": "blocker-a",
+        "currentBlockerFingerprint": "blocker-a"
+      },
+      "expectedSha256": "66c24f84cfe7556676467813b629a377f5e4cc0b9568a1b9aa6c512625f58cc6"
+    },
+    {
+      "id": "workflow-frontier-owner",
+      "input": {
+        "previousRevision": "adapt-eval-workflow-1",
+        "currentRevision": "adapt-eval-workflow-2",
+        "previousFacts": {"workflow": {"frontier": ["node-a"]}},
+        "currentFacts": {"workflow": {"frontier": ["node-b"]}},
+        "materialPathOwners": [
+          {"path": "workflow.frontier", "componentId": "workflow-execution-coordination"}
+        ],
+        "previousBlockerFingerprint": null,
+        "currentBlockerFingerprint": null
+      },
+      "expectedSha256": "0cb4490af55ffa311bed99ed81cc1a2c4048d3027f7c7ecb5c4d2e12ec80e1be"
+    },
+    {
+      "id": "inflight-scope-and-phase-contract",
+      "input": {
+        "previousRevision": "phase-eval-1",
+        "currentRevision": "phase-eval-2",
+        "previousFacts": {
+          "requirements": {"scopeDecisionDigest": "scope-a"},
+          "plan": {"activePhaseContractDigest": "phase-a"},
+          "reasoning": {"envelopeDigest": "envelope-a"}
+        },
+        "currentFacts": {
+          "requirements": {"scopeDecisionDigest": "scope-b"},
+          "plan": {"activePhaseContractDigest": "phase-b"},
+          "reasoning": {"envelopeDigest": "envelope-a"}
+        },
+        "materialPathOwners": [
+          {"path": "routing.effect", "componentId": "execution-routing"}
+        ],
+        "previousBlockerFingerprint": null,
+        "currentBlockerFingerprint": null
+      },
+      "expectedSha256": "899c4ebd3fca9c0f10008546961d6b2593ff7ca5e6b0546bb9d1581e37b9679e"
+    },
+    {
+      "id": "same-revision",
+      "input": {
+        "previousRevision": "adapt-eval-5",
+        "currentRevision": "adapt-eval-5",
+        "previousFacts": {},
+        "currentFacts": {},
+        "materialPathOwners": [{ "path": "routing.effect", "componentId": "execution-routing" }],
+        "previousBlockerFingerprint": null,
+        "currentBlockerFingerprint": null
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "currentRevision must differ from previousRevision"
+      }
+    }
+  ]
+}

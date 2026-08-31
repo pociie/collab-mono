@@ -1,0 +1,26 @@
+{
+  "kind": "gate-definition/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "gate:reuse_resolution",
+  "subjectClass": "construction_admission",
+  "evaluatorRef": "evaluator:reusable-coverage/v1",
+  "policyRef": "policy:reuse-compose-improve-before-build/v1",
+  "normalizedStates": [
+    "unresolved",
+    "open",
+    "closed",
+    "held",
+    "routed_to_hitl",
+    "expired",
+    "unavailable",
+    "not_applicable"
+  ],
+  "lifetime": "inventory_revision",
+  "failurePolicy": "hold",
+  "exceptionPolicyRef": "exception-policy:finite-residual-gap-only/v1",
+  "requiredAuthorityClass": "authority:none",
+  "invalidationTriggers": ["inventory_change", "requirement_change", "capability_change"]
+}

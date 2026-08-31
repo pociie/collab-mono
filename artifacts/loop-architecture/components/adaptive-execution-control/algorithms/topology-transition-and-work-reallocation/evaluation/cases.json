@@ -1,0 +1,483 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:adaptive-execution-control",
+  "cases": [
+    {
+      "id": "maximum-coverage-a",
+      "equivalenceGroup": "allocation-order",
+      "input": {
+        "requestRevision": "transition-1",
+        "triggerFingerprint": "new-1",
+        "priorTriggerFingerprint": "old-1",
+        "materialChanges": ["role_capacity_changed"],
+        "qualificationEvidence": {"qualificationRevision": "transition-1", "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "swarmDescriptorDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "swarmQualificationReceiptDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "operationCapabilityEvidenceDigests": ["sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"]},
+        "currentTopology": {
+          "agentArchitectureRef": "architecture:old",
+          "agentSwarmRef": "swarm:old",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "policy:pipeline"
+        },
+        "proposedTopology": {
+          "agentArchitectureRef": "architecture:new",
+          "agentSwarmRef": "swarm:new",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "policy:pipeline",
+          "swarmAgentArchitectureRef": "architecture:new",
+          "compatiblePatternIds": ["pipeline"],
+          "coordinationPolicyRefs": ["policy:pipeline"]
+        },
+        "transitionPreconditions": {
+          "priorTopologyDisposition": "settled",
+          "effectOwnerKnown": true,
+          "workflowRevisionStable": true
+        },
+        "workItems": [
+          {
+            "id": "a-flexible",
+            "state": "pending",
+            "releasable": true,
+            "currentRoleId": null,
+            "requiredCapabilities": ["x"],
+            "forbiddenRoleIds": [],
+            "exclusiveResourceRef": null
+          },
+          {
+            "id": "b-specialized",
+            "state": "pending",
+            "releasable": true,
+            "currentRoleId": null,
+            "requiredCapabilities": ["x", "y"],
+            "forbiddenRoleIds": [],
+            "exclusiveResourceRef": null
+          }
+        ],
+        "roles": [
+          {
+            "roleId": "broad",
+            "agentArchitectureRef": "architecture:new",
+            "agentSwarmRef": "swarm:new",
+            "capabilities": ["x", "y"],
+            "available": true,
+            "qualified": true,
+            "capacity": 1
+          },
+          {
+            "roleId": "narrow",
+            "agentArchitectureRef": "architecture:new",
+            "agentSwarmRef": "swarm:new",
+            "capabilities": ["x"],
+            "available": true,
+            "qualified": true,
+            "capacity": 1
+          }
+        ]
+      },
+      "expectedSha256": "1906f45b6ddc3cc0e442ccdc6384c48e4c66cc49ae71465b1678558e9118d8f8"
+    },
+    {
+      "id": "maximum-coverage-b",
+      "equivalenceGroup": "allocation-order",
+      "input": {
+        "requestRevision": "transition-1",
+        "triggerFingerprint": "new-1",
+        "priorTriggerFingerprint": "old-1",
+        "materialChanges": ["role_capacity_changed"],
+        "qualificationEvidence": {"qualificationRevision": "transition-1", "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "swarmDescriptorDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "swarmQualificationReceiptDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "operationCapabilityEvidenceDigests": ["sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"]},
+        "currentTopology": {
+          "agentArchitectureRef": "architecture:old",
+          "agentSwarmRef": "swarm:old",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "policy:pipeline"
+        },
+        "proposedTopology": {
+          "agentArchitectureRef": "architecture:new",
+          "agentSwarmRef": "swarm:new",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "policy:pipeline",
+          "swarmAgentArchitectureRef": "architecture:new",
+          "compatiblePatternIds": ["pipeline"],
+          "coordinationPolicyRefs": ["policy:pipeline"]
+        },
+        "transitionPreconditions": {
+          "priorTopologyDisposition": "settled",
+          "effectOwnerKnown": true,
+          "workflowRevisionStable": true
+        },
+        "workItems": [
+          {
+            "id": "b-specialized",
+            "state": "pending",
+            "releasable": true,
+            "currentRoleId": null,
+            "requiredCapabilities": ["y", "x"],
+            "forbiddenRoleIds": [],
+            "exclusiveResourceRef": null
+          },
+          {
+            "id": "a-flexible",
+            "state": "pending",
+            "releasable": true,
+            "currentRoleId": null,
+            "requiredCapabilities": ["x"],
+            "forbiddenRoleIds": [],
+            "exclusiveResourceRef": null
+          }
+        ],
+        "roles": [
+          {
+            "roleId": "narrow",
+            "agentArchitectureRef": "architecture:new",
+            "agentSwarmRef": "swarm:new",
+            "capabilities": ["x"],
+            "available": true,
+            "qualified": true,
+            "capacity": 1
+          },
+          {
+            "roleId": "broad",
+            "agentArchitectureRef": "architecture:new",
+            "agentSwarmRef": "swarm:new",
+            "capabilities": ["y", "x"],
+            "available": true,
+            "qualified": true,
+            "capacity": 1
+          }
+        ]
+      },
+      "expectedSha256": "1906f45b6ddc3cc0e442ccdc6384c48e4c66cc49ae71465b1678558e9118d8f8"
+    },
+    {
+      "id": "in-flight-retained",
+      "input": {
+        "requestRevision": "transition-2",
+        "triggerFingerprint": "new-2",
+        "priorTriggerFingerprint": "old-2",
+        "materialChanges": ["new_role_available"],
+        "qualificationEvidence": {"qualificationRevision": "transition-2", "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "swarmDescriptorDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "swarmQualificationReceiptDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "operationCapabilityEvidenceDigests": ["sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"]},
+        "currentTopology": {
+          "agentArchitectureRef": "architecture:old",
+          "agentSwarmRef": "swarm:old",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "policy:pipeline"
+        },
+        "proposedTopology": {
+          "agentArchitectureRef": "architecture:new",
+          "agentSwarmRef": "swarm:new",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "policy:pipeline",
+          "swarmAgentArchitectureRef": "architecture:new",
+          "compatiblePatternIds": ["pipeline"],
+          "coordinationPolicyRefs": ["policy:pipeline"]
+        },
+        "transitionPreconditions": {
+          "priorTopologyDisposition": "explicitly_retained",
+          "effectOwnerKnown": true,
+          "workflowRevisionStable": true
+        },
+        "workItems": [
+          {
+            "id": "working",
+            "state": "working",
+            "releasable": false,
+            "currentRoleId": "old-worker",
+            "requiredCapabilities": ["build"],
+            "forbiddenRoleIds": [],
+            "exclusiveResourceRef": "resource:a"
+          },
+          {
+            "id": "pending",
+            "state": "pending",
+            "releasable": true,
+            "currentRoleId": null,
+            "requiredCapabilities": ["review"],
+            "forbiddenRoleIds": ["old-worker"],
+            "exclusiveResourceRef": "resource:b"
+          }
+        ],
+        "roles": [
+          {
+            "roleId": "old-worker",
+            "agentArchitectureRef": "architecture:old",
+            "agentSwarmRef": "swarm:old",
+            "capabilities": ["build"],
+            "available": true,
+            "qualified": true,
+            "capacity": 1
+          },
+          {
+            "roleId": "new-reviewer",
+            "agentArchitectureRef": "architecture:new",
+            "agentSwarmRef": "swarm:new",
+            "capabilities": ["review"],
+            "available": true,
+            "qualified": true,
+            "capacity": 1
+          }
+        ]
+      },
+      "expectedSha256": "15906d9d5bd8ea6afd0bb96d3e6f5dc3400659c40b9bf696f6034e07243e32b0"
+    },
+    {
+      "id": "prior-working-hold",
+      "input": {
+        "requestRevision": "transition-3",
+        "triggerFingerprint": "new-3",
+        "priorTriggerFingerprint": "old-3",
+        "materialChanges": ["failure"],
+        "qualificationEvidence": {"qualificationRevision": "transition-3", "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "swarmDescriptorDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "swarmQualificationReceiptDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "operationCapabilityEvidenceDigests": ["sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"]},
+        "currentTopology": {
+          "agentArchitectureRef": "architecture:old",
+          "agentSwarmRef": "swarm:old",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "policy:pipeline"
+        },
+        "proposedTopology": {
+          "agentArchitectureRef": "architecture:new",
+          "agentSwarmRef": "swarm:new",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "policy:pipeline",
+          "swarmAgentArchitectureRef": "architecture:new",
+          "compatiblePatternIds": ["pipeline"],
+          "coordinationPolicyRefs": ["policy:pipeline"]
+        },
+        "transitionPreconditions": {
+          "priorTopologyDisposition": "working",
+          "effectOwnerKnown": true,
+          "workflowRevisionStable": true
+        },
+        "workItems": [],
+        "roles": []
+      },
+      "expectedSha256": "53be7cf8b91a5b21b762161f64179ee20d49864dfd3dee2f6f6862fbfffc9120"
+    },
+    {
+      "id": "topology-mismatch-hold",
+      "input": {
+        "requestRevision": "transition-4",
+        "triggerFingerprint": "new-4",
+        "priorTriggerFingerprint": "old-4",
+        "materialChanges": ["architecture_change"],
+        "qualificationEvidence": {"qualificationRevision": "transition-4", "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "swarmDescriptorDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "swarmQualificationReceiptDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "operationCapabilityEvidenceDigests": ["sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"]},
+        "currentTopology": {
+          "agentArchitectureRef": "architecture:old",
+          "agentSwarmRef": "swarm:old",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "policy:pipeline"
+        },
+        "proposedTopology": {
+          "agentArchitectureRef": "architecture:new",
+          "agentSwarmRef": "swarm:new",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "policy:pipeline",
+          "swarmAgentArchitectureRef": "architecture:other",
+          "compatiblePatternIds": ["pipeline"],
+          "coordinationPolicyRefs": ["policy:pipeline"]
+        },
+        "transitionPreconditions": {
+          "priorTopologyDisposition": "settled",
+          "effectOwnerKnown": true,
+          "workflowRevisionStable": true
+        },
+        "workItems": [],
+        "roles": []
+      },
+      "expectedSha256": "b6529fb2a4252c905b3c088787f79755986d527725e4c52bf7637c0f0c190024"
+    },
+    {
+      "id": "capacity-gap-hold",
+      "input": {
+        "requestRevision": "transition-5",
+        "triggerFingerprint": "new-5",
+        "priorTriggerFingerprint": "old-5",
+        "materialChanges": ["capacity_loss"],
+        "qualificationEvidence": {"qualificationRevision": "transition-5", "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "swarmDescriptorDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "swarmQualificationReceiptDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "operationCapabilityEvidenceDigests": ["sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"]},
+        "currentTopology": {
+          "agentArchitectureRef": "architecture:old",
+          "agentSwarmRef": "swarm:old",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "policy:pipeline"
+        },
+        "proposedTopology": {
+          "agentArchitectureRef": "architecture:new",
+          "agentSwarmRef": "swarm:new",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "policy:pipeline",
+          "swarmAgentArchitectureRef": "architecture:new",
+          "compatiblePatternIds": ["pipeline"],
+          "coordinationPolicyRefs": ["policy:pipeline"]
+        },
+        "transitionPreconditions": {
+          "priorTopologyDisposition": "held",
+          "effectOwnerKnown": true,
+          "workflowRevisionStable": true
+        },
+        "workItems": [
+          {
+            "id": "a",
+            "state": "pending",
+            "releasable": true,
+            "currentRoleId": null,
+            "requiredCapabilities": ["build"],
+            "forbiddenRoleIds": [],
+            "exclusiveResourceRef": null
+          },
+          {
+            "id": "b",
+            "state": "pending",
+            "releasable": true,
+            "currentRoleId": null,
+            "requiredCapabilities": ["build"],
+            "forbiddenRoleIds": [],
+            "exclusiveResourceRef": null
+          }
+        ],
+        "roles": [
+          {
+            "roleId": "builder",
+            "agentArchitectureRef": "architecture:new",
+            "agentSwarmRef": "swarm:new",
+            "capabilities": ["build"],
+            "available": true,
+            "qualified": true,
+            "capacity": 1
+          }
+        ]
+      },
+      "expectedSha256": "bb4d9cbd7e346048a543962959dae8c37dad8472720230dba820a72228ad7d41"
+    },
+    {
+      "id": "unchanged-fingerprint",
+      "input": {
+        "requestRevision": "transition-6",
+        "triggerFingerprint": "same",
+        "priorTriggerFingerprint": "same",
+        "materialChanges": ["capacity_loss"],
+        "qualificationEvidence": {"qualificationRevision": "transition-6", "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "swarmDescriptorDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "swarmQualificationReceiptDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "operationCapabilityEvidenceDigests": ["sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"]},
+        "currentTopology": {
+          "agentArchitectureRef": "architecture:a",
+          "agentSwarmRef": "swarm:a",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "policy:pipeline"
+        },
+        "proposedTopology": {
+          "agentArchitectureRef": "architecture:a",
+          "agentSwarmRef": "swarm:a",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "policy:pipeline",
+          "swarmAgentArchitectureRef": "architecture:a",
+          "compatiblePatternIds": ["pipeline"],
+          "coordinationPolicyRefs": ["policy:pipeline"]
+        },
+        "transitionPreconditions": {
+          "priorTopologyDisposition": "settled",
+          "effectOwnerKnown": true,
+          "workflowRevisionStable": true
+        },
+        "workItems": [],
+        "roles": []
+      },
+      "expectedSha256": "133065ee7c332e3d0a1962d398d3622b4d7df13e471d0a268a7cc7f9285d2c65"
+    },
+    {
+      "id": "quality-obligation-reallocation",
+      "input": {
+        "requestRevision": "transition-obligation-1",
+        "triggerFingerprint": "new-obligation",
+        "priorTriggerFingerprint": "old-obligation",
+        "materialChanges": ["quality_obligation_added"],
+        "qualificationEvidence": {"qualificationRevision": "transition-obligation-1", "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "swarmDescriptorDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "swarmQualificationReceiptDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "operationCapabilityEvidenceDigests": ["sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"]},
+        "currentTopology": {
+          "agentArchitectureRef": "architecture:old",
+          "agentSwarmRef": "swarm:old",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "policy:pipeline"
+        },
+        "proposedTopology": {
+          "agentArchitectureRef": "architecture:new",
+          "agentSwarmRef": "swarm:new",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "policy:pipeline",
+          "swarmAgentArchitectureRef": "architecture:new",
+          "compatiblePatternIds": ["pipeline"],
+          "coordinationPolicyRefs": ["policy:pipeline"]
+        },
+        "transitionPreconditions": {
+          "priorTopologyDisposition": "held",
+          "effectOwnerKnown": true,
+          "workflowRevisionStable": true
+        },
+        "workItems": [
+          {
+            "id": "quality-work",
+            "state": "pending",
+            "releasable": true,
+            "currentRoleId": null,
+            "requiredCapabilities": ["build"],
+            "forbiddenRoleIds": [],
+            "exclusiveResourceRef": null,
+            "obligationRefs": ["memory:quality-amendment:r2", "evidence:rubric:validation-depth"]
+          }
+        ],
+        "roles": [
+          {
+            "roleId": "builder",
+            "agentArchitectureRef": "architecture:new",
+            "agentSwarmRef": "swarm:new",
+            "capabilities": ["build"],
+            "available": true,
+            "qualified": true,
+            "capacity": 1
+          }
+        ]
+      },
+      "expectedSha256": "b7e68d62066617fe1ff52e8766059619403fbd9eae9721897a6ef5a0c747f060"
+    },
+    {
+      "id": "invalid-role-capacity",
+      "input": {
+        "requestRevision": "transition-7",
+        "triggerFingerprint": "new",
+        "priorTriggerFingerprint": null,
+        "materialChanges": ["capacity"],
+        "qualificationEvidence": {"qualificationRevision": "transition-7", "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "swarmDescriptorDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "swarmQualificationReceiptDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "operationCapabilityEvidenceDigests": ["sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"]},
+        "currentTopology": {
+          "agentArchitectureRef": "architecture:a",
+          "agentSwarmRef": "swarm:a",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "policy:pipeline"
+        },
+        "proposedTopology": {
+          "agentArchitectureRef": "architecture:b",
+          "agentSwarmRef": "swarm:b",
+          "workflowPatternId": "pipeline",
+          "coordinationPolicyRef": "policy:pipeline",
+          "swarmAgentArchitectureRef": "architecture:b",
+          "compatiblePatternIds": ["pipeline"],
+          "coordinationPolicyRefs": ["policy:pipeline"]
+        },
+        "transitionPreconditions": {
+          "priorTopologyDisposition": "settled",
+          "effectOwnerKnown": true,
+          "workflowRevisionStable": true
+        },
+        "workItems": [],
+        "roles": [
+          {
+            "roleId": "bad",
+            "agentArchitectureRef": "architecture:b",
+            "agentSwarmRef": "swarm:b",
+            "capabilities": ["x"],
+            "available": true,
+            "qualified": true,
+            "capacity": -1
+          }
+        ]
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "roles[0].capacity must be a non-negative integer"
+      }
+    }
+  ]
+}

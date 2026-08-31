@@ -1,0 +1,78 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:population-settlement-accounting",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/work-queue-coordination/component.json",
+  "purpose": "Derive whole-population pending, active, and terminal progress only from one frozen item population, exact active claims, and item-bound terminal receipts so a representative outcome cannot settle unobserved items.",
+  "researchRef": "artifacts/loop-architecture/components/work-queue-coordination/research/population-settlement-accounting.research.json",
+  "requirementRefs": [
+    "population-settlement:frozen-plan-binding",
+    "population-settlement:item-scoped-terminality",
+    "population-settlement:derived-pending-frontier",
+    "population-settlement:no-sample-generalization",
+    "population-settlement:terminal-item-does-not-stop-pending",
+    "population-settlement:execution-disposition-separation"
+  ],
+  "mechanismClass": "deterministic_rule_engine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/schemas/output.schema.json",
+  "invariants": [
+    "population identity is inherited unchanged from one digest-bound plan",
+    "one terminal receipt settles only its exact population item",
+    "active and terminal item sets are disjoint and unique",
+    "pending items are derived rather than declared by a lane",
+    "a terminal item receipt leaves every distinct unclaimed population item pending and the next action claimable",
+    "population disposition completion requires one exact terminal receipt for every frozen item",
+    "execution completion additionally requires a terminal operation attempt for every frozen item",
+    "a held item without an operation attempt preserves its wake condition and cannot count as execution completion"
+  ],
+  "decisionSteps": [
+    "validate the frozen population-plan identity and item set",
+    "validate unique in-population active claim identities",
+    "validate unique in-population item-bound terminal receipt identities",
+    "derive pending active terminal executed and held-without-attempt sets plus terminal status counts",
+    "return continue_claiming whenever at least one distinct pending item remains regardless of another item's terminal status",
+    "report the next population action without committing queue state"
+  ],
+  "failureStates": [
+    "duplicate or out-of-population claim",
+    "duplicate reused or out-of-population terminal receipt",
+    "one item appears both active and terminal",
+    "invalid frozen-plan or queue identity"
+  ],
+  "stopConditions": [
+    "unprocessed items remain claimable",
+    "only active claims remain",
+    "every population item has an exact terminal receipt and execution completeness is reported separately",
+    "input integrity fails"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 8
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "Only the runtime queue owner may authenticate receipts, append exact item settlement events, advance cursors, and publish a successor snapshot; this report grants no queue or population effect.",
+  "runtimeStateStored": false
+}

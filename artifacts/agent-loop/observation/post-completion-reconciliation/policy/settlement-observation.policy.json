@@ -1,0 +1,14 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:loop-architecture:settlement-observation",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/observation/post-completion-reconciliation/workflow.loop.yaml",
+  "rules": [
+    "Record terminal and unresolved resource states separately without inferring settlement from completion or acceptance.",
+    "Preserve exact subject revisions, evidence gaps, dissent, and invalidation triggers.",
+    "Do not infer acceptance, integration, lifecycle transition, or effect authority."
+  ],
+  "failurePolicy": "hold_or_emit_typed_report_only_gap"
+}

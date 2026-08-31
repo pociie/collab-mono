@@ -55,7 +55,7 @@ are outside scope.
 | `source:neurips:self-refine`        | primary-external | [Self-Refine](https://papers.neurips.cc/paper_files/paper/2023/hash/91edff07232fb1b55a505a9e9f6c0ff3-Abstract-Conference.html) | NeurIPS 2023; observed 2026-08-24       | `claim:artifact-improvement:feedback-candidate-only`                                                                                               | Task results do not establish project acceptance authority.                           |
 | `source:arxiv:reflexion`            | primary-external | [Reflexion](https://arxiv.org/abs/2303.11366)                                                                                  | arXiv 2303.11366; observed 2026-08-24   | `claim:artifact-improvement:feedback-candidate-only`                                                                                               | Verbal memory is not a durable governance record without sanitization and provenance. |
 | `source:arxiv:darwin-godel-machine` | primary-external | [Darwin Godel Machine](https://arxiv.org/abs/2505.22954)                                                                       | arXiv 2505.22954; observed 2026-08-24   | `claim:artifact-improvement:lineage-sandbox`                                                                                                       | Recent research; no production or project-specific safety claim.                      |
-| `source:local:rubric-contract`      | owner-document   | `artifacts/loop-architecture/package/engineering-decision-rubric-contract/README.md`                                           | repository revision observed 2026-08-24 | `claim:artifact-improvement:lineage-sandbox`, `claim:artifact-improvement:noncompensatory-rubric`                                                  | Report-only contract; no live calibration or promotion.                               |
+| `source:local:rubric-contract`      | owner-document   | `artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/contract.md`                                           | repository revision observed 2026-08-24 | `claim:artifact-improvement:lineage-sandbox`, `claim:artifact-improvement:noncompensatory-rubric`                                                  | Report-only contract; no live calibration or promotion.                               |
 
 ## Verification Record
 
@@ -67,9 +67,9 @@ are outside scope.
 ## Relationships
 
 - Implements architecture evidence for
-  `artifacts/loop-architecture/core/artifact-recursive-improvement-governance.md`.
+  `artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/artifact-recursive-improvement-governance.md`.
 - Supplies source claims to
-  `artifacts/loop-architecture/package/artifact-improvement-cycle-contract/`.
+  `artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/`.
 - Extends `knowledge:architecture:engineering-decision-rubrics-reuse` without
   replacing its generic component rubric.
 - Uses `knowledge:source:engineering-loop-algorithms-evaluation` for mechanism

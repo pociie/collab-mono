@@ -1,0 +1,32 @@
+{
+  "kind": "gate-definition/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "gate:execution_preparation:working_memory_boundary",
+  "subjectClass": "working_memory_projection_candidate",
+  "evaluatorRef": "artifacts/agent-loop/execution-preparation/working-memory/scripts/check_working_memory_binding.py",
+  "policyRef": "artifacts/agent-loop/execution-preparation/working-memory/policy/working-memory-boundary.policy.json",
+  "normalizedStates": [
+    "unresolved",
+    "open",
+    "closed",
+    "held",
+    "routed_to_hitl",
+    "expired",
+    "unavailable",
+    "not_applicable"
+  ],
+  "lifetime": "objective_revision_and_session_cursor",
+  "failurePolicy": "closed",
+  "exceptionPolicyRef": "exception-policy:no-peer-merge-or-private-publication/v1",
+  "requiredAuthorityClass": "authority:none",
+  "invalidationTriggers": [
+    "objective_change",
+    "session_cursor_change",
+    "namespace_change",
+    "sensitivity_change",
+    "retention_change"
+  ]
+}

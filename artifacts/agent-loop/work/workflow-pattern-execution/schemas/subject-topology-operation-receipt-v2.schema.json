@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "subject-topology-operation-receipt-v2.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schemaVersion", "receiptId", "requestRef", "requestDigest", "activation", "controller", "packets", "operation", "workflowExecutionRecordRef", "workflowExecutionRecordDigest", "settlement", "validation", "status", "authorityEffect"],
+  "properties": {
+    "kind": {"const": "subject-topology-operation-receipt/v2"},
+    "schemaVersion": {"const": 2},
+    "receiptId": {"type": "string", "minLength": 1},
+    "requestRef": {"type": "string", "minLength": 1},
+    "requestDigest": {"$ref": "#/$defs/digest"},
+    "activation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "roleBindings", "turnBindings"],
+      "properties": {
+        "status": {"enum": ["not_required", "not_activated", "partially_activated", "activated"]},
+        "roleBindings": {
+          "type": "array", "uniqueItems": true,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["roleId", "actorRef", "profileRef", "profileApplicationEvidenceRef", "profileApplicationEvidenceDigest"],
+            "properties": {
+              "roleId": {"type": "string", "minLength": 1},
+              "actorRef": {"type": "string", "pattern": "^subject-agent:"},
+              "profileRef": {"type": "string", "pattern": "^artifacts/agents/"},
+              "profileApplicationEvidenceRef": {"type": "string", "minLength": 1},
+              "profileApplicationEvidenceDigest": {"$ref": "#/$defs/digest"}
+            }
+          }
+        },
+        "turnBindings": {
+          "type": "array", "uniqueItems": true,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["turnOrdinal", "turnKind", "roleId", "actorRef", "profileApplicationEvidenceRef", "profileApplicationEvidenceDigest"],
+            "properties": {
+              "turnOrdinal": {"type": "integer", "minimum": 0},
+              "turnKind": {"enum": ["operate", "aggregate"]},
+              "roleId": {"type": "string", "minLength": 1},
+              "actorRef": {"type": "string", "pattern": "^subject-agent:"},
+              "profileApplicationEvidenceRef": {"type": "string", "minLength": 1},
+              "profileApplicationEvidenceDigest": {"$ref": "#/$defs/digest"}
+            }
+          }
+        }
+      }
+    },
+    "controller": {
+      "type": "object", "additionalProperties": false,
+      "required": ["actorRef", "countedAsSubjectOperation", "mayAuthorPackets"],
+      "properties": {
+        "actorRef": {"type": "string", "minLength": 1},
+        "countedAsSubjectOperation": {"const": false},
+        "mayAuthorPackets": {"const": false}
+      }
+    },
+    "packets": {
+      "type": "array", "uniqueItems": true,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["packetRef", "packetDigest"],
+        "properties": {"packetRef": {"type": "string", "minLength": 1}, "packetDigest": {"$ref": "#/$defs/digest"}}
+      }
+    },
+    "operation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "requiredEventFamilies", "observedEventFamilies", "packetDigests", "roleResults"],
+      "properties": {
+        "status": {"enum": ["not_required", "not_operated", "partially_operated", "operated"]},
+        "requiredEventFamilies": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/eventFamily"}},
+        "observedEventFamilies": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/eventFamily"}},
+        "packetDigests": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/digest"}},
+        "roleResults": {
+          "type": "array", "uniqueItems": true,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["turnOrdinal", "turnKind", "roleId", "roleResultRef", "roleResultDigest"],
+            "properties": {
+              "turnOrdinal": {"type": "integer", "minimum": 0},
+              "turnKind": {"enum": ["operate", "aggregate"]},
+              "roleId": {"type": "string", "minLength": 1},
+              "roleResultRef": {"type": "string", "minLength": 1},
+              "roleResultDigest": {"$ref": "#/$defs/digest"}
+            }
+          }
+        }
+      }
+    },
+    "workflowExecutionRecordRef": {"type": ["string", "null"]},
+    "workflowExecutionRecordDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "settlement": {
+      "type": "object", "additionalProperties": false,
+      "required": ["state", "unsettledResourceRefs", "evidenceRef", "evidenceDigest"],
+      "properties": {
+        "state": {"enum": ["not_required", "not_started", "partial", "settled", "held"]},
+        "unsettledResourceRefs": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "evidenceRef": {"type": ["string", "null"]},
+        "evidenceDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]}
+      }
+    },
+    "validation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["validatorRef", "independentFromActorRefs", "requestContentVerified", "decisionBindingsVerified", "profileApplicationsVerified", "roleResultsVerified", "packetsVerified", "runtimeAttestationsVerified"],
+      "properties": {
+        "validatorRef": {"type": "string", "minLength": 1},
+        "independentFromActorRefs": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "requestContentVerified": {"type": "boolean"},
+        "decisionBindingsVerified": {"type": "boolean"},
+        "profileApplicationsVerified": {"type": "boolean"},
+        "roleResultsVerified": {"type": "boolean"},
+        "packetsVerified": {"type": "boolean"},
+        "runtimeAttestationsVerified": {"type": "boolean"}
+      }
+    },
+    "status": {"const": "report_only"},
+    "authorityEffect": {"const": "none"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "eventFamily": {"enum": ["member_qualification", "delegation_packet", "assignment_acknowledgement", "contribution_packet", "validation_packet", "dissent_packet", "aggregation", "handoff_packet", "reassignment", "recovery_packet", "resource_settlement"]}
+  }
+}

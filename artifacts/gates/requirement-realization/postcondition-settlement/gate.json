@@ -1,0 +1,49 @@
+{
+  "kind": "gate-definition/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "gate:postcondition_settlement",
+  "subjectClass": "attempted_effect",
+  "evaluatorRef": "evaluator:postcondition-and-settlement/v1",
+  "policyRef": "policy:readback-recovery-delivery-resource-convergence/v1",
+  "normalizedStates": [
+    "unresolved",
+    "open",
+    "closed",
+    "held",
+    "routed_to_hitl",
+    "expired",
+    "unavailable",
+    "not_applicable"
+  ],
+  "lifetime": "effect_and_resource_settlement",
+  "failurePolicy": "held",
+  "exceptionPolicyRef": "exception-policy:no-attempt-as-success/v1",
+  "requiredAuthorityClass": "authority:settlement-owner",
+  "invalidationTriggers": [
+    "effect_state_change",
+    "delivery_change",
+    "resource_change",
+    "ledger_change"
+  ],
+  "hookAttachments": [
+    {
+      "id": "capture-slice-delivery",
+      "hookRef": "artifacts/gates/hooks/slice-delivery-checkpoint/hook.json",
+      "attachmentPoint": "on_settlement",
+      "required": false,
+      "receiptUse": "settlement_input",
+      "failurePolicy": "hold"
+    },
+    {
+      "id": "capture-worktree-settlement",
+      "hookRef": "artifacts/gates/hooks/worktree-settlement/hook.json",
+      "attachmentPoint": "on_settlement",
+      "required": false,
+      "receiptUse": "settlement_input",
+      "failurePolicy": "hold"
+    }
+  ]
+}

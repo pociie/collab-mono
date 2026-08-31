@@ -8,12 +8,12 @@ import { fileURLToPath } from 'node:url';
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const failures = [];
 
-const harnessEngineeringPackage = 'artifacts/loop-architecture/package/harness-engineering';
-const harnessPhaseContractPackage = 'artifacts/loop-architecture/package/harness-phase-contract';
+const harnessEngineeringPackage = 'artifacts/loop-architecture/components/harness-engineering';
+const harnessPhaseContractPackage = 'artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase';
 const harnessScriptDir = `${harnessEngineeringPackage}/scripts`;
 const githubHookSet =
-  'artifacts/agent-loop/operation/github-issue-planning/hooks/github-work-item-hook-set.json';
-const githubIssuePlanningPackage = 'artifacts/agent-loop/operation/github-issue-planning';
+  'artifacts/agent-loop/work/github-issue-planning/hooks/github-work-item-hook-set.json';
+const githubIssuePlanningPackage = 'artifacts/agent-loop/work/github-issue-planning';
 const shadowPilotScript = `${githubIssuePlanningPackage}/scripts/check_shadow_pilot_record.py`;
 const shadowPilotTest = `${githubIssuePlanningPackage}/scripts/test_check_shadow_pilot_record.py`;
 const shadowPilotExample = `${githubIssuePlanningPackage}/examples/github-shadow-pilot-pre-entry.example.json`;
@@ -146,8 +146,8 @@ function assertHookContractSurfacesExist() {
     `${harnessEngineeringPackage}/schemas/harness-hook-set.schema.json`,
     `${harnessScriptDir}/check_harness_hook_set.py`,
     `${harnessScriptDir}/test_check_harness_hook_set.py`,
-    'artifacts/loop-architecture/hooks/harness-pre-hook.md',
-    'artifacts/loop-architecture/hooks/harness-post-hook.md',
+    'artifacts/gates/hooks/harness-pre-hook/hook.json',
+    'artifacts/gates/hooks/harness-post-hook/hook.json',
     githubHookSet,
   ]) {
     assertExists(path);
@@ -281,13 +281,19 @@ function assertShadowPilotChecksPass() {
 }
 
 function assertRegistryIncludesHarnessPackages() {
-  const registry = readFileSync(
-    resolve(projectRoot, 'artifacts/loop-architecture/registry/loop-artifact-index.md'),
-    'utf8',
+  const inventory = JSON.parse(
+    readFileSync(
+      resolve(projectRoot, 'artifacts/loop-architecture/registry/reusable-artifact-inventory.json'),
+      'utf8',
+    ),
   );
+  const sourceMembers = [
+    ...(inventory.units ?? []).flatMap(unit => unit.sourceMembers ?? []),
+    ...(inventory.unresolvedSourceMembers ?? []),
+  ];
   for (const packagePath of [harnessEngineeringPackage, harnessPhaseContractPackage]) {
-    if (!registry.includes(`\`${packagePath}/\``)) {
-      failures.push(`loop registry does not include ${packagePath}/`);
+    if (!sourceMembers.some(member => member.startsWith(`${packagePath}/`))) {
+      failures.push(`reusable artifact inventory does not include ${packagePath}/`);
     }
   }
 }

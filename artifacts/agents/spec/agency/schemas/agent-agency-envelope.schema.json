@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/artifacts/agents/spec/agency/agent-agency-envelope.schema.json",
+  "title": "Reusable Agent Agency Envelope",
+  "description": "Binds one Agent as a self-directed, responsibility-bearing subject without prescribing its plan, action menu, capability choice, delegation topology, or runtime authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "id",
+    "profileRef",
+    "status",
+    "authorityEffect",
+    "objectiveSubject",
+    "selfDirection",
+    "accountability",
+    "nonAuthority"
+  ],
+  "properties": {
+    "kind": { "const": "agent-agency-envelope/v2" },
+    "schemaVersion": { "const": 2 },
+    "id": { "type": "string", "pattern": "^agent-agency:[a-z][a-z0-9-]*$" },
+    "profileRef": { "$ref": "#/$defs/ref" },
+    "status": { "enum": ["report_only", "pilot", "active", "deprecated", "retired"] },
+    "authorityEffect": { "const": "none" },
+    "objectiveSubject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit",
+        "successEvidence",
+        "protectedConstraints",
+        "stopConditions",
+        "goalDriftPolicy",
+        "preservesUnknowns"
+      ],
+      "properties": {
+        "unit": { "$ref": "#/$defs/string" },
+        "successEvidence": { "$ref": "#/$defs/nonEmptyStrings" },
+        "protectedConstraints": { "$ref": "#/$defs/nonEmptyStrings" },
+        "stopConditions": { "$ref": "#/$defs/nonEmptyStrings" },
+        "goalDriftPolicy": { "const": "signal_and_seek_objective_owner_resolution" },
+        "preservesUnknowns": { "const": true }
+      }
+    },
+    "selfDirection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "methodSelection",
+        "initiativeExpression",
+        "evidenceAdaptation",
+        "dissent",
+        "changeSignaling"
+      ],
+      "properties": {
+        "methodSelection": {
+          "const": "agent_judgment_within_bound_objective_and_external_constraints"
+        },
+        "initiativeExpression": { "const": "not_enumerated_by_agency_contract" },
+        "evidenceAdaptation": { "const": "agent_judgment_without_objective_widening" },
+        "dissent": { "const": "preserve_material_dissent" },
+        "changeSignaling": { "const": "report_material_change_to_structural_owner" }
+      }
+    },
+    "accountability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outputContract",
+        "outcomeAccountability",
+        "decisionBasisRequired",
+        "evidenceAndLimitationsRequired",
+        "independentValidationOwnerExternal",
+        "acceptanceOwnerExternal",
+        "settlementEvidenceRequired"
+      ],
+      "properties": {
+        "outputContract": { "$ref": "#/$defs/string" },
+        "outcomeAccountability": { "const": "retained_by_subject" },
+        "decisionBasisRequired": { "const": true },
+        "evidenceAndLimitationsRequired": { "const": true },
+        "independentValidationOwnerExternal": { "const": true },
+        "acceptanceOwnerExternal": { "const": true },
+        "settlementEvidenceRequired": { "const": true }
+      }
+    },
+    "nonAuthority": { "$ref": "#/$defs/nonEmptyStrings" }
+  },
+  "$defs": {
+    "string": { "type": "string", "minLength": 1 },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+    },
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/string" }
+    }
+  }
+}

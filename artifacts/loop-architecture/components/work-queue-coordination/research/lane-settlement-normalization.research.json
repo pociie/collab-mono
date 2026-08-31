@@ -1,0 +1,73 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/work-queue-coordination/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Trace the minimal queue return boundary: exact claim identity, an opaque terminal round receipt, resource closure, and safe revision continuation.",
+  "sources": [
+    {
+      "id": "source:settlement:terminal-workflow",
+      "ref": "artifacts/workflows/engineering-evaluation/workset-terminal-reward-round/workflow.json",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "one lane invocation owns Working Memory Simulation final Evaluation and one terminal reward",
+        "the terminal Workflow validates its own rubric reward model effort Artifact Architecture and Swarm evidence"
+      ],
+      "limitations": ["the Workflow does not mutate persistent queue claims"]
+    },
+    {
+      "id": "source:settlement:queue",
+      "ref": "artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/algorithm.json",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "an active claim binds one lane item worker and framework revision",
+        "a stale idle lane refreshes before its next dispatch"
+      ],
+      "limitations": ["the queue must not reinterpret lane-local terminal evidence"]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "settlement:exact-claim-binding",
+      "statement": "Reject a return whose lane item worker or frozen revision differs from the active claim.",
+      "sourceIds": ["source:settlement:queue"],
+      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/implementation.py#resolve"],
+      "evaluationCaseIds": ["complete-receipt-a", "claim-identity-mismatch-rejected"]
+    },
+    {
+      "id": "settlement:opaque-terminal-receipt",
+      "statement": "Bind the lane-owned terminal round by portable ref and digest without copying or interpreting its internal rubric reward or provider fields.",
+      "sourceIds": ["source:settlement:terminal-workflow"],
+      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/implementation.py#resolve"],
+      "evaluationCaseIds": ["complete-receipt-a", "complete-receipt-b", "invalid-terminal-digest-rejected"]
+    },
+    {
+      "id": "settlement:resource-closure",
+      "statement": "Withhold successor eligibility until resource settlement evidence is present.",
+      "sourceIds": ["source:settlement:terminal-workflow"],
+      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/implementation.py#resolve"],
+      "evaluationCaseIds": ["complete-receipt-a", "resource-settlement-hold"]
+    },
+    {
+      "id": "settlement:safe-successor",
+      "statement": "Require a stale lane to refresh before a successor claim and normalize require-context as a terminal queue hold.",
+      "sourceIds": ["source:settlement:queue"],
+      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/implementation.py#resolve"],
+      "evaluationCaseIds": ["stale-framework-refresh", "require-context-terminal-hold", "cancelled-terminal"]
+    },
+    {
+      "id": "settlement:operation-attempt-boundary",
+      "statement": "Keep item disposition separate from operation-attempt completion; require a finished attempt for completed work and an exact wake condition for held work that has not run.",
+      "sourceIds": ["source:settlement:terminal-workflow", "source:settlement:queue"],
+      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/implementation.py#resolve"],
+      "evaluationCaseIds": ["complete-receipt-a", "require-context-terminal-hold", "held-without-attempt", "failed-without-attempt-rejected"]
+    }
+  ],
+  "unresolvedQuestions": [
+    "The runtime queue owner still authenticates receipt provenance and commits the successor snapshot atomically."
+  ],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

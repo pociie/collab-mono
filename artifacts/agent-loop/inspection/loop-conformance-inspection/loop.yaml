@@ -1,0 +1,104 @@
+schema: agent-loop/v2
+id: loop-conformance-inspection
+revision: v2-report-only
+status: report_only
+authorityEffect: none
+domain: loop-assurance
+purposeClass: inspection
+purpose: Diagnose one exact reusable Loop revision against its declared source contracts and governance baseline without mutation, acceptance, or promotion.
+governanceRef: artifacts/agent-loop/inspection/loop-conformance-inspection/governance.md
+requirementRefs:
+  - artifacts/agent-loop/inspection/loop-conformance-inspection/requirements/inspect-loop-conformance.requirement.json
+policyRefs:
+  - artifacts/agent-loop/inspection/loop-conformance-inspection/policy/loop-conformance-inspection.policy.json
+skillRefs:
+  - artifacts/agent-loop/inspection/loop-conformance-inspection/skill/inspect-loop-conformance/SKILL.md
+agentArchitectureRef: artifacts/agents/loop-assurance/architectures/conformance-inspection.generator-validator.json
+agentBindings:
+  - roleId: inspector
+    profileRef: artifacts/agents/loop-assurance/agents/loop-conformance-inspector.yaml
+    responsibility: Inspect the exact Loop revision and emit reproducible findings for structure, owners, ports, roles, Gates, Checkers, Hooks, and settlement.
+    nonAuthority: [target_mutation, repair, acceptance, promotion, runtime_effect]
+    outputPortRefs:
+      - artifacts/agent-loop/inspection/loop-conformance-inspection/loop.yaml#port:conformance-report
+  - roleId: validator
+    profileRef: artifacts/agents/loop-assurance/agents/loop-conformance-validator.yaml
+    responsibility: Independently validate the frozen report against the same target and baseline fingerprints.
+    nonAuthority: [report_repair, target_mutation, conformance_acceptance, promotion]
+    outputPortRefs:
+      - artifacts/agent-loop/inspection/loop-conformance-inspection/loop.yaml#port:conformance-report
+ports:
+  inputs:
+    - id: inspection-request
+      payloadKind: loop-conformance-inspection-request/v1
+      requiredFields: [target_loop_ref, target_revision, governance_baseline_ref]
+      privacy: repository
+    - id: governance-baseline
+      payloadKind: loop-governance-baseline/v1
+      requiredFields: [target_scope, target_loop_refs, rule_bindings, unresolved, digest]
+      privacy: repository
+  outputs:
+    - id: conformance-report
+      payloadKind: loop-conformance-report/v1
+      requiredFields:
+        [target_loop_ref, target_revision, checks, findings, disposition, limitations, digest]
+      privacy: repository
+localWorkflow:
+  entryStageId: bind-target
+  terminalStageIds: [settle-report]
+  stages:
+    - id: bind-target
+      responsibility: Freeze the exact target Loop ref, revision, governance baseline, and read-only evidence boundary.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: inspect-target
+      responsibility: Run source-conformance checks and preserve positive, negative, held, and unresolved findings by responsibility.
+      outputPortRefs:
+        - artifacts/agent-loop/inspection/loop-conformance-inspection/loop.yaml#port:conformance-report
+      failurePolicy: bounded_recovery
+    - id: validate-report
+      responsibility: Validate target and baseline fingerprint parity, report shape, reproducibility, limitations, and non-authority independently.
+      outputPortRefs:
+        - artifacts/agent-loop/inspection/loop-conformance-inspection/loop.yaml#port:conformance-report
+      failurePolicy: hold
+    - id: settle-report
+      responsibility: Emit the portable report or a typed capability or evidence gap without modifying the target.
+      outputPortRefs:
+        - artifacts/agent-loop/inspection/loop-conformance-inspection/loop.yaml#port:conformance-report
+      failurePolicy: hold
+  edges:
+    - { from: bind-target, to: inspect-target }
+    - { from: inspect-target, to: validate-report }
+    - { from: validate-report, to: settle-report }
+  checkpointStageIds: [inspect-target]
+  maxIterations: 2
+  recoveryPolicy: rerun_only_after_target_baseline_checker_or_failure_fingerprint_change
+gateBindings:
+  - id: conformance-report-after-validation
+    gateRef: artifacts/gates/loop-assurance/conformance-evidence/gate.json
+    stageId: validate-report
+    timing: after
+    subjectRef: artifacts/agent-loop/inspection/loop-conformance-inspection/loop.yaml#port:conformance-report
+    hookAttachmentIds:
+      - capture-pre-evaluation-boundary
+      - capture-inspection-checkpoint
+      - capture-post-evaluation-boundary
+checkerBindings:
+  - id: exact-loop-conformance
+    checkerRef: artifacts/agent-loop/inspection/loop-conformance-inspection/scripts/inspect_loop_conformance.py
+    stageId: inspect-target
+    timing: after
+    subjectRef: artifacts/agent-loop/inspection/loop-conformance-inspection/loop.yaml#port:conformance-report
+    evidenceKind: loop-conformance-report/v1
+    failurePolicy: hold
+completion:
+  requiredOutputPortRefs:
+    - artifacts/agent-loop/inspection/loop-conformance-inspection/loop.yaml#port:conformance-report
+  settlementPolicy: preserve_target_baseline_checker_findings_limitations_and_external_acceptance_axes
+  unresolvedPolicy: emit_report_only_gap
+guardrails:
+  - no_package_semantic_owner
+  - no_runtime_state
+  - no_target_mutation_or_repair
+  - no_inspection_as_acceptance_or_promotion
+  - no_checker_or_hook_as_authority

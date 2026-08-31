@@ -21,8 +21,8 @@ without changing `apps/components/core-domain/agent-runtime`.
 ## Governing Evidence
 
 - [Engineering Operating Model](../../../architecture/engineering-operating-model.md#eom-decision-protocol)
-- [Work Coordination Tool Boundary Contract](../../../../artifacts/loop-architecture/package/work-coordination-tool-boundary-contract.md)
-- [Work Coordination Graph Contract](../../../../artifacts/loop-architecture/package/work-coordination-graph-contract.md)
+- [Work Coordination Tool Boundary Contract](../../../../artifacts/agent-loop/work/issue-worktree-orchestration/work-coordination-tool-boundary-contract.md)
+- [Work Coordination Graph Contract](../../../../artifacts/agent-loop/work/issue-worktree-orchestration/work-coordination-graph-contract.md)
 - [Tool Adapter Contract](../../../../artifacts/loop-architecture/package/tool-adapter-contract/README.md)
 - [Responsibility, Domain Boundary And Algorithm Evaluation](../../../../artifacts/knowledge/sources/responsibility-domain-tool-boundary-and-algorithm-evaluation.md)
 

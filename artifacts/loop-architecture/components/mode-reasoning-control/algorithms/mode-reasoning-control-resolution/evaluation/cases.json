@@ -1,0 +1,245 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:mode-reasoning-control",
+  "cases": [
+    {
+      "id": "communication-create",
+      "input": {
+        "kind": "mode-reasoning-control-request/v1",
+        "requestRevision": "reasoning-1",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "reasoning-1",
+          "status": "selected",
+          "selectedMode": "communication",
+          "continuityDecision": {"effectivePrimaryMode": "communication", "segmentMode": "communication"},
+          "blockers": [], "missingFacts": [], "conflictingFacts": [], "authorityEffect": "none"
+        },
+        "targetScope": "effective_primary",
+        "boundary": "route_resolution",
+        "modeStateRevision": "mode-state-1",
+        "envelope": {"state": "absent", "modeId": null, "modeStateRevision": null},
+        "materialChanges": [],
+        "consumerRef": "subject:communication",
+        "runtimeSelectionOwnerRef": "owner:runtime-model-selection"
+      },
+      "expectedSha256": "15ac0711e45b0154162d3a774a9d4992e04846e2c08662b225d3a324482766f5"
+    },
+    {
+      "id": "investigation-use",
+      "input": {
+        "kind": "mode-reasoning-control-request/v1",
+        "requestRevision": "reasoning-2",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1", "requestRevision": "reasoning-2", "status": "selected", "selectedMode": "investigation",
+          "continuityDecision": {"effectivePrimaryMode": "investigation", "segmentMode": "investigation"},
+          "blockers": [], "missingFacts": [], "conflictingFacts": [], "authorityEffect": "none"
+        },
+        "targetScope": "effective_primary", "boundary": "pre_execution", "modeStateRevision": "mode-state-2",
+        "envelope": {"state": "eligible", "modeId": "investigation", "modeStateRevision": "mode-state-2"},
+        "materialChanges": [], "consumerRef": "subject:investigation", "runtimeSelectionOwnerRef": "owner:runtime-model-selection"
+      },
+      "expectedSha256": "4391c4d65210f7302d5e78409fb0aac74d31396959e077d050e18e57de27ef91"
+    },
+    {
+      "id": "segment-single-task-create",
+      "input": {
+        "kind": "mode-reasoning-control-request/v1", "requestRevision": "reasoning-3",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1", "requestRevision": "reasoning-3", "status": "selected", "selectedMode": "loop",
+          "continuityDecision": {"effectivePrimaryMode": "loop", "segmentMode": "single_task"},
+          "blockers": [], "missingFacts": [], "conflictingFacts": [], "authorityEffect": "none"
+        },
+        "targetScope": "segment", "boundary": "route_resolution", "modeStateRevision": "mode-state-3-segment",
+        "envelope": {"state": "absent", "modeId": null, "modeStateRevision": null},
+        "materialChanges": [], "consumerRef": "subject:bounded-segment", "runtimeSelectionOwnerRef": "owner:runtime-model-selection"
+      },
+      "expectedSha256": "f2a45ff25e6fa62fde00c1edc8db221de20bc277fa7627fcd1e62f5ce9fb17fd"
+    },
+    {
+      "id": "loop-material-change",
+      "equivalenceGroup": "loop-material-change-order",
+      "input": {
+        "kind": "mode-reasoning-control-request/v1", "requestRevision": "reasoning-4",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1", "requestRevision": "reasoning-4", "status": "selected", "selectedMode": "loop",
+          "continuityDecision": {"effectivePrimaryMode": "loop", "segmentMode": "loop"},
+          "blockers": [], "missingFacts": [], "conflictingFacts": [], "authorityEffect": "none"
+        },
+        "targetScope": "effective_primary", "boundary": "material_change", "modeStateRevision": "mode-state-4",
+        "envelope": {"state": "eligible", "modeId": "loop", "modeStateRevision": "mode-state-4"},
+        "materialChanges": ["artifact_binding", "rubric_binding"], "consumerRef": "subject:loop", "runtimeSelectionOwnerRef": "owner:runtime-model-selection"
+      },
+      "expectedSha256": "00a3ca51ad3edd37583ccdc30d202ec2b5531e1d943d78a19b111932369539dc"
+    },
+    {
+      "id": "loop-material-change-reordered",
+      "equivalenceGroup": "loop-material-change-order",
+      "input": {
+        "kind": "mode-reasoning-control-request/v1", "requestRevision": "reasoning-4",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1", "requestRevision": "reasoning-4", "status": "selected", "selectedMode": "loop",
+          "continuityDecision": {"effectivePrimaryMode": "loop", "segmentMode": "loop"},
+          "blockers": [], "missingFacts": [], "conflictingFacts": [], "authorityEffect": "none"
+        },
+        "targetScope": "effective_primary", "boundary": "material_change", "modeStateRevision": "mode-state-4",
+        "envelope": {"state": "eligible", "modeId": "loop", "modeStateRevision": "mode-state-4"},
+        "materialChanges": ["rubric_binding", "artifact_binding"], "consumerRef": "subject:loop", "runtimeSelectionOwnerRef": "owner:runtime-model-selection"
+      },
+      "expectedSha256": "00a3ca51ad3edd37583ccdc30d202ec2b5531e1d943d78a19b111932369539dc"
+    },
+    {
+      "id": "loop-topology-only",
+      "input": {
+        "kind": "mode-reasoning-control-request/v1", "requestRevision": "reasoning-5",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1", "requestRevision": "reasoning-5", "status": "selected", "selectedMode": "loop",
+          "continuityDecision": {"effectivePrimaryMode": "loop", "segmentMode": "loop"},
+          "blockers": [], "missingFacts": [], "conflictingFacts": [], "authorityEffect": "none"
+        },
+        "targetScope": "effective_primary", "boundary": "material_change", "modeStateRevision": "mode-state-5",
+        "envelope": {"state": "eligible", "modeId": "loop", "modeStateRevision": "mode-state-5"},
+        "materialChanges": ["topology_only"], "consumerRef": "subject:loop", "runtimeSelectionOwnerRef": "owner:runtime-model-selection"
+      },
+      "expectedSha256": "746726aa6b201eb33cd489a5f12366d4ba101641d55841196ae443e323625529"
+    },
+    {
+      "id": "orchestration-pre-aggregation",
+      "input": {
+        "kind": "mode-reasoning-control-request/v1", "requestRevision": "reasoning-6",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1", "requestRevision": "reasoning-6", "status": "selected", "selectedMode": "orchestration",
+          "continuityDecision": {"effectivePrimaryMode": "orchestration", "segmentMode": "orchestration"},
+          "blockers": [], "missingFacts": [], "conflictingFacts": [], "authorityEffect": "none"
+        },
+        "targetScope": "effective_primary", "boundary": "pre_aggregation", "modeStateRevision": "mode-state-6",
+        "envelope": {"state": "eligible", "modeId": "orchestration", "modeStateRevision": "mode-state-6"},
+        "materialChanges": [], "consumerRef": "subject:orchestration", "runtimeSelectionOwnerRef": "owner:runtime-model-selection"
+      },
+      "expectedSha256": "5e16009762b0e9f1d4dc32f12960c499244e9fd14e304545d6672c3081274339"
+    },
+    {
+      "id": "session-recovery",
+      "input": {
+        "kind": "mode-reasoning-control-request/v1", "requestRevision": "reasoning-7",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1", "requestRevision": "reasoning-7", "status": "selected", "selectedMode": "session_control",
+          "continuityDecision": {"effectivePrimaryMode": "session_control", "segmentMode": "session_control"},
+          "blockers": [], "missingFacts": [], "conflictingFacts": [], "authorityEffect": "none"
+        },
+        "targetScope": "effective_primary", "boundary": "recovery", "modeStateRevision": "mode-state-7",
+        "envelope": {"state": "eligible", "modeId": "session_control", "modeStateRevision": "mode-state-7"},
+        "materialChanges": [], "consumerRef": "subject:session-control", "runtimeSelectionOwnerRef": "owner:runtime-model-selection"
+      },
+      "expectedSha256": "c6bf36d60d8d70e27cfd64480d4576f9bf7e1a18839b29c0f6418281e2804734"
+    },
+    {
+      "id": "single-task-post-execution",
+      "input": {
+        "kind": "mode-reasoning-control-request/v1", "requestRevision": "reasoning-8",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1", "requestRevision": "reasoning-8", "status": "selected", "selectedMode": "single_task",
+          "continuityDecision": {"effectivePrimaryMode": "single_task", "segmentMode": "single_task"},
+          "blockers": [], "missingFacts": [], "conflictingFacts": [], "authorityEffect": "none"
+        },
+        "targetScope": "effective_primary", "boundary": "post_execution", "modeStateRevision": "mode-state-8",
+        "envelope": {"state": "eligible", "modeId": "single_task", "modeStateRevision": "mode-state-8"},
+        "materialChanges": [], "consumerRef": "subject:single-task", "runtimeSelectionOwnerRef": "owner:runtime-model-selection"
+      },
+      "expectedSha256": "d4e5a142668a4435a8c44ad3b94cce462aad7eef50be4c714d2c49323c429c4e"
+    },
+    {
+      "id": "route-hold",
+      "input": {
+        "kind": "mode-reasoning-control-request/v1", "requestRevision": "reasoning-9",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1", "requestRevision": "reasoning-9", "status": "require_context", "selectedMode": null,
+          "continuityDecision": {"effectivePrimaryMode": null, "segmentMode": null},
+          "blockers": ["effect_owner"], "missingFacts": ["effect_owner"], "conflictingFacts": [], "authorityEffect": "none"
+        },
+        "targetScope": "effective_primary", "boundary": "route_resolution", "modeStateRevision": "mode-state-9",
+        "envelope": {"state": "absent", "modeId": null, "modeStateRevision": null},
+        "materialChanges": [], "consumerRef": "subject:held", "runtimeSelectionOwnerRef": "owner:runtime-model-selection"
+      },
+      "expectedSha256": "8fc09384fa1662adf0a51a446ffabb961e74fbe56e24f07b02cc691966438c51"
+    },
+    {
+      "id": "pre-execution-missing-envelope",
+      "input": {
+        "kind": "mode-reasoning-control-request/v1", "requestRevision": "reasoning-10",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1", "requestRevision": "reasoning-10", "status": "selected", "selectedMode": "single_task",
+          "continuityDecision": {"effectivePrimaryMode": "single_task", "segmentMode": "single_task"},
+          "blockers": [], "missingFacts": [], "conflictingFacts": [], "authorityEffect": "none"
+        },
+        "targetScope": "effective_primary", "boundary": "pre_execution", "modeStateRevision": "mode-state-10",
+        "envelope": {"state": "absent", "modeId": null, "modeStateRevision": null},
+        "materialChanges": [], "consumerRef": "subject:single-task", "runtimeSelectionOwnerRef": "owner:runtime-model-selection"
+      },
+      "expectedSha256": "d07b09646d07d8b4c11a55a475135052026a56a3f65df28db7b995190a7e4a59"
+    },
+    {
+      "id": "loop-phase-contract-change",
+      "equivalenceGroup": "loop-phase-contract-change-order",
+      "input": {
+        "kind": "mode-reasoning-control-request/v1", "requestRevision": "reasoning-phase-contract",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1", "requestRevision": "reasoning-phase-contract", "status": "selected", "selectedMode": "loop",
+          "continuityDecision": {"effectivePrimaryMode": "loop", "segmentMode": "loop"},
+          "blockers": [], "missingFacts": [], "conflictingFacts": [], "authorityEffect": "none"
+        },
+        "targetScope": "effective_primary", "boundary": "material_change", "modeStateRevision": "mode-state-phase-contract",
+        "envelope": {"state": "eligible", "modeId": "loop", "modeStateRevision": "mode-state-phase-contract"},
+        "materialChanges": ["phase_contract", "requirement_scope"], "consumerRef": "subject:loop", "runtimeSelectionOwnerRef": "owner:runtime-model-selection"
+      },
+      "expectedSha256": "c3c6fcef78754735d3b8155096c0e5dbd6be70fab0bc5e3b2d5082c40c9615ea"
+    },
+    {
+      "id": "loop-phase-contract-change-reordered",
+      "equivalenceGroup": "loop-phase-contract-change-order",
+      "input": {
+        "kind": "mode-reasoning-control-request/v1", "requestRevision": "reasoning-phase-contract",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1", "requestRevision": "reasoning-phase-contract", "status": "selected", "selectedMode": "loop",
+          "continuityDecision": {"effectivePrimaryMode": "loop", "segmentMode": "loop"},
+          "blockers": [], "missingFacts": [], "conflictingFacts": [], "authorityEffect": "none"
+        },
+        "targetScope": "effective_primary", "boundary": "material_change", "modeStateRevision": "mode-state-phase-contract",
+        "envelope": {"state": "eligible", "modeId": "loop", "modeStateRevision": "mode-state-phase-contract"},
+        "materialChanges": ["requirement_scope", "phase_contract"], "consumerRef": "subject:loop", "runtimeSelectionOwnerRef": "owner:runtime-model-selection"
+      },
+      "expectedSha256": "c3c6fcef78754735d3b8155096c0e5dbd6be70fab0bc5e3b2d5082c40c9615ea"
+    },
+    {
+      "id": "loop-context-projection-change",
+      "input": {
+        "kind": "mode-reasoning-control-request/v1", "requestRevision": "reasoning-context-projection",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1", "requestRevision": "reasoning-context-projection", "status": "selected", "selectedMode": "loop",
+          "continuityDecision": {"effectivePrimaryMode": "loop", "segmentMode": "loop"},
+          "blockers": [], "missingFacts": [], "conflictingFacts": [], "authorityEffect": "none"
+        },
+        "targetScope": "effective_primary", "boundary": "material_change", "modeStateRevision": "mode-state-context-projection",
+        "envelope": {"state": "eligible", "modeId": "loop", "modeStateRevision": "mode-state-context-projection"},
+        "materialChanges": ["context_projection"], "consumerRef": "subject:loop", "runtimeSelectionOwnerRef": "owner:runtime-model-selection"
+      },
+      "expectedSha256": "90b31207242d4eb46f964253c0b7eb1dfebafd987cfebe6d250b08cdf80c5e50"
+    },
+    {
+      "id": "invalid-change-boundary",
+      "input": {
+        "kind": "mode-reasoning-control-request/v1", "requestRevision": "reasoning-invalid",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1", "requestRevision": "reasoning-invalid", "status": "selected", "selectedMode": "loop",
+          "continuityDecision": {"effectivePrimaryMode": "loop", "segmentMode": "loop"},
+          "blockers": [], "missingFacts": [], "conflictingFacts": [], "authorityEffect": "none"
+        },
+        "targetScope": "effective_primary", "boundary": "pre_execution", "modeStateRevision": "mode-state-invalid",
+        "envelope": {"state": "eligible", "modeId": "loop", "modeStateRevision": "mode-state-invalid"},
+        "materialChanges": ["rubric_binding"], "consumerRef": "subject:loop", "runtimeSelectionOwnerRef": "owner:runtime-model-selection"
+      },
+      "expectedError": {"type": "ValueError", "message": "materialChanges are only valid at change boundaries"}
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "kind": "artifact-candidate-projection/v2",
+  "requestRevision": "request:loop-architecture-source-gap/v1",
+  "projectionRevision": "projection:loop-architecture-source-gap/2026-08-27",
+  "projectionDigest": "sha256:135dc8ba0f03f0c44e08472d347827d8356050033c1075e28bf12153b0a8c233",
+  "producer": {
+    "producerRef": "producer:distributed-native-descriptor-projector",
+    "producerRevision": "producer:distributed-native-descriptor-projector/v2",
+    "contractRef": "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/artifact-candidate-projection.v2.schema.json"
+  },
+  "observedAt": "2026-08-27T00:00:00Z",
+  "environmentSnapshotRef": "environment-snapshot:local-source-assessment",
+  "environmentSnapshotDigest": "sha256:563f77fb480dada7be16f47fc6b4b390bca1f9e89527eec862bcff750292effa",
+  "discovery": "distributed_native_descriptors",
+  "completeness": "non_exhaustive_snapshot",
+  "candidates": [
+    {
+      "artifactRef": "artifacts/knowledge/ai/prompt-design-and-quality-engineering.md",
+      "artifactKind": "knowledge",
+      "sourceKind": "knowledge-page",
+      "family": "knowledge",
+      "artifactRevision": "prompt-design-quality-engineering/v1",
+      "artifactDigest": "sha256:135dc8ba0f03f0c44e08472d347827d8356050033c1075e28bf12153b0a8c233",
+      "coversConcernIds": ["concern:engineering-context-binding"],
+      "capabilityIds": [],
+      "compatibleModes": ["single_task", "loop", "orchestration"],
+      "availability": "available",
+      "observation": {
+        "observedAt": "2026-08-27T00:00:00Z",
+        "freshness": "current",
+        "validUntil": "2026-09-26T00:00:00Z",
+        "invalidationConditionRefs": ["invalidate:knowledge-page-content-or-status-change"],
+        "evidenceRefs": ["artifacts/knowledge/ai/prompt-design-and-quality-engineering.md"]
+      },
+      "applicability": {
+        "state": "applicable",
+        "objectiveRevision": "objective:loop-architecture-source-gap/v1",
+        "environmentSnapshotRef": "environment-snapshot:local-source-assessment",
+        "evidenceRefs": ["docs/architecture/engineering-operating-model.md"],
+        "limitationRefs": ["limitation:source-evidence-does-not-prove-runtime-use"]
+      },
+      "compatibility": {
+        "state": "compatible",
+        "consumerContractRefs": [
+          "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/prompt-work-request.v2.schema.json"
+        ],
+        "compatibleVersionRefs": ["prompt-work-request/v2"],
+        "evidenceRefs": ["validation:input-contract-examples"]
+      },
+      "qualification": {
+        "state": "qualified",
+        "ruleRefs": [
+          "qualification:knowledge-stable-id-current-status-revision-digest",
+          "qualification:current-applicable-compatible-and-available"
+        ],
+        "evidenceRefs": ["artifacts/knowledge/ai/prompt-design-and-quality-engineering.md"]
+      },
+      "knowledgeMetadata": {
+        "knowledgeId": "knowledge:ai:prompt-design-quality-engineering",
+        "knowledgeType": "system",
+        "sourceStatus": "current",
+        "contentRevision": "prompt-design-quality-engineering/v1",
+        "normalizationRuleRef": "normalization:knowledge-page-to-candidate-kind-knowledge/v1"
+      },
+      "structuralCost": 1
+    }
+  ],
+  "authorityEffect": "none",
+  "runtimeStateStored": false
+}

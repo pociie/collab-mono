@@ -155,6 +155,8 @@ test('runtime PR policy reads Woodpecker source and target branches', async () =
   });
   assert.equal(result.ok, true);
   assert.equal(result.reason, 'ordinary_work_targets_integration');
+  assert.equal(result.control.providerEnforced, false);
+  assert.ok(result.control.limitations.includes('cannot-block-github-merge'));
 });
 
 test('runtime push policy fails closed without provider context', async () => {
@@ -169,4 +171,17 @@ test('runtime push policy fails closed without provider context', async () => {
   assert.equal(result.ok, false);
   assert.equal(result.reason, 'push_provider_context_missing');
   assert.ok(result.evidence.includes('token=missing'));
+});
+
+test('manual promotion uses the same provider observation as a main push', async () => {
+  const result = await evaluateRuntimePolicy({
+    env: {
+      CI_PIPELINE_EVENT: 'manual',
+      CI_REPO: 'pociie/collab-mono',
+      CI_COMMIT_BRANCH: 'main',
+      CI_COMMIT_SHA: SHA,
+    },
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'push_provider_context_missing');
 });

@@ -1,0 +1,16 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:loop-assurance:loop-conformance-inspection",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/inspection/loop-conformance-inspection/loop.yaml",
+  "rules": [
+    "Inspect one exact Loop ref and revision; never infer target identity from a directory scan when a material report is requested.",
+    "Preserve findings by source responsibility: Loop structure, functional requirement, policy, Agent Architecture and profiles, Gate binding, Checker binding, Hook timing, completion, and guardrails.",
+    "A missing or incompatible ref is a finding, not permission to repair, substitute, or silently skip it.",
+    "The inspector and validator use the same target, baseline, and Checker fingerprints and preserve dissent and limitations.",
+    "Inspection is read-only evidence and never becomes acceptance, governance promotion, lifecycle transition, runtime integration, or effect authority."
+  ],
+  "failurePolicy": "hold_or_emit_exact_report_only_gap"
+}

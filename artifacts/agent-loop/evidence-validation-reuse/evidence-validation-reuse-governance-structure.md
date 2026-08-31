@@ -35,7 +35,7 @@ The portable output shape is rooted at a downstream-selected artifact path:
 ```
 
 For example, a downstream design-editor run may select
-`.collab.artifact/design-editor/conversational-variant-placement/` as its
+`.collab/artifacts/design-editor/conversational-variant-placement/` as its
 artifact root. This package does not require that product-specific path.
 
 Validation receipts live in a caller-selected cache root, separate from the
@@ -255,11 +255,12 @@ and the compatibility boundary.
 
 This package specializes:
 
-- [Loop Package Standard](../../loop-architecture/package/loop-package-standard.md)
-- [Loop Context Contract](../../loop-architecture/package/loop-context-contract.md)
-- [Loop Composition Guide](../../loop-architecture/core/loop-composition-guide.md)
-- [Loop Execution Guardrails](../../loop-architecture/core/loop-execution-guardrails.md)
-- [Execution Provenance Governance](../../loop-architecture/core/execution-provenance-governance.md)
+- [Loop Package Standard](../spec/legacy-loop-package-standard.md)
+- [Loop Context Contract](../spec/loop-context-contract.md)
+- [Loop Composition Guide](../work/workflow-pattern-execution/skill/loop-operation/references/loop-composition-guide.md)
+- [Loop Governance Management](../management/loop-governance-management/governance.md)
+- [Governance-Managed Loop Inspection Workflow](../../workflows/loop-assurance/governance-managed-loop-inspection/README.md)
+- [Execution Provenance Governance](../observation/execution-supervision/execution-provenance-governance.md)
 
 Common loop architecture remains task-neutral. This package owns the reusable
 baseline/delta and safe validation reuse protocol.

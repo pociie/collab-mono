@@ -41,7 +41,7 @@ If the implementation requires a public contract change, aggregate ownership cha
 작업을 시작할 때에는 다음 순서를 고정한다.
 
 1. [domain-collaboration-refactor skill](../../skills/domain-collaboration-refactor/SKILL.md)을 읽는다.
-2. [domain-collaboration-refactor process](../../skills/domain-collaboration-refactor/references/process.md)를 읽는다.
+2. [domain-collaboration-refactor process](../../../artifacts/agents/refactor/skill/domain-collaboration-refactor/references/process.md)를 읽는다.
 3. [agent-runtime-responsibility-boundary.md](./agent-runtime-responsibility-boundary.md)에서 책임 경계와 bounded context 후보를 확인한다.
 4. [agent-runtime-domain-collaboration-interface-draft.md](./agent-runtime-domain-collaboration-interface-draft.md)에서 aggregate, policy, domain service, factory 코드 패턴을 확인한다.
 5. 현재 변경하려는 application/use-case/helper가 어떤 externally visible runtime capability를 만족하는지 먼저 분류한다.
@@ -397,7 +397,7 @@ Before changing code, read the current modeling documents and use them as the re
 - [agent-runtime-responsibility-boundary.md](./agent-runtime-responsibility-boundary.md)
 - [agent-runtime-domain-collaboration-interface-draft.md](./agent-runtime-domain-collaboration-interface-draft.md)
 - [domain-collaboration-refactor skill](../../skills/domain-collaboration-refactor/SKILL.md)
-- [domain-collaboration-refactor process](../../skills/domain-collaboration-refactor/references/process.md)
+- [domain-collaboration-refactor process](../../../artifacts/agents/refactor/skill/domain-collaboration-refactor/references/process.md)
 
 The refactor should start from externally visible runtime use cases, not from the current source file names.
 When a current helper or application function is inspected, first ask which runtime capability it supports:

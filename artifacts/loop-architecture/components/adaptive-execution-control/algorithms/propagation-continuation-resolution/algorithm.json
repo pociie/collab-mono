@@ -1,0 +1,81 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:propagation-continuation-resolution",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/adaptive-execution-control/component.json",
+  "purpose": "Verify that a semantically aligned propagated operation can continue through a qualified algorithm with complete inputs, then resolve bounded retry, refresh, fallback, effect reconciliation, receipt re-entry, or fast failure without executing the operation.",
+  "researchRef": "artifacts/loop-architecture/components/adaptive-execution-control/research/propagation-continuation-resolution.research.json",
+  "requirementRefs": [
+    "continuation:require-alignment",
+    "continuation:qualify-algorithm",
+    "continuation:bound-retry",
+    "continuation:reconcile-effect",
+    "continuation:reenter-receipts"
+  ],
+  "mechanismClass": "bounded_state_machine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/schemas/output.schema.json",
+  "invariants": [
+    "semantic alignment precedes continuation qualification",
+    "one exact next operation is matched to a qualified algorithm input contract and complete input closure",
+    "candidate order does not affect selection",
+    "retry requires an explicitly retryable failure replay-safe semantics remaining attempt and retry budgets a bounded unchanged-fingerprint count and one named retry-layer owner",
+    "non-repeatable unknown or partially applied effects are reconciled before any retry",
+    "permanent semantic contract authorization application and verification failures fail fast",
+    "success re-enters work-change propagation to resolve the required receipt rather than inferring completion",
+    "the decision emits a portable operation request with no runtime or authority effect"
+  ],
+  "decisionSteps": [
+    "validate the propagation identity required receipt and receiver-understanding alignment",
+    "qualify candidate algorithms by operation support compatibility validation evidence and input closure",
+    "classify the latest attempt and compute an exact failure fingerprint",
+    "prefer effect reconciliation or revision refresh before replay when required",
+    "admit only a bounded replay-safe retry at one declared retry layer",
+    "select a qualified fallback or fail fast when retry is exhausted or ineligible",
+    "re-enter work-change propagation after operation success so its receipt chain remains authoritative"
+  ],
+  "failureStates": [
+    "receiver-understanding alignment is pending conflicting rejected or non-convergent",
+    "no qualified algorithm supports the operation with complete inputs",
+    "failure is permanent malformed or authorization-related",
+    "replay safety budget backoff or retry-layer ownership is unavailable",
+    "the failure fingerprint repeats beyond its budget",
+    "an unknown or partial effect lacks a qualified reconciliation path"
+  ],
+  "stopConditions": [
+    "hold when receiver understanding algorithm qualification or required inputs remain unresolved",
+    "reconcile before replay when effect state or replay safety is unknown",
+    "fail fast on permanent failure exhausted budgets or repeated unchanged failure fingerprints without a qualified fallback",
+    "re-enter propagation receipt resolution after operation success",
+    "complete only when the propagation receipt chain is already complete"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 8
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "The resolver qualifies a portable next operation only; a runtime owner and all separate authority, capability, effect, acceptance, and settlement controls remain required.",
+  "runtimeStateStored": false
+}

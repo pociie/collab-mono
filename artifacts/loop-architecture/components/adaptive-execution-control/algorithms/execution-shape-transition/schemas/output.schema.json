@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "requestRevision", "status", "transition", "changedDimensions", "reasonCodes", "nextAlgorithmRef", "authorityEffect"],
+  "properties": {
+    "kind": {"const": "execution-shape-transition-decision/v1"},
+    "requestRevision": {"type": "string", "minLength": 1},
+    "status": {"enum": ["no_change", "ready", "hold"]},
+    "transition": {"type": ["object", "null"]},
+    "changedDimensions": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "reasonCodes": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "nextAlgorithmRef": {"type": ["string", "null"], "minLength": 1},
+    "authorityEffect": {"const": "none"}
+  }
+}

@@ -1,13 +1,14 @@
 schema: harness-loop/v1
 id: visual-parity-remediation
+purposeClass: design
 status: report_only
-scopeBindingRef: artifacts/loop-architecture/package/loop-scope-hierarchy-contract/examples/team-visual-parity-remediation.example.json
+scopeBindingRef: artifacts/agent-loop/spec/loop-scope-hierarchy/examples/team-visual-parity-remediation.example.json
 
 planMatching:
   pathHints:
-    - resources/plan/observer/visual-design-loop
-    - resources/plan/**/visual-parity
-    - resources/plan/**/component-comparison
+    - artifacts/agent-loop/design/visual-parity-remediation
+    - docs/plan/design
+    - .collab/artifacts
   titleHints:
     - Visual Parity
     - Component Subagent Remediation
@@ -24,7 +25,6 @@ frameworkRefs:
   - artifacts/loop-architecture
   - artifacts/agent-loop/evidence-validation-reuse
   - artifacts/agent-loop/design/visual-parity-remediation
-  - docs/plan/harness/loop-base-framework
 
 prerequisites:
   - loopRef: artifacts/agent-loop/evidence-validation-reuse
@@ -48,7 +48,7 @@ fixedAgents:
   - validation-synthesizer
 
 agentComposition:
-  frameworkCatalogRef: artifacts/loop-architecture/package/agent-responsibility-catalog.json
+  frameworkCatalogRef: artifacts/agents/spec/policy/agent-responsibility.policy.json
   projectAuthorityMapRef: artifacts/agents/agent-authority-map.json
   contractMergeOrder: [framework_default, project_profile, loop_local, user_runtime_selection]
   coordinatorMode: coordination_only

@@ -15,21 +15,21 @@
 ## Source References
 
 - [Loop Architecture](../../artifacts/loop-architecture/README.md)
-- [Loop Governance](../../artifacts/loop-architecture/core/loop-governance.md)
-- [Loop Composition Guide](../../artifacts/loop-architecture/core/loop-composition-guide.md)
-- [Loop Execution Guardrails](../../artifacts/loop-architecture/core/loop-execution-guardrails.md)
+- [Loop Governance](../../../artifacts/loop-architecture/core/loop-governance.md)
+- [Loop Composition Guide](../../../artifacts/loop-architecture/core/loop-composition-guide.md)
+- [Loop Execution Guardrails](../../../artifacts/loop-architecture/core/loop-execution-guardrails.md)
 - [Loop Package Standard](../../artifacts/loop-architecture/package/loop-package-standard.md)
-- [Loop Context Contract](../../artifacts/loop-architecture/package/loop-context-contract.md)
+- [Loop Context Contract](../../../artifacts/agent-loop/spec/loop-context-contract.md)
 - [Loop Hooks](../../artifacts/loop-architecture/hooks/README.md)
 - Harness Loop Phase Pattern Selection Report: archived or not present in this workspace.
 - [Harness Loop Phase Module Feature Addition Plan](./harness-loop-phase-module-feature-addition-plan.md)
-- [Phase Pattern Selection Vocabulary](../../harness/phase-pattern-selection-vocabulary.json)
-- [Phase Agent Capability Vocabulary](../../harness/phase-agent-capability-vocabulary.json)
-- [Phase Communication Policy Vocabulary](../../harness/phase-communication-policy-vocabulary.json)
-- [Phase Configuration Resolution Vocabulary](../../harness/phase-configuration-resolution-vocabulary.json)
-- [Conversation Route Contract Evidence Example](../../harness/examples/conversation-route-contract-phase-candidate.json)
-- [Runtime Preparation Evidence Example](../../harness/examples/runtime-preparation-phase-candidate.json)
-- [Chat Gateway Prompt Run Projection Example](../../harness/examples/chat-gateway-prompt-run-phase-projection-candidate.json)
+- [Phase Pattern Selection Vocabulary](../../../artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-pattern-selection-vocabulary.json)
+- [Phase Agent Capability Vocabulary](../../../artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-agent-capability-vocabulary.json)
+- [Phase Communication Policy Vocabulary](../../../artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-communication-policy-vocabulary.json)
+- [Phase Configuration Resolution Vocabulary](../../../artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-configuration-resolution-vocabulary.json)
+- [Conversation Route Contract Evidence Example](../../../apps/components/core-domain/conversation/test/fixtures/harness/conversation-route-contract-phase-candidate.json)
+- [Runtime Preparation Evidence Example](../../../apps/components/core-domain/agent-runtime/test/fixtures/harness/runtime-preparation-phase-candidate.json)
+- [Chat Gateway Prompt Run Projection Example](../../../apps/components/generic-sub-domain/chat-gateway/test/fixtures/harness/chat-gateway-prompt-run-phase-projection-candidate.json)
 
 ## Design Position
 

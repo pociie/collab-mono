@@ -1,0 +1,57 @@
+{
+  "kind": "agent-loop-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "agent-loop-algorithm:requirement-context-resolution",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "loopRef": "artifacts/agent-loop/meta/requirement-context-handoff/loop.yaml",
+  "purpose": "Resolve source-attributable requirement meaning and bounded-context language at every user, software-Agent, or human-Agent semantic boundary without selecting a coordination pattern or storing message bodies.",
+  "knowledgeRefs": [
+    "artifacts/knowledge/ai/in-context-requirement-adaptation.md",
+    "artifacts/knowledge/domain/ddd-strategic-design.md",
+    "artifacts/knowledge/governance/ubiquitous-language-governance.md"
+  ],
+  "researchRef": "artifacts/agent-loop/meta/requirement-context-handoff/research/requirement-context-handoff.research.json",
+  "inputSchemaRef": "artifacts/agent-loop/meta/requirement-context-handoff/algorithms/requirement-context-resolution/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/agent-loop/meta/requirement-context-handoff/algorithms/requirement-context-resolution/schemas/output.schema.json",
+  "invariants": [
+    "one invocation binds one exact source message digest and one sender-to-receiver semantic boundary",
+    "every material statement retains requirement category modality scope source ordinal concern bounded context vocabulary revision term and meaning identity",
+    "statements are grouped only by exact concern and target semantic coordinate",
+    "same spelling across different bounded contexts or meanings is surfaced as a mixing risk and never merged",
+    "cross-context transfer requires a declared Context Map relationship translation kind meaning evidence excluded-meaning preservation and non-material loss",
+    "explicit corrections name predecessor statements and cannot silently cross concern or overrideability boundaries",
+    "unknowns questions conflicts non-goals and separate-workstream statements remain explicit",
+    "software-Agent and human-Agent handoffs use the same receiver-acknowledgement boundary",
+    "the result grants no task ownership human decision authority transport capability acceptance or effect"
+  ],
+  "decisionSteps": [
+    "validate source boundary predecessor and closed typed statement identities",
+    "apply only explicit admissible corrections and preserve a supersession ledger",
+    "qualify each same-context identity or cross-context translation independently",
+    "derive conflicts only from declared conflict refs or opposite modalities at the same semantic coordinate",
+    "project concern-and-bounded-context slices for the exact receiver",
+    "hold consumption on missing objective outcome material unknown conflict translation or acknowledgement evidence",
+    "emit a deterministic digest-bound authority-neutral decision"
+  ],
+  "failureStates": [
+    "source or predecessor identity is malformed",
+    "outer objective or expected outcome is missing or ambiguous",
+    "a correction target is missing non-overridable owner-only without owner evidence or in another concern",
+    "a cross-context relationship translation or meaning-preservation fact is missing",
+    "material or unknown semantic loss remains",
+    "a blocking unknown question conflict or receiver rejection remains"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/agent-loop/meta/requirement-context-handoff/algorithms/requirement-context-resolution/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/agent-loop/meta/requirement-context-handoff/algorithms/requirement-context-resolution/tests/test_implementation.py"
+    ]
+  },
+  "fallbackDisposition": "require_context",
+  "runtimeStateStored": false
+}

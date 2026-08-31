@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/input.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["coordinationRevision", "topologyBinding", "coordinationPlanDecision", "policy", "participants"],
+  "properties": {
+    "coordinationRevision": { "type": "string", "minLength": 1 },
+    "topologyBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workflowPatternId",
+        "coordinationPolicyRef",
+        "selectedAgentArchitectureRef",
+        "selectedAgentSwarmRef",
+        "swarmAgentArchitectureRef",
+        "swarmWorkflowPatternBindings",
+        "targetScope",
+        "routeDecisionSha256",
+        "topologySelectionDecisionSha256"
+      ],
+      "properties": {
+        "workflowPatternId": { "type": "string", "minLength": 1 },
+        "coordinationPolicyRef": { "type": "string", "minLength": 1 },
+        "selectedAgentArchitectureRef": { "type": "string", "minLength": 1 },
+        "selectedAgentSwarmRef": { "type": ["string", "null"], "minLength": 1 },
+        "swarmAgentArchitectureRef": { "type": ["string", "null"], "minLength": 1 },
+        "swarmWorkflowPatternBindings": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["patternId", "compatibleModes", "coordinationPolicyRef"],
+            "properties": {
+              "patternId": { "type": "string", "minLength": 1 },
+              "compatibleModes": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "enum": ["single_task", "loop", "orchestration"] }
+              },
+              "coordinationPolicyRef": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "targetScope": { "enum": ["effective_primary", "segment"] },
+        "routeDecisionSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "topologySelectionDecisionSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "coordinationPlanDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "requestRevision",
+        "status",
+        "targetScope",
+        "routeDecisionSha256",
+        "topologySelectionDecisionSha256",
+        "coordinationPlan",
+        "reasonCodes",
+        "authorityEffect"
+      ],
+      "properties": {
+        "kind": { "const": "agent-coordination-plan-decision/v1" },
+        "requestRevision": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["ready", "hold"] },
+        "targetScope": { "enum": ["effective_primary", "segment"] },
+        "routeDecisionSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "topologySelectionDecisionSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "coordinationPlan": { "type": ["object", "null"] },
+        "reasonCodes": { "type": "array" },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requiredParticipantIds",
+        "terminalPacketStates",
+        "settledStates",
+        "timeoutAction",
+        "agreement"
+      ],
+      "properties": {
+        "requiredParticipantIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string" }
+        },
+        "terminalPacketStates": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string" }
+        },
+        "settledStates": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string" }
+        },
+        "timeoutAction": { "enum": ["hold", "escalate"] },
+        "agreement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mechanism",
+            "minimumApprovals",
+            "ownerDecisionRecorded",
+            "mediationDecisionRecorded",
+            "revisionDisposition"
+          ],
+          "properties": {
+            "mechanism": { "type": "string" },
+            "minimumApprovals": { "type": "integer", "minimum": 0 },
+            "ownerDecisionRecorded": { "type": "boolean" },
+            "mediationDecisionRecorded": { "type": "boolean" },
+            "revisionDisposition": { "enum": ["none", "accepted", "rejected", "held"] }
+          }
+        }
+      }
+    },
+    "participants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "participantId",
+          "deliveryAcknowledged",
+          "packetState",
+          "settlementState",
+          "agreementDecision",
+          "timedOut",
+          "dissent"
+        ],
+        "properties": {
+          "participantId": { "type": "string", "minLength": 1 },
+          "deliveryAcknowledged": { "type": "boolean" },
+          "packetState": { "type": "string" },
+          "settlementState": { "type": "string" },
+          "agreementDecision": { "enum": ["approve", "abstain", "object", "veto", "not_required"] },
+          "timedOut": { "type": "boolean" },
+          "dissent": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

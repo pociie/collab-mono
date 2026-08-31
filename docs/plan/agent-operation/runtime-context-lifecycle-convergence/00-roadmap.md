@@ -18,8 +18,8 @@ later Orca runtime adoption required for end-to-end enforcement.
 - `artifacts/loop-architecture/hooks/worktree-settlement.md`
 - `artifacts/loop-architecture/core/branch-operation-governance.md`
 - `artifacts/loop-architecture/hooks/session-execution-supervision.md`
-- `artifacts/agent-loop/operation/issue-worktree-orchestration/loop.yaml`
-- `artifacts/agent-loop/operation/post-completion-reconciliation/loop.yaml`
+- `artifacts/agent-loop/work/issue-worktree-orchestration/loop.yaml`
+- `artifacts/agent-loop/work/post-completion-reconciliation/loop.yaml`
 
 ## Phase Order
 

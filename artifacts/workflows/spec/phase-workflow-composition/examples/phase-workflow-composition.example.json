@@ -1,0 +1,53 @@
+{
+  "kind": "phase-workflow-composition/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "compositionRef": "phase-composition:workflow-pattern-execution:r1",
+  "phaseRef": "phase:workflow-pattern-execution",
+  "requirementRefs": ["requirement:operate-selected-workflow-pattern"],
+  "primaryLoopRef": "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml",
+  "loopLocalWorkflowRef": "artifacts/agent-loop/work/workflow-pattern-execution/workflow-pattern-execution-governance-structure.md",
+  "workflowPatternBinding": {
+    "registryRef": "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/policy/workflow-pattern-kernels.json",
+    "primaryPattern": "pipeline",
+    "nestedPatterns": ["generator_validator"]
+  },
+  "agentBinding": {
+    "architectureRef": "artifacts/agents/spec/agent-composition-governance.md",
+    "profileRefs": [
+      "artifacts/agents/agent-operation/agents/work-orchestration-coordinator.yaml",
+      "artifacts/agents/engineering/agents/quality-reviewer.yaml"
+    ],
+    "dynamicAgentContractRefs": []
+  },
+  "gateBindingRefs": [
+    "artifacts/agent-loop/assessment/engineering-gate/examples/engineering-gate.example.json"
+  ],
+  "capabilityBindings": [
+    {
+      "kind": "skill",
+      "capabilityRef": "artifacts/agent-loop/work/workflow-pattern-execution/skill/execute-workflow-pattern/SKILL.md",
+      "applicationPortRef": "artifacts/agent-loop/work/issue-worktree-orchestration/work-execution-binding/contract.md",
+      "qualificationRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/contract.md",
+      "effectClass": "none",
+      "fallback": "stop",
+      "failurePolicy": "fail_closed"
+    }
+  ],
+  "contractRefs": [
+    "artifacts/agent-loop/assessment/engineering-gate/contract.md",
+    "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/contract.md"
+  ],
+  "checkerRefs": [
+    "artifacts/agent-loop/work/workflow-pattern-execution/scripts/check_workflow_pattern_execution_record.cjs"
+  ],
+  "runtimeEvidenceContractRefs": ["artifacts/agent-loop/spec/runtime-artifact-bundle/contract.md"],
+  "phaseRealizationContractRef": "artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/schemas/phase-realization-manifest.schema.json",
+  "executionBindingRef": "artifacts/agent-loop/work/issue-worktree-orchestration/work-execution-binding/contract.md",
+  "deliveryAdapterRef": "artifacts/agent-loop/work/workflow-pattern-execution/pattern-kernel-compatibility/policy/delivery-adapters.json",
+  "convergenceContractRef": "artifacts/agent-loop/observation/post-completion-reconciliation/runtime-operation-convergence-contract.md",
+  "limitations": [
+    "Reference composition does not prove activation, current capability, output acceptance, delivery, or settlement."
+  ]
+}

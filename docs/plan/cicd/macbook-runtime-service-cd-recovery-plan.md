@@ -31,16 +31,16 @@ paths are historical examples unless repeated by current `config/cicd/**` or
 ## Source References
 
 - [Pre-Route Workflow Resolution](../../artifacts/loop-architecture/core/pre-route-workflow-resolution.md)
-- [Branch Operation Governance](../../artifacts/loop-architecture/core/branch-operation-governance.md)
-- [Source Control Governance](../../artifacts/loop-architecture/core/source-control-governance.md)
-- [Loop Start Hook](../../artifacts/loop-architecture/hooks/loop-start.md)
+- [Branch Operation Governance](../../../artifacts/loop-architecture/core/branch-operation-governance.md)
+- [Source Control Governance](../../../artifacts/loop-architecture/core/source-control-governance.md)
+- [Loop Start Hook](../../../artifacts/loop-architecture/hooks/loop-start.md)
 - [Woodpecker main local smoke workflow](../../../.woodpecker/main-local-smoke.yml)
 - [Woodpecker category workflows](../../../.woodpecker/ci-quality.yml)
 - [MacBook local deploy target](../../../config/deploy/targets/macbook-local.json)
-- [Main local smoke runner](../../../config/ci/scripts/run-main-local-smoke.mjs)
-- [Local service starter](../../../config/ci/scripts/start-local-services.mjs)
-- [Local service stopper](../../../config/ci/scripts/stop-local-services.mjs)
-- [Woodpecker required checks](../../../config/ci/woodpecker/required-checks.json)
+- [Main local smoke runner](../../../config/cicd/scripts/local-smoke/run-main-local-smoke.mjs)
+- [Local service starter](../../../config/cicd/scripts/local-smoke/start-local-services.mjs)
+- [Local service stopper](../../../config/cicd/scripts/local-smoke/stop-local-services.mjs)
+- [Woodpecker required checks](../../../config/cicd/woodpecker/required-checks.json)
 
 ## Current Evidence
 

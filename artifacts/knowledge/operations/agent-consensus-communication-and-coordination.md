@@ -302,7 +302,7 @@ candidate and outcome; missing joins make the result unavailable.
 | `source:liu:lost-middle`                | primary-external | [Lost in the Middle](https://arxiv.org/abs/2307.03172)                                                                           | TACL 2023/arXiv v3, observed 2026-08-23   | long-context position sensitivity                                                                | model/task cohort has aged; use as risk evidence, not a current model benchmark        |
 | `source:jiang:longllmlingua`            | primary-external | [LongLLMLingua](https://arxiv.org/abs/2310.06839)                                                                                | ACL 2024/arXiv v2, observed 2026-08-23    | prompt-compression cost, latency and task-performance evidence                                   | method-specific benchmarks do not prove safe governance-context omission               |
 | `source:ongaro:raft`                    | primary-external | [In Search of an Understandable Consensus Algorithm](https://raft.github.io/raft.pdf)                                            | USENIX ATC 2014, observed 2026-08-23      | replicated-log consensus problem, leader election and safety distinction                         | not an LLM-agent agreement protocol                                                    |
-| `source:local:coordination-contract`    | owner-document   | [Agent coordination policy contract](../../loop-architecture/package/agent-coordination-policy-contract/README.md)               | v1                                        | local schema, topology/mechanism vocabulary and checker                                          | report-only until separately adopted by runtime owners                                 |
+| `source:local:coordination-contract`    | owner-document   | [Agent coordination policy contract](../../agent-loop/meta/agent-coordination-policy/contract.md)               | v1                                        | local schema, topology/mechanism vocabulary and checker                                          | report-only until separately adopted by runtime owners                                 |
 | `source:local:workflow-selection`       | owner-document   | [Agent workflow pattern selection](agent-workflow-pattern-selection-and-evaluation.md)                                           | current                                   | six workflow kernels, simplest reliable baseline and exact joins                                 | does not itself define communication or agreement fields                               |
 | `source:local:evidence-validation`      | owner-document   | [Evidence cross-validation](evidence-cross-validation-agent-pattern.md)                                                          | current                                   | provenance, independence, contradiction and dissent                                              | no transport implementation                                                            |
 
@@ -350,8 +350,8 @@ runtime observed, effect enforced, or outcome accepted.
 - `knowledge:operation:event-driven-orchestration`
 - `knowledge:operation:bounded-parallel-lane-planning`
 - `knowledge:ai:prompt-design-quality-engineering`
-- [Distributed work coordination governance](../../loop-architecture/core/distributed-work-coordination-governance.md)
-- [Agent coordination policy operation](../../agent-loop/operation/agent-coordination-policy/agent-coordination-policy-governance-structure.md)
+- [Distributed work coordination governance](../../agent-loop/meta/agent-coordination-policy/distributed-work-coordination-governance.md)
+- [Agent coordination policy operation](../../agent-loop/meta/agent-coordination-policy/agent-coordination-policy-governance-structure.md)
 
 ## Retrieval Cues
 

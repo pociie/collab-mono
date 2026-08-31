@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/input.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "propagation",
+    "semanticAlignment",
+    "candidateAlgorithms",
+    "attempt",
+    "failure",
+    "recoveryPolicy"
+  ],
+  "properties": {
+    "kind": { "const": "propagation-continuation-request/v1" },
+    "propagation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "propagationId",
+        "successorRevision",
+        "status",
+        "nextOperationRef",
+        "nextOperationKind",
+        "requiredReceiptKind",
+        "impactAssessmentDigest"
+      ],
+      "properties": {
+        "propagationId": { "$ref": "#/$defs/digest" },
+        "successorRevision": { "$ref": "#/$defs/ref" },
+        "status": {
+          "enum": [
+            "awaiting_application",
+            "awaiting_verification",
+            "awaiting_accepted_outcome_join",
+            "complete"
+          ]
+        },
+        "nextOperationRef": { "oneOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] },
+        "nextOperationKind": { "$ref": "#/$defs/operationKind" },
+        "requiredReceiptKind": {
+          "enum": ["application", "verification", "accepted_outcome_join", "none"]
+        },
+        "impactAssessmentDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "semanticAlignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decisionRef", "decisionDigest", "status"],
+      "properties": {
+        "decisionRef": { "$ref": "#/$defs/ref" },
+        "decisionDigest": { "$ref": "#/$defs/digest" },
+        "status": {
+          "enum": [
+            "aligned",
+            "aligned_with_qualifications",
+            "clarification_required",
+            "conflict",
+            "rejected",
+            "round_limit_reached"
+          ]
+        }
+      }
+    },
+    "candidateAlgorithms": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/candidate" }
+    },
+    "attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "maximumAttempts",
+        "lastStatus",
+        "previousFailureFingerprint",
+        "sameFingerprintCount"
+      ],
+      "properties": {
+        "index": { "type": "integer", "minimum": 0 },
+        "maximumAttempts": { "type": "integer", "minimum": 1 },
+        "lastStatus": {
+          "enum": ["not_started", "failed", "timed_out", "rejected", "succeeded", "effect_unknown"]
+        },
+        "previousFailureFingerprint": {
+          "oneOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }]
+        },
+        "sameFingerprintCount": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["class", "evidenceRefs", "retryAfterRef"],
+      "properties": {
+        "class": { "$ref": "#/$defs/failureClass" },
+        "evidenceRefs": { "$ref": "#/$defs/refs" },
+        "retryAfterRef": { "oneOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] }
+      }
+    },
+    "recoveryPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "retryableFailureClasses",
+        "failFastFailureClasses",
+        "replaySafety",
+        "retryBudgetRemaining",
+        "maximumSameFingerprintRetries",
+        "backoffPolicyRef",
+        "refreshPolicyRef",
+        "compensationRef",
+        "retryLayerOwnerRef"
+      ],
+      "properties": {
+        "retryableFailureClasses": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonNoneFailureClass" }
+        },
+        "failFastFailureClasses": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonNoneFailureClass" }
+        },
+        "replaySafety": {
+          "enum": [
+            "pure",
+            "idempotent",
+            "deduplicated",
+            "compensatable",
+            "non_repeatable",
+            "unknown"
+          ]
+        },
+        "retryBudgetRemaining": { "type": "integer", "minimum": 0 },
+        "maximumSameFingerprintRetries": { "type": "integer", "minimum": 0 },
+        "backoffPolicyRef": { "oneOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] },
+        "refreshPolicyRef": { "oneOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] },
+        "compensationRef": { "oneOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] },
+        "retryLayerOwnerRef": { "$ref": "#/$defs/ref" }
+      }
+    }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1, "pattern": "^\\S+$" },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "operationKind": { "enum": ["apply_change", "verify_change", "join_accepted_outcome", "none"] },
+    "failureClass": {
+      "enum": [
+        "none",
+        "transient",
+        "throttled",
+        "timeout",
+        "dependency_unavailable",
+        "stale_revision",
+        "semantic_conflict",
+        "contract_invalid",
+        "authorization_denied",
+        "capability_unavailable",
+        "effect_unknown",
+        "non_idempotent_partial_effect",
+        "application_rejected",
+        "verification_failed",
+        "unknown"
+      ]
+    },
+    "nonNoneFailureClass": {
+      "enum": [
+        "transient",
+        "throttled",
+        "timeout",
+        "dependency_unavailable",
+        "stale_revision",
+        "semantic_conflict",
+        "contract_invalid",
+        "authorization_denied",
+        "capability_unavailable",
+        "effect_unknown",
+        "non_idempotent_partial_effect",
+        "application_rejected",
+        "verification_failed",
+        "unknown"
+      ]
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithmRef",
+        "role",
+        "compatibility",
+        "inputContractRef",
+        "supportedOperationKinds",
+        "requiredInputRefs",
+        "availableInputRefs",
+        "validationEvidenceRefs"
+      ],
+      "properties": {
+        "algorithmRef": { "$ref": "#/$defs/ref" },
+        "role": { "enum": ["primary", "fallback", "refresh", "reconciliation"] },
+        "compatibility": { "enum": ["qualified", "unqualified", "unknown"] },
+        "inputContractRef": { "$ref": "#/$defs/ref" },
+        "supportedOperationKinds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["apply_change", "verify_change", "join_accepted_outcome"] }
+        },
+        "requiredInputRefs": { "$ref": "#/$defs/refs" },
+        "availableInputRefs": { "$ref": "#/$defs/refs" },
+        "validationEvidenceRefs": { "$ref": "#/$defs/refs" }
+      }
+    }
+  }
+}

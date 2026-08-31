@@ -37,14 +37,14 @@ contribution rationale를 다루는 계약이 각각 존재한다. 그러나 독
 
 다음 owner surface를 비교했다.
 
-- [Execution Provenance Governance](../../../artifacts/loop-architecture/core/execution-provenance-governance.md)
-- [Runtime Work Session Governance](../../../artifacts/loop-architecture/core/runtime-work-session-governance.md)
+- [Execution Provenance Governance](../../../artifacts/agent-loop/observation/execution-supervision/execution-provenance-governance.md)
+- [Runtime Work Session Governance](../../../artifacts/agent-loop/work/session-handoff-resume/runtime-work-session-governance.md)
 - [Operational Observability Contract](../../../artifacts/loop-architecture/package/operational-observability-contract/README.md)
 - [Agent Review Architecture Contract](../../../artifacts/loop-architecture/package/agent-review-architecture-contract/README.md)
 - [Knowledge Context Contract](../../../artifacts/loop-architecture/package/knowledge-context-contract/README.md)
-- [Semantic Contribution Integration Governance](../../../artifacts/loop-architecture/core/semantic-contribution-integration-governance.md)
-- [Lifecycle Ledger Reconciliation Contract](../../../artifacts/loop-architecture/package/lifecycle-ledger-reconciliation-contract.md)
-- [Completion And Successor Governance](../../../artifacts/loop-architecture/core/completion-and-successor-governance.md)
+- [Semantic Contribution Integration Governance](../../../artifacts/agent-loop/work/semantic-contribution-reconciliation/semantic-contribution-integration-governance.md)
+- [Lifecycle Ledger Reconciliation Contract](../../../artifacts/agent-loop/observation/post-completion-reconciliation/lifecycle-ledger-reconciliation-contract.md)
+- [Completion And Successor Governance](../../../artifacts/agent-loop/work/successor-activation/completion-and-successor-governance.md)
 - [Reasoning Evidence Retention Contract](../../../artifacts/loop-architecture/package/reasoning-evidence-retention-contract.md)
 - [`docs/report/**` 운영 지침](../README.md)
 

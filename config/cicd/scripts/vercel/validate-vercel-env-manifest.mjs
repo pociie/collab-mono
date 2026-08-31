@@ -2,11 +2,10 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { cicdManifests } from '../../script-paths.mjs';
 
 const projectRoot = resolve(new URL('../../../..', import.meta.url).pathname);
-const manifestPath = cicdManifests.vercelEnv;
-const committedEnvFiles = [cicdManifests.cicdDevelopEnv, cicdManifests.cicdDaprSmokeEnv];
+const manifestPath = 'config/vercel/env.manifest.json';
+const committedEnvFiles = ['config/cicd/env/develop.env', 'config/cicd/env/dapr-smoke.env'];
 const gatewayRuntimeKeys = new Set([
   'EDGE_CONFIG',
   'WOODPECKER_GATEWAY_PUBLIC_HOST',

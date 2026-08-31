@@ -147,10 +147,10 @@ The validation ladder for this phase is:
 
 ```sh
 python3 -m unittest discover \
-  -s artifacts/agent-loop/operation/shared-worktree-coordination/scripts \
+  -s artifacts/agent-loop/work/shared-worktree-coordination/scripts \
   -p 'test_*.py'
 python3 artifacts/loop-architecture/scripts/check_loop_package.py \
-  artifacts/agent-loop/operation/shared-worktree-coordination --strict
+  artifacts/agent-loop/work/shared-worktree-coordination --strict
 python3 artifacts/loop-architecture/scripts/check_loop_architecture.py
 npm run fitness
 git diff --check

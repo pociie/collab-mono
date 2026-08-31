@@ -1,0 +1,124 @@
+{
+  "kind": "task-redistribution-protocol/v1",
+  "schemaVersion": 1,
+  "recordId": "redistribution:contract-net:fixture",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "kernelBinding": {
+    "kernelId": "supervisor",
+    "deliveryAdapterId": "delivery.context.contract_net_allocation.v1"
+  },
+  "taskSet": {
+    "taskSetRef": "task-set:adaptive-transition:fixture",
+    "revision": "revision:7",
+    "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "affectedClosureDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  },
+  "snapshot": {
+    "snapshotRef": "snapshot:redistribution:fixture",
+    "digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "capturedAt": "2026-08-25T09:16:00+09:00",
+    "newDispatchFrozen": true,
+    "assignmentStateCaptured": true,
+    "channelStateCaptured": true,
+    "unsettledEffectsCaptured": true
+  },
+  "participants": [
+    "owner:announcer:fixture",
+    "worker:a:fixture",
+    "worker:b:fixture"
+  ],
+  "tasks": [
+    {
+      "taskRef": "task:lane-a:fixture",
+      "taskDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "classification": "movable_checkpointed",
+      "dependencyRefs": [],
+      "priorOwnerRef": "worker:a:fixture",
+      "targetOwnerRef": "worker:b:fixture",
+      "checkpointRef": "checkpoint:lane-a:fixture",
+      "effectState": "none",
+      "idempotencyEvidenceRef": null,
+      "transferabilityEvidenceRef": "capability:worker-b:lane-a:fixture",
+      "sourceEpoch": 7,
+      "targetEpoch": 8,
+      "fencingTokenRef": "fence:lane-a:epoch-8:fixture"
+    },
+    {
+      "taskRef": "task:lane-b:fixture",
+      "taskDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "classification": "completed_settled",
+      "dependencyRefs": [],
+      "priorOwnerRef": "worker:a:fixture",
+      "targetOwnerRef": null,
+      "checkpointRef": "checkpoint:lane-b-terminal:fixture",
+      "effectState": "settled",
+      "idempotencyEvidenceRef": null,
+      "transferabilityEvidenceRef": null,
+      "sourceEpoch": 7,
+      "targetEpoch": null,
+      "fencingTokenRef": null
+    }
+  ],
+  "protocol": {
+    "protocolType": "contract_net",
+    "policyRef": "protocol-policy:contract-net:fixture",
+    "maxRounds": 2,
+    "maxAttempts": 3,
+    "maxTasksMoved": 4,
+    "deadline": "2026-08-25T09:20:00+09:00",
+    "noAgreementRoute": "retain_current_assignment",
+    "contractNet": {
+      "announcementRef": "announcement:lane-a:fixture",
+      "bidRefs": [
+        "bid:worker-a:fixture",
+        "bid:worker-b:fixture"
+      ],
+      "awardRef": "award:worker-b:fixture",
+      "awardRuleRef": "award-rule:capability-then-cost:fixture",
+      "acknowledgementRef": "ack:worker-b:fixture"
+    },
+    "auctionConsensus": null,
+    "workStealing": null
+  },
+  "terminal": "allocation_proposed",
+  "rubric": {
+    "catalogRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/adaptive-agent-architecture-transition/vocabularies/adaptive-transition-rubric.json",
+    "aggregateScoreAllowed": false,
+    "results": [
+      {
+        "criterionId": "consistent_snapshot_and_task_partition",
+        "anchor": "passes",
+        "evidenceRefs": [
+          "snapshot:redistribution:fixture"
+        ]
+      },
+      {
+        "criterionId": "safe_checkpoint_and_effect_state",
+        "anchor": "passes",
+        "evidenceRefs": [
+          "checkpoint:lane-a:fixture"
+        ]
+      },
+      {
+        "criterionId": "owner_epoch_fencing_and_output_accounting",
+        "anchor": "passes",
+        "evidenceRefs": [
+          "fence:lane-a:epoch-8:fixture"
+        ]
+      },
+      {
+        "criterionId": "bounded_protocol_and_no_quorum",
+        "anchor": "passes",
+        "evidenceRefs": [
+          "protocol-policy:contract-net:fixture"
+        ]
+      }
+    ],
+    "disposition": "structurally_valid_only"
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:e2e8832f42bb15433161b195be67250dd595dc9c85bdce784b6101afb02c72da"
+  }
+}

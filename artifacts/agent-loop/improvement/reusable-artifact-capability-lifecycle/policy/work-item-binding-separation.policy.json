@@ -1,0 +1,58 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:reusable-artifact:work-item-binding-separation",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/workflow.loop.yaml",
+  "appliesTo": [
+    "reusable definitions",
+    "sanitized examples",
+    "tracked work-item records",
+    "immutable runtime evidence",
+    "mutable runtime state"
+  ],
+  "rules": [
+    {
+      "id": "classify-before-placement",
+      "requirement": "Classify each binding before selecting its artifact destination.",
+      "failureDisposition": "hold_and_report_classification"
+    },
+    {
+      "id": "keep-reusable-definitions-stable",
+      "requirement": "Contracts, schemas, policies, vocabularies, Loops, Agent Profiles, Gates, knowledge, and Skills must not select a concrete plan, phase revision, commit, tree, repository issue, person, runtime evidence locator, or runtime handle.",
+      "failureDisposition": "extract_binding"
+    },
+    {
+      "id": "keep-examples-non-authoritative",
+      "requirement": "Fictional or sanitized historical bindings belong under examples and retain authority effect none.",
+      "failureDisposition": "move_to_example_or_reject"
+    },
+    {
+      "id": "name-tracked-work-item-records",
+      "requirement": "A durable work-item binding belongs under records/<work-item>, declares its record classification, and must not become another Loop's reusable policy default.",
+      "failureDisposition": "move_to_named_record_or_reject"
+    },
+    {
+      "id": "separate-runtime-state",
+      "requirement": "Immutable run evidence belongs under .collab/artifacts/<work>/<run>; mutable runtime state belongs under .collab/memory.",
+      "failureDisposition": "move_to_runtime_owner_or_reject"
+    },
+    {
+      "id": "prohibit-work-item-catalog-owner",
+      "requirement": "Do not create a catalog, registry, or second policy owner for work-item bindings; extract only a stable invariant through the reusable artifact lifecycle and independent validation.",
+      "failureDisposition": "hold_and_report_owner"
+    },
+    {
+      "id": "preserve-authority-boundary",
+      "requirement": "Routing and classification grant no acceptance, lifecycle, integration, publication, or effect authority.",
+      "failureDisposition": "hold_authority"
+    }
+  ],
+  "invalidationTriggers": [
+    "a reusable definition selects a work item",
+    "a record is consumed as reusable policy",
+    "runtime state is tracked as a reusable definition",
+    "a catalog or registry becomes the binding owner"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "kind": "agent-architecture-profile/v1",
+  "schemaVersion": 1,
+  "id": "agent-architecture:loop-conformance-inspection-generator-validator",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:loop-assurance-agents",
+  "purpose": "Separate exact Loop inspection from independent report validation.",
+  "primaryPattern": "generator_validator",
+  "nestedPatterns": [],
+  "roleBindings": [
+    {
+      "id": "inspector",
+      "responsibilityClass": "inspector",
+      "profileRef": "artifacts/agents/loop-assurance/agents/loop-conformance-inspector.yaml",
+      "activation": "required",
+      "parentRoleId": null,
+      "validatorRoleId": "validator",
+      "outputContract": "loop-conformance-report/v1"
+    },
+    {
+      "id": "validator",
+      "responsibilityClass": "validator",
+      "profileRef": "artifacts/agents/loop-assurance/agents/loop-conformance-validator.yaml",
+      "activation": "required",
+      "parentRoleId": "inspector",
+      "validatorRoleId": null,
+      "outputContract": "loop-conformance-validation/v1"
+    }
+  ],
+  "edges": [
+    {
+      "from": "inspector",
+      "to": "validator",
+      "handoffContract": "frozen-loop-conformance-report-validation-handoff/v1"
+    }
+  ],
+  "aggregation": {
+    "ownerRoleId": "inspector",
+    "rule": "preserve passing failing held and unresolved findings by exact check and target fingerprint",
+    "dissentPolicy": "retain validator disagreement without changing the inspected target",
+    "unresolvedPolicy": "emit a report-only gap with the exact missing evidence owner"
+  },
+  "independence": {
+    "authorRoleIds": ["inspector"],
+    "validatorRoleIds": ["validator"],
+    "acceptanceOwnerExternal": true
+  },
+  "settlement": {
+    "perRoleDispositionRequired": true,
+    "requiredStates": ["completed", "rejected", "held", "settled"],
+    "incompletePolicy": "retain target fingerprint missing evidence and wake condition"
+  },
+  "selection": {
+    "requiredSignals": ["exact-loop-target", "read-only-conformance-question"],
+    "disqualifiers": ["target-repair-request", "cross-loop-policy-promotion"]
+  },
+  "nonAuthority": [
+    "inspection_does_not_mutate_or_accept_the_target",
+    "validation_does_not_create_conformance_authority",
+    "promotion_and_runtime_effects_remain_external"
+  ]
+}

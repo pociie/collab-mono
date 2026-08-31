@@ -847,7 +847,7 @@ describe('RuntimePreparation', () => {
 
     preparation.recordReadinessConditions([
       RuntimePreparationReadinessCondition.skillPackage({
-        packageRef: 'artifacts/loop-architecture/skill/loop-operation',
+        packageRef: 'artifacts/agent-loop/work/workflow-pattern-execution/skill/loop-operation',
         name: 'loop-operation',
         required: true,
       }),
@@ -860,7 +860,7 @@ describe('RuntimePreparation', () => {
       conditions: [
         {
           kind: 'skill_package',
-          packageRef: 'artifacts/loop-architecture/skill/loop-operation',
+          packageRef: 'artifacts/agent-loop/work/workflow-pattern-execution/skill/loop-operation',
           name: 'loop-operation',
           status: 'required',
           summary: 'Skill package loop-operation is required for runtime preparation.',
@@ -870,7 +870,7 @@ describe('RuntimePreparation', () => {
     expect(preparation.snapshot().readinessConditions).toEqual([
       {
         kind: 'skill_package',
-        packageRef: 'artifacts/loop-architecture/skill/loop-operation',
+        packageRef: 'artifacts/agent-loop/work/workflow-pattern-execution/skill/loop-operation',
         name: 'loop-operation',
         status: 'required',
         summary: 'Skill package loop-operation is required for runtime preparation.',
@@ -881,7 +881,7 @@ describe('RuntimePreparation', () => {
   it('requires review for selected skill package policy input', () => {
     const packagePolicy = new DefaultPreparationPackagePolicy();
     const policyInput = RuntimePreparationPolicyInput.skillPackage({
-      packageRef: 'artifacts/loop-architecture/skill/loop-operation',
+      packageRef: 'artifacts/agent-loop/work/workflow-pattern-execution/skill/loop-operation',
       name: 'loop-operation',
     });
     const decision = packagePolicy.accept({
@@ -903,7 +903,7 @@ describe('RuntimePreparation', () => {
       policyInputs: [
         {
           kind: 'skill_package',
-          packageRef: 'artifacts/loop-architecture/skill/loop-operation',
+          packageRef: 'artifacts/agent-loop/work/workflow-pattern-execution/skill/loop-operation',
           name: 'loop-operation',
           policy: 'readiness_review_required',
           summary: 'Skill package loop-operation requires runtime preparation readiness review.',

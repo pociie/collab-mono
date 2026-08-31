@@ -359,7 +359,7 @@ record any applicable override and basis.
 | `source:research:consent-comprehension-review`   | primary-external | [Interventions to Improve Patient Comprehension in Informed Consent](https://pmc.ncbi.nlm.nih.gov/articles/PMC7079202/)                                     | systematic review, 2020, accessed 2026-08-21   | interactive consent and teach-back/test-feedback evidence                                                  | Clinical consent literature; effects and instruments were heterogeneous.                        |
 | `source:research:questionnaire-mode-equivalence` | primary-external | [Assessing questionnaire mode equivalence with DIF/DTF](https://pmc.ncbi.nlm.nih.gov/articles/PMC5891556/)                                                  | primary study, 2018, accessed 2026-08-21       | differential item/test functioning as a way to test measurement equivalence across administration modes    | One questionnaire/domain; method transfer requires adequate design and sample.                  |
 | `source:local:reviewer-eligibility-policy`       | owner-document   | `artifacts/agents/assurance/references/reviewer-eligibility-authority-policy.md`                                                                            | current candidate                              | reviewer qualification and independence separation                                                         | Repository policy, no external assignment by itself.                                            |
-| `source:local:workspace-memory`                  | owner-document   | `artifacts/loop-architecture/core/workspace-memory-operation.md`                                                                                            | current candidate                              | source namespace, local/shared and privacy boundaries                                                      | Applies to workspace memory; cohort rules remain separately owned.                              |
+| `source:local:workspace-memory`                  | owner-document   | [Working Memory Governance](../../agent-loop/execution-preparation/working-memory/governance.md)                                                            | current candidate                              | source namespace, local/shared and privacy boundaries                                                      | Applies to workspace memory; cohort rules remain separately owned.                              |
 
 ## Verification Record
 
@@ -386,8 +386,8 @@ record any applicable override and basis.
 - `knowledge:operation:human-in-the-loop-decision-loop`
 - `knowledge:architecture:personalized-rubric-preference-evidence`
 - `knowledge:governance:scope-aware-assurance-reviewer-competence`
-- [Engineering Calibration And Independent Review Governance](../../loop-architecture/core/engineering-calibration-and-review-governance.md)
-- [Engineering Calibration And Review Readiness Contract](../../loop-architecture/package/engineering-calibration-readiness-contract/README.md)
+- [Engineering Calibration And Independent Review Governance](../../agent-loop/assessment/engineering-calibration/engineering-calibration-and-review-governance.md)
+- [Engineering Calibration And Review Readiness Contract](../../agent-loop/assessment/engineering-calibration/contract.md)
 
 ## Retrieval Cues
 

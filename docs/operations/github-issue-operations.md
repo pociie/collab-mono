@@ -95,7 +95,7 @@ unless they change durable scope.
 ## Planning And Reclassification Loop
 
 Use
-`artifacts/agent-loop/operation/github-issue-planning/` whenever a project
+`artifacts/agent-loop/work/github-issue-planning/` whenever a project
 request asks for follow-up work, issue creation, backlog reclassification, or a
 handoff to a later session.
 
@@ -121,7 +121,7 @@ handoff to a later session.
 ## Harness Hook Binding
 
 The planning loop applies its existing report-only protocols through the
-[GitHub work-item hook set](../../artifacts/agent-loop/operation/github-issue-planning/hooks/github-work-item-hook-set.json).
+[GitHub work-item hook set](../../artifacts/agent-loop/work/github-issue-planning/hooks/github-work-item-hook-set.json).
 Before context composition, provider mutation, execution activation, and
 integration, run the matching `PreHook` contract. After durable knowledge
 publication, provider mutation, integration, and phase validation, run the
@@ -146,7 +146,7 @@ for the source-backed project composition.
 ### Shadow pilot operation
 
 Use the
-[GitHub Work-Item Shadow Pilot Protocol](../../artifacts/agent-loop/operation/github-issue-planning/references/github-shadow-pilot-protocol.md)
+[GitHub Work-Item Shadow Pilot Protocol](../../artifacts/agent-loop/work/github-issue-planning/references/github-shadow-pilot-protocol.md)
 and `github-shadow-pilot-record/v1` for one bounded Phase 40 evaluation. A valid
 `pre_entry` record is expected before PR #75 review/merge and Phase 30
 settlement; it must project `pilotExecutable: false`, contain no Phase 40 hook
@@ -201,19 +201,19 @@ For changes to this operating model, run:
 ```sh
 node governance/documentation/github-issue-operations-fitness.mjs
 node governance/documentation/reference-knowledge-fitness.mjs
-python3 artifacts/loop-architecture/package/harness-phase-contract/scripts/check_phase_plan_documents.py \
+python3 artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/scripts/check_phase_plan_documents.py \
   docs/plan/github-work-item-standardization
-python3 artifacts/loop-architecture/package/knowledge-context-contract/scripts/test_check_knowledge_contract.py
-python3 artifacts/loop-architecture/package/harness-engineering/scripts/test_check_harness_hook_set.py
-python3 artifacts/loop-architecture/package/harness-engineering/scripts/check_harness_hook_set.py \
-  artifacts/agent-loop/operation/github-issue-planning/hooks/github-work-item-hook-set.json --strict
-python3 artifacts/agent-loop/operation/github-issue-planning/scripts/test_check_shadow_pilot_record.py
-python3 artifacts/agent-loop/operation/github-issue-planning/scripts/check_shadow_pilot_record.py \
-  artifacts/agent-loop/operation/github-issue-planning/examples/github-shadow-pilot-pre-entry.example.json \
+python3 artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/scripts/test_check_knowledge_contract.py
+python3 artifacts/loop-architecture/components/harness-engineering/scripts/test_check_harness_hook_set.py
+python3 artifacts/loop-architecture/components/harness-engineering/scripts/check_harness_hook_set.py \
+  artifacts/agent-loop/work/github-issue-planning/hooks/github-work-item-hook-set.json --strict
+python3 artifacts/agent-loop/work/github-issue-planning/scripts/test_check_shadow_pilot_record.py
+python3 artifacts/agent-loop/work/github-issue-planning/scripts/check_shadow_pilot_record.py \
+  artifacts/agent-loop/work/github-issue-planning/examples/github-shadow-pilot-pre-entry.example.json \
   --strict
-python3 artifacts/loop-architecture/scripts/loop_fitness.py \
-  artifacts/agent-loop/operation/github-issue-planning
-python3 artifacts/loop-architecture/scripts/check_loop_links.py \
-  artifacts/agent-loop/operation/github-issue-planning
+python3 artifacts/agent-loop/spec/scripts/check_loop_package.py \
+  artifacts/agent-loop/work/github-issue-planning
+python3 artifacts/agent-loop/document/documentation-surface/scripts/check_loop_links.py \
+  artifacts/agent-loop/work/github-issue-planning
 git diff --check
 ```

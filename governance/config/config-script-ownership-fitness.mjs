@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  collectCicdContractPaths,
-  collectOptionalCicdLocalPaths,
-} from '../../config/cicd/script-paths.mjs';
+  defineFileCompliance,
+  evaluateFileCompliance,
+} from '../../config/cicd/pipeline/file-compliance.mjs';
 import { collectQualityContractPaths } from '../../config/quality/quality-paths.mjs';
 import { collectWorkspaceContractPaths } from '../../config/workspace/workspace-paths.mjs';
 
@@ -16,7 +16,7 @@ const failures = [];
 assertNoConfigCiScriptsDirectory();
 assertNoActiveConfigCiReferences();
 assertRequiredGovernancePolicyToolingExists();
-assertCicdContractPathsExist();
+assertCicdArchitectureCompliance();
 assertOptionalCicdLocalPathParentsExist();
 assertQualityContractPathsExist();
 assertWorkspaceContractPathsExist();
@@ -39,7 +39,7 @@ function assertNoConfigCiScriptsDirectory() {
 function assertNoActiveConfigCiReferences() {
   const activeSourceFiles = [
     'package.json',
-    'config/cicd/script-paths.mjs',
+    'config/cicd/scripts/core/verification.operation.yml',
     'config/vercel/env.manifest.json',
     'config/deploy/README.md',
     'config/deploy/targets/macbook-local.json',
@@ -83,28 +83,86 @@ function assertRequiredGovernancePolicyToolingExists() {
   }
 }
 
-function assertCicdContractPathsExist() {
-  const seen = new Set();
-  for (const filePath of collectCicdContractPaths()) {
-    if (seen.has(filePath)) continue;
-    seen.add(filePath);
-
-    if (!existsSync(resolve(projectRoot, filePath))) {
-      failures.push(`config/cicd/script-paths.mjs exports a missing path: ${filePath}`);
+function assertCicdArchitectureCompliance() {
+  const compliance = defineFileCompliance({
+    schemaVersion: 'collab-file-compliance/v1',
+    id: 'cicd-architecture',
+    requirements: [
+      {
+        kind: 'file_exists',
+        id: 'operation-contract',
+        path: 'config/cicd/operation-manifest.mjs',
+        required: true,
+      },
+      {
+        kind: 'file_exists',
+        id: 'verification-declaration',
+        path: 'config/cicd/scripts/core/verification.operation.yml',
+        required: true,
+      },
+      {
+        kind: 'file_exists',
+        id: 'verification-entry',
+        path: 'config/cicd/scripts/core/run-verification.mjs',
+        required: true,
+      },
+      {
+        kind: 'file_exists',
+        id: 'pipeline-definition',
+        path: 'config/cicd/pipeline/definition.mjs',
+        required: true,
+      },
+      {
+        kind: 'file_exists',
+        id: 'pipeline-renderer',
+        path: 'config/cicd/pipeline/render-woodpecker.mjs',
+        required: true,
+      },
+      {
+        kind: 'file_exists',
+        id: 'execution-program',
+        path: 'config/cicd/pipeline/execution-program.mjs',
+        required: true,
+      },
+      {
+        kind: 'file_exists',
+        id: 'file-compliance',
+        path: 'config/cicd/pipeline/file-compliance.mjs',
+        required: true,
+      },
+      {
+        kind: 'file_exists',
+        id: 'required-checks',
+        path: 'config/cicd/woodpecker/required-checks.json',
+        required: true,
+      },
+      {
+        kind: 'file_exists',
+        id: 'required-checks-schema',
+        path: 'config/cicd/woodpecker/required-checks.schema.json',
+        required: true,
+      },
+    ],
+  });
+  for (const result of evaluateFileCompliance(compliance, {
+    pathKind: filePath => {
+      const absolutePath = resolve(projectRoot, filePath);
+      if (!existsSync(absolutePath)) return 'missing';
+      return statSync(absolutePath).isDirectory() ? 'directory' : 'file';
+    },
+    readText: filePath => readFileSync(resolve(projectRoot, filePath), 'utf8'),
+  })) {
+    if (!result.satisfied) {
+      failures.push(result.reason ?? `CI/CD architecture requirement failed: ${result.id}`);
     }
-  }
-
-  if (seen.size === 0) {
-    failures.push('config/cicd/script-paths.mjs must export at least one CI/CD path.');
   }
 }
 
 function assertOptionalCicdLocalPathParentsExist() {
-  for (const filePath of collectOptionalCicdLocalPaths()) {
-    const parentPath = dirname(resolve(projectRoot, filePath));
-    if (!existsSync(parentPath)) {
-      failures.push(`optional CI/CD local path parent is missing: ${filePath}`);
-    }
+  const filePath = 'config/cicd/woodpecker/woodpecker.env';
+  const parentPath = dirname(resolve(projectRoot, filePath));
+  if (!existsSync(parentPath)) {
+    failures.push(`optional CI/CD local path parent is missing: ${filePath}`);
   }
 }
 

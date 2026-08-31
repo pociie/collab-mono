@@ -1,0 +1,26 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:engineering-evaluation:reduce-artifact-improvement-reward",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml",
+  "statement": "Reduce one exact Artifact-improvement assessment and its settled simulation evidence into a protected-gate-first reward decision without turning reward into acceptance, promotion, or source-effect authority.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml#port:simulation-evidence",
+    "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml#port:reward-assessment"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml#port:reward-decision"
+  ],
+  "acceptanceCriteria": [
+    "the simulation, subject, candidate, Workset, profile, evaluator, thresholds, settlement and assessment revisions are exact",
+    "protected failures and unavailable required evidence are reduced before numeric dimension comparison",
+    "model-judge observations are admitted only by an accepted frozen calibration",
+    "primary reward is one only when every protected and required condition passes",
+    "diagnostic reward remains report-only and cannot compensate for a protected failure",
+    "the decision grants no acceptance, integration, promotion, or effect authority"
+  ],
+  "failureDispositions": ["blocked", "require_context", "not_eligible_report_only", "eligible_report_only"],
+  "invalidationTriggers": ["simulation_change", "assessment_change", "profile_or_threshold_change", "evaluator_or_calibration_change", "settlement_change"]
+}

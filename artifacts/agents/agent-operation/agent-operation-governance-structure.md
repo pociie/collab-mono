@@ -67,7 +67,7 @@ the active request.
 Profiles in this package are reusable project capabilities, not live workers.
 A consuming `artifacts/agent-loop/**/loop.yaml` must bind them through its
 `agentComposition` section using the common
-[binding contract](../../loop-architecture/package/agent-composition-binding-contract.md)
+[binding contract](../spec/agent-composition-binding-contract.md)
 and the project [authority map](../agent-authority-map.json). The binding owns
 the concrete responsibility class, authority envelope, parent, validator,
 delegation policy and escalation triggers. Runtime identity, write claims and
@@ -214,20 +214,20 @@ Skill-local operational references:
 
 Common loop architecture references:
 
-- [Agent Composition Governance](../../loop-architecture/core/agent-composition-governance.md)
-- [Agent Role Profile Contract](../../loop-architecture/package/agent-role-profile-contract.md)
-- [Workflow, Loop, And Agent Responsibility Governance](../../loop-architecture/core/workflow-loop-agent-responsibility-governance.md)
-- [Agent Knowledge-role Governance](../../loop-architecture/core/agent-knowledge-role-governance.md)
-- [Dynamic Agent Composition Contract](../../loop-architecture/package/dynamic-agent-composition-contract/README.md)
-- [Dynamic Loop Composition Contract](../../loop-architecture/package/dynamic-loop-composition-contract/README.md)
+- [Agent Composition Governance](../spec/agent-composition-governance.md)
+- [Reusable Agent Artifact Specification](../spec/README.md)
+- [Workflow, Loop, And Agent Responsibility Governance](../../loop-architecture/spec/workflow-loop-agent-responsibility-governance.md)
+- [Agent Knowledge-role Governance](../spec/agent-knowledge-role-governance.md)
+- [Dynamic Agent Composition Contract](../spec/dynamic-agent-composition/contract.md)
+- [Dynamic Loop Composition Contract](../../agent-loop/spec/dynamic-loop-composition/contract.md)
 - [Knowledge-role Agent Instructions](./references/knowledge-role-agent-instructions.md)
-- [Pre-Route Workflow Resolution](../../loop-architecture/core/pre-route-workflow-resolution.md)
-- [Shared Document Publication Governance](../../loop-architecture/core/shared-document-publication-governance.md)
-- [Post-Completion Reconciliation](../../agent-loop/operation/post-completion-reconciliation/post-completion-reconciliation-governance-structure.md)
-- [Team Work Admission Contract](../../loop-architecture/package/team-work-admission-contract/README.md)
-- [Tool Integration Governance](../../loop-architecture/core/tool-integration-governance.md)
-- [Tool Adapter Contract](../../loop-architecture/package/tool-adapter-contract/README.md)
-- [Prompt Engineering Contract](../../loop-architecture/package/prompt-engineering-contract/README.md)
+- [Pre-Route Workflow Resolution](../../loop-architecture/components/execution-routing/pre-route-workflow-resolution.md)
+- [Shared Document Publication Governance](../../agent-loop/document/documentation-surface/shared-document-publication-governance.md)
+- [Post-Completion Reconciliation](../../agent-loop/observation/post-completion-reconciliation/post-completion-reconciliation-governance-structure.md)
+- [Team Work Admission Contract](../../agent-loop/work/issue-worktree-orchestration/team-work-admission/contract.md)
+- [Tool Capability Resolution Governance](../../agent-loop/execution-preparation/tool-capability-resolution/governance.md)
+- [Tool Adapter Contract](../../agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md)
+- [Prompt Engineering Contract](../../agent-loop/execution-preparation/prompt-assistance/README.md)
 
 ## Discovered Source Evidence
 

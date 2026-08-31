@@ -6,9 +6,9 @@ UI에는 기능에 불필요한 내용을 넣지 않는다(사용자 요구).
 
 ## 현재 멘션 인프라 (재사용 대상)
 
-- [use-mention-search.ts](../../apps/web/react/src/pages/workspace/components/chat/use-mention-search.ts):
+- [use-mention-search.ts](../../../apps/web/react/src/pages/workspace/components/chat/use-mention-search.ts):
   `matches()` 필터로 그룹 구성(미션 문서 / 대화 컨텍스트 / 워크스페이스 파일 / 최근 파일).
-- [MentionFileFinder.tsx](../../apps/web/react/src/pages/workspace/components/chat/MentionFileFinder.tsx): 그룹/아이템 렌더(아이콘·label·subtitle·badge).
+- [MentionFileFinder.tsx](../../../apps/web/react/src/pages/workspace/components/chat/MentionFileFinder.tsx): 그룹/아이템 렌더(아이콘·label·subtitle·badge).
 - `handleMentionSelect`: 선택 시 `ChatContextRefDto`를 만들어 `setContextRefs`에 추가. 칩은 `💬 label`로 균일 렌더.
 
 ## 1. @document / @mission — 완료

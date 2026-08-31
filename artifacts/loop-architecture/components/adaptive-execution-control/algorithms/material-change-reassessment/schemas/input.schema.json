@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/input.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "previousRevision",
+    "currentRevision",
+    "previousFacts",
+    "currentFacts",
+    "materialPathOwners",
+    "previousBlockerFingerprint",
+    "currentBlockerFingerprint"
+  ],
+  "properties": {
+    "previousRevision": { "type": "string", "minLength": 1 },
+    "currentRevision": { "type": "string", "minLength": 1 },
+    "previousFacts": { "type": "object" },
+    "currentFacts": { "type": "object" },
+    "previousBlockerFingerprint": { "type": ["string", "null"] },
+    "currentBlockerFingerprint": { "type": ["string", "null"] },
+    "materialPathOwners": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "componentId"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "componentId": {
+            "enum": [
+              "execution-routing",
+              "mode-reasoning-control",
+              "artifact-reuse-resolution",
+              "execution-topology-requirement",
+              "agentic-architecture",
+              "agent-execution-topology-selection",
+              "agent-architecture-coordination",
+              "workflow-execution-coordination",
+              "adaptive-execution-control"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

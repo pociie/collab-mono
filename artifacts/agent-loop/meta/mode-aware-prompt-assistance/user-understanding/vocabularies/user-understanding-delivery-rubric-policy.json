@@ -1,0 +1,100 @@
+{
+  "kind": "user-understanding-delivery-rubric-policy/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "rubricId": "rubric:user-understanding-delivery/v1",
+  "aggregateScoreAllowed": false,
+  "unknownMayPass": false,
+  "checkpoints": [
+    {
+      "id": "projection_admission",
+      "when": "after mode-user-support projection and before any consumer binding",
+      "mandatoryCriteria": [
+        "support_projection_integrity",
+        "audience_context_provenance",
+        "individual_team_scope_separation",
+        "bounded_context_clarity",
+        "privacy_and_minimization"
+      ]
+    },
+    {
+      "id": "pre_consumer_delivery",
+      "when": "immediately before Default Composition, Mode Reasoning, or another declared consumer reads the binding",
+      "mandatoryCriteria": [
+        "objective_and_mode_revision_match",
+        "consumer_exactness",
+        "freshness",
+        "selected_claim_relevance",
+        "minimum_disclosure"
+      ]
+    },
+    {
+      "id": "semantic_acknowledgement",
+      "when": "after accessible presentation and before a human-owned result can be treated as decision evidence",
+      "mandatoryCriteria": [
+        "exact_context_digest_acknowledged",
+        "capability_and_limit_visibility",
+        "alternatives_and_counterevidence_visible",
+        "clarification_path_available",
+        "team_convention_not_misrepresented_as_individual_intent"
+      ]
+    },
+    {
+      "id": "response_and_correction",
+      "when": "after response semantic alignment and before decision receipt sealing",
+      "mandatoryCriteria": [
+        "response_meaning_preserved",
+        "correction_and_withdrawal_preserved",
+        "team_context_conflict_preserved",
+        "no_silence_as_affirmative",
+        "no_authority_inference"
+      ]
+    },
+    {
+      "id": "post_outcome_join",
+      "when": "after the original owner observes the result or a downstream outcome",
+      "mandatoryCriteria": [
+        "request_decision_outcome_correlation",
+        "accepted_outcome_not_inferred",
+        "negative_transfer_observed",
+        "correction_latency_observed",
+        "stale_use_observed"
+      ]
+    }
+  ],
+  "anchors": ["pass", "fail", "unknown", "not_applicable"],
+  "dispositions": ["ready", "require_context", "incompatible", "superseded"],
+  "invalidationTriggers": [
+    "user_correction",
+    "user_withdrawal",
+    "objective_revision_change",
+    "mode_state_revision_change",
+    "support_projection_digest_change",
+    "audience_context_digest_change",
+    "consumer_change",
+    "bounded_context_change",
+    "team_membership_snapshot_change",
+    "expiry"
+  ],
+  "metrics": [
+    "consumer_binding_coverage",
+    "stale_delivery_rate",
+    "false_proceed_rate",
+    "false_clarification_rate",
+    "clarification_rounds",
+    "semantic_acknowledgement_latency",
+    "correction_propagation_latency",
+    "team_context_conflict_preservation_rate",
+    "individual_team_negative_transfer_rate",
+    "post_outcome_join_coverage",
+    "accepted_outcome_join_coverage",
+    "user_burden"
+  ],
+  "metricPolicy": {
+    "unknownIsZero": false,
+    "universalThresholds": false,
+    "cohortThresholdOwnerRequired": true,
+    "individualAndTeamCohortsSeparated": true
+  }
+}

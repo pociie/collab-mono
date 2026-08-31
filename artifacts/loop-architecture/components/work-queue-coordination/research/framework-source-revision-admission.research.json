@@ -1,0 +1,76 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/work-queue-coordination/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Trace exact framework source binding, safe external-operation settlement, and changed-revision retry to one deterministic queue admission boundary.",
+  "sources": [
+    {
+      "id": "source:source-admission:queue-frontier",
+      "ref": "artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/algorithm.json",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "an active claim remains frozen to one framework revision",
+        "an idle lane adopts a changed framework revision before successor dispatch"
+      ],
+      "limitations": ["a revision label alone does not prove that the consumed source bytes remained unchanged"]
+    },
+    {
+      "id": "source:source-admission:simulation",
+      "ref": "artifacts/agent-loop/assessment/engineering-workset-simulation/contract.md",
+      "role": "operation_owner",
+      "extractedFacts": [
+        "simulation freezes exact source and task revisions before outcome interpretation",
+        "provider operation and settlement evidence remain separate from architecture decisions"
+      ],
+      "limitations": ["the Simulation Loop does not select or mutate the persistent queue frontier"]
+    },
+    {
+      "id": "source:source-admission:improvement",
+      "ref": "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-descent/contract.md",
+      "role": "improvement_owner",
+      "extractedFacts": [
+        "a reusable-source improvement produces a materially changed fingerprint",
+        "unchanged rejected fingerprints do not authorize equivalent retry"
+      ],
+      "limitations": ["the improvement Loop does not settle provider processes or commit queue claims"]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "source-admission:exact-source-set",
+      "statement": "Compare an allow-listed expected source-set digest with a fresh observed source-set digest at the same queue boundary.",
+      "sourceIds": ["source:source-admission:queue-frontier", "source:source-admission:simulation"],
+      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/implementation.py#resolve"],
+      "evaluationCaseIds": ["matching-unclaimed-a", "matching-unclaimed-b", "idle-source-drift"]
+    },
+    {
+      "id": "source-admission:no-new-dispatch-on-drift",
+      "statement": "Withhold every new dispatch until an idle or settled lane refreshes to the observed framework source revision.",
+      "sourceIds": ["source:source-admission:queue-frontier", "source:source-admission:improvement"],
+      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/implementation.py#resolve"],
+      "evaluationCaseIds": ["idle-source-drift", "settled-source-drift"]
+    },
+    {
+      "id": "source-admission:settle-before-retry",
+      "statement": "When drift is observed during a running external operation, withhold new work and observe exact terminal settlement before retrying.",
+      "sourceIds": ["source:source-admission:simulation", "source:source-admission:queue-frontier"],
+      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/implementation.py#resolve"],
+      "evaluationCaseIds": ["active-running-source-drift", "running-without-active-rejected"]
+    },
+    {
+      "id": "source-admission:no-cross-revision-evidence",
+      "statement": "Mark an active claim's evidence inadmissible when its source set or frozen framework revision differs from the current revision and require changed-revision retry.",
+      "sourceIds": ["source:source-admission:simulation", "source:source-admission:improvement"],
+      "implementedBy": ["artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/implementation.py#resolve"],
+      "evaluationCaseIds": ["active-not-started-revision-drift", "active-terminal-source-drift", "active-revision-label-drift"]
+    }
+  ],
+  "unresolvedQuestions": [
+    "The runtime adapter still owns construction and fresh observation of the exact allow-listed source-set digest and external process settlement."
+  ],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

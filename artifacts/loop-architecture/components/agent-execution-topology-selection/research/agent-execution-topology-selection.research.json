@@ -1,0 +1,189 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Trace Architecture-only and Architecture-plus-Swarm selection requirements to their reusable owners and deterministic evaluation.",
+  "sources": [
+    {
+      "id": "source:topology-requirement-resolution",
+      "ref": "artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/algorithm.json",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "the topology requirement is an explicit revision-bound upstream decision",
+        "required operation capability classes are part of the topology requirement"
+      ],
+      "limitations": ["the requirement decision does not select or operate a concrete topology"]
+    },
+    {
+      "id": "source:execution-shape-transition",
+      "ref": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/algorithm.json",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "execution shape distinguishes none Architecture-only and Architecture-plus-Swarm topology levels",
+        "Architecture-only does not require an Agent Swarm ref"
+      ],
+      "limitations": ["a transition decision does not select or activate a reusable topology"]
+    },
+    {
+      "id": "source:agent-architecture-spec",
+      "ref": "artifacts/agents/spec/README.md",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "Agent Architecture owns role topology and responsibility separation",
+        "a descriptor does not create a runtime assignment or authority"
+      ],
+      "limitations": ["the spec does not choose a Workflow or a live worker"]
+    },
+    {
+      "id": "source:agent-swarm-spec",
+      "ref": "artifacts/agent-swarms/spec/README.md",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "an Agent Swarm references one Agent Architecture",
+        "swarm membership coordination and pattern-local agreement policy remain owned by the swarm family"
+      ],
+      "limitations": ["the descriptor contains no runtime provider state"]
+    },
+    {
+      "id": "source:workflow-pattern-spec",
+      "ref": "artifacts/loop-architecture/components/spec/patterns/README.md",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "Workflow patterns expose activation evidence and disqualifiers",
+        "selection must preserve the exact pattern and coordination references"
+      ],
+      "limitations": ["a pattern does not grant assignment or execution authority"]
+    },
+    {
+      "id": "source:artifact-composition-architecture",
+      "ref": "docs/architecture/loop-architecture-artifact-composition.md",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "Loop Architecture composes but does not copy reusable Agent and Swarm meaning",
+        "functional requirements retain an explicit trace to their primary owner"
+      ],
+      "limitations": ["the document is decision support rather than runtime evidence"]
+    },
+    {
+      "id": "source:agent-coordination-knowledge",
+      "ref": "artifacts/knowledge/operations/agent-consensus-communication-and-coordination.md",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "Workflow dependency communication agreement and authority remain separate axes",
+        "a Workflow pattern must retain its matching coordination semantics"
+      ],
+      "limitations": ["knowledge guidance does not prove runtime qualification"]
+    },
+    {
+      "id": "source:harbor-custom-agent-boundary",
+      "ref": "artifacts/knowledge/sources/agent-engineering-workset-evaluation-frameworks.md#source-catalog",
+      "role": "implementation_method",
+      "extractedFacts": [
+        "Harbor exposes generic built-in agents and a separate custom BaseAgent integration boundary",
+        "selecting a built-in provider agent does not by itself prove that a local multi-role Subject topology was operated"
+      ],
+      "limitations": [
+        "Harbor does not define this repository's Agent Architecture or Agent Swarm semantics",
+        "runtime qualification remains request- and adapter-revision-specific"
+      ]
+    },
+    {
+      "id": "source:subject-operation-contract",
+      "ref": "artifacts/agent-loop/work/workflow-pattern-execution/subject-topology-operation-contract.md",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "a selected topology and a successfully operated Subject topology are distinct states",
+        "the operation boundary preserves exact descriptor and request bindings"
+      ],
+      "limitations": ["the operation contract does not choose which topology is required"]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "topology:requirement-decision-integrity",
+      "statement": "Topology selection must consume a selected, blocker-free requirement decision with the same revision, mode, target scope, route digest, topology level, and required operation capability classes, then preserve its canonical digest.",
+      "sourceIds": ["source:topology-requirement-resolution", "source:execution-shape-transition"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/implementation.py"
+      ],
+      "evaluationCaseIds": ["stale-topology-requirement-decision"]
+    },
+    {
+      "id": "topology:level-integrity",
+      "statement": "The selector must preserve the explicit topology level and must not require or invent an Agent Swarm for Architecture-only execution.",
+      "sourceIds": ["source:execution-shape-transition", "source:agent-architecture-spec"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/implementation.py"
+      ],
+      "evaluationCaseIds": ["architecture-only-selection"]
+    },
+    {
+      "id": "topology:pair-integrity",
+      "statement": "Only a swarm that references the selected Agent Architecture and preserves the selected Workflow-pattern agreement-policy digest can form an eligible execution topology.",
+      "sourceIds": ["source:agent-architecture-spec", "source:agent-swarm-spec"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/implementation.py"
+      ],
+      "evaluationCaseIds": [
+        "compatible-pair-a",
+        "compatible-pair-b",
+        "coordination-policy-mismatch-hold"
+      ]
+    },
+    {
+      "id": "topology:responsibility-coverage",
+      "statement": "The selected architecture and swarm must declare whether responsibility coverage uses all roles or author roles, cover every required material responsibility under that basis, and preserve a structurally independent Validator without silently satisfying an author responsibility when author-role coverage is selected.",
+      "sourceIds": ["source:agent-architecture-spec", "source:workflow-pattern-spec"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/implementation.py"
+      ],
+      "evaluationCaseIds": ["responsibility-gap-hold"]
+    },
+    {
+      "id": "topology:operation-qualification",
+      "statement": "A statically compatible topology is eligible only when the current Subject runtime adapter has a digest-bound qualification for the exact mode, Workflow pattern, coordination policy, Architecture, and optional Swarm binding; generic provider success is not a substitute.",
+      "sourceIds": [
+        "source:topology-requirement-resolution",
+        "source:harbor-custom-agent-boundary",
+        "source:subject-operation-contract"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/implementation.py"
+      ],
+      "evaluationCaseIds": [
+        "compatible-pair-a",
+        "architecture-only-selection",
+        "runtime-topology-unqualified-hold"
+      ]
+    },
+    {
+      "id": "topology:deterministic-minimum",
+      "statement": "Eligible pairs are selected by combined structural cost and stable artifact-reference tie breaks independent of input order.",
+      "sourceIds": ["source:workflow-pattern-spec", "source:artifact-composition-architecture"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/implementation.py"
+      ],
+      "evaluationCaseIds": ["compatible-pair-a", "compatible-pair-b", "duplicate-architecture-ref"]
+    },
+    {
+      "id": "topology:non-authority",
+      "statement": "A topology decision is report-only and cannot create assignment, capability, acceptance, or execution authority.",
+      "sourceIds": [
+        "source:agent-architecture-spec",
+        "source:agent-swarm-spec",
+        "source:agent-coordination-knowledge",
+        "source:artifact-composition-architecture"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/implementation.py"
+      ],
+      "evaluationCaseIds": ["responsibility-gap-hold"]
+    }
+  ],
+  "unresolvedQuestions": [],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

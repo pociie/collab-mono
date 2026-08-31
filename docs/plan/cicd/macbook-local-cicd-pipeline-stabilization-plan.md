@@ -26,16 +26,16 @@ report paths, cleanup variants, deploy report validation, and removed
 
 ## Source References
 
-- [Branch Operation Governance](../../artifacts/loop-architecture/core/branch-operation-governance.md)
-- [Source Control Governance](../../artifacts/loop-architecture/core/source-control-governance.md)
-- [Loop Start Hook](../../artifacts/loop-architecture/hooks/loop-start.md)
-- [Slice Execution Hook](../../artifacts/loop-architecture/hooks/slice-execution.md)
-- [Validation Hook](../../artifacts/loop-architecture/hooks/validation.md)
+- [Branch Operation Governance](../../../artifacts/loop-architecture/core/branch-operation-governance.md)
+- [Source Control Governance](../../../artifacts/loop-architecture/core/source-control-governance.md)
+- [Loop Start Hook](../../../artifacts/loop-architecture/hooks/loop-start.md)
+- [Slice Execution Hook](../../../artifacts/loop-architecture/hooks/slice-execution.md)
+- [Validation Hook](../../../artifacts/loop-architecture/hooks/validation.md)
 - [Branch Operation Governance Plan](../source-control/branch-operation-governance-plan.md)
-- [Woodpecker Main Local Smoke CI/CD Plan](../harness/main-local-smoke-cicd-plan.md)
+- [Woodpecker Main Local Smoke CI/CD Plan](./main-local-smoke-cicd-plan.md)
 - [Woodpecker category workflows](../../../.woodpecker/ci-quality.yml)
 - [Woodpecker main local smoke workflow](../../../.woodpecker/main-local-smoke.yml)
-- [Woodpecker required checks](../../../config/ci/woodpecker/required-checks.json)
+- [Woodpecker required checks](../../../config/cicd/woodpecker/required-checks.json)
 - [Woodpecker Docker compose](../../../config/ci/woodpecker/docker-compose.yml)
 - [MacBook deployment target](../../../config/deploy/targets/macbook-local.json)
 

@@ -46,7 +46,7 @@ LightRAG / route contract / context inspection / capability card 기반의 evide
 
 ### 1. Dynamic workflow role need가 문장 keyword에 묶여 있음
 
-현재 [plan-dynamic-workflow-use-case.ts](../../../features/agent-runtime/application/use-cases/plan-dynamic-workflow-use-case.ts)는 다음 방식으로 역할을 고른다.
+현재 [plan-dynamic-workflow-use-case.ts](../../../apps/components/core-domain/agent-runtime/application/use-cases/plan-dynamic-workflow-use-case.ts)는 다음 방식으로 역할을 고른다.
 
 ```ts
 if (includesAny(text, ['risk', '리스크', '검토', 'review', '위험', '보안', '권한', '삭제', '배포'])) {
@@ -67,7 +67,7 @@ if (includesAny(text, ['test', '테스트', '검증', 'verification', 'regressio
 
 ### 2. Confidence 평가가 문장 keyword에 묶여 있음
 
-[evaluate-execution-confidence-use-case.ts](../../../features/agent-runtime/application/use-cases/evaluate-execution-confidence-use-case.ts)는 `AMBIGUOUS_WORDS`, `RISK_WORDS`를 직접 검사한다.
+[evaluate-execution-confidence-use-case.ts](../../../apps/components/core-domain/agent-runtime/application/use-cases/evaluate-execution-confidence-use-case.ts)는 `AMBIGUOUS_WORDS`, `RISK_WORDS`를 직접 검사한다.
 
 이것은 conversation에서 제거한 semantic phrase set과 같은 종류의 문제다.
 agent-runtime은 “무슨 의미인가?”를 다시 분류하지 않고,
@@ -80,7 +80,7 @@ route contract와 runtime evidence를 보고 “현재 실행해도 안전한가
 
 ### 4. Quality gate가 특정 파일 구조에 묶여 있음
 
-[quality-gate-adapter.ts](../../../features/agent-runtime/adapters/outbound/framework/openai-agents/quality-gate-adapter.ts)는 `src/modules/([a-z-]+)` pattern으로 scope boundary를 판단한다.
+[quality-gate-adapter.ts](../../../apps/components/core-domain/agent-runtime/adapters/outbound/framework/openai-agents/quality-gate-adapter.ts)는 `src/modules/([a-z-]+)` pattern으로 scope boundary를 판단한다.
 현재 Collab은 `RuntimeFilesystemMount`, workspace root, artifact/session/temp mount를 갖고 있으므로 경로 검증은 파일시스템 sandbox policy로 이동해야 한다.
 
 ## 설계 원칙

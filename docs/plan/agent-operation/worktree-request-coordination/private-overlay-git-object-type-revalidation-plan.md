@@ -63,11 +63,11 @@ SHA-256.
 
 | Path                                                                                                              | Git blob at `c92906a...`                   | Content SHA-256                                                    | Disposition                        |
 | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------ | ---------------------------------- |
-| `artifacts/agent-loop/operation/shared-worktree-coordination/scripts/check_private_overlay_preparation.py`        | `eff0be19d20a63d805aafc44ebcc3dbe870ef4d0` | `3a9eebfe363460f4f7213c3ff10f67491714279c24acd7026817505e481eefc7` | future evaluator write owner       |
-| `artifacts/agent-loop/operation/shared-worktree-coordination/scripts/test_check_private_overlay_preparation.py`   | `a6664c610c3fde0b4e5763cbc602e7b614c00426` | `41535c9d8354b9c1c26ff41dc3b4ccdd64860f020807a08eedba8e1f758f77d1` | future focused-test write owner    |
-| `artifacts/agent-loop/operation/shared-worktree-coordination/schemas/private-overlay-preparation.schema.json`     | `469c45a451ad9d7c96c6b3fb4893ffda252cc530` | `5650f62949215839397b157ba6212dc35954751c26e9a42ba380f95f46325e7f` | read-only structural boundary      |
-| `artifacts/agent-loop/operation/shared-worktree-coordination/scripts/check_generation_fenced_write_baton.py`      | `583e929ffc500af77c9e98b72505205cc60471a2` | `c32e595e34cde3769eacad0487625b4ed6a6f5f55c690498801d84552ba1f0c4` | accepted v1, read-only             |
-| `artifacts/agent-loop/operation/shared-worktree-coordination/scripts/test_check_generation_fenced_write_baton.py` | `6f14f0f375d7e6b47783ad97d263393c127ee183` | `e167f162726e0bc9b380fc542a9f72c70c03bc3da527c848150c2a5cde3a0b15` | accepted v1 tests, read-only       |
+| `artifacts/agent-loop/work/shared-worktree-coordination/scripts/check_private_overlay_preparation.py`        | `eff0be19d20a63d805aafc44ebcc3dbe870ef4d0` | `3a9eebfe363460f4f7213c3ff10f67491714279c24acd7026817505e481eefc7` | future evaluator write owner       |
+| `artifacts/agent-loop/work/shared-worktree-coordination/scripts/test_check_private_overlay_preparation.py`   | `a6664c610c3fde0b4e5763cbc602e7b614c00426` | `41535c9d8354b9c1c26ff41dc3b4ccdd64860f020807a08eedba8e1f758f77d1` | future focused-test write owner    |
+| `artifacts/agent-loop/work/shared-worktree-coordination/schemas/private-overlay-preparation.schema.json`     | `469c45a451ad9d7c96c6b3fb4893ffda252cc530` | `5650f62949215839397b157ba6212dc35954751c26e9a42ba380f95f46325e7f` | read-only structural boundary      |
+| `artifacts/agent-loop/work/shared-worktree-coordination/scripts/check_generation_fenced_write_baton.py`      | `583e929ffc500af77c9e98b72505205cc60471a2` | `c32e595e34cde3769eacad0487625b4ed6a6f5f55c690498801d84552ba1f0c4` | accepted v1, read-only             |
+| `artifacts/agent-loop/work/shared-worktree-coordination/scripts/test_check_generation_fenced_write_baton.py` | `6f14f0f375d7e6b47783ad97d263393c127ee183` | `e167f162726e0bc9b380fc542a9f72c70c03bc3da527c848150c2a5cde3a0b15` | accepted v1 tests, read-only       |
 | `docs/plan/agent-operation/worktree-request-coordination/private-overlay-preparation-plan.md`                     | `821d26b73c127b86f66b37a50c44e793c36d5de2` | `99c85596daddcf4b6efb26ba4c70166e0721dec7cdb9ef38dd4a4ba1f850ce43` | immutable historical plan evidence |
 | `artifacts/loop-architecture/package/ai-execution-routing-policy-catalog.json`                                    | `1749cc9f0c3f76a9f011ce652711ce31b82a10a8` | `b2781604df7153365f6fdb0dfefe40cb41190f8a6243155b88b4e17237e5be57` | routing policy, read-only          |
 
@@ -175,8 +175,8 @@ integration or runtime activation.
 
 ### Exact implementation write set
 
-- `artifacts/agent-loop/operation/shared-worktree-coordination/scripts/check_private_overlay_preparation.py`
-- `artifacts/agent-loop/operation/shared-worktree-coordination/scripts/test_check_private_overlay_preparation.py`
+- `artifacts/agent-loop/work/shared-worktree-coordination/scripts/check_private_overlay_preparation.py`
+- `artifacts/agent-loop/work/shared-worktree-coordination/scripts/test_check_private_overlay_preparation.py`
 
 The schema already expresses the structural rule as exactly 40 or 64 lowercase
 hex characters. Repository-resident type and existence are evaluator concerns,
@@ -377,11 +377,11 @@ The implementation writer runs the smallest focused ladder first, then the
 unchanged owner-package and repository gates:
 
 ```sh
-python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/test_check_private_overlay_preparation.py
-python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/test_check_generation_fenced_write_baton.py
-python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/test_shared_worktree_preflight.py
-python3 artifacts/agent-loop/operation/shared-worktree-coordination/scripts/test_worktree_settlement.py
-python3 artifacts/loop-architecture/scripts/check_loop_package.py artifacts/agent-loop/operation/shared-worktree-coordination --strict
+python3 artifacts/agent-loop/work/shared-worktree-coordination/scripts/test_check_private_overlay_preparation.py
+python3 artifacts/agent-loop/work/shared-worktree-coordination/scripts/test_check_generation_fenced_write_baton.py
+python3 artifacts/agent-loop/work/shared-worktree-coordination/scripts/test_shared_worktree_preflight.py
+python3 artifacts/agent-loop/work/shared-worktree-coordination/scripts/test_worktree_settlement.py
+python3 artifacts/loop-architecture/scripts/check_loop_package.py artifacts/agent-loop/work/shared-worktree-coordination --strict
 python3 artifacts/loop-architecture/scripts/check_loop_links.py artifacts --strict
 python3 artifacts/loop-architecture/scripts/check_loop_links.py docs/plan/agent-operation/worktree-request-coordination --strict
 python3 artifacts/loop-architecture/scripts/check_loop_links.py docs/report/worktree-request-coordination --strict

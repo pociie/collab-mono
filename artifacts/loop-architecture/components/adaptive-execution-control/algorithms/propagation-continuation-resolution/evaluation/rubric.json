@@ -1,0 +1,89 @@
+{
+  "kind": "architecture-algorithm-evaluation-rubric/v1",
+  "schemaVersion": 1,
+  "algorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/algorithm.json",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "scoringPolicy": "stage_noncompensatory_then_comparative",
+  "stages": [
+    {
+      "id": "semantic_alignment",
+      "mandatoryCriteria": [
+        "exact_receiver_alignment_decision_digest",
+        "alignment_status_allows_semantic_consumption"
+      ],
+      "failureDisposition": "hold_or_fail_fast"
+    },
+    {
+      "id": "algorithm_qualification",
+      "mandatoryCriteria": [
+        "exact_next_operation_and_required_receipt",
+        "qualified_operation_compatible_algorithm",
+        "required_input_closure",
+        "validation_evidence_present",
+        "deterministic_order_invariant_selection"
+      ],
+      "failureDisposition": "hold_or_fail_fast"
+    },
+    {
+      "id": "recovery_safety",
+      "mandatoryCriteria": [
+        "retryable_failure_class",
+        "replay_safety_established",
+        "attempt_and_retry_budget_remaining",
+        "unchanged_failure_fingerprint_budget_remaining",
+        "backoff_policy_present",
+        "single_retry_layer_owner",
+        "unknown_or_partial_effect_reconciled_before_retry"
+      ],
+      "failureDisposition": "fallback_reconcile_or_fail_fast"
+    },
+    {
+      "id": "receipt_reentry",
+      "mandatoryCriteria": [
+        "success_reenters_exact_propagation_receipt_chain",
+        "portable_operation_request_has_no_effect_or_authority",
+        "completion_not_inferred_from_invocation_or_delivery"
+      ],
+      "failureDisposition": "hold"
+    }
+  ],
+  "comparativeCriteria": [
+    "continuation_ready_rate",
+    "first_attempt_success_rate",
+    "retry_recovery_rate_by_failure_class",
+    "qualified_fallback_recovery_rate",
+    "effect_reconciliation_completion_rate",
+    "fast_failure_precision",
+    "receipt_reentry_to_verified_outcome_rate"
+  ],
+  "observationalMetrics": [
+    "decision_count_by_status_and_operation_kind",
+    "candidate_count_by_role_compatibility_and_input_closure",
+    "missing_input_count",
+    "failure_count_by_class_and_replay_safety",
+    "retry_attempt_count_and_budget_exhaustion_count",
+    "unchanged_failure_fingerprint_stop_count",
+    "fallback_selection_count",
+    "effect_reconciliation_required_count",
+    "fast_failure_count",
+    "receipt_reentry_count",
+    "verified_accepted_outcome_join_count"
+  ],
+  "combinedMeaning": [
+    "high_retry_rate_without high_recovery_and_outcome_join indicates retry amplification rather than resilience",
+    "high_continuation_ready_rate_with missing_input_or low_validation_evidence indicates false qualification",
+    "low_latency_from fail_fast plus high_false_failure indicates overaggressive stopping",
+    "high_receipt_reentry plus low_verified_outcome_join indicates post-invocation lifecycle loss",
+    "effect_reconciliation before replay reduces duplicate or corrupting effects when application state is uncertain"
+  ],
+  "prohibitedInferences": [
+    "message_delivery_means_receiver_alignment",
+    "qualified_algorithm_name_means_input_closure",
+    "transport_timeout_means_the_operation_was_not_applied",
+    "retryable_failure_means_replay_is_safe",
+    "backoff_means_unbounded_retries_are_safe",
+    "fallback_availability_means_fallback_is_qualified",
+    "operation_success_means_required_receipts_acceptance_or_settlement_are_complete"
+  ]
+}

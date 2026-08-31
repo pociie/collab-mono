@@ -1,0 +1,18 @@
+{
+  "kind": "gate-hook/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "hook:session-checkpoint",
+  "ownerRef": "owner:gate-hook-protocol",
+  "protocolClass": "checkpoint_capture",
+  "protocolRef": "artifacts/gates/hooks/session-checkpoint/protocol.md",
+  "allowedAttachmentPoints": ["on_checkpoint", "after_evaluation"],
+  "semanticOwnerRefs": ["artifacts/agent-loop/work/session-handoff-resume/runtime-work-session-governance.md"],
+  "receiptKind": "session-checkpoint-receipt/v1",
+  "failurePolicies": ["stop", "hold", "route_to_hitl", "bounded_recovery"],
+  "sideEffectPolicy": "none",
+  "guardrails": ["no_canonical_state_repair", "no_gate_resolution", "no_authority_or_activation"]
+}

@@ -1,0 +1,356 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:adaptive-execution-control",
+  "cases": [
+    {
+      "id": "loop-to-orchestration-a",
+      "equivalenceGroup": "shape-input-order",
+      "input": {
+        "requestRevision": "shape-1",
+        "triggerFingerprint": "shape-new",
+        "priorTriggerFingerprint": "shape-old",
+        "materialChanges": ["multiple_independent_contributions", "aggregation_required"],
+        "allowedModeTransitionTargets": ["orchestration", "session_control"],
+        "qualificationEvidence": {
+          "qualificationRevision": "shape-1",
+          "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "swarmDescriptorDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "swarmQualificationReceiptDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "operationCapabilityEvidenceDigests": ["sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"]
+        },
+        "currentShape": {
+          "selectedMode": "loop",
+          "topologyRequirement": "architecture_only",
+          "workflowPatternRef": "workflow:pipeline",
+          "agentArchitectureRef": "architecture:loop",
+          "agentSwarmRef": null,
+          "coordinationPolicyRef": "coordination:ordered"
+        },
+        "proposedShape": {
+          "selectedMode": "orchestration",
+          "topologyRequirement": "architecture_and_swarm",
+          "workflowPatternRef": "workflow:fan-out",
+          "agentArchitectureRef": "architecture:orchestration",
+          "agentSwarmRef": "swarm:orchestration",
+          "coordinationPolicyRef": "coordination:fan-in"
+        },
+        "transitionPreconditions": {
+          "priorShapeDisposition": "settled",
+          "effectOwnerKnown": true,
+          "workflowRevisionStable": true,
+          "architectureCandidateQualified": true,
+          "swarmCandidateQualified": true,
+          "allResourcesClassified": true
+        }
+      },
+      "expectedSha256": "83712405cfe8578e32671797530c06a9919f9e00b76ad456451bd58ffab7c10a"
+    },
+    {
+      "id": "loop-to-orchestration-b",
+      "equivalenceGroup": "shape-input-order",
+      "input": {
+        "requestRevision": "shape-1",
+        "triggerFingerprint": "shape-new",
+        "priorTriggerFingerprint": "shape-old",
+        "materialChanges": ["aggregation_required", "multiple_independent_contributions"],
+        "allowedModeTransitionTargets": ["session_control", "orchestration"],
+        "qualificationEvidence": {
+          "qualificationRevision": "shape-1",
+          "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "swarmDescriptorDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "swarmQualificationReceiptDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "operationCapabilityEvidenceDigests": ["sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"]
+        },
+        "currentShape": {
+          "selectedMode": "loop",
+          "topologyRequirement": "architecture_only",
+          "workflowPatternRef": "workflow:pipeline",
+          "agentArchitectureRef": "architecture:loop",
+          "agentSwarmRef": null,
+          "coordinationPolicyRef": "coordination:ordered"
+        },
+        "proposedShape": {
+          "selectedMode": "orchestration",
+          "topologyRequirement": "architecture_and_swarm",
+          "workflowPatternRef": "workflow:fan-out",
+          "agentArchitectureRef": "architecture:orchestration",
+          "agentSwarmRef": "swarm:orchestration",
+          "coordinationPolicyRef": "coordination:fan-in"
+        },
+        "transitionPreconditions": {
+          "priorShapeDisposition": "settled",
+          "effectOwnerKnown": true,
+          "workflowRevisionStable": true,
+          "architectureCandidateQualified": true,
+          "swarmCandidateQualified": true,
+          "allResourcesClassified": true
+        }
+      },
+      "expectedSha256": "83712405cfe8578e32671797530c06a9919f9e00b76ad456451bd58ffab7c10a"
+    },
+    {
+      "id": "single-task-add-validator-architecture",
+      "input": {
+        "requestRevision": "shape-2",
+        "triggerFingerprint": "validator-required",
+        "priorTriggerFingerprint": "single-owner",
+        "materialChanges": ["independent_validation_required"],
+        "allowedModeTransitionTargets": ["single_task", "loop", "orchestration"],
+        "qualificationEvidence": {
+          "qualificationRevision": "shape-2",
+          "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "swarmDescriptorDigest": null,
+          "swarmQualificationReceiptDigest": null,
+          "operationCapabilityEvidenceDigests": ["sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"]
+        },
+        "currentShape": {
+          "selectedMode": "single_task",
+          "topologyRequirement": "none",
+          "workflowPatternRef": null,
+          "agentArchitectureRef": null,
+          "agentSwarmRef": null,
+          "coordinationPolicyRef": null
+        },
+        "proposedShape": {
+          "selectedMode": "single_task",
+          "topologyRequirement": "architecture_only",
+          "workflowPatternRef": "workflow:generator-validator",
+          "agentArchitectureRef": "architecture:bounded-generator-validator",
+          "agentSwarmRef": null,
+          "coordinationPolicyRef": "coordination:bounded-revision"
+        },
+        "transitionPreconditions": {
+          "priorShapeDisposition": "held",
+          "effectOwnerKnown": true,
+          "workflowRevisionStable": true,
+          "architectureCandidateQualified": true,
+          "swarmCandidateQualified": false,
+          "allResourcesClassified": true
+        }
+      },
+      "expectedSha256": "92b478b7354b17f5eb4c77ad8b1d2304bb7899b7ef726587d72fceeee78534af"
+    },
+    {
+      "id": "investigation-swarm-without-promotion",
+      "input": {
+        "requestRevision": "shape-3",
+        "triggerFingerprint": "research-lanes",
+        "priorTriggerFingerprint": "single-researcher",
+        "materialChanges": ["multiple_independent_evidence_lanes"],
+        "allowedModeTransitionTargets": ["single_task", "loop", "orchestration"],
+        "qualificationEvidence": {
+          "qualificationRevision": "shape-3",
+          "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "swarmDescriptorDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "swarmQualificationReceiptDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "operationCapabilityEvidenceDigests": ["sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"]
+        },
+        "currentShape": {
+          "selectedMode": "investigation",
+          "topologyRequirement": "none",
+          "workflowPatternRef": null,
+          "agentArchitectureRef": null,
+          "agentSwarmRef": null,
+          "coordinationPolicyRef": null
+        },
+        "proposedShape": {
+          "selectedMode": "investigation",
+          "topologyRequirement": "architecture_and_swarm",
+          "workflowPatternRef": "workflow:expert-pool",
+          "agentArchitectureRef": "architecture:research",
+          "agentSwarmRef": "swarm:research",
+          "coordinationPolicyRef": "coordination:independent-fan-in"
+        },
+        "transitionPreconditions": {
+          "priorShapeDisposition": "settled",
+          "effectOwnerKnown": true,
+          "workflowRevisionStable": true,
+          "architectureCandidateQualified": true,
+          "swarmCandidateQualified": true,
+          "allResourcesClassified": true
+        }
+      },
+      "expectedSha256": "41a9d47b6a0d47b2281190ceef214e2df32b17cc15d00c949d7461d73f6fede5"
+    },
+    {
+      "id": "session-control-with-topology",
+      "input": {
+        "requestRevision": "shape-4",
+        "triggerFingerprint": "session-control",
+        "priorTriggerFingerprint": "loop-active",
+        "materialChanges": ["explicit_session_operation"],
+        "allowedModeTransitionTargets": ["session_control"],
+        "qualificationEvidence": {
+          "qualificationRevision": "shape-4",
+          "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "swarmDescriptorDigest": null,
+          "swarmQualificationReceiptDigest": null,
+          "operationCapabilityEvidenceDigests": ["sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"]
+        },
+        "currentShape": {
+          "selectedMode": "loop",
+          "topologyRequirement": "architecture_only",
+          "workflowPatternRef": "workflow:pipeline",
+          "agentArchitectureRef": "architecture:loop",
+          "agentSwarmRef": null,
+          "coordinationPolicyRef": "coordination:ordered"
+        },
+        "proposedShape": {
+          "selectedMode": "session_control",
+          "topologyRequirement": "architecture_only",
+          "workflowPatternRef": "workflow:session",
+          "agentArchitectureRef": "architecture:session",
+          "agentSwarmRef": null,
+          "coordinationPolicyRef": "coordination:session"
+        },
+        "transitionPreconditions": {
+          "priorShapeDisposition": "explicitly_retained",
+          "effectOwnerKnown": true,
+          "workflowRevisionStable": true,
+          "architectureCandidateQualified": true,
+          "swarmCandidateQualified": false,
+          "allResourcesClassified": true
+        }
+      },
+      "expectedSha256": "6b582bf4d641565ba152aa62ac78096ef5784d8f69d747783831768a8c8601f0"
+    },
+    {
+      "id": "disallowed-mode-edge",
+      "input": {
+        "requestRevision": "shape-5",
+        "triggerFingerprint": "new-objective",
+        "priorTriggerFingerprint": "old-objective",
+        "materialChanges": ["requested_mode_change"],
+        "allowedModeTransitionTargets": ["investigation", "single_task"],
+        "qualificationEvidence": {
+          "qualificationRevision": "shape-5",
+          "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "swarmDescriptorDigest": null,
+          "swarmQualificationReceiptDigest": null,
+          "operationCapabilityEvidenceDigests": ["sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"]
+        },
+        "currentShape": {
+          "selectedMode": "communication",
+          "topologyRequirement": "none",
+          "workflowPatternRef": null,
+          "agentArchitectureRef": null,
+          "agentSwarmRef": null,
+          "coordinationPolicyRef": null
+        },
+        "proposedShape": {
+          "selectedMode": "loop",
+          "topologyRequirement": "architecture_only",
+          "workflowPatternRef": "workflow:pipeline",
+          "agentArchitectureRef": "architecture:loop",
+          "agentSwarmRef": null,
+          "coordinationPolicyRef": "coordination:ordered"
+        },
+        "transitionPreconditions": {
+          "priorShapeDisposition": "settled",
+          "effectOwnerKnown": true,
+          "workflowRevisionStable": true,
+          "architectureCandidateQualified": true,
+          "swarmCandidateQualified": false,
+          "allResourcesClassified": true
+        }
+      },
+      "expectedSha256": "8112c1c8db8ee89310a637dc98bf4c280e145a631be1798b452eddd391f7ad03"
+    },
+    {
+      "id": "prior-working-hold",
+      "input": {
+        "requestRevision": "shape-6",
+        "triggerFingerprint": "capacity-change",
+        "priorTriggerFingerprint": "capacity-old",
+        "materialChanges": ["role_capacity_changed"],
+        "allowedModeTransitionTargets": ["loop", "orchestration"],
+        "qualificationEvidence": {
+          "qualificationRevision": "shape-6",
+          "architectureDescriptorDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "architectureQualificationReceiptDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "swarmDescriptorDigest": null,
+          "swarmQualificationReceiptDigest": null,
+          "operationCapabilityEvidenceDigests": ["sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"]
+        },
+        "currentShape": {
+          "selectedMode": "loop",
+          "topologyRequirement": "architecture_only",
+          "workflowPatternRef": "workflow:pipeline",
+          "agentArchitectureRef": "architecture:old",
+          "agentSwarmRef": null,
+          "coordinationPolicyRef": "coordination:ordered"
+        },
+        "proposedShape": {
+          "selectedMode": "loop",
+          "topologyRequirement": "architecture_only",
+          "workflowPatternRef": "workflow:pipeline",
+          "agentArchitectureRef": "architecture:new",
+          "agentSwarmRef": null,
+          "coordinationPolicyRef": "coordination:ordered"
+        },
+        "transitionPreconditions": {
+          "priorShapeDisposition": "working",
+          "effectOwnerKnown": true,
+          "workflowRevisionStable": true,
+          "architectureCandidateQualified": true,
+          "swarmCandidateQualified": false,
+          "allResourcesClassified": true
+        }
+      },
+      "expectedSha256": "48c993b0681af07259bf647f331884fb4f9c30c9cfded1a1393aac403d59cf82"
+    },
+    {
+      "id": "invalid-prior-disposition",
+      "input": {
+        "requestRevision": "shape-7",
+        "triggerFingerprint": "invalid",
+        "priorTriggerFingerprint": null,
+        "materialChanges": ["mode"],
+        "allowedModeTransitionTargets": ["single_task"],
+        "qualificationEvidence": {
+          "qualificationRevision": "shape-7",
+          "architectureDescriptorDigest": null,
+          "architectureQualificationReceiptDigest": null,
+          "swarmDescriptorDigest": null,
+          "swarmQualificationReceiptDigest": null,
+          "operationCapabilityEvidenceDigests": []
+        },
+        "currentShape": {
+          "selectedMode": "communication",
+          "topologyRequirement": "none",
+          "workflowPatternRef": null,
+          "agentArchitectureRef": null,
+          "agentSwarmRef": null,
+          "coordinationPolicyRef": null
+        },
+        "proposedShape": {
+          "selectedMode": "single_task",
+          "topologyRequirement": "none",
+          "workflowPatternRef": null,
+          "agentArchitectureRef": null,
+          "agentSwarmRef": null,
+          "coordinationPolicyRef": null
+        },
+        "transitionPreconditions": {
+          "priorShapeDisposition": "abandoned",
+          "effectOwnerKnown": true,
+          "workflowRevisionStable": true,
+          "architectureCandidateQualified": false,
+          "swarmCandidateQualified": false,
+          "allResourcesClassified": true
+        }
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "priorShapeDisposition is unsupported"
+      }
+    }
+  ]
+}

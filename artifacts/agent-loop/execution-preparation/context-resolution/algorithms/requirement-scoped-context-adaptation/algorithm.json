@@ -1,0 +1,30 @@
+{
+  "kind": "agent-loop-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "agent-loop-algorithm:requirement-scoped-context-adaptation",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "loopRef": "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml",
+  "purpose": "Bind a separately owned in-flight requirement-scope decision to the exact current context claims, successor handoffs, separate workstreams, and mode-envelope invalidation without leaking phase-local requirements or omitting plan-wide requirements.",
+  "knowledgeRef": "artifacts/knowledge/ai/in-context-requirement-adaptation.md",
+  "inputSchemaRef": "artifacts/agent-loop/execution-preparation/context-resolution/algorithms/requirement-scoped-context-adaptation/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/agent-loop/execution-preparation/context-resolution/algorithms/requirement-scoped-context-adaptation/schemas/output.schema.json",
+  "invariants": [
+    "requirement scope classification remains owned by inflight-requirement-scope and is consumed by exact digest rather than reinterpreted",
+    "phase-local claims enter only the active-phase projection",
+    "plan-wide and current-and-successor claims enter both the active projection and an explicit successor handoff",
+    "successor-only and separate-workstream claims cannot leak into the active projection",
+    "unresolved scope holds context adaptation before a mode reasoning envelope is refreshed",
+    "prompt bodies and private reasoning are never stored"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/agent-loop/execution-preparation/context-resolution/algorithms/requirement-scoped-context-adaptation/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": ["artifacts/agent-loop/execution-preparation/context-resolution/algorithms/requirement-scoped-context-adaptation/tests/test_implementation.py"]
+  },
+  "fallbackDisposition": "require_context",
+  "runtimeStateStored": false
+}
