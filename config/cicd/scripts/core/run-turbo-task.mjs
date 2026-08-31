@@ -273,7 +273,12 @@ export function runtimeEmissionSignature(source, filePath) {
   const normalized = emitted
     .replace(/catch\s*(?:\(\s*[$\w]+\s*\))?\s*\{/g, 'catch {')
     .replace(/,\s*([}\])])/g, '$1');
-  const scanner = ts.createScanner(ts.ScriptTarget.ES2022, true, ts.LanguageVariant.Standard, normalized);
+  const scanner = ts.createScanner(
+    ts.ScriptTarget.ES2022,
+    true,
+    ts.LanguageVariant.Standard,
+    normalized,
+  );
   const tokens = [];
   for (let token = scanner.scan(); token !== ts.SyntaxKind.EndOfFileToken; token = scanner.scan()) {
     tokens.push(scanner.getTokenText());
