@@ -6,7 +6,7 @@
   "corpusId": "artifact-operation-history:current-working-tree",
   "repositoryRef": "repository:collab-mono",
   "collection": {
-    "headCommit": "60b7fe85a3c2b33758c613ef0ca33439e8e281e0",
+    "headCommit": "a22bea0f48a0a59cc81ec5b20aea8424430d9976",
     "commitWindow": 200,
     "observedCommitCount": 180,
     "candidateSelectionPolicy": "git-adr-or-multi-artifact-change/v1",
@@ -10493,5 +10493,5 @@
     "Candidate author identity is a mailmap-aware SHA-256 pseudonym; reviewer identity mapping still requires controlled review custody.",
     "No case may enter replay until label guide, annotations, adjudication, and partition are frozen."
   ],
-  "corpusDigest": "sha256:910d58e8312064914a2b53d87a12336f8f6c03b08e9bdfd31f4bf8fb2f8aeeab"
+  "corpusDigest": "sha256:9d491d42b611d158a987c4366af93037a9eb9dd3a3f582592710b58c607a5dee"
 }

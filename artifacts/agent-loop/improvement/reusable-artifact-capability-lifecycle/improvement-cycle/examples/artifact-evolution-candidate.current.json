@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "status": "report_only_candidate",
   "authorityEffect": "none",
-  "candidateId": "artifact-evolution-candidate:a09dcc2ae4b6e826206ef5b0",
+  "candidateId": "artifact-evolution-candidate:507ed7811dc96dead074cca6",
   "requestedOperation": "improve",
   "targetArtifactIds": [
     "artifact:agent_architecture:agent-loop-assessment-agent-review-examples-multi-lens-review-example"
@@ -15,15 +15,15 @@
   "inputs": {
     "portfolio": {
       "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/examples/artifact-portfolio.current.snapshot.json",
-      "digest": "sha256:1f20ae4d1baa0e3ffec611e84959614475e640b67b5bb8cfc09c5d54e566b3a5"
+      "digest": "sha256:b8bac6a57179f2bd83bba450ea0eae2e1c244d691894cff397693b0621348632"
     },
     "semanticGraph": {
       "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/examples/artifact-semantic-consumer-graph.current.json",
-      "digest": "sha256:d206127063e1d99bab751243c8329539fffdfbbd01c972d1721a9635bc2b5edc"
+      "digest": "sha256:49de6ac882c050367f43caac3bdecb449c739016a98da5c0ba5dc5e9bd67b066"
     },
     "historicalReplay": {
       "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/examples/artifact-operation-historical-replay.current.json",
-      "digest": "sha256:d911674e8614c2dd993de5855a6800e7778efaebec0985d8f7d82e577f024272"
+      "digest": "sha256:2e652d46bd88c5a6dd9a51c475979c478bda61ae1229d52dfb73cdf5d3d8249b"
     },
     "rubric": {
       "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-evolution-evidence-rubric-policy.json",
@@ -137,6 +137,6 @@
     "retirementExecuted": false,
     "removalExecuted": false
   },
-  "candidateFingerprint": "sha256:7fca56dd983f5bebd0cf406c019b8dc3d35a34afa09dcc2ae4b6e826206ef5b0",
-  "candidateDigest": "sha256:621c66879a5377267c7cfce3ef315679ff46ac913e14703977d70d5a8c4b3f6b"
+  "candidateFingerprint": "sha256:8718ff5cb50ebd8d3fc13c347513209e9e7cb51d507ed7811dc96dead074cca6",
+  "candidateDigest": "sha256:88ba91066f9f0f1136b7e8e513c196da927aa50b12b8dda5f0a86e9e4ece20d7"
 }

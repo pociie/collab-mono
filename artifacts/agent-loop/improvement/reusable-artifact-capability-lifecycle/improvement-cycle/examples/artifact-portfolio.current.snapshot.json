@@ -5,8 +5,8 @@
   "authorityEffect": "none",
   "snapshotId": "artifact-portfolio:current-working-tree",
   "observedRevision": {
-    "headCommit": "60b7fe85a3c2b33758c613ef0ca33439e8e281e0",
-    "artifactTreeDigest": "sha256:9887049ffa6e6d3011c5dac97eacdecc9517499e7916ac3fb1bc8a85755c67c9",
+    "headCommit": "a22bea0f48a0a59cc81ec5b20aea8424430d9976",
+    "artifactTreeDigest": "sha256:21840b5f088f121bac1f4e0457caeb7d46d1e0f4b755edcf6e010a6e07e44a7b",
     "includesVisibleUntrackedArtifacts": true
   },
   "profileCatalog": {
@@ -4912,7 +4912,7 @@
       "sourceRef": "artifacts/agent-loop/assessment/engineering-evaluation/scripts/check_engineering_evaluation.cjs",
       "contentRoot": "artifacts/agent-loop/assessment/engineering-evaluation",
       "entryDigest": "sha256:48ce977fdbf64f347a2fa3b16aae3e3c3c95eb91a3ae2c29588f025d8911ac3e",
-      "contentDigest": "sha256:920d3f4739a2a07f420d2fb93e5c049c5e1c7323fdf1fa7de6c7a5ade69c8cda",
+      "contentDigest": "sha256:fe237b27cd44d4e7a0f882ef6373246cf36c9a1c72b490fc048e8185b07282b6",
       "contentFileCount": 142,
       "responsibilityEvidence": "missing_or_unparsed",
       "ownerRef": "owner:package-specific",
@@ -5042,7 +5042,7 @@
       "sourceRef": "artifacts/agent-loop/assessment/engineering-evaluation/scripts/check_work_completion_feedback.cjs",
       "contentRoot": "artifacts/agent-loop/assessment/engineering-evaluation",
       "entryDigest": "sha256:5cd236ee21daa496d7ae29873c0c8be454b96f37e330a4dbeaa12da746f842ed",
-      "contentDigest": "sha256:920d3f4739a2a07f420d2fb93e5c049c5e1c7323fdf1fa7de6c7a5ade69c8cda",
+      "contentDigest": "sha256:fe237b27cd44d4e7a0f882ef6373246cf36c9a1c72b490fc048e8185b07282b6",
       "contentFileCount": 142,
       "responsibilityEvidence": "missing_or_unparsed",
       "ownerRef": "owner:package-specific",
@@ -5086,7 +5086,7 @@
       "sourceRef": "artifacts/agent-loop/assessment/engineering-evaluation/six-mode-offline-evaluation/scripts/check_six_mode_offline_evaluation.cjs",
       "contentRoot": "artifacts/agent-loop/assessment/engineering-evaluation/six-mode-offline-evaluation",
       "entryDigest": "sha256:b82be4a4ebc10ee7096feb76ddd3b251c30e3e014476559f9495ba973e5b1b7a",
-      "contentDigest": "sha256:72ecbe06123fdd9b19b7ab83148dd64173d8660857e4c61b2836054b9c451a0f",
+      "contentDigest": "sha256:ecc2e667a3d019a7254613e9986305d81fa12fbbfcf2acfeb74afa6d5299bafe",
       "contentFileCount": 10,
       "responsibilityEvidence": "missing_or_unparsed",
       "ownerRef": "owner:package-specific",
@@ -8713,9 +8713,9 @@
         "artifact:dynamic_blueprint:agents-spec-dynamic-agent-composition-examples-dynamic-agent-blueprint-example"
       ],
       "history": {
-        "commitCount": 51,
+        "commitCount": 57,
         "added": 2,
-        "modified": 20,
+        "modified": 26,
         "deleted": 0,
         "renamed": 29,
         "topCoChangeArtifactIds": [
@@ -20182,7 +20182,7 @@
       "sourceRef": "artifacts/agent-loop/assessment/engineering-evaluation/loop.yaml",
       "contentRoot": "artifacts/agent-loop/assessment/engineering-evaluation",
       "entryDigest": "sha256:f290f4a853d5e896f84b6974d8a3a1722df72bbbf3ac7d8c8291e459bc7d820b",
-      "contentDigest": "sha256:920d3f4739a2a07f420d2fb93e5c049c5e1c7323fdf1fa7de6c7a5ade69c8cda",
+      "contentDigest": "sha256:fe237b27cd44d4e7a0f882ef6373246cf36c9a1c72b490fc048e8185b07282b6",
       "contentFileCount": 142,
       "responsibilityEvidence": "declared",
       "ownerRef": "unknown",
@@ -41358,5 +41358,5 @@
     "Historical create, improve, split, merge, retire, and remove labels require independent curation.",
     "The snapshot cannot authorize source mutation, promotion, retirement, or removal."
   ],
-  "snapshotDigest": "sha256:1f20ae4d1baa0e3ffec611e84959614475e640b67b5bb8cfc09c5d54e566b3a5"
+  "snapshotDigest": "sha256:b8bac6a57179f2bd83bba450ea0eae2e1c244d691894cff397693b0621348632"
 }

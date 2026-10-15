@@ -7,7 +7,7 @@
   "sourceSnapshot": {
     "root": "artifacts",
     "algorithm": "sha256",
-    "digest": "34490046ba916312d629022c9956d007bf1748a0e6e16ae3c23867d1043bac82",
+    "digest": "abcb3521095d0e0917645766b90bbdf650174bb17aaaef70a764e221c44e2843",
     "memberCount": 2395,
     "excludedGeneratedMembers": [
       "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
@@ -6194,7 +6194,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "f6154790edd991c76e14fa8b2c394920f795d55cc4be993adcea509aa6a350cb",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/workflows/spec/examples/two-loop-with-external-capability.example.json"
@@ -8382,7 +8382,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "f6154790edd991c76e14fa8b2c394920f795d55cc4be993adcea509aa6a350cb",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/knowledge/architecture/governed-recursive-artifact-improvement.md"
@@ -8548,7 +8548,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "f6154790edd991c76e14fa8b2c394920f795d55cc4be993adcea509aa6a350cb",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/knowledge/architecture/prompt-driven-loop-architecture-realizability.md"
@@ -11418,7 +11418,7 @@
         "artifacts/agent-loop/assessment/engineering-evaluation/workset-transition-evaluation/vocabularies/perspective-policy.json",
         "artifacts/agent-loop/assessment/engineering-evaluation/workset-transition-evaluation/vocabularies/reward-criterion-binding.json"
       ],
-      "sourceDigest": "f6154790edd991c76e14fa8b2c394920f795d55cc4be993adcea509aa6a350cb",
+      "sourceDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
       "classificationEvidence": {
         "classification": "exact",
         "refs": [
@@ -12956,7 +12956,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "f6154790edd991c76e14fa8b2c394920f795d55cc4be993adcea509aa6a350cb",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/document/plan-execution-readiness/reusable-operation-extraction/scripts/test_resolve_reusable_plan_operation.py"
@@ -13420,7 +13420,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "f6154790edd991c76e14fa8b2c394920f795d55cc4be993adcea509aa6a350cb",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/execution-preparation/context-resolution/knowledge-store-projection/scripts/check_knowledge_contract_schemas.cjs"
@@ -13867,7 +13867,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "f6154790edd991c76e14fa8b2c394920f795d55cc4be993adcea509aa6a350cb",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/vocabularies/loop-architecture-checker-registry.json"
@@ -14337,7 +14337,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "f6154790edd991c76e14fa8b2c394920f795d55cc4be993adcea509aa6a350cb",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/improvement/engineering-optimization/loop.yaml"
@@ -14953,7 +14953,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "f6154790edd991c76e14fa8b2c394920f795d55cc4be993adcea509aa6a350cb",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/examples/reusable-artifact-responsibility-card.example.json",
@@ -15971,7 +15971,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "f6154790edd991c76e14fa8b2c394920f795d55cc4be993adcea509aa6a350cb",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/examples/phase-70-final-evaluation-binding.example.json",
@@ -16670,7 +16670,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "f6154790edd991c76e14fa8b2c394920f795d55cc4be993adcea509aa6a350cb",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/meta/prompt-how-context-enrichment/examples/prompt-how-context.example.json"
@@ -16978,7 +16978,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "f6154790edd991c76e14fa8b2c394920f795d55cc4be993adcea509aa6a350cb",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/meta/six-mode-hitl-feedback/follow-up-routing/examples/six-mode-follow-up-loop-routing.example.json",
@@ -17210,7 +17210,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "f6154790edd991c76e14fa8b2c394920f795d55cc4be993adcea509aa6a350cb",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/observation/composition-operability-evidence/examples/orca-parallel-operation.example.json"
@@ -18546,7 +18546,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "f6154790edd991c76e14fa8b2c394920f795d55cc4be993adcea509aa6a350cb",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/work/human-decision/loop.yaml"
@@ -20577,7 +20577,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "f6154790edd991c76e14fa8b2c394920f795d55cc4be993adcea509aa6a350cb",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json"
@@ -23219,7 +23219,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "f6154790edd991c76e14fa8b2c394920f795d55cc4be993adcea509aa6a350cb",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/workflows/engineering-evaluation/external-workset-artifact-evaluation/workflow.json"
@@ -23342,7 +23342,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "f6154790edd991c76e14fa8b2c394920f795d55cc4be993adcea509aa6a350cb",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/workflows/engineering-evaluation/reward-guided-artifact-improvement-round/workflow.json"
@@ -23456,7 +23456,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "f6154790edd991c76e14fa8b2c394920f795d55cc4be993adcea509aa6a350cb",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/workflows/engineering-evaluation/workset-terminal-reward-round/workflow.json"
@@ -23903,7 +23903,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "f6154790edd991c76e14fa8b2c394920f795d55cc4be993adcea509aa6a350cb",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/workflows/requirement-realization/functional-requirement-realization/workflow.json"
