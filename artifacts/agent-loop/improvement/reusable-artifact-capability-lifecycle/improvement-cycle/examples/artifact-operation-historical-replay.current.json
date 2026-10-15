@@ -5,7 +5,7 @@
   "authorityEffect": "none",
   "inputs": {
     "corpusRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/examples/artifact-operation-historical-corpus.current.json",
-    "corpusDigest": "sha256:daa5cd3e93ab5f8e5a2082f4548e9488e6ed20dbdc8675a88c5ea43f5bb8c39a",
+    "corpusDigest": "sha256:910d58e8312064914a2b53d87a12336f8f6c03b08e9bdfd31f4bf8fb2f8aeeab",
     "evaluatorRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/scripts/evaluate_artifact_historical_replay.cjs",
     "evaluatorDigest": "sha256:3965c8b4aaf9e1d1503ea070c97ee107c395fe6bb5c309d3f718ed1b6dd68fa6"
   },
@@ -113,5 +113,5 @@
     "One-vs-rest rates are unavailable when their denominator is zero; no aggregate score is substituted.",
     "Holdout evidence supports candidate review only and grants no mutation, retirement, removal, or authority effect."
   ],
-  "replayDigest": "sha256:27c6567ccfe4f1dddbbbb483cd01213e78f6445dec3ae2077b4dfbb7c32edd4d"
+  "replayDigest": "sha256:d911674e8614c2dd993de5855a6800e7778efaebec0985d8f7d82e577f024272"
 }

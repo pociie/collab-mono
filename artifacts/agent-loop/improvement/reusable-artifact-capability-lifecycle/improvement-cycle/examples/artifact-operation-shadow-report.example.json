@@ -5,12 +5,12 @@
   "authorityEffect": "none",
   "inputs": {
     "caseCorpusRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/fixtures/artifact-operation-shadow-cases.json",
-    "caseCorpusDigest": "sha256:a1d9a2bb818d303e5700fcae41cf28d067cba52a625eaf5c8f9bc12bc5bedd76",
+    "caseCorpusDigest": "sha256:ccce2e13a36cca1febffab1b2cae061107a6670515aad7a0bbe518775b0f34bc",
     "portfolioSnapshotRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/examples/artifact-portfolio.current.snapshot.json",
-    "portfolioSnapshotDigest": "sha256:203db6017a170ded9f7fc1c5d7b39bd7002ff593f6e623b5954a958a70b049f7"
+    "portfolioSnapshotDigest": "sha256:1f20ae4d1baa0e3ffec611e84959614475e640b67b5bb8cfc09c5d54e566b3a5"
   },
   "syntheticEvaluation": {
-    "caseCount": 20,
+    "caseCount": 18,
     "componentClassCoverage": [
       "agent_architecture",
       "agent_profile",
@@ -21,8 +21,6 @@
       "hook",
       "knowledge_reference",
       "loop",
-      "loop_architecture_component",
-      "loop_architecture_composition",
       "plugin",
       "skill",
       "workflow"
@@ -42,49 +40,49 @@
         "truePositive": 1,
         "falsePositive": 0,
         "falseNegative": 0,
-        "trueNegative": 19
+        "trueNegative": 17
       },
       {
         "operation": "improve",
-        "truePositive": 3,
+        "truePositive": 2,
         "falsePositive": 0,
         "falseNegative": 0,
-        "trueNegative": 17
+        "trueNegative": 16
       },
       {
         "operation": "split",
         "truePositive": 2,
         "falsePositive": 0,
         "falseNegative": 0,
-        "trueNegative": 18
+        "trueNegative": 16
       },
       {
         "operation": "merge",
         "truePositive": 1,
         "falsePositive": 0,
         "falseNegative": 0,
-        "trueNegative": 19
+        "trueNegative": 17
       },
       {
         "operation": "retire",
         "truePositive": 2,
         "falsePositive": 0,
         "falseNegative": 0,
-        "trueNegative": 18
+        "trueNegative": 16
       },
       {
         "operation": "remove",
         "truePositive": 1,
         "falsePositive": 0,
         "falseNegative": 0,
-        "trueNegative": 19
+        "trueNegative": 17
       },
       {
         "operation": "retain",
-        "truePositive": 4,
+        "truePositive": 3,
         "falsePositive": 0,
         "falseNegative": 0,
-        "trueNegative": 16
+        "trueNegative": 15
       }
     ],
     "mismatchCount": 0,
@@ -103,20 +101,6 @@
         "requestedOperation": "improve",
         "groundTruthOperation": "improve",
         "predictedOperation": "improve"
-      },
-      {
-        "caseId": "loop-architecture-component-improve-positive",
-        "componentClass": "loop_architecture_component",
-        "requestedOperation": "improve",
-        "groundTruthOperation": "improve",
-        "predictedOperation": "improve"
-      },
-      {
-        "caseId": "loop-architecture-composition-retain-positive",
-        "componentClass": "loop_architecture_composition",
-        "requestedOperation": "retain",
-        "groundTruthOperation": "retain",
-        "predictedOperation": "retain"
       },
       {
         "caseId": "agent-profile-merge-positive",

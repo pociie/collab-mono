@@ -6,37 +6,34 @@ This report-only projection classifies stable reusable responsibilities. It gran
 
 ## Snapshot
 
-- Source digest: `96874e9245cf448136b4855af5e3cfbe6f19d322eb5c551b168dfbb8a4622ee3`
-- Source members: 2665
-- Stable units: 398
-- Classified members: 2531
-- Unresolved members: 134
+- Source digest: `34490046ba916312d629022c9956d007bf1748a0e6e16ae3c23867d1043bac82`
+- Source members: 2395
+- Stable units: 331
+- Classified members: 1910
+- Unresolved members: 485
 
 ## Base Responsibility Classes
 
-| Class                           | Units |
-| ------------------------------- | ----: |
-| `agent_architecture`            |    13 |
-| `agent_profile`                 |   102 |
-| `agent_swarm`                   |     7 |
-| `contract_checker`              |     5 |
-| `dynamic_blueprint`             |     3 |
-| `gate`                          |    22 |
-| `hook`                          |     8 |
-| `knowledge_reference`           |    91 |
-| `loop`                          |    49 |
-| `loop_architecture_component`   |    12 |
-| `loop_architecture_composition` |     1 |
-| `plugin`                        |     6 |
-| `skill`                         |    68 |
-| `workflow`                      |    11 |
+| Class                 | Units |
+| --------------------- | ----: |
+| `agent_architecture`  |    13 |
+| `agent_profile`       |    79 |
+| `agent_swarm`         |     4 |
+| `contract_checker`    |     6 |
+| `dynamic_blueprint`   |     3 |
+| `gate`                |    20 |
+| `hook`                |     8 |
+| `knowledge_reference` |    86 |
+| `loop`                |    42 |
+| `plugin`              |     1 |
+| `skill`               |    61 |
+| `workflow`            |     8 |
 
 ## Scope Evidence
 
 | Scope        | Units |
 | ------------ | ----: |
-| `framework`  |    13 |
-| `unresolved` |   385 |
+| `unresolved` |   331 |
 
 `unresolved` is deliberate: path location alone is not team or personal scope evidence.
 
@@ -134,6 +131,235 @@ This report-only projection classifies stable reusable responsibilities. It gran
 - `artifacts/knowledge/governance/vocabularies/engineering-bounded-context-map.json`
 - `artifacts/knowledge/governance/vocabularies/engineering-ubiquitous-language-vocabulary.json`
 - `artifacts/loop-architecture/components/README.md`
+- `artifacts/loop-architecture/components/adaptive-execution-control/README.md`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/algorithm.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/evaluation/cases.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/evaluation/rubric.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/implementation.py`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/algorithm.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/evaluation/cases.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/implementation.py`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/algorithm.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/evaluation/cases.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/evaluation/rubric.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/implementation.py`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/algorithm.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/evaluation/cases.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/implementation.py`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/algorithm.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/evaluation/cases.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/implementation.py`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/algorithm.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/evaluation/cases.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/evaluation/rubric.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/implementation.py`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/algorithm.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/evaluation/cases.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/implementation.py`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/topology-transition-and-work-reallocation/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/algorithm.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/evaluation/cases.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/evaluation/rubric.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/implementation.py`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/adaptive-execution-control/compliance/requirements.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/component.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/research/artifact-rsi-automation-admission.research.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/research/execution-shape-transition.research.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/research/hold-resolution-routing.research.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/research/item-scoped-structure-intervention.research.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/research/material-change-reassessment.research.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/research/propagation-continuation-resolution.research.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/research/topology-transition-and-work-reallocation.research.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/research/work-change-propagation-resolution.research.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/README.md`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/algorithm.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/evaluation/cases.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/implementation.py`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/algorithm.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/evaluation/cases.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/implementation.py`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/algorithm.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/evaluation/cases.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/implementation.py`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/algorithm.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/evaluation/cases.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/implementation.py`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/algorithm.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/evaluation/cases.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/implementation.py`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/algorithm.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/evaluation/cases.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/implementation.py`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/communication-projection-contract.md`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/compliance/requirements.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/component.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/patterns/README.md`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/patterns/adaptive-supervision/coordination-policy.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/patterns/bounded-revision/coordination-policy.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/patterns/capability-route-selection/coordination-policy.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/patterns/hierarchical-synthesis/coordination-policy.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/patterns/independent-fan-in/coordination-policy.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/research/coordination-closure.research.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/research/coordination-plan-resolution.research.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/research/human-communication-evidence.md`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/research/human-communication-projection.research.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/research/role-context-projection.research.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/research/swarm-agreement-resolution.research.json`
+- `artifacts/loop-architecture/components/agent-architecture-coordination/research/swarm-operation-evidence-resolution.research.json`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/README.md`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/algorithm.json`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/evaluation/cases.json`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/implementation.py`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/execution-combination-space-materialization/algorithm.json`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/execution-combination-space-materialization/evaluation/cases.json`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/execution-combination-space-materialization/implementation.py`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/execution-combination-space-materialization/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/execution-combination-space-materialization/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/execution-combination-space-materialization/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/reusable-agent-swarm-extraction/algorithm.json`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/reusable-agent-swarm-extraction/evaluation/cases.json`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/reusable-agent-swarm-extraction/implementation.py`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/reusable-agent-swarm-extraction/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/reusable-agent-swarm-extraction/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/reusable-agent-swarm-extraction/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/algorithm.json`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/evaluation/cases.json`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/implementation.py`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/subject-operation-scope-binding/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/compliance/requirements.json`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/component.json`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/research/agent-execution-topology-selection.research.json`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/research/execution-combination-space-materialization.research.json`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/research/reusable-agent-swarm-extraction.research.json`
+- `artifacts/loop-architecture/components/agent-execution-topology-selection/research/subject-operation-scope-binding.research.json`
+- `artifacts/loop-architecture/components/agentic-architecture/README.md`
+- `artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/algorithm.json`
+- `artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/evaluation/cases.json`
+- `artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/implementation.py`
+- `artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/agentic-architecture/compliance/requirements.json`
+- `artifacts/loop-architecture/components/agentic-architecture/component.json`
+- `artifacts/loop-architecture/components/agentic-architecture/examples/plan-bound-pattern-qualification.example.json`
+- `artifacts/loop-architecture/components/agentic-architecture/patterns/README.md`
+- `artifacts/loop-architecture/components/agentic-architecture/patterns/expert-pool/workflow-pattern.json`
+- `artifacts/loop-architecture/components/agentic-architecture/patterns/fan-out-fan-in/workflow-pattern.json`
+- `artifacts/loop-architecture/components/agentic-architecture/patterns/generator-validator/workflow-pattern.json`
+- `artifacts/loop-architecture/components/agentic-architecture/patterns/hierarchical-delegation/workflow-pattern.json`
+- `artifacts/loop-architecture/components/agentic-architecture/patterns/pipeline/workflow-pattern.json`
+- `artifacts/loop-architecture/components/agentic-architecture/patterns/supervisor/workflow-pattern.json`
+- `artifacts/loop-architecture/components/agentic-architecture/research/workflow-pattern-qualification.research.json`
+- `artifacts/loop-architecture/components/artifact-reuse-resolution/README.md`
+- `artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/algorithm.json`
+- `artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/evaluation/cases.json`
+- `artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/implementation.py`
+- `artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/algorithm.json`
+- `artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/evaluation/cases.json`
+- `artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/implementation.py`
+- `artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/dynamic-artifact-composition-resolution/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/artifact-reuse-resolution/compliance/requirements.json`
+- `artifacts/loop-architecture/components/artifact-reuse-resolution/component.json`
+- `artifacts/loop-architecture/components/artifact-reuse-resolution/research/artifact-reuse-resolution.research.json`
+- `artifacts/loop-architecture/components/artifact-reuse-resolution/research/dynamic-artifact-composition-resolution.research.json`
+- `artifacts/loop-architecture/components/execution-plan-admission/README.md`
+- `artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/algorithm.json`
+- `artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/evaluation/cases.json`
+- `artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/implementation.py`
+- `artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/execution-plan-admission/compliance/requirements.json`
+- `artifacts/loop-architecture/components/execution-plan-admission/component.json`
+- `artifacts/loop-architecture/components/execution-plan-admission/research/execution-plan-admission-resolution.research.json`
+- `artifacts/loop-architecture/components/execution-routing/README.md`
+- `artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/algorithm.json`
+- `artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/evaluation/cases.json`
+- `artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/implementation.py`
+- `artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/algorithm.json`
+- `artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/evaluation/cases.json`
+- `artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/implementation.py`
+- `artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/execution-routing/compliance/requirements.json`
+- `artifacts/loop-architecture/components/execution-routing/component.json`
+- `artifacts/loop-architecture/components/execution-routing/patterns/README.md`
+- `artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode-operation.policy.json`
+- `artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode.policy.json`
+- `artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json`
+- `artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/routing-policy.json`
+- `artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/scripts/check_ai_execution_routing_policy.py`
+- `artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/scripts/test_check_ai_execution_routing_policy.py`
+- `artifacts/loop-architecture/components/execution-routing/policies/model-cost-routing-governance.md`
+- `artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md`
+- `artifacts/loop-architecture/components/execution-routing/research/compound-instruction-mode-journey.research.json`
+- `artifacts/loop-architecture/components/execution-routing/research/six-mode-route-resolution.research.json`
+- `artifacts/loop-architecture/components/execution-topology-requirement/README.md`
+- `artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/algorithm.json`
+- `artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/evaluation/cases.json`
+- `artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/implementation.py`
+- `artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/execution-topology-requirement/compliance/requirements.json`
+- `artifacts/loop-architecture/components/execution-topology-requirement/component.json`
+- `artifacts/loop-architecture/components/execution-topology-requirement/research/execution-topology-requirement-resolution.research.json`
 - `artifacts/loop-architecture/components/harness-engineering/harness-engineering-governance-structure.md`
 - `artifacts/loop-architecture/components/harness-engineering/references/harness-pre-post-hook-contract.md`
 - `artifacts/loop-architecture/components/harness-engineering/schemas/harness-hook-set.schema.json`
@@ -149,6 +375,16 @@ This report-only projection classifies stable reusable responsibilities. It gran
 - `artifacts/loop-architecture/components/harness-engineering/scripts/test_harness_next_action_report.py`
 - `artifacts/loop-architecture/components/harness-engineering/scripts/test_harness_priority_gate_policy.py`
 - `artifacts/loop-architecture/components/harness-engineering/scripts/test_harness_promotion_evidence_intake.py`
+- `artifacts/loop-architecture/components/mode-reasoning-control/README.md`
+- `artifacts/loop-architecture/components/mode-reasoning-control/algorithms/mode-reasoning-control-resolution/algorithm.json`
+- `artifacts/loop-architecture/components/mode-reasoning-control/algorithms/mode-reasoning-control-resolution/evaluation/cases.json`
+- `artifacts/loop-architecture/components/mode-reasoning-control/algorithms/mode-reasoning-control-resolution/implementation.py`
+- `artifacts/loop-architecture/components/mode-reasoning-control/algorithms/mode-reasoning-control-resolution/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/mode-reasoning-control/algorithms/mode-reasoning-control-resolution/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/mode-reasoning-control/algorithms/mode-reasoning-control-resolution/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/mode-reasoning-control/compliance/requirements.json`
+- `artifacts/loop-architecture/components/mode-reasoning-control/component.json`
+- `artifacts/loop-architecture/components/mode-reasoning-control/research/mode-reasoning-control-resolution.research.json`
 - `artifacts/loop-architecture/components/spec/README.md`
 - `artifacts/loop-architecture/components/spec/algorithms/README.md`
 - `artifacts/loop-architecture/components/spec/algorithms/schemas/component-algorithm-research.schema.json`
@@ -165,7 +401,120 @@ This report-only projection classifies stable reusable responsibilities. It gran
 - `artifacts/loop-architecture/components/spec/scripts/test_loop_architecture_components.cjs`
 - `artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py`
 - `artifacts/loop-architecture/components/spec/tools/test_component_algorithm_units.py`
+- `artifacts/loop-architecture/components/work-pattern-context-resolution/README.md`
+- `artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/algorithm.json`
+- `artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/evaluation/cases.json`
+- `artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/implementation.py`
+- `artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/algorithm.json`
+- `artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/evaluation/cases.json`
+- `artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/implementation.py`
+- `artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/work-pattern-context-resolution/compliance/requirements.json`
+- `artifacts/loop-architecture/components/work-pattern-context-resolution/component.json`
+- `artifacts/loop-architecture/components/work-pattern-context-resolution/research/phase-domain-expertise-resolution.research.json`
+- `artifacts/loop-architecture/components/work-pattern-context-resolution/research/work-pattern-context-projection.research.json`
+- `artifacts/loop-architecture/components/work-pattern-context-resolution/rubrics/domain-work-pattern/rubric.json`
+- `artifacts/loop-architecture/components/work-pattern-context-resolution/rubrics/plan-bound-domain-swarm/rubric.json`
+- `artifacts/loop-architecture/components/work-pattern-context-resolution/schemas/in-execution-pattern-observation.schema.json`
+- `artifacts/loop-architecture/components/work-pattern-context-resolution/schemas/post-outcome-pattern-observation.schema.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/README.md`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/atomic-lane-claim-admission/algorithm.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/atomic-lane-claim-admission/evaluation/cases.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/atomic-lane-claim-admission/implementation.py`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/atomic-lane-claim-admission/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/atomic-lane-claim-admission/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/atomic-lane-claim-admission/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/algorithm.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/evaluation/cases.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/implementation.py`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/algorithm.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/evaluation/cases.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/implementation.py`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/lane-settlement-normalization/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/algorithm.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/evaluation/cases.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/implementation.py`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/persistent-work-queue-frontier/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/algorithm.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/evaluation/cases.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/implementation.py`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/algorithms/population-settlement-accounting/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/work-queue-coordination/compliance/requirements.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/component.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/research/atomic-lane-claim-admission.research.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/research/framework-source-revision-admission.research.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/research/lane-settlement-normalization.research.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/research/persistent-work-queue-frontier.research.json`
+- `artifacts/loop-architecture/components/work-queue-coordination/research/population-settlement-accounting.research.json`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/README.md`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/execution-structure-admission/algorithm.json`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/execution-structure-admission/evaluation/cases.json`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/execution-structure-admission/implementation.py`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/execution-structure-admission/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/execution-structure-admission/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/execution-structure-admission/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/external-execution-lifecycle-resolution/algorithm.json`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/external-execution-lifecycle-resolution/evaluation/cases.json`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/external-execution-lifecycle-resolution/implementation.py`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/external-execution-lifecycle-resolution/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/external-execution-lifecycle-resolution/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/external-execution-lifecycle-resolution/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/phase-completion-contract-projection/algorithm.json`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/phase-completion-contract-projection/evaluation/cases.json`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/phase-completion-contract-projection/implementation.py`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/phase-completion-contract-projection/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/phase-completion-contract-projection/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/phase-completion-contract-projection/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/workflow-frontier-resolution/algorithm.json`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/workflow-frontier-resolution/evaluation/cases.json`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/workflow-frontier-resolution/implementation.py`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/workflow-frontier-resolution/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/workflow-frontier-resolution/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/algorithms/workflow-frontier-resolution/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/compliance/requirements.json`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/component.json`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/research/execution-structure-admission.research.json`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/research/external-execution-lifecycle-resolution.research.json`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/research/phase-completion-contract-projection.research.json`
+- `artifacts/loop-architecture/components/workflow-execution-coordination/research/workflow-frontier-resolution.research.json`
 - `artifacts/loop-architecture/compositions/README.md`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/README.md`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/multi-agent-candidate-coverage.v1.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/multi-agent-prompting-evaluation-suite.v1.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/multi-agent-prompting-evaluation.test.cjs`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/prompt-authoring-evaluation-suite.v1.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/prompt-authoring-evaluation.test.cjs`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/examples/artifact-candidate-projection.v2.example.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/examples/plan-bound-loop-and-swarm-instruction-contracts.example.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/examples/prompt-work-request.v2.bounded-loop.example.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/examples/prompt-work-request.v2.example.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/examples/prompt-work-request.v2.minimal.example.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/artifact-candidate-projection.schema.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/artifact-candidate-projection.v2.schema.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/multi-agent-candidate-coverage.v1.schema.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/multi-agent-prompting-evaluation-suite.v1.schema.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/prompt-authoring-evaluation-suite.v1.schema.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/prompt-work-request.schema.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/prompt-work-request.v2.schema.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/scripts/check_input_contract_examples.cjs`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/scripts/check_multi_agent_candidate_coverage.py`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/scripts/test_check_multi_agent_candidate_coverage.py`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/scripts/test_research_topology_operability.py`
 - `artifacts/loop-architecture/compositions/spec/README.md`
 - `artifacts/loop-architecture/compositions/spec/schemas/loop-architecture-composition.schema.json`
 - `artifacts/loop-architecture/compositions/spec/scripts/check_loop_architecture_compositions.cjs`
@@ -174,7 +523,6 @@ This report-only projection classifies stable reusable responsibilities. It gran
 - `artifacts/loop-architecture/spec/runtime-artifact-governance.md`
 - `artifacts/loop-architecture/spec/workflow-loop-agent-responsibility-governance.md`
 - `artifacts/plugins/README.md`
-- `artifacts/plugins/codex-consumer-compatibility.md`
 - `artifacts/workflows/README.md`
 
 ## Machine-Readable Owner
