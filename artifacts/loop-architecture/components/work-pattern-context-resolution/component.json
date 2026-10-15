@@ -32,6 +32,22 @@
         "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/schemas/output.schema.json"
       ],
       "artifactKinds": []
+    },
+    {
+      "id": "plan-admission-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "phase-domain-expertise-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
     }
   ],
   "outputPorts": [
@@ -56,6 +72,14 @@
       "valueKind": "evidence",
       "contractRefs": [
         "artifacts/loop-architecture/components/work-pattern-context-resolution/schemas/post-outcome-pattern-observation.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "phase-domain-expertise-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/schemas/output.schema.json"
       ],
       "artifactKinds": []
     }
@@ -95,6 +119,32 @@
       "cardinality": "one",
       "defaultArtifactRefs": [
         "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "phase-domain-expertise-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "plan-bound-domain-swarm-rubric",
+      "role": "decision_rubric",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/rubrics/"
+      ],
+      "expectedKinds": ["workset-domain-work-pattern-rubric/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/rubrics/plan-bound-domain-swarm/rubric.json"
       ],
       "unavailableDisposition": "hold"
     }

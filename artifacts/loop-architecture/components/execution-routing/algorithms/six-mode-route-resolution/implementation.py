@@ -50,6 +50,43 @@ OPERATION_FAMILIES = {
     "session_operation",
 }
 
+OUTPUT_CONTENT_CLASSES = {
+    "none",
+    "sanitized",
+    "personal_data",
+    "secret",
+    "runtime_private",
+    "unknown",
+}
+OUTPUT_PURPOSES = {
+    "none",
+    "user_deliverable",
+    "temporary_working_file",
+    "runtime_state",
+    "execution_evidence",
+    "reusable_source",
+    "external_delivery",
+    "unknown",
+}
+OUTPUT_RETENTION_CLASSES = {
+    "none",
+    "temporary",
+    "runtime_private",
+    "sanitized_immutable",
+    "versioned_source",
+    "external_delivery",
+    "unknown",
+}
+OUTPUT_TARGET_ROOTS = {
+    "none",
+    "collab_runtime",
+    "collab_memory",
+    "collab_artifacts",
+    "artifacts_source",
+    "external_delivery",
+    "unknown",
+}
+
 PURPOSE_OPERATION_FAMILY = {
     "explain": "direct_response",
     "research": "information_acquisition",
@@ -177,6 +214,201 @@ def _phase_completion_contract(value):
             "facts.phaseCompletionContract.checkpointPolicyRef",
         ),
     }
+
+
+def _relative_output_path(value):
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value:
+        raise ValueError(
+            "facts.outputDisposition.targetPath must be null or a repository-relative path"
+        )
+    return value
+
+
+def _output_disposition(value):
+    if value is None:
+        return None
+    value = _mapping(value, "facts.outputDisposition")
+    fields = {
+        "contentClass",
+        "purpose",
+        "retentionClass",
+        "targetRoot",
+        "targetPath",
+    }
+    missing = sorted(fields - set(value))
+    extra = sorted(set(value) - fields)
+    if missing:
+        raise ValueError(
+            "facts.outputDisposition missing required keys: " + ",".join(missing)
+        )
+    if extra:
+        raise ValueError(
+            "facts.outputDisposition has unknown keys: " + ",".join(extra)
+        )
+    return {
+        "contentClass": _enum(
+            value["contentClass"],
+            OUTPUT_CONTENT_CLASSES,
+            "facts.outputDisposition.contentClass",
+        ),
+        "purpose": _enum(
+            value["purpose"], OUTPUT_PURPOSES, "facts.outputDisposition.purpose"
+        ),
+        "retentionClass": _enum(
+            value["retentionClass"],
+            OUTPUT_RETENTION_CLASSES,
+            "facts.outputDisposition.retentionClass",
+        ),
+        "targetRoot": _enum(
+            value["targetRoot"],
+            OUTPUT_TARGET_ROOTS,
+            "facts.outputDisposition.targetRoot",
+        ),
+        "targetPath": _relative_output_path(value["targetPath"]),
+    }
+
+
+def _is_scoped_run_path(path, root, leaf=None):
+    if path is None:
+        return False
+    parts = path.split("/")
+    root_parts = root.split("/")
+    if parts[: len(root_parts)] != root_parts:
+        return False
+    offset = len(root_parts)
+    if len(parts) < offset + 3:
+        return False
+    if leaf is None:
+        return True
+    return len(parts) >= offset + 4 and parts[offset + 2] == leaf
+
+
+def _is_repository_relative_path(path):
+    if path is None:
+        return True
+    parts = path.split("/")
+    return not (
+        path.startswith(("/", "~"))
+        or "\\" in path
+        or (len(path) >= 2 and path[1] == ":")
+        or any(part in {"", ".", ".."} for part in parts)
+    )
+
+
+def _assess_output_disposition(facts, missing, conflicts, blockers):
+    disposition = facts.get("outputDisposition")
+    materialization_required = (
+        facts["outputShape"] == "artifact" and facts["mutationRequired"]
+    )
+    if disposition is None:
+        if materialization_required:
+            missing.add("output_disposition")
+            blockers.append("privacy_or_security_boundary_unresolved")
+        return
+
+    if any(
+        disposition[field] == "unknown"
+        for field in ("contentClass", "purpose", "retentionClass", "targetRoot")
+    ):
+        missing.add("output_disposition")
+        blockers.append("privacy_or_security_boundary_unresolved")
+        return
+
+    content_class = disposition["contentClass"]
+    purpose = disposition["purpose"]
+    retention = disposition["retentionClass"]
+    target_root = disposition["targetRoot"]
+    target_path = disposition["targetPath"]
+
+    if target_path == ".collab.artifact" or (
+        isinstance(target_path, str) and target_path.startswith(".collab.artifact/")
+    ):
+        conflicts.add("output_disposition.target_path")
+        blockers.append("retired_artifact_root_forbidden")
+        return
+
+    if not _is_repository_relative_path(target_path):
+        conflicts.add("output_disposition.target_path")
+        blockers.append("privacy_or_security_boundary_unresolved")
+        return
+
+    runtime_leaf = {
+        "user_deliverable": "deliverables",
+        "temporary_working_file": "tmp",
+    }.get(purpose)
+    if target_root == "none":
+        target_matches_path = target_path is None
+    elif target_root == "collab_runtime":
+        target_matches_path = runtime_leaf is not None and _is_scoped_run_path(
+            target_path, ".collab/runtime", runtime_leaf
+        )
+    elif target_root == "collab_memory":
+        target_matches_path = isinstance(target_path, str) and target_path.startswith(
+            ".collab/memory/"
+        )
+    elif target_root == "collab_artifacts":
+        target_matches_path = _is_scoped_run_path(target_path, ".collab/artifacts")
+    elif target_root == "artifacts_source":
+        target_matches_path = isinstance(target_path, str) and target_path.startswith(
+            "artifacts/"
+        )
+    else:
+        target_matches_path = target_path is None
+
+    materialized_content_classes = {
+        "sanitized",
+        "personal_data",
+        "secret",
+        "runtime_private",
+    }
+    allowed_placement = (
+        (content_class, purpose, retention, target_root)
+        == ("none", "none", "none", "none")
+        or (
+            content_class in materialized_content_classes
+            and purpose == "user_deliverable"
+            and retention == "runtime_private"
+            and target_root == "collab_runtime"
+        )
+        or (
+            content_class in materialized_content_classes
+            and purpose == "temporary_working_file"
+            and retention == "temporary"
+            and target_root == "collab_runtime"
+        )
+        or (
+            content_class in materialized_content_classes
+            and purpose == "runtime_state"
+            and retention == "runtime_private"
+            and target_root == "collab_memory"
+        )
+        or (
+            content_class == "sanitized"
+            and purpose == "execution_evidence"
+            and retention == "sanitized_immutable"
+            and target_root == "collab_artifacts"
+        )
+        or (
+            content_class == "sanitized"
+            and purpose == "reusable_source"
+            and retention == "versioned_source"
+            and target_root == "artifacts_source"
+        )
+        or (
+            content_class in materialized_content_classes
+            and purpose == "external_delivery"
+            and retention == "external_delivery"
+            and target_root == "external_delivery"
+        )
+    )
+    if not target_matches_path:
+        conflicts.add("output_disposition.target_path")
+        blockers.append("privacy_or_security_boundary_unresolved")
+    if not allowed_placement:
+        conflicts.add("output_disposition")
+        blockers.append("privacy_or_security_boundary_unresolved")
 
 
 def _continuity(payload, execution_surface):
@@ -474,6 +706,9 @@ def resolve(payload):
     facts["phaseCompletionContract"] = _phase_completion_contract(
         facts.get("phaseCompletionContract")
     )
+    facts["outputDisposition"] = _output_disposition(
+        facts.get("outputDisposition")
+    )
     execution_surface = _enum(
         facts.get("executionSurface", "local_coordinator_only"), EXECUTION_SURFACES, "facts.executionSurface"
     )
@@ -481,6 +716,8 @@ def resolve(payload):
     missing = set(_string_list(payload.get("missingFacts", []), "missingFacts"))
     conflicts = set(_string_list(payload.get("conflictingFacts", []), "conflictingFacts"))
     blockers = []
+
+    _assess_output_disposition(facts, missing, conflicts, blockers)
 
     # A multi-phase one-owner request cannot be admitted as a Loop merely
     # because its temporal label says multi_phase.  When boundedIteration is

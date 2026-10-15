@@ -9,6 +9,9 @@ the accepted predecessor. For a propagated work change, first understand the
 changed work against the current work-item state, derive evidence-bound
 dispositions and affected Components, and only then derive any required
 structure view and portable runtime operation.
+After settled outcomes, it may also admit finite Artifact RSI candidate work
+and, under exact standing authority, emit one provider-neutral source-
+promotion operation candidate. It still does not perform the source effect.
 
 ## Owned Capability
 
@@ -24,6 +27,11 @@ structure view and portable runtime operation.
   change-scenario, provenance, semantic handoff, and propagation evidence;
 - `research/propagation-continuation-resolution.research.json`: continuation
   identity, replay safety, retry budget, and fast-failure evidence;
+- `research/hold-resolution-routing.research.json`: coverage-gap ownership,
+  HITL eligibility, native-owner resume, and post-settlement RSI evidence;
+- `research/artifact-rsi-automation-admission.research.json`: bounded
+  candidate automation, lifecycle promotion, source-effect reconciliation,
+  and promoted-outcome feedback evidence;
 - `algorithms/material-change-reassessment/`: pure Python comparator and local
   verification surface;
 - `algorithms/execution-shape-transition/`: six-mode plus no-topology,
@@ -43,6 +51,78 @@ structure view and portable runtime operation.
 - `algorithms/propagation-continuation-resolution/`: deterministic receiver-
   alignment, algorithm/input-closure, bounded retry, refresh, fallback,
   effect-reconciliation, fast-failure, and receipt-reentry resolution.
+- `algorithms/hold-resolution-routing/`: deterministic separation of local
+  discovery, external evidence, bounded Human Decision, task-local support,
+  native-owner reassessment, and post-settlement Artifact RSI observation.
+- `algorithms/artifact-rsi-automation-admission/`: deterministic admission of
+  finite candidate generation and validation plus conditionally automatic
+  source-promotion invocation through a separate effect owner.
+
+## Coverage Gap, Hold, HITL, And RSI
+
+These terms are related but are not aliases:
+
+- a **coverage gap** is evidence that a required fact, responsibility,
+  capability, owner, candidate, or accepted-outcome join is absent or
+  conflicting;
+- a **hold** is the exact source decision's control state for one revision and
+  fingerprint;
+- **HITL** is eligible only when the unresolved information is user-owned and
+  cannot be recovered from local, runtime, external, safety, or authority
+  owners;
+- **RSI** is a later Artifact evaluation boundary after the originating work
+  has settled and an accepted-outcome disposition is explicitly joined.
+
+The hold-resolution request therefore carries the source decision digest, gap
+fingerprint, owner and discoverability, material impact, prior question
+fingerprint, optional Human Decision receipt, earliest affected Component,
+settlement/outcome state, and privacy declaration. The Rubric evaluates these
+in mandatory stages. A lower human burden or attractive reusable candidate
+cannot compensate for a missing owner, unsafe effect, stale receipt, or absent
+settlement join.
+
+For an eligible Human Decision, the output is only a request candidate for the
+`loop_architecture_hold_resolution` consumer. It includes source-access,
+limitation, and verification references so the person can understand the
+decision boundary. Raw question and answer bodies remain runtime-private. A
+resolved receipt still leaves the hold in place and directs fresh assessment
+to `resumeComponentId`; only that native owner may emit a successor decision.
+
+When the same gap is observed after settlement, the output may carry a
+sanitized RSI observation. `create` requires representative recurrence; every
+observation sets `automaticPromotion` to false. A one-off successful workaround
+remains task-local.
+
+## Automatic RSI And Source Promotion
+
+The hold resolver deliberately emits every RSI observation with
+`automaticPromotion: false`. That field means the observation itself cannot
+write or promote anything. A separate `artifact-rsi-automation-admission`
+request selects one of three explicit modes:
+
+- `observe_only` records no automation action;
+- `candidate_and_validation` may generate an immutable sandbox candidate,
+  run deterministic and independent validation, and request a distinct
+  decision, owner acceptance, and lifecycle transition, but stops before a
+  source write;
+- `promotion_under_standing_authority` may additionally mark one exact
+  provider-neutral source-promotion operation as automatically invocable.
+
+The third mode is not a shortcut around ownership. It requires a finite cycle
+budget, allowed operation and target roots, six distinct author/validator/
+decision/acceptance/effect roles, exact baseline and candidate digests,
+consumer closure, migration and rollback plans, a recommendation, owner
+acceptance, a separate lifecycle transition, current standing authorization
+covering every target, worktree settlement, exact source pre-read, and an
+effect capability. Missing or stale evidence remains held.
+
+The action candidate carries the authorization, acceptance, transition,
+pre-read, validation, and settlement references that an effect owner must
+consume. Application is not completion: exact candidate read-back,
+post-effect validation, and settlement are required before a promoted outcome
+can seed another RSI cycle. An unknown or partial effect is reconciled without
+automatic replay, and an unchanged fingerprint or exhausted cycle budget
+stops the loop.
 
 ## Work Change Propagation
 
@@ -115,7 +195,9 @@ improvement.
 
 Transition execution, assignment release or dispatch, prior-revision mutation,
 automatic retry execution, authority, acceptance, provider observation, or
-runtime state storage. This Component also does not send messages, wake a
+runtime state storage. It does not issue standing authorization or directly
+write, promote, publish, integrate, or roll back reusable source. This
+Component also does not send messages, wake a
 worker, create a coordination topology, or interpret transport delivery as
 work acceptance. The runtime owner must execute a reported retry or
 run-private amendment, settle or explicitly retain the predecessor, activate

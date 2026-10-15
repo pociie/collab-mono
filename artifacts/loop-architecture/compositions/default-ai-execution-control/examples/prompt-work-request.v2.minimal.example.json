@@ -1,0 +1,90 @@
+{
+  "kind": "prompt-work-request/v2",
+  "requestRevision": "request:prompt-authoring-minimal/v1",
+  "promptRef": "prompt:runtime-only/prompt-authoring-minimal",
+  "objectiveRevision": "objective:prompt-authoring-minimal/v1",
+  "engineeringContext": {
+    "engineeringObjective": {
+      "objectiveRef": "objective:prompt-authoring-minimal",
+      "objectiveRevision": "objective:prompt-authoring-minimal/v1",
+      "problemRef": "problem:baseline-example-is-not-obvious",
+      "expectedOutcomeRefs": ["outcome:smallest-complete-v2-example"]
+    },
+    "beneficiaries": [
+      {
+        "beneficiaryRef": "beneficiary:prompt-author",
+        "intendedBenefitRef": "benefit:copy-the-smallest-complete-shape",
+        "interestRefs": ["interest:unambiguous-required-fields"]
+      }
+    ],
+    "qualityScenarios": [
+      {
+        "scenarioRef": "scenario:minimal-v2-example-validates",
+        "qualityAttributeRef": "quality:contract-completeness",
+        "sourceRef": "source:prompt-author",
+        "stimulusRef": "stimulus:inspect-baseline-example",
+        "artifactRef": "artifact:prompt-work-request-v2-example",
+        "environmentRef": "environment:source-validation",
+        "responseRef": "response:expose-one-complete-bounded-request",
+        "responseMeasureRef": "measure:zero-schema-or-semantic-findings",
+        "validationRef": "validation:input-contract-example-checker"
+      }
+    ],
+    "constraints": {
+      "projectBoundaryRefs": ["project:collab-mono"],
+      "moduleBoundaryRefs": ["module:loop-architecture-composition"],
+      "tradeoffRefs": [],
+      "nonGoalRefs": ["non-goal:runtime-adapter-change"],
+      "riskRefs": [],
+      "compatibilityRefs": []
+    },
+    "environmentSnapshot": {
+      "snapshotRef": "environment-snapshot:prompt-authoring-minimal",
+      "snapshotRevision": "environment-snapshot:prompt-authoring-minimal/v1",
+      "snapshotDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "observedAt": "2026-10-15T00:00:00Z",
+      "freshness": {
+        "state": "current",
+        "invalidationConditionRefs": ["invalidate:prompt-work-request-v2-schema-change"]
+      },
+      "workspaceRef": "workspace:bound-source-revision",
+      "moduleBoundaryMapRef": "config/project-structure/module-boundary-map.mjs",
+      "runtimePostureRef": "runtime-posture:report-only",
+      "capabilityRefs": ["capability:json-schema-validation"],
+      "permissionRefs": ["permission:bounded-source-write"],
+      "sandboxRef": "sandbox:repository-worktree",
+      "dataConstraintRefs": ["constraint:prompt-body-runtime-only"]
+    },
+    "acceptanceEvidence": {
+      "acceptanceCriteriaRefs": ["acceptance:smallest-complete-example"],
+      "validationObligationRefs": ["validation:json-schema-and-semantic-check"],
+      "requiredEvidenceRefs": ["evidence:input-contract-checker-receipt"],
+      "acceptanceOwnerRef": "owner:default-ai-execution-control-composition",
+      "decisionAuthorityRef": "authority:separate-acceptance-owner",
+      "rollbackRefs": []
+    }
+  },
+  "functionalConcerns": [
+    {
+      "id": "concern:baseline-v2-example",
+      "purpose": "Expose the smallest complete reference-only prompt work request.",
+      "acceptedArtifactKinds": ["documentation", "evaluation_fixture"],
+      "requiredCapabilityIds": ["capability:json-schema-validation"]
+    }
+  ],
+  "artifactReuse": {
+    "preferReuse": true,
+    "allowConstruction": false,
+    "allowedFallbackKinds": []
+  },
+  "agentRequirements": {
+    "responsibilityClasses": ["responsibility:composition-contract-maintainer"],
+    "observedSignals": ["signal:single-bounded-change"],
+    "constraints": ["constraint:one-owner"]
+  },
+  "routingFactsRef": "routing-facts:single-bounded-source-change/v1",
+  "privacy": {
+    "promptRetention": "runtime_only",
+    "promptBodyStored": false
+  }
+}

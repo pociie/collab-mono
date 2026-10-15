@@ -79,6 +79,7 @@
       }
     },
     "routingFactsRef": { "$ref": "#/$defs/ref" },
+    "outputDisposition": { "$ref": "#/$defs/outputDisposition" },
     "privacy": {
       "type": "object",
       "additionalProperties": false,
@@ -103,6 +104,67 @@
       "items": { "$ref": "#/$defs/ref" }
     },
     "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "outputDisposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contentClass",
+        "purpose",
+        "retentionClass",
+        "targetRoot",
+        "targetPath"
+      ],
+      "properties": {
+        "contentClass": {
+          "enum": [
+            "none",
+            "sanitized",
+            "personal_data",
+            "secret",
+            "runtime_private",
+            "unknown"
+          ]
+        },
+        "purpose": {
+          "enum": [
+            "none",
+            "user_deliverable",
+            "temporary_working_file",
+            "runtime_state",
+            "execution_evidence",
+            "reusable_source",
+            "external_delivery",
+            "unknown"
+          ]
+        },
+        "retentionClass": {
+          "enum": [
+            "none",
+            "temporary",
+            "runtime_private",
+            "sanitized_immutable",
+            "versioned_source",
+            "external_delivery",
+            "unknown"
+          ]
+        },
+        "targetRoot": {
+          "enum": [
+            "none",
+            "collab_runtime",
+            "collab_memory",
+            "collab_artifacts",
+            "artifacts_source",
+            "external_delivery",
+            "unknown"
+          ]
+        },
+        "targetPath": {
+          "type": ["string", "null"],
+          "description": "Repository-relative local path, or null when targetRoot is none or external_delivery."
+        }
+      }
+    },
     "observedAt": {
       "type": "string",
       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"

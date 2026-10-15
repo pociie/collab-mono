@@ -114,6 +114,15 @@
       "evaluationCaseIds": ["disqualified-hold", "duplicate-pattern-id"]
     },
     {
+      "id": "workflow:bind-work-pattern-context-decision",
+      "statement": "Pattern qualification must consume and preserve the exact revision- and mode-matched Work Pattern Context decision before comparing candidates.",
+      "sourceIds": ["source:workflow:selection-policy", "source:workflow:pattern-contract"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["least-cost-selection-a", "duplicate-pattern-id"]
+    },
+    {
       "id": "workflow:select-least-structural-cost",
       "statement": "Select the least structurally expensive eligible candidate with deterministic order independence.",
       "sourceIds": ["source:workflow:selection-policy", "source:algorithm:evaluation-method"],
@@ -143,6 +152,15 @@
         "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/implementation.py#resolve"
       ],
       "evaluationCaseIds": ["qualified-candidate-binding"]
+    },
+    {
+      "id": "workflow:reject-ambiguous-minimum",
+      "statement": "Hold when multiple eligible Workflow patterns share the minimum structural cost instead of selecting by identifier order.",
+      "sourceIds": ["source:workflow:selection-policy", "source:algorithm:evaluation-method"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["equal-minimum-cost-hold"]
     },
     {
       "id": "workflow:preserve-rejections",

@@ -109,7 +109,11 @@
       "id": "selected-agent-architecture",
       "valueKind": "artifact_ref",
       "contractRefs": ["artifacts/agents/spec/README.md"],
-      "artifactKinds": ["agent-architecture-profile/v1"]
+      "artifactKinds": [
+        "agent-architecture-profile/v1",
+        "agent-architecture-profile/v2",
+        "agent-architecture-profile/v3"
+      ]
     },
     {
       "id": "selected-agent-swarm",
@@ -123,7 +127,11 @@
       "id": "agent-architecture-candidates",
       "role": "agent_architecture",
       "acceptedRoots": ["artifacts/agents/"],
-      "expectedKinds": ["agent-architecture-profile/v1"],
+      "expectedKinds": [
+        "agent-architecture-profile/v1",
+        "agent-architecture-profile/v2",
+        "agent-architecture-profile/v3"
+      ],
       "cardinality": "one_or_more",
       "defaultArtifactRefs": [
         "artifacts/agents/engineering/architectures/bounded-source-change.generator-validator.json",
@@ -132,6 +140,7 @@
         "artifacts/agents/evidence-governance/architectures/subject-topology-operation-observation.generator-validator.json",
         "artifacts/agents/evidence-governance/architectures/engineering-workset-structure-intervention.supervisor.json",
         "artifacts/agents/evidence-governance/architectures/engineering-workset-simulation.pipeline.json",
+        "artifacts/agents/evidence-governance/architectures/persistent-engineering-workset-lanes.hierarchical-delegation.json",
         "artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json",
         "artifacts/agents/research/architectures/component-algorithm-research.pipeline.json"
       ],

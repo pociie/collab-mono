@@ -112,6 +112,15 @@
       "evaluationCaseIds": ["stale-topology-requirement-decision"]
     },
     {
+      "id": "topology:agentic-architecture-decision-integrity",
+      "statement": "Topology selection must consume the exact selected Agentic Architecture decision and preserve its Workflow-pattern and coordination-policy lineage.",
+      "sourceIds": ["source:workflow-pattern-spec", "source:agent-architecture-spec"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/implementation.py"
+      ],
+      "evaluationCaseIds": ["compatible-pair-a", "compatible-pair-b"]
+    },
+    {
       "id": "topology:level-integrity",
       "statement": "The selector must preserve the explicit topology level and must not require or invent an Agent Swarm for Architecture-only execution.",
       "sourceIds": ["source:execution-shape-transition", "source:agent-architecture-spec"],
@@ -167,6 +176,28 @@
         "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/implementation.py"
       ],
       "evaluationCaseIds": ["compatible-pair-a", "compatible-pair-b", "duplicate-architecture-ref"]
+    },
+    {
+      "id": "topology:reject-ambiguous-minimum",
+      "statement": "Selection must hold when more than one eligible topology shares the minimum structural cost rather than using an Artifact reference as a semantic tie break.",
+      "sourceIds": ["source:workflow-pattern-spec", "source:artifact-composition-architecture"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/implementation.py"
+      ],
+      "evaluationCaseIds": ["responsibility-gap-hold"]
+    },
+    {
+      "id": "topology:expose-pattern-binding",
+      "statement": "A selected topology must expose primary or nested Architecture pattern matching and the exact selected Swarm pattern and agreement-policy binding.",
+      "sourceIds": [
+        "source:agent-architecture-spec",
+        "source:agent-swarm-spec",
+        "source:workflow-pattern-spec"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/implementation.py"
+      ],
+      "evaluationCaseIds": ["compatible-pair-a", "compatible-pair-b"]
     },
     {
       "id": "topology:non-authority",

@@ -1,0 +1,67 @@
+{
+  "kind": "loop-architecture-component/v1",
+  "schemaVersion": 1,
+  "id": "loop-architecture-component:execution-plan-admission",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "ownerRef": "owner:loop-architecture-execution-plan-admission",
+  "complianceRef": "artifacts/loop-architecture/components/execution-plan-admission/compliance/requirements.json",
+  "purpose": "Admit plan-bound loop and orchestration scopes only when exact route, plan, phase-entry, and readiness evidence agree.",
+  "inputPorts": [
+    {
+      "id": "route-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "plan-admission-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    }
+  ],
+  "outputPorts": [
+    {
+      "id": "plan-admission-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    }
+  ],
+  "artifactPorts": [
+    {
+      "id": "plan-admission-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/execution-plan-admission/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "plan-admission-validator",
+      "role": "contract_checker",
+      "acceptedRoots": ["artifacts/loop-architecture/components/spec/tools/"],
+      "expectedKinds": ["source"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py"
+      ],
+      "unavailableDisposition": "hold"
+    }
+  ],
+  "failureDisposition": "hold",
+  "runtimeStateStored": false
+}

@@ -9,6 +9,7 @@
     "targetScope",
     "topologyRequirement",
     "topologyRequirementDecision",
+    "agenticArchitectureDecision",
     "workflowPatternId",
     "coordinationPolicyRef",
     "requiredResponsibilityClasses",
@@ -26,6 +27,7 @@
       "enum": ["architecture_only", "architecture_and_swarm"]
     },
     "topologyRequirementDecision": { "$ref": "#/$defs/topologyRequirementDecision" },
+    "agenticArchitectureDecision": { "$ref": "#/$defs/agenticArchitectureDecision" },
     "workflowPatternId": { "type": "string", "minLength": 1 },
     "coordinationPolicyRef": { "type": "string", "minLength": 1 },
     "requiredResponsibilityClasses": {
@@ -129,6 +131,48 @@
         },
         "reasonCodes": { "$ref": "#/$defs/requiredStrings" },
         "blockers": { "type": "array", "maxItems": 0 },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "agenticArchitectureDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "routeRevision",
+        "workPatternContextDecisionSha256",
+        "status",
+        "selectedPatternId",
+        "selectedCoordinationPolicyRef",
+        "selectedEvidenceBasis",
+        "selectedQualificationBindingDigest",
+        "eligiblePatternIds",
+        "rejectedPatterns",
+        "decisionReasonCodes",
+        "tieBreak",
+        "authorityEffect"
+      ],
+      "properties": {
+        "kind": { "const": "agentic-architecture-decision/v1" },
+        "routeRevision": { "type": "string", "minLength": 1 },
+        "workPatternContextDecisionSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "status": { "const": "selected" },
+        "selectedPatternId": { "type": "string", "minLength": 1 },
+        "selectedCoordinationPolicyRef": { "type": "string", "minLength": 1 },
+        "selectedEvidenceBasis": {
+          "enum": ["observed_signals", "qualified_candidate_binding"]
+        },
+        "selectedQualificationBindingDigest": {
+          "type": ["string", "null"],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "eligiblePatternIds": { "$ref": "#/$defs/requiredStrings" },
+        "rejectedPatterns": { "type": "array", "items": { "type": "object" } },
+        "decisionReasonCodes": { "$ref": "#/$defs/requiredStrings" },
+        "tieBreak": { "const": "structural_cost_then_require_context" },
         "authorityEffect": { "const": "none" }
       }
     },

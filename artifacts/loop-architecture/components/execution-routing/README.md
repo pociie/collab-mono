@@ -69,6 +69,13 @@ the content summarizes, joins, merges, or aggregates many records. Likewise,
 `contributionShape` counts material contribution owners, not input files,
 steps, document sections, responsibility classes, or validation activities.
 
+Policy predicates may only use values declared by `routingDimensions` (or the
+two explicitly derived boolean predicates). The policy checker under
+`patterns/six-mode-execution-routing/scripts/` rejects undeclared aliases such
+as a generic `composable_result`; orchestration names the concrete admissible
+output shapes instead. This prevents documentation vocabulary from silently
+making a real route unreachable.
+
 For `nested_segment`, current-request contribution signals are emitted under
 the segment scope and the preserved outer mode carries no reconstructed signal.
 Downstream components must not select an outer topology from segment-only

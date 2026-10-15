@@ -1,0 +1,71 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:execution-plan-admission-resolution",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/execution-plan-admission/component.json",
+  "purpose": "Resolve exact plan and active-phase admission after six-mode routing and before work-pattern or topology selection.",
+  "researchRef": "artifacts/loop-architecture/components/execution-plan-admission/research/execution-plan-admission-resolution.research.json",
+  "requirementRefs": [
+    "plan-admission:mode-boundary",
+    "plan-admission:exact-evidence",
+    "plan-admission:orchestration-obligations",
+    "plan-admission:non-authority"
+  ],
+  "mechanismClass": "deterministic_rule_engine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/schemas/output.schema.json",
+  "invariants": [
+    "routing precedes plan admission",
+    "loop and orchestration require exact selected-plan active-phase entry and readiness evidence",
+    "other modes produce not_required with no plan binding",
+    "stale blocked rescope and unresolved evidence fail closed",
+    "orchestration declares actual Architecture Swarm contribution validation aggregation and settlement evidence as downstream obligations",
+    "admission creates no plan phase worker effect acceptance or settlement authority"
+  ],
+  "decisionSteps": [
+    "validate the exact route revision and primary or segment scope",
+    "derive whether the routed mode requires plan admission",
+    "compare selected plan phase-entry and readiness refs digests revision and mode",
+    "hold on missing stale blocked rescope or unresolved evidence",
+    "emit explicit downstream evidence obligations without claiming operation"
+  ],
+  "failureStates": [
+    "route scope is inconsistent",
+    "required plan binding is missing",
+    "plan or phase evidence is stale",
+    "phase entry is not executable",
+    "readiness is blocked rescope or unresolved"
+  ],
+  "stopConditions": [
+    "one ready not_required or hold decision is emitted",
+    "the normalized input is invalid"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "schema_conformance"
+    ],
+    "minimumCases": 6
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "A native plan owner creates and advances plans; runtime owners separately operate and settle any admitted execution.",
+  "runtimeStateStored": false
+}

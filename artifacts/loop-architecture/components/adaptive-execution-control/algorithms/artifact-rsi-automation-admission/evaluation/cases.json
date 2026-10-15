@@ -1,0 +1,2057 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:adaptive-execution-control",
+  "algorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/algorithm.json",
+  "cases": [
+    {
+      "id": "ineligible-observe",
+      "input": {
+        "kind": "artifact-rsi-automation-admission-request/v1",
+        "requestRevision": "automation-request-1",
+        "rsiObservation": {
+          "observationRef": "observation:supervisor-gap",
+          "observationDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "eligibility": "withheld",
+          "profileRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json#artifact-rsi:agent-swarm/v1",
+          "candidateClass": "agent_swarm",
+          "candidateOperation": "improve",
+          "outcomeRefs": ["outcome:accepted", "settlement:origin"],
+          "metricIds": ["qualified_dispatch_ratio"],
+          "repeatedRepresentativeGap": true,
+          "automaticPromotion": false
+        },
+        "automationPolicy": {
+          "mode": "observe_only",
+          "maxAutomaticCycles": 3,
+          "remainingAutomaticCycles": 3,
+          "allowedCandidateOperations": ["create", "improve"],
+          "targetRoots": ["artifacts/agent-swarms"],
+          "standingAuthorization": {
+            "state": "absent",
+            "ref": null,
+            "digest": null,
+            "scopeRefs": []
+          }
+        },
+        "improvementCycle": {
+          "state": "absent",
+          "cycleRef": null,
+          "cycleDigest": null,
+          "disposition": "none",
+          "candidateFingerprint": null,
+          "baselineArtifacts": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "candidateArtifacts": [],
+          "deterministicValidationRefs": [],
+          "independentValidationRefs": [],
+          "consumerClosureRef": null,
+          "migrationPlanRef": null,
+          "rollbackPlanRef": null,
+          "decisionRef": null,
+          "decisionDigest": null
+        },
+        "roleBindings": {
+          "candidateAuthorRef": "role:candidate-author",
+          "deterministicValidatorRef": "role:deterministic-validator",
+          "independentValidatorRef": "role:independent-validator",
+          "decisionOwnerRef": "role:decision-owner",
+          "acceptanceOwnerRef": "role:acceptance-owner",
+          "effectOwnerRef": "role:effect-owner"
+        },
+        "promotionEvidence": {
+          "ownerAcceptance": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "lifecycleTransition": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "worktreeSettlementRefs": [],
+          "sourcePreReads": [],
+          "effectCapabilityRef": null
+        },
+        "effectState": {
+          "state": "not_requested",
+          "operationReceiptRef": null,
+          "readBackArtifacts": [],
+          "postEffectValidationRefs": [],
+          "settlementRefs": []
+        },
+        "history": {
+          "automationFingerprint": "automation-fingerprint-a",
+          "unchangedFingerprintCount": 0,
+          "priorDisposition": "none"
+        },
+        "privacy": {
+          "rawPromptStored": false,
+          "rawOutcomeStored": false,
+          "privateReasoningStored": false,
+          "credentialStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "139a32dc73e17c183fff367ca9fc9d87430edbed714a8b519e668f7cb0b1ee26"
+    },
+    {
+      "id": "policy-observe",
+      "input": {
+        "kind": "artifact-rsi-automation-admission-request/v1",
+        "requestRevision": "automation-request-1",
+        "rsiObservation": {
+          "observationRef": "observation:supervisor-gap",
+          "observationDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "eligibility": "eligible",
+          "profileRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json#artifact-rsi:agent-swarm/v1",
+          "candidateClass": "agent_swarm",
+          "candidateOperation": "improve",
+          "outcomeRefs": ["outcome:accepted", "settlement:origin"],
+          "metricIds": ["qualified_dispatch_ratio"],
+          "repeatedRepresentativeGap": true,
+          "automaticPromotion": false
+        },
+        "automationPolicy": {
+          "mode": "observe_only",
+          "maxAutomaticCycles": 3,
+          "remainingAutomaticCycles": 3,
+          "allowedCandidateOperations": ["create", "improve"],
+          "targetRoots": ["artifacts/agent-swarms"],
+          "standingAuthorization": {
+            "state": "absent",
+            "ref": null,
+            "digest": null,
+            "scopeRefs": []
+          }
+        },
+        "improvementCycle": {
+          "state": "absent",
+          "cycleRef": null,
+          "cycleDigest": null,
+          "disposition": "none",
+          "candidateFingerprint": null,
+          "baselineArtifacts": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "candidateArtifacts": [],
+          "deterministicValidationRefs": [],
+          "independentValidationRefs": [],
+          "consumerClosureRef": null,
+          "migrationPlanRef": null,
+          "rollbackPlanRef": null,
+          "decisionRef": null,
+          "decisionDigest": null
+        },
+        "roleBindings": {
+          "candidateAuthorRef": "role:candidate-author",
+          "deterministicValidatorRef": "role:deterministic-validator",
+          "independentValidatorRef": "role:independent-validator",
+          "decisionOwnerRef": "role:decision-owner",
+          "acceptanceOwnerRef": "role:acceptance-owner",
+          "effectOwnerRef": "role:effect-owner"
+        },
+        "promotionEvidence": {
+          "ownerAcceptance": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "lifecycleTransition": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "worktreeSettlementRefs": [],
+          "sourcePreReads": [],
+          "effectCapabilityRef": null
+        },
+        "effectState": {
+          "state": "not_requested",
+          "operationReceiptRef": null,
+          "readBackArtifacts": [],
+          "postEffectValidationRefs": [],
+          "settlementRefs": []
+        },
+        "history": {
+          "automationFingerprint": "automation-fingerprint-a",
+          "unchangedFingerprintCount": 0,
+          "priorDisposition": "none"
+        },
+        "privacy": {
+          "rawPromptStored": false,
+          "rawOutcomeStored": false,
+          "privateReasoningStored": false,
+          "credentialStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "b02eb266a09aa18be28d7626cdbc6404d1d8dce168552a69b1b7151d0cdf3325"
+    },
+    {
+      "id": "generate-candidate-a",
+      "input": {
+        "kind": "artifact-rsi-automation-admission-request/v1",
+        "requestRevision": "automation-request-1",
+        "rsiObservation": {
+          "observationRef": "observation:supervisor-gap",
+          "observationDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "eligibility": "eligible",
+          "profileRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json#artifact-rsi:agent-swarm/v1",
+          "candidateClass": "agent_swarm",
+          "candidateOperation": "improve",
+          "outcomeRefs": ["outcome:a", "settlement:z"],
+          "metricIds": ["qualified_dispatch_ratio"],
+          "repeatedRepresentativeGap": true,
+          "automaticPromotion": false
+        },
+        "automationPolicy": {
+          "mode": "candidate_and_validation",
+          "maxAutomaticCycles": 3,
+          "remainingAutomaticCycles": 3,
+          "allowedCandidateOperations": ["create", "improve"],
+          "targetRoots": ["artifacts/agent-swarms"],
+          "standingAuthorization": {
+            "state": "absent",
+            "ref": null,
+            "digest": null,
+            "scopeRefs": []
+          }
+        },
+        "improvementCycle": {
+          "state": "absent",
+          "cycleRef": null,
+          "cycleDigest": null,
+          "disposition": "none",
+          "candidateFingerprint": null,
+          "baselineArtifacts": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "candidateArtifacts": [],
+          "deterministicValidationRefs": [],
+          "independentValidationRefs": [],
+          "consumerClosureRef": null,
+          "migrationPlanRef": null,
+          "rollbackPlanRef": null,
+          "decisionRef": null,
+          "decisionDigest": null
+        },
+        "roleBindings": {
+          "candidateAuthorRef": "role:candidate-author",
+          "deterministicValidatorRef": "role:deterministic-validator",
+          "independentValidatorRef": "role:independent-validator",
+          "decisionOwnerRef": "role:decision-owner",
+          "acceptanceOwnerRef": "role:acceptance-owner",
+          "effectOwnerRef": "role:effect-owner"
+        },
+        "promotionEvidence": {
+          "ownerAcceptance": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "lifecycleTransition": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "worktreeSettlementRefs": [],
+          "sourcePreReads": [],
+          "effectCapabilityRef": null
+        },
+        "effectState": {
+          "state": "not_requested",
+          "operationReceiptRef": null,
+          "readBackArtifacts": [],
+          "postEffectValidationRefs": [],
+          "settlementRefs": []
+        },
+        "history": {
+          "automationFingerprint": "automation-fingerprint-a",
+          "unchangedFingerprintCount": 0,
+          "priorDisposition": "none"
+        },
+        "privacy": {
+          "rawPromptStored": false,
+          "rawOutcomeStored": false,
+          "privateReasoningStored": false,
+          "credentialStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "a233ecd9b3c424c8caf0266ee455fa5a7912c617e15ccee3a5974d361dccce09",
+      "equivalenceGroup": "candidate-generation-order"
+    },
+    {
+      "id": "generate-candidate-b",
+      "input": {
+        "kind": "artifact-rsi-automation-admission-request/v1",
+        "requestRevision": "automation-request-1",
+        "rsiObservation": {
+          "observationRef": "observation:supervisor-gap",
+          "observationDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "eligibility": "eligible",
+          "profileRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json#artifact-rsi:agent-swarm/v1",
+          "candidateClass": "agent_swarm",
+          "candidateOperation": "improve",
+          "outcomeRefs": ["settlement:z", "outcome:a"],
+          "metricIds": ["qualified_dispatch_ratio"],
+          "repeatedRepresentativeGap": true,
+          "automaticPromotion": false
+        },
+        "automationPolicy": {
+          "mode": "candidate_and_validation",
+          "maxAutomaticCycles": 3,
+          "remainingAutomaticCycles": 3,
+          "allowedCandidateOperations": ["create", "improve"],
+          "targetRoots": ["artifacts/agent-swarms"],
+          "standingAuthorization": {
+            "state": "absent",
+            "ref": null,
+            "digest": null,
+            "scopeRefs": []
+          }
+        },
+        "improvementCycle": {
+          "state": "absent",
+          "cycleRef": null,
+          "cycleDigest": null,
+          "disposition": "none",
+          "candidateFingerprint": null,
+          "baselineArtifacts": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "candidateArtifacts": [],
+          "deterministicValidationRefs": [],
+          "independentValidationRefs": [],
+          "consumerClosureRef": null,
+          "migrationPlanRef": null,
+          "rollbackPlanRef": null,
+          "decisionRef": null,
+          "decisionDigest": null
+        },
+        "roleBindings": {
+          "candidateAuthorRef": "role:candidate-author",
+          "deterministicValidatorRef": "role:deterministic-validator",
+          "independentValidatorRef": "role:independent-validator",
+          "decisionOwnerRef": "role:decision-owner",
+          "acceptanceOwnerRef": "role:acceptance-owner",
+          "effectOwnerRef": "role:effect-owner"
+        },
+        "promotionEvidence": {
+          "ownerAcceptance": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "lifecycleTransition": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "worktreeSettlementRefs": [],
+          "sourcePreReads": [],
+          "effectCapabilityRef": null
+        },
+        "effectState": {
+          "state": "not_requested",
+          "operationReceiptRef": null,
+          "readBackArtifacts": [],
+          "postEffectValidationRefs": [],
+          "settlementRefs": []
+        },
+        "history": {
+          "automationFingerprint": "automation-fingerprint-a",
+          "unchangedFingerprintCount": 0,
+          "priorDisposition": "none"
+        },
+        "privacy": {
+          "rawPromptStored": false,
+          "rawOutcomeStored": false,
+          "privateReasoningStored": false,
+          "credentialStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "a233ecd9b3c424c8caf0266ee455fa5a7912c617e15ccee3a5974d361dccce09",
+      "equivalenceGroup": "candidate-generation-order"
+    },
+    {
+      "id": "cycle-budget-stop",
+      "input": {
+        "kind": "artifact-rsi-automation-admission-request/v1",
+        "requestRevision": "automation-request-1",
+        "rsiObservation": {
+          "observationRef": "observation:supervisor-gap",
+          "observationDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "eligibility": "eligible",
+          "profileRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json#artifact-rsi:agent-swarm/v1",
+          "candidateClass": "agent_swarm",
+          "candidateOperation": "improve",
+          "outcomeRefs": ["outcome:accepted", "settlement:origin"],
+          "metricIds": ["qualified_dispatch_ratio"],
+          "repeatedRepresentativeGap": true,
+          "automaticPromotion": false
+        },
+        "automationPolicy": {
+          "mode": "candidate_and_validation",
+          "maxAutomaticCycles": 3,
+          "remainingAutomaticCycles": 0,
+          "allowedCandidateOperations": ["create", "improve"],
+          "targetRoots": ["artifacts/agent-swarms"],
+          "standingAuthorization": {
+            "state": "absent",
+            "ref": null,
+            "digest": null,
+            "scopeRefs": []
+          }
+        },
+        "improvementCycle": {
+          "state": "absent",
+          "cycleRef": null,
+          "cycleDigest": null,
+          "disposition": "none",
+          "candidateFingerprint": null,
+          "baselineArtifacts": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "candidateArtifacts": [],
+          "deterministicValidationRefs": [],
+          "independentValidationRefs": [],
+          "consumerClosureRef": null,
+          "migrationPlanRef": null,
+          "rollbackPlanRef": null,
+          "decisionRef": null,
+          "decisionDigest": null
+        },
+        "roleBindings": {
+          "candidateAuthorRef": "role:candidate-author",
+          "deterministicValidatorRef": "role:deterministic-validator",
+          "independentValidatorRef": "role:independent-validator",
+          "decisionOwnerRef": "role:decision-owner",
+          "acceptanceOwnerRef": "role:acceptance-owner",
+          "effectOwnerRef": "role:effect-owner"
+        },
+        "promotionEvidence": {
+          "ownerAcceptance": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "lifecycleTransition": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "worktreeSettlementRefs": [],
+          "sourcePreReads": [],
+          "effectCapabilityRef": null
+        },
+        "effectState": {
+          "state": "not_requested",
+          "operationReceiptRef": null,
+          "readBackArtifacts": [],
+          "postEffectValidationRefs": [],
+          "settlementRefs": []
+        },
+        "history": {
+          "automationFingerprint": "automation-fingerprint-a",
+          "unchangedFingerprintCount": 0,
+          "priorDisposition": "none"
+        },
+        "privacy": {
+          "rawPromptStored": false,
+          "rawOutcomeStored": false,
+          "privateReasoningStored": false,
+          "credentialStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "aea3b3bfe5fd049c30f28122eb8b24651f0f912f7049acce5237fec022450a1c"
+    },
+    {
+      "id": "validate-candidate",
+      "input": {
+        "kind": "artifact-rsi-automation-admission-request/v1",
+        "requestRevision": "automation-request-1",
+        "rsiObservation": {
+          "observationRef": "observation:supervisor-gap",
+          "observationDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "eligibility": "eligible",
+          "profileRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json#artifact-rsi:agent-swarm/v1",
+          "candidateClass": "agent_swarm",
+          "candidateOperation": "improve",
+          "outcomeRefs": ["outcome:accepted", "settlement:origin"],
+          "metricIds": ["qualified_dispatch_ratio"],
+          "repeatedRepresentativeGap": true,
+          "automaticPromotion": false
+        },
+        "automationPolicy": {
+          "mode": "candidate_and_validation",
+          "maxAutomaticCycles": 3,
+          "remainingAutomaticCycles": 3,
+          "allowedCandidateOperations": ["create", "improve"],
+          "targetRoots": ["artifacts/agent-swarms"],
+          "standingAuthorization": {
+            "state": "absent",
+            "ref": null,
+            "digest": null,
+            "scopeRefs": []
+          }
+        },
+        "improvementCycle": {
+          "state": "candidate_ready",
+          "cycleRef": "cycle:agent-swarm-improvement",
+          "cycleDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+          "disposition": "none",
+          "candidateFingerprint": "candidate-fingerprint-a",
+          "baselineArtifacts": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "candidateArtifacts": [
+            {
+              "candidateRef": "sandbox:candidate/swarm.json",
+              "candidateDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+              "targetArtifactRef": "artifacts/agent-swarms/example/swarm.json"
+            }
+          ],
+          "deterministicValidationRefs": [],
+          "independentValidationRefs": [],
+          "consumerClosureRef": null,
+          "migrationPlanRef": null,
+          "rollbackPlanRef": null,
+          "decisionRef": null,
+          "decisionDigest": null
+        },
+        "roleBindings": {
+          "candidateAuthorRef": "role:candidate-author",
+          "deterministicValidatorRef": "role:deterministic-validator",
+          "independentValidatorRef": "role:independent-validator",
+          "decisionOwnerRef": "role:decision-owner",
+          "acceptanceOwnerRef": "role:acceptance-owner",
+          "effectOwnerRef": "role:effect-owner"
+        },
+        "promotionEvidence": {
+          "ownerAcceptance": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "lifecycleTransition": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "worktreeSettlementRefs": [],
+          "sourcePreReads": [],
+          "effectCapabilityRef": null
+        },
+        "effectState": {
+          "state": "not_requested",
+          "operationReceiptRef": null,
+          "readBackArtifacts": [],
+          "postEffectValidationRefs": [],
+          "settlementRefs": []
+        },
+        "history": {
+          "automationFingerprint": "automation-fingerprint-a",
+          "unchangedFingerprintCount": 0,
+          "priorDisposition": "none"
+        },
+        "privacy": {
+          "rawPromptStored": false,
+          "rawOutcomeStored": false,
+          "privateReasoningStored": false,
+          "credentialStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "5bd354c1adb183f6f4aee5b80b69c4d2b85b5c9d6b052bff3a6e6a5e579a4b19"
+    },
+    {
+      "id": "request-improvement-decision",
+      "input": {
+        "kind": "artifact-rsi-automation-admission-request/v1",
+        "requestRevision": "automation-request-1",
+        "rsiObservation": {
+          "observationRef": "observation:supervisor-gap",
+          "observationDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "eligibility": "eligible",
+          "profileRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json#artifact-rsi:agent-swarm/v1",
+          "candidateClass": "agent_swarm",
+          "candidateOperation": "improve",
+          "outcomeRefs": ["outcome:accepted", "settlement:origin"],
+          "metricIds": ["qualified_dispatch_ratio"],
+          "repeatedRepresentativeGap": true,
+          "automaticPromotion": false
+        },
+        "automationPolicy": {
+          "mode": "candidate_and_validation",
+          "maxAutomaticCycles": 3,
+          "remainingAutomaticCycles": 3,
+          "allowedCandidateOperations": ["create", "improve"],
+          "targetRoots": ["artifacts/agent-swarms"],
+          "standingAuthorization": {
+            "state": "absent",
+            "ref": null,
+            "digest": null,
+            "scopeRefs": []
+          }
+        },
+        "improvementCycle": {
+          "state": "validated",
+          "cycleRef": "cycle:agent-swarm-improvement",
+          "cycleDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+          "disposition": "none",
+          "candidateFingerprint": "candidate-fingerprint-a",
+          "baselineArtifacts": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "candidateArtifacts": [
+            {
+              "candidateRef": "sandbox:candidate/swarm.json",
+              "candidateDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+              "targetArtifactRef": "artifacts/agent-swarms/example/swarm.json"
+            }
+          ],
+          "deterministicValidationRefs": ["validation:deterministic"],
+          "independentValidationRefs": ["validation:independent"],
+          "consumerClosureRef": null,
+          "migrationPlanRef": null,
+          "rollbackPlanRef": null,
+          "decisionRef": null,
+          "decisionDigest": null
+        },
+        "roleBindings": {
+          "candidateAuthorRef": "role:candidate-author",
+          "deterministicValidatorRef": "role:deterministic-validator",
+          "independentValidatorRef": "role:independent-validator",
+          "decisionOwnerRef": "role:decision-owner",
+          "acceptanceOwnerRef": "role:acceptance-owner",
+          "effectOwnerRef": "role:effect-owner"
+        },
+        "promotionEvidence": {
+          "ownerAcceptance": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "lifecycleTransition": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "worktreeSettlementRefs": [],
+          "sourcePreReads": [],
+          "effectCapabilityRef": null
+        },
+        "effectState": {
+          "state": "not_requested",
+          "operationReceiptRef": null,
+          "readBackArtifacts": [],
+          "postEffectValidationRefs": [],
+          "settlementRefs": []
+        },
+        "history": {
+          "automationFingerprint": "automation-fingerprint-a",
+          "unchangedFingerprintCount": 0,
+          "priorDisposition": "none"
+        },
+        "privacy": {
+          "rawPromptStored": false,
+          "rawOutcomeStored": false,
+          "privateReasoningStored": false,
+          "credentialStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "e9b90c4fa74b506627934917a2cdaf3d0fff690b2eba9e206ad3214f29b2adb2"
+    },
+    {
+      "id": "role-collision",
+      "input": {
+        "kind": "artifact-rsi-automation-admission-request/v1",
+        "requestRevision": "automation-request-1",
+        "rsiObservation": {
+          "observationRef": "observation:supervisor-gap",
+          "observationDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "eligibility": "eligible",
+          "profileRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json#artifact-rsi:agent-swarm/v1",
+          "candidateClass": "agent_swarm",
+          "candidateOperation": "improve",
+          "outcomeRefs": ["outcome:accepted", "settlement:origin"],
+          "metricIds": ["qualified_dispatch_ratio"],
+          "repeatedRepresentativeGap": true,
+          "automaticPromotion": false
+        },
+        "automationPolicy": {
+          "mode": "observe_only",
+          "maxAutomaticCycles": 3,
+          "remainingAutomaticCycles": 3,
+          "allowedCandidateOperations": ["create", "improve"],
+          "targetRoots": ["artifacts/agent-swarms"],
+          "standingAuthorization": {
+            "state": "absent",
+            "ref": null,
+            "digest": null,
+            "scopeRefs": []
+          }
+        },
+        "improvementCycle": {
+          "state": "absent",
+          "cycleRef": null,
+          "cycleDigest": null,
+          "disposition": "none",
+          "candidateFingerprint": null,
+          "baselineArtifacts": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "candidateArtifacts": [],
+          "deterministicValidationRefs": [],
+          "independentValidationRefs": [],
+          "consumerClosureRef": null,
+          "migrationPlanRef": null,
+          "rollbackPlanRef": null,
+          "decisionRef": null,
+          "decisionDigest": null
+        },
+        "roleBindings": {
+          "candidateAuthorRef": "role:candidate-author",
+          "deterministicValidatorRef": "role:deterministic-validator",
+          "independentValidatorRef": "role:independent-validator",
+          "decisionOwnerRef": "role:decision-owner",
+          "acceptanceOwnerRef": "role:acceptance-owner",
+          "effectOwnerRef": "role:candidate-author"
+        },
+        "promotionEvidence": {
+          "ownerAcceptance": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "lifecycleTransition": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "worktreeSettlementRefs": [],
+          "sourcePreReads": [],
+          "effectCapabilityRef": null
+        },
+        "effectState": {
+          "state": "not_requested",
+          "operationReceiptRef": null,
+          "readBackArtifacts": [],
+          "postEffectValidationRefs": [],
+          "settlementRefs": []
+        },
+        "history": {
+          "automationFingerprint": "automation-fingerprint-a",
+          "unchangedFingerprintCount": 0,
+          "priorDisposition": "none"
+        },
+        "privacy": {
+          "rawPromptStored": false,
+          "rawOutcomeStored": false,
+          "privateReasoningStored": false,
+          "credentialStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "candidate validation decision acceptance and effect roles must be distinct"
+      }
+    },
+    {
+      "id": "request-owner-acceptance",
+      "input": {
+        "kind": "artifact-rsi-automation-admission-request/v1",
+        "requestRevision": "automation-request-1",
+        "rsiObservation": {
+          "observationRef": "observation:supervisor-gap",
+          "observationDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "eligibility": "eligible",
+          "profileRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json#artifact-rsi:agent-swarm/v1",
+          "candidateClass": "agent_swarm",
+          "candidateOperation": "improve",
+          "outcomeRefs": ["outcome:accepted", "settlement:origin"],
+          "metricIds": ["qualified_dispatch_ratio"],
+          "repeatedRepresentativeGap": true,
+          "automaticPromotion": false
+        },
+        "automationPolicy": {
+          "mode": "candidate_and_validation",
+          "maxAutomaticCycles": 3,
+          "remainingAutomaticCycles": 3,
+          "allowedCandidateOperations": ["create", "improve"],
+          "targetRoots": ["artifacts/agent-swarms"],
+          "standingAuthorization": {
+            "state": "absent",
+            "ref": null,
+            "digest": null,
+            "scopeRefs": []
+          }
+        },
+        "improvementCycle": {
+          "state": "decided",
+          "cycleRef": "cycle:agent-swarm-improvement",
+          "cycleDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+          "disposition": "recommend",
+          "candidateFingerprint": "candidate-fingerprint-a",
+          "baselineArtifacts": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "candidateArtifacts": [
+            {
+              "candidateRef": "sandbox:candidate/swarm.json",
+              "candidateDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+              "targetArtifactRef": "artifacts/agent-swarms/example/swarm.json"
+            }
+          ],
+          "deterministicValidationRefs": ["validation:deterministic"],
+          "independentValidationRefs": ["validation:independent"],
+          "consumerClosureRef": "consumer-closure:exact",
+          "migrationPlanRef": "migration:compatible",
+          "rollbackPlanRef": "rollback:source-promotion",
+          "decisionRef": "decision:recommend",
+          "decisionDigest": "5555555555555555555555555555555555555555555555555555555555555555"
+        },
+        "roleBindings": {
+          "candidateAuthorRef": "role:candidate-author",
+          "deterministicValidatorRef": "role:deterministic-validator",
+          "independentValidatorRef": "role:independent-validator",
+          "decisionOwnerRef": "role:decision-owner",
+          "acceptanceOwnerRef": "role:acceptance-owner",
+          "effectOwnerRef": "role:effect-owner"
+        },
+        "promotionEvidence": {
+          "ownerAcceptance": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "lifecycleTransition": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "worktreeSettlementRefs": [],
+          "sourcePreReads": [],
+          "effectCapabilityRef": null
+        },
+        "effectState": {
+          "state": "not_requested",
+          "operationReceiptRef": null,
+          "readBackArtifacts": [],
+          "postEffectValidationRefs": [],
+          "settlementRefs": []
+        },
+        "history": {
+          "automationFingerprint": "automation-fingerprint-a",
+          "unchangedFingerprintCount": 0,
+          "priorDisposition": "none"
+        },
+        "privacy": {
+          "rawPromptStored": false,
+          "rawOutcomeStored": false,
+          "privateReasoningStored": false,
+          "credentialStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "3e554d1745ff5105268f82a815b8ef83f4620bb1dedcc1970bed41aef81999ca"
+    },
+    {
+      "id": "request-lifecycle-transition",
+      "input": {
+        "kind": "artifact-rsi-automation-admission-request/v1",
+        "requestRevision": "automation-request-1",
+        "rsiObservation": {
+          "observationRef": "observation:supervisor-gap",
+          "observationDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "eligibility": "eligible",
+          "profileRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json#artifact-rsi:agent-swarm/v1",
+          "candidateClass": "agent_swarm",
+          "candidateOperation": "improve",
+          "outcomeRefs": ["outcome:accepted", "settlement:origin"],
+          "metricIds": ["qualified_dispatch_ratio"],
+          "repeatedRepresentativeGap": true,
+          "automaticPromotion": false
+        },
+        "automationPolicy": {
+          "mode": "candidate_and_validation",
+          "maxAutomaticCycles": 3,
+          "remainingAutomaticCycles": 3,
+          "allowedCandidateOperations": ["create", "improve"],
+          "targetRoots": ["artifacts/agent-swarms"],
+          "standingAuthorization": {
+            "state": "absent",
+            "ref": null,
+            "digest": null,
+            "scopeRefs": []
+          }
+        },
+        "improvementCycle": {
+          "state": "decided",
+          "cycleRef": "cycle:agent-swarm-improvement",
+          "cycleDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+          "disposition": "recommend",
+          "candidateFingerprint": "candidate-fingerprint-a",
+          "baselineArtifacts": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "candidateArtifacts": [
+            {
+              "candidateRef": "sandbox:candidate/swarm.json",
+              "candidateDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+              "targetArtifactRef": "artifacts/agent-swarms/example/swarm.json"
+            }
+          ],
+          "deterministicValidationRefs": ["validation:deterministic"],
+          "independentValidationRefs": ["validation:independent"],
+          "consumerClosureRef": "consumer-closure:exact",
+          "migrationPlanRef": "migration:compatible",
+          "rollbackPlanRef": "rollback:source-promotion",
+          "decisionRef": "decision:recommend",
+          "decisionDigest": "5555555555555555555555555555555555555555555555555555555555555555"
+        },
+        "roleBindings": {
+          "candidateAuthorRef": "role:candidate-author",
+          "deterministicValidatorRef": "role:deterministic-validator",
+          "independentValidatorRef": "role:independent-validator",
+          "decisionOwnerRef": "role:decision-owner",
+          "acceptanceOwnerRef": "role:acceptance-owner",
+          "effectOwnerRef": "role:effect-owner"
+        },
+        "promotionEvidence": {
+          "ownerAcceptance": {
+            "state": "accepted",
+            "ref": "acceptance:owner",
+            "digest": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          "lifecycleTransition": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "worktreeSettlementRefs": [],
+          "sourcePreReads": [],
+          "effectCapabilityRef": null
+        },
+        "effectState": {
+          "state": "not_requested",
+          "operationReceiptRef": null,
+          "readBackArtifacts": [],
+          "postEffectValidationRefs": [],
+          "settlementRefs": []
+        },
+        "history": {
+          "automationFingerprint": "automation-fingerprint-a",
+          "unchangedFingerprintCount": 0,
+          "priorDisposition": "none"
+        },
+        "privacy": {
+          "rawPromptStored": false,
+          "rawOutcomeStored": false,
+          "privateReasoningStored": false,
+          "credentialStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "59115a785c905ad2c1499c7411536ffd1e601ae0bd3dc6ee9db0a6c1a587e4ec"
+    },
+    {
+      "id": "await-manual-promotion",
+      "input": {
+        "kind": "artifact-rsi-automation-admission-request/v1",
+        "requestRevision": "automation-request-1",
+        "rsiObservation": {
+          "observationRef": "observation:supervisor-gap",
+          "observationDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "eligibility": "eligible",
+          "profileRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json#artifact-rsi:agent-swarm/v1",
+          "candidateClass": "agent_swarm",
+          "candidateOperation": "improve",
+          "outcomeRefs": ["outcome:accepted", "settlement:origin"],
+          "metricIds": ["qualified_dispatch_ratio"],
+          "repeatedRepresentativeGap": true,
+          "automaticPromotion": false
+        },
+        "automationPolicy": {
+          "mode": "candidate_and_validation",
+          "maxAutomaticCycles": 3,
+          "remainingAutomaticCycles": 3,
+          "allowedCandidateOperations": ["create", "improve"],
+          "targetRoots": ["artifacts/agent-swarms"],
+          "standingAuthorization": {
+            "state": "current",
+            "ref": "authorization:artifact-source-promotion",
+            "digest": "6666666666666666666666666666666666666666666666666666666666666666",
+            "scopeRefs": ["artifacts/agent-swarms"]
+          }
+        },
+        "improvementCycle": {
+          "state": "decided",
+          "cycleRef": "cycle:agent-swarm-improvement",
+          "cycleDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+          "disposition": "recommend",
+          "candidateFingerprint": "candidate-fingerprint-a",
+          "baselineArtifacts": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "candidateArtifacts": [
+            {
+              "candidateRef": "sandbox:candidate/swarm.json",
+              "candidateDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+              "targetArtifactRef": "artifacts/agent-swarms/example/swarm.json"
+            }
+          ],
+          "deterministicValidationRefs": ["validation:deterministic"],
+          "independentValidationRefs": ["validation:independent"],
+          "consumerClosureRef": "consumer-closure:exact",
+          "migrationPlanRef": "migration:compatible",
+          "rollbackPlanRef": "rollback:source-promotion",
+          "decisionRef": "decision:recommend",
+          "decisionDigest": "5555555555555555555555555555555555555555555555555555555555555555"
+        },
+        "roleBindings": {
+          "candidateAuthorRef": "role:candidate-author",
+          "deterministicValidatorRef": "role:deterministic-validator",
+          "independentValidatorRef": "role:independent-validator",
+          "decisionOwnerRef": "role:decision-owner",
+          "acceptanceOwnerRef": "role:acceptance-owner",
+          "effectOwnerRef": "role:effect-owner"
+        },
+        "promotionEvidence": {
+          "ownerAcceptance": {
+            "state": "accepted",
+            "ref": "acceptance:agent-swarm-owner",
+            "digest": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          "lifecycleTransition": {
+            "state": "accepted",
+            "ref": "transition:agent-swarm-candidate-to-active",
+            "digest": "8888888888888888888888888888888888888888888888888888888888888888"
+          },
+          "worktreeSettlementRefs": ["settlement:worktree-clean"],
+          "sourcePreReads": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "effectCapabilityRef": "capability:local-source-write-with-readback"
+        },
+        "effectState": {
+          "state": "not_requested",
+          "operationReceiptRef": null,
+          "readBackArtifacts": [],
+          "postEffectValidationRefs": [],
+          "settlementRefs": []
+        },
+        "history": {
+          "automationFingerprint": "automation-fingerprint-a",
+          "unchangedFingerprintCount": 0,
+          "priorDisposition": "none"
+        },
+        "privacy": {
+          "rawPromptStored": false,
+          "rawOutcomeStored": false,
+          "privateReasoningStored": false,
+          "credentialStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "e3c5999cd2a369032f89b247022f11db27cb0261b28bcd78e55061e13a79762d"
+    },
+    {
+      "id": "automatic-source-promotion",
+      "input": {
+        "kind": "artifact-rsi-automation-admission-request/v1",
+        "requestRevision": "automation-request-1",
+        "rsiObservation": {
+          "observationRef": "observation:supervisor-gap",
+          "observationDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "eligibility": "eligible",
+          "profileRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json#artifact-rsi:agent-swarm/v1",
+          "candidateClass": "agent_swarm",
+          "candidateOperation": "improve",
+          "outcomeRefs": ["outcome:accepted", "settlement:origin"],
+          "metricIds": ["qualified_dispatch_ratio"],
+          "repeatedRepresentativeGap": true,
+          "automaticPromotion": false
+        },
+        "automationPolicy": {
+          "mode": "promotion_under_standing_authority",
+          "maxAutomaticCycles": 3,
+          "remainingAutomaticCycles": 3,
+          "allowedCandidateOperations": ["create", "improve"],
+          "targetRoots": ["artifacts/agent-swarms"],
+          "standingAuthorization": {
+            "state": "current",
+            "ref": "authorization:artifact-source-promotion",
+            "digest": "6666666666666666666666666666666666666666666666666666666666666666",
+            "scopeRefs": ["artifacts/agent-swarms"]
+          }
+        },
+        "improvementCycle": {
+          "state": "decided",
+          "cycleRef": "cycle:agent-swarm-improvement",
+          "cycleDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+          "disposition": "recommend",
+          "candidateFingerprint": "candidate-fingerprint-a",
+          "baselineArtifacts": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "candidateArtifacts": [
+            {
+              "candidateRef": "sandbox:candidate/swarm.json",
+              "candidateDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+              "targetArtifactRef": "artifacts/agent-swarms/example/swarm.json"
+            }
+          ],
+          "deterministicValidationRefs": ["validation:deterministic"],
+          "independentValidationRefs": ["validation:independent"],
+          "consumerClosureRef": "consumer-closure:exact",
+          "migrationPlanRef": "migration:compatible",
+          "rollbackPlanRef": "rollback:source-promotion",
+          "decisionRef": "decision:recommend",
+          "decisionDigest": "5555555555555555555555555555555555555555555555555555555555555555"
+        },
+        "roleBindings": {
+          "candidateAuthorRef": "role:candidate-author",
+          "deterministicValidatorRef": "role:deterministic-validator",
+          "independentValidatorRef": "role:independent-validator",
+          "decisionOwnerRef": "role:decision-owner",
+          "acceptanceOwnerRef": "role:acceptance-owner",
+          "effectOwnerRef": "role:effect-owner"
+        },
+        "promotionEvidence": {
+          "ownerAcceptance": {
+            "state": "accepted",
+            "ref": "acceptance:agent-swarm-owner",
+            "digest": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          "lifecycleTransition": {
+            "state": "accepted",
+            "ref": "transition:agent-swarm-candidate-to-active",
+            "digest": "8888888888888888888888888888888888888888888888888888888888888888"
+          },
+          "worktreeSettlementRefs": ["settlement:worktree-clean"],
+          "sourcePreReads": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "effectCapabilityRef": "capability:local-source-write-with-readback"
+        },
+        "effectState": {
+          "state": "not_requested",
+          "operationReceiptRef": null,
+          "readBackArtifacts": [],
+          "postEffectValidationRefs": [],
+          "settlementRefs": []
+        },
+        "history": {
+          "automationFingerprint": "automation-fingerprint-a",
+          "unchangedFingerprintCount": 0,
+          "priorDisposition": "none"
+        },
+        "privacy": {
+          "rawPromptStored": false,
+          "rawOutcomeStored": false,
+          "privateReasoningStored": false,
+          "credentialStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "cc2b4d1d1e033308727cd4dbd5ea2a525b0a84c72dcb0631cee726a526155a4c"
+    },
+    {
+      "id": "stale-preread",
+      "input": {
+        "kind": "artifact-rsi-automation-admission-request/v1",
+        "requestRevision": "automation-request-1",
+        "rsiObservation": {
+          "observationRef": "observation:supervisor-gap",
+          "observationDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "eligibility": "eligible",
+          "profileRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json#artifact-rsi:agent-swarm/v1",
+          "candidateClass": "agent_swarm",
+          "candidateOperation": "improve",
+          "outcomeRefs": ["outcome:accepted", "settlement:origin"],
+          "metricIds": ["qualified_dispatch_ratio"],
+          "repeatedRepresentativeGap": true,
+          "automaticPromotion": false
+        },
+        "automationPolicy": {
+          "mode": "promotion_under_standing_authority",
+          "maxAutomaticCycles": 3,
+          "remainingAutomaticCycles": 3,
+          "allowedCandidateOperations": ["create", "improve"],
+          "targetRoots": ["artifacts/agent-swarms"],
+          "standingAuthorization": {
+            "state": "current",
+            "ref": "authorization:artifact-source-promotion",
+            "digest": "6666666666666666666666666666666666666666666666666666666666666666",
+            "scopeRefs": ["artifacts/agent-swarms"]
+          }
+        },
+        "improvementCycle": {
+          "state": "decided",
+          "cycleRef": "cycle:agent-swarm-improvement",
+          "cycleDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+          "disposition": "recommend",
+          "candidateFingerprint": "candidate-fingerprint-a",
+          "baselineArtifacts": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "candidateArtifacts": [
+            {
+              "candidateRef": "sandbox:candidate/swarm.json",
+              "candidateDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+              "targetArtifactRef": "artifacts/agent-swarms/example/swarm.json"
+            }
+          ],
+          "deterministicValidationRefs": ["validation:deterministic"],
+          "independentValidationRefs": ["validation:independent"],
+          "consumerClosureRef": "consumer-closure:exact",
+          "migrationPlanRef": "migration:compatible",
+          "rollbackPlanRef": "rollback:source-promotion",
+          "decisionRef": "decision:recommend",
+          "decisionDigest": "5555555555555555555555555555555555555555555555555555555555555555"
+        },
+        "roleBindings": {
+          "candidateAuthorRef": "role:candidate-author",
+          "deterministicValidatorRef": "role:deterministic-validator",
+          "independentValidatorRef": "role:independent-validator",
+          "decisionOwnerRef": "role:decision-owner",
+          "acceptanceOwnerRef": "role:acceptance-owner",
+          "effectOwnerRef": "role:effect-owner"
+        },
+        "promotionEvidence": {
+          "ownerAcceptance": {
+            "state": "accepted",
+            "ref": "acceptance:agent-swarm-owner",
+            "digest": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          "lifecycleTransition": {
+            "state": "accepted",
+            "ref": "transition:agent-swarm-candidate-to-active",
+            "digest": "8888888888888888888888888888888888888888888888888888888888888888"
+          },
+          "worktreeSettlementRefs": ["settlement:worktree-clean"],
+          "sourcePreReads": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "9999999999999999999999999999999999999999999999999999999999999999"
+            }
+          ],
+          "effectCapabilityRef": "capability:local-source-write-with-readback"
+        },
+        "effectState": {
+          "state": "not_requested",
+          "operationReceiptRef": null,
+          "readBackArtifacts": [],
+          "postEffectValidationRefs": [],
+          "settlementRefs": []
+        },
+        "history": {
+          "automationFingerprint": "automation-fingerprint-a",
+          "unchangedFingerprintCount": 0,
+          "priorDisposition": "none"
+        },
+        "privacy": {
+          "rawPromptStored": false,
+          "rawOutcomeStored": false,
+          "privateReasoningStored": false,
+          "credentialStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "a5d534ea6c96b49ead85aeea40f18dd178247dd42e9db97d171701c408c66c91"
+    },
+    {
+      "id": "applied-effect-verification",
+      "input": {
+        "kind": "artifact-rsi-automation-admission-request/v1",
+        "requestRevision": "automation-request-1",
+        "rsiObservation": {
+          "observationRef": "observation:supervisor-gap",
+          "observationDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "eligibility": "eligible",
+          "profileRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json#artifact-rsi:agent-swarm/v1",
+          "candidateClass": "agent_swarm",
+          "candidateOperation": "improve",
+          "outcomeRefs": ["outcome:accepted", "settlement:origin"],
+          "metricIds": ["qualified_dispatch_ratio"],
+          "repeatedRepresentativeGap": true,
+          "automaticPromotion": false
+        },
+        "automationPolicy": {
+          "mode": "promotion_under_standing_authority",
+          "maxAutomaticCycles": 3,
+          "remainingAutomaticCycles": 3,
+          "allowedCandidateOperations": ["create", "improve"],
+          "targetRoots": ["artifacts/agent-swarms"],
+          "standingAuthorization": {
+            "state": "current",
+            "ref": "authorization:artifact-source-promotion",
+            "digest": "6666666666666666666666666666666666666666666666666666666666666666",
+            "scopeRefs": ["artifacts/agent-swarms"]
+          }
+        },
+        "improvementCycle": {
+          "state": "decided",
+          "cycleRef": "cycle:agent-swarm-improvement",
+          "cycleDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+          "disposition": "recommend",
+          "candidateFingerprint": "candidate-fingerprint-a",
+          "baselineArtifacts": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "candidateArtifacts": [
+            {
+              "candidateRef": "sandbox:candidate/swarm.json",
+              "candidateDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+              "targetArtifactRef": "artifacts/agent-swarms/example/swarm.json"
+            }
+          ],
+          "deterministicValidationRefs": ["validation:deterministic"],
+          "independentValidationRefs": ["validation:independent"],
+          "consumerClosureRef": "consumer-closure:exact",
+          "migrationPlanRef": "migration:compatible",
+          "rollbackPlanRef": "rollback:source-promotion",
+          "decisionRef": "decision:recommend",
+          "decisionDigest": "5555555555555555555555555555555555555555555555555555555555555555"
+        },
+        "roleBindings": {
+          "candidateAuthorRef": "role:candidate-author",
+          "deterministicValidatorRef": "role:deterministic-validator",
+          "independentValidatorRef": "role:independent-validator",
+          "decisionOwnerRef": "role:decision-owner",
+          "acceptanceOwnerRef": "role:acceptance-owner",
+          "effectOwnerRef": "role:effect-owner"
+        },
+        "promotionEvidence": {
+          "ownerAcceptance": {
+            "state": "accepted",
+            "ref": "acceptance:agent-swarm-owner",
+            "digest": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          "lifecycleTransition": {
+            "state": "accepted",
+            "ref": "transition:agent-swarm-candidate-to-active",
+            "digest": "8888888888888888888888888888888888888888888888888888888888888888"
+          },
+          "worktreeSettlementRefs": ["settlement:worktree-clean"],
+          "sourcePreReads": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "effectCapabilityRef": "capability:local-source-write-with-readback"
+        },
+        "effectState": {
+          "state": "applied",
+          "operationReceiptRef": "receipt:application",
+          "readBackArtifacts": [],
+          "postEffectValidationRefs": [],
+          "settlementRefs": []
+        },
+        "history": {
+          "automationFingerprint": "automation-fingerprint-a",
+          "unchangedFingerprintCount": 0,
+          "priorDisposition": "none"
+        },
+        "privacy": {
+          "rawPromptStored": false,
+          "rawOutcomeStored": false,
+          "privateReasoningStored": false,
+          "credentialStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "85ffa7d386f524e036fd1aee5dfeee886f8b6ff8c6da1da732e31a0abe3bd62f"
+    },
+    {
+      "id": "unknown-effect-reconciliation",
+      "input": {
+        "kind": "artifact-rsi-automation-admission-request/v1",
+        "requestRevision": "automation-request-1",
+        "rsiObservation": {
+          "observationRef": "observation:supervisor-gap",
+          "observationDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "eligibility": "eligible",
+          "profileRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json#artifact-rsi:agent-swarm/v1",
+          "candidateClass": "agent_swarm",
+          "candidateOperation": "improve",
+          "outcomeRefs": ["outcome:accepted", "settlement:origin"],
+          "metricIds": ["qualified_dispatch_ratio"],
+          "repeatedRepresentativeGap": true,
+          "automaticPromotion": false
+        },
+        "automationPolicy": {
+          "mode": "promotion_under_standing_authority",
+          "maxAutomaticCycles": 3,
+          "remainingAutomaticCycles": 3,
+          "allowedCandidateOperations": ["create", "improve"],
+          "targetRoots": ["artifacts/agent-swarms"],
+          "standingAuthorization": {
+            "state": "current",
+            "ref": "authorization:artifact-source-promotion",
+            "digest": "6666666666666666666666666666666666666666666666666666666666666666",
+            "scopeRefs": ["artifacts/agent-swarms"]
+          }
+        },
+        "improvementCycle": {
+          "state": "decided",
+          "cycleRef": "cycle:agent-swarm-improvement",
+          "cycleDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+          "disposition": "recommend",
+          "candidateFingerprint": "candidate-fingerprint-a",
+          "baselineArtifacts": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "candidateArtifacts": [
+            {
+              "candidateRef": "sandbox:candidate/swarm.json",
+              "candidateDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+              "targetArtifactRef": "artifacts/agent-swarms/example/swarm.json"
+            }
+          ],
+          "deterministicValidationRefs": ["validation:deterministic"],
+          "independentValidationRefs": ["validation:independent"],
+          "consumerClosureRef": "consumer-closure:exact",
+          "migrationPlanRef": "migration:compatible",
+          "rollbackPlanRef": "rollback:source-promotion",
+          "decisionRef": "decision:recommend",
+          "decisionDigest": "5555555555555555555555555555555555555555555555555555555555555555"
+        },
+        "roleBindings": {
+          "candidateAuthorRef": "role:candidate-author",
+          "deterministicValidatorRef": "role:deterministic-validator",
+          "independentValidatorRef": "role:independent-validator",
+          "decisionOwnerRef": "role:decision-owner",
+          "acceptanceOwnerRef": "role:acceptance-owner",
+          "effectOwnerRef": "role:effect-owner"
+        },
+        "promotionEvidence": {
+          "ownerAcceptance": {
+            "state": "accepted",
+            "ref": "acceptance:agent-swarm-owner",
+            "digest": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          "lifecycleTransition": {
+            "state": "accepted",
+            "ref": "transition:agent-swarm-candidate-to-active",
+            "digest": "8888888888888888888888888888888888888888888888888888888888888888"
+          },
+          "worktreeSettlementRefs": ["settlement:worktree-clean"],
+          "sourcePreReads": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "effectCapabilityRef": "capability:local-source-write-with-readback"
+        },
+        "effectState": {
+          "state": "failed_unknown",
+          "operationReceiptRef": "receipt:unknown",
+          "readBackArtifacts": [],
+          "postEffectValidationRefs": [],
+          "settlementRefs": []
+        },
+        "history": {
+          "automationFingerprint": "automation-fingerprint-a",
+          "unchangedFingerprintCount": 0,
+          "priorDisposition": "none"
+        },
+        "privacy": {
+          "rawPromptStored": false,
+          "rawOutcomeStored": false,
+          "privateReasoningStored": false,
+          "credentialStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "92dd5fbc1e8500b4669c55516d58145af14c918a43d5db64c85977b8ea12f357"
+    },
+    {
+      "id": "verified-promotion-outcome",
+      "input": {
+        "kind": "artifact-rsi-automation-admission-request/v1",
+        "requestRevision": "automation-request-1",
+        "rsiObservation": {
+          "observationRef": "observation:supervisor-gap",
+          "observationDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "eligibility": "eligible",
+          "profileRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json#artifact-rsi:agent-swarm/v1",
+          "candidateClass": "agent_swarm",
+          "candidateOperation": "improve",
+          "outcomeRefs": ["outcome:accepted", "settlement:origin"],
+          "metricIds": ["qualified_dispatch_ratio"],
+          "repeatedRepresentativeGap": true,
+          "automaticPromotion": false
+        },
+        "automationPolicy": {
+          "mode": "promotion_under_standing_authority",
+          "maxAutomaticCycles": 3,
+          "remainingAutomaticCycles": 3,
+          "allowedCandidateOperations": ["create", "improve"],
+          "targetRoots": ["artifacts/agent-swarms"],
+          "standingAuthorization": {
+            "state": "current",
+            "ref": "authorization:artifact-source-promotion",
+            "digest": "6666666666666666666666666666666666666666666666666666666666666666",
+            "scopeRefs": ["artifacts/agent-swarms"]
+          }
+        },
+        "improvementCycle": {
+          "state": "decided",
+          "cycleRef": "cycle:agent-swarm-improvement",
+          "cycleDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+          "disposition": "recommend",
+          "candidateFingerprint": "candidate-fingerprint-a",
+          "baselineArtifacts": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "candidateArtifacts": [
+            {
+              "candidateRef": "sandbox:candidate/swarm.json",
+              "candidateDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+              "targetArtifactRef": "artifacts/agent-swarms/example/swarm.json"
+            }
+          ],
+          "deterministicValidationRefs": ["validation:deterministic"],
+          "independentValidationRefs": ["validation:independent"],
+          "consumerClosureRef": "consumer-closure:exact",
+          "migrationPlanRef": "migration:compatible",
+          "rollbackPlanRef": "rollback:source-promotion",
+          "decisionRef": "decision:recommend",
+          "decisionDigest": "5555555555555555555555555555555555555555555555555555555555555555"
+        },
+        "roleBindings": {
+          "candidateAuthorRef": "role:candidate-author",
+          "deterministicValidatorRef": "role:deterministic-validator",
+          "independentValidatorRef": "role:independent-validator",
+          "decisionOwnerRef": "role:decision-owner",
+          "acceptanceOwnerRef": "role:acceptance-owner",
+          "effectOwnerRef": "role:effect-owner"
+        },
+        "promotionEvidence": {
+          "ownerAcceptance": {
+            "state": "accepted",
+            "ref": "acceptance:agent-swarm-owner",
+            "digest": "7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          "lifecycleTransition": {
+            "state": "accepted",
+            "ref": "transition:agent-swarm-candidate-to-active",
+            "digest": "8888888888888888888888888888888888888888888888888888888888888888"
+          },
+          "worktreeSettlementRefs": ["settlement:worktree-clean"],
+          "sourcePreReads": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "effectCapabilityRef": "capability:local-source-write-with-readback"
+        },
+        "effectState": {
+          "state": "verified",
+          "operationReceiptRef": "receipt:application",
+          "readBackArtifacts": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "4444444444444444444444444444444444444444444444444444444444444444"
+            }
+          ],
+          "postEffectValidationRefs": ["validation:post-effect"],
+          "settlementRefs": ["settlement:effect"]
+        },
+        "history": {
+          "automationFingerprint": "automation-fingerprint-a",
+          "unchangedFingerprintCount": 0,
+          "priorDisposition": "none"
+        },
+        "privacy": {
+          "rawPromptStored": false,
+          "rawOutcomeStored": false,
+          "privateReasoningStored": false,
+          "credentialStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "187b4af994aeebb998f96d20b90a20bbb60f8a5fdc67a36b486cfeb6cf8fc88a"
+    },
+    {
+      "id": "unchanged-automation-stop",
+      "input": {
+        "kind": "artifact-rsi-automation-admission-request/v1",
+        "requestRevision": "automation-request-1",
+        "rsiObservation": {
+          "observationRef": "observation:supervisor-gap",
+          "observationDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "eligibility": "eligible",
+          "profileRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json#artifact-rsi:agent-swarm/v1",
+          "candidateClass": "agent_swarm",
+          "candidateOperation": "improve",
+          "outcomeRefs": ["outcome:accepted", "settlement:origin"],
+          "metricIds": ["qualified_dispatch_ratio"],
+          "repeatedRepresentativeGap": true,
+          "automaticPromotion": false
+        },
+        "automationPolicy": {
+          "mode": "candidate_and_validation",
+          "maxAutomaticCycles": 3,
+          "remainingAutomaticCycles": 3,
+          "allowedCandidateOperations": ["create", "improve"],
+          "targetRoots": ["artifacts/agent-swarms"],
+          "standingAuthorization": {
+            "state": "absent",
+            "ref": null,
+            "digest": null,
+            "scopeRefs": []
+          }
+        },
+        "improvementCycle": {
+          "state": "absent",
+          "cycleRef": null,
+          "cycleDigest": null,
+          "disposition": "none",
+          "candidateFingerprint": null,
+          "baselineArtifacts": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "candidateArtifacts": [],
+          "deterministicValidationRefs": [],
+          "independentValidationRefs": [],
+          "consumerClosureRef": null,
+          "migrationPlanRef": null,
+          "rollbackPlanRef": null,
+          "decisionRef": null,
+          "decisionDigest": null
+        },
+        "roleBindings": {
+          "candidateAuthorRef": "role:candidate-author",
+          "deterministicValidatorRef": "role:deterministic-validator",
+          "independentValidatorRef": "role:independent-validator",
+          "decisionOwnerRef": "role:decision-owner",
+          "acceptanceOwnerRef": "role:acceptance-owner",
+          "effectOwnerRef": "role:effect-owner"
+        },
+        "promotionEvidence": {
+          "ownerAcceptance": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "lifecycleTransition": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "worktreeSettlementRefs": [],
+          "sourcePreReads": [],
+          "effectCapabilityRef": null
+        },
+        "effectState": {
+          "state": "not_requested",
+          "operationReceiptRef": null,
+          "readBackArtifacts": [],
+          "postEffectValidationRefs": [],
+          "settlementRefs": []
+        },
+        "history": {
+          "automationFingerprint": "automation-fingerprint-a",
+          "unchangedFingerprintCount": 1,
+          "priorDisposition": "none"
+        },
+        "privacy": {
+          "rawPromptStored": false,
+          "rawOutcomeStored": false,
+          "privateReasoningStored": false,
+          "credentialStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "781745d66fb2a6e8b00ff44a1eaa4dd72f37468479f3e005ef481139b9ac6e1c"
+    },
+    {
+      "id": "effect-without-decided-candidate",
+      "input": {
+        "kind": "artifact-rsi-automation-admission-request/v1",
+        "requestRevision": "automation-request-1",
+        "rsiObservation": {
+          "observationRef": "observation:supervisor-gap",
+          "observationDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "eligibility": "eligible",
+          "profileRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json#artifact-rsi:agent-swarm/v1",
+          "candidateClass": "agent_swarm",
+          "candidateOperation": "improve",
+          "outcomeRefs": ["outcome:accepted", "settlement:origin"],
+          "metricIds": ["qualified_dispatch_ratio"],
+          "repeatedRepresentativeGap": true,
+          "automaticPromotion": false
+        },
+        "automationPolicy": {
+          "mode": "observe_only",
+          "maxAutomaticCycles": 3,
+          "remainingAutomaticCycles": 3,
+          "allowedCandidateOperations": ["create", "improve"],
+          "targetRoots": ["artifacts/agent-swarms"],
+          "standingAuthorization": {
+            "state": "absent",
+            "ref": null,
+            "digest": null,
+            "scopeRefs": []
+          }
+        },
+        "improvementCycle": {
+          "state": "absent",
+          "cycleRef": null,
+          "cycleDigest": null,
+          "disposition": "none",
+          "candidateFingerprint": null,
+          "baselineArtifacts": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "candidateArtifacts": [],
+          "deterministicValidationRefs": [],
+          "independentValidationRefs": [],
+          "consumerClosureRef": null,
+          "migrationPlanRef": null,
+          "rollbackPlanRef": null,
+          "decisionRef": null,
+          "decisionDigest": null
+        },
+        "roleBindings": {
+          "candidateAuthorRef": "role:candidate-author",
+          "deterministicValidatorRef": "role:deterministic-validator",
+          "independentValidatorRef": "role:independent-validator",
+          "decisionOwnerRef": "role:decision-owner",
+          "acceptanceOwnerRef": "role:acceptance-owner",
+          "effectOwnerRef": "role:effect-owner"
+        },
+        "promotionEvidence": {
+          "ownerAcceptance": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "lifecycleTransition": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "worktreeSettlementRefs": [],
+          "sourcePreReads": [],
+          "effectCapabilityRef": null
+        },
+        "effectState": {
+          "state": "applied",
+          "operationReceiptRef": "receipt:invalid",
+          "readBackArtifacts": [],
+          "postEffectValidationRefs": [],
+          "settlementRefs": []
+        },
+        "history": {
+          "automationFingerprint": "automation-fingerprint-a",
+          "unchangedFingerprintCount": 0,
+          "priorDisposition": "none"
+        },
+        "privacy": {
+          "rawPromptStored": false,
+          "rawOutcomeStored": false,
+          "privateReasoningStored": false,
+          "credentialStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "a source-promotion effect requires a decided recommended improvementCycle"
+      }
+    },
+    {
+      "id": "target-root-escape",
+      "input": {
+        "kind": "artifact-rsi-automation-admission-request/v1",
+        "requestRevision": "automation-request-1",
+        "rsiObservation": {
+          "observationRef": "observation:supervisor-gap",
+          "observationDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "eligibility": "eligible",
+          "profileRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json#artifact-rsi:agent-swarm/v1",
+          "candidateClass": "agent_swarm",
+          "candidateOperation": "improve",
+          "outcomeRefs": ["outcome:accepted", "settlement:origin"],
+          "metricIds": ["qualified_dispatch_ratio"],
+          "repeatedRepresentativeGap": true,
+          "automaticPromotion": false
+        },
+        "automationPolicy": {
+          "mode": "observe_only",
+          "maxAutomaticCycles": 3,
+          "remainingAutomaticCycles": 3,
+          "allowedCandidateOperations": ["create", "improve"],
+          "targetRoots": ["artifacts/agent-swarms"],
+          "standingAuthorization": {
+            "state": "absent",
+            "ref": null,
+            "digest": null,
+            "scopeRefs": []
+          }
+        },
+        "improvementCycle": {
+          "state": "absent",
+          "cycleRef": null,
+          "cycleDigest": null,
+          "disposition": "none",
+          "candidateFingerprint": null,
+          "baselineArtifacts": [
+            {
+              "artifactRef": "apps/web/source.ts",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "candidateArtifacts": [],
+          "deterministicValidationRefs": [],
+          "independentValidationRefs": [],
+          "consumerClosureRef": null,
+          "migrationPlanRef": null,
+          "rollbackPlanRef": null,
+          "decisionRef": null,
+          "decisionDigest": null
+        },
+        "roleBindings": {
+          "candidateAuthorRef": "role:candidate-author",
+          "deterministicValidatorRef": "role:deterministic-validator",
+          "independentValidatorRef": "role:independent-validator",
+          "decisionOwnerRef": "role:decision-owner",
+          "acceptanceOwnerRef": "role:acceptance-owner",
+          "effectOwnerRef": "role:effect-owner"
+        },
+        "promotionEvidence": {
+          "ownerAcceptance": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "lifecycleTransition": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "worktreeSettlementRefs": [],
+          "sourcePreReads": [],
+          "effectCapabilityRef": null
+        },
+        "effectState": {
+          "state": "not_requested",
+          "operationReceiptRef": null,
+          "readBackArtifacts": [],
+          "postEffectValidationRefs": [],
+          "settlementRefs": []
+        },
+        "history": {
+          "automationFingerprint": "automation-fingerprint-a",
+          "unchangedFingerprintCount": 0,
+          "priorDisposition": "none"
+        },
+        "privacy": {
+          "rawPromptStored": false,
+          "rawOutcomeStored": false,
+          "privateReasoningStored": false,
+          "credentialStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "artifact target escapes automationPolicy.targetRoots"
+      }
+    },
+    {
+      "id": "profile-class-mismatch",
+      "input": {
+        "kind": "artifact-rsi-automation-admission-request/v1",
+        "requestRevision": "automation-request-1",
+        "rsiObservation": {
+          "observationRef": "observation:supervisor-gap",
+          "observationDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "eligibility": "eligible",
+          "profileRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json#artifact-rsi:workflow/v1",
+          "candidateClass": "agent_swarm",
+          "candidateOperation": "improve",
+          "outcomeRefs": ["outcome:accepted", "settlement:origin"],
+          "metricIds": ["qualified_dispatch_ratio"],
+          "repeatedRepresentativeGap": true,
+          "automaticPromotion": false
+        },
+        "automationPolicy": {
+          "mode": "observe_only",
+          "maxAutomaticCycles": 3,
+          "remainingAutomaticCycles": 3,
+          "allowedCandidateOperations": ["create", "improve"],
+          "targetRoots": ["artifacts/agent-swarms"],
+          "standingAuthorization": {
+            "state": "absent",
+            "ref": null,
+            "digest": null,
+            "scopeRefs": []
+          }
+        },
+        "improvementCycle": {
+          "state": "absent",
+          "cycleRef": null,
+          "cycleDigest": null,
+          "disposition": "none",
+          "candidateFingerprint": null,
+          "baselineArtifacts": [
+            {
+              "artifactRef": "artifacts/agent-swarms/example/swarm.json",
+              "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+            }
+          ],
+          "candidateArtifacts": [],
+          "deterministicValidationRefs": [],
+          "independentValidationRefs": [],
+          "consumerClosureRef": null,
+          "migrationPlanRef": null,
+          "rollbackPlanRef": null,
+          "decisionRef": null,
+          "decisionDigest": null
+        },
+        "roleBindings": {
+          "candidateAuthorRef": "role:candidate-author",
+          "deterministicValidatorRef": "role:deterministic-validator",
+          "independentValidatorRef": "role:independent-validator",
+          "decisionOwnerRef": "role:decision-owner",
+          "acceptanceOwnerRef": "role:acceptance-owner",
+          "effectOwnerRef": "role:effect-owner"
+        },
+        "promotionEvidence": {
+          "ownerAcceptance": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "lifecycleTransition": {
+            "state": "absent",
+            "ref": null,
+            "digest": null
+          },
+          "worktreeSettlementRefs": [],
+          "sourcePreReads": [],
+          "effectCapabilityRef": null
+        },
+        "effectState": {
+          "state": "not_requested",
+          "operationReceiptRef": null,
+          "readBackArtifacts": [],
+          "postEffectValidationRefs": [],
+          "settlementRefs": []
+        },
+        "history": {
+          "automationFingerprint": "automation-fingerprint-a",
+          "unchangedFingerprintCount": 0,
+          "priorDisposition": "none"
+        },
+        "privacy": {
+          "rawPromptStored": false,
+          "rawOutcomeStored": false,
+          "privateReasoningStored": false,
+          "credentialStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "eligible observation profileRef must match candidateClass"
+      }
+    }
+  ]
+}

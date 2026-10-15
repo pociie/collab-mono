@@ -84,80 +84,67 @@
     "completion_or_stop_condition",
     "uncertainty_and_unknowns"
   ],
+  "externalToolResolution": {
+    "pluginCapabilityResolutionRef": "artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml",
+    "toolCapabilityResolutionRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+    "providerSelection": "deferred_to_requirement_relative_plugin_discovery",
+    "profileOwnerRoot": "artifacts/plugins"
+  },
   "commandCapabilityFamilies": [
     {
       "id": "model_response",
       "effectClass": "none",
-      "capabilityIds": ["model_inference", "context_retrieval"],
-      "toolProfileRefs": ["knowledge:tool:codex-cli"]
+      "capabilityIds": ["model_inference", "context_retrieval"]
     },
     {
       "id": "workspace_context_observation",
       "effectClass": "read_only",
-      "capabilityIds": ["context_retrieval", "workspace_read"],
-      "toolProfileRefs": [
-        "knowledge:tool:git",
-        "knowledge:tool:orca-cli",
-        "knowledge:tool:codex-cli"
-      ]
+      "capabilityIds": ["context_retrieval", "workspace_read"]
     },
     {
       "id": "network_research",
       "effectClass": "read_only",
-      "capabilityIds": ["network_access"],
-      "toolProfileRefs": ["knowledge:tool:github"]
+      "capabilityIds": ["network_access"]
     },
     {
       "id": "mcp_operation",
       "effectClass": "mixed",
-      "capabilityIds": ["mcp_use"],
-      "toolProfileRefs": ["knowledge:tool:codex-cli", "knowledge:tool:github"]
+      "capabilityIds": ["mcp_use"]
     },
     {
       "id": "read_only_validation",
       "effectClass": "read_only",
-      "capabilityIds": ["validation_execute"],
-      "toolProfileRefs": [
-        "knowledge:tool:git",
-        "knowledge:tool:codex-cli",
-        "knowledge:tool:loop-operation-modeling-cli"
-      ]
+      "capabilityIds": ["validation_execute"]
     },
     {
       "id": "bounded_local_execution",
       "effectClass": "local_mutation",
-      "capabilityIds": ["artifact_write", "workspace_write", "command_execute"],
-      "toolProfileRefs": ["knowledge:tool:git", "knowledge:tool:codex-cli"]
+      "capabilityIds": ["artifact_write", "workspace_write", "command_execute"]
     },
     {
       "id": "source_commit",
       "effectClass": "local_mutation",
-      "capabilityIds": ["commit_create"],
-      "toolProfileRefs": ["knowledge:tool:git"]
+      "capabilityIds": ["commit_create"]
     },
     {
       "id": "source_integration",
       "effectClass": "external_mutation",
-      "capabilityIds": ["pr_integrate"],
-      "toolProfileRefs": ["knowledge:tool:git", "knowledge:tool:github", "knowledge:tool:orca-cli"]
+      "capabilityIds": ["pr_integrate"]
     },
     {
       "id": "agent_coordination",
       "effectClass": "local_mutation",
-      "capabilityIds": ["agent_dispatch", "agent_delegate", "session_observe"],
-      "toolProfileRefs": ["knowledge:tool:orca-cli", "knowledge:tool:codex-cli"]
+      "capabilityIds": ["agent_dispatch", "agent_delegate", "session_observe"]
     },
     {
       "id": "session_observation",
       "effectClass": "read_only",
-      "capabilityIds": ["session_observe"],
-      "toolProfileRefs": ["knowledge:tool:orca-cli", "knowledge:tool:codex-cli"]
+      "capabilityIds": ["session_observe"]
     },
     {
       "id": "session_control",
       "effectClass": "local_mutation",
-      "capabilityIds": ["session_observe", "session_control"],
-      "toolProfileRefs": ["knowledge:tool:orca-cli", "knowledge:tool:codex-cli"]
+      "capabilityIds": ["session_observe", "session_control"]
     }
   ],
   "transitionPolicy": {
@@ -358,6 +345,9 @@
       "contextPolicy": "selected_plan_and_phase_contracts",
       "planPolicy": "required_with_phase_documents",
       "baselinePattern": "pipeline",
+      "baselinePatternSemantics": "candidate_only_never_default_or_forced",
+      "planAdmissionRef": "artifacts/loop-architecture/components/execution-plan-admission/component.json",
+      "planAdmissionRequired": true,
       "conditionalPatterns": ["expert_pool", "generator_validator"],
       "executionSurfaces": ["local_coordinator_only"],
       "commandCapabilityFamilyIds": [
@@ -400,6 +390,7 @@
         "checkpoint_recovery_requested"
       ],
       "completionCriteria": [
+        "exact_plan_and_active_phase_admitted",
         "every_phase_has_revision_bound_acceptance",
         "stop_condition_satisfied",
         "checkpoint_and_delivery_evidence_reconciled"
@@ -429,6 +420,12 @@
       "contextPolicy": "selected_plan_and_phase_contracts",
       "planPolicy": "required_with_phase_documents",
       "baselinePattern": "pipeline",
+      "baselinePatternSemantics": "candidate_only_never_default_or_forced",
+      "planAdmissionRef": "artifacts/loop-architecture/components/execution-plan-admission/component.json",
+      "planAdmissionRequired": true,
+      "agentArchitectureRequired": true,
+      "agentSwarmRequired": true,
+      "actualSwarmOperationReceiptRequired": true,
       "conditionalPatterns": [
         "fan_out_fan_in",
         "expert_pool",
@@ -436,7 +433,7 @@
         "supervisor",
         "hierarchical_delegation"
       ],
-      "executionSurfaces": ["orca_orchestration", "codex_subagent", "local_coordinator_only"],
+      "executionSurfaces": ["orca_orchestration", "codex_subagent"],
       "commandCapabilityFamilyIds": [
         "model_response",
         "workspace_context_observation",
@@ -493,6 +490,11 @@
         "session_action_requested"
       ],
       "completionCriteria": [
+        "exact_plan_and_active_phase_admitted",
+        "phase_domain_expertise_map_complete",
+        "agent_architecture_and_agent_swarm_selected",
+        "actual_agent_swarm_operation_receipt_verified",
+        "every_required_contribution_has_content_bound_artifact_ledger_entry",
         "every_required_contribution_completed_under_selected_architecture",
         "architecture_specific_result_composition_satisfied",
         "exact_candidate_validation_accepted",
@@ -506,13 +508,7 @@
         "selected_architecture_has_stale_assignment",
         "resource_or_lifecycle_divergence"
       ],
-      "fallbackOutcomes": [
-        "coordinator_only",
-        "require_context",
-        "require_approval",
-        "rescope",
-        "block"
-      ],
+      "fallbackOutcomes": ["require_context", "require_approval", "rescope", "block"],
       "authorityEffect": "none"
     },
     {

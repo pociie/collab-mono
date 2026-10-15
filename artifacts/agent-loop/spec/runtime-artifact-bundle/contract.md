@@ -62,6 +62,8 @@ loops/<loop-id>/blueprint.json
 agents/<agent-id>/blueprint.json
 composition/selection.json
 outputs/<assignment-id>/<output>.json
+outputs/<assignment-id>/<explanation>.md
+outputs/<assignment-id>/<interactive-view>.html
 validation/<validation-id>.json
 settlement/<settlement-id>.json
 improvement/composition-review.json
@@ -70,6 +72,43 @@ improvement/composition-review.json
 The exact set is task-dependent. A settled bundle must include validation,
 settlement, and improvement-review roles even when there is no promotion
 candidate.
+
+### Structure records and expression views
+
+JSON remains the machine contract for blueprints, selection, validation,
+settlement, provenance, authority, and lifecycle state. An assignment may also
+produce sanitized Markdown or inert HTML as an `output` expression view when a
+consumer needs narrative, visual hierarchy, or interactive navigation that a
+schema-shaped record cannot express faithfully.
+
+Every non-JSON view binds a semantic artifact identity, consumer, semantic
+units present and omitted, source artifact paths, fidelity disposition, and
+explanation criteria. Derived views form an acyclic provenance graph. A
+`lossless_declared` view cannot name omissions; a lossy view must disclose
+every source semantic unit it drops. Linked views preserve the same semantic
+artifact identity, and lossless views preserve the source semantic-unit set.
+Format conversion never proves semantic equivalence, correctness,
+authority, acceptance, or publication. The observable explanation criteria
+cover evidence or reasons, meaning for the declared audience, fidelity to the
+observable process, knowledge limits, and contrastive context. They do not
+request or retain private reasoning.
+
+Every HTML view additionally binds
+[`semantic-html-report/v1`](./html-expression-profile.md). The profile declares
+the document language and title, exact top-level landmark order, heading-depth
+policy, maximum heading depth, and a preorder section plan. Each section plan
+binds one semantic tag and content purpose to its parent, heading rank, content
+mode, semantic units, and admitted context. The materializer compares the
+declaration with the parsed DOM. Synthesis-critical sections require visible
+narrative; CSS layout, definition lists, or repeated visual cards cannot stand
+in for semantic structure or for an explanation of relationships, assumptions,
+implications, conflicts, and limits.
+The linked
+[element catalog](./html-element-expression-catalog.md) covers the complete
+conforming HTML element index, explains why each element would or would not
+carry artifact meaning, and fails closed on application controls, executable or
+hidden composition, embedded browsing contexts, and unvalidated extension or
+foreign-content mechanisms.
 
 ## Legacy Phase-Root Reconciliation
 
@@ -135,9 +174,14 @@ outside the declared `.collab/memory` root.
 
 The materializer accepts a sanitized
 `runtime-artifact-materialization-request/v1`, refuses overwrite, rejects
-absolute paths and prohibited sensitive keys, writes JSON payloads through a
-temporary directory, computes content digests, builds the manifest, validates
-it, and atomically renames the new bundle root.
+absolute paths and prohibited sensitive keys, writes JSON payloads or
+sanitized UTF-8 Markdown/HTML through a temporary directory, computes content
+digests, builds the manifest, validates it, and atomically renames the new
+bundle root. JSON uses a canonical-value digest. Text views normalize line
+endings, end with one observable serialization boundary, and use a
+serialized-byte digest. HTML rejects scripts, event handlers, forms, embedded
+frames or objects, refresh redirects, executable URLs, and remote
+subresources.
 
 ```sh
 node artifacts/agent-loop/spec/runtime-artifact-bundle/scripts/materialize_runtime_artifact_bundle.cjs \
@@ -147,6 +191,12 @@ node artifacts/agent-loop/spec/runtime-artifact-bundle/scripts/materialize_runti
 node artifacts/agent-loop/spec/runtime-artifact-bundle/scripts/check_runtime_artifact_bundle.cjs \
   --pretty .collab/artifacts/<work-id>/<run-id>/manifest.json
 ```
+
+Markdown and HTML both reject embedded active markup and executable URLs.
+HTML additionally rejects remote subresources, and Markdown rejects remote
+image embeds while retaining ordinary cited links. A view that needs an image
+must materialize or reference it through a separately admitted bundle artifact;
+the text view must not create an undeclared network read when rendered.
 
 Materialization is a filesystem effect, not runtime activation, dispatch,
 acceptance, publication, or promotion.
@@ -176,10 +226,11 @@ node --test \
 node artifacts/agent-loop/spec/runtime-artifact-bundle/scripts/test_legacy_artifact_reconciliation.cjs
 ```
 
-The checker validates declared shape, digest, path, origin, privacy,
-settlement, and improvement invariants. It does not verify referenced runtime
-facts, semantic correctness, worktree cleanliness, independent acceptance, or
-external delivery.
+The checker validates declared shape, digest scope, path/media pairing,
+representation provenance, path origin, privacy, settlement, and improvement
+invariants. It does not infer facts from prose or HTML and does not verify
+referenced runtime facts, semantic correctness, worktree cleanliness,
+independent acceptance, or external delivery.
 
 ## Related Governance
 

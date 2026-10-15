@@ -490,6 +490,98 @@
         "type": "ValueError",
         "message": "selectedMode does not match the requested route scope"
       }
+    },
+    {
+      "id": "domain-projection-single-contribution",
+      "input": {
+        "requestRevision": "shape-domain-projection",
+        "selectedMode": "single_task",
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "shape-domain-projection",
+          "status": "selected",
+          "selectedMode": "single_task",
+          "continuityDecision": {
+            "effectivePrimaryMode": "single_task",
+            "segmentMode": null,
+            "disposition": "standalone"
+          },
+          "architectureSelection": {
+            "targetScope": "effective_primary",
+            "effectivePrimaryMode": "single_task",
+            "segmentMode": null
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        },
+        "contributionShape": "one_owner",
+        "executionSurface": "local_coordinator_only",
+        "requiredResponsibilityClasses": ["implementer"],
+        "separableRoleCount": 1,
+        "independentValidationRequired": false,
+        "dynamicMembershipRequired": false,
+        "operationCapabilities": {
+          "agentArchitecture": false,
+          "agentSwarm": false
+        },
+        "constraints": [],
+        "topologyEvidence": {
+          "domainProjectionRefs": ["domain:information-retrieval", "domain:explainable-ai"],
+          "materialContributionRefs": ["contribution:architecture-change"],
+          "roleSeparationEvidenceRefs": [],
+          "domainProjectionCountIsTopologySignal": false
+        }
+      },
+      "expectedSha256": "7e583a81fa3d0971ddbd9ec2fb5f0467da0a30bfcfbdc6aaadb5fa45698277fd"
+    },
+    {
+      "id": "separable-role-evidence-hold",
+      "input": {
+        "requestRevision": "shape-role-evidence",
+        "selectedMode": "loop",
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "shape-role-evidence",
+          "status": "selected",
+          "selectedMode": "loop",
+          "continuityDecision": {
+            "effectivePrimaryMode": "loop",
+            "segmentMode": null,
+            "disposition": "standalone"
+          },
+          "architectureSelection": {
+            "targetScope": "effective_primary",
+            "effectivePrimaryMode": "loop",
+            "segmentMode": null
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        },
+        "contributionShape": "multiple_dependent",
+        "executionSurface": "delegated_single_writer",
+        "requiredResponsibilityClasses": ["implementer", "validator"],
+        "separableRoleCount": 2,
+        "independentValidationRequired": true,
+        "dynamicMembershipRequired": false,
+        "operationCapabilities": {
+          "agentArchitecture": true,
+          "agentSwarm": false
+        },
+        "constraints": [],
+        "topologyEvidence": {
+          "domainProjectionRefs": ["domain:artifact-governance"],
+          "materialContributionRefs": ["contribution:implementation"],
+          "roleSeparationEvidenceRefs": [],
+          "domainProjectionCountIsTopologySignal": false
+        }
+      },
+      "expectedSha256": "d7f73b97f728534294091c386cc7822e45cc3e02e7c7caf41898b614dcda0c08"
     }
   ]
 }

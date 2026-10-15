@@ -120,6 +120,55 @@
       "required": true
     },
     {
+      "id": "output_content_class",
+      "values": ["none", "sanitized", "personal_data", "secret", "runtime_private", "unknown"],
+      "required": false,
+      "requiredWhen": "output_shape=artifact and mutation_required=true"
+    },
+    {
+      "id": "output_purpose",
+      "values": [
+        "none",
+        "user_deliverable",
+        "temporary_working_file",
+        "runtime_state",
+        "execution_evidence",
+        "reusable_source",
+        "external_delivery",
+        "unknown"
+      ],
+      "required": false,
+      "requiredWhen": "output_shape=artifact and mutation_required=true"
+    },
+    {
+      "id": "output_retention_class",
+      "values": [
+        "none",
+        "temporary",
+        "runtime_private",
+        "sanitized_immutable",
+        "versioned_source",
+        "external_delivery",
+        "unknown"
+      ],
+      "required": false,
+      "requiredWhen": "output_shape=artifact and mutation_required=true"
+    },
+    {
+      "id": "output_target_root",
+      "values": [
+        "none",
+        "collab_runtime",
+        "collab_memory",
+        "collab_artifacts",
+        "artifacts_source",
+        "external_delivery",
+        "unknown"
+      ],
+      "required": false,
+      "requiredWhen": "output_shape=artifact and mutation_required=true"
+    },
+    {
       "id": "temporal_shape",
       "values": [
         "immediate",
@@ -367,7 +416,7 @@
       "id": "orchestration",
       "requiredDimensionPredicates": [
         "contribution_shape=multiple_independent|multiple_dependent|dynamic|multi_level",
-        "output_shape=composable_result"
+        "output_shape=finding|decision|plan|artifact|change_set|validated_candidate|aggregate|research_finding|validation_report|assessment_result"
       ],
       "disqualifiers": ["capability_readiness=unknown", "lifecycle_readiness=unknown"],
       "escalationTargets": ["session_control"]
@@ -509,15 +558,21 @@
     "coordinationOwnerRef": "artifacts/loop-architecture/components/agent-architecture-coordination/component.json",
     "selectionOrder": [
       "six_mode_route",
+      "execution_plan_admission_when_loop_or_orchestration",
+      "phase_domain_expertise_resolution_when_loop_or_orchestration",
       "workflow_pattern_qualification",
       "agent_architecture_and_swarm_selection",
-      "pattern_specific_coordination"
+      "pattern_specific_coordination",
+      "actual_swarm_operation_evidence_when_architecture_and_swarm"
     ],
     "prohibitedRoutingInferences": [
       "orchestration_implies_fan_out_fan_in",
+      "orchestration_implies_supervisor_or_any_specific_pattern",
+      "baseline_pattern_is_a_default_or_forced_selection",
       "multiple_validators_imply_fan_out_fan_in",
       "contribution_independence_selects_a_pattern_without_candidate_qualification",
-      "worker_count_selects_agent_architecture"
+      "worker_count_selects_agent_architecture",
+      "architecture_or_swarm_selection_proves_actual_multi_agent_operation"
     ],
     "architectureRoutingProfilesRole": "compatibility_projection_for_downstream_qualification_not_mode_predicate"
   },
@@ -665,7 +720,8 @@
       "loop_phase_contract_missing",
       "semantic_operation_scope_ambiguous",
       "destructive_or_irreversible_effect_unapproved",
-      "privacy_or_security_boundary_unresolved"
+      "privacy_or_security_boundary_unresolved",
+      "retired_artifact_root_forbidden"
     ],
     "tieBreakOrder": [
       "complete_structural_evidence",
@@ -683,6 +739,7 @@
       "contribution_or_dependency_change",
       "capability_or_lifecycle_readiness_change",
       "material_source_conflict",
+      "output_disposition_or_target_change",
       "session_action_change"
     ]
   }

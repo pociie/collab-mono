@@ -62,6 +62,38 @@
       }
     },
     "domainContext": { "type": "object" },
+    "knowledgeWorkContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disposition",
+        "decisionRefs",
+        "competencyQuestionRefs",
+        "queryClasses",
+        "abstractionLevelRefs",
+        "discoveryPasses",
+        "queryRevisionRef",
+        "coverageLedgerRef",
+        "evidenceModalityRefs",
+        "expressionRequirements",
+        "domainProjectionRefs",
+        "materialContributionRefs"
+      ],
+      "properties": {
+        "disposition": { "enum": ["not_applicable", "required", "require_context"] },
+        "decisionRefs": { "type": "array", "uniqueItems": true },
+        "competencyQuestionRefs": { "type": "array", "uniqueItems": true },
+        "queryClasses": { "type": "array", "uniqueItems": true },
+        "abstractionLevelRefs": { "type": "array", "uniqueItems": true },
+        "discoveryPasses": { "type": "array", "uniqueItems": true },
+        "queryRevisionRef": { "type": ["string", "null"] },
+        "coverageLedgerRef": { "type": ["string", "null"] },
+        "evidenceModalityRefs": { "type": "array", "uniqueItems": true },
+        "expressionRequirements": { "type": "object" },
+        "domainProjectionRefs": { "type": "array", "uniqueItems": true },
+        "materialContributionRefs": { "type": "array", "uniqueItems": true }
+      }
+    },
     "workRequirements": { "type": "object" },
     "patternCoverageDisposition": {
       "enum": [

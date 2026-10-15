@@ -23,7 +23,7 @@
     "authorityEffect": { "const": "none" },
     "compatibilityConsumers": {
       "type": "array",
-      "minItems": 2,
+      "minItems": 3,
       "uniqueItems": true,
       "items": { "$ref": "#/$defs/compatibilityConsumer" }
     },
@@ -630,7 +630,13 @@
       "additionalProperties": false,
       "required": ["consumer", "mappingRef", "preservesOriginalOwner", "authorityEffect"],
       "properties": {
-        "consumer": { "enum": ["six_mode_hitl_feedback", "engineering_gate"] },
+        "consumer": {
+          "enum": [
+            "six_mode_hitl_feedback",
+            "engineering_gate",
+            "loop_architecture_hold_resolution"
+          ]
+        },
         "mappingRef": { "$ref": "#/$defs/ref" },
         "preservesOriginalOwner": { "const": true },
         "authorityEffect": { "const": "none" }

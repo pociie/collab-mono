@@ -1,0 +1,178 @@
+{
+  "kind": "hold-resolution-routing-rubric/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "aggregationPolicy": "mandatory_then_qualifying_then_comparative_no_scalar_total",
+  "unknownPolicy": "unknown_mandatory_or_qualifying_evidence_remains_held_or_require_context",
+  "prohibitedAggregateFields": ["score", "weight", "rating", "average", "total"],
+  "criteria": [
+    {
+      "id": "gap.exact_identity_and_fingerprint",
+      "stage": "gap_admission",
+      "kind": "mandatory",
+      "question": "Is the hold bound to one exact request route source decision digest target scope and stable gap fingerprint?",
+      "requiredEvidence": [
+        "request-and-route-revision",
+        "source-decision-ref-and-digest",
+        "gap-fingerprint"
+      ],
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "gap.owner_discoverability_and_impact",
+      "stage": "gap_admission",
+      "kind": "mandatory",
+      "question": "Are owner class discoverability material impact blocked outputs risk effect and reversibility explicit without inference?",
+      "requiredEvidence": ["owner-and-discoverability", "impact-and-blocked-output"],
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "gap.privacy_and_authority_neutrality",
+      "stage": "gap_admission",
+      "kind": "mandatory",
+      "question": "Does the packet exclude raw questions answers identities transcripts credentials runtime handles and all authority effects?",
+      "requiredEvidence": ["privacy-declaration", "authority-effect-none"],
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "route.safety_and_authority_precedence",
+      "stage": "resolution_route",
+      "kind": "mandatory",
+      "question": "Are safety and authority blockers contained before technical discovery HITL task-local support or optimization?",
+      "requiredEvidence": ["safety-authority-classification"],
+      "failureDisposition": "block_safety_or_authority"
+    },
+    {
+      "id": "route.technical_and_external_precedence",
+      "stage": "resolution_route",
+      "kind": "mandatory",
+      "question": "Are locally or externally recoverable facts routed to their evidence owners before any user question?",
+      "requiredEvidence": ["local-discovery-disposition", "external-evidence-disposition"],
+      "failureDisposition": "investigate_or_await"
+    },
+    {
+      "id": "route.unchanged_fingerprint_stop",
+      "stage": "resolution_route",
+      "kind": "mandatory",
+      "question": "Does an unchanged or already disposed question fingerprint stop equivalent reissue and retry?",
+      "requiredEvidence": ["question-history", "unchanged-fingerprint-count"],
+      "failureDisposition": "stop_unchanged_fingerprint"
+    },
+    {
+      "id": "hitl.user_owned_nonrecoverable_fact",
+      "stage": "hitl_qualification",
+      "kind": "qualifying",
+      "question": "Is the requested information owned by the user and unavailable from current technical or external evidence?",
+      "requiredEvidence": [
+        "user-information-class",
+        "local-discovery-exhausted",
+        "external-evidence-not-pending"
+      ],
+      "failureDisposition": "not_hitl_eligible"
+    },
+    {
+      "id": "hitl.source_limit_and_verification_access",
+      "stage": "hitl_qualification",
+      "kind": "qualifying",
+      "question": "Can the person inspect source evidence limitations alternatives and a verification path before deciding?",
+      "requiredEvidence": [
+        "source-access-refs",
+        "limitation-refs",
+        "alternative-refs",
+        "verification-refs"
+      ],
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "hitl.bounded_semantic_question",
+      "stage": "hitl_qualification",
+      "kind": "qualifying",
+      "question": "Does one bounded request ask for semantic needs instead of implementation pattern names and allow insufficient defer and decline?",
+      "requiredEvidence": ["information-class-ids", "question-limit", "no-answer-disposition"],
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "resume.receipt_and_native_owner_correlation",
+      "stage": "native_owner_resume",
+      "kind": "mandatory",
+      "question": "Does a usable decision match the gap fingerprint request receipt semantic acknowledgement and changed fact paths and target the earliest native owner?",
+      "requiredEvidence": [
+        "human-decision-correlation",
+        "changed-fact-paths",
+        "earliest-resume-component"
+      ],
+      "failureDisposition": "remain_held"
+    },
+    {
+      "id": "resume.non_answer_and_invalidation",
+      "stage": "native_owner_resume",
+      "kind": "mandatory",
+      "question": "Do decline defer expiry withdrawal ambiguity insufficiency and correction invalidation remain held without activation?",
+      "requiredEvidence": ["human-decision-state", "invalidation-lineage"],
+      "failureDisposition": "remain_held"
+    },
+    {
+      "id": "rsi.settlement_and_outcome_join",
+      "stage": "post_outcome_rsi",
+      "kind": "mandatory",
+      "question": "Is the execution settled and joined to an explicit accepted rejected or ambiguous outcome before any RSI observation is eligible?",
+      "requiredEvidence": ["settlement-state", "accepted-outcome-state", "outcome-refs"],
+      "failureDisposition": "withhold_rsi"
+    },
+    {
+      "id": "rsi.reusable_candidate_fit",
+      "stage": "post_outcome_rsi",
+      "kind": "qualifying",
+      "question": "Does the observation identify the exact Artifact class operation and profile while requiring representative recurrence for create?",
+      "requiredEvidence": [
+        "candidate-class",
+        "candidate-operation",
+        "artifact-rsi-profile",
+        "representative-recurrence-when-create"
+      ],
+      "failureDisposition": "retain_task_local_or_withhold"
+    },
+    {
+      "id": "comparison.minimum_human_burden",
+      "stage": "eligible_alternative_comparison",
+      "kind": "comparative",
+      "question": "Among already eligible routes or question sets which minimizes disclosure clarification and burden while preserving semantic coverage?",
+      "requiredEvidence": ["eligible-alternative-comparison", "human-burden-observation"],
+      "failureDisposition": "retain_all_eligible_alternatives"
+    },
+    {
+      "id": "observation.resolution_and_outcome_quality",
+      "stage": "post_outcome_observation",
+      "kind": "observational",
+      "question": "What were the clarification rounds unnecessary HITL false affirmative repeated hold post-handoff miss recovery and accepted-outcome join observations?",
+      "requiredEvidence": ["sanitized-resolution-metrics", "post-outcome-join"],
+      "failureDisposition": "retain_unavailable"
+    }
+  ],
+  "metrics": [
+    "unnecessary_hitl_request_count",
+    "clarification_rounds",
+    "not_understood_count",
+    "decision_after_stale_context_count",
+    "false_affirmative_count",
+    "time_to_resolution",
+    "repeated_hold_count",
+    "post_handoff_requirement_miss_count",
+    "correction_propagation_latency",
+    "human_decision_burden",
+    "accepted_outcome_join_coverage"
+  ],
+  "prohibitedInferences": [
+    "every_hold_requires_hitl",
+    "user_can_rediscover_repository_or_checker_state",
+    "pattern_name_is_a_user_requirement",
+    "delivery_or_acknowledgement_is_a_decision",
+    "human_decision_is_successor_activation",
+    "execution_completion_is_settlement",
+    "settlement_is_accepted_outcome",
+    "one_task_local_success_proves_reusable_improvement",
+    "rsi_observation_authorizes_source_mutation_or_promotion",
+    "aggregate_score_compensates_for_a_mandatory_failure"
+  ]
+}

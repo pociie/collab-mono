@@ -10,6 +10,9 @@ report-only high-level controller Workflow. It requires:
 - distributed native Loop, Workflow, Gate, Agent, Agent Swarm, knowledge, and
   external family handling without a central catalog;
 - Skill, Tool, and MCP fallback responsibilities for residual capability gaps;
+- one composition-local domain-concern grouping in which every stage appears
+  exactly once, every concern spans at least two stages, task-specific
+  extracted artifacts are excluded, and native Component ownership is retained;
 - one stage per component and typed component/data dependencies;
 - every component artifact port to be bound exactly once; and
 - a bounded successor-revision material-change reassessment edge.
@@ -21,8 +24,9 @@ selection rather than a fixed composition-local choice.
 
 The checker rejects unresolved or kind-incompatible injections, candidate
 Agent Architecture/Agent Swarm mismatches, direct topology bypass, route/stage
-drift, missing ports, cyclic dependencies, central-catalog activation, package
-dependencies, and inline prompt, semantic, or runtime bodies.
+drift, missing or multiply grouped domain stages, missing ports, cyclic
+dependencies, central-catalog activation, package dependencies, and inline
+prompt, semantic, or runtime bodies.
 
 ```sh
 node artifacts/loop-architecture/compositions/spec/scripts/check_loop_architecture_compositions.cjs

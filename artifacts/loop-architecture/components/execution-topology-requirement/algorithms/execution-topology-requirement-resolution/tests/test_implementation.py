@@ -62,6 +62,24 @@ class Tests(unittest.TestCase):
         result = MODULE.resolve(request(executionSurface="delegated_single_writer"))
         self.assertEqual(result["topologyRequirement"], "none")
 
+    def test_multiple_domain_projections_do_not_manufacture_agent_topology(self):
+        result = MODULE.resolve(request(
+            topologyEvidence={
+                "domainProjectionRefs": [
+                    "domain:information-retrieval",
+                    "domain:explainable-ai",
+                    "domain:artifact-governance",
+                ],
+                "materialContributionRefs": ["contribution:architecture-change"],
+                "roleSeparationEvidenceRefs": [],
+                "domainProjectionCountIsTopologySignal": False,
+            },
+        ))
+        self.assertEqual(result["topologyRequirement"], "none")
+        self.assertEqual(result["status"], "selected")
+        self.assertIn("domain_projections_are_context_not_topology", result["reasonCodes"])
+        self.assertRegex(result["topologyEvidenceSha256"], r"^[0-9a-f]{64}$")
+
     def test_static_roles_require_architecture(self):
         result = MODULE.resolve(request(
             requiredResponsibilityClasses=["implementer", "validator"],
@@ -71,6 +89,23 @@ class Tests(unittest.TestCase):
         ))
         self.assertEqual(result["topologyRequirement"], "architecture_only")
         self.assertEqual(result["status"], "selected")
+
+    def test_declared_separable_roles_require_evidence_when_projection_is_supplied(self):
+        result = MODULE.resolve(request(
+            contributionShape="multiple_dependent",
+            requiredResponsibilityClasses=["implementer", "validator"],
+            separableRoleCount=2,
+            independentValidationRequired=True,
+            operationCapabilities={"agentArchitecture": True, "agentSwarm": False},
+            topologyEvidence={
+                "domainProjectionRefs": ["domain:artifact-governance"],
+                "materialContributionRefs": ["contribution:implementation"],
+                "roleSeparationEvidenceRefs": [],
+                "domainProjectionCountIsTopologySignal": False,
+            },
+        ))
+        self.assertEqual(result["status"], "hold")
+        self.assertIn("role_separation_evidence_missing", result["blockers"])
 
     def test_dynamic_membership_requires_swarm(self):
         result = MODULE.resolve(request(

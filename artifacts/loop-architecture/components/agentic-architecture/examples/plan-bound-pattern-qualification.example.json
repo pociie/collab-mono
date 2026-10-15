@@ -1,0 +1,99 @@
+{
+  "kind": "workflow-pattern-qualification-examples/v1",
+  "schemaVersion": 1,
+  "status": "reference_only",
+  "authorityEffect": "none",
+  "purpose": "Show that a routed mode, domain count, worker count, or baseline pattern never selects a Workflow pattern by itself; each candidate is qualified from its own activation evidence and disqualifiers, then structural cost breaks ties among qualified candidates.",
+  "selectorRef": "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/algorithm.json",
+  "globalRules": [
+    "route before pattern qualification",
+    "treat baselinePattern as a candidate hint only",
+    "require every selected candidate activation signal",
+    "reject a candidate when any of its disqualifiers is present",
+    "select the least structural cost only among qualified candidates",
+    "do not infer actual Agent or Swarm operation from pattern selection"
+  ],
+  "examples": [
+    {
+      "id": "ordered-contract-chain-selects-pipeline",
+      "selectedMode": "loop",
+      "planPhaseRef": "docs/plan/example/20-ordered-contract-chain.md",
+      "materialContributionShape": "schema research must finish before contract authoring, and contract authoring must finish before validation",
+      "signals": ["ordered_dependency", "exact_output_contract", "single_aggregation_owner"],
+      "constraints": [],
+      "selectedPatternId": "pipeline",
+      "why": "The contributions form one exact dependency chain. Loop mode is necessary routing context but is not the selection reason.",
+      "counterexample": "If the research contributions are independent and can be reconciled together, fan_out_fan_in is a better candidate."
+    },
+    {
+      "id": "independent-domain-contributions-select-fan-out-fan-in",
+      "selectedMode": "orchestration",
+      "planPhaseRef": "docs/plan/example/20-independent-domain-research.md",
+      "materialContributionShape": "security, lifecycle, and evaluation specialists produce independent bounded findings for one synthesis owner",
+      "signals": ["multiple_independent", "partitionable_context", "declared_aggregation_owner"],
+      "constraints": [],
+      "selectedPatternId": "fan_out_fan_in",
+      "why": "Independence and one declared reconciliation boundary qualify fan-out/fan-in. Three domains alone would not.",
+      "counterexample": "A cross-contributor write dependency disqualifies this pattern even when several specialists exist."
+    },
+    {
+      "id": "capability-routed-advice-selects-expert-pool",
+      "selectedMode": "orchestration",
+      "planPhaseRef": "docs/plan/example/20-specialist-advice.md",
+      "materialContributionShape": "qualified specialists advise one retained decision owner without receiving effect authority",
+      "signals": [
+        "specialized_capability_required",
+        "qualified_candidates_available",
+        "decision_owner_retained"
+      ],
+      "constraints": [],
+      "selectedPatternId": "expert_pool",
+      "why": "The work needs capability-routed advice, not parallel ownership of implementation outputs.",
+      "counterexample": "If an advisor must own a material effect or no decision owner is retained, expert_pool is disqualified."
+    },
+    {
+      "id": "independent-assurance-selects-generator-validator",
+      "selectedMode": "loop",
+      "planPhaseRef": "docs/plan/example/40-contract-assurance.md",
+      "materialContributionShape": "one owner creates a frozen contract and another independently evaluates it against fixed criteria",
+      "signals": ["separable_validation", "frozen_criteria", "bounded_revision"],
+      "constraints": [],
+      "selectedPatternId": "generator_validator",
+      "why": "Authoring and assurance are separable and revisions are bounded.",
+      "counterexample": "The same runtime member acting as both author and validator disqualifies the pattern."
+    },
+    {
+      "id": "bounded-dynamic-routing-selects-supervisor",
+      "selectedMode": "orchestration",
+      "planPhaseRef": "docs/plan/example/30-dynamic-investigation.md",
+      "materialContributionShape": "new bounded evidence may activate one of several prequalified contributors during the phase",
+      "signals": ["dynamic_contribution_shape", "qualified_member_bounds", "supervision_owner"],
+      "constraints": [],
+      "selectedPatternId": "supervisor",
+      "why": "The routing owner must adapt membership inside declared bounds; orchestration mode by itself does not force a supervisor.",
+      "counterexample": "Static linear work is a disqualifier and should remain a pipeline even if many workers are available."
+    },
+    {
+      "id": "declared-multi-level-ownership-selects-hierarchical-delegation",
+      "selectedMode": "orchestration",
+      "planPhaseRef": "docs/plan/example/30-multi-level-delivery.md",
+      "materialContributionShape": "a program owner delegates bounded subsystem outcomes to subsystem owners, each with a local aggregation and settlement boundary",
+      "signals": ["multi_level_ownership", "bounded_delegation", "per_level_aggregation_owner"],
+      "constraints": [],
+      "selectedPatternId": "hierarchical_delegation",
+      "why": "Material ownership genuinely exists at more than one declared level.",
+      "counterexample": "A flat set of independent specialists does not justify hierarchy and should use fan_out_fan_in or expert_pool as evidence indicates."
+    },
+    {
+      "id": "no-qualified-pattern-holds",
+      "selectedMode": "orchestration",
+      "planPhaseRef": "docs/plan/example/30-unresolved-shape.md",
+      "materialContributionShape": "several named experts are requested but dependency, output, validation, aggregation, and settlement facts are missing",
+      "signals": [],
+      "constraints": [],
+      "selectedPatternId": null,
+      "expectedStatus": "hold",
+      "why": "Expert titles, orchestration mode, and a desired worker count are not activation evidence for any pattern."
+    }
+  ]
+}

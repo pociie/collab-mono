@@ -15,7 +15,7 @@
     "acceptedCommit": "22ed49c808e9dd78ef124165cab34932a916b597",
     "acceptedTree": "e245a054477cd366bb080abc53221bab83535598",
     "routingPolicyRef": "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json",
-    "routingPolicyDigest": "sha256:f033647afc1803cdf5c86633e3aa5a2c3853d566493c85caed885df3612fe178",
+    "routingPolicyDigest": "sha256:196ac1bc780ea68e36b7a3b5be78b9ab0bd9dbf6500c8300fad09c4a129a3bc3",
     "agentReviewSchemaRef": "artifacts/agent-loop/assessment/agent-review/schemas/agent-review-architecture.schema.json",
     "agentReviewSchemaDigest": "sha256:cc72fd366f8defb6b941eab0f2d877dc9ddfdedcc19368a03ae4127cf6fefc34",
     "promptSchemaRef": "artifacts/agent-loop/execution-preparation/prompt-assistance/schemas/prompt-engineering-contract.schema.json",
@@ -88,7 +88,7 @@
       "loop_contract_improvement"
     ],
     "immutableBaseEvaluationRef": "artifacts/agent-loop/assessment/engineering-evaluation/six-mode-offline-evaluation/examples/six-mode-offline-evaluation.example.json",
-    "immutableBaseEvaluationDigest": "sha256:eefa71812f6ac5a4b44626dbaf04aa04080343665cf58533ac7222ca242a7a0b",
+    "immutableBaseEvaluationDigest": "sha256:aa2ed1fe62e1f80d5a1a66060f5d6b73da7306e6dd4b96e9fc4e71979a90c1a9",
     "sevenFamilyEvidenceRef": "artifacts/agent-loop/assessment/engineering-evaluation/six-mode-offline-evaluation/examples/phase-40-seven-family-evidence.example.json",
     "sevenFamilyEvidenceDigest": "sha256:66dcc6f83b22690e306372c16150c468764cd593efd08b3b50496c65b0e07d4c",
     "rubricBindings": {
@@ -137,6 +137,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:02290149bb1e737f4e2f1bc74e407f8686a81eeb648b2b3af9ef455b64088869"
+    "digest": "sha256:000b133c8d17f22b5e7947dbff1b255af877a27e680c21658ea9056f9044e44d"
   }
 }

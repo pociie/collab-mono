@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestRevision",
+    "selectedMode",
+    "planAdmissionDecision",
+    "domainConcerns",
+    "contributions",
+    "expertRoles",
+    "aggregation"
+  ],
+  "properties": {
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "selectedMode": { "enum": ["loop", "orchestration"] },
+    "planAdmissionDecision": {
+      "type": "object",
+      "required": [
+        "kind",
+        "requestRevision",
+        "selectedMode",
+        "status",
+        "planRef",
+        "planDigest",
+        "phaseRef",
+        "phaseDigest",
+        "authorityEffect"
+      ],
+      "properties": {
+        "kind": { "const": "execution-plan-admission-decision/v1" },
+        "requestRevision": { "type": "string", "minLength": 1 },
+        "selectedMode": { "enum": ["loop", "orchestration"] },
+        "status": { "enum": ["ready", "hold"] },
+        "planRef": { "type": ["string", "null"] },
+        "planDigest": { "type": ["string", "null"] },
+        "phaseRef": { "type": ["string", "null"] },
+        "phaseDigest": { "type": ["string", "null"] },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "domainConcerns": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/domainConcern" }
+    },
+    "contributions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/contribution" }
+    },
+    "expertRoles": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/expertRole" }
+    },
+    "aggregation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "aggregatorRoleId", "outputContractRef", "evidenceRefs"],
+      "properties": {
+        "required": { "type": "boolean" },
+        "aggregatorRoleId": { "type": ["string", "null"] },
+        "outputContractRef": { "$ref": "#/$defs/ref" },
+        "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "domainConcern": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "concernId",
+        "consumerDecisionRef",
+        "questionIds",
+        "evidenceRefs",
+        "freshnessStatus",
+        "sourceConflict",
+        "abstractionLevels"
+      ],
+      "properties": {
+        "concernId": { "$ref": "#/$defs/ref" },
+        "consumerDecisionRef": { "$ref": "#/$defs/ref" },
+        "questionIds": { "$ref": "#/$defs/nonEmptyRefs" },
+        "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "freshnessStatus": { "enum": ["current", "stale", "unknown"] },
+        "sourceConflict": { "enum": ["none", "resolved", "unresolved"] },
+        "abstractionLevels": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "contribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contributionId",
+        "concernIds",
+        "questionIds",
+        "dependencyIds",
+        "ownerRoleId",
+        "validatorRoleId",
+        "expectedArtifactKinds",
+        "independentValidationRequired"
+      ],
+      "properties": {
+        "contributionId": { "$ref": "#/$defs/ref" },
+        "concernIds": { "$ref": "#/$defs/nonEmptyRefs" },
+        "questionIds": { "$ref": "#/$defs/nonEmptyRefs" },
+        "dependencyIds": { "$ref": "#/$defs/refs" },
+        "ownerRoleId": { "$ref": "#/$defs/ref" },
+        "validatorRoleId": { "type": ["string", "null"] },
+        "expectedArtifactKinds": { "$ref": "#/$defs/nonEmptyRefs" },
+        "independentValidationRequired": { "type": "boolean" }
+      }
+    },
+    "expertRole": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roleId",
+        "responsibilityClass",
+        "concernIds",
+        "questionIds",
+        "contributionIds",
+        "capabilityEvidenceRefs",
+        "outputContractRefs",
+        "nonResponsibilityRefs"
+      ],
+      "properties": {
+        "roleId": { "$ref": "#/$defs/ref" },
+        "responsibilityClass": { "$ref": "#/$defs/ref" },
+        "concernIds": { "$ref": "#/$defs/nonEmptyRefs" },
+        "questionIds": { "$ref": "#/$defs/refs" },
+        "contributionIds": { "$ref": "#/$defs/refs" },
+        "capabilityEvidenceRefs": { "$ref": "#/$defs/refs" },
+        "outputContractRefs": { "$ref": "#/$defs/refs" },
+        "nonResponsibilityRefs": { "$ref": "#/$defs/refs" }
+      }
+    }
+  }
+}

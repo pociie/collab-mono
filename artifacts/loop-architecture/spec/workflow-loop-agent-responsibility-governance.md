@@ -187,6 +187,7 @@ No link is inferred from a neighboring link. In particular:
 | agent responsibility | `artifacts/agents/**/agents/*.yaml` and the authority map                        | resolved assignment under `.collab/memory/**`; sanitized blueprint/output under `.collab/artifacts/**` |
 | Gate                 | Gate definition contract plus exact source-managed binding                       | evaluation, authority, activation and postcondition receipts                                           |
 | skill/procedure      | source-managed `SKILL.md` or reference                                           | invocation and result evidence only                                                                    |
+| rubric management    | common shapes/checks in the assessment Rubric Management Loop; definition/profile semantics with the consuming Loop | exact evidence application, stage receipts, observations, corrections, and outcome joins under `.collab/artifacts/**` |
 | external capability  | `artifacts/external/**/external-artifact.json` and its fact files                | refreshed availability, credentials, sessions and raw responses under private runtime boundaries       |
 | prompt contract      | digest-bound prompt contract without prompt body                                 | runtime-private materialization and evaluation evidence                                                |
 
