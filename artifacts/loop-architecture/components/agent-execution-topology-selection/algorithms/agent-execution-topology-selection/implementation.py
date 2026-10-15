@@ -103,6 +103,26 @@ def _operation_qualification(payload, revision):
     return normalized, adapter_ref, adapter_sha256, bindings
 
 
+def _agentic_architecture_decision(payload, revision, pattern, coordination_policy_ref):
+    decision = payload.get("agenticArchitectureDecision")
+    if not isinstance(decision, dict):
+        raise ValueError("agenticArchitectureDecision must be an object")
+    if decision.get("kind") != "agentic-architecture-decision/v1":
+        raise ValueError("agenticArchitectureDecision kind is unsupported")
+    if decision.get("routeRevision") != revision:
+        raise ValueError("agenticArchitectureDecision revision does not match")
+    if decision.get("status") != "selected":
+        raise ValueError("agenticArchitectureDecision must be selected")
+    if (
+        decision.get("selectedPatternId") != pattern
+        or decision.get("selectedCoordinationPolicyRef") != coordination_policy_ref
+    ):
+        raise ValueError("agenticArchitectureDecision does not match Pattern and policy")
+    if decision.get("authorityEffect") != "none":
+        raise ValueError("agenticArchitectureDecision must have no authority effect")
+    return decision
+
+
 def resolve(payload):
     if not isinstance(payload, dict):
         raise ValueError("payload must be an object")
@@ -118,6 +138,9 @@ def resolve(payload):
     coordination_policy_ref = payload.get("coordinationPolicyRef")
     if not isinstance(coordination_policy_ref, str) or not coordination_policy_ref:
         raise ValueError("coordinationPolicyRef must be a non-empty string")
+    agentic_architecture_decision = _agentic_architecture_decision(
+        payload, revision, pattern, coordination_policy_ref
+    )
     topology_requirement = payload.get("topologyRequirement")
     if topology_requirement not in TOPOLOGY_REQUIREMENTS:
         raise ValueError(
@@ -225,6 +248,7 @@ def resolve(payload):
             {
                 "artifactRef": ref,
                 "architectureId": architecture_id,
+                "primaryPattern": primary_pattern,
                 "patterns": {primary_pattern, *nested_patterns},
                 "responsibilities": responsibility_classes,
                 "authorResponsibilities": author_responsibilities,
@@ -377,6 +401,11 @@ def resolve(payload):
                         architecture["structuralCost"],
                         architecture["artifactRef"],
                         None,
+                        (
+                            "primary"
+                            if architecture["primaryPattern"] == pattern
+                            else "nested"
+                        ),
                     )
                 )
             continue
@@ -420,11 +449,26 @@ def resolve(payload):
                         architecture["structuralCost"] + swarm["structuralCost"],
                         architecture["artifactRef"],
                         swarm["artifactRef"],
+                        (
+                            "primary"
+                            if architecture["primaryPattern"] == pattern
+                            else "nested"
+                        ),
                     )
                 )
 
     eligible_pairs.sort()
-    selected = eligible_pairs[0] if eligible_pairs else None
+    minimum_cost_pairs = []
+    if eligible_pairs:
+        minimum_cost = eligible_pairs[0][0]
+        minimum_cost_pairs = [pair for pair in eligible_pairs if pair[0] == minimum_cost]
+    selected = minimum_cost_pairs[0] if len(minimum_cost_pairs) == 1 else None
+    if selected:
+        selection_reason_codes = ["unique_minimum_structural_cost"]
+    elif minimum_cost_pairs:
+        selection_reason_codes = ["ambiguous_minimum_structural_cost"]
+    else:
+        selection_reason_codes = ["no_eligible_topology"]
     selected_agreement_policy_digest = None
     selected_operation_evidence_refs = []
     if selected and selected[2] is not None:
@@ -446,17 +490,24 @@ def resolve(payload):
         "topologyRequirement": topology_requirement,
         "routeDecisionSha256": requirement_decision["routeDecisionSha256"],
         "topologyRequirementDecisionSha256": _sha256(requirement_decision),
+        "agenticArchitectureDecisionSha256": _sha256(agentic_architecture_decision),
         "workflowPatternId": pattern,
         "coordinationPolicyRef": coordination_policy_ref,
         "status": "selected" if selected else "hold",
         "selectedAgentArchitectureRef": selected[1] if selected else None,
         "selectedAgentSwarmRef": selected[2] if selected else None,
+        "selectedAgentArchitecturePatternMatch": selected[3] if selected else None,
+        "selectedAgentSwarmBindingPatternId": (
+            pattern if selected and selected[2] is not None else None
+        ),
         "selectedAgreementPolicySha256": selected_agreement_policy_digest,
         "operationQualificationSha256": _sha256(operation_qualification),
         "operationAdapterRef": operation_adapter_ref,
         "operationAdapterSha256": operation_adapter_sha256,
         "selectedOperationQualificationEvidenceRefs": selected_operation_evidence_refs,
         "requiredResponsibilityClasses": sorted(required_roles),
+        "minimumCostEligiblePairCount": len(minimum_cost_pairs),
+        "selectionReasonCodes": selection_reason_codes,
         "rejectedPairs": rejected_pairs,
         "authorityEffect": "none",
     }

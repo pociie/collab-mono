@@ -150,7 +150,9 @@ requirement가 `architecture_only` 또는 `architecture_and_swarm`일 때만
 | `hierarchical-delegation` | `hierarchical-synthesis`     | 계층 위임과 상향 합성                   |
 
 선택 mode와의 호환성, activation evidence, disqualifier 부재를 검사한 뒤
-structural cost와 pattern id로 tie-break한다. 적격 pattern이 없으면 `hold`다.
+structural cost를 비교한다. 최소 cost가 같은 적격 pattern이 둘 이상이면 pattern
+id로 고르지 않고 `ambiguous_minimum_structural_cost`로 `hold`한다. 적격
+pattern이 없어도 `hold`다.
 
 ### 2.3 Least Topology And Exact Architecture/Swarm Pair
 
@@ -170,11 +172,14 @@ Agent Swarm을 따로 고른 뒤 임의로 조합하지 않고, 아래를 모두
 - 두 descriptor가 required responsibility class를 충족
 - Architecture의 required signal이 관찰되고 disqualifier가 없음
 
-여러 pair가 가능하면 결합 structural cost와 ref 순으로 결정한다.
+여러 pair가 가능하면 결합 structural cost를 비교하되 최소 cost pair가 정확히
+하나일 때만 선택한다. 동률이면 ref 순서로 고르지 않고 context를 요구한다.
 Architecture-only 성공 출력은 `Pattern + Policy + Architecture + null`,
 Architecture-plus-Swarm 성공 출력은
 `Pattern + Policy + Architecture + Swarm` tuple이다. 요구 수준에 맞는
-후보가 없으면 `hold`다. 성공해도 live worker는 만들어지지 않는다.
+후보가 없으면 `hold`다. 결정은 Architecture의 Pattern match가 `primary`인지
+`nested`인지와 exact Swarm binding pattern을 별도 필드로 노출한다. 성공해도
+live worker는 만들어지지 않는다.
 
 ## 3. Coordination Plan And Workflow Frontier
 
@@ -280,6 +285,135 @@ matching을 만든다. 모든 work가 매칭되면 `ready`, 하나라도 남으�
 함께 `hold`다. 결과는 전환과 배분의 **후보**이며 기존 topology를 바꾸거나
 작업을 실제로 이동하지 않는다.
 
+## 5. Coverage Gap, Hold Resolution, HITL, And RSI
+
+### 5.1 Hold Normalization And Route Precedence
+
+각 native Component가 `hold`를 낼 때 Adaptive Execution Control은 그 출력을
+추측해 고치지 않는다. runtime owner가 exact decision digest, request/route
+revision, stable gap fingerprint, owner/discoverability, impact, prior question
+history, Human Decision correlation, earliest affected Component, settlement/
+outcome state를 `hold-resolution-request/v1`으로 정규화한다.
+
+```text
+native Component hold
+  -> exact gap + owner + impact normalization
+  -> non-compensatory hold-resolution Rubric
+     -> safety/authority owner block
+     -> local/runtime evidence investigation
+     -> external evidence wait or refresh
+     -> bounded Human Decision request candidate
+     -> task-local retention
+  -> native-owner reassessment (hold still retained)
+  -> execution/validation/settlement by separate owners
+  -> optional post-settlement Artifact RSI observation
+```
+
+판정 우선순위는 안전/권한, current Human Decision receipt, unchanged fingerprint
+stop, local discovery, external evidence, user-owned decision, task-local support,
+post-settlement observation을 구분한다. 단, settlement된 반복 관찰은 현재 hold를
+해소하려는 질문보다 별도의 RSI observation으로 기록된다. 모든 출력은
+`authorityEffect: none`이며 source hold는 native owner의 새 판정 전까지 유지된다.
+
+Rubric은 다음 비보상 stage를 가진다.
+
+| Stage               | 필수 evidence                                                         | 실패/unknown disposition            |
+| ------------------- | --------------------------------------------------------------------- | ----------------------------------- |
+| gap admission       | source digest, fingerprint, owner, impact, privacy                    | `require_context` 또는 reject       |
+| resolution route    | safety/authority와 local/external discovery state                     | block, investigate, await           |
+| HITL qualification  | user-owned class, exhausted discovery, source/limitation/verification | not eligible 또는 `require_context` |
+| native-owner resume | request/receipt digest, semantic acknowledgement, changed paths       | `remain_held`                       |
+| post-outcome RSI    | settlement, outcome refs, Artifact class/operation/profile            | withhold RSI                        |
+
+comparative metric은 위 stage를 통과한 대안끼리만 사용한다. 낮은 human burden,
+빠른 해소 시간, 높은 aggregate score가 ownership·safety·authority·privacy·
+settlement 누락을 상쇄하지 못한다.
+
+### 5.2 Human Decision Bridge And Resume
+
+HITL은 `ownerClass: user`, `discoverability: user_only`, local discovery 완료,
+external evidence 미대기, source-access/limitation/verification ref가 모두 있을
+때만 적격이다. 결과는 `human-decision-loop/v2`의
+`loop_architecture_hold_resolution` compatibility consumer로 전달할 request
+candidate다. tracked Composition에는 raw prompt/answer가 저장되지 않는다.
+
+Human Decision lifecycle은 delivery, semantic acknowledgement, typed result,
+resume를 분리한다. `confirm`, `correct`, `narrow`, `deny`처럼 usable하고 exact
+gap fingerprint와 changed fact path에 결합된 결과도 successor activation이
+아니다. Adaptive decision은 오직 `reassess_native_owner`와
+`resumeComponentId`를 낸다. 해당 Component가 변경된 evidence로 새 decision을
+만든 후에만 진행할 수 있다.
+
+`declined`, `deferred`, `expired`, `withdrawn`, `ambiguous`,
+`insufficient_information`, `out_of_scope`는 모두 held다. 같은 question 또는
+blocker fingerprint는 material evidence 변화 없이 다시 묻지 않는다. 기존
+Six-Mode HITL Feedback은 completed/settled 결과의 후속 보정 소유자이므로 live
+hold를 release하는 경로로 사용하지 않는다.
+
+### 5.3 Post-Settlement RSI Boundary
+
+현재 실행에서 문제를 발견하고 곧바로 자기 source를 수정하는 것은 RSI가
+아니다. Artifact RSI observation은 다음 join 뒤에만 `eligible`이다.
+
+1. originating work와 resource가 settled;
+2. explicit accepted/rejected/ambiguous outcome evidence가 존재;
+3. candidate class와 operation이 exact;
+4. `create`이면 representative recurrence가 존재;
+5. class별 RSI profile이 선택되고 automatic promotion은 false.
+
+예를 들어 Supervisor Pattern은 적격하지만 exact Swarm 후보가 없었던 반복 gap은
+현재 run에서는 `explicit_hold`다. 이후 여러 representative outcome이 settled된
+뒤에만 `artifact-rsi:agent-swarm/v1` observation을 만들 수 있다. 이 관찰은
+그 자체로 Agent Swarm candidate 작성, 독립 validation, owner acceptance,
+source mutation, promotion 중 어느 것도 승인하거나 수행하지 않는다. 뒤의
+자동화는 별도 admission decision과 effect owner를 거쳐야 한다.
+
+### 5.4 Bounded RSI Automation And Source Promotion
+
+RSI observation 이후의 자동 개선은
+`artifact-rsi-automation-admission-request/v1`으로 다시 정규화한다. 이 요청은
+observation ref/digest, finite cycle budget, allowed operation, target roots,
+immutable baseline/candidate digests, six distinct role bindings, promotion
+evidence, effect state, unchanged fingerprint, privacy declaration을 결합한다.
+
+```text
+eligible post-settlement RSI observation (automaticPromotion=false)
+  -> automation admission mode
+     -> observe_only
+     -> candidate_and_validation
+        -> immutable sandbox candidate
+        -> deterministic + independent validation
+        -> distinct decision -> owner acceptance -> lifecycle transition
+        -> await manual promotion
+     -> promotion_under_standing_authority
+        -> all candidate/decision/acceptance/transition gates above
+        -> current standing authorization covers every target
+        -> worktree settlement + exact source pre-read + rollback + capability
+        -> provider-neutral source-promotion action candidate
+        -> separate effect owner applies
+        -> exact read-back + post-effect validation + settlement
+        -> promoted outcome ref for a later RSI cycle
+```
+
+알고리즘은 action candidate만 내며 `authorityEffect: none`이다. 자동 호출이
+가능하다는 것은 현재 standing authorization과 scope 안에서 runtime adapter가
+지정된 effect owner에게 그 작업을 넘길 수 있다는 뜻이지, 알고리즘이 권한을
+만들거나 직접 source를 수정한다는 뜻이 아니다. `candidate_and_validation`
+mode는 lifecycle transition까지 수집해도 source effect 앞에서 반드시 멈춘다.
+
+Source 승격 자격은 비보상 Rubric의 mandatory gate로 판정한다. owner acceptance는
+lifecycle transition을 대신할 수 없고, standing authorization은 사용자 요청이나
+과거 성공에서 추론할 수 없으며, 파일 존재는 exact pre-read가 아니다. 적용
+receipt도 read-back, validation, settlement을 대신하지 못한다. 하나라도 unknown,
+stale, mismatched이면 `require_context` 또는 hold이고 source promotion은 부적격이다.
+
+적용 상태가 unknown 또는 partial이면 자동 재실행하지 않고 먼저 현재 source를
+읽어 reconcile한다. 적용 완료 주장도 candidate target별 digest가 정확히
+read-back되고 post-effect validation과 settlement이 함께 있을 때만 인정한다.
+그 뒤의 promoted outcome은 새 개선 주기의 입력일 뿐 이전 관찰이나 결정을
+소급 변경하지 않는다. unchanged fingerprint와 finite cycle exhaustion은 반복을
+중지한다.
+
 ## Worked Prompt Variants
 
 예시 원문이 “재사용 가능한 artifact로 기능 요구사항을 구현하고 검증해줘”라고
@@ -298,18 +432,18 @@ artifact qualification을 통해 결정된다.
 
 ## Component Ownership Summary
 
-| Component                            | 소유하는 결정                                               | 소유하지 않는 것                              |
-| ------------------------------------ | ----------------------------------------------------------- | --------------------------------------------- |
-| `execution-routing`                  | six-mode 적격성, blocker, reassessment trigger              | authority, phase activation, effect admission |
-| `mode-reasoning-control`             | mode-state와 reasoning envelope의 create/use/supersede/hold | model/provider 선택, private reasoning        |
-| `artifact-reuse-resolution`          | concern coverage와 capability gap                           | artifact 의미, runtime availability 생성      |
-| `work-pattern-context-resolution`    | domain/work-shape facts, coverage, residual hypothesis      | product-domain truth, reusable promotion      |
-| `execution-topology-requirement`     | none/Architecture/Architecture-plus-Swarm 최소 요구         | exact topology 선택, worker 생성              |
-| `agentic-architecture`               | Workflow pattern과 coordination policy                      | inter-Loop Workflow graph, Agent 책임         |
-| `agent-execution-topology-selection` | explicit Subject scope와 요구 수준에 맞는 exact topology    | live worker, assignment, capability grant     |
-| `agent-architecture-coordination`    | bounded participant/communication/closure plan              | acceptance, settlement authority              |
-| `workflow-execution-coordination`    | ready/active/waiting/held frontier와 convergence report     | node 실행, Workflow graph 변경                |
-| `adaptive-execution-control`         | material reassessment, successor/reallocation candidate     | 실제 topology transition 또는 work 이동       |
+| Component                            | 소유하는 결정                                                                                                                                                            | 소유하지 않는 것                                                                   |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `execution-routing`                  | six-mode 적격성, blocker, reassessment trigger                                                                                                                           | authority, phase activation, effect admission                                      |
+| `mode-reasoning-control`             | mode-state와 reasoning envelope의 create/use/supersede/hold                                                                                                              | model/provider 선택, private reasoning                                             |
+| `artifact-reuse-resolution`          | concern coverage와 capability gap                                                                                                                                        | artifact 의미, runtime availability 생성                                           |
+| `work-pattern-context-resolution`    | domain/work-shape facts, coverage, residual hypothesis                                                                                                                   | product-domain truth, reusable promotion                                           |
+| `execution-topology-requirement`     | none/Architecture/Architecture-plus-Swarm 최소 요구                                                                                                                      | exact topology 선택, worker 생성                                                   |
+| `agentic-architecture`               | Workflow pattern과 coordination policy                                                                                                                                   | inter-Loop Workflow graph, Agent 책임                                              |
+| `agent-execution-topology-selection` | explicit Subject scope와 요구 수준에 맞는 exact topology                                                                                                                 | live worker, assignment, capability grant                                          |
+| `agent-architecture-coordination`    | bounded participant/communication/closure plan                                                                                                                           | acceptance, settlement authority                                                   |
+| `workflow-execution-coordination`    | ready/active/waiting/held frontier와 convergence report                                                                                                                  | node 실행, Workflow graph 변경                                                     |
+| `adaptive-execution-control`         | material reassessment, hold route, native-owner resume, post-settlement RSI observation, bounded automation/source-promotion admission, successor/reallocation candidate | 실제 질문 전달, topology transition, work 이동, authority 발급, source effect 적용 |
 
 Composition은 이 결정들의 **순서와 연결**만 소유한다. 실행 순서는 reusable
 Workflow가, Loop-local lifecycle은 Loop가, 정적 책임 topology는 Agent
@@ -323,6 +457,8 @@ Gate가 각각 소유한다.
 - [Prompt authoring guide](loop-architecture-prompt-authoring-guide.md)
 - [Prompt work request v2 schema](../../artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/prompt-work-request.v2.schema.json)
 - [Prompt authoring evaluation suite](../../artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/prompt-authoring-evaluation-suite.v1.json)
+- [Multi-agent prompting evaluation suite](../../artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/multi-agent-prompting-evaluation-suite.v1.json)
+- [Multi-agent candidate coverage policy](../../artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/multi-agent-candidate-coverage.v1.json)
 - [Artifact candidate projection v2 schema](../../artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/artifact-candidate-projection.v2.schema.json)
 - [Execution Routing Component](../../artifacts/loop-architecture/components/execution-routing/README.md)
 - [Artifact Reuse Resolution Component](../../artifacts/loop-architecture/components/artifact-reuse-resolution/README.md)
@@ -331,5 +467,10 @@ Gate가 각각 소유한다.
 - [Agent Architecture Coordination Component](../../artifacts/loop-architecture/components/agent-architecture-coordination/README.md)
 - [Workflow Execution Coordination Component](../../artifacts/loop-architecture/components/workflow-execution-coordination/README.md)
 - [Adaptive Execution Control Component](../../artifacts/loop-architecture/components/adaptive-execution-control/README.md)
+- [Hold-resolution algorithm](../../artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/algorithm.json)
+- [Hold-resolution Rubric](../../artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/evaluation/rubric.json)
+- [Artifact RSI automation-admission algorithm](../../artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/algorithm.json)
+- [Artifact RSI automation-admission Rubric](../../artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/evaluation/rubric.json)
+- [Human Decision contract](../../artifacts/agent-loop/work/human-decision/contract.md)
 - [Component algorithms and evaluation model](../../artifacts/loop-architecture/components/spec/algorithms/README.md)
 - [Loop Architecture artifact composition model](loop-architecture-artifact-composition.md)

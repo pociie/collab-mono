@@ -73,3 +73,22 @@ test('structurally incomplete records remain schema findings instead of checker 
     semanticFindings({ kind: 'prompt-work-request/v2', objectiveRevision: 'objective:v1' }),
   );
 });
+
+test('schema-invalid incomplete Knowledge candidates return deterministic findings', () => {
+  const value = {
+    kind: 'artifact-candidate-projection/v2',
+    candidates: [{ family: 'knowledge', artifactKind: 'knowledge' }],
+  };
+
+  assert.deepEqual(semanticFindings(value), [
+    '$.candidates[0].qualification: Knowledge candidate field must be an object for semantic inspection',
+  ]);
+
+  value.candidates[0].qualification = { state: 'qualified' };
+  assert.deepEqual(semanticFindings(value), [
+    '$.candidates[0].observation: qualified Knowledge candidate field must be an object for semantic inspection',
+    '$.candidates[0].applicability: qualified Knowledge candidate field must be an object for semantic inspection',
+    '$.candidates[0].compatibility: qualified Knowledge candidate field must be an object for semantic inspection',
+    '$.candidates[0].knowledgeMetadata: qualified Knowledge candidate field must be an object for semantic inspection',
+  ]);
+});

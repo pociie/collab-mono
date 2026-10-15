@@ -12,7 +12,9 @@
     "topology-transition-and-work-reallocation-request",
     "item-scoped-structure-intervention-request",
     "work-change-propagation-request",
-    "propagation-continuation-request"
+    "propagation-continuation-request",
+    "hold-resolution-request",
+    "artifact-rsi-automation-admission-request"
   ],
   "requiredOutputPortIds": [
     "reassessment-decision",
@@ -20,7 +22,9 @@
     "execution-shape-transition-decision",
     "item-scoped-structure-intervention-decision",
     "work-change-propagation-decision",
-    "propagation-continuation-decision"
+    "propagation-continuation-decision",
+    "hold-resolution-decision",
+    "artifact-rsi-automation-admission-decision"
   ],
   "requiredArtifactPortIds": [
     "material-change-algorithm",
@@ -29,6 +33,8 @@
     "item-scoped-structure-intervention-algorithm",
     "work-change-propagation-algorithm",
     "propagation-continuation-algorithm",
+    "hold-resolution-algorithm",
+    "artifact-rsi-automation-admission-algorithm",
     "transition-trace-validator"
   ],
   "localAlgorithmRefs": [
@@ -37,7 +43,9 @@
     "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/algorithm.json",
     "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/algorithm.json",
     "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/algorithm.json",
-    "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/algorithm.json"
+    "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/algorithm.json",
+    "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/algorithm.json",
+    "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/algorithm.json"
   ],
   "requiredAlgorithmChecks": [
     "exact_expected_output",
@@ -79,7 +87,16 @@
     "reallocation maximizes compatible finite-capacity coverage and holds unmatched work",
     "an item-scoped structural gap resumes only through a changed run-private candidate with independent validation and exact affected-role acknowledgement",
     "an unproven lane or population failure scope is reduced to the observed item and cannot block unrelated work",
-    "a provider-transient retry is finite and cannot be reclassified as reusable architecture proof"
+    "a provider-transient retry is finite and cannot be reclassified as reusable architecture proof",
+    "a coverage gap is an observed fact a hold is a revision-bound control state HITL is one eligible resolution boundary and RSI is post-settlement evaluation",
+    "locally or externally discoverable facts safety concerns and authority questions cannot be displaced onto the user",
+    "a Human Decision result can request reassessment only at the earliest affected native owner and never activates a successor",
+    "a non-answer stale answer or unchanged question fingerprint remains held without equivalent retry",
+    "task-local support is not reusable improvement proof and RSI observation requires settlement plus explicit accepted-outcome correlation",
+    "a reusable create candidate requires representative recurrence and cannot be promoted by a hold-resolution observation",
+    "automatic RSI candidate generation and validation are finite revision-bound and separate candidate author deterministic validator independent validator decision acceptance and effect owners",
+    "an automatically invocable source-promotion operation requires exact owner acceptance lifecycle transition current standing authorization target scope worktree settlement source pre-read rollback and effect capability evidence",
+    "the report-only admission algorithm never writes source and a promoted outcome requires exact read-back post-effect validation and settlement"
   ],
   "prohibitedResponsibilities": [
     "mutate a prior routing, Workflow, architecture, or swarm decision",
@@ -88,7 +105,13 @@
     "infer work impact from component relocation or message delivery alone",
     "require a mailbox coordination plan or fixed Agent Architecture for every propagation",
     "retry at multiple architecture or runtime layers",
-    "infer safe replay from timeout transport failure or algorithm availability"
+    "infer safe replay from timeout transport failure or algorithm availability",
+    "ask a user to rediscover repository runtime checker provider or ownership facts",
+    "store raw Human Decision prompts answers identities transcripts or mutable handles",
+    "infer acceptance settlement source mutation or promotion from a hold-resolution or RSI observation",
+    "infer standing authorization from a request prior success owner acceptance or lifecycle transition",
+    "self-author self-validate self-accept or self-apply an Artifact RSI candidate",
+    "replay an unknown source-write effect without reconciliation"
   ],
   "failureDisposition": "require_context",
   "packageDependencyAllowed": false,

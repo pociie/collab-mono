@@ -1,5 +1,8 @@
 """Pure deterministic qualification owned by agentic-architecture."""
 
+import hashlib
+import json
+
 
 def _digest(value, name):
     if (
@@ -10,6 +13,11 @@ def _digest(value, name):
     ):
         raise ValueError(f"{name} must be a sha256 digest")
     return value
+
+
+def _sha256(value):
+    canonical = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
 def _string_set(value, name):
@@ -82,6 +90,30 @@ def _qualification_bindings(payload, candidate_ids):
     return result
 
 
+def _work_pattern_context(payload, revision, mode, signals):
+    decision = payload.get("workPatternContextDecision")
+    if not isinstance(decision, dict):
+        raise ValueError("workPatternContextDecision must be an object")
+    if decision.get("kind") != "work-pattern-context-decision/v1":
+        raise ValueError("workPatternContextDecision kind is unsupported")
+    if decision.get("requestRevision") != revision or decision.get("selectedMode") != mode:
+        raise ValueError("workPatternContextDecision does not match the route")
+    if decision.get("status") != "selected" or decision.get("blockers") != []:
+        raise ValueError("workPatternContextDecision must be selected without blockers")
+    if decision.get("authorityEffect") != "none":
+        raise ValueError("workPatternContextDecision must have no authority effect")
+    work_requirements = decision.get("workRequirements")
+    if not isinstance(work_requirements, dict):
+        raise ValueError("workPatternContextDecision.workRequirements must be an object")
+    context_signals = _string_set(
+        work_requirements.get("workflowSignals"),
+        "workPatternContextDecision.workRequirements.workflowSignals",
+    )
+    if context_signals != signals:
+        raise ValueError("signals must exactly match the Work Pattern Context decision")
+    return decision
+
+
 def resolve(payload):
     if not isinstance(payload, dict):
         raise ValueError("payload must be an object")
@@ -93,6 +125,7 @@ def resolve(payload):
         raise ValueError("selectedMode must be a non-empty string")
     signals = _string_set(payload.get("signals"), "signals")
     constraints = _string_set(payload.get("constraints"), "constraints")
+    work_pattern_context = _work_pattern_context(payload, revision, mode, signals)
     candidates = payload.get("candidates")
     if not isinstance(candidates, list) or not candidates:
         raise ValueError("candidates must be a non-empty array")
@@ -131,10 +164,23 @@ def resolve(payload):
                 }
             )
 
-    selected = eligible[0] if eligible else None
+    minimum_cost_candidates = []
+    if eligible:
+        minimum_cost = eligible[0]["structuralCost"]
+        minimum_cost_candidates = [
+            candidate for candidate in eligible if candidate["structuralCost"] == minimum_cost
+        ]
+    selected = minimum_cost_candidates[0] if len(minimum_cost_candidates) == 1 else None
+    if selected:
+        decision_reason_codes = ["unique_minimum_structural_cost"]
+    elif minimum_cost_candidates:
+        decision_reason_codes = ["ambiguous_minimum_structural_cost"]
+    else:
+        decision_reason_codes = ["no_eligible_pattern"]
     return {
         "kind": "agentic-architecture-decision/v1",
         "routeRevision": revision,
+        "workPatternContextDecisionSha256": _sha256(work_pattern_context),
         "status": "selected" if selected else "hold",
         "selectedPatternId": selected["patternId"] if selected else None,
         "selectedCoordinationPolicyRef": selected["coordinationPolicyRef"] if selected else None,
@@ -142,6 +188,7 @@ def resolve(payload):
         "selectedQualificationBindingDigest": selected["qualificationBindingDigest"] if selected else None,
         "eligiblePatternIds": [candidate["patternId"] for candidate in eligible],
         "rejectedPatterns": rejected,
-        "tieBreak": "structural_cost_then_pattern_id",
+        "decisionReasonCodes": decision_reason_codes,
+        "tieBreak": "structural_cost_then_require_context",
         "authorityEffect": "none",
     }

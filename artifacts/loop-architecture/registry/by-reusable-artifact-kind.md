@@ -6,11 +6,11 @@ This report-only projection classifies stable reusable responsibilities. It gran
 
 ## Snapshot
 
-- Source digest: `02c01bef2c3bcb2971ae3cc42ebcf3dea7f22f44bc22a672351cf96fc97a1fa6`
-- Source members: 2327
+- Source digest: `6316a76aeac5453aa79e99a2b22af43ec132bbb798bb3d112626e2eb814d5ce3`
+- Source members: 2357
 - Stable units: 331
 - Classified members: 1910
-- Unresolved members: 417
+- Unresolved members: 447
 
 ## Base Responsibility Classes
 
@@ -130,12 +130,26 @@ This report-only projection classifies stable reusable responsibilities. It gran
 - `artifacts/knowledge/governance/vocabularies/engineering-ubiquitous-language-vocabulary.json`
 - `artifacts/loop-architecture/components/README.md`
 - `artifacts/loop-architecture/components/adaptive-execution-control/README.md`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/algorithm.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/evaluation/cases.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/evaluation/rubric.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/implementation.py`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/tests/test_implementation.py`
 - `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/algorithm.json`
 - `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/evaluation/cases.json`
 - `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/implementation.py`
 - `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/schemas/input.schema.json`
 - `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/schemas/output.schema.json`
 - `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/tests/test_implementation.py`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/algorithm.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/evaluation/cases.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/evaluation/rubric.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/implementation.py`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/schemas/input.schema.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/schemas/output.schema.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/tests/test_implementation.py`
 - `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/algorithm.json`
 - `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/evaluation/cases.json`
 - `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/implementation.py`
@@ -170,7 +184,9 @@ This report-only projection classifies stable reusable responsibilities. It gran
 - `artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/tests/test_implementation.py`
 - `artifacts/loop-architecture/components/adaptive-execution-control/compliance/requirements.json`
 - `artifacts/loop-architecture/components/adaptive-execution-control/component.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/research/artifact-rsi-automation-admission.research.json`
 - `artifacts/loop-architecture/components/adaptive-execution-control/research/execution-shape-transition.research.json`
+- `artifacts/loop-architecture/components/adaptive-execution-control/research/hold-resolution-routing.research.json`
 - `artifacts/loop-architecture/components/adaptive-execution-control/research/item-scoped-structure-intervention.research.json`
 - `artifacts/loop-architecture/components/adaptive-execution-control/research/material-change-reassessment.research.json`
 - `artifacts/loop-architecture/components/adaptive-execution-control/research/propagation-continuation-resolution.research.json`
@@ -299,6 +315,8 @@ This report-only projection classifies stable reusable responsibilities. It gran
 - `artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode.policy.json`
 - `artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json`
 - `artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/routing-policy.json`
+- `artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/scripts/check_ai_execution_routing_policy.py`
+- `artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/scripts/test_check_ai_execution_routing_policy.py`
 - `artifacts/loop-architecture/components/execution-routing/policies/model-cost-routing-governance.md`
 - `artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md`
 - `artifacts/loop-architecture/components/execution-routing/research/compound-instruction-mode-journey.research.json`
@@ -439,13 +457,25 @@ This report-only projection classifies stable reusable responsibilities. It gran
 - `artifacts/loop-architecture/compositions/README.md`
 - `artifacts/loop-architecture/compositions/default-ai-execution-control/README.md`
 - `artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/multi-agent-candidate-coverage.v1.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/multi-agent-prompting-evaluation-suite.v1.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/multi-agent-prompting-evaluation.test.cjs`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/prompt-authoring-evaluation-suite.v1.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/prompt-authoring-evaluation.test.cjs`
 - `artifacts/loop-architecture/compositions/default-ai-execution-control/examples/artifact-candidate-projection.v2.example.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/examples/prompt-work-request.v2.bounded-loop.example.json`
 - `artifacts/loop-architecture/compositions/default-ai-execution-control/examples/prompt-work-request.v2.example.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/examples/prompt-work-request.v2.minimal.example.json`
 - `artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/artifact-candidate-projection.schema.json`
 - `artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/artifact-candidate-projection.v2.schema.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/multi-agent-candidate-coverage.v1.schema.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/multi-agent-prompting-evaluation-suite.v1.schema.json`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/prompt-authoring-evaluation-suite.v1.schema.json`
 - `artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/prompt-work-request.schema.json`
 - `artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/prompt-work-request.v2.schema.json`
 - `artifacts/loop-architecture/compositions/default-ai-execution-control/scripts/check_input_contract_examples.cjs`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/scripts/check_multi_agent_candidate_coverage.py`
+- `artifacts/loop-architecture/compositions/default-ai-execution-control/scripts/test_check_multi_agent_candidate_coverage.py`
 - `artifacts/loop-architecture/compositions/default-ai-execution-control/scripts/test_research_topology_operability.py`
 - `artifacts/loop-architecture/compositions/spec/README.md`
 - `artifacts/loop-architecture/compositions/spec/schemas/loop-architecture-composition.schema.json`

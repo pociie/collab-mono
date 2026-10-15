@@ -12,6 +12,21 @@
         "topologyRequirement": "architecture_and_swarm",
         "workflowPatternId": "pipeline",
         "coordinationPolicyRef": "coordination:pipeline",
+        "agenticArchitectureDecision": {
+          "kind": "agentic-architecture-decision/v1",
+          "routeRevision": "topology-1",
+          "workPatternContextDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "status": "selected",
+          "selectedPatternId": "pipeline",
+          "selectedCoordinationPolicyRef": "coordination:pipeline",
+          "selectedEvidenceBasis": "observed_signals",
+          "selectedQualificationBindingDigest": null,
+          "eligiblePatternIds": ["pipeline"],
+          "rejectedPatterns": [],
+          "decisionReasonCodes": ["unique_minimum_structural_cost"],
+          "tieBreak": "structural_cost_then_require_context",
+          "authorityEffect": "none"
+        },
         "requiredResponsibilityClasses": ["builder", "validator"],
         "observedSignals": [
           "ordered_dependency",
@@ -132,7 +147,7 @@
           "authorityEffect": "none"
         }
       },
-      "expectedSha256": "16d709d640eba892429116c82bdfdb7669abd1749464ea8ae0baa28a7ed46ee6"
+      "expectedSha256": "5a5657f36e214428bf0688a7102b364ac0fa3edee0be6ddf8e1be6a28c5e70da"
     },
     {
       "id": "compatible-pair-b",
@@ -143,6 +158,21 @@
         "topologyRequirement": "architecture_and_swarm",
         "workflowPatternId": "pipeline",
         "coordinationPolicyRef": "coordination:pipeline",
+        "agenticArchitectureDecision": {
+          "kind": "agentic-architecture-decision/v1",
+          "routeRevision": "topology-1",
+          "workPatternContextDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "status": "selected",
+          "selectedPatternId": "pipeline",
+          "selectedCoordinationPolicyRef": "coordination:pipeline",
+          "selectedEvidenceBasis": "observed_signals",
+          "selectedQualificationBindingDigest": null,
+          "eligiblePatternIds": ["pipeline"],
+          "rejectedPatterns": [],
+          "decisionReasonCodes": ["unique_minimum_structural_cost"],
+          "tieBreak": "structural_cost_then_require_context",
+          "authorityEffect": "none"
+        },
         "requiredResponsibilityClasses": ["builder", "validator"],
         "observedSignals": [
           "ordered_dependency",
@@ -263,7 +293,7 @@
           "authorityEffect": "none"
         }
       },
-      "expectedSha256": "16d709d640eba892429116c82bdfdb7669abd1749464ea8ae0baa28a7ed46ee6"
+      "expectedSha256": "5a5657f36e214428bf0688a7102b364ac0fa3edee0be6ddf8e1be6a28c5e70da"
     },
     {
       "id": "responsibility-gap-hold",
@@ -273,6 +303,21 @@
         "topologyRequirement": "architecture_and_swarm",
         "workflowPatternId": "pipeline",
         "coordinationPolicyRef": "coordination:pipeline",
+        "agenticArchitectureDecision": {
+          "kind": "agentic-architecture-decision/v1",
+          "routeRevision": "topology-2",
+          "workPatternContextDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "status": "selected",
+          "selectedPatternId": "pipeline",
+          "selectedCoordinationPolicyRef": "coordination:pipeline",
+          "selectedEvidenceBasis": "observed_signals",
+          "selectedQualificationBindingDigest": null,
+          "eligiblePatternIds": ["pipeline"],
+          "rejectedPatterns": [],
+          "decisionReasonCodes": ["unique_minimum_structural_cost"],
+          "tieBreak": "structural_cost_then_require_context",
+          "authorityEffect": "none"
+        },
         "requiredResponsibilityClasses": ["builder", "security_reviewer"],
         "observedSignals": [
           "ordered_dependency",
@@ -350,7 +395,7 @@
           "authorityEffect": "none"
         }
       },
-      "expectedSha256": "c861e5b9258863021be3a59b8508096ae657b883b39d45643115035227d68741"
+      "expectedSha256": "13c207259095ebcd05efb4540b5bb83c9abf0f6bdc6c73f44ac302af1f7932b1"
     },
     {
       "id": "coordination-policy-mismatch-hold",
@@ -360,6 +405,21 @@
         "topologyRequirement": "architecture_and_swarm",
         "workflowPatternId": "pipeline",
         "coordinationPolicyRef": "coordination:pipeline",
+        "agenticArchitectureDecision": {
+          "kind": "agentic-architecture-decision/v1",
+          "routeRevision": "topology-2-policy",
+          "workPatternContextDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "status": "selected",
+          "selectedPatternId": "pipeline",
+          "selectedCoordinationPolicyRef": "coordination:pipeline",
+          "selectedEvidenceBasis": "observed_signals",
+          "selectedQualificationBindingDigest": null,
+          "eligiblePatternIds": ["pipeline"],
+          "rejectedPatterns": [],
+          "decisionReasonCodes": ["unique_minimum_structural_cost"],
+          "tieBreak": "structural_cost_then_require_context",
+          "authorityEffect": "none"
+        },
         "requiredResponsibilityClasses": ["orchestrator", "builder"],
         "observedSignals": ["ordered_dependency"],
         "constraints": [],
@@ -429,7 +489,7 @@
           "authorityEffect": "none"
         }
       },
-      "expectedSha256": "a00d3f8d6fb8bd4256977cee7c2447e56f4c37d7ce64dbbbdcb9ff4f0fe8bf63"
+      "expectedSha256": "2354659838c813ad5905948563dbdb7248755caf258b9791f48e2fe0d6c2f1d2"
     },
     {
       "id": "architecture-only-selection",
@@ -439,6 +499,21 @@
         "topologyRequirement": "architecture_only",
         "workflowPatternId": "generator_validator",
         "coordinationPolicyRef": "coordination:generator-validator",
+        "agenticArchitectureDecision": {
+          "kind": "agentic-architecture-decision/v1",
+          "routeRevision": "topology-architecture-only-1",
+          "workPatternContextDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "status": "selected",
+          "selectedPatternId": "generator_validator",
+          "selectedCoordinationPolicyRef": "coordination:generator-validator",
+          "selectedEvidenceBasis": "observed_signals",
+          "selectedQualificationBindingDigest": null,
+          "eligiblePatternIds": ["generator_validator"],
+          "rejectedPatterns": [],
+          "decisionReasonCodes": ["unique_minimum_structural_cost"],
+          "tieBreak": "structural_cost_then_require_context",
+          "authorityEffect": "none"
+        },
         "requiredResponsibilityClasses": ["builder", "validator"],
         "observedSignals": ["independent_validation_available"],
         "constraints": [],
@@ -489,7 +564,7 @@
           "authorityEffect": "none"
         }
       },
-      "expectedSha256": "bd69de4f641d6ef29baab647744d6645118b9024aff4a2c3a69d128be5ca5358"
+      "expectedSha256": "d8c3b8cc7d44b8bfb1b8bddf2455aaa3d094775c8765c04d34917785518ffde8"
     },
     {
       "id": "stale-topology-requirement-decision",
@@ -512,6 +587,21 @@
         },
         "workflowPatternId": "pipeline",
         "coordinationPolicyRef": "coordination:pipeline",
+        "agenticArchitectureDecision": {
+          "kind": "agentic-architecture-decision/v1",
+          "routeRevision": "topology-current",
+          "workPatternContextDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "status": "selected",
+          "selectedPatternId": "pipeline",
+          "selectedCoordinationPolicyRef": "coordination:pipeline",
+          "selectedEvidenceBasis": "observed_signals",
+          "selectedQualificationBindingDigest": null,
+          "eligiblePatternIds": ["pipeline"],
+          "rejectedPatterns": [],
+          "decisionReasonCodes": ["unique_minimum_structural_cost"],
+          "tieBreak": "structural_cost_then_require_context",
+          "authorityEffect": "none"
+        },
         "requiredResponsibilityClasses": ["builder"],
         "observedSignals": [],
         "constraints": [],
@@ -562,6 +652,21 @@
         "topologyRequirement": "architecture_and_swarm",
         "workflowPatternId": "pipeline",
         "coordinationPolicyRef": "coordination:pipeline",
+        "agenticArchitectureDecision": {
+          "kind": "agentic-architecture-decision/v1",
+          "routeRevision": "topology-3",
+          "workPatternContextDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "status": "selected",
+          "selectedPatternId": "pipeline",
+          "selectedCoordinationPolicyRef": "coordination:pipeline",
+          "selectedEvidenceBasis": "observed_signals",
+          "selectedQualificationBindingDigest": null,
+          "eligiblePatternIds": ["pipeline"],
+          "rejectedPatterns": [],
+          "decisionReasonCodes": ["unique_minimum_structural_cost"],
+          "tieBreak": "structural_cost_then_require_context",
+          "authorityEffect": "none"
+        },
         "requiredResponsibilityClasses": ["builder"],
         "observedSignals": [],
         "constraints": [],
@@ -656,6 +761,21 @@
         "topologyRequirement": "architecture_and_swarm",
         "workflowPatternId": "pipeline",
         "coordinationPolicyRef": "coordination:pipeline",
+        "agenticArchitectureDecision": {
+          "kind": "agentic-architecture-decision/v1",
+          "routeRevision": "topology-1",
+          "workPatternContextDecisionSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "status": "selected",
+          "selectedPatternId": "pipeline",
+          "selectedCoordinationPolicyRef": "coordination:pipeline",
+          "selectedEvidenceBasis": "observed_signals",
+          "selectedQualificationBindingDigest": null,
+          "eligiblePatternIds": ["pipeline"],
+          "rejectedPatterns": [],
+          "decisionReasonCodes": ["unique_minimum_structural_cost"],
+          "tieBreak": "structural_cost_then_require_context",
+          "authorityEffect": "none"
+        },
         "requiredResponsibilityClasses": ["builder", "validator"],
         "observedSignals": [
           "ordered_dependency",
@@ -759,7 +879,7 @@
           "authorityEffect": "none"
         }
       },
-      "expectedSha256": "3cbd41cbf3afa7ef7758c59fe433811b7ecb87fe8876e9186acf227dd95c43b6"
+      "expectedSha256": "2eecf5d96dc75d1510a6776c8d52a9d12b09945baf9a102ca07bd2ce94dcf025"
     }
   ]
 }

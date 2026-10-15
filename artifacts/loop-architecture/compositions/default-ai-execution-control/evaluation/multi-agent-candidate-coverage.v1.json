@@ -1,0 +1,45 @@
+{
+  "kind": "multi-agent-candidate-coverage/v1",
+  "compositionRef": "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json",
+  "requiredWorkflowPatternIds": [
+    "pipeline",
+    "fan_out_fan_in",
+    "expert_pool",
+    "generator_validator",
+    "supervisor",
+    "hierarchical_delegation"
+  ],
+  "requiredCandidatePairs": [
+    {
+      "agentArchitectureRef": "artifacts/agents/evidence-governance/architectures/persistent-engineering-workset-lanes.hierarchical-delegation.json",
+      "agentSwarmRef": "artifacts/agent-swarms/evidence-governance/persistent-engineering-workset-lanes/swarm.json",
+      "workflowPatternId": "hierarchical_delegation"
+    }
+  ],
+  "expectedExplicitSwarmHoldPatternIds": ["supervisor"],
+  "holdResolutionPolicy": {
+    "algorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/algorithm.json",
+    "humanDecisionConsumer": "loop_architecture_hold_resolution",
+    "directResumeComponentId": "agent-execution-topology-selection",
+    "noAnswerDisposition": "remain_held",
+    "unchangedFingerprintDisposition": "stop_unchanged_fingerprint"
+  },
+  "postSettlementRsiPolicy": {
+    "profileRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json#artifact-rsi:agent-swarm/v1",
+    "createRequiresRepresentativeRecurrence": true,
+    "requiresSettlement": true,
+    "requiresAcceptedOutcomeJoin": true,
+    "automaticPromotion": false,
+    "automationAdmissionAlgorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/algorithm.json",
+    "supportedAutomationModes": [
+      "observe_only",
+      "candidate_and_validation",
+      "promotion_under_standing_authority"
+    ],
+    "sourcePromotionRequiresStandingAuthorization": true,
+    "sourcePromotionEffectOwnerSeparated": true,
+    "unknownEffectDisposition": "reconcile_before_replay"
+  },
+  "fallbackPolicy": "hold_without_pattern_substitution",
+  "authorityEffect": "none"
+}

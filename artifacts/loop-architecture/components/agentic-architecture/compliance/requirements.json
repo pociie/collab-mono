@@ -38,9 +38,10 @@
     "the component owns Agentic Architecture selection while artifacts/workflows owns reusable inter-Loop Workflow composition",
     "Workflow selection consumes but does not redefine the selected artifact-reuse plan",
     "Workflow selection consumes rubric-derived work-pattern signals and preserves domain meaning unknowns conflicts and pattern gaps with their native owners",
+    "Workflow selection binds the exact selected Work Pattern Context decision and rejects re-flattened signals that do not match it",
     "selection requires exact activation evidence and finite stop conditions",
     "a qualified dynamic candidate binding is digest-bound, evidence-referenced, non-authoritative, and cannot compensate for a disqualifier or post-operation evidence",
-    "the least structurally expensive eligible pattern wins with a stable tie break",
+    "a uniquely least-cost eligible pattern wins; equal-cost minima require context rather than using pattern or artifact identity as a hidden tie break",
     "the selected Workflow pattern and coordination policy match"
   ],
   "prohibitedResponsibilities": [

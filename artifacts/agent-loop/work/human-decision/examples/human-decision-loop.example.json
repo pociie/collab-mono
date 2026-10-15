@@ -15,6 +15,12 @@
       "mappingRef": "mapping:engineering-gate-hold-to-human-decision/v1",
       "preservesOriginalOwner": true,
       "authorityEffect": "none"
+    },
+    {
+      "consumer": "loop_architecture_hold_resolution",
+      "mappingRef": "mapping:loop-architecture-hold-to-human-decision/v1",
+      "preservesOriginalOwner": true,
+      "authorityEffect": "none"
     }
   ],
   "request": {

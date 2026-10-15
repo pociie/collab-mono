@@ -27,6 +27,10 @@ prompt-work-request ref + distributed artifact-candidate projection
   -> Agent Architecture + Agent Swarm pair selection
   -> pattern-specific bounded coordination plan and closure
   -> Workflow frontier, holds, and convergence disposition
+  -> explicit hold resolution through technical, external, bounded HITL,
+     task-local, native-owner reassessment, or post-settlement RSI boundaries
+  -> optional finite RSI candidate automation and conditionally invocable
+     source-promotion operation under exact standing authority and receipts
   -> successor-revision reassessment, topology transition, and pending-work matching
 ```
 

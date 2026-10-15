@@ -1,0 +1,330 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/components/adaptive-execution-control/hold-resolution-routing/input.schema.json",
+  "title": "Hold resolution routing request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "requestRevision",
+    "routeRevision",
+    "sourceDecision",
+    "gap",
+    "ownership",
+    "impact",
+    "resolutionContext",
+    "questionHistory",
+    "humanDecision",
+    "resume",
+    "outcome",
+    "privacy",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "hold-resolution-request/v1" },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "routeRevision": { "type": "string", "minLength": 1 },
+    "sourceDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "componentId",
+        "decisionRef",
+        "decisionSha256",
+        "status",
+        "targetScope",
+        "holdReasonCodes"
+      ],
+      "properties": {
+        "componentId": {
+          "enum": [
+            "execution-routing",
+            "mode-reasoning-control",
+            "artifact-reuse-resolution",
+            "work-pattern-context-resolution",
+            "execution-topology-requirement",
+            "agentic-architecture",
+            "agent-execution-topology-selection",
+            "agent-architecture-coordination",
+            "workflow-execution-coordination",
+            "adaptive-execution-control"
+          ]
+        },
+        "decisionRef": { "type": "string", "minLength": 1 },
+        "decisionSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "status": { "const": "hold" },
+        "targetScope": { "enum": ["effective_primary", "segment", "runtime_operation"] },
+        "holdReasonCodes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gapId",
+        "fingerprint",
+        "gapClass",
+        "missingFactIds",
+        "conflictingFactIds",
+        "uncoveredResponsibilityIds",
+        "rejectedCandidateRefs",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "gapId": { "type": "string", "minLength": 1 },
+        "fingerprint": { "type": "string", "minLength": 1 },
+        "gapClass": {
+          "enum": [
+            "missing_context",
+            "conflicting_context",
+            "capability_gap",
+            "candidate_coverage_gap",
+            "ownership_gap",
+            "authority_gap",
+            "safety_gap",
+            "external_evidence_gap",
+            "user_requirement_gap",
+            "accepted_outcome_gap"
+          ]
+        },
+        "missingFactIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "conflictingFactIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "uncoveredResponsibilityIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "rejectedCandidateRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "ownership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ownerClass", "discoverability", "userOwnedInformationClasses", "ownerRef"],
+      "properties": {
+        "ownerClass": {
+          "enum": ["repository", "runtime", "external", "user", "authority", "acceptance", "safety", "unknown"]
+        },
+        "discoverability": {
+          "enum": ["local", "runtime", "external", "user_only", "policy_fixed", "unknown"]
+        },
+        "userOwnedInformationClasses": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "none",
+              "intended_outcome",
+              "effect_boundary",
+              "acceptance_criteria",
+              "error_cost",
+              "risk_tolerance",
+              "collaboration_need",
+              "representative_case",
+              "privacy_retention",
+              "residual_risk"
+            ]
+          }
+        },
+        "ownerRef": { "type": ["string", "null"], "minLength": 1 }
+      }
+    },
+    "impact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["material", "riskClass", "effectClass", "reversibility", "blockedOutputIds"],
+      "properties": {
+        "material": { "type": "boolean" },
+        "riskClass": { "enum": ["low", "medium", "high", "critical"] },
+        "effectClass": { "enum": ["none", "read_only", "local_write", "external_write", "destructive"] },
+        "reversibility": { "enum": ["reversible", "partially_reversible", "irreversible"] },
+        "blockedOutputIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "resolutionContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "localDiscoveryExhausted",
+        "externalEvidencePending",
+        "safetyOrAuthorityBlocked",
+        "humanDecisionKind",
+        "viableTaskLocalCandidate",
+        "reusableCandidateSignal",
+        "sourceAccessRefs",
+        "limitationRefs",
+        "alternativeRefs",
+        "verificationRefs"
+      ],
+      "properties": {
+        "localDiscoveryExhausted": { "type": "boolean" },
+        "externalEvidencePending": { "type": "boolean" },
+        "safetyOrAuthorityBlocked": { "type": "boolean" },
+        "humanDecisionKind": { "enum": ["none", "clarification", "material_decision"] },
+        "viableTaskLocalCandidate": { "type": "boolean" },
+        "reusableCandidateSignal": { "type": "boolean" },
+        "sourceAccessRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "limitationRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "alternativeRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "verificationRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "questionHistory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["questionFingerprint", "priorQuestionDisposition", "unchangedFingerprintCount"],
+      "properties": {
+        "questionFingerprint": { "type": ["string", "null"], "minLength": 1 },
+        "priorQuestionDisposition": { "enum": ["none", "answered", "declined", "deferred", "exhausted"] },
+        "unchangedFingerprintCount": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "humanDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "requestRef",
+        "requestDigest",
+        "gapFingerprint",
+        "semanticAcknowledgementDigest",
+        "decisionReceiptRef",
+        "decisionReceiptDigest",
+        "resultDisposition",
+        "changedFactPaths",
+        "invalidationRef"
+      ],
+      "properties": {
+        "state": { "enum": ["absent", "resolved", "declined", "deferred", "expired", "withdrawn"] },
+        "requestRef": { "type": ["string", "null"], "minLength": 1 },
+        "requestDigest": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+        "gapFingerprint": { "type": ["string", "null"], "minLength": 1 },
+        "semanticAcknowledgementDigest": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+        "decisionReceiptRef": { "type": ["string", "null"], "minLength": 1 },
+        "decisionReceiptDigest": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+        "resultDisposition": {
+          "enum": ["none", "confirm", "correct", "narrow", "deny", "ambiguous", "insufficient_information", "out_of_scope"]
+        },
+        "changedFactPaths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "invalidationRef": { "type": ["string", "null"], "minLength": 1 }
+      }
+    },
+    "resume": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["earliestAffectedComponentId", "noAnswerDisposition", "expiryRef"],
+      "properties": {
+        "earliestAffectedComponentId": {
+          "enum": [
+            "execution-routing",
+            "mode-reasoning-control",
+            "artifact-reuse-resolution",
+            "work-pattern-context-resolution",
+            "execution-topology-requirement",
+            "agentic-architecture",
+            "agent-execution-topology-selection",
+            "agent-architecture-coordination",
+            "workflow-execution-coordination",
+            "adaptive-execution-control"
+          ]
+        },
+        "noAnswerDisposition": { "const": "remain_held" },
+        "expiryRef": { "type": ["string", "null"], "minLength": 1 }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "settlementState",
+        "acceptedOutcomeState",
+        "outcomeRefs",
+        "candidateClass",
+        "candidateOperation",
+        "repeatedRepresentativeGap",
+        "metricIds"
+      ],
+      "properties": {
+        "settlementState": { "enum": ["unavailable", "pending", "settled"] },
+        "acceptedOutcomeState": { "enum": ["unavailable", "accepted", "rejected", "ambiguous"] },
+        "outcomeRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "candidateClass": {
+          "enum": ["none", "workflow", "loop", "agent_profile", "agent_architecture", "agent_swarm", "skill", "plugin", "hook", "gate", "contract_checker", "knowledge_reference", "dynamic_blueprint"]
+        },
+        "candidateOperation": { "enum": ["none", "create", "improve", "retain"] },
+        "repeatedRepresentativeGap": { "type": "boolean" },
+        "metricIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rawQuestionStored", "rawAnswerStored", "userIdentityStored", "runtimeHandleStored"],
+      "properties": {
+        "rawQuestionStored": { "const": false },
+        "rawAnswerStored": { "const": false },
+        "userIdentityStored": { "const": false },
+        "runtimeHandleStored": { "const": false }
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  }
+}
+

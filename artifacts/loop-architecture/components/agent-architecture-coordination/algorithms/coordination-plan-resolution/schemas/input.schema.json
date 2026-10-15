@@ -118,11 +118,42 @@
         "topologyRequirement": { "enum": ["architecture_only", "architecture_and_swarm"] },
         "routeDecisionSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
         "topologyRequirementDecisionSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "agenticArchitectureDecisionSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
         "workflowPatternId": { "type": "string", "minLength": 1 },
         "coordinationPolicyRef": { "type": "string", "minLength": 1 },
         "status": { "enum": ["selected", "hold"] },
         "selectedAgentArchitectureRef": { "type": ["string", "null"], "minLength": 1 },
         "selectedAgentSwarmRef": { "type": ["string", "null"], "minLength": 1 },
+        "selectedAgentArchitecturePatternMatch": {
+          "type": ["string", "null"],
+          "enum": ["primary", "nested", null]
+        },
+        "selectedAgentSwarmBindingPatternId": { "type": ["string", "null"] },
+        "selectedAgreementPolicySha256": {
+          "type": ["string", "null"],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "operationQualificationSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "operationAdapterRef": { "type": "string", "minLength": 1 },
+        "operationAdapterSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "selectedOperationQualificationEvidenceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "minimumCostEligiblePairCount": { "type": "integer", "minimum": 0 },
+        "selectionReasonCodes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
         "requiredResponsibilityClasses": {
           "type": "array",
           "minItems": 1,

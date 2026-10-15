@@ -1,0 +1,120 @@
+{
+  "kind": "artifact-rsi-automation-admission-rubric/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "aggregationPolicy": "mandatory_then_qualifying_then_comparative_no_scalar_total",
+  "unknownPolicy": "unknown_mandatory_or_qualifying_evidence_blocks_the_next_automation_or_effect_step",
+  "prohibitedAggregateFields": ["score", "weight", "rating", "average", "total"],
+  "criteria": [
+    {
+      "id": "observation.settled_outcome_and_profile",
+      "stage": "observation_admission",
+      "kind": "mandatory",
+      "question": "Is the RSI observation eligible bound to exact settlement and outcome evidence and mapped to the exact Artifact class profile?",
+      "requiredEvidence": ["observation-ref-and-digest", "outcome-and-settlement-refs", "artifact-rsi-profile"],
+      "failureDisposition": "observe_only"
+    },
+    {
+      "id": "automation.finite_policy_and_target_scope",
+      "stage": "automation_admission",
+      "kind": "mandatory",
+      "question": "Does the current policy explicitly allow the operation within finite cycle and target-root bounds?",
+      "requiredEvidence": ["automation-mode", "remaining-cycle-budget", "allowed-operation", "target-roots"],
+      "failureDisposition": "stop_or_require_context"
+    },
+    {
+      "id": "automation.immutable_candidate",
+      "stage": "candidate_generation",
+      "kind": "mandatory",
+      "question": "Is candidate generation bound to an exact baseline immutable sandbox candidate fingerprint and no direct source write?",
+      "requiredEvidence": ["baseline-artifact-digests", "candidate-fingerprint", "sandbox-candidate-refs"],
+      "failureDisposition": "generate_or_hold"
+    },
+    {
+      "id": "automation.role_separation",
+      "stage": "candidate_validation",
+      "kind": "mandatory",
+      "question": "Are candidate author deterministic validator independent validator decision owner acceptance owner and effect owner distinct?",
+      "requiredEvidence": ["six-distinct-role-bindings"],
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "automation.independent_validation",
+      "stage": "candidate_validation",
+      "kind": "mandatory",
+      "question": "Did the immutable candidate pass both deterministic and independent validation against frozen criteria?",
+      "requiredEvidence": ["deterministic-validation-refs", "independent-validation-refs"],
+      "failureDisposition": "validate_or_hold"
+    },
+    {
+      "id": "promotion.consumer_migration_and_recovery",
+      "stage": "promotion_qualification",
+      "kind": "mandatory",
+      "question": "Are consumer closure migration rollback and exact baseline-to-candidate relations complete?",
+      "requiredEvidence": ["consumer-closure", "migration-plan", "rollback-plan", "candidate-target-map"],
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "promotion.owner_and_lifecycle_receipts",
+      "stage": "promotion_qualification",
+      "kind": "mandatory",
+      "question": "Are the recommendation owner acceptance and separate lifecycle transition current exact and non-inferred?",
+      "requiredEvidence": ["decision-receipt", "owner-acceptance-receipt", "lifecycle-transition-receipt"],
+      "failureDisposition": "request_owner_or_transition"
+    },
+    {
+      "id": "promotion.standing_authority_and_effect_capability",
+      "stage": "effect_admission",
+      "kind": "mandatory",
+      "question": "Does current standing authorization cover every target and does a separate effect owner have the exact local source-write and read-back capability?",
+      "requiredEvidence": ["standing-authorization-ref-and-digest", "authorization-scope", "effect-capability"],
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "promotion.settlement_and_exact_preread",
+      "stage": "effect_admission",
+      "kind": "mandatory",
+      "question": "Are the worktree settled and every target baseline re-read at its exact admitted digest immediately before the effect?",
+      "requiredEvidence": ["worktree-settlement", "source-preread-artifact-digests"],
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "effect.readback_validation_and_settlement",
+      "stage": "post_effect",
+      "kind": "mandatory",
+      "question": "Does the applied effect read back to the exact candidate digests and carry post-effect validation and settlement receipts?",
+      "requiredEvidence": ["application-receipt", "source-readback", "post-effect-validation", "effect-settlement"],
+      "failureDisposition": "verify_or_reconcile"
+    },
+    {
+      "id": "comparison.benefit_without_guardrail_regression",
+      "stage": "eligible_candidate_comparison",
+      "kind": "comparative",
+      "question": "Among already eligible candidates which improves the declared outcome metrics without safety authority privacy compatibility recovery or settlement regression?",
+      "requiredEvidence": ["baseline-candidate-outcome-comparison", "guardrail-metrics"],
+      "failureDisposition": "retain_pareto_set"
+    },
+    {
+      "id": "observation.promoted_outcome_feedback",
+      "stage": "post_promotion_observation",
+      "kind": "observational",
+      "question": "What accepted rejected ambiguous recovery and maintenance outcomes should seed a later cycle without rewriting prior evidence?",
+      "requiredEvidence": ["promoted-outcome-ref", "later-cycle-parent-outcome-ref"],
+      "failureDisposition": "retain_unavailable"
+    }
+  ],
+  "prohibitedInferences": [
+    "eligible_rsi_observation_is_promotion_receipt",
+    "automatic_candidate_generation_is_source_mutation",
+    "deterministic_validation_is_independent_validation",
+    "decision_recommendation_is_owner_acceptance",
+    "owner_acceptance_is_lifecycle_transition",
+    "standing_authorization_is_inferred_from_user_request_or_prior_success",
+    "source_presence_is_exact_preread",
+    "application_receipt_is_readback_validation_or_settlement",
+    "unknown_effect_is_safe_to_replay",
+    "aggregate_benefit_compensates_for_a_mandatory_failure",
+    "automatic_invocation_grants_authority_to_the_report_only_algorithm"
+  ]
+}

@@ -7,7 +7,7 @@
   "runtimeEffect": "none",
   "ownerRef": "owner:loop-architecture-adaptation",
   "complianceRef": "artifacts/loop-architecture/components/adaptive-execution-control/compliance/requirements.json",
-  "purpose": "Compare immutable execution evidence, request material reassessment, and resolve a compatible successor-topology and bounded work-reallocation candidate without executing it.",
+  "purpose": "Compare immutable execution evidence, request material reassessment, resolve compatible successor execution candidates, and admit bounded post-settlement Artifact RSI automation and source-promotion operation candidates without executing effects.",
   "inputPorts": [
     {
       "id": "runtime-evidence",
@@ -64,6 +64,22 @@
         "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/schemas/input.schema.json"
       ],
       "artifactKinds": []
+    },
+    {
+      "id": "hold-resolution-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "artifact-rsi-automation-admission-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
     }
   ],
   "outputPorts": [
@@ -112,6 +128,22 @@
       "valueKind": "record",
       "contractRefs": [
         "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "hold-resolution-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "artifact-rsi-automation-admission-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/schemas/output.schema.json"
       ],
       "artifactKinds": []
     }
@@ -192,6 +224,32 @@
       "cardinality": "one",
       "defaultArtifactRefs": [
         "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "hold-resolution-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "artifact-rsi-automation-admission-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/algorithm.json"
       ],
       "unavailableDisposition": "hold"
     },

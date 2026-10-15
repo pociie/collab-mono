@@ -6,7 +6,7 @@
   "authorityEffect": "none",
   "runtimeEffect": "none",
   "ownerRef": "owner:loop-architecture-composition",
-  "purpose": "Compose one bounded scope of a prompt-derived objective into a six-mode route, mode-bound reasoning control, reusable Artifact plan, validated residual-gap dynamic Artifact composition, rubric-bounded domain/work-pattern context, least required execution-topology level, conditional Agentic Architecture and Agent Architecture/Swarm topology, Workflow frontier, and all-mode material-change reassessment. The owning Workflow repeats this Composition for ordered compound scopes.",
+  "purpose": "Compose one bounded scope of a prompt-derived objective into a six-mode route, mode-bound reasoning control, reusable Artifact plan, validated residual-gap dynamic Artifact composition, rubric-bounded domain/work-pattern context, least required execution-topology level, conditional Agentic Architecture and Agent Architecture/Swarm topology, Workflow frontier, all-mode material-change reassessment, and bounded post-settlement Artifact RSI automation admission. The owning Workflow repeats this Composition for ordered compound scopes.",
   "inputPorts": [
     {
       "id": "requirement-context-decision",
@@ -154,6 +154,24 @@
       "promptBodyStored": false
     },
     {
+      "id": "hold-resolution-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/schemas/input.schema.json"
+      ],
+      "retention": "runtime_only",
+      "promptBodyStored": false
+    },
+    {
+      "id": "artifact-rsi-automation-admission-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/schemas/input.schema.json"
+      ],
+      "retention": "runtime_only",
+      "promptBodyStored": false
+    },
+    {
       "id": "artifact-candidate-projection",
       "valueKind": "record",
       "contractRefs": [
@@ -268,6 +286,16 @@
       "inputId": "propagation-continuation-request",
       "componentId": "adaptive-control",
       "inputPortId": "propagation-continuation-request"
+    },
+    {
+      "inputId": "hold-resolution-request",
+      "componentId": "adaptive-control",
+      "inputPortId": "hold-resolution-request"
+    },
+    {
+      "inputId": "artifact-rsi-automation-admission-request",
+      "componentId": "adaptive-control",
+      "inputPortId": "artifact-rsi-automation-admission-request"
     }
   ],
   "modeActivation": {
@@ -681,7 +709,7 @@
     {
       "id": "adaptive-control",
       "componentId": "adaptive-control",
-      "purpose": "Across all six modes, reassess the earliest affected owner after material change; when an execution topology is applicable, resolve a successor shape and only then derive a compatible bounded work-reallocation candidate.",
+      "purpose": "Across all six modes, reassess the earliest affected owner after material change; resolve compatible successor execution candidates; and after exact settlement and outcome joins admit finite Artifact RSI candidate work or a separately authorized source-promotion operation candidate.",
       "dependsOn": [],
       "activeWhenModes": [
         "communication",
@@ -885,6 +913,7 @@
           "artifacts/agents/evidence-governance/architectures/subject-topology-operation-observation.generator-validator.json",
           "artifacts/agents/evidence-governance/architectures/engineering-workset-structure-intervention.supervisor.json",
           "artifacts/agents/evidence-governance/architectures/engineering-workset-simulation.pipeline.json",
+          "artifacts/agents/evidence-governance/architectures/persistent-engineering-workset-lanes.hierarchical-delegation.json",
           "artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json",
           "artifacts/agents/research/architectures/component-algorithm-research.pipeline.json"
         ]
@@ -899,6 +928,7 @@
         "artifactRefs": [
           "artifacts/agent-swarms/requirement-realization/functional-requirement-realization/swarm.json",
           "artifacts/agent-swarms/evidence-governance/engineering-workset-simulation/swarm.json",
+          "artifacts/agent-swarms/evidence-governance/persistent-engineering-workset-lanes/swarm.json",
           "artifacts/agent-swarms/research/component-algorithm-research/swarm.json"
         ]
       }
@@ -1087,6 +1117,26 @@
         "kind": "artifact_refs",
         "artifactRefs": [
           "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "adaptive-control",
+      "artifactPortId": "hold-resolution-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "adaptive-control",
+      "artifactPortId": "artifact-rsi-automation-admission-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/algorithm.json"
         ]
       }
     },
@@ -1307,10 +1357,22 @@
       "componentId": "adaptive-control",
       "portId": "propagation-continuation-decision"
     },
+    "holdResolutionRequestInputId": "hold-resolution-request",
+    "holdResolutionDecision": {
+      "componentId": "adaptive-control",
+      "portId": "hold-resolution-decision"
+    },
+    "artifactRsiAutomationAdmissionRequestInputId": "artifact-rsi-automation-admission-request",
+    "artifactRsiAutomationAdmissionDecision": {
+      "componentId": "adaptive-control",
+      "portId": "artifact-rsi-automation-admission-decision"
+    },
     "successorOperationWorkflowRef": "artifacts/workflows/agentic-execution/prompt-driven-subject-operation/workflow.json",
     "materialChangeAlgorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/algorithm.json",
     "workChangePropagationAlgorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/algorithm.json",
     "propagationContinuationAlgorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/algorithm.json",
+    "holdResolutionAlgorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/algorithm.json",
+    "artifactRsiAutomationAdmissionAlgorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/algorithm.json",
     "revisionPolicy": "successor_revision_only",
     "maxEquivalentFingerprintRetries": 0
   },
@@ -1449,6 +1511,16 @@
       "id": "propagation-continuation-decision",
       "componentId": "adaptive-control",
       "outputPortId": "propagation-continuation-decision"
+    },
+    {
+      "id": "hold-resolution-decision",
+      "componentId": "adaptive-control",
+      "outputPortId": "hold-resolution-decision"
+    },
+    {
+      "id": "artifact-rsi-automation-admission-decision",
+      "componentId": "adaptive-control",
+      "outputPortId": "artifact-rsi-automation-admission-decision"
     }
   ],
   "runtimeStateStored": false

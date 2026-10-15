@@ -14,7 +14,7 @@
     "acceptedCommit": "22ed49c808e9dd78ef124165cab34932a916b597",
     "acceptedTree": "e245a054477cd366bb080abc53221bab83535598",
     "routingPolicyRef": "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json",
-    "routingPolicyDigest": "sha256:f033647afc1803cdf5c86633e3aa5a2c3853d566493c85caed885df3612fe178",
+    "routingPolicyDigest": "sha256:a0d8a34470e4c664fcec4d5aa56524736960bb06103fd769ce9a329acdc7c2b2",
     "agentReviewSchemaRef": "artifacts/agent-loop/assessment/agent-review/schemas/agent-review-architecture.schema.json",
     "agentReviewSchemaDigest": "sha256:cc72fd366f8defb6b941eab0f2d877dc9ddfdedcc19368a03ae4127cf6fefc34",
     "promptSchemaRef": "artifacts/agent-loop/execution-preparation/prompt-assistance/schemas/prompt-engineering-contract.schema.json",
@@ -107,6 +107,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:eefa71812f6ac5a4b44626dbaf04aa04080343665cf58533ac7222ca242a7a0b"
+    "digest": "sha256:b5ac1fb3db21f9be198f29e9b561d8d0c583a82e22482460cde7fb5d6e92767f"
   }
 }

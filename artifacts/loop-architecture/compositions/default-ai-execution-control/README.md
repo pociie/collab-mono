@@ -110,20 +110,20 @@ selection.
 This Composition is the canonical owner of the order and connections across
 the pre-route Components, not of their internal decisions:
 
-| Stage                           | Component-owned result                                                                                                                                                         | Composition-owned meaning                                                                              |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| semantic boundary (external)    | resolved requirement-context digest, receiver-produced projection/alignment digest, and semantic-consumption Gate disposition                                                  | required precondition, never a Composition-owned interpretation                                        |
-| routing                         | one six-mode route or an ordered compound mode journey with explicit holds                                                                                                     | first internal stage, bounded scope expansion, and mode-activation source                              |
-| mode reasoning control          | create, use, supersede, observe, or hold one Meta Loop envelope plus validate an exact user-support delivery binding                                                           | bind exact route, mode-state, support digest, consumer, and expiry without selecting a model or effort |
-| artifact reuse                  | compatible artifact refs and gaps                                                                                                                                              | route-to-reuse connection                                                                              |
-| work-pattern context            | rubric-bounded domain facts, work-shape requirements, current-structure coverage, unknowns, conflicts, and a bounded residual hypothesis                                       | joins route and reuse evidence before topology and Pattern qualification                               |
-| topology requirement            | none, Architecture-only, or Architecture-plus-Swarm                                                                                                                            | conditional activation source for topology stages                                                      |
-| Agentic Architecture            | qualified Workflow pattern and coordination policy                                                                                                                             | activation only for execution-bearing modes                                                            |
-| topology selection              | compatible Architecture-only or Architecture-plus-Swarm topology                                                                                                               | input joins from route, reuse, and pattern results                                                     |
-| Subject-operation scope binding | exact primary/segment binding and explicit coverage, ambient, Controller, and Subject dispositions                                                                             | expose only the selected Subject candidate to the operation handoff                                    |
-| coordination                    | pattern-specific plan, Swarm agreement, closure, runtime evidence                                                                                                              | selected policy/topology connections                                                                   |
-| Workflow coordination           | ready frontier, holds, convergence disposition                                                                                                                                 | exact topology binding or `not_required` interpretation                                                |
-| adaptive control                | reassessment, work-item impact, conditional structure view, successor topology, work matching, portable next operation, qualified continuation, recovery, and receipt re-entry | successor-only resume and runtime-operation exposure                                                   |
+| Stage                           | Component-owned result                                                                                                                                                                                                                                                                               | Composition-owned meaning                                                                              |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| semantic boundary (external)    | resolved requirement-context digest, receiver-produced projection/alignment digest, and semantic-consumption Gate disposition                                                                                                                                                                        | required precondition, never a Composition-owned interpretation                                        |
+| routing                         | one six-mode route or an ordered compound mode journey with explicit holds                                                                                                                                                                                                                           | first internal stage, bounded scope expansion, and mode-activation source                              |
+| mode reasoning control          | create, use, supersede, observe, or hold one Meta Loop envelope plus validate an exact user-support delivery binding                                                                                                                                                                                 | bind exact route, mode-state, support digest, consumer, and expiry without selecting a model or effort |
+| artifact reuse                  | compatible artifact refs and gaps                                                                                                                                                                                                                                                                    | route-to-reuse connection                                                                              |
+| work-pattern context            | rubric-bounded domain facts, work-shape requirements, current-structure coverage, unknowns, conflicts, and a bounded residual hypothesis                                                                                                                                                             | joins route and reuse evidence before topology and Pattern qualification                               |
+| topology requirement            | none, Architecture-only, or Architecture-plus-Swarm                                                                                                                                                                                                                                                  | conditional activation source for topology stages                                                      |
+| Agentic Architecture            | qualified Workflow pattern and coordination policy                                                                                                                                                                                                                                                   | activation only for execution-bearing modes                                                            |
+| topology selection              | compatible Architecture-only or Architecture-plus-Swarm topology                                                                                                                                                                                                                                     | input joins from route, reuse, and pattern results                                                     |
+| Subject-operation scope binding | exact primary/segment binding and explicit coverage, ambient, Controller, and Subject dispositions                                                                                                                                                                                                   | expose only the selected Subject candidate to the operation handoff                                    |
+| coordination                    | pattern-specific plan, Swarm agreement, closure, runtime evidence                                                                                                                                                                                                                                    | selected policy/topology connections                                                                   |
+| Workflow coordination           | ready frontier, holds, convergence disposition                                                                                                                                                                                                                                                       | exact topology binding or `not_required` interpretation                                                |
+| adaptive control                | reassessment, work-item impact, conditional structure view, hold resolution, bounded HITL request candidates, successor topology, work matching, portable next operation, qualified continuation, recovery, receipt re-entry, post-settlement RSI observations, and bounded RSI automation admission | successor-only resume, native-owner reevaluation, and provider-neutral runtime-operation exposure      |
 
 `reassessment` is a successor-control edge, not a normal component edge. It
 applies to all six modes and binds two distinct runtime-only inputs: the
@@ -144,6 +144,27 @@ understanding alignment digest, candidate algorithm/input contracts, attempt
 state, failure classification, and recovery policy. It emits no effect. A
 runtime owner may invoke only the reported portable operation, then must return
 the resulting receipt to propagation resolution.
+
+The separately bound `hold-resolution-request` is also runtime-only. It is
+materialized after any exposed native Component decision reports an exact
+`hold`; there is intentionally no normal edge from every producer because the
+runtime owner must normalize the source decision digest, stable gap
+fingerprint, owner/discoverability, impact, question history, Human Decision
+correlation, and outcome state without making producers depend on Adaptive
+Execution Control. The exposed `hold-resolution-decision` either directs
+technical/external resolution, projects one bounded Human Decision request,
+retains a task-local gap, requests native-owner reassessment, stops an
+unchanged fingerprint, or emits a post-settlement RSI observation. None of
+those results releases the source hold by itself.
+
+An eligible RSI observation may later enter the separately bound runtime-only
+`artifact-rsi-automation-admission-request`. The observation remains
+`automaticPromotion: false`; the new request is the independent boundary that
+selects `observe_only`, `candidate_and_validation`, or
+`promotion_under_standing_authority`. The exposed admission decision may
+request finite immutable candidate work, separated validation and decision,
+or one source-promotion effect from a separate effect owner. It never performs
+the effect or treats a recommendation as acceptance.
 
 Actual Workflow operation, delivery, acknowledgement, validation, acceptance,
 and settlement are outside this Composition and remain with their native
@@ -195,11 +216,29 @@ conflicting, stale, corrected, compound, adversarial, unsafe, and delegated
 one-owner requests. `decompose` means the Requirement Context Handoff and
 owning Workflow must create ordered bounded scopes; it is not a seventh mode.
 
+`evaluation/multi-agent-prompting-evaluation-suite.v1.json` adds the
+collaboration facts that must be present before a multi-agent shape can be
+qualified: material contribution units, dependencies, context partitioning,
+shared mutable ownership, validation independence, membership bounds,
+aggregation, final-response ownership, recovery, and settlement. Positive
+cases cover all six Workflow Patterns. Negative cases prove that worker count,
+execution preference, conflicting writes, missing aggregation, unbounded
+membership, or mutable validation criteria cannot force a Pattern.
+
+`evaluation/multi-agent-candidate-coverage.v1.json` checks the default
+candidate snapshot separately. Every injected Swarm must reference an injected
+Architecture. The current snapshot includes the existing hierarchical
+Architecture–Swarm pair and records `supervisor` as an explicit Swarm coverage
+hold. A missing Swarm binding cannot trigger Pattern substitution or an
+implicit Architecture-only fallback.
+
 Run:
 
 ```sh
 node artifacts/loop-architecture/compositions/default-ai-execution-control/scripts/check_input_contract_examples.cjs
 node --test artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/prompt-authoring-evaluation.test.cjs
+node --test artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/multi-agent-prompting-evaluation.test.cjs
+python3 artifacts/loop-architecture/compositions/default-ai-execution-control/scripts/check_multi_agent_candidate_coverage.py
 ```
 
 The checker validates every v2 example, the evaluation schema, privacy flags,
@@ -207,6 +246,12 @@ complete category and six-mode coverage, exact preservation of missing and
 conflicting facts, correction continuity, compound non-blending, and the rule
 that delegation does not imply orchestration. It deliberately does not
 reimplement route selection or grant runtime readiness.
+
+Topology-selection output makes the result observable without copying native
+descriptors: `selectedAgentArchitecturePatternMatch` is `primary` or `nested`,
+and `selectedAgentSwarmBindingPatternId` is non-null only for an exact selected
+Swarm binding. Equal-cost eligible Patterns or topology pairs hold for a
+missing discriminator instead of selecting by lexical id or Artifact path.
 
 ## Runtime Adapter Boundary
 
@@ -295,7 +340,28 @@ complete normalized input:
     a digest-bound structure-resolution, owner-acceptance, application,
     verification, or accepted-outcome receipt; never advance from delivery or
     worker completion alone; and
-18. keep assignments, capabilities, provider handles, transport
+18. when an exposed decision is held, materialize one
+    `hold-resolution-request/v1` from that exact decision and its evidence;
+    resolve local or external facts before HITL; for a user-owned fact, expose
+    sources, limitations, alternatives, and verification through the Human
+    Decision v2 consumer, then feed a usable digest-bound result only to the
+    reported native-owner reassessment target; keep decline, defer, expiry,
+    withdrawal, ambiguity, insufficiency, and an unchanged fingerprint held;
+    after settlement and explicit accepted-outcome correlation, project only a
+    sanitized RSI observation using the exact Artifact class profile; never
+    infer automatic promotion from that observation; then
+19. when policy explicitly selects RSI automation, materialize an
+    `artifact-rsi-automation-admission-request/v1` with a finite cycle budget,
+    exact target roots, immutable baseline/candidate digests, distinct author,
+    deterministic-validator, independent-validator, decision, acceptance, and
+    effect owners, and current receipts; allow source-promotion invocation
+    only under current standing authorization covering every target plus
+    owner acceptance, lifecycle transition, consumer/migration/rollback
+    closure, worktree settlement, exact source pre-read, and effect capability;
+    after application require exact read-back, post-effect validation, and
+    settlement, while reconciling unknown effects without automatic replay;
+    and
+20. keep assignments, capabilities, provider handles, transport
     acknowledgements, and
     mutable evidence outside tracked composition source.
 
@@ -358,3 +424,47 @@ closure returns `hold`. Transition matching preserves in-flight work and holds
 unmatched pending work rather than manufacturing capacity. Only a successor
 revision with material changes may resume from the earliest affected component;
 an unchanged blocker is not retried.
+
+An explicit hold is not automatically a request to the user. The runtime owner
+first applies the injected hold-resolution Rubric and algorithm. Locally or
+runtime-discoverable facts go to technical investigation; externally owned
+facts wait for external evidence; safety and authority stay with their exact
+owners. HITL is eligible only for user-owned semantic facts that remain after
+those routes are exhausted and only when source-access, limitation, and
+verification references can be shown. The Human Decision compatibility
+consumer is `loop_architecture_hold_resolution`; delivery and acknowledgement
+remain distinct from a usable decision.
+
+A usable result preserves the source hold and returns to the earliest affected
+native Component. That Component emits a new decision if the evidence actually
+changes eligibility. A non-answer never falls back to another Workflow
+pattern, Architecture, or Architecture-only topology. Post-settlement RSI is a
+separate observation path: settlement, explicit accepted/rejected/ambiguous
+outcome evidence, exact candidate class/operation, and representative
+recurrence for `create` are required before the observation is eligible.
+
+## RSI Automation And Source Promotion
+
+The Composition exposes automation admission without collapsing observation,
+promotion, and mutation into one decision. In `candidate_and_validation` mode,
+eligible observations can automatically request a sandbox candidate and its
+deterministic plus independent validation. Distinct decision and acceptance
+owners plus a separate lifecycle-transition receipt still control whether the
+candidate can advance. This mode always stops before a source effect.
+
+`promotion_under_standing_authority` adds conditional automatic invocation,
+not unconditional self-modification. Every target must be inside both the
+automation target roots and the current standing-authorization scope. The
+exact owner acceptance, lifecycle transition, worktree settlement, baseline
+pre-read, rollback, effect capability, and candidate validation receipts are
+bound into the provider-neutral action candidate. A runtime adapter may invoke
+that candidate through the declared effect owner; it must return the
+application receipt, exact source read-back, post-effect validation, and
+settlement. Until those agree with the candidate digests, the originating
+hold remains held and no promoted outcome is recorded.
+
+An unchanged automation fingerprint or exhausted cycle budget stops further
+automatic work. A failed or unknown write is reconciled before retry and never
+replayed solely because the action is idempotently named. This keeps source
+promotion usable for environments with explicit standing authority while
+preserving manual owner boundaries everywhere else.

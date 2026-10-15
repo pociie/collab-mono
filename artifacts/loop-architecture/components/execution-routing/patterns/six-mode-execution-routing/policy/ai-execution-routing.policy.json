@@ -367,7 +367,7 @@
       "id": "orchestration",
       "requiredDimensionPredicates": [
         "contribution_shape=multiple_independent|multiple_dependent|dynamic|multi_level",
-        "output_shape=composable_result"
+        "output_shape=finding|decision|plan|artifact|change_set|validated_candidate|aggregate|research_finding|validation_report|assessment_result"
       ],
       "disqualifiers": ["capability_readiness=unknown", "lifecycle_readiness=unknown"],
       "escalationTargets": ["session_control"]

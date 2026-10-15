@@ -1,0 +1,119 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/adaptive-execution-control/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Make automatic Artifact RSI candidate generation validation and separately authorized source-promotion operation admission explicit without weakening native lifecycle effect or settlement owners.",
+  "sources": [
+    {
+      "id": "source:rsi-automation:recursive-governance",
+      "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/artifact-recursive-improvement-governance.md",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "accepted runtime outcomes may seed bounded later improvement proposals",
+        "candidate author validation decision acceptance and effect ownership remain separate",
+        "unknown effects require reconciliation and a later cycle cannot rewrite prior evidence"
+      ],
+      "limitations": ["the report-only improvement controller does not itself write promote retire or remove source"]
+    },
+    {
+      "id": "source:rsi-automation:lifecycle-promotion",
+      "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/reusable-artifact-improvement-governance.md",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "promotion requires owner scope migration representative accepted use recovery independent validation privacy security compatibility rollback and separate lifecycle transition",
+        "workflow loop agent skill checker and other Artifact families promote independently",
+        "unsettled ownership worktree or governing revision stops promotion"
+      ],
+      "limitations": ["promotion readiness evidence does not grant the source-write effect"]
+    },
+    {
+      "id": "source:rsi-automation:evaluation",
+      "ref": "artifacts/agent-loop/improvement/engineering-optimization/artifact-rsi-evaluation/contract.md",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "Artifact RSI evaluation compares exact baseline and candidate under class-specific metrics and guardrails",
+        "evaluation decision acceptance and effect owners remain distinct",
+        "evaluation does not grant promotion migration publication or source mutation authority"
+      ],
+      "limitations": ["a separate admission and effect operation are required after evaluation"]
+    },
+    {
+      "id": "source:rsi-automation:work-propagation",
+      "ref": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/algorithm.json",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "provider-neutral operation requests separate owner acceptance application verification accepted outcome and settlement",
+        "unknown or partially applied effects are reconciled before replay",
+        "an operation receipt re-enters the owner chain and does not imply accepted outcome"
+      ],
+      "limitations": ["work-change propagation does not decide reusable Artifact promotion eligibility"]
+    },
+    {
+      "id": "source:rsi-automation:shared-worktree",
+      "ref": "artifacts/agent-loop/work/shared-worktree-coordination/contract.md",
+      "role": "effect_safety_contract",
+      "extractedFacts": [
+        "shared source writes require settled ownership and exact scoped coordination",
+        "pre-read and post-effect reconciliation prevent stale overwrite claims",
+        "integration and shared-state effects remain separately serialized"
+      ],
+      "limitations": ["settlement does not provide promotion acceptance or source semantics"]
+    },
+    {
+      "id": "source:rsi-automation:prompt-quality",
+      "ref": "artifacts/knowledge/ai/prompt-design-and-quality-engineering.md",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "automation prompts bind outcome evidence constraints validation retries privacy and stop conditions",
+        "unchanged fingerprints stop equivalent retries",
+        "representative edge negative and adversarial cases precede reusable promotion"
+      ],
+      "limitations": ["prompt quality cannot create authorization acceptance or an effect capability"]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "adaptation:rsi-automatic-candidate-generation",
+      "statement": "An eligible post-settlement observation may automatically request one immutable candidate within finite policy operation and target bounds.",
+      "sourceIds": ["source:rsi-automation:recursive-governance", "source:rsi-automation:prompt-quality"],
+      "implementedBy": ["artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/implementation.py#resolve"],
+      "evaluationCaseIds": ["ineligible-observe", "policy-observe", "generate-candidate-a", "generate-candidate-b", "cycle-budget-stop", "profile-class-mismatch"]
+    },
+    {
+      "id": "adaptation:rsi-independent-validation",
+      "statement": "An immutable candidate proceeds through deterministic and independent validation then a distinct decision owner without self-validation.",
+      "sourceIds": ["source:rsi-automation:recursive-governance", "source:rsi-automation:evaluation"],
+      "implementedBy": ["artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/implementation.py#resolve"],
+      "evaluationCaseIds": ["validate-candidate", "request-improvement-decision", "role-collision"]
+    },
+    {
+      "id": "adaptation:source-promotion-admission",
+      "statement": "Source promotion is automatically invocable only under exact owner acceptance lifecycle transition standing authorization target scope worktree settlement source pre-read rollback and effect capability evidence.",
+      "sourceIds": ["source:rsi-automation:lifecycle-promotion", "source:rsi-automation:shared-worktree", "source:rsi-automation:work-propagation"],
+      "implementedBy": ["artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/implementation.py#resolve"],
+      "evaluationCaseIds": ["request-owner-acceptance", "request-lifecycle-transition", "await-manual-promotion", "automatic-source-promotion", "stale-preread"]
+    },
+    {
+      "id": "adaptation:source-effect-reconciliation",
+      "statement": "An applied effect requires exact read-back validation and settlement while an unknown effect is reconciled before replay.",
+      "sourceIds": ["source:rsi-automation:work-propagation", "source:rsi-automation:shared-worktree"],
+      "implementedBy": ["artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/implementation.py#resolve"],
+      "evaluationCaseIds": ["applied-effect-verification", "unknown-effect-reconciliation"]
+    },
+    {
+      "id": "adaptation:promoted-outcome-feedback",
+      "statement": "Only exact candidate read-back post-effect validation and settlement can record a promoted outcome for a later cycle.",
+      "sourceIds": ["source:rsi-automation:recursive-governance", "source:rsi-automation:evaluation"],
+      "implementedBy": ["artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/implementation.py#resolve"],
+      "evaluationCaseIds": ["verified-promotion-outcome", "unchanged-automation-stop"]
+    }
+  ],
+  "unresolvedQuestions": [
+    "A concrete runtime source-write adapter and organization-specific standing-authorization issuer remain outside this Artifact-only change."
+  ],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}
