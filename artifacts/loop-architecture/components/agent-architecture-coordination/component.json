@@ -7,7 +7,7 @@
   "runtimeEffect": "none",
   "ownerRef": "owner:loop-architecture-coordination",
   "complianceRef": "artifacts/loop-architecture/components/agent-architecture-coordination/compliance/requirements.json",
-  "purpose": "Bind a selected coordination policy to an Architecture-only or Architecture-plus-Swarm topology, resolve bounded pattern-specific agreement, and close collaboration without copying reusable roles or members.",
+  "purpose": "Bind a selected coordination policy to an Architecture-only or Architecture-plus-Swarm topology, project provider-neutral human-readable communication, resolve bounded pattern-specific agreement, and close collaboration without copying reusable roles or members.",
   "inputPorts": [
     {
       "id": "workflow-qualification-decision",
@@ -44,6 +44,38 @@
         "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/schemas/input.schema.json"
       ],
       "artifactKinds": []
+    },
+    {
+      "id": "human-communication-projection-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "plan-admission-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "phase-domain-expertise-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "swarm-operation-snapshot",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
     }
   ],
   "outputPorts": [
@@ -72,6 +104,14 @@
       "artifactKinds": []
     },
     {
+      "id": "human-communication-projection",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/schemas/output.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
       "id": "swarm-agreement-decision",
       "valueKind": "record",
       "contractRefs": [
@@ -84,6 +124,14 @@
       "valueKind": "evidence",
       "contractRefs": [
         "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/schemas/input.schema.json"
+      ],
+      "artifactKinds": []
+    },
+    {
+      "id": "swarm-operation-decision",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/schemas/output.schema.json"
       ],
       "artifactKinds": []
     }
@@ -171,6 +219,19 @@
       "unavailableDisposition": "hold"
     },
     {
+      "id": "human-communication-projection-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/algorithm.json"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
       "id": "coordination-trace-validator",
       "role": "contract_checker",
       "acceptedRoots": ["artifacts/loop-architecture/components/spec/tools/"],
@@ -178,6 +239,19 @@
       "cardinality": "one",
       "defaultArtifactRefs": [
         "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py"
+      ],
+      "unavailableDisposition": "hold"
+    },
+    {
+      "id": "swarm-operation-evidence-algorithm",
+      "role": "architecture_algorithm",
+      "acceptedRoots": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/"
+      ],
+      "expectedKinds": ["architecture-algorithm/v1"],
+      "cardinality": "one",
+      "defaultArtifactRefs": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/algorithm.json"
       ],
       "unavailableDisposition": "hold"
     }

@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/components/adaptive-execution-control/artifact-rsi-automation-admission/output.schema.json",
+  "title": "Artifact RSI automation admission decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "requestRevision",
+    "status",
+    "selectedAutomationStep",
+    "observationConsumed",
+    "automaticImprovementEnabled",
+    "automaticSourcePromotionEnabled",
+    "sourcePromotionEligible",
+    "holdDisposition",
+    "actionCandidate",
+    "reasonCodes",
+    "missingEvidenceIds",
+    "remainingCycleBudget",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "artifact-rsi-automation-admission-decision/v1" },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["routed", "require_context", "blocked"] },
+    "selectedAutomationStep": {
+      "enum": [
+        "observe_only",
+        "generate_improvement_candidate",
+        "validate_improvement_candidate",
+        "request_improvement_decision",
+        "request_owner_acceptance",
+        "request_lifecycle_transition",
+        "await_manual_promotion",
+        "request_source_promotion_effect",
+        "await_source_promotion_effect",
+        "verify_source_promotion_effect",
+        "reconcile_source_promotion_effect",
+        "record_promoted_outcome",
+        "reject_candidate",
+        "stop_unchanged_fingerprint",
+        "stop_cycle_budget",
+        "require_context"
+      ]
+    },
+    "observationConsumed": { "type": "boolean" },
+    "automaticImprovementEnabled": { "type": "boolean" },
+    "automaticSourcePromotionEnabled": { "type": "boolean" },
+    "sourcePromotionEligible": { "type": "boolean" },
+    "holdDisposition": { "const": "remain_held_until_effect_verified" },
+    "actionCandidate": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "action",
+        "inputRefs",
+        "inputDigests",
+        "targetArtifactRefs",
+        "requiredReceiptKinds",
+        "automaticInvocationAllowed",
+        "manualOwnerBoundary",
+        "effectClass",
+        "idempotencyKey",
+        "authorityEffect"
+      ],
+      "properties": {
+        "kind": { "const": "artifact-rsi-automation-action-candidate/v1" },
+        "action": {
+          "enum": [
+            "generate_improvement_candidate",
+            "validate_improvement_candidate",
+            "request_improvement_decision",
+            "request_owner_acceptance",
+            "request_lifecycle_transition",
+            "apply_source_promotion",
+            "verify_source_promotion",
+            "reconcile_source_promotion",
+            "record_promoted_outcome"
+          ]
+        },
+        "inputRefs": { "$ref": "#/$defs/refs" },
+        "inputDigests": { "$ref": "#/$defs/nonEmptyDigests" },
+        "targetArtifactRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "requiredReceiptKinds": { "$ref": "#/$defs/refs" },
+        "automaticInvocationAllowed": { "type": "boolean" },
+        "manualOwnerBoundary": { "type": "boolean" },
+        "effectClass": { "enum": ["none", "local_source_write"] },
+        "idempotencyKey": { "type": "string", "minLength": 1 },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "reasonCodes": { "$ref": "#/$defs/nonEmptyRefs" },
+    "missingEvidenceIds": { "$ref": "#/$defs/refs" },
+    "remainingCycleBudget": { "type": "integer", "minimum": 0 },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "nonEmptyDigests": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/digest" }
+    }
+  }
+}

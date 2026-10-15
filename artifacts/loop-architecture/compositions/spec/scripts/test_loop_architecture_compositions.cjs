@@ -97,6 +97,32 @@ test('mode activation and stage policies stay aligned', () => {
   );
 });
 
+test('every stage belongs to exactly one domain concern', () => {
+  const units = clone(loadUnits());
+  units[0].record.domainConcerns.groups[2].stageIds.pop();
+  assert.ok(
+    validateUnits(units).some(item => item.includes('is not assigned to a domain concern')),
+  );
+
+  const duplicateUnits = clone(loadUnits());
+  duplicateUnits[0].record.domainConcerns.groups[1].stageIds.push('routing');
+  assert.ok(
+    validateUnits(duplicateUnits).some(item =>
+      item.includes('is assigned to more than one domain concern'),
+    ),
+  );
+});
+
+test('domain concerns exclude task-specific artifacts and preserve native ownership', () => {
+  const [unit] = loadUnits();
+  assert.equal(
+    unit.record.domainConcerns.taskSpecificArtifactDisposition,
+    'exclude_from_domain_grouping',
+  );
+  assert.equal(unit.record.domainConcerns.nativeComponentOwnership, 'preserve_by_reference');
+  assert.ok(unit.record.domainConcerns.groups.every(group => group.stageIds.length >= 2));
+});
+
 test('composition cannot store a prompt body', () => {
   const units = clone(loadUnits());
   units[0].record.promptBody = 'forbidden';

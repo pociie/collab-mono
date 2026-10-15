@@ -5,19 +5,29 @@
   "status": "active",
   "authorityEffect": "none",
   "runtimeEffect": "none",
-  "requiredInputPortIds": ["route-decision", "work-pattern-assessment", "artifact-reuse-plan"],
+  "requiredInputPortIds": [
+    "route-decision",
+    "work-pattern-assessment",
+    "artifact-reuse-plan",
+    "plan-admission-decision",
+    "phase-domain-expertise-request"
+  ],
   "requiredOutputPortIds": [
     "work-pattern-context-decision",
     "in-execution-pattern-observation",
-    "post-outcome-pattern-observation"
+    "post-outcome-pattern-observation",
+    "phase-domain-expertise-decision"
   ],
   "requiredArtifactPortIds": [
     "domain-work-pattern-rubric",
     "work-pattern-context-algorithm",
+    "phase-domain-expertise-algorithm",
+    "plan-bound-domain-swarm-rubric",
     "work-pattern-context-validator"
   ],
   "localAlgorithmRefs": [
-    "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/algorithm.json"
+    "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/algorithm.json",
+    "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/algorithm.json"
   ],
   "requiredAlgorithmChecks": [
     "exact_expected_output",
@@ -32,6 +42,16 @@
     "rubric assessment and deterministic projection remain separate responsibilities",
     "every applied rubric criterion preserves a stage anchor evidence refs and bounded unknowns; rubric presence alone proves no quality dimension",
     "domain meaning is referenced rather than copied or accepted by the Component",
+    "knowledge work binds decisions competency questions abstraction levels query classes discovery passes query revision coverage and evidence modalities before topology or subject binding",
+    "one lexical or pattern match cannot establish exploratory knowledge coverage",
+    "expression requirements keep structured contracts narrative interactive and visual views linked by semantic units provenance consumers omissions and loss policy",
+    "HTML expression requirements bind semantic-html-report/v1 and non-empty context synthesis refs so landmark order element meaning section preorder parent depth heading rank semantic-unit placement and admitted surrounding knowledge remain explicit without becoming topology evidence",
+    "synthesis-critical HTML sections require visible narrative and cannot be satisfied by keywords property lists tables badges cards or traceability attributes alone",
+    "domain projection count material contribution count responsibility-class count and runtime actor count remain distinct",
+    "plan-bound loop and orchestration phases map every competency question to material contributions evidence-qualified expert roles expected artifacts validation and aggregation",
+    "an expert title without question capability output and non-responsibility evidence is a hold",
+    "orchestration requires multiple material contributions and explicit aggregation while domain count alone never creates a topology",
+    "active communication is bound to material event receiver payload acknowledgement or timeout and unresolved disposition rather than role labels heartbeats or available worker count",
     "unknown or conflicting material facts cannot become favorable pattern-selection signals",
     "existing Workflow Architecture Swarm and coordination coverage is evaluated before a residual pattern hypothesis",
     "in-execution rubric evidence compares declared and observed responsibility dependency handoff coordination recovery and dynamic Artifact use without selecting a replacement topology",

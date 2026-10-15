@@ -1,0 +1,196 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/agent-architecture-coordination/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Trace provider-independent human communication, lifecycle separation, observer safety, and session UI projection requirements to one deterministic projection algorithm.",
+  "sources": [
+    {
+      "id": "source:human-communication:semantic-handoff-contract",
+      "ref": "artifacts/agent-loop/meta/requirement-context-handoff/contract.md",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "delivery receiver projection semantic alignment ownership transfer acceptance and permission to act are distinct facts",
+        "a receiver acknowledgement is an exact digest-bound projection rather than a bare boolean",
+        "tracked portable decisions exclude message bodies private reasoning provider handles and replayable authority"
+      ],
+      "limitations": [
+        "semantic interpretation remains owned by the requirement-context handoff Meta Loop"
+      ]
+    },
+    {
+      "id": "source:human-communication:session-governance",
+      "ref": "artifacts/agent-loop/work/session-handoff-resume/runtime-work-session-governance.md",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "human-readable handoffs coexist with structured lifecycle records",
+        "handoff publication acceptance and ownership transfer are separate events",
+        "provider and workspace observations require reconciliation rather than inference from terminal state"
+      ],
+      "limitations": [
+        "session governance owns durable resume and transfer rather than message rendering"
+      ]
+    },
+    {
+      "id": "source:human-communication:coordination-history",
+      "ref": "artifacts/loop-architecture/components/agent-architecture-coordination/research/human-communication-evidence.md#coordination-history",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "a candidate handoff existed while recipient acknowledgement remained absent",
+        "predecessor-bound references and current coordination state diverged",
+        "non-independent validation and pending settlement remained explicit holds"
+      ],
+      "limitations": ["the report is task-local evidence and grants no reusable authority"]
+    },
+    {
+      "id": "source:human-communication:observer-history",
+      "ref": "artifacts/loop-architecture/components/agent-architecture-coordination/research/human-communication-evidence.md#observer-history",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "a read-only observer reports mismatch observations and is not an independent artifact validator",
+        "a mismatch can require new work but does not itself authorize that work",
+        "worker completion acknowledgement and resource release remain separate from artifact acceptance"
+      ],
+      "limitations": ["the binding is informational and task-local"]
+    },
+    {
+      "id": "source:human-communication:correction-history",
+      "ref": "artifacts/loop-architecture/components/agent-architecture-coordination/research/human-communication-evidence.md#correction-history",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "a correction handoff can explicitly prohibit activating a validator Task or worker",
+        "receiving a correction does not imply permission to create a new execution subject"
+      ],
+      "limitations": ["the record applies to one bounded validation cycle"]
+    },
+    {
+      "id": "source:human-communication:provider-failure-history",
+      "ref": "artifacts/loop-architecture/components/agent-architecture-coordination/research/human-communication-evidence.md#provider-failure-history",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "provider bridge or authentication failure prevented requested independent results from returning",
+        "a common communication artifact must remain usable when one execution adapter is unavailable"
+      ],
+      "limitations": ["the report does not establish the cause for every provider or later runtime"]
+    },
+    {
+      "id": "source:human-communication:openai-multi-agent",
+      "ref": "artifacts/loop-architecture/components/agent-architecture-coordination/research/human-communication-evidence.md#provider-adapter-semantics",
+      "role": "implementation_method",
+      "extractedFacts": [
+        "multi-agent output distinguishes agent calls call outputs and addressed agent messages",
+        "send-message follow-up wait interrupt and listing operations have distinct runtime semantics"
+      ],
+      "limitations": [
+        "provider operations are adapter behavior and do not define the repository communication contract"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "human-communication:exact-context-and-participants",
+      "statement": "Bind every communication to one exact revision context source role target role and non-overlapping observer set.",
+      "sourceIds": [
+        "source:human-communication:semantic-handoff-contract",
+        "source:human-communication:observer-history"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["ready-to-deliver-a", "ready-to-deliver-b"]
+    },
+    {
+      "id": "human-communication:complete-sentence-narrative",
+      "statement": "Require complete-sentence situation intent constraints evidence next action and reply or completion conditions and reject fragments or placeholders.",
+      "sourceIds": [
+        "source:human-communication:semantic-handoff-contract",
+        "source:human-communication:coordination-history"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/implementation.py#_sentence",
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["ready-to-deliver-a", "fragment-rejected"]
+    },
+    {
+      "id": "human-communication:equivalent-rich-views",
+      "statement": "Render plain text Markdown and escaped semantic HTML from the same normalized record so human explanation does not depend on reading JSON property summaries.",
+      "sourceIds": ["source:human-communication:session-governance"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/implementation.py#_render_human_view"
+      ],
+      "evaluationCaseIds": ["ready-to-deliver-a", "complete-material-handoff"]
+    },
+    {
+      "id": "human-communication:lifecycle-separation",
+      "statement": "Preserve delivery acknowledgement semantic alignment application verification acceptance ownership transfer and settlement as evidence-bound milestones and stop at the first unmet or failed required milestone.",
+      "sourceIds": [
+        "source:human-communication:semantic-handoff-contract",
+        "source:human-communication:session-governance",
+        "source:human-communication:coordination-history"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/implementation.py#_lifecycle_disposition"
+      ],
+      "evaluationCaseIds": ["ready-to-deliver-a", "complete-material-handoff", "misaligned-hold"]
+    },
+    {
+      "id": "human-communication:observer-non-authority",
+      "statement": "Keep observers non-overlapping and unable to author participant acknowledgement validation acceptance transfer or settlement facts.",
+      "sourceIds": [
+        "source:human-communication:observer-history",
+        "source:human-communication:semantic-handoff-contract"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["ready-to-deliver-a", "misaligned-hold"]
+    },
+    {
+      "id": "human-communication:provider-independent-core",
+      "statement": "Keep provider commands runtime handles and execution-subject creation outside the common contract so adapter failure cannot erase or silently broaden the message.",
+      "sourceIds": [
+        "source:human-communication:provider-failure-history",
+        "source:human-communication:correction-history",
+        "source:human-communication:openai-multi-agent"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/implementation.py#_exact_keys",
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["ready-to-deliver-a", "complete-material-handoff"]
+    },
+    {
+      "id": "human-communication:session-ui-projection",
+      "statement": "Project provider-neutral session title worker label activity handoff UI observation and abstract control intent while keeping observation distinct from control and excluding terminal text as control evidence.",
+      "sourceIds": [
+        "source:human-communication:session-governance",
+        "source:human-communication:openai-multi-agent"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["ready-to-deliver-a", "complete-material-handoff"]
+    },
+    {
+      "id": "human-communication:content-free-portable-receipt",
+      "statement": "Keep human prose runtime-private and emit a durable receipt containing only exact refs digests role IDs states counts boundaries and reason codes.",
+      "sourceIds": [
+        "source:human-communication:semantic-handoff-contract",
+        "source:human-communication:session-governance"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["ready-to-deliver-a", "complete-material-handoff"]
+    }
+  ],
+  "unresolvedQuestions": [
+    "The Workspace Agent Operations and Tool Capability Resolution owners must map abstract UI intents to current provider capabilities and evidence classes.",
+    "Live adapter delivery fidelity and UI observation freshness require separate qualification."
+  ],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

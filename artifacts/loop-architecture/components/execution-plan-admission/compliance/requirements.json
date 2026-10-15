@@ -1,0 +1,40 @@
+{
+  "kind": "loop-architecture-component-compliance/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/execution-plan-admission/component.json",
+  "status": "active",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "requiredInputPortIds": ["route-decision", "plan-admission-request"],
+  "requiredOutputPortIds": ["plan-admission-decision"],
+  "requiredArtifactPortIds": ["plan-admission-algorithm", "plan-admission-validator"],
+  "localAlgorithmRefs": [
+    "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/algorithm.json"
+  ],
+  "requiredAlgorithmChecks": [
+    "exact_expected_output",
+    "repeatability",
+    "input_immutability",
+    "typed_negative_cases",
+    "schema_conformance",
+    "research_traceability"
+  ],
+  "invariants": [
+    "six-mode routing precedes plan admission",
+    "loop and orchestration require exact plan and active-phase evidence",
+    "plan phase-entry and readiness refs digests request revision and mode agree",
+    "missing stale blocked or rescope evidence is a non-compensatory hold",
+    "non-plan modes return not_required without fabricated plan evidence",
+    "orchestration declares Architecture Swarm expert contribution operation validation aggregation and settlement obligations",
+    "the decision neither creates nor advances a plan or phase",
+    "the decision grants no assignment effect acceptance or settlement authority"
+  ],
+  "prohibitedResponsibilities": [
+    "create edit select or advance a plan or phase",
+    "select a Workflow pattern Agent Architecture Agent Swarm or runtime member",
+    "store prompt bodies transcripts private reasoning secrets or runtime handles"
+  ],
+  "failureDisposition": "hold",
+  "packageDependencyAllowed": false,
+  "runtimeStateStored": false
+}

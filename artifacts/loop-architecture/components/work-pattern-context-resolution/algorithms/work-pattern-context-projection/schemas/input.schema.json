@@ -148,6 +148,123 @@
             }
           }
         },
+        "knowledgeWorkContext": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "disposition",
+            "decisionRefs",
+            "competencyQuestionRefs",
+            "queryClasses",
+            "abstractionLevelRefs",
+            "discoveryPasses",
+            "queryRevisionRef",
+            "coverageLedgerRef",
+            "evidenceModalityRefs",
+            "expressionRequirements",
+            "domainProjectionRefs",
+            "materialContributionRefs"
+          ],
+          "properties": {
+            "disposition": {
+              "enum": ["not_applicable", "required", "require_context"]
+            },
+            "decisionRefs": { "$ref": "#/$defs/uniqueRefs" },
+            "competencyQuestionRefs": { "$ref": "#/$defs/uniqueRefs" },
+            "queryClasses": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "lookup",
+                  "relationship",
+                  "comparison",
+                  "causal",
+                  "diagnostic",
+                  "exploratory",
+                  "synthesis",
+                  "global"
+                ]
+              }
+            },
+            "abstractionLevelRefs": { "$ref": "#/$defs/uniqueRefs" },
+            "discoveryPasses": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "direct_identifier",
+                  "lexical",
+                  "semantic",
+                  "relational",
+                  "hierarchical",
+                  "contrastive",
+                  "multimodal"
+                ]
+              }
+            },
+            "queryRevisionRef": { "type": ["string", "null"], "minLength": 1 },
+            "coverageLedgerRef": { "type": ["string", "null"], "minLength": 1 },
+            "evidenceModalityRefs": { "$ref": "#/$defs/uniqueRefs" },
+            "expressionRequirements": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "consumerRefs",
+                "semanticUnitRefs",
+                "representationRoles",
+                "mediaTypes",
+                "explanationCriteria",
+                "lossPolicy",
+                "provenanceRequired"
+              ],
+              "properties": {
+                "consumerRefs": { "$ref": "#/$defs/uniqueRefs" },
+                "semanticUnitRefs": { "$ref": "#/$defs/uniqueRefs" },
+                "representationRoles": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "structured_contract",
+                      "narrative_explanation",
+                      "interactive_explanation",
+                      "visual_explanation"
+                    ]
+                  }
+                },
+                "mediaTypes": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": ["application/json", "text/markdown", "text/html"]
+                  }
+                },
+                "explanationCriteria": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "evidence_or_reasons",
+                      "audience_meaning",
+                      "observable_process_fidelity",
+                      "knowledge_limits",
+                      "contrastive_context"
+                    ]
+                  }
+                },
+                "structureProfileRefs": { "$ref": "#/$defs/uniqueRefs" },
+                "contextSynthesisRefs": { "$ref": "#/$defs/uniqueRefs" },
+                "lossPolicy": {
+                  "enum": ["no_silent_loss", "lossy_with_explicit_omissions"]
+                },
+                "provenanceRequired": { "type": "boolean" }
+              }
+            },
+            "domainProjectionRefs": { "$ref": "#/$defs/uniqueRefs" },
+            "materialContributionRefs": { "$ref": "#/$defs/uniqueRefs" }
+          }
+        },
         "workRequirements": {
           "type": "object",
           "additionalProperties": false,
@@ -273,6 +390,13 @@
         },
         "authorityEffect": { "const": "none" }
       }
+    }
+  },
+  "$defs": {
+    "uniqueRefs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
     }
   }
 }

@@ -1,0 +1,87 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:human-communication-projection",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/agent-architecture-coordination/component.json",
+  "purpose": "Validate one provider-neutral role-to-role narrative, render equivalent human-readable views, and preserve evidence-bound lifecycle states without performing transport or semantic interpretation.",
+  "researchRef": "artifacts/loop-architecture/components/agent-architecture-coordination/research/human-communication-projection.research.json",
+  "requirementRefs": [
+    "human-communication:exact-context-and-participants",
+    "human-communication:complete-sentence-narrative",
+    "human-communication:equivalent-rich-views",
+    "human-communication:lifecycle-separation",
+    "human-communication:observer-non-authority",
+    "human-communication:provider-independent-core",
+    "human-communication:session-ui-projection",
+    "human-communication:content-free-portable-receipt"
+  ],
+  "mechanismClass": "deterministic_rule_engine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/schemas/output.schema.json",
+  "invariants": [
+    "one exact communication id revision context sender and recipient survive in the result",
+    "situation intent constraints evidence next action and reply or completion condition use complete sentences rather than keyword fragments",
+    "plain text Markdown and escaped semantic HTML derive from one normalized narrative",
+    "material communication requires delivery acknowledgement and semantic-alignment milestones",
+    "delivery acknowledgement semantic alignment application verification acceptance ownership transfer and settlement remain distinct",
+    "observer roles cannot equal sender or recipient and receive no authorship acknowledgement validation acceptance transfer or settlement authority",
+    "session UI display metadata observation and requested control intents remain separate and terminal text never proves UI control",
+    "the common input and output contain no provider command session terminal run task dispatch or worktree handle",
+    "durable portable receipt excludes message prose and retains only refs digests states and reason codes",
+    "the result grants no activation transport semantic interpretation acceptance ownership publication or settlement effect"
+  ],
+  "decisionSteps": [
+    "validate exact context participant narrative and lifecycle shapes",
+    "reject placeholder prose fragments unsafe role overlap and evidence-less observed states",
+    "normalize order-insensitive observer evidence and milestone collections",
+    "preserve provider-neutral session UI display observation and control intent without selecting or invoking an adapter",
+    "render equivalent plain-text Markdown and semantic HTML human views",
+    "resolve the first failed or unmet required lifecycle milestone without inferring external state",
+    "emit a content-free portable receipt bound to the normalized message digest"
+  ],
+  "failureStates": [
+    "missing or fragmentary narrative section",
+    "placeholder remains in human prose",
+    "sender recipient or observer role overlap",
+    "UI observation without UI inventory or receipt evidence",
+    "material communication omits a mandatory milestone",
+    "observed lifecycle state lacks an exact evidence ref and digest",
+    "initial lifecycle state claims external evidence",
+    "failed rejected misaligned or held required milestone"
+  ],
+  "stopConditions": [
+    "a renderable projection and portable receipt are ready",
+    "the first required lifecycle milestone remains unobserved",
+    "a required lifecycle milestone fails or is held",
+    "input identity or prose shape is invalid"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 5
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "A separately qualified runtime adapter must deliver the human view and external owners must produce acknowledgement alignment application verification acceptance transfer and settlement evidence.",
+  "runtimeStateStored": false
+}

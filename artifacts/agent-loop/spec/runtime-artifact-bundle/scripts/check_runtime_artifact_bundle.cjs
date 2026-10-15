@@ -72,6 +72,141 @@ function semanticFindings(manifest) {
     findings.push(issue('duplicate_artifact_path', 'artifact paths must be unique', '$.artifacts'));
   }
   const artifactByFullRef = new Map(artifacts.map(entry => [`${root}/${entry.path}`, entry]));
+  const artifactByPath = new Map(artifacts.map(entry => [entry?.path, entry]));
+  const representationEdges = new Map();
+  for (const artifact of artifacts) {
+    const extensionMediaType = artifact?.path?.endsWith('.json')
+      ? 'application/json'
+      : artifact?.path?.endsWith('.md')
+        ? 'text/markdown'
+        : artifact?.path?.endsWith('.html')
+          ? 'text/html'
+          : null;
+    if (artifact?.mediaType && artifact.mediaType !== extensionMediaType) {
+      findings.push(
+        issue(
+          'artifact_media_type_mismatch',
+          `artifact mediaType must match its file extension: ${artifact?.path}`,
+          '$.artifacts',
+        ),
+      );
+    }
+    if (extensionMediaType !== 'application/json') {
+      if (artifact?.role !== 'output' || artifact?.digestScope !== 'serialized_bytes') {
+        findings.push(
+          issue(
+            'expression_artifact_boundary_invalid',
+            `Markdown and HTML are output views with serialized-byte digests only: ${artifact?.path}`,
+            '$.artifacts',
+          ),
+        );
+      }
+      const representation = artifact?.representation;
+      if (!representation) {
+        findings.push(
+          issue(
+            'expression_representation_missing',
+            `non-JSON output requires representation metadata: ${artifact?.path}`,
+            '$.artifacts',
+          ),
+        );
+      } else {
+        const sources = representation.sourceArtifactPaths || [];
+        representationEdges.set(artifact.path, sources);
+        for (const sourcePath of sources) {
+          if (sourcePath === artifact.path || !artifactByPath.has(sourcePath)) {
+            findings.push(
+              issue(
+                'expression_source_invalid',
+                `representation source must resolve to a distinct bundle artifact: ${artifact.path} -> ${sourcePath}`,
+                '$.artifacts',
+              ),
+            );
+            continue;
+          }
+          const sourceRepresentation = artifactByPath.get(sourcePath)?.representation;
+          if (sourceRepresentation) {
+            if (sourceRepresentation.semanticArtifactId !== representation.semanticArtifactId) {
+              findings.push(
+                issue(
+                  'expression_semantic_identity_mismatch',
+                  `linked expression views must preserve semanticArtifactId: ${artifact.path} -> ${sourcePath}`,
+                  '$.artifacts',
+                ),
+              );
+            }
+            const sourceUnits = new Set(sourceRepresentation.semanticUnitRefs || []);
+            const targetUnits = new Set(representation.semanticUnitRefs || []);
+            const omittedUnits = new Set(representation.omittedSemanticUnitRefs || []);
+            const missingUnits = [...sourceUnits].filter(unit => !targetUnits.has(unit));
+            if (representation.fidelity === 'lossless_declared' && missingUnits.length) {
+              findings.push(
+                issue(
+                  'lossless_expression_semantic_unit_mismatch',
+                  `lossless representation must preserve source semantic units: ${artifact.path}`,
+                  '$.artifacts',
+                ),
+              );
+            }
+            if (
+              representation.fidelity === 'lossy_disclosed' &&
+              missingUnits.some(unit => !omittedUnits.has(unit))
+            ) {
+              findings.push(
+                issue(
+                  'lossy_expression_omission_undisclosed',
+                  `lossy representation must disclose every omitted source semantic unit: ${artifact.path}`,
+                  '$.artifacts',
+                ),
+              );
+            }
+          }
+        }
+        if (representation.representationRole !== 'authored_explanation' && sources.length === 0) {
+          findings.push(
+            issue(
+              'derived_expression_source_missing',
+              `derived representation requires at least one source artifact: ${artifact.path}`,
+              '$.artifacts',
+            ),
+          );
+        }
+        if (
+          representation.fidelity === 'lossless_declared' &&
+          (representation.omittedSemanticUnitRefs || []).length > 0
+        ) {
+          findings.push(
+            issue(
+              'lossless_expression_has_omissions',
+              `lossless representation cannot declare omitted semantic units: ${artifact.path}`,
+              '$.artifacts',
+            ),
+          );
+        }
+      }
+    }
+  }
+  function representationHasCycle(start, current, visited) {
+    for (const next of representationEdges.get(current) || []) {
+      if (!representationEdges.has(next)) continue;
+      if (next === start) return true;
+      if (visited.has(next)) continue;
+      visited.add(next);
+      if (representationHasCycle(start, next, visited)) return true;
+    }
+    return false;
+  }
+  for (const artifactPath of representationEdges.keys()) {
+    if (representationHasCycle(artifactPath, artifactPath, new Set([artifactPath]))) {
+      findings.push(
+        issue(
+          'expression_source_cycle',
+          `representation source graph must be acyclic: ${artifactPath}`,
+          '$.artifacts',
+        ),
+      );
+    }
+  }
   const components = [
     ...(manifest.composition?.loopEntries || []),
     ...(manifest.composition?.agentEntries || []),

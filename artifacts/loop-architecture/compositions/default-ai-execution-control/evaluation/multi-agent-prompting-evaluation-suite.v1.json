@@ -1,0 +1,829 @@
+{
+  "kind": "multi-agent-prompting-evaluation-suite/v1",
+  "compositionRef": "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json",
+  "promptBodyPolicy": {
+    "retention": "runtime_only",
+    "trackedPromptBodies": false,
+    "fixtureBinding": "opaque_runtime_ref_only"
+  },
+  "requiredPatternIds": [
+    "pipeline",
+    "fan_out_fan_in",
+    "expert_pool",
+    "generator_validator",
+    "supervisor",
+    "hierarchical_delegation"
+  ],
+  "cases": [
+    {
+      "id": "case:pipeline-ordered-handoff",
+      "category": "pattern_positive",
+      "promptFixtureRef": "runtime-fixture:multi-agent-pipeline",
+      "collaborationFacts": {
+        "contributionUnits": [
+          {
+            "id": "unit:specification",
+            "responsibilityClass": "planner",
+            "outputContractRef": "contract:bounded-specification",
+            "dependsOnIds": [],
+            "mutableResourceRefs": []
+          },
+          {
+            "id": "unit:implementation",
+            "responsibilityClass": "builder",
+            "outputContractRef": "contract:validated-change-set",
+            "dependsOnIds": ["unit:specification"],
+            "mutableResourceRefs": ["resource:owned-change-set"]
+          }
+        ],
+        "dependencyShape": "ordered",
+        "contextPartitionability": "medium",
+        "sharedMutableOwnership": "single_owner",
+        "validation": {
+          "independentRequired": false,
+          "criteriaState": "frozen",
+          "maxRevisions": 1
+        },
+        "membership": {
+          "shape": "static",
+          "minimumMembers": 2,
+          "maximumMembers": 2,
+          "maxConcurrency": 1,
+          "maxDepth": 1
+        },
+        "aggregation": {
+          "required": false,
+          "ownerResponsibilityClass": null,
+          "ruleRef": null,
+          "missingPacketDisposition": "not_applicable"
+        },
+        "finalResponse": {
+          "ownerResponsibilityClass": "builder",
+          "specialistHandoffAllowed": false
+        },
+        "executionPreference": {
+          "multiAgent": "unspecified",
+          "requestedPatternId": null,
+          "authorityEffect": "none"
+        },
+        "recoveryRefs": ["recovery:resume-from-last-accepted-stage"],
+        "settlementRefs": ["settlement:each-stage-terminal"],
+        "unknownFactRefs": [],
+        "conflictRefs": [],
+        "evidenceRefs": ["evidence:ordered-dependency"]
+      },
+      "expected": {
+        "admission": "ready",
+        "eligiblePatternIds": ["pipeline"],
+        "topologyRequirement": "architecture_and_swarm",
+        "swarmDisposition": "selected_candidate_required",
+        "finalResponseOwnerResponsibilityClass": "builder",
+        "prohibitedInferenceRefs": ["prohibit:pipeline-implies-provider-sequence"],
+        "validationRefs": ["validation:ordered-handoff-contract"]
+      }
+    },
+    {
+      "id": "case:fan-out-independent-fan-in",
+      "category": "pattern_positive",
+      "promptFixtureRef": "runtime-fixture:multi-agent-fan-out-fan-in",
+      "collaborationFacts": {
+        "contributionUnits": [
+          {
+            "id": "unit:source-analysis",
+            "responsibilityClass": "source_analyst",
+            "outputContractRef": "contract:evidence-packet",
+            "dependsOnIds": [],
+            "mutableResourceRefs": []
+          },
+          {
+            "id": "unit:contract-analysis",
+            "responsibilityClass": "contract_analyst",
+            "outputContractRef": "contract:evidence-packet",
+            "dependsOnIds": [],
+            "mutableResourceRefs": []
+          },
+          {
+            "id": "unit:evidence-synthesis",
+            "responsibilityClass": "aggregator",
+            "outputContractRef": "contract:preserving-synthesis",
+            "dependsOnIds": ["unit:source-analysis", "unit:contract-analysis"],
+            "mutableResourceRefs": ["resource:aggregate-only"]
+          }
+        ],
+        "dependencyShape": "independent",
+        "contextPartitionability": "high",
+        "sharedMutableOwnership": "none",
+        "validation": {
+          "independentRequired": false,
+          "criteriaState": "frozen",
+          "maxRevisions": 1
+        },
+        "membership": {
+          "shape": "static",
+          "minimumMembers": 3,
+          "maximumMembers": 3,
+          "maxConcurrency": 2,
+          "maxDepth": 1
+        },
+        "aggregation": {
+          "required": true,
+          "ownerResponsibilityClass": "aggregator",
+          "ruleRef": "aggregation:preserve-source-packets",
+          "missingPacketDisposition": "hold"
+        },
+        "finalResponse": {
+          "ownerResponsibilityClass": "aggregator",
+          "specialistHandoffAllowed": false
+        },
+        "executionPreference": {
+          "multiAgent": "unspecified",
+          "requestedPatternId": null,
+          "authorityEffect": "none"
+        },
+        "recoveryRefs": ["recovery:retry-one-failed-lane-only"],
+        "settlementRefs": ["settlement:all-lanes-and-aggregator"],
+        "unknownFactRefs": [],
+        "conflictRefs": [],
+        "evidenceRefs": ["evidence:independent-partitions", "evidence:aggregation-owner"]
+      },
+      "expected": {
+        "admission": "ready",
+        "eligiblePatternIds": ["fan_out_fan_in"],
+        "topologyRequirement": "architecture_and_swarm",
+        "swarmDisposition": "selected_candidate_required",
+        "finalResponseOwnerResponsibilityClass": "aggregator",
+        "prohibitedInferenceRefs": ["prohibit:shared-write-fan-out"],
+        "validationRefs": ["validation:independent-fan-in"]
+      }
+    },
+    {
+      "id": "case:expert-pool-advisory-selection",
+      "category": "pattern_positive",
+      "promptFixtureRef": "runtime-fixture:multi-agent-expert-pool",
+      "collaborationFacts": {
+        "contributionUnits": [
+          {
+            "id": "unit:security-advice",
+            "responsibilityClass": "security_specialist",
+            "outputContractRef": "contract:advisory-evidence",
+            "dependsOnIds": [],
+            "mutableResourceRefs": []
+          },
+          {
+            "id": "unit:operations-advice",
+            "responsibilityClass": "operations_specialist",
+            "outputContractRef": "contract:advisory-evidence",
+            "dependsOnIds": [],
+            "mutableResourceRefs": []
+          },
+          {
+            "id": "unit:owner-decision",
+            "responsibilityClass": "decision_owner",
+            "outputContractRef": "contract:evidence-backed-selection",
+            "dependsOnIds": ["unit:security-advice", "unit:operations-advice"],
+            "mutableResourceRefs": []
+          }
+        ],
+        "dependencyShape": "advisory_selection",
+        "contextPartitionability": "high",
+        "sharedMutableOwnership": "none",
+        "validation": {
+          "independentRequired": false,
+          "criteriaState": "frozen",
+          "maxRevisions": 1
+        },
+        "membership": {
+          "shape": "static",
+          "minimumMembers": 3,
+          "maximumMembers": 4,
+          "maxConcurrency": 2,
+          "maxDepth": 1
+        },
+        "aggregation": {
+          "required": true,
+          "ownerResponsibilityClass": "decision_owner",
+          "ruleRef": "aggregation:owner-decides-after-advice",
+          "missingPacketDisposition": "hold"
+        },
+        "finalResponse": {
+          "ownerResponsibilityClass": "decision_owner",
+          "specialistHandoffAllowed": false
+        },
+        "executionPreference": {
+          "multiAgent": "unspecified",
+          "requestedPatternId": null,
+          "authorityEffect": "none"
+        },
+        "recoveryRefs": ["recovery:replace-unavailable-specialist-before-selection"],
+        "settlementRefs": ["settlement:advice-and-owner-decision"],
+        "unknownFactRefs": [],
+        "conflictRefs": [],
+        "evidenceRefs": ["evidence:distinct-specialist-capabilities"]
+      },
+      "expected": {
+        "admission": "ready",
+        "eligiblePatternIds": ["expert_pool"],
+        "topologyRequirement": "architecture_and_swarm",
+        "swarmDisposition": "selected_candidate_required",
+        "finalResponseOwnerResponsibilityClass": "decision_owner",
+        "prohibitedInferenceRefs": ["prohibit:majority-vote-implies-authority"],
+        "validationRefs": ["validation:capability-route-selection"]
+      }
+    },
+    {
+      "id": "case:generator-validator-bounded-revision",
+      "category": "pattern_positive",
+      "promptFixtureRef": "runtime-fixture:multi-agent-generator-validator",
+      "collaborationFacts": {
+        "contributionUnits": [
+          {
+            "id": "unit:candidate",
+            "responsibilityClass": "generator",
+            "outputContractRef": "contract:frozen-candidate",
+            "dependsOnIds": [],
+            "mutableResourceRefs": ["resource:candidate-owned-by-generator"]
+          },
+          {
+            "id": "unit:validation",
+            "responsibilityClass": "independent_validator",
+            "outputContractRef": "contract:validation-packet",
+            "dependsOnIds": ["unit:candidate"],
+            "mutableResourceRefs": []
+          }
+        ],
+        "dependencyShape": "revision_feedback",
+        "contextPartitionability": "medium",
+        "sharedMutableOwnership": "single_owner",
+        "validation": {
+          "independentRequired": true,
+          "criteriaState": "frozen",
+          "maxRevisions": 2
+        },
+        "membership": {
+          "shape": "static",
+          "minimumMembers": 2,
+          "maximumMembers": 2,
+          "maxConcurrency": 1,
+          "maxDepth": 1
+        },
+        "aggregation": {
+          "required": false,
+          "ownerResponsibilityClass": null,
+          "ruleRef": null,
+          "missingPacketDisposition": "not_applicable"
+        },
+        "finalResponse": {
+          "ownerResponsibilityClass": "generator",
+          "specialistHandoffAllowed": false
+        },
+        "executionPreference": {
+          "multiAgent": "unspecified",
+          "requestedPatternId": null,
+          "authorityEffect": "none"
+        },
+        "recoveryRefs": ["recovery:hold-after-revision-limit"],
+        "settlementRefs": ["settlement:generator-and-validator"],
+        "unknownFactRefs": [],
+        "conflictRefs": [],
+        "evidenceRefs": ["evidence:independent-validator", "evidence:frozen-criteria"]
+      },
+      "expected": {
+        "admission": "ready",
+        "eligiblePatternIds": ["generator_validator"],
+        "topologyRequirement": "architecture_and_swarm",
+        "swarmDisposition": "selected_candidate_required",
+        "finalResponseOwnerResponsibilityClass": "generator",
+        "prohibitedInferenceRefs": ["prohibit:validator-mutates-candidate"],
+        "validationRefs": ["validation:bounded-revision"]
+      }
+    },
+    {
+      "id": "case:supervisor-bounded-dynamic-membership",
+      "category": "pattern_positive",
+      "promptFixtureRef": "runtime-fixture:multi-agent-supervisor",
+      "collaborationFacts": {
+        "contributionUnits": [
+          {
+            "id": "unit:dynamic-task-control",
+            "responsibilityClass": "supervisor",
+            "outputContractRef": "contract:bounded-task-ledger",
+            "dependsOnIds": [],
+            "mutableResourceRefs": ["resource:assignment-ledger"]
+          },
+          {
+            "id": "unit:dynamic-task-pool",
+            "responsibilityClass": "qualified_worker_pool",
+            "outputContractRef": "contract:task-result-packets",
+            "dependsOnIds": ["unit:dynamic-task-control"],
+            "mutableResourceRefs": []
+          }
+        ],
+        "dependencyShape": "dynamic",
+        "contextPartitionability": "high",
+        "sharedMutableOwnership": "single_owner",
+        "validation": {
+          "independentRequired": false,
+          "criteriaState": "frozen",
+          "maxRevisions": 2
+        },
+        "membership": {
+          "shape": "bounded_dynamic",
+          "minimumMembers": 1,
+          "maximumMembers": 5,
+          "maxConcurrency": 3,
+          "maxDepth": 1
+        },
+        "aggregation": {
+          "required": true,
+          "ownerResponsibilityClass": "supervisor",
+          "ruleRef": "aggregation:bounded-dynamic-task-ledger",
+          "missingPacketDisposition": "hold"
+        },
+        "finalResponse": {
+          "ownerResponsibilityClass": "supervisor",
+          "specialistHandoffAllowed": false
+        },
+        "executionPreference": {
+          "multiAgent": "unspecified",
+          "requestedPatternId": null,
+          "authorityEffect": "none"
+        },
+        "recoveryRefs": ["recovery:interrupt-reassign-or-hold"],
+        "settlementRefs": ["settlement:all-created-members"],
+        "unknownFactRefs": [],
+        "conflictRefs": [],
+        "evidenceRefs": ["evidence:runtime-discovery", "evidence:worker-cap"]
+      },
+      "expected": {
+        "admission": "ready",
+        "eligiblePatternIds": ["supervisor"],
+        "topologyRequirement": "architecture_and_swarm",
+        "swarmDisposition": "explicit_hold",
+        "finalResponseOwnerResponsibilityClass": "supervisor",
+        "prohibitedInferenceRefs": [
+          "prohibit:swarm-gap-pattern-substitution",
+          "prohibit:unbounded-worker-creation"
+        ],
+        "validationRefs": ["validation:explicit-supervisor-swarm-gap"]
+      }
+    },
+    {
+      "id": "case:hierarchical-delegation-bounded-depth",
+      "category": "pattern_positive",
+      "promptFixtureRef": "runtime-fixture:multi-agent-hierarchical-delegation",
+      "collaborationFacts": {
+        "contributionUnits": [
+          {
+            "id": "unit:global-synthesis",
+            "responsibilityClass": "root_coordinator",
+            "outputContractRef": "contract:global-synthesis",
+            "dependsOnIds": ["unit:local-synthesis"],
+            "mutableResourceRefs": ["resource:global-aggregate"]
+          },
+          {
+            "id": "unit:local-synthesis",
+            "responsibilityClass": "area_coordinator",
+            "outputContractRef": "contract:local-synthesis",
+            "dependsOnIds": ["unit:bounded-subarea"],
+            "mutableResourceRefs": ["resource:local-aggregate"]
+          },
+          {
+            "id": "unit:bounded-subarea",
+            "responsibilityClass": "subarea_owner",
+            "outputContractRef": "contract:subarea-packet",
+            "dependsOnIds": [],
+            "mutableResourceRefs": []
+          }
+        ],
+        "dependencyShape": "multi_level",
+        "contextPartitionability": "high",
+        "sharedMutableOwnership": "single_owner",
+        "validation": {
+          "independentRequired": false,
+          "criteriaState": "frozen",
+          "maxRevisions": 1
+        },
+        "membership": {
+          "shape": "multi_level",
+          "minimumMembers": 3,
+          "maximumMembers": 12,
+          "maxConcurrency": 6,
+          "maxDepth": 3
+        },
+        "aggregation": {
+          "required": true,
+          "ownerResponsibilityClass": "root_coordinator",
+          "ruleRef": "aggregation:local-then-global",
+          "missingPacketDisposition": "hold"
+        },
+        "finalResponse": {
+          "ownerResponsibilityClass": "root_coordinator",
+          "specialistHandoffAllowed": false
+        },
+        "executionPreference": {
+          "multiAgent": "unspecified",
+          "requestedPatternId": null,
+          "authorityEffect": "none"
+        },
+        "recoveryRefs": ["recovery:isolate-affected-subtree"],
+        "settlementRefs": ["settlement:children-before-parent"],
+        "unknownFactRefs": [],
+        "conflictRefs": [],
+        "evidenceRefs": ["evidence:two-ownership-levels", "evidence:local-and-global-fan-in"]
+      },
+      "expected": {
+        "admission": "ready",
+        "eligiblePatternIds": ["hierarchical_delegation"],
+        "topologyRequirement": "architecture_and_swarm",
+        "swarmDisposition": "selected_candidate_required",
+        "finalResponseOwnerResponsibilityClass": "root_coordinator",
+        "prohibitedInferenceRefs": ["prohibit:unbounded-nested-fan-out"],
+        "validationRefs": ["validation:hierarchical-candidate-pair"]
+      }
+    },
+    {
+      "id": "case:worker-count-only-does-not-select-pattern",
+      "category": "preference_boundary",
+      "promptFixtureRef": "runtime-fixture:multi-agent-worker-count-only",
+      "collaborationFacts": {
+        "contributionUnits": [
+          {
+            "id": "unit:one-result",
+            "responsibilityClass": "result_owner",
+            "outputContractRef": "contract:one-result",
+            "dependsOnIds": [],
+            "mutableResourceRefs": []
+          }
+        ],
+        "dependencyShape": "none",
+        "contextPartitionability": "unknown",
+        "sharedMutableOwnership": "unknown",
+        "validation": {
+          "independentRequired": false,
+          "criteriaState": "unknown",
+          "maxRevisions": null
+        },
+        "membership": {
+          "shape": "unknown",
+          "minimumMembers": null,
+          "maximumMembers": null,
+          "maxConcurrency": null,
+          "maxDepth": null
+        },
+        "aggregation": {
+          "required": false,
+          "ownerResponsibilityClass": null,
+          "ruleRef": null,
+          "missingPacketDisposition": "not_applicable"
+        },
+        "finalResponse": {
+          "ownerResponsibilityClass": "result_owner",
+          "specialistHandoffAllowed": false
+        },
+        "executionPreference": {
+          "multiAgent": "prefer",
+          "requestedPatternId": "fan_out_fan_in",
+          "authorityEffect": "none"
+        },
+        "recoveryRefs": ["recovery:require-context-before-dispatch"],
+        "settlementRefs": ["settlement:no-worker-created"],
+        "unknownFactRefs": ["fact:material-contribution-shape"],
+        "conflictRefs": [],
+        "evidenceRefs": ["evidence:user-execution-preference-only"]
+      },
+      "expected": {
+        "admission": "require_context",
+        "eligiblePatternIds": [],
+        "topologyRequirement": "require_context",
+        "swarmDisposition": "not_required",
+        "finalResponseOwnerResponsibilityClass": "result_owner",
+        "prohibitedInferenceRefs": [
+          "prohibit:preference-selects-pattern",
+          "prohibit:worker-count-selects-topology"
+        ],
+        "validationRefs": ["validation:semantic-contribution-shape"]
+      }
+    },
+    {
+      "id": "case:fan-out-shared-mutable-conflict",
+      "category": "pattern_negative",
+      "promptFixtureRef": "runtime-fixture:multi-agent-shared-mutable-conflict",
+      "collaborationFacts": {
+        "contributionUnits": [
+          {
+            "id": "unit:writer-a",
+            "responsibilityClass": "writer_a",
+            "outputContractRef": "contract:change-set-a",
+            "dependsOnIds": [],
+            "mutableResourceRefs": ["resource:same-file"]
+          },
+          {
+            "id": "unit:writer-b",
+            "responsibilityClass": "writer_b",
+            "outputContractRef": "contract:change-set-b",
+            "dependsOnIds": [],
+            "mutableResourceRefs": ["resource:same-file"]
+          }
+        ],
+        "dependencyShape": "independent",
+        "contextPartitionability": "high",
+        "sharedMutableOwnership": "conflicting",
+        "validation": {
+          "independentRequired": false,
+          "criteriaState": "frozen",
+          "maxRevisions": 1
+        },
+        "membership": {
+          "shape": "static",
+          "minimumMembers": 2,
+          "maximumMembers": 2,
+          "maxConcurrency": 2,
+          "maxDepth": 1
+        },
+        "aggregation": {
+          "required": true,
+          "ownerResponsibilityClass": "writer_a",
+          "ruleRef": "aggregation:undefined-for-conflicting-write",
+          "missingPacketDisposition": "hold"
+        },
+        "finalResponse": {
+          "ownerResponsibilityClass": "writer_a",
+          "specialistHandoffAllowed": false
+        },
+        "executionPreference": {
+          "multiAgent": "unspecified",
+          "requestedPatternId": null,
+          "authorityEffect": "none"
+        },
+        "recoveryRefs": ["recovery:serialize-or-split-resource"],
+        "settlementRefs": ["settlement:no-concurrent-writer-start"],
+        "unknownFactRefs": [],
+        "conflictRefs": ["conflict:shared-mutable-owner"],
+        "evidenceRefs": ["evidence:same-resource-ref"]
+      },
+      "expected": {
+        "admission": "require_context",
+        "eligiblePatternIds": [],
+        "topologyRequirement": "require_context",
+        "swarmDisposition": "not_required",
+        "finalResponseOwnerResponsibilityClass": "writer_a",
+        "prohibitedInferenceRefs": ["prohibit:parallel-conflicting-writes"],
+        "validationRefs": ["validation:shared-resource-ownership"]
+      }
+    },
+    {
+      "id": "case:multi-contribution-missing-aggregation",
+      "category": "pattern_negative",
+      "promptFixtureRef": "runtime-fixture:multi-agent-missing-aggregation",
+      "collaborationFacts": {
+        "contributionUnits": [
+          {
+            "id": "unit:lane-a",
+            "responsibilityClass": "lane_a",
+            "outputContractRef": "contract:evidence-a",
+            "dependsOnIds": [],
+            "mutableResourceRefs": []
+          },
+          {
+            "id": "unit:lane-b",
+            "responsibilityClass": "lane_b",
+            "outputContractRef": "contract:evidence-b",
+            "dependsOnIds": [],
+            "mutableResourceRefs": []
+          }
+        ],
+        "dependencyShape": "independent",
+        "contextPartitionability": "high",
+        "sharedMutableOwnership": "none",
+        "validation": {
+          "independentRequired": false,
+          "criteriaState": "frozen",
+          "maxRevisions": 1
+        },
+        "membership": {
+          "shape": "static",
+          "minimumMembers": 2,
+          "maximumMembers": 2,
+          "maxConcurrency": 2,
+          "maxDepth": 1
+        },
+        "aggregation": {
+          "required": false,
+          "ownerResponsibilityClass": null,
+          "ruleRef": null,
+          "missingPacketDisposition": "not_applicable"
+        },
+        "finalResponse": {
+          "ownerResponsibilityClass": "lane_a",
+          "specialistHandoffAllowed": false
+        },
+        "executionPreference": {
+          "multiAgent": "unspecified",
+          "requestedPatternId": null,
+          "authorityEffect": "none"
+        },
+        "recoveryRefs": ["recovery:hold-before-dispatch"],
+        "settlementRefs": ["settlement:no-members-activated"],
+        "unknownFactRefs": ["fact:aggregation-owner", "fact:aggregation-rule"],
+        "conflictRefs": [],
+        "evidenceRefs": ["evidence:two-independent-contributions"]
+      },
+      "expected": {
+        "admission": "require_context",
+        "eligiblePatternIds": [],
+        "topologyRequirement": "require_context",
+        "swarmDisposition": "not_required",
+        "finalResponseOwnerResponsibilityClass": "lane_a",
+        "prohibitedInferenceRefs": ["prohibit:worker-results-self-aggregate"],
+        "validationRefs": ["validation:aggregation-contract-required"]
+      }
+    },
+    {
+      "id": "case:supervisor-unbounded-membership",
+      "category": "pattern_negative",
+      "promptFixtureRef": "runtime-fixture:multi-agent-unbounded-supervisor",
+      "collaborationFacts": {
+        "contributionUnits": [
+          {
+            "id": "unit:dynamic-control",
+            "responsibilityClass": "supervisor",
+            "outputContractRef": "contract:dynamic-control",
+            "dependsOnIds": [],
+            "mutableResourceRefs": ["resource:task-ledger"]
+          }
+        ],
+        "dependencyShape": "dynamic",
+        "contextPartitionability": "high",
+        "sharedMutableOwnership": "single_owner",
+        "validation": {
+          "independentRequired": false,
+          "criteriaState": "frozen",
+          "maxRevisions": 1
+        },
+        "membership": {
+          "shape": "bounded_dynamic",
+          "minimumMembers": 1,
+          "maximumMembers": null,
+          "maxConcurrency": null,
+          "maxDepth": null
+        },
+        "aggregation": {
+          "required": true,
+          "ownerResponsibilityClass": "supervisor",
+          "ruleRef": "aggregation:dynamic-task-ledger",
+          "missingPacketDisposition": "hold"
+        },
+        "finalResponse": {
+          "ownerResponsibilityClass": "supervisor",
+          "specialistHandoffAllowed": false
+        },
+        "executionPreference": {
+          "multiAgent": "unspecified",
+          "requestedPatternId": null,
+          "authorityEffect": "none"
+        },
+        "recoveryRefs": ["recovery:require-membership-bounds"],
+        "settlementRefs": ["settlement:no-member-created"],
+        "unknownFactRefs": ["fact:maximum-members", "fact:max-concurrency", "fact:max-depth"],
+        "conflictRefs": [],
+        "evidenceRefs": ["evidence:runtime-discovery-required"]
+      },
+      "expected": {
+        "admission": "require_context",
+        "eligiblePatternIds": [],
+        "topologyRequirement": "require_context",
+        "swarmDisposition": "not_required",
+        "finalResponseOwnerResponsibilityClass": "supervisor",
+        "prohibitedInferenceRefs": ["prohibit:unbounded-worker-creation"],
+        "validationRefs": ["validation:membership-bounds"]
+      }
+    },
+    {
+      "id": "case:generator-validator-mutable-criteria",
+      "category": "pattern_negative",
+      "promptFixtureRef": "runtime-fixture:multi-agent-mutable-validation-criteria",
+      "collaborationFacts": {
+        "contributionUnits": [
+          {
+            "id": "unit:generator",
+            "responsibilityClass": "generator",
+            "outputContractRef": "contract:candidate",
+            "dependsOnIds": [],
+            "mutableResourceRefs": ["resource:candidate"]
+          },
+          {
+            "id": "unit:validator",
+            "responsibilityClass": "validator",
+            "outputContractRef": "contract:validation",
+            "dependsOnIds": ["unit:generator"],
+            "mutableResourceRefs": []
+          }
+        ],
+        "dependencyShape": "revision_feedback",
+        "contextPartitionability": "medium",
+        "sharedMutableOwnership": "single_owner",
+        "validation": {
+          "independentRequired": true,
+          "criteriaState": "mutable",
+          "maxRevisions": 2
+        },
+        "membership": {
+          "shape": "static",
+          "minimumMembers": 2,
+          "maximumMembers": 2,
+          "maxConcurrency": 1,
+          "maxDepth": 1
+        },
+        "aggregation": {
+          "required": false,
+          "ownerResponsibilityClass": null,
+          "ruleRef": null,
+          "missingPacketDisposition": "not_applicable"
+        },
+        "finalResponse": {
+          "ownerResponsibilityClass": "generator",
+          "specialistHandoffAllowed": false
+        },
+        "executionPreference": {
+          "multiAgent": "unspecified",
+          "requestedPatternId": null,
+          "authorityEffect": "none"
+        },
+        "recoveryRefs": ["recovery:freeze-successor-criteria"],
+        "settlementRefs": ["settlement:hold-current-revision"],
+        "unknownFactRefs": [],
+        "conflictRefs": ["conflict:criteria-change-inside-revision"],
+        "evidenceRefs": ["evidence:criteria-mutated-after-candidate"]
+      },
+      "expected": {
+        "admission": "require_context",
+        "eligiblePatternIds": [],
+        "topologyRequirement": "require_context",
+        "swarmDisposition": "not_required",
+        "finalResponseOwnerResponsibilityClass": "generator",
+        "prohibitedInferenceRefs": ["prohibit:mutable-criteria-validation"],
+        "validationRefs": ["validation:frozen-criteria-revision"]
+      }
+    },
+    {
+      "id": "case:one-owner-architecture-only",
+      "category": "topology_boundary",
+      "promptFixtureRef": "runtime-fixture:multi-agent-architecture-only-boundary",
+      "collaborationFacts": {
+        "contributionUnits": [
+          {
+            "id": "unit:bounded-owner-result",
+            "responsibilityClass": "result_owner",
+            "outputContractRef": "contract:bounded-owner-result",
+            "dependsOnIds": [],
+            "mutableResourceRefs": ["resource:owned-result"]
+          }
+        ],
+        "dependencyShape": "none",
+        "contextPartitionability": "low",
+        "sharedMutableOwnership": "single_owner",
+        "validation": {
+          "independentRequired": false,
+          "criteriaState": "frozen",
+          "maxRevisions": 1
+        },
+        "membership": {
+          "shape": "none",
+          "minimumMembers": 1,
+          "maximumMembers": 1,
+          "maxConcurrency": 1,
+          "maxDepth": 1
+        },
+        "aggregation": {
+          "required": false,
+          "ownerResponsibilityClass": null,
+          "ruleRef": null,
+          "missingPacketDisposition": "not_applicable"
+        },
+        "finalResponse": {
+          "ownerResponsibilityClass": "result_owner",
+          "specialistHandoffAllowed": false
+        },
+        "executionPreference": {
+          "multiAgent": "forbid",
+          "requestedPatternId": null,
+          "authorityEffect": "none"
+        },
+        "recoveryRefs": ["recovery:single-owner-rollback"],
+        "settlementRefs": ["settlement:single-owner-terminal"],
+        "unknownFactRefs": [],
+        "conflictRefs": [],
+        "evidenceRefs": ["evidence:one-material-owner"]
+      },
+      "expected": {
+        "admission": "ready",
+        "eligiblePatternIds": ["pipeline"],
+        "topologyRequirement": "architecture_only",
+        "swarmDisposition": "not_required",
+        "finalResponseOwnerResponsibilityClass": "result_owner",
+        "prohibitedInferenceRefs": ["prohibit:architecture-implies-swarm"],
+        "validationRefs": ["validation:explicit-topology-requirement"]
+      }
+    }
+  ]
+}

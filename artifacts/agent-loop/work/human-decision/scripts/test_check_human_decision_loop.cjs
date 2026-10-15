@@ -109,7 +109,7 @@ assert.equal(validate(correction).valid, false, 'correction needs explicit linea
 
 const consumer = copy();
 consumer.compatibilityConsumers.pop();
-assert.equal(validate(consumer).valid, false, 'two distinct consumer mappings are required');
+assert.equal(validate(consumer).valid, false, 'three distinct consumer mappings are required');
 
 const rejected = copy();
 rejected.decision.result = 'denied';
@@ -242,8 +242,8 @@ assert.equal(
 );
 assert.deepEqual(
   [...new Set(compatibility.cases.map(item => item.consumer))].sort(),
-  ['engineering_gate', 'six_mode_hitl_feedback'],
-  'specialization and second-consumer fixtures are both required',
+  ['engineering_gate', 'loop_architecture_hold_resolution', 'six_mode_hitl_feedback'],
+  'six-mode, engineering-gate, and Loop Architecture hold fixtures are required',
 );
 assert.equal(
   compatibility.cases.every(

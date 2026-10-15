@@ -7,8 +7,8 @@
   "sourceSnapshot": {
     "root": "artifacts",
     "algorithm": "sha256",
-    "digest": "02c01bef2c3bcb2971ae3cc42ebcf3dea7f22f44bc22a672351cf96fc97a1fa6",
-    "memberCount": 2327,
+    "digest": "abcb3521095d0e0917645766b90bbdf650174bb17aaaef70a764e221c44e2843",
+    "memberCount": 2395,
     "excludedGeneratedMembers": [
       "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
       "artifacts/loop-architecture/registry/by-reusable-artifact-kind.md",
@@ -47,7 +47,7 @@
   "summary": {
     "unitCount": 331,
     "classifiedMemberCount": 1910,
-    "unresolvedMemberCount": 417,
+    "unresolvedMemberCount": 485,
     "countsByBaseClass": {
       "agent_architecture": 13,
       "agent_profile": 79,
@@ -298,6 +298,8 @@
         "artifacts/agents/spec/scripts/test_agent_spec.cjs",
         "artifacts/loop-architecture/components/agent-execution-topology-selection/component.json",
         "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json",
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/multi-agent-candidate-coverage.v1.json",
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/scripts/test_check_multi_agent_candidate_coverage.py",
         "artifacts/workflows/engineering-evaluation/reward-guided-artifact-improvement-round/workflow.json",
         "artifacts/workflows/engineering-evaluation/workset-terminal-reward-round/workflow.json"
       ],
@@ -695,7 +697,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "agent-profile:agents/agent-operation/agents/dynamic-agent-composition-designer",
-          "targetDigest": "f2233ec947a954da638c287711447f7f8110e227ee455e976d9f645f1cb2288d",
+          "targetDigest": "9a1b25f03f97f2222951004ef9f18f18e048c8d7f06eaa1a24c399e11cb0b750",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agents/agent-authority-map.json"
@@ -2153,7 +2155,7 @@
       "sourceMembers": [
         "artifacts/agents/agent-operation/agents/dynamic-agent-composition-designer.yaml"
       ],
-      "sourceDigest": "f2233ec947a954da638c287711447f7f8110e227ee455e976d9f645f1cb2288d",
+      "sourceDigest": "9a1b25f03f97f2222951004ef9f18f18e048c8d7f06eaa1a24c399e11cb0b750",
       "classificationEvidence": {
         "classification": "exact",
         "refs": [
@@ -5135,7 +5137,9 @@
       },
       "consumerRefs": [
         "artifacts/agent-swarms/spec/scripts/test_agent_swarms.cjs",
-        "artifacts/loop-architecture/components/agent-execution-topology-selection/component.json"
+        "artifacts/loop-architecture/components/agent-execution-topology-selection/component.json",
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json",
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/multi-agent-candidate-coverage.v1.json"
       ],
       "validationRefs": [],
       "relationships": [
@@ -5919,8 +5923,6 @@
         "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/vocabularies/component-responsibility-policy.json",
         "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/vocabularies/loop-architecture-checker-registry.json",
         "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/scripts/generate_reusable_artifact_inventory.py",
-        "artifacts/loop-architecture/components/artifact-reuse-resolution/README.md",
-        "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json",
         "artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json"
       ],
       "validationRefs": [
@@ -6192,7 +6194,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "bb8a8288a89917bbdc41afecbed7af2dbc2ff801db528415851492bcb6ce4a05",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/workflows/spec/examples/two-loop-with-external-capability.example.json"
@@ -8160,7 +8162,12 @@
         "artifacts/agents/agent-operation/skill/external-tool-surface-management/prompt-contract.json",
         "artifacts/agents/agent-operation/skill/orca-orchestration-execution/prompt-contract.json",
         "artifacts/agents/execution-preparation/agents/execution-preparation-curator.yaml",
+        "artifacts/loop-architecture/components/adaptive-execution-control/research/artifact-rsi-automation-admission.research.json",
+        "artifacts/loop-architecture/components/adaptive-execution-control/research/hold-resolution-routing.research.json",
+        "artifacts/loop-architecture/components/agent-architecture-coordination/research/swarm-operation-evidence-resolution.research.json",
+        "artifacts/loop-architecture/components/execution-plan-admission/research/execution-plan-admission-resolution.research.json",
         "artifacts/loop-architecture/components/mode-reasoning-control/research/mode-reasoning-control-resolution.research.json",
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/research/phase-domain-expertise-resolution.research.json",
         "artifacts/loop-architecture/compositions/default-ai-execution-control/examples/artifact-candidate-projection.v2.example.json"
       ],
       "validationRefs": [],
@@ -8375,7 +8382,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "bb8a8288a89917bbdc41afecbed7af2dbc2ff801db528415851492bcb6ce4a05",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/knowledge/architecture/governed-recursive-artifact-improvement.md"
@@ -8541,7 +8548,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "bb8a8288a89917bbdc41afecbed7af2dbc2ff801db528415851492bcb6ce4a05",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/knowledge/architecture/prompt-driven-loop-architecture-realizability.md"
@@ -9037,7 +9044,10 @@
         "evidenceRefs": []
       },
       "consumerRefs": [
-        "artifacts/loop-architecture/components/execution-topology-requirement/research/execution-topology-requirement-resolution.research.json"
+        "artifacts/loop-architecture/components/agent-architecture-coordination/research/swarm-operation-evidence-resolution.research.json",
+        "artifacts/loop-architecture/components/execution-plan-admission/research/execution-plan-admission-resolution.research.json",
+        "artifacts/loop-architecture/components/execution-topology-requirement/research/execution-topology-requirement-resolution.research.json",
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/research/phase-domain-expertise-resolution.research.json"
       ],
       "validationRefs": [],
       "relationships": []
@@ -9614,7 +9624,8 @@
         "evidenceRefs": []
       },
       "consumerRefs": [
-        "artifacts/knowledge/operations/team-knowledge-mediated-collaboration.md"
+        "artifacts/knowledge/operations/team-knowledge-mediated-collaboration.md",
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/research/work-pattern-context-projection.research.json"
       ],
       "validationRefs": [],
       "relationships": []
@@ -9744,7 +9755,9 @@
         "evidenceClassification": "unavailable",
         "evidenceRefs": []
       },
-      "consumerRefs": [],
+      "consumerRefs": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/research/work-pattern-context-projection.research.json"
+      ],
       "validationRefs": [],
       "relationships": [
         {
@@ -11238,7 +11251,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/work/human-decision",
-          "targetDigest": "f27910a8f4c765caa2c34a1ac3eabb7dd5ef17de857a32af743345b1f1f94fdd",
+          "targetDigest": "576cfc4da7c720ce11abb502d87fd4f2c67ec8b6a9001388896e857df85d5c8e",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/assessment/engineering-calibration/loop.yaml"
@@ -11405,7 +11418,7 @@
         "artifacts/agent-loop/assessment/engineering-evaluation/workset-transition-evaluation/vocabularies/perspective-policy.json",
         "artifacts/agent-loop/assessment/engineering-evaluation/workset-transition-evaluation/vocabularies/reward-criterion-binding.json"
       ],
-      "sourceDigest": "bb8a8288a89917bbdc41afecbed7af2dbc2ff801db528415851492bcb6ce4a05",
+      "sourceDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
       "classificationEvidence": {
         "classification": "exact",
         "refs": [
@@ -12138,7 +12151,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/work/human-decision",
-          "targetDigest": "f27910a8f4c765caa2c34a1ac3eabb7dd5ef17de857a32af743345b1f1f94fdd",
+          "targetDigest": "576cfc4da7c720ce11abb502d87fd4f2c67ec8b6a9001388896e857df85d5c8e",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/assessment/engineering-gate/loop.yaml"
@@ -12869,6 +12882,7 @@
         "artifacts/agent-loop/work/issue-worktree-orchestration/loop.yaml",
         "artifacts/agent-loop/work/semantic-contribution-reconciliation/examples/issue-67-pr-68-bounded-lanes-semantic-reconciliation.json",
         "artifacts/loop-architecture/components/adaptive-execution-control/research/material-change-reassessment.research.json",
+        "artifacts/loop-architecture/components/execution-plan-admission/research/execution-plan-admission-resolution.research.json",
         "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode-operation.policy.json"
       ],
       "validationRefs": [
@@ -12942,7 +12956,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "bb8a8288a89917bbdc41afecbed7af2dbc2ff801db528415851492bcb6ce4a05",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/document/plan-execution-readiness/reusable-operation-extraction/scripts/test_resolve_reusable_plan_operation.py"
@@ -13406,7 +13420,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "bb8a8288a89917bbdc41afecbed7af2dbc2ff801db528415851492bcb6ce4a05",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/execution-preparation/context-resolution/knowledge-store-projection/scripts/check_knowledge_contract_schemas.cjs"
@@ -13853,7 +13867,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "bb8a8288a89917bbdc41afecbed7af2dbc2ff801db528415851492bcb6ce4a05",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/vocabularies/loop-architecture-checker-registry.json"
@@ -13915,7 +13929,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/meta/mode-aware-prompt-assistance",
-          "targetDigest": "f6f452cac9eb4c0c2b5b24a3c52af4c695ad033f5b1ab488042520ad3ddf9b95",
+          "targetDigest": "22e8df32dac6ca873a67eeafac3284ddc5343def3949ed35af931133ef4030cc",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/vocabularies/loop-architecture-checker-registry.json"
@@ -14199,6 +14213,8 @@
         "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/examples/phase-55-engineering-operation-source.example.json",
         "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/scripts/phase55_engineering_operation_model.cjs",
         "artifacts/agent-loop/spec/loop-scope-hierarchy/vocabularies/loop-scope-registry.json",
+        "artifacts/loop-architecture/components/adaptive-execution-control/research/artifact-rsi-automation-admission.research.json",
+        "artifacts/loop-architecture/components/adaptive-execution-control/research/hold-resolution-routing.research.json",
         "artifacts/loop-architecture/components/work-queue-coordination/research/framework-source-revision-admission.research.json",
         "artifacts/loop-architecture/components/work-queue-coordination/research/persistent-work-queue-frontier.research.json",
         "artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json",
@@ -14321,7 +14337,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "bb8a8288a89917bbdc41afecbed7af2dbc2ff801db528415851492bcb6ce4a05",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/improvement/engineering-optimization/loop.yaml"
@@ -14615,9 +14631,16 @@
         "artifacts/agent-loop/work/workflow-pattern-execution/skill/loop-operation/references/artifact-composition-protocol.md",
         "artifacts/gates/hooks/lifecycle-transition/hook.json",
         "artifacts/knowledge/architecture/governed-recursive-artifact-improvement.md",
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/evaluation/cases.json",
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/implementation.py",
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/tests/test_implementation.py",
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/implementation.py",
+        "artifacts/loop-architecture/components/adaptive-execution-control/research/artifact-rsi-automation-admission.research.json",
+        "artifacts/loop-architecture/components/adaptive-execution-control/research/hold-resolution-routing.research.json",
         "artifacts/loop-architecture/components/adaptive-execution-control/research/material-change-reassessment.research.json",
         "artifacts/loop-architecture/components/adaptive-execution-control/research/topology-transition-and-work-reallocation.research.json",
         "artifacts/loop-architecture/components/artifact-reuse-resolution/research/artifact-reuse-resolution.research.json",
+        "artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/multi-agent-candidate-coverage.v1.json",
         "artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json",
         "artifacts/workflows/requirement-realization/functional-requirement-realization/workflow.json",
         "artifacts/workflows/spec/phase-workflow-composition/examples/phase-workflow-composition.example.json"
@@ -14930,7 +14953,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "bb8a8288a89917bbdc41afecbed7af2dbc2ff801db528415851492bcb6ce4a05",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/examples/reusable-artifact-responsibility-card.example.json",
@@ -15948,7 +15971,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "bb8a8288a89917bbdc41afecbed7af2dbc2ff801db528415851492bcb6ce4a05",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/examples/phase-70-final-evaluation-binding.example.json",
@@ -16416,7 +16439,7 @@
         "artifacts/agent-loop/meta/mode-aware-prompt-assistance/vocabularies/mode-reasoning-profile-policy.json",
         "artifacts/agent-loop/meta/mode-aware-prompt-assistance/vocabularies/mode-reasoning-rubric-policy.json"
       ],
-      "sourceDigest": "f6f452cac9eb4c0c2b5b24a3c52af4c695ad033f5b1ab488042520ad3ddf9b95",
+      "sourceDigest": "22e8df32dac6ca873a67eeafac3284ddc5343def3949ed35af931133ef4030cc",
       "classificationEvidence": {
         "classification": "exact",
         "refs": [
@@ -16647,7 +16670,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "bb8a8288a89917bbdc41afecbed7af2dbc2ff801db528415851492bcb6ce4a05",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/meta/prompt-how-context-enrichment/examples/prompt-how-context.example.json"
@@ -16713,6 +16736,7 @@
         "artifacts/gates/hooks/semantic-context-handoff/hook.json",
         "artifacts/loop-architecture/components/adaptive-execution-control/research/propagation-continuation-resolution.research.json",
         "artifacts/loop-architecture/components/adaptive-execution-control/research/work-change-propagation-resolution.research.json",
+        "artifacts/loop-architecture/components/agent-architecture-coordination/research/human-communication-projection.research.json",
         "artifacts/loop-architecture/components/execution-routing/component.json",
         "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json"
       ],
@@ -16856,7 +16880,8 @@
       "consumerRefs": [
         "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/profiles/six-mode-follow-up.profile.json",
         "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/vocabularies/architecture-domain-policy.json",
-        "artifacts/agent-loop/spec/loop-scope-hierarchy/vocabularies/loop-scope-registry.json"
+        "artifacts/agent-loop/spec/loop-scope-hierarchy/vocabularies/loop-scope-registry.json",
+        "artifacts/loop-architecture/components/adaptive-execution-control/research/hold-resolution-routing.research.json"
       ],
       "validationRefs": [
         "artifacts/agent-loop/meta/six-mode-hitl-feedback/examples/six-mode-hitl-feedback.example.json",
@@ -16953,7 +16978,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "bb8a8288a89917bbdc41afecbed7af2dbc2ff801db528415851492bcb6ce4a05",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/meta/six-mode-hitl-feedback/follow-up-routing/examples/six-mode-follow-up-loop-routing.example.json",
@@ -17185,7 +17210,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "bb8a8288a89917bbdc41afecbed7af2dbc2ff801db528415851492bcb6ce4a05",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/observation/composition-operability-evidence/examples/orca-parallel-operation.example.json"
@@ -18468,7 +18493,7 @@
         "artifacts/agent-loop/work/human-decision/scripts/check_human_decision_loop.cjs",
         "artifacts/agent-loop/work/human-decision/scripts/test_check_human_decision_loop.cjs"
       ],
-      "sourceDigest": "f27910a8f4c765caa2c34a1ac3eabb7dd5ef17de857a32af743345b1f1f94fdd",
+      "sourceDigest": "576cfc4da7c720ce11abb502d87fd4f2c67ec8b6a9001388896e857df85d5c8e",
       "classificationEvidence": {
         "classification": "exact",
         "refs": [
@@ -18487,7 +18512,8 @@
         "artifacts/agent-loop/assessment/engineering-gate/loop.yaml",
         "artifacts/agent-loop/spec/loop-scope-hierarchy/examples/personal-engineering-loop-template.example.json",
         "artifacts/agent-loop/spec/loop-scope-hierarchy/vocabularies/loop-scope-registry.json",
-        "artifacts/agent-loop/work/successor-activation/loop.yaml"
+        "artifacts/agent-loop/work/successor-activation/loop.yaml",
+        "artifacts/loop-architecture/components/adaptive-execution-control/research/hold-resolution-routing.research.json"
       ],
       "validationRefs": [
         "artifacts/agent-loop/work/human-decision/examples/human-decision-loop.example.json",
@@ -18520,7 +18546,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "bb8a8288a89917bbdc41afecbed7af2dbc2ff801db528415851492bcb6ce4a05",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/work/human-decision/loop.yaml"
@@ -18530,7 +18556,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/meta/mode-aware-prompt-assistance",
-          "targetDigest": "f6f452cac9eb4c0c2b5b24a3c52af4c695ad033f5b1ab488042520ad3ddf9b95",
+          "targetDigest": "22e8df32dac6ca873a67eeafac3284ddc5343def3949ed35af931133ef4030cc",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/work/human-decision/loop.yaml",
@@ -18806,7 +18832,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "agent-profile:agents/agent-operation/agents/dynamic-agent-composition-designer",
-          "targetDigest": "f2233ec947a954da638c287711447f7f8110e227ee455e976d9f645f1cb2288d",
+          "targetDigest": "9a1b25f03f97f2222951004ef9f18f18e048c8d7f06eaa1a24c399e11cb0b750",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/work/issue-worktree-orchestration/loop.yaml"
@@ -19581,6 +19607,7 @@
         "artifacts/agent-loop/work/active-work-change-impact/active-work-change-impact-governance-structure.md",
         "artifacts/agent-loop/work/semantic-contribution-reconciliation/examples/issue-42-pr-57-semantic-reconciliation.json",
         "artifacts/gates/hooks/session-checkpoint/hook.json",
+        "artifacts/loop-architecture/components/agent-architecture-coordination/research/human-communication-projection.research.json",
         "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode-operation.policy.json"
       ],
       "validationRefs": [
@@ -19834,7 +19861,8 @@
         "artifacts/agent-loop/work/workflow-pattern-execution/skill/loop-operation/references/source-control-protocol.md",
         "artifacts/gates/hooks/shared-worktree-preflight/hook.json",
         "artifacts/gates/hooks/worktree-settlement/hook.json",
-        "artifacts/gates/worktree-coordination/write-admission/gate.json"
+        "artifacts/gates/worktree-coordination/write-admission/gate.json",
+        "artifacts/loop-architecture/components/adaptive-execution-control/research/artifact-rsi-automation-admission.research.json"
       ],
       "validationRefs": [
         "artifacts/agent-loop/work/shared-worktree-coordination/examples/generation-fenced-write-baton.invalid-stale-generation.json",
@@ -20120,7 +20148,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/work/human-decision",
-          "targetDigest": "f27910a8f4c765caa2c34a1ac3eabb7dd5ef17de857a32af743345b1f1f94fdd",
+          "targetDigest": "576cfc4da7c720ce11abb502d87fd4f2c67ec8b6a9001388896e857df85d5c8e",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/work/successor-activation/loop.yaml"
@@ -20549,7 +20577,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "bb8a8288a89917bbdc41afecbed7af2dbc2ff801db528415851492bcb6ce4a05",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json"
@@ -23110,7 +23138,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/meta/mode-aware-prompt-assistance",
-          "targetDigest": "f6f452cac9eb4c0c2b5b24a3c52af4c695ad033f5b1ab488042520ad3ddf9b95",
+          "targetDigest": "22e8df32dac6ca873a67eeafac3284ddc5343def3949ed35af931133ef4030cc",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/workflows/agentic-execution/prompt-driven-subject-operation/workflow.json"
@@ -23191,7 +23219,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "bb8a8288a89917bbdc41afecbed7af2dbc2ff801db528415851492bcb6ce4a05",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/workflows/engineering-evaluation/external-workset-artifact-evaluation/workflow.json"
@@ -23314,7 +23342,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "bb8a8288a89917bbdc41afecbed7af2dbc2ff801db528415851492bcb6ce4a05",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/workflows/engineering-evaluation/reward-guided-artifact-improvement-round/workflow.json"
@@ -23428,7 +23456,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "bb8a8288a89917bbdc41afecbed7af2dbc2ff801db528415851492bcb6ce4a05",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/workflows/engineering-evaluation/workset-terminal-reward-round/workflow.json"
@@ -23875,7 +23903,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "loop:agent-loop/assessment/engineering-evaluation",
-          "targetDigest": "bb8a8288a89917bbdc41afecbed7af2dbc2ff801db528415851492bcb6ce4a05",
+          "targetDigest": "737646efe7c771d7b73866f6c486d627eb10ca5fdcabe39d21b331937ea58754",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/workflows/requirement-realization/functional-requirement-realization/workflow.json"
@@ -24009,6 +24037,8 @@
     "artifacts/agent-loop/spec/runtime-artifact-bundle/contract.md",
     "artifacts/agent-loop/spec/runtime-artifact-bundle/examples/legacy-artifact-reconciliation.example.json",
     "artifacts/agent-loop/spec/runtime-artifact-bundle/examples/materialization-request.example.json",
+    "artifacts/agent-loop/spec/runtime-artifact-bundle/html-element-expression-catalog.md",
+    "artifacts/agent-loop/spec/runtime-artifact-bundle/html-expression-profile.md",
     "artifacts/agent-loop/spec/runtime-artifact-bundle/schemas/legacy-artifact-reconciliation.schema.json",
     "artifacts/agent-loop/spec/runtime-artifact-bundle/schemas/runtime-artifact-bundle.schema.json",
     "artifacts/agent-loop/spec/runtime-artifact-bundle/scripts/check_legacy_artifact_reconciliation.cjs",
@@ -24036,12 +24066,26 @@
     "artifacts/knowledge/governance/vocabularies/engineering-ubiquitous-language-vocabulary.json",
     "artifacts/loop-architecture/components/README.md",
     "artifacts/loop-architecture/components/adaptive-execution-control/README.md",
+    "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/algorithm.json",
+    "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/evaluation/cases.json",
+    "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/evaluation/rubric.json",
+    "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/implementation.py",
+    "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/schemas/input.schema.json",
+    "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/schemas/output.schema.json",
+    "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/tests/test_implementation.py",
     "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/algorithm.json",
     "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/evaluation/cases.json",
     "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/implementation.py",
     "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/schemas/input.schema.json",
     "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/schemas/output.schema.json",
     "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/execution-shape-transition/tests/test_implementation.py",
+    "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/algorithm.json",
+    "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/evaluation/cases.json",
+    "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/evaluation/rubric.json",
+    "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/implementation.py",
+    "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/schemas/input.schema.json",
+    "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/schemas/output.schema.json",
+    "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/tests/test_implementation.py",
     "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/algorithm.json",
     "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/evaluation/cases.json",
     "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/item-scoped-structure-intervention/implementation.py",
@@ -24076,7 +24120,9 @@
     "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/tests/test_implementation.py",
     "artifacts/loop-architecture/components/adaptive-execution-control/compliance/requirements.json",
     "artifacts/loop-architecture/components/adaptive-execution-control/component.json",
+    "artifacts/loop-architecture/components/adaptive-execution-control/research/artifact-rsi-automation-admission.research.json",
     "artifacts/loop-architecture/components/adaptive-execution-control/research/execution-shape-transition.research.json",
+    "artifacts/loop-architecture/components/adaptive-execution-control/research/hold-resolution-routing.research.json",
     "artifacts/loop-architecture/components/adaptive-execution-control/research/item-scoped-structure-intervention.research.json",
     "artifacts/loop-architecture/components/adaptive-execution-control/research/material-change-reassessment.research.json",
     "artifacts/loop-architecture/components/adaptive-execution-control/research/propagation-continuation-resolution.research.json",
@@ -24095,6 +24141,12 @@
     "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/schemas/input.schema.json",
     "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/schemas/output.schema.json",
     "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/tests/test_implementation.py",
+    "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/algorithm.json",
+    "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/evaluation/cases.json",
+    "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/implementation.py",
+    "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/schemas/input.schema.json",
+    "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/schemas/output.schema.json",
+    "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/tests/test_implementation.py",
     "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/algorithm.json",
     "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/evaluation/cases.json",
     "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/implementation.py",
@@ -24107,6 +24159,13 @@
     "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/schemas/input.schema.json",
     "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/schemas/output.schema.json",
     "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/tests/test_implementation.py",
+    "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/algorithm.json",
+    "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/evaluation/cases.json",
+    "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/implementation.py",
+    "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/schemas/input.schema.json",
+    "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/schemas/output.schema.json",
+    "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/tests/test_implementation.py",
+    "artifacts/loop-architecture/components/agent-architecture-coordination/communication-projection-contract.md",
     "artifacts/loop-architecture/components/agent-architecture-coordination/compliance/requirements.json",
     "artifacts/loop-architecture/components/agent-architecture-coordination/component.json",
     "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/README.md",
@@ -24118,8 +24177,11 @@
     "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
     "artifacts/loop-architecture/components/agent-architecture-coordination/research/coordination-closure.research.json",
     "artifacts/loop-architecture/components/agent-architecture-coordination/research/coordination-plan-resolution.research.json",
+    "artifacts/loop-architecture/components/agent-architecture-coordination/research/human-communication-evidence.md",
+    "artifacts/loop-architecture/components/agent-architecture-coordination/research/human-communication-projection.research.json",
     "artifacts/loop-architecture/components/agent-architecture-coordination/research/role-context-projection.research.json",
     "artifacts/loop-architecture/components/agent-architecture-coordination/research/swarm-agreement-resolution.research.json",
+    "artifacts/loop-architecture/components/agent-architecture-coordination/research/swarm-operation-evidence-resolution.research.json",
     "artifacts/loop-architecture/components/agent-execution-topology-selection/README.md",
     "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/algorithm.json",
     "artifacts/loop-architecture/components/agent-execution-topology-selection/algorithms/agent-execution-topology-selection/evaluation/cases.json",
@@ -24160,6 +24222,7 @@
     "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/tests/test_implementation.py",
     "artifacts/loop-architecture/components/agentic-architecture/compliance/requirements.json",
     "artifacts/loop-architecture/components/agentic-architecture/component.json",
+    "artifacts/loop-architecture/components/agentic-architecture/examples/plan-bound-pattern-qualification.example.json",
     "artifacts/loop-architecture/components/agentic-architecture/patterns/README.md",
     "artifacts/loop-architecture/components/agentic-architecture/patterns/expert-pool/workflow-pattern.json",
     "artifacts/loop-architecture/components/agentic-architecture/patterns/fan-out-fan-in/workflow-pattern.json",
@@ -24185,6 +24248,16 @@
     "artifacts/loop-architecture/components/artifact-reuse-resolution/component.json",
     "artifacts/loop-architecture/components/artifact-reuse-resolution/research/artifact-reuse-resolution.research.json",
     "artifacts/loop-architecture/components/artifact-reuse-resolution/research/dynamic-artifact-composition-resolution.research.json",
+    "artifacts/loop-architecture/components/execution-plan-admission/README.md",
+    "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/algorithm.json",
+    "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/evaluation/cases.json",
+    "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/implementation.py",
+    "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/schemas/input.schema.json",
+    "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/schemas/output.schema.json",
+    "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/tests/test_implementation.py",
+    "artifacts/loop-architecture/components/execution-plan-admission/compliance/requirements.json",
+    "artifacts/loop-architecture/components/execution-plan-admission/component.json",
+    "artifacts/loop-architecture/components/execution-plan-admission/research/execution-plan-admission-resolution.research.json",
     "artifacts/loop-architecture/components/execution-routing/README.md",
     "artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/algorithm.json",
     "artifacts/loop-architecture/components/execution-routing/algorithms/compound-instruction-mode-journey/evaluation/cases.json",
@@ -24205,6 +24278,8 @@
     "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode.policy.json",
     "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json",
     "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/routing-policy.json",
+    "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/scripts/check_ai_execution_routing_policy.py",
+    "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/scripts/test_check_ai_execution_routing_policy.py",
     "artifacts/loop-architecture/components/execution-routing/policies/model-cost-routing-governance.md",
     "artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md",
     "artifacts/loop-architecture/components/execution-routing/research/compound-instruction-mode-journey.research.json",
@@ -24261,6 +24336,12 @@
     "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
     "artifacts/loop-architecture/components/spec/tools/test_component_algorithm_units.py",
     "artifacts/loop-architecture/components/work-pattern-context-resolution/README.md",
+    "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/algorithm.json",
+    "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/evaluation/cases.json",
+    "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/implementation.py",
+    "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/schemas/input.schema.json",
+    "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/schemas/output.schema.json",
+    "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/tests/test_implementation.py",
     "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/algorithm.json",
     "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/evaluation/cases.json",
     "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/implementation.py",
@@ -24269,8 +24350,10 @@
     "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/tests/test_implementation.py",
     "artifacts/loop-architecture/components/work-pattern-context-resolution/compliance/requirements.json",
     "artifacts/loop-architecture/components/work-pattern-context-resolution/component.json",
+    "artifacts/loop-architecture/components/work-pattern-context-resolution/research/phase-domain-expertise-resolution.research.json",
     "artifacts/loop-architecture/components/work-pattern-context-resolution/research/work-pattern-context-projection.research.json",
     "artifacts/loop-architecture/components/work-pattern-context-resolution/rubrics/domain-work-pattern/rubric.json",
+    "artifacts/loop-architecture/components/work-pattern-context-resolution/rubrics/plan-bound-domain-swarm/rubric.json",
     "artifacts/loop-architecture/components/work-pattern-context-resolution/schemas/in-execution-pattern-observation.schema.json",
     "artifacts/loop-architecture/components/work-pattern-context-resolution/schemas/post-outcome-pattern-observation.schema.json",
     "artifacts/loop-architecture/components/work-queue-coordination/README.md",
@@ -24345,13 +24428,26 @@
     "artifacts/loop-architecture/compositions/README.md",
     "artifacts/loop-architecture/compositions/default-ai-execution-control/README.md",
     "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json",
+    "artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/multi-agent-candidate-coverage.v1.json",
+    "artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/multi-agent-prompting-evaluation-suite.v1.json",
+    "artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/multi-agent-prompting-evaluation.test.cjs",
+    "artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/prompt-authoring-evaluation-suite.v1.json",
+    "artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/prompt-authoring-evaluation.test.cjs",
     "artifacts/loop-architecture/compositions/default-ai-execution-control/examples/artifact-candidate-projection.v2.example.json",
+    "artifacts/loop-architecture/compositions/default-ai-execution-control/examples/plan-bound-loop-and-swarm-instruction-contracts.example.json",
+    "artifacts/loop-architecture/compositions/default-ai-execution-control/examples/prompt-work-request.v2.bounded-loop.example.json",
     "artifacts/loop-architecture/compositions/default-ai-execution-control/examples/prompt-work-request.v2.example.json",
+    "artifacts/loop-architecture/compositions/default-ai-execution-control/examples/prompt-work-request.v2.minimal.example.json",
     "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/artifact-candidate-projection.schema.json",
     "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/artifact-candidate-projection.v2.schema.json",
+    "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/multi-agent-candidate-coverage.v1.schema.json",
+    "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/multi-agent-prompting-evaluation-suite.v1.schema.json",
+    "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/prompt-authoring-evaluation-suite.v1.schema.json",
     "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/prompt-work-request.schema.json",
     "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/prompt-work-request.v2.schema.json",
     "artifacts/loop-architecture/compositions/default-ai-execution-control/scripts/check_input_contract_examples.cjs",
+    "artifacts/loop-architecture/compositions/default-ai-execution-control/scripts/check_multi_agent_candidate_coverage.py",
+    "artifacts/loop-architecture/compositions/default-ai-execution-control/scripts/test_check_multi_agent_candidate_coverage.py",
     "artifacts/loop-architecture/compositions/default-ai-execution-control/scripts/test_research_topology_operability.py",
     "artifacts/loop-architecture/compositions/spec/README.md",
     "artifacts/loop-architecture/compositions/spec/schemas/loop-architecture-composition.schema.json",

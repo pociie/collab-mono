@@ -273,12 +273,13 @@ function validate(record, options = {}) {
   if (
     consumers.size !== record.compatibilityConsumers.length ||
     !consumers.has('six_mode_hitl_feedback') ||
-    !consumers.has('engineering_gate')
+    !consumers.has('engineering_gate') ||
+    !consumers.has('loop_architecture_hold_resolution')
   ) {
     findings.push(
       issue(
         'HITL-COMPATIBILITY-001',
-        'both specialization and gate consumers must preserve their original owners',
+        'six-mode, engineering-gate, and Loop Architecture hold consumers must preserve their original owners',
       ),
     );
   }

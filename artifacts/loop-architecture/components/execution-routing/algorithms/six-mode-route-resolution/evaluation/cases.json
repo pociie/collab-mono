@@ -535,6 +535,13 @@
           "operationFamily": "information_acquisition",
           "effectIntent": "mixed",
           "outputShape": "artifact",
+          "outputDisposition": {
+            "contentClass": "sanitized",
+            "purpose": "temporary_working_file",
+            "retentionClass": "temporary",
+            "targetRoot": "collab_runtime",
+            "targetPath": ".collab/runtime/research/route-eval/tmp/research.json"
+          },
           "temporalShape": "single_boundary",
           "contributionShape": "one_owner",
           "boundedIteration": false,
@@ -563,6 +570,179 @@
         "conflictingFacts": []
       },
       "expectedSha256": "d5b45ade6524ffdf47bb8ab1f24b78ae9bc3ce7cfd85a2fa12c296d5e7c9d5e7"
+    },
+    {
+      "id": "artifact-materialization-missing-output-disposition",
+      "input": {
+        "requestRevision": "route-eval-artifact-missing-disposition",
+        "facts": {
+          "workPurpose": "implement",
+          "operationFamily": "outcome_production",
+          "effectIntent": "local_mutation",
+          "outputShape": "artifact",
+          "temporalShape": "single_boundary",
+          "contributionShape": "one_owner",
+          "boundedIteration": false,
+          "outputValidationContract": true,
+          "dependencyAggregationContract": false,
+          "explicitSessionRevision": false,
+          "currentStateEvidenceRequired": false,
+          "mutationRequired": true,
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityResolved": true,
+          "effectAdmitted": true,
+          "instructionAdmitted": true,
+          "executionSurface": "local_coordinator_only"
+        },
+        "continuity": {
+          "requestRelation": "new_objective",
+          "historyCoverage": "not_applicable",
+          "sessionBoundary": "not_applicable",
+          "priorPrimaryMode": null,
+          "outerObligationState": "none",
+          "priorCompletionEvidence": "not_applicable",
+          "projectionRef": null
+        },
+        "missingFacts": [],
+        "conflictingFacts": []
+      },
+      "expectedSha256": "a0c6ca90c1a725a702b29907df4c69aa82c8bc379364aa70a979047e30a29ba7"
+    },
+    {
+      "id": "private-user-deliverable-runtime-root",
+      "input": {
+        "requestRevision": "route-eval-private-runtime-deliverable",
+        "facts": {
+          "workPurpose": "implement",
+          "operationFamily": "outcome_production",
+          "effectIntent": "local_mutation",
+          "outputShape": "artifact",
+          "outputDisposition": {
+            "contentClass": "personal_data",
+            "purpose": "user_deliverable",
+            "retentionClass": "runtime_private",
+            "targetRoot": "collab_runtime",
+            "targetPath": ".collab/runtime/petition/2026-10-15/deliverables/petition.pdf"
+          },
+          "temporalShape": "single_boundary",
+          "contributionShape": "one_owner",
+          "boundedIteration": false,
+          "outputValidationContract": true,
+          "dependencyAggregationContract": false,
+          "explicitSessionRevision": false,
+          "currentStateEvidenceRequired": false,
+          "mutationRequired": true,
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityResolved": true,
+          "effectAdmitted": true,
+          "instructionAdmitted": true,
+          "executionSurface": "local_coordinator_only"
+        },
+        "continuity": {
+          "requestRelation": "new_objective",
+          "historyCoverage": "not_applicable",
+          "sessionBoundary": "not_applicable",
+          "priorPrimaryMode": null,
+          "outerObligationState": "none",
+          "priorCompletionEvidence": "not_applicable",
+          "projectionRef": null
+        },
+        "missingFacts": [],
+        "conflictingFacts": []
+      },
+      "expectedSha256": "db9d76cc60eaa6f779f6fcb9e1d9ea8782ac27c336e3abda2e5e6fd29a9d30d7"
+    },
+    {
+      "id": "private-user-deliverable-tracked-root-rejected",
+      "input": {
+        "requestRevision": "route-eval-private-tracked-deliverable",
+        "facts": {
+          "workPurpose": "implement",
+          "operationFamily": "outcome_production",
+          "effectIntent": "local_mutation",
+          "outputShape": "artifact",
+          "outputDisposition": {
+            "contentClass": "personal_data",
+            "purpose": "user_deliverable",
+            "retentionClass": "runtime_private",
+            "targetRoot": "collab_artifacts",
+            "targetPath": ".collab/artifacts/petition/2026-10-15/petition.pdf"
+          },
+          "temporalShape": "single_boundary",
+          "contributionShape": "one_owner",
+          "boundedIteration": false,
+          "outputValidationContract": true,
+          "dependencyAggregationContract": false,
+          "explicitSessionRevision": false,
+          "currentStateEvidenceRequired": false,
+          "mutationRequired": true,
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityResolved": true,
+          "effectAdmitted": true,
+          "instructionAdmitted": true,
+          "executionSurface": "local_coordinator_only"
+        },
+        "continuity": {
+          "requestRelation": "new_objective",
+          "historyCoverage": "not_applicable",
+          "sessionBoundary": "not_applicable",
+          "priorPrimaryMode": null,
+          "outerObligationState": "none",
+          "priorCompletionEvidence": "not_applicable",
+          "projectionRef": null
+        },
+        "missingFacts": [],
+        "conflictingFacts": []
+      },
+      "expectedSha256": "dc17b10da291bdc52ecf647558ae832f3a7f7841c9ab7c57d39195f3a341de75"
+    },
+    {
+      "id": "retired-singular-artifact-root-rejected",
+      "input": {
+        "requestRevision": "route-eval-retired-artifact-root",
+        "facts": {
+          "workPurpose": "implement",
+          "operationFamily": "outcome_production",
+          "effectIntent": "local_mutation",
+          "outputShape": "artifact",
+          "outputDisposition": {
+            "contentClass": "personal_data",
+            "purpose": "user_deliverable",
+            "retentionClass": "runtime_private",
+            "targetRoot": "collab_runtime",
+            "targetPath": ".collab.artifact/petition/petition.pdf"
+          },
+          "temporalShape": "single_boundary",
+          "contributionShape": "one_owner",
+          "boundedIteration": false,
+          "outputValidationContract": true,
+          "dependencyAggregationContract": false,
+          "explicitSessionRevision": false,
+          "currentStateEvidenceRequired": false,
+          "mutationRequired": true,
+          "capabilityReadiness": "verified",
+          "lifecycleReadiness": "verified",
+          "authorityResolved": true,
+          "effectAdmitted": true,
+          "instructionAdmitted": true,
+          "executionSurface": "local_coordinator_only"
+        },
+        "continuity": {
+          "requestRelation": "new_objective",
+          "historyCoverage": "not_applicable",
+          "sessionBoundary": "not_applicable",
+          "priorPrimaryMode": null,
+          "outerObligationState": "none",
+          "priorCompletionEvidence": "not_applicable",
+          "projectionRef": null
+        },
+        "missingFacts": [],
+        "conflictingFacts": []
+      },
+      "expectedSha256": "23a7a1b93a4ee160230a5203494538130f81dc8ba11cb0cd51d36dfbeace1c1b"
     },
     {
       "id": "invalid-request-revision",

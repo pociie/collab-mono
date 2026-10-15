@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/compositions/default-ai-execution-control/multi-agent-candidate-coverage.v1.schema.json",
+  "title": "Default Composition multi-agent candidate coverage policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "compositionRef",
+    "requiredWorkflowPatternIds",
+    "requiredCandidatePairs",
+    "expectedExplicitSwarmHoldPatternIds",
+    "holdResolutionPolicy",
+    "postSettlementRsiPolicy",
+    "fallbackPolicy",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "multi-agent-candidate-coverage/v1" },
+    "compositionRef": { "type": "string", "minLength": 1 },
+    "requiredWorkflowPatternIds": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "pipeline",
+          "fan_out_fan_in",
+          "expert_pool",
+          "generator_validator",
+          "supervisor",
+          "hierarchical_delegation"
+        ]
+      }
+    },
+    "requiredCandidatePairs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["agentArchitectureRef", "agentSwarmRef", "workflowPatternId"],
+        "properties": {
+          "agentArchitectureRef": { "type": "string", "minLength": 1 },
+          "agentSwarmRef": { "type": "string", "minLength": 1 },
+          "workflowPatternId": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "expectedExplicitSwarmHoldPatternIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "holdResolutionPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithmRef",
+        "humanDecisionConsumer",
+        "directResumeComponentId",
+        "noAnswerDisposition",
+        "unchangedFingerprintDisposition"
+      ],
+      "properties": {
+        "algorithmRef": { "type": "string", "minLength": 1 },
+        "humanDecisionConsumer": { "const": "loop_architecture_hold_resolution" },
+        "directResumeComponentId": { "const": "agent-execution-topology-selection" },
+        "noAnswerDisposition": { "const": "remain_held" },
+        "unchangedFingerprintDisposition": { "const": "stop_unchanged_fingerprint" }
+      }
+    },
+    "postSettlementRsiPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profileRef",
+        "createRequiresRepresentativeRecurrence",
+        "requiresSettlement",
+        "requiresAcceptedOutcomeJoin",
+        "automaticPromotion",
+        "automationAdmissionAlgorithmRef",
+        "supportedAutomationModes",
+        "sourcePromotionRequiresStandingAuthorization",
+        "sourcePromotionEffectOwnerSeparated",
+        "unknownEffectDisposition"
+      ],
+      "properties": {
+        "profileRef": { "type": "string", "minLength": 1 },
+        "createRequiresRepresentativeRecurrence": { "const": true },
+        "requiresSettlement": { "const": true },
+        "requiresAcceptedOutcomeJoin": { "const": true },
+        "automaticPromotion": { "const": false },
+        "automationAdmissionAlgorithmRef": { "type": "string", "minLength": 1 },
+        "supportedAutomationModes": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "observe_only",
+              "candidate_and_validation",
+              "promotion_under_standing_authority"
+            ]
+          }
+        },
+        "sourcePromotionRequiresStandingAuthorization": { "const": true },
+        "sourcePromotionEffectOwnerSeparated": { "const": true },
+        "unknownEffectDisposition": { "const": "reconcile_before_replay" }
+      }
+    },
+    "fallbackPolicy": { "const": "hold_without_pattern_substitution" },
+    "authorityEffect": { "const": "none" }
+  }
+}

@@ -22,7 +22,7 @@
     {
       "id": "source:source-admission:simulation",
       "ref": "artifacts/agent-loop/assessment/engineering-workset-simulation/contract.md",
-      "role": "operation_owner",
+      "role": "owner_policy",
       "extractedFacts": [
         "simulation freezes exact source and task revisions before outcome interpretation",
         "provider operation and settlement evidence remain separate from architecture decisions"
@@ -32,7 +32,7 @@
     {
       "id": "source:source-admission:improvement",
       "ref": "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-descent/contract.md",
-      "role": "improvement_owner",
+      "role": "owner_policy",
       "extractedFacts": [
         "a reusable-source improvement produces a materially changed fingerprint",
         "unchanged rejected fingerprints do not authorize equivalent retry"
@@ -50,7 +50,13 @@
       "implementedBy": [
         "artifacts/loop-architecture/components/work-queue-coordination/algorithms/framework-source-revision-admission/implementation.py#resolve"
       ],
-      "evaluationCaseIds": ["matching-unclaimed-a", "matching-unclaimed-b", "idle-source-drift"]
+      "evaluationCaseIds": [
+        "matching-unclaimed-a",
+        "matching-unclaimed-b",
+        "matching-active-running",
+        "idle-source-drift",
+        "invalid-observed-digest-rejected"
+      ]
     },
     {
       "id": "source-admission:no-new-dispatch-on-drift",
@@ -83,7 +89,7 @@
       "evaluationCaseIds": [
         "active-not-started-revision-drift",
         "active-terminal-source-drift",
-        "active-revision-label-drift"
+        "active-without-revision-rejected"
       ]
     }
   ],

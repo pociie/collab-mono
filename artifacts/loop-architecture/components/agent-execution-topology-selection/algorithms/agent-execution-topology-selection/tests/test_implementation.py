@@ -15,12 +15,22 @@ assert SPEC and SPEC.loader
 SPEC.loader.exec_module(MODULE)
 
 
-def architecture(ref="architecture", roles=None, cost=2, *, author_roles=None, validator_roles=None, coverage_basis=None):
+def architecture(
+    ref="architecture",
+    roles=None,
+    cost=2,
+    *,
+    primary_pattern="pipeline",
+    nested_patterns=None,
+    author_roles=None,
+    validator_roles=None,
+    coverage_basis=None,
+):
     value = {
         "artifactRef": ref,
         "architectureId": f"id:{ref}",
-        "primaryPattern": "pipeline",
-        "nestedPatterns": ["generator_validator"],
+        "primaryPattern": primary_pattern,
+        "nestedPatterns": nested_patterns or ["generator_validator"],
         "responsibilityClasses": roles or ["builder", "validator"],
         "requiredSignals": ["ordered_dependency"],
         "disqualifiers": ["unbounded_revision"],
@@ -59,6 +69,24 @@ def swarm(ref="swarm", architecture_ref="architecture", roles=None, cost=1):
     }
 
 
+def agentic_decision(value):
+    return {
+        "kind": "agentic-architecture-decision/v1",
+        "routeRevision": value["requestRevision"],
+        "workPatternContextDecisionSha256": "d" * 64,
+        "status": "selected",
+        "selectedPatternId": value["workflowPatternId"],
+        "selectedCoordinationPolicyRef": value["coordinationPolicyRef"],
+        "selectedEvidenceBasis": "observed_signals",
+        "selectedQualificationBindingDigest": None,
+        "eligiblePatternIds": [value["workflowPatternId"]],
+        "rejectedPatterns": [],
+        "decisionReasonCodes": ["unique_minimum_structural_cost"],
+        "tieBreak": "structural_cost_then_require_context",
+        "authorityEffect": "none",
+    }
+
+
 def payload():
     value = {
         "requestRevision": "r1",
@@ -89,6 +117,7 @@ def payload():
         "architectureCandidates": [architecture()],
         "swarmCandidates": [swarm()],
     }
+    value["agenticArchitectureDecision"] = agentic_decision(value)
     value["operationQualification"] = qualification(value)
     return value
 
@@ -129,6 +158,8 @@ class TopologySelectionTests(unittest.TestCase):
         self.assertEqual(result["status"], "selected")
         self.assertEqual(result["selectedAgentArchitectureRef"], "architecture")
         self.assertEqual(result["selectedAgentSwarmRef"], "swarm")
+        self.assertEqual(result["selectedAgentArchitecturePatternMatch"], "primary")
+        self.assertEqual(result["selectedAgentSwarmBindingPatternId"], "pipeline")
         self.assertEqual(result["selectedAgreementPolicySha256"], "a" * 64)
         self.assertEqual(result["targetScope"], "effective_primary")
         self.assertRegex(result["topologyRequirementDecisionSha256"], r"^[a-f0-9]{64}$")
@@ -148,6 +179,32 @@ class TopologySelectionTests(unittest.TestCase):
         result = MODULE.resolve(candidate)
         self.assertEqual(result["selectedAgentArchitectureRef"], "cheaper")
         self.assertEqual(result["selectedAgentSwarmRef"], "cheap-swarm")
+
+    def test_equal_cost_pairs_hold_instead_of_selecting_by_artifact_ref(self):
+        candidate = payload()
+        candidate["architectureCandidates"].append(architecture("architecture-b"))
+        candidate["swarmCandidates"].append(swarm("swarm-b", "architecture-b"))
+        candidate["operationQualification"] = qualification(candidate)
+        result = MODULE.resolve(candidate)
+        self.assertEqual(result["status"], "hold")
+        self.assertIsNone(result["selectedAgentArchitectureRef"])
+        self.assertEqual(result["minimumCostEligiblePairCount"], 2)
+        self.assertEqual(
+            result["selectionReasonCodes"], ["ambiguous_minimum_structural_cost"]
+        )
+
+    def test_nested_pattern_match_and_swarm_binding_are_explicit(self):
+        candidate = payload()
+        candidate["workflowPatternId"] = "generator_validator"
+        candidate["coordinationPolicyRef"] = "coordination:generator-validator"
+        candidate["agenticArchitectureDecision"] = agentic_decision(candidate)
+        candidate["operationQualification"] = qualification(candidate)
+        result = MODULE.resolve(candidate)
+        self.assertEqual(result["status"], "selected")
+        self.assertEqual(result["selectedAgentArchitecturePatternMatch"], "nested")
+        self.assertEqual(
+            result["selectedAgentSwarmBindingPatternId"], "generator_validator"
+        )
 
     def test_holds_when_responsibility_is_uncovered(self):
         candidate = payload()
@@ -249,6 +306,12 @@ class TopologySelectionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "does not match"):
             MODULE.resolve(candidate)
 
+    def test_rejects_agentic_architecture_decision_mismatch(self):
+        candidate = payload()
+        candidate["agenticArchitectureDecision"]["selectedPatternId"] = "expert_pool"
+        with self.assertRaisesRegex(ValueError, "does not match Pattern and policy"):
+            MODULE.resolve(candidate)
+
     def test_selects_architecture_without_requiring_a_swarm(self):
         candidate = payload()
         candidate["topologyRequirement"] = "architecture_only"
@@ -262,6 +325,8 @@ class TopologySelectionTests(unittest.TestCase):
         self.assertEqual(result["status"], "selected")
         self.assertEqual(result["selectedAgentArchitectureRef"], "architecture")
         self.assertIsNone(result["selectedAgentSwarmRef"])
+        self.assertEqual(result["selectedAgentArchitecturePatternMatch"], "primary")
+        self.assertIsNone(result["selectedAgentSwarmBindingPatternId"])
         self.assertIsNone(result["selectedAgreementPolicySha256"])
 
     def test_rejects_static_topology_when_runtime_adapter_is_not_qualified(self):

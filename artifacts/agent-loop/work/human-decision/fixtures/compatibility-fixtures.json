@@ -100,6 +100,57 @@
       "preservesOriginalOwner": true,
       "activationPerformed": false,
       "authorityEffect": "none"
+    },
+    {
+      "id": "hitl-compat:loop-architecture-hold-terminal-decision",
+      "consumer": "loop_architecture_hold_resolution",
+      "caseKind": "terminal_decision",
+      "sourceOwnerRef": "owner:loop-architecture-adaptation",
+      "sourceState": "hold_waiting_human",
+      "decisionPurpose": "review",
+      "normalizedResult": "reviewed",
+      "resumeDisposition": "pending_owner_re_evaluation",
+      "directResumeOwnerRef": "owner:loop-architecture-adaptation",
+      "preservedBindings": [
+        "source_decision_digest",
+        "gap_fingerprint",
+        "hold_resolution_route",
+        "request_revision",
+        "user_support_delivery_digest",
+        "human_agent_consumer_binding",
+        "request_semantic_alignment_digest",
+        "response_semantic_alignment_digest",
+        "earliest_resume_component",
+        "post_outcome_join_status"
+      ],
+      "preservesOriginalOwner": true,
+      "activationPerformed": false,
+      "authorityEffect": "none"
+    },
+    {
+      "id": "hitl-compat:loop-architecture-hold-no-answer",
+      "consumer": "loop_architecture_hold_resolution",
+      "caseKind": "no_answer",
+      "sourceOwnerRef": "owner:loop-architecture-adaptation",
+      "sourceState": "timed_out",
+      "decisionPurpose": "review",
+      "normalizedResult": null,
+      "resumeDisposition": "held",
+      "directResumeOwnerRef": "owner:loop-architecture-adaptation",
+      "preservedBindings": [
+        "source_decision_digest",
+        "gap_fingerprint",
+        "hold_resolution_route",
+        "request_revision",
+        "user_support_delivery_digest",
+        "human_agent_consumer_binding",
+        "request_semantic_alignment_digest",
+        "earliest_resume_component",
+        "post_outcome_join_status"
+      ],
+      "preservesOriginalOwner": true,
+      "activationPerformed": false,
+      "authorityEffect": "none"
     }
   ]
 }

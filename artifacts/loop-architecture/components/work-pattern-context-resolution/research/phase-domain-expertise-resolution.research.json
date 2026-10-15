@@ -1,0 +1,94 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/work-pattern-context-resolution/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Trace plan-bound domain-question and expert-contribution coverage to local work-pattern, prompt-quality, and multi-agent ownership guidance.",
+  "sources": [
+    {
+      "id": "source:domain-work-rubric",
+      "ref": "artifacts/loop-architecture/components/work-pattern-context-resolution/rubrics/domain-work-pattern/rubric.json",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "domain purpose questions evidence and abstraction must be explicit",
+        "contribution dependency ownership validation agreement and recovery are non-compensatory work-shape facts"
+      ],
+      "limitations": ["the rubric does not assign runtime members or prove operation"]
+    },
+    {
+      "id": "source:prompt-quality",
+      "ref": "artifacts/knowledge/ai/prompt-design-and-quality-engineering.md",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "reusable instructions state outcomes evidence constraints non-goals evaluation retry and stop boundaries",
+        "methods and decomposition are activated only for evidenced failure classes"
+      ],
+      "limitations": ["prompt quality cannot create expertise capability or authority"]
+    },
+    {
+      "id": "source:agent-role-orchestration",
+      "ref": "artifacts/knowledge/operations/agent-role-persona-and-dynamic-composition.md",
+      "role": "implementation_method",
+      "extractedFacts": [
+        "specialists should have narrow concrete jobs with different instructions tools or policy when the contract materially changes",
+        "manager-style workflows preserve one synthesis owner while specialists perform bounded work"
+      ],
+      "limitations": [
+        "provider guidance does not prove domain expertise or local evidence freshness"
+      ]
+    },
+    {
+      "id": "source:topology-requirement",
+      "ref": "artifacts/loop-architecture/components/execution-topology-requirement/README.md",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "domain projections are context rather than Agent-count evidence",
+        "material contribution role separation independent validation and dynamic membership are distinct topology signals"
+      ],
+      "limitations": ["topology requirement does not own domain-question coverage"]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "phase-expertise:question-coverage",
+      "statement": "Every admitted phase concern must bind consumer decisions competency questions current evidence and abstraction levels and every question must be covered by a material contribution and expert role.",
+      "sourceIds": ["source:domain-work-rubric", "source:topology-requirement"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/implementation.py"
+      ],
+      "evaluationCaseIds": ["loop-ready", "uncovered-question-hold", "invalid-payload"]
+    },
+    {
+      "id": "phase-expertise:expert-evidence",
+      "statement": "An expert responsibility must bind questions capability evidence output contracts and non-responsibilities so a role title alone cannot satisfy coverage.",
+      "sourceIds": ["source:prompt-quality", "source:agent-role-orchestration"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/implementation.py"
+      ],
+      "evaluationCaseIds": ["orchestration-ready", "expert-title-only-hold"]
+    },
+    {
+      "id": "phase-expertise:contribution-output",
+      "statement": "Every contribution must have one expert owner expected artifact kinds dependencies and any required independent validator while orchestration additionally requires multiple contributions and aggregation.",
+      "sourceIds": ["source:domain-work-rubric", "source:agent-role-orchestration"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/implementation.py"
+      ],
+      "evaluationCaseIds": ["orchestration-ready", "orchestration-single-contribution-hold"]
+    },
+    {
+      "id": "phase-expertise:non-authority",
+      "statement": "The expertise projection is report-only context and cannot assign a runtime member activate a worker accept an artifact or grant effect or settlement authority.",
+      "sourceIds": ["source:topology-requirement"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/implementation.py"
+      ],
+      "evaluationCaseIds": ["loop-ready"]
+    }
+  ],
+  "unresolvedQuestions": [],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

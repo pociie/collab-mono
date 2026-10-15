@@ -11,17 +11,22 @@
     "topologyRequirement",
     "routeDecisionSha256",
     "topologyRequirementDecisionSha256",
+    "agenticArchitectureDecisionSha256",
     "workflowPatternId",
     "coordinationPolicyRef",
     "status",
     "selectedAgentArchitectureRef",
     "selectedAgentSwarmRef",
+    "selectedAgentArchitecturePatternMatch",
+    "selectedAgentSwarmBindingPatternId",
     "selectedAgreementPolicySha256",
     "operationQualificationSha256",
     "operationAdapterRef",
     "operationAdapterSha256",
     "selectedOperationQualificationEvidenceRefs",
     "requiredResponsibilityClasses",
+    "minimumCostEligiblePairCount",
+    "selectionReasonCodes",
     "rejectedPairs",
     "authorityEffect"
   ],
@@ -41,11 +46,20 @@
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
     },
+    "agenticArchitectureDecisionSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
     "workflowPatternId": { "type": "string", "minLength": 1 },
     "coordinationPolicyRef": { "type": "string", "minLength": 1 },
     "status": { "enum": ["selected", "hold"] },
     "selectedAgentArchitectureRef": { "type": ["string", "null"] },
     "selectedAgentSwarmRef": { "type": ["string", "null"] },
+    "selectedAgentArchitecturePatternMatch": {
+      "type": ["string", "null"],
+      "enum": ["primary", "nested", null]
+    },
+    "selectedAgentSwarmBindingPatternId": { "type": ["string", "null"] },
     "selectedAgreementPolicySha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
     "operationQualificationSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
     "operationAdapterRef": { "type": "string", "minLength": 1 },
@@ -60,6 +74,19 @@
       "minItems": 1,
       "uniqueItems": true,
       "items": { "type": "string", "minLength": 1 }
+    },
+    "minimumCostEligiblePairCount": { "type": "integer", "minimum": 0 },
+    "selectionReasonCodes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "unique_minimum_structural_cost",
+          "ambiguous_minimum_structural_cost",
+          "no_eligible_topology"
+        ]
+      }
     },
     "rejectedPairs": {
       "type": "array",

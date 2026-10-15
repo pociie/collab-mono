@@ -10,14 +10,20 @@
     "selected-workflow-pattern",
     "selected-coordination-policy",
     "topology-selection-decision",
-    "swarm-agreement-snapshot"
+    "swarm-agreement-snapshot",
+    "human-communication-projection-request",
+    "plan-admission-decision",
+    "phase-domain-expertise-decision",
+    "swarm-operation-snapshot"
   ],
   "requiredOutputPortIds": [
     "coordination-plan",
     "coordination-result",
     "role-context-projection",
+    "human-communication-projection",
     "swarm-agreement-decision",
-    "runtime-evidence"
+    "runtime-evidence",
+    "swarm-operation-decision"
   ],
   "requiredArtifactPortIds": [
     "coordination-policy",
@@ -27,13 +33,17 @@
     "coordination-closure-algorithm",
     "swarm-agreement-algorithm",
     "role-context-projection-algorithm",
+    "human-communication-projection-algorithm",
+    "swarm-operation-evidence-algorithm",
     "coordination-trace-validator"
   ],
   "localAlgorithmRefs": [
     "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-plan-resolution/algorithm.json",
     "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/algorithm.json",
     "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-agreement-resolution/algorithm.json",
-    "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/algorithm.json"
+    "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/role-context-projection/algorithm.json",
+    "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/algorithm.json",
+    "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/algorithm.json"
   ],
   "requiredAlgorithmChecks": [
     "exact_expected_output",
@@ -54,9 +64,20 @@
     "each supported Workflow pattern resolves to a finite provider-neutral communication agreement closure and settlement plan",
     "agreement resolution preserves rejection objection abstention veto pending evidence gap dissent and finite-round timeout as separate attributable dispositions",
     "each active role receives an exact digest-bound least-context projection and finite operation turn plan",
+    "each material inter-agent instruction correction or handoff has a human-readable narrative projection with explicit situation intent constraints evidence next action and reply or completion condition",
+    "machine lifecycle state and human-readable Markdown HTML or plain-text views derive from one normalized communication record",
+    "delivery receiver acknowledgement semantic alignment application verification acceptance ownership transfer and settlement remain distinct observations",
+    "observer roles may report exact evidence-bound mismatches but cannot speak for the sender receiver validator owner or acceptance authority",
+    "session UI display metadata observation and requested control intent are projected separately and terminal text cannot prove UI control",
+    "provider-neutral UI control intents remain unresolved until Tool Capability Resolution selects a Workspace Agent Operations adapter or records an unsupported fallback",
+    "provider commands session handles transport identifiers and control-plane status are adapter-private and never required by the common communication contract",
     "Author Validator Aggregator and Coordinator meaning comes from exact Architecture and Swarm fields rather than responsibility wording or role order",
     "independent Validator turns occur after author contribution and any required aggregation replay",
     "every required Subject role acknowledges the exact selected topology role-context projection and admitted quality-obligation amendment before its contribution can enter agreement or closure",
+    "orchestration completion requires an actual Agent Swarm operation receipt rather than Architecture or Swarm selection evidence",
+    "every planned contribution binds one acknowledged runtime owner content artifact delivery receipt independent validation where required and artifact-ledger row",
+    "every non-aggregator contribution has an acknowledged content-bound handoff to the aggregator",
+    "stale plan or phase packets unresolved dissent incomplete aggregation and unsettled members are non-compensatory holds",
     "Controller observation diagnosis or amendment packets remain outside Subject contribution agreement and operation evidence",
     "a later return edge to an earlier aggregation owner adds at most one terminal aggregation replay turn",
     "delivery requires explicit acknowledgement before it contributes to closure",
@@ -67,6 +88,9 @@
     "define Agent Architecture roles or Agent Swarm members",
     "invent an agreement threshold participant or minority disposition not declared by the selected Agent Swarm Workflow-pattern binding",
     "treat agreement as semantic truth, acceptance, or effect authority",
+    "infer receiver understanding from delivery or a bare acknowledgement flag",
+    "let an observer author receiver acknowledgement semantic alignment acceptance ownership transfer or settlement",
+    "require an Orca OpenAI or other provider-specific orchestration command or runtime handle in the common communication contract",
     "perform provider transport, runtime assignment, or settlement effects"
   ],
   "failureDisposition": "hold",

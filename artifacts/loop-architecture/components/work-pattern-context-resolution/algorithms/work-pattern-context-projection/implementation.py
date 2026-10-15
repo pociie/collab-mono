@@ -31,7 +31,7 @@ ANCHORS = {
     "supported",
     "independently_verified",
 }
-CRITERION_STAGE = {
+CORE_CRITERION_STAGE = {
     "domain.purpose_and_boundary": "semantic_facts",
     "domain.business_outcome_and_invariants": "semantic_facts",
     "domain.collaborators_language_and_evidence": "semantic_facts",
@@ -39,12 +39,40 @@ CRITERION_STAGE = {
     "work.validation_agreement_and_recovery": "pre_topology_requirement",
     "reuse.existing_structure_coverage": "pre_topology_requirement",
 }
+KNOWLEDGE_CRITERION_STAGE = {
+    "knowledge.question_and_abstraction_coverage": "semantic_facts",
+    "knowledge.discovery_path_and_query_revision": "pre_topology_requirement",
+    "expression.consumer_fidelity_and_format_roles": "pre_subject_binding",
+    "projection.domain_concern_and_contribution_separation": "pre_topology_requirement",
+}
+CRITERION_STAGE = {**CORE_CRITERION_STAGE, **KNOWLEDGE_CRITERION_STAGE}
 MANDATORY_CRITERIA = {
     "domain.purpose_and_boundary",
     "work.contribution_dependency_and_ownership",
     "work.validation_agreement_and_recovery",
     "reuse.existing_structure_coverage",
+    "knowledge.question_and_abstraction_coverage",
+    "knowledge.discovery_path_and_query_revision",
+    "projection.domain_concern_and_contribution_separation",
 }
+QUERY_CLASSES = {
+    "lookup", "relationship", "comparison", "causal", "diagnostic", "exploratory",
+    "synthesis", "global",
+}
+DISCOVERY_PASSES = {
+    "direct_identifier", "lexical", "semantic", "relational", "hierarchical",
+    "contrastive", "multimodal",
+}
+REPRESENTATION_ROLES = {
+    "structured_contract", "narrative_explanation", "interactive_explanation",
+    "visual_explanation",
+}
+MEDIA_TYPES = {"application/json", "text/markdown", "text/html"}
+EXPLANATION_CRITERIA = {
+    "evidence_or_reasons", "audience_meaning", "observable_process_fidelity",
+    "knowledge_limits", "contrastive_context",
+}
+SEMANTIC_HTML_PROFILE = "profile:semantic-html-report/v1"
 
 
 def _digest(value):
@@ -62,16 +90,124 @@ def _strings(value, name, *, non_empty=False):
     return sorted(value)
 
 
-def _exact_object(value, name, required):
+def _exact_object(value, name, required, optional=()):
     if not isinstance(value, dict):
         raise ValueError(f"{name} must be an object")
     missing = sorted(set(required) - set(value))
-    extra = sorted(set(value) - set(required))
+    extra = sorted(set(value) - set(required) - set(optional))
     if missing:
         raise ValueError(f"{name} missing required keys: {','.join(missing)}")
     if extra:
         raise ValueError(f"{name} has unknown keys: {','.join(extra)}")
     return value
+
+
+def _optional_ref(value, name):
+    if value is not None and (not isinstance(value, str) or not value):
+        raise ValueError(f"{name} must be null or a non-empty string")
+    return value
+
+
+def _normalize_knowledge_context(value):
+    if value is None:
+        return None
+    value = _exact_object(
+        value,
+        "assessment.knowledgeWorkContext",
+        {
+            "disposition", "decisionRefs", "competencyQuestionRefs", "queryClasses",
+            "abstractionLevelRefs", "discoveryPasses", "queryRevisionRef",
+            "coverageLedgerRef", "evidenceModalityRefs", "expressionRequirements",
+            "domainProjectionRefs", "materialContributionRefs",
+        },
+    )
+    if value["disposition"] not in {"not_applicable", "required", "require_context"}:
+        raise ValueError("knowledgeWorkContext disposition is unsupported")
+    query_classes = _strings(value["queryClasses"], "knowledgeWorkContext.queryClasses")
+    if not set(query_classes).issubset(QUERY_CLASSES):
+        raise ValueError("knowledgeWorkContext queryClasses is unsupported")
+    discovery_passes = _strings(
+        value["discoveryPasses"], "knowledgeWorkContext.discoveryPasses"
+    )
+    if not set(discovery_passes).issubset(DISCOVERY_PASSES):
+        raise ValueError("knowledgeWorkContext discoveryPasses is unsupported")
+    expression = _exact_object(
+        value["expressionRequirements"],
+        "assessment.knowledgeWorkContext.expressionRequirements",
+        {
+            "consumerRefs", "semanticUnitRefs", "representationRoles", "mediaTypes",
+            "explanationCriteria", "lossPolicy", "provenanceRequired",
+        },
+        {"structureProfileRefs", "contextSynthesisRefs"},
+    )
+    representation_roles = _strings(
+        expression["representationRoles"], "expressionRequirements.representationRoles"
+    )
+    if not set(representation_roles).issubset(REPRESENTATION_ROLES):
+        raise ValueError("expressionRequirements representationRoles is unsupported")
+    media_types = _strings(expression["mediaTypes"], "expressionRequirements.mediaTypes")
+    if not set(media_types).issubset(MEDIA_TYPES):
+        raise ValueError("expressionRequirements mediaTypes is unsupported")
+    explanation_criteria = _strings(
+        expression["explanationCriteria"], "expressionRequirements.explanationCriteria"
+    )
+    if not set(explanation_criteria).issubset(EXPLANATION_CRITERIA):
+        raise ValueError("expressionRequirements explanationCriteria is unsupported")
+    if expression["lossPolicy"] not in {"no_silent_loss", "lossy_with_explicit_omissions"}:
+        raise ValueError("expressionRequirements lossPolicy is unsupported")
+    if not isinstance(expression["provenanceRequired"], bool):
+        raise ValueError("expressionRequirements provenanceRequired must be boolean")
+    normalized_expression = {
+        "consumerRefs": _strings(
+            expression["consumerRefs"], "expressionRequirements.consumerRefs"
+        ),
+        "semanticUnitRefs": _strings(
+            expression["semanticUnitRefs"], "expressionRequirements.semanticUnitRefs"
+        ),
+        "representationRoles": representation_roles,
+        "mediaTypes": media_types,
+        "explanationCriteria": explanation_criteria,
+        "lossPolicy": expression["lossPolicy"],
+        "provenanceRequired": expression["provenanceRequired"],
+    }
+    if "structureProfileRefs" in expression:
+        normalized_expression["structureProfileRefs"] = _strings(
+            expression["structureProfileRefs"],
+            "expressionRequirements.structureProfileRefs",
+        )
+    if "contextSynthesisRefs" in expression:
+        normalized_expression["contextSynthesisRefs"] = _strings(
+            expression["contextSynthesisRefs"],
+            "expressionRequirements.contextSynthesisRefs",
+        )
+    return {
+        "disposition": value["disposition"],
+        "decisionRefs": _strings(value["decisionRefs"], "knowledgeWorkContext.decisionRefs"),
+        "competencyQuestionRefs": _strings(
+            value["competencyQuestionRefs"], "knowledgeWorkContext.competencyQuestionRefs"
+        ),
+        "queryClasses": query_classes,
+        "abstractionLevelRefs": _strings(
+            value["abstractionLevelRefs"], "knowledgeWorkContext.abstractionLevelRefs"
+        ),
+        "discoveryPasses": discovery_passes,
+        "queryRevisionRef": _optional_ref(
+            value["queryRevisionRef"], "knowledgeWorkContext.queryRevisionRef"
+        ),
+        "coverageLedgerRef": _optional_ref(
+            value["coverageLedgerRef"], "knowledgeWorkContext.coverageLedgerRef"
+        ),
+        "evidenceModalityRefs": _strings(
+            value["evidenceModalityRefs"], "knowledgeWorkContext.evidenceModalityRefs"
+        ),
+        "expressionRequirements": normalized_expression,
+        "domainProjectionRefs": _strings(
+            value["domainProjectionRefs"], "knowledgeWorkContext.domainProjectionRefs"
+        ),
+        "materialContributionRefs": _strings(
+            value["materialContributionRefs"], "knowledgeWorkContext.materialContributionRefs"
+        ),
+    }
 
 
 def resolve(payload):
@@ -111,6 +247,7 @@ def resolve(payload):
             "conflicts",
             "authorityEffect",
         },
+        {"knowledgeWorkContext"},
     )
     if assessment["kind"] != "workset-domain-work-pattern-assessment/v1":
         raise ValueError("assessment kind is unsupported")
@@ -140,6 +277,14 @@ def resolve(payload):
     }:
         raise ValueError("assessment applicationStage is unsupported")
 
+    normalized_knowledge = _normalize_knowledge_context(assessment.get("knowledgeWorkContext"))
+    knowledge_required = bool(
+        normalized_knowledge and normalized_knowledge["disposition"] == "required"
+    )
+    expected_criteria = set(CORE_CRITERION_STAGE)
+    if knowledge_required:
+        expected_criteria.update(KNOWLEDGE_CRITERION_STAGE)
+
     criterion_assessments = []
     seen_criteria = set()
     for item in assessment["criterionAssessments"]:
@@ -149,7 +294,7 @@ def resolve(payload):
             {"criterionId", "applicationStage", "anchor", "evidenceRefs", "unknowns"},
         )
         criterion_id = item["criterionId"]
-        if criterion_id not in CRITERION_STAGE or criterion_id in seen_criteria:
+        if criterion_id not in expected_criteria or criterion_id in seen_criteria:
             raise ValueError("assessment criterion coverage is unsupported")
         seen_criteria.add(criterion_id)
         if item["applicationStage"] != CRITERION_STAGE[criterion_id]:
@@ -173,7 +318,7 @@ def resolve(payload):
                 "unknowns": unknowns_for_criterion,
             }
         )
-    if seen_criteria != set(CRITERION_STAGE):
+    if seen_criteria != expected_criteria:
         raise ValueError("assessment criterion set is incomplete")
     criterion_assessments.sort(key=lambda item: item["criterionId"])
 
@@ -272,25 +417,74 @@ def resolve(payload):
         blockers.append("rubric_assessment_requires_context")
     if coverage["disposition"] == "require_context":
         blockers.append("pattern_coverage_requires_context")
+    if normalized_knowledge and normalized_knowledge["disposition"] == "require_context":
+        blockers.append("knowledge_work_context_requires_context")
+    if knowledge_required:
+        expression = normalized_knowledge["expressionRequirements"]
+        required_groups = (
+            normalized_knowledge["decisionRefs"] or normalized_knowledge["competencyQuestionRefs"],
+            normalized_knowledge["queryClasses"],
+            normalized_knowledge["abstractionLevelRefs"],
+            normalized_knowledge["discoveryPasses"],
+            normalized_knowledge["evidenceModalityRefs"],
+            normalized_knowledge["domainProjectionRefs"],
+            normalized_knowledge["materialContributionRefs"],
+            expression["consumerRefs"],
+            expression["semanticUnitRefs"],
+            expression["representationRoles"],
+            expression["mediaTypes"],
+            expression["explanationCriteria"],
+        )
+        if (
+            not all(required_groups)
+            or not normalized_knowledge["queryRevisionRef"]
+            or not normalized_knowledge["coverageLedgerRef"]
+            or not expression["provenanceRequired"]
+        ):
+            blockers.append("knowledge_work_context_incomplete")
+        if not set(normalized_knowledge["discoveryPasses"]) & {
+            "semantic", "relational", "hierarchical", "contrastive", "multimodal"
+        }:
+            blockers.append("knowledge_discovery_too_narrow")
+        if (
+            "text/html" in expression["mediaTypes"]
+            and SEMANTIC_HTML_PROFILE not in expression.get("structureProfileRefs", [])
+        ):
+            blockers.append("html_structure_profile_missing")
+        if (
+            "text/html" in expression["mediaTypes"]
+            and not expression.get("contextSynthesisRefs")
+        ):
+            blockers.append("html_context_synthesis_missing")
     mandatory_unresolved = sorted(
         item["criterionId"]
         for item in criterion_assessments
         if item["criterionId"] in MANDATORY_CRITERIA
-        and item["anchor"] in {"unavailable", "conflicting", "fails_mandatory"}
+        and (
+            item["anchor"] in {"unavailable", "conflicting", "fails_mandatory"}
+            or (
+                knowledge_required
+                and item["criterionId"] in KNOWLEDGE_CRITERION_STAGE
+                and item["anchor"] == "not_applicable"
+            )
+        )
     )
     if mandatory_unresolved:
         blockers.append("mandatory_rubric_criterion_unresolved")
 
+    counted_stages = {"semantic_facts", "pre_topology_requirement"}
+    if knowledge_required:
+        counted_stages.add("pre_subject_binding")
     stage_counts = {
         stage: sum(
             1 for item in criterion_assessments if item["applicationStage"] == stage
         )
-        for stage in {"semantic_facts", "pre_topology_requirement"}
+        for stage in counted_stages
     }
     rubric_summary = {
         "status": "hold" if mandatory_unresolved else "open",
         "criterionCount": len(criterion_assessments),
-        "expectedCriterionCount": len(CRITERION_STAGE),
+        "expectedCriterionCount": len(expected_criteria),
         "stageCriterionCounts": stage_counts,
         "mandatoryUnresolvedCriterionIds": mandatory_unresolved,
     }
@@ -316,8 +510,10 @@ def resolve(payload):
         "conflicts": conflicts,
         "authorityEffect": "none",
     }
+    if normalized_knowledge is not None:
+        normalized_assessment["knowledgeWorkContext"] = normalized_knowledge
 
-    return {
+    result = {
         "kind": "work-pattern-context-decision/v1",
         "requestRevision": revision,
         "selectedMode": mode,
@@ -337,3 +533,6 @@ def resolve(payload):
         "blockers": sorted(set(blockers)),
         "authorityEffect": "none",
     }
+    if normalized_knowledge is not None:
+        result["knowledgeWorkContext"] = normalized_knowledge
+    return result

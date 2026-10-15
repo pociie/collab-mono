@@ -1,0 +1,101 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/agent-architecture-coordination/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Trace actual Swarm operation, artifact, communication, validation, aggregation, and settlement evidence to local coordination and official agent-evaluation guidance.",
+  "sources": [
+    {
+      "id": "source:coordination-closure",
+      "ref": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/coordination-closure/algorithm.json",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "coordination closure distinguishes topology binding plan delivery terminal packet agreement and settlement evidence",
+        "selected reusable topology and actual participant state are separate inputs"
+      ],
+      "limitations": [
+        "the existing closure does not bind plan questions contribution artifacts or an actual Swarm receipt"
+      ]
+    },
+    {
+      "id": "source:phase-expertise",
+      "ref": "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/algorithm.json",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "every phase question maps to material contribution expert output validation and aggregation contracts",
+        "role titles and domain counts are insufficient evidence"
+      ],
+      "limitations": ["expertise projection does not prove a runtime member operated"]
+    },
+    {
+      "id": "source:agent-role-orchestration",
+      "ref": "artifacts/knowledge/operations/agent-role-persona-and-dynamic-composition.md",
+      "role": "implementation_method",
+      "extractedFacts": [
+        "multi-agent ownership distinguishes handoff from manager-controlled specialist use",
+        "specialist contracts should be narrow and final-answer ownership explicit"
+      ],
+      "limitations": [
+        "provider orchestration APIs do not establish local plan acceptance or settlement"
+      ]
+    },
+    {
+      "id": "source:prompt-evaluation",
+      "ref": "artifacts/knowledge/ai/prompt-design-and-quality-engineering.md",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "workflow traces expose model calls tool calls guardrails and handoffs",
+        "trace grading can test whether handoffs and instruction boundaries occurred as intended"
+      ],
+      "limitations": ["a trace or grader does not itself accept artifacts or settle resources"]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "swarm-operation:actual-members",
+      "statement": "A selected Swarm must bind required expert validator and aggregator roles to distinct acknowledged runtime member subjects before actual operation can be claimed.",
+      "sourceIds": ["source:coordination-closure", "source:agent-role-orchestration"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/implementation.py"
+      ],
+      "evaluationCaseIds": [
+        "actual-operation-ready",
+        "selection-without-operation-hold",
+        "invalid-mode",
+        "invalid-payload"
+      ]
+    },
+    {
+      "id": "swarm-operation:artifact-ledger",
+      "statement": "Every planned contribution must produce one plan-bound content artifact and delivery receipt and non-aggregator artifacts must have acknowledged fan-in communication.",
+      "sourceIds": ["source:phase-expertise", "source:prompt-evaluation"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/implementation.py"
+      ],
+      "evaluationCaseIds": ["actual-operation-ready", "selection-without-operation-hold"]
+    },
+    {
+      "id": "swarm-operation:validation-aggregation",
+      "statement": "Independent validation dissent aggregation and member settlement are non-compensatory and must close before a Swarm operation receipt is ready.",
+      "sourceIds": ["source:coordination-closure", "source:prompt-evaluation"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/implementation.py"
+      ],
+      "evaluationCaseIds": ["actual-operation-ready", "selection-without-operation-hold"]
+    },
+    {
+      "id": "swarm-operation:non-authority",
+      "statement": "Operation verification is report-only and cannot activate a member deliver a message accept semantic truth aggregate effects or settle a resource.",
+      "sourceIds": ["source:coordination-closure"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/implementation.py"
+      ],
+      "evaluationCaseIds": ["actual-operation-ready"]
+    }
+  ],
+  "unresolvedQuestions": [],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

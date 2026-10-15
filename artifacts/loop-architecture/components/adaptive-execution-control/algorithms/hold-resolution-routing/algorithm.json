@@ -1,0 +1,91 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:hold-resolution-routing",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/adaptive-execution-control/component.json",
+  "purpose": "Classify one revision-bound coverage gap or explicit hold into the smallest eligible technical, external, HITL, task-local, native-owner reassessment, or post-settlement RSI route without releasing the hold.",
+  "researchRef": "artifacts/loop-architecture/components/adaptive-execution-control/research/hold-resolution-routing.research.json",
+  "requirementRefs": [
+    "adaptation:normalize-hold-gap",
+    "adaptation:resolve-hold-route",
+    "adaptation:qualify-hitl-boundary",
+    "adaptation:resume-native-owner",
+    "adaptation:emit-post-settlement-rsi-observation"
+  ],
+  "mechanismClass": "deterministic_rule_engine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/schemas/output.schema.json",
+  "invariants": [
+    "coverage gap is an observed fact hold is a revision-bound control state HITL is one resolution boundary and RSI is a post-settlement evaluation",
+    "safety authority local technical discovery and external evidence precede user clarification",
+    "only user-owned information unavailable from technical sources is eligible for HITL",
+    "an HITL request exposes source access limitations alternatives and verification refs without retaining prompt or answer bodies",
+    "silence decline deferral expiry withdrawal ambiguous or insufficient information remains held",
+    "a resolved Human Decision is decision evidence and can only request native-owner reassessment",
+    "an unchanged question or blocker fingerprint cannot be reissued without material evidence change",
+    "the earliest affected Component remains the direct reassessment target",
+    "task-local support does not become reusable promotion evidence",
+    "RSI observation is withheld until settlement and an explicit accepted-outcome disposition are available",
+    "a create candidate requires representative recurrence and every RSI observation disables automatic promotion",
+    "the algorithm performs no user contact source mutation successor activation acceptance promotion or runtime effect"
+  ],
+  "decisionSteps": [
+    "bind the exact source decision revision digest hold reason and stable gap fingerprint",
+    "validate privacy owner discoverability impact history Human Decision correlation resume target and outcome state",
+    "block safety or authority gaps before any optimization or user question",
+    "consume a current usable Human Decision only as native-owner reassessment evidence",
+    "stop a repeated unchanged question or blocker fingerprint",
+    "route locally or runtime discoverable facts to technical investigation and external facts to evidence wait",
+    "qualify user clarification or material decision only after technical and external routes are exhausted",
+    "retain task-local support without promotion or emit a post-settlement RSI observation when its joins are exact",
+    "return one report-only route while preserving the hold until the native owner re-evaluates"
+  ],
+  "failureStates": [
+    "the source decision is not an exact hold or has no evidence-bound fingerprint",
+    "owner or discoverability is unknown after bounded technical discovery",
+    "HITL lacks source access limitation alternative or verification references",
+    "a Human Decision digest is stale mismatched expired withdrawn or not semantically acknowledged",
+    "a usable Human Decision has no changed fact path or direct reevaluation target",
+    "settlement or accepted-outcome correlation is absent for an RSI claim",
+    "a create candidate lacks representative recurrence",
+    "private interaction content or identity is marked for retention"
+  ],
+  "stopConditions": [
+    "stop with a safety or authority block before asking the user",
+    "stop an unchanged question or blocker fingerprint with no retry",
+    "remain held for non-answers invalidated Human Decisions or unresolved ownership",
+    "emit at most one Human Decision request candidate for one fingerprint",
+    "emit only native-owner reassessment for a usable Human Decision",
+    "withhold RSI until settlement and outcome joins are exact"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/tests/test_implementation.py",
+      "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/evaluation/rubric.json"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 10
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "The decision classifies a resolution boundary and may project a Human Decision or Artifact RSI candidate. Native owners still perform investigation, interaction, reassessment, execution, validation, acceptance, settlement, recursive evaluation, and promotion under separate contracts.",
+  "runtimeStateStored": false
+}

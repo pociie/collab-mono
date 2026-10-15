@@ -224,7 +224,7 @@
         "path": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._/-]+\\.json$"
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._/-]+\\.(?:json|md|html)$"
         },
         "role": {
           "enum": [
@@ -244,13 +244,46 @@
           ]
         },
         "digest": { "$ref": "#/$defs/digest" },
+        "mediaType": {
+          "enum": ["application/json", "text/markdown", "text/html"]
+        },
+        "digestScope": {
+          "enum": ["canonical_json", "serialized_bytes"]
+        },
+        "representation": { "$ref": "#/$defs/representation" },
         "producerKind": { "enum": ["assignment", "workflow_activity"] },
         "producerRef": { "$ref": "#/$defs/ref" },
         "sensitivity": { "enum": ["sanitized_public_metadata", "runtime_private_reference"] },
         "retention": {
           "enum": ["ephemeral", "retain_with_checkpoint", "promotion_evidence"]
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "path": { "pattern": "\\.(?:md|html)$" } },
+            "required": ["path"]
+          },
+          "then": {
+            "required": ["mediaType", "digestScope", "representation"],
+            "properties": {
+              "role": { "const": "output" },
+              "digestScope": { "const": "serialized_bytes" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "path": { "pattern": "\\.html$" } },
+            "required": ["path"]
+          },
+          "then": {
+            "properties": {
+              "representation": { "required": ["contextRefs", "htmlStructure"] }
+            }
+          }
+        }
+      ]
     },
     "artifactPaths": {
       "type": "array",
@@ -259,7 +292,143 @@
       "items": {
         "type": "string",
         "minLength": 1,
-        "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._/-]+\\.json$"
+        "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._/-]+\\.(?:json|md|html)$"
+      }
+    },
+    "representation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "semanticArtifactId",
+        "representationRole",
+        "sourceArtifactPaths",
+        "semanticUnitRefs",
+        "omittedSemanticUnitRefs",
+        "consumerRefs",
+        "fidelity",
+        "explanationCriteria",
+        "authorityEffect"
+      ],
+      "properties": {
+        "semanticArtifactId": { "$ref": "#/$defs/id" },
+        "representationRole": {
+          "enum": [
+            "authored_explanation",
+            "derived_narrative",
+            "interactive_explanation",
+            "visual_explanation"
+          ]
+        },
+        "sourceArtifactPaths": { "$ref": "#/$defs/uniqueRefs" },
+        "semanticUnitRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "contextRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "omittedSemanticUnitRefs": { "$ref": "#/$defs/uniqueRefs" },
+        "consumerRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "fidelity": {
+          "enum": ["source_primary", "lossless_declared", "lossy_disclosed"]
+        },
+        "explanationCriteria": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "evidence_or_reasons",
+              "audience_meaning",
+              "observable_process_fidelity",
+              "knowledge_limits",
+              "contrastive_context"
+            ]
+          }
+        },
+        "htmlStructure": { "$ref": "#/$defs/htmlStructure" },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "htmlStructure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "language",
+        "documentTitle",
+        "bodyRegionOrder",
+        "headOrderPolicy",
+        "headingPolicy",
+        "elementPolicy",
+        "narrativePolicy",
+        "maxHeadingDepth",
+        "sections"
+      ],
+      "properties": {
+        "kind": { "const": "semantic-html-report/v1" },
+        "language": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+        },
+        "documentTitle": { "type": "string", "minLength": 1 },
+        "bodyRegionOrder": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "contains": { "const": "main" },
+          "minContains": 1,
+          "maxContains": 1,
+          "items": {
+            "enum": ["header", "navigation", "main", "complementary", "contentinfo"]
+          }
+        },
+        "headOrderPolicy": { "const": "metadata_title_styles" },
+        "headingPolicy": { "const": "single_h1_no_skipped_levels" },
+        "elementPolicy": { "const": "semantic-html-report-elements/v1" },
+        "narrativePolicy": { "const": "contextual_narrative_required" },
+        "maxHeadingDepth": { "type": "integer", "minimum": 2, "maximum": 6 },
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/htmlSection" }
+        }
+      }
+    },
+    "htmlSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sectionId",
+        "purpose",
+        "tag",
+        "parentSectionId",
+        "headingLevel",
+        "contentMode",
+        "semanticUnitRefs",
+        "contextRefs"
+      ],
+      "properties": {
+        "sectionId": { "$ref": "#/$defs/id" },
+        "purpose": {
+          "enum": [
+            "purpose_scope",
+            "summary",
+            "context",
+            "method",
+            "evidence",
+            "analysis",
+            "decision",
+            "limitations_unknowns",
+            "validation",
+            "provenance",
+            "next_actions"
+          ]
+        },
+        "tag": { "enum": ["section", "article"] },
+        "parentSectionId": {
+          "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }]
+        },
+        "headingLevel": { "type": "integer", "minimum": 2, "maximum": 6 },
+        "contentMode": { "enum": ["narrative", "structured_evidence", "mixed"] },
+        "semanticUnitRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "contextRefs": { "$ref": "#/$defs/nonEmptyRefs" }
       }
     },
     "worktreeTrace": {

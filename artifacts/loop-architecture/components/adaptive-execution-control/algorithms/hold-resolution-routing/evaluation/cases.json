@@ -1,0 +1,1363 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:adaptive-execution-control",
+  "algorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/algorithm.json",
+  "cases": [
+    {
+      "id": "local-technical-discovery-a",
+      "input": {
+        "kind": "hold-resolution-request/v1",
+        "requestRevision": "request-2",
+        "routeRevision": "route-2",
+        "sourceDecision": {
+          "componentId": "agent-execution-topology-selection",
+          "decisionRef": "runtime:topology-decision",
+          "decisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "status": "hold",
+          "targetScope": "effective_primary",
+          "holdReasonCodes": ["no_eligible_topology"]
+        },
+        "gap": {
+          "gapId": "gap:supervisor-swarm",
+          "fingerprint": "gap-fingerprint-a",
+          "gapClass": "candidate_coverage_gap",
+          "missingFactIds": [],
+          "conflictingFactIds": [],
+          "uncoveredResponsibilityIds": ["dynamic_assignment"],
+          "rejectedCandidateRefs": ["candidate:architecture-only"],
+          "evidenceRefs": ["evidence:a", "evidence:z"]
+        },
+        "ownership": {
+          "ownerClass": "repository",
+          "discoverability": "local",
+          "userOwnedInformationClasses": ["none"],
+          "ownerRef": "owner:loop-architecture-adaptation"
+        },
+        "impact": {
+          "material": true,
+          "riskClass": "medium",
+          "effectClass": "none",
+          "reversibility": "reversible",
+          "blockedOutputIds": ["topology-selection-decision"]
+        },
+        "resolutionContext": {
+          "localDiscoveryExhausted": false,
+          "externalEvidencePending": false,
+          "safetyOrAuthorityBlocked": false,
+          "humanDecisionKind": "none",
+          "viableTaskLocalCandidate": false,
+          "reusableCandidateSignal": false,
+          "sourceAccessRefs": [],
+          "limitationRefs": [],
+          "alternativeRefs": [],
+          "verificationRefs": []
+        },
+        "questionHistory": {
+          "questionFingerprint": null,
+          "priorQuestionDisposition": "none",
+          "unchangedFingerprintCount": 0
+        },
+        "humanDecision": {
+          "state": "absent",
+          "requestRef": null,
+          "requestDigest": null,
+          "gapFingerprint": null,
+          "semanticAcknowledgementDigest": null,
+          "decisionReceiptRef": null,
+          "decisionReceiptDigest": null,
+          "resultDisposition": "none",
+          "changedFactPaths": [],
+          "invalidationRef": null
+        },
+        "resume": {
+          "earliestAffectedComponentId": "work-pattern-context-resolution",
+          "noAnswerDisposition": "remain_held",
+          "expiryRef": "policy:hold-expiry"
+        },
+        "outcome": {
+          "settlementState": "unavailable",
+          "acceptedOutcomeState": "unavailable",
+          "outcomeRefs": [],
+          "candidateClass": "none",
+          "candidateOperation": "none",
+          "repeatedRepresentativeGap": false,
+          "metricIds": []
+        },
+        "privacy": {
+          "rawQuestionStored": false,
+          "rawAnswerStored": false,
+          "userIdentityStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "fd0d844d8e5428bb7be39e1974a51d97d94b5ee13659c03d090c8430941b96bd",
+      "equivalenceGroup": "local-discovery-order"
+    },
+    {
+      "id": "local-technical-discovery-b",
+      "input": {
+        "kind": "hold-resolution-request/v1",
+        "requestRevision": "request-2",
+        "routeRevision": "route-2",
+        "sourceDecision": {
+          "componentId": "agent-execution-topology-selection",
+          "decisionRef": "runtime:topology-decision",
+          "decisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "status": "hold",
+          "targetScope": "effective_primary",
+          "holdReasonCodes": ["no_eligible_topology"]
+        },
+        "gap": {
+          "gapId": "gap:supervisor-swarm",
+          "fingerprint": "gap-fingerprint-a",
+          "gapClass": "candidate_coverage_gap",
+          "missingFactIds": [],
+          "conflictingFactIds": [],
+          "uncoveredResponsibilityIds": ["dynamic_assignment"],
+          "rejectedCandidateRefs": ["candidate:architecture-only"],
+          "evidenceRefs": ["evidence:z", "evidence:a"]
+        },
+        "ownership": {
+          "ownerClass": "repository",
+          "discoverability": "local",
+          "userOwnedInformationClasses": ["none"],
+          "ownerRef": "owner:loop-architecture-adaptation"
+        },
+        "impact": {
+          "material": true,
+          "riskClass": "medium",
+          "effectClass": "none",
+          "reversibility": "reversible",
+          "blockedOutputIds": ["topology-selection-decision"]
+        },
+        "resolutionContext": {
+          "localDiscoveryExhausted": false,
+          "externalEvidencePending": false,
+          "safetyOrAuthorityBlocked": false,
+          "humanDecisionKind": "none",
+          "viableTaskLocalCandidate": false,
+          "reusableCandidateSignal": false,
+          "sourceAccessRefs": [],
+          "limitationRefs": [],
+          "alternativeRefs": [],
+          "verificationRefs": []
+        },
+        "questionHistory": {
+          "questionFingerprint": null,
+          "priorQuestionDisposition": "none",
+          "unchangedFingerprintCount": 0
+        },
+        "humanDecision": {
+          "state": "absent",
+          "requestRef": null,
+          "requestDigest": null,
+          "gapFingerprint": null,
+          "semanticAcknowledgementDigest": null,
+          "decisionReceiptRef": null,
+          "decisionReceiptDigest": null,
+          "resultDisposition": "none",
+          "changedFactPaths": [],
+          "invalidationRef": null
+        },
+        "resume": {
+          "earliestAffectedComponentId": "work-pattern-context-resolution",
+          "noAnswerDisposition": "remain_held",
+          "expiryRef": "policy:hold-expiry"
+        },
+        "outcome": {
+          "settlementState": "unavailable",
+          "acceptedOutcomeState": "unavailable",
+          "outcomeRefs": [],
+          "candidateClass": "none",
+          "candidateOperation": "none",
+          "repeatedRepresentativeGap": false,
+          "metricIds": []
+        },
+        "privacy": {
+          "rawQuestionStored": false,
+          "rawAnswerStored": false,
+          "userIdentityStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "fd0d844d8e5428bb7be39e1974a51d97d94b5ee13659c03d090c8430941b96bd",
+      "equivalenceGroup": "local-discovery-order"
+    },
+    {
+      "id": "external-evidence-wait",
+      "input": {
+        "kind": "hold-resolution-request/v1",
+        "requestRevision": "request-2",
+        "routeRevision": "route-2",
+        "sourceDecision": {
+          "componentId": "agent-execution-topology-selection",
+          "decisionRef": "runtime:topology-decision",
+          "decisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "status": "hold",
+          "targetScope": "effective_primary",
+          "holdReasonCodes": ["no_eligible_topology"]
+        },
+        "gap": {
+          "gapId": "gap:supervisor-swarm",
+          "fingerprint": "gap-fingerprint-a",
+          "gapClass": "candidate_coverage_gap",
+          "missingFactIds": [],
+          "conflictingFactIds": [],
+          "uncoveredResponsibilityIds": ["dynamic_assignment"],
+          "rejectedCandidateRefs": ["candidate:architecture-only"],
+          "evidenceRefs": ["evidence:topology-selection"]
+        },
+        "ownership": {
+          "ownerClass": "external",
+          "discoverability": "external",
+          "userOwnedInformationClasses": ["none"],
+          "ownerRef": "owner:loop-architecture-adaptation"
+        },
+        "impact": {
+          "material": true,
+          "riskClass": "medium",
+          "effectClass": "none",
+          "reversibility": "reversible",
+          "blockedOutputIds": ["topology-selection-decision"]
+        },
+        "resolutionContext": {
+          "localDiscoveryExhausted": true,
+          "externalEvidencePending": true,
+          "safetyOrAuthorityBlocked": false,
+          "humanDecisionKind": "none",
+          "viableTaskLocalCandidate": false,
+          "reusableCandidateSignal": false,
+          "sourceAccessRefs": [],
+          "limitationRefs": [],
+          "alternativeRefs": [],
+          "verificationRefs": []
+        },
+        "questionHistory": {
+          "questionFingerprint": null,
+          "priorQuestionDisposition": "none",
+          "unchangedFingerprintCount": 0
+        },
+        "humanDecision": {
+          "state": "absent",
+          "requestRef": null,
+          "requestDigest": null,
+          "gapFingerprint": null,
+          "semanticAcknowledgementDigest": null,
+          "decisionReceiptRef": null,
+          "decisionReceiptDigest": null,
+          "resultDisposition": "none",
+          "changedFactPaths": [],
+          "invalidationRef": null
+        },
+        "resume": {
+          "earliestAffectedComponentId": "work-pattern-context-resolution",
+          "noAnswerDisposition": "remain_held",
+          "expiryRef": "policy:hold-expiry"
+        },
+        "outcome": {
+          "settlementState": "unavailable",
+          "acceptedOutcomeState": "unavailable",
+          "outcomeRefs": [],
+          "candidateClass": "none",
+          "candidateOperation": "none",
+          "repeatedRepresentativeGap": false,
+          "metricIds": []
+        },
+        "privacy": {
+          "rawQuestionStored": false,
+          "rawAnswerStored": false,
+          "userIdentityStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "4ce47a5014995e5ef1e93964a0cb7ea88c31f8cd6f7d9979afba71249c272495"
+    },
+    {
+      "id": "user-clarification",
+      "input": {
+        "kind": "hold-resolution-request/v1",
+        "requestRevision": "request-2",
+        "routeRevision": "route-2",
+        "sourceDecision": {
+          "componentId": "agent-execution-topology-selection",
+          "decisionRef": "runtime:topology-decision",
+          "decisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "status": "hold",
+          "targetScope": "effective_primary",
+          "holdReasonCodes": ["no_eligible_topology"]
+        },
+        "gap": {
+          "gapId": "gap:supervisor-swarm",
+          "fingerprint": "gap-fingerprint-a",
+          "gapClass": "candidate_coverage_gap",
+          "missingFactIds": [],
+          "conflictingFactIds": [],
+          "uncoveredResponsibilityIds": ["dynamic_assignment"],
+          "rejectedCandidateRefs": ["candidate:architecture-only"],
+          "evidenceRefs": ["evidence:topology-selection"]
+        },
+        "ownership": {
+          "ownerClass": "user",
+          "discoverability": "user_only",
+          "userOwnedInformationClasses": ["collaboration_need"],
+          "ownerRef": "human-agent:requester"
+        },
+        "impact": {
+          "material": true,
+          "riskClass": "medium",
+          "effectClass": "none",
+          "reversibility": "reversible",
+          "blockedOutputIds": ["topology-selection-decision"]
+        },
+        "resolutionContext": {
+          "localDiscoveryExhausted": true,
+          "externalEvidencePending": false,
+          "safetyOrAuthorityBlocked": false,
+          "humanDecisionKind": "clarification",
+          "viableTaskLocalCandidate": false,
+          "reusableCandidateSignal": false,
+          "sourceAccessRefs": ["source:current-topology-evidence"],
+          "limitationRefs": ["limit:no-exact-supervisor-swarm"],
+          "alternativeRefs": ["alternative:defer", "alternative:retain-scope"],
+          "verificationRefs": ["check:topology-coverage"]
+        },
+        "questionHistory": {
+          "questionFingerprint": null,
+          "priorQuestionDisposition": "none",
+          "unchangedFingerprintCount": 0
+        },
+        "humanDecision": {
+          "state": "absent",
+          "requestRef": null,
+          "requestDigest": null,
+          "gapFingerprint": null,
+          "semanticAcknowledgementDigest": null,
+          "decisionReceiptRef": null,
+          "decisionReceiptDigest": null,
+          "resultDisposition": "none",
+          "changedFactPaths": [],
+          "invalidationRef": null
+        },
+        "resume": {
+          "earliestAffectedComponentId": "work-pattern-context-resolution",
+          "noAnswerDisposition": "remain_held",
+          "expiryRef": "policy:hold-expiry"
+        },
+        "outcome": {
+          "settlementState": "unavailable",
+          "acceptedOutcomeState": "unavailable",
+          "outcomeRefs": [],
+          "candidateClass": "none",
+          "candidateOperation": "none",
+          "repeatedRepresentativeGap": false,
+          "metricIds": []
+        },
+        "privacy": {
+          "rawQuestionStored": false,
+          "rawAnswerStored": false,
+          "userIdentityStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "64f982422c3dd27ce9474f83bbdc44e847dc65f07896d5d0a3cecb4e9a2ed669"
+    },
+    {
+      "id": "material-human-decision",
+      "input": {
+        "kind": "hold-resolution-request/v1",
+        "requestRevision": "request-2",
+        "routeRevision": "route-2",
+        "sourceDecision": {
+          "componentId": "agent-execution-topology-selection",
+          "decisionRef": "runtime:topology-decision",
+          "decisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "status": "hold",
+          "targetScope": "effective_primary",
+          "holdReasonCodes": ["no_eligible_topology"]
+        },
+        "gap": {
+          "gapId": "gap:supervisor-swarm",
+          "fingerprint": "gap-fingerprint-a",
+          "gapClass": "candidate_coverage_gap",
+          "missingFactIds": [],
+          "conflictingFactIds": [],
+          "uncoveredResponsibilityIds": ["dynamic_assignment"],
+          "rejectedCandidateRefs": ["candidate:architecture-only"],
+          "evidenceRefs": ["evidence:topology-selection"]
+        },
+        "ownership": {
+          "ownerClass": "user",
+          "discoverability": "user_only",
+          "userOwnedInformationClasses": ["risk_tolerance", "effect_boundary"],
+          "ownerRef": "human-agent:requester"
+        },
+        "impact": {
+          "material": true,
+          "riskClass": "medium",
+          "effectClass": "none",
+          "reversibility": "reversible",
+          "blockedOutputIds": ["topology-selection-decision"]
+        },
+        "resolutionContext": {
+          "localDiscoveryExhausted": true,
+          "externalEvidencePending": false,
+          "safetyOrAuthorityBlocked": false,
+          "humanDecisionKind": "material_decision",
+          "viableTaskLocalCandidate": false,
+          "reusableCandidateSignal": false,
+          "sourceAccessRefs": ["source:current-topology-evidence"],
+          "limitationRefs": ["limit:no-exact-supervisor-swarm"],
+          "alternativeRefs": ["alternative:defer", "alternative:retain-scope"],
+          "verificationRefs": ["check:topology-coverage"]
+        },
+        "questionHistory": {
+          "questionFingerprint": null,
+          "priorQuestionDisposition": "none",
+          "unchangedFingerprintCount": 0
+        },
+        "humanDecision": {
+          "state": "absent",
+          "requestRef": null,
+          "requestDigest": null,
+          "gapFingerprint": null,
+          "semanticAcknowledgementDigest": null,
+          "decisionReceiptRef": null,
+          "decisionReceiptDigest": null,
+          "resultDisposition": "none",
+          "changedFactPaths": [],
+          "invalidationRef": null
+        },
+        "resume": {
+          "earliestAffectedComponentId": "work-pattern-context-resolution",
+          "noAnswerDisposition": "remain_held",
+          "expiryRef": "policy:hold-expiry"
+        },
+        "outcome": {
+          "settlementState": "unavailable",
+          "acceptedOutcomeState": "unavailable",
+          "outcomeRefs": [],
+          "candidateClass": "none",
+          "candidateOperation": "none",
+          "repeatedRepresentativeGap": false,
+          "metricIds": []
+        },
+        "privacy": {
+          "rawQuestionStored": false,
+          "rawAnswerStored": false,
+          "userIdentityStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "ca20e1910fafb10d984b26dea1dc3e4db5bf42098214a84851f2e9b037f9fe0c"
+    },
+    {
+      "id": "hitl-context-missing",
+      "input": {
+        "kind": "hold-resolution-request/v1",
+        "requestRevision": "request-2",
+        "routeRevision": "route-2",
+        "sourceDecision": {
+          "componentId": "agent-execution-topology-selection",
+          "decisionRef": "runtime:topology-decision",
+          "decisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "status": "hold",
+          "targetScope": "effective_primary",
+          "holdReasonCodes": ["no_eligible_topology"]
+        },
+        "gap": {
+          "gapId": "gap:supervisor-swarm",
+          "fingerprint": "gap-fingerprint-a",
+          "gapClass": "candidate_coverage_gap",
+          "missingFactIds": [],
+          "conflictingFactIds": [],
+          "uncoveredResponsibilityIds": ["dynamic_assignment"],
+          "rejectedCandidateRefs": ["candidate:architecture-only"],
+          "evidenceRefs": ["evidence:topology-selection"]
+        },
+        "ownership": {
+          "ownerClass": "user",
+          "discoverability": "user_only",
+          "userOwnedInformationClasses": ["collaboration_need"],
+          "ownerRef": "human-agent:requester"
+        },
+        "impact": {
+          "material": true,
+          "riskClass": "medium",
+          "effectClass": "none",
+          "reversibility": "reversible",
+          "blockedOutputIds": ["topology-selection-decision"]
+        },
+        "resolutionContext": {
+          "localDiscoveryExhausted": true,
+          "externalEvidencePending": false,
+          "safetyOrAuthorityBlocked": false,
+          "humanDecisionKind": "clarification",
+          "viableTaskLocalCandidate": false,
+          "reusableCandidateSignal": false,
+          "sourceAccessRefs": ["source:current-topology-evidence"],
+          "limitationRefs": [],
+          "alternativeRefs": ["alternative:defer", "alternative:retain-scope"],
+          "verificationRefs": ["check:topology-coverage"]
+        },
+        "questionHistory": {
+          "questionFingerprint": null,
+          "priorQuestionDisposition": "none",
+          "unchangedFingerprintCount": 0
+        },
+        "humanDecision": {
+          "state": "absent",
+          "requestRef": null,
+          "requestDigest": null,
+          "gapFingerprint": null,
+          "semanticAcknowledgementDigest": null,
+          "decisionReceiptRef": null,
+          "decisionReceiptDigest": null,
+          "resultDisposition": "none",
+          "changedFactPaths": [],
+          "invalidationRef": null
+        },
+        "resume": {
+          "earliestAffectedComponentId": "work-pattern-context-resolution",
+          "noAnswerDisposition": "remain_held",
+          "expiryRef": "policy:hold-expiry"
+        },
+        "outcome": {
+          "settlementState": "unavailable",
+          "acceptedOutcomeState": "unavailable",
+          "outcomeRefs": [],
+          "candidateClass": "none",
+          "candidateOperation": "none",
+          "repeatedRepresentativeGap": false,
+          "metricIds": []
+        },
+        "privacy": {
+          "rawQuestionStored": false,
+          "rawAnswerStored": false,
+          "userIdentityStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "563a7a1cf6ebb3aad4983b52c8fb1ad1342b18b25fab4c68db9e5374ef873aa1"
+    },
+    {
+      "id": "safety-block",
+      "input": {
+        "kind": "hold-resolution-request/v1",
+        "requestRevision": "request-2",
+        "routeRevision": "route-2",
+        "sourceDecision": {
+          "componentId": "agent-execution-topology-selection",
+          "decisionRef": "runtime:topology-decision",
+          "decisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "status": "hold",
+          "targetScope": "effective_primary",
+          "holdReasonCodes": ["no_eligible_topology"]
+        },
+        "gap": {
+          "gapId": "gap:supervisor-swarm",
+          "fingerprint": "gap-fingerprint-a",
+          "gapClass": "candidate_coverage_gap",
+          "missingFactIds": [],
+          "conflictingFactIds": [],
+          "uncoveredResponsibilityIds": ["dynamic_assignment"],
+          "rejectedCandidateRefs": ["candidate:architecture-only"],
+          "evidenceRefs": ["evidence:topology-selection"]
+        },
+        "ownership": {
+          "ownerClass": "safety",
+          "discoverability": "user_only",
+          "userOwnedInformationClasses": ["collaboration_need"],
+          "ownerRef": "human-agent:requester"
+        },
+        "impact": {
+          "material": true,
+          "riskClass": "medium",
+          "effectClass": "none",
+          "reversibility": "reversible",
+          "blockedOutputIds": ["topology-selection-decision"]
+        },
+        "resolutionContext": {
+          "localDiscoveryExhausted": true,
+          "externalEvidencePending": false,
+          "safetyOrAuthorityBlocked": true,
+          "humanDecisionKind": "clarification",
+          "viableTaskLocalCandidate": false,
+          "reusableCandidateSignal": false,
+          "sourceAccessRefs": ["source:current-topology-evidence"],
+          "limitationRefs": ["limit:no-exact-supervisor-swarm"],
+          "alternativeRefs": ["alternative:defer", "alternative:retain-scope"],
+          "verificationRefs": ["check:topology-coverage"]
+        },
+        "questionHistory": {
+          "questionFingerprint": null,
+          "priorQuestionDisposition": "none",
+          "unchangedFingerprintCount": 0
+        },
+        "humanDecision": {
+          "state": "absent",
+          "requestRef": null,
+          "requestDigest": null,
+          "gapFingerprint": null,
+          "semanticAcknowledgementDigest": null,
+          "decisionReceiptRef": null,
+          "decisionReceiptDigest": null,
+          "resultDisposition": "none",
+          "changedFactPaths": [],
+          "invalidationRef": null
+        },
+        "resume": {
+          "earliestAffectedComponentId": "work-pattern-context-resolution",
+          "noAnswerDisposition": "remain_held",
+          "expiryRef": "policy:hold-expiry"
+        },
+        "outcome": {
+          "settlementState": "unavailable",
+          "acceptedOutcomeState": "unavailable",
+          "outcomeRefs": [],
+          "candidateClass": "none",
+          "candidateOperation": "none",
+          "repeatedRepresentativeGap": false,
+          "metricIds": []
+        },
+        "privacy": {
+          "rawQuestionStored": false,
+          "rawAnswerStored": false,
+          "userIdentityStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "d45a6d44c1d359719b8ee93f395f4586ef75785ca968290971166c07cdd45436"
+    },
+    {
+      "id": "unchanged-fingerprint-stop",
+      "input": {
+        "kind": "hold-resolution-request/v1",
+        "requestRevision": "request-2",
+        "routeRevision": "route-2",
+        "sourceDecision": {
+          "componentId": "agent-execution-topology-selection",
+          "decisionRef": "runtime:topology-decision",
+          "decisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "status": "hold",
+          "targetScope": "effective_primary",
+          "holdReasonCodes": ["no_eligible_topology"]
+        },
+        "gap": {
+          "gapId": "gap:supervisor-swarm",
+          "fingerprint": "gap-fingerprint-a",
+          "gapClass": "candidate_coverage_gap",
+          "missingFactIds": [],
+          "conflictingFactIds": [],
+          "uncoveredResponsibilityIds": ["dynamic_assignment"],
+          "rejectedCandidateRefs": ["candidate:architecture-only"],
+          "evidenceRefs": ["evidence:topology-selection"]
+        },
+        "ownership": {
+          "ownerClass": "user",
+          "discoverability": "user_only",
+          "userOwnedInformationClasses": ["collaboration_need"],
+          "ownerRef": "human-agent:requester"
+        },
+        "impact": {
+          "material": true,
+          "riskClass": "medium",
+          "effectClass": "none",
+          "reversibility": "reversible",
+          "blockedOutputIds": ["topology-selection-decision"]
+        },
+        "resolutionContext": {
+          "localDiscoveryExhausted": true,
+          "externalEvidencePending": false,
+          "safetyOrAuthorityBlocked": false,
+          "humanDecisionKind": "clarification",
+          "viableTaskLocalCandidate": false,
+          "reusableCandidateSignal": false,
+          "sourceAccessRefs": ["source:current-topology-evidence"],
+          "limitationRefs": ["limit:no-exact-supervisor-swarm"],
+          "alternativeRefs": ["alternative:defer", "alternative:retain-scope"],
+          "verificationRefs": ["check:topology-coverage"]
+        },
+        "questionHistory": {
+          "questionFingerprint": "question-a",
+          "priorQuestionDisposition": "deferred",
+          "unchangedFingerprintCount": 1
+        },
+        "humanDecision": {
+          "state": "absent",
+          "requestRef": null,
+          "requestDigest": null,
+          "gapFingerprint": null,
+          "semanticAcknowledgementDigest": null,
+          "decisionReceiptRef": null,
+          "decisionReceiptDigest": null,
+          "resultDisposition": "none",
+          "changedFactPaths": [],
+          "invalidationRef": null
+        },
+        "resume": {
+          "earliestAffectedComponentId": "work-pattern-context-resolution",
+          "noAnswerDisposition": "remain_held",
+          "expiryRef": "policy:hold-expiry"
+        },
+        "outcome": {
+          "settlementState": "unavailable",
+          "acceptedOutcomeState": "unavailable",
+          "outcomeRefs": [],
+          "candidateClass": "none",
+          "candidateOperation": "none",
+          "repeatedRepresentativeGap": false,
+          "metricIds": []
+        },
+        "privacy": {
+          "rawQuestionStored": false,
+          "rawAnswerStored": false,
+          "userIdentityStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "098de4cb84c39ee786989740bf4d96a7d12ed2d1ab1003f1df79f23687193af9"
+    },
+    {
+      "id": "task-local-candidate",
+      "input": {
+        "kind": "hold-resolution-request/v1",
+        "requestRevision": "request-2",
+        "routeRevision": "route-2",
+        "sourceDecision": {
+          "componentId": "agent-execution-topology-selection",
+          "decisionRef": "runtime:topology-decision",
+          "decisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "status": "hold",
+          "targetScope": "effective_primary",
+          "holdReasonCodes": ["no_eligible_topology"]
+        },
+        "gap": {
+          "gapId": "gap:supervisor-swarm",
+          "fingerprint": "gap-fingerprint-a",
+          "gapClass": "candidate_coverage_gap",
+          "missingFactIds": [],
+          "conflictingFactIds": [],
+          "uncoveredResponsibilityIds": ["dynamic_assignment"],
+          "rejectedCandidateRefs": ["candidate:architecture-only"],
+          "evidenceRefs": ["evidence:topology-selection"]
+        },
+        "ownership": {
+          "ownerClass": "repository",
+          "discoverability": "local",
+          "userOwnedInformationClasses": ["none"],
+          "ownerRef": "owner:loop-architecture-adaptation"
+        },
+        "impact": {
+          "material": true,
+          "riskClass": "medium",
+          "effectClass": "none",
+          "reversibility": "reversible",
+          "blockedOutputIds": ["topology-selection-decision"]
+        },
+        "resolutionContext": {
+          "localDiscoveryExhausted": true,
+          "externalEvidencePending": false,
+          "safetyOrAuthorityBlocked": false,
+          "humanDecisionKind": "none",
+          "viableTaskLocalCandidate": true,
+          "reusableCandidateSignal": false,
+          "sourceAccessRefs": [],
+          "limitationRefs": [],
+          "alternativeRefs": [],
+          "verificationRefs": []
+        },
+        "questionHistory": {
+          "questionFingerprint": null,
+          "priorQuestionDisposition": "none",
+          "unchangedFingerprintCount": 0
+        },
+        "humanDecision": {
+          "state": "absent",
+          "requestRef": null,
+          "requestDigest": null,
+          "gapFingerprint": null,
+          "semanticAcknowledgementDigest": null,
+          "decisionReceiptRef": null,
+          "decisionReceiptDigest": null,
+          "resultDisposition": "none",
+          "changedFactPaths": [],
+          "invalidationRef": null
+        },
+        "resume": {
+          "earliestAffectedComponentId": "work-pattern-context-resolution",
+          "noAnswerDisposition": "remain_held",
+          "expiryRef": "policy:hold-expiry"
+        },
+        "outcome": {
+          "settlementState": "unavailable",
+          "acceptedOutcomeState": "unavailable",
+          "outcomeRefs": [],
+          "candidateClass": "none",
+          "candidateOperation": "none",
+          "repeatedRepresentativeGap": false,
+          "metricIds": []
+        },
+        "privacy": {
+          "rawQuestionStored": false,
+          "rawAnswerStored": false,
+          "userIdentityStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "234044ae5c2fe555c2a960926b044081a4ae970c7918dac5efcec73669cac415"
+    },
+    {
+      "id": "resolved-human-decision",
+      "input": {
+        "kind": "hold-resolution-request/v1",
+        "requestRevision": "request-2",
+        "routeRevision": "route-2",
+        "sourceDecision": {
+          "componentId": "agent-execution-topology-selection",
+          "decisionRef": "runtime:topology-decision",
+          "decisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "status": "hold",
+          "targetScope": "effective_primary",
+          "holdReasonCodes": ["no_eligible_topology"]
+        },
+        "gap": {
+          "gapId": "gap:supervisor-swarm",
+          "fingerprint": "gap-fingerprint-a",
+          "gapClass": "candidate_coverage_gap",
+          "missingFactIds": [],
+          "conflictingFactIds": [],
+          "uncoveredResponsibilityIds": ["dynamic_assignment"],
+          "rejectedCandidateRefs": ["candidate:architecture-only"],
+          "evidenceRefs": ["evidence:topology-selection"]
+        },
+        "ownership": {
+          "ownerClass": "user",
+          "discoverability": "user_only",
+          "userOwnedInformationClasses": ["collaboration_need"],
+          "ownerRef": "human-agent:requester"
+        },
+        "impact": {
+          "material": true,
+          "riskClass": "medium",
+          "effectClass": "none",
+          "reversibility": "reversible",
+          "blockedOutputIds": ["topology-selection-decision"]
+        },
+        "resolutionContext": {
+          "localDiscoveryExhausted": true,
+          "externalEvidencePending": false,
+          "safetyOrAuthorityBlocked": false,
+          "humanDecisionKind": "clarification",
+          "viableTaskLocalCandidate": false,
+          "reusableCandidateSignal": false,
+          "sourceAccessRefs": ["source:current-topology-evidence"],
+          "limitationRefs": ["limit:no-exact-supervisor-swarm"],
+          "alternativeRefs": ["alternative:defer", "alternative:retain-scope"],
+          "verificationRefs": ["check:topology-coverage"]
+        },
+        "questionHistory": {
+          "questionFingerprint": null,
+          "priorQuestionDisposition": "none",
+          "unchangedFingerprintCount": 0
+        },
+        "humanDecision": {
+          "state": "resolved",
+          "requestRef": "hitl:request-a",
+          "requestDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "gapFingerprint": "gap-fingerprint-a",
+          "semanticAcknowledgementDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "decisionReceiptRef": "hitl:decision-a",
+          "decisionReceiptDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "resultDisposition": "narrow",
+          "changedFactPaths": ["workRequirements.membership"],
+          "invalidationRef": null
+        },
+        "resume": {
+          "earliestAffectedComponentId": "work-pattern-context-resolution",
+          "noAnswerDisposition": "remain_held",
+          "expiryRef": "policy:hold-expiry"
+        },
+        "outcome": {
+          "settlementState": "unavailable",
+          "acceptedOutcomeState": "unavailable",
+          "outcomeRefs": [],
+          "candidateClass": "none",
+          "candidateOperation": "none",
+          "repeatedRepresentativeGap": false,
+          "metricIds": []
+        },
+        "privacy": {
+          "rawQuestionStored": false,
+          "rawAnswerStored": false,
+          "userIdentityStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "beb1d2489e26ab0134fa655c4305d3db1d2663317b41896ad90a30a4e49fd668"
+    },
+    {
+      "id": "deferred-human-decision",
+      "input": {
+        "kind": "hold-resolution-request/v1",
+        "requestRevision": "request-2",
+        "routeRevision": "route-2",
+        "sourceDecision": {
+          "componentId": "agent-execution-topology-selection",
+          "decisionRef": "runtime:topology-decision",
+          "decisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "status": "hold",
+          "targetScope": "effective_primary",
+          "holdReasonCodes": ["no_eligible_topology"]
+        },
+        "gap": {
+          "gapId": "gap:supervisor-swarm",
+          "fingerprint": "gap-fingerprint-a",
+          "gapClass": "candidate_coverage_gap",
+          "missingFactIds": [],
+          "conflictingFactIds": [],
+          "uncoveredResponsibilityIds": ["dynamic_assignment"],
+          "rejectedCandidateRefs": ["candidate:architecture-only"],
+          "evidenceRefs": ["evidence:topology-selection"]
+        },
+        "ownership": {
+          "ownerClass": "user",
+          "discoverability": "user_only",
+          "userOwnedInformationClasses": ["collaboration_need"],
+          "ownerRef": "human-agent:requester"
+        },
+        "impact": {
+          "material": true,
+          "riskClass": "medium",
+          "effectClass": "none",
+          "reversibility": "reversible",
+          "blockedOutputIds": ["topology-selection-decision"]
+        },
+        "resolutionContext": {
+          "localDiscoveryExhausted": true,
+          "externalEvidencePending": false,
+          "safetyOrAuthorityBlocked": false,
+          "humanDecisionKind": "clarification",
+          "viableTaskLocalCandidate": false,
+          "reusableCandidateSignal": false,
+          "sourceAccessRefs": ["source:current-topology-evidence"],
+          "limitationRefs": ["limit:no-exact-supervisor-swarm"],
+          "alternativeRefs": ["alternative:defer", "alternative:retain-scope"],
+          "verificationRefs": ["check:topology-coverage"]
+        },
+        "questionHistory": {
+          "questionFingerprint": null,
+          "priorQuestionDisposition": "none",
+          "unchangedFingerprintCount": 0
+        },
+        "humanDecision": {
+          "state": "deferred",
+          "requestRef": null,
+          "requestDigest": null,
+          "gapFingerprint": null,
+          "semanticAcknowledgementDigest": null,
+          "decisionReceiptRef": null,
+          "decisionReceiptDigest": null,
+          "resultDisposition": "none",
+          "changedFactPaths": [],
+          "invalidationRef": null
+        },
+        "resume": {
+          "earliestAffectedComponentId": "work-pattern-context-resolution",
+          "noAnswerDisposition": "remain_held",
+          "expiryRef": "policy:hold-expiry"
+        },
+        "outcome": {
+          "settlementState": "unavailable",
+          "acceptedOutcomeState": "unavailable",
+          "outcomeRefs": [],
+          "candidateClass": "none",
+          "candidateOperation": "none",
+          "repeatedRepresentativeGap": false,
+          "metricIds": []
+        },
+        "privacy": {
+          "rawQuestionStored": false,
+          "rawAnswerStored": false,
+          "userIdentityStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "9fe8107e635fede7faad3667fc5d28c401f975a9085f3f01e73548cc43dca7ce"
+    },
+    {
+      "id": "settled-supervisor-rsi",
+      "input": {
+        "kind": "hold-resolution-request/v1",
+        "requestRevision": "request-2",
+        "routeRevision": "route-2",
+        "sourceDecision": {
+          "componentId": "agent-execution-topology-selection",
+          "decisionRef": "runtime:topology-decision",
+          "decisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "status": "hold",
+          "targetScope": "effective_primary",
+          "holdReasonCodes": ["no_eligible_topology"]
+        },
+        "gap": {
+          "gapId": "gap:supervisor-swarm",
+          "fingerprint": "gap-fingerprint-a",
+          "gapClass": "candidate_coverage_gap",
+          "missingFactIds": [],
+          "conflictingFactIds": [],
+          "uncoveredResponsibilityIds": ["dynamic_assignment"],
+          "rejectedCandidateRefs": ["candidate:architecture-only"],
+          "evidenceRefs": ["evidence:topology-selection"]
+        },
+        "ownership": {
+          "ownerClass": "repository",
+          "discoverability": "local",
+          "userOwnedInformationClasses": ["none"],
+          "ownerRef": "owner:loop-architecture-adaptation"
+        },
+        "impact": {
+          "material": true,
+          "riskClass": "medium",
+          "effectClass": "none",
+          "reversibility": "reversible",
+          "blockedOutputIds": ["topology-selection-decision"]
+        },
+        "resolutionContext": {
+          "localDiscoveryExhausted": true,
+          "externalEvidencePending": false,
+          "safetyOrAuthorityBlocked": false,
+          "humanDecisionKind": "none",
+          "viableTaskLocalCandidate": false,
+          "reusableCandidateSignal": true,
+          "sourceAccessRefs": [],
+          "limitationRefs": [],
+          "alternativeRefs": [],
+          "verificationRefs": []
+        },
+        "questionHistory": {
+          "questionFingerprint": null,
+          "priorQuestionDisposition": "none",
+          "unchangedFingerprintCount": 0
+        },
+        "humanDecision": {
+          "state": "absent",
+          "requestRef": null,
+          "requestDigest": null,
+          "gapFingerprint": null,
+          "semanticAcknowledgementDigest": null,
+          "decisionReceiptRef": null,
+          "decisionReceiptDigest": null,
+          "resultDisposition": "none",
+          "changedFactPaths": [],
+          "invalidationRef": null
+        },
+        "resume": {
+          "earliestAffectedComponentId": "work-pattern-context-resolution",
+          "noAnswerDisposition": "remain_held",
+          "expiryRef": "policy:hold-expiry"
+        },
+        "outcome": {
+          "settlementState": "settled",
+          "acceptedOutcomeState": "accepted",
+          "outcomeRefs": ["outcome:accepted-a", "settlement:receipt-a"],
+          "candidateClass": "agent_swarm",
+          "candidateOperation": "create",
+          "repeatedRepresentativeGap": true,
+          "metricIds": ["qualified_dispatch_ratio", "human_decision_burden"]
+        },
+        "privacy": {
+          "rawQuestionStored": false,
+          "rawAnswerStored": false,
+          "userIdentityStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "5bdfdf1d37285a0382eb0886474007796172619b2cd1559213e28ce0cc80a944"
+    },
+    {
+      "id": "unsettled-rsi-withheld",
+      "input": {
+        "kind": "hold-resolution-request/v1",
+        "requestRevision": "request-2",
+        "routeRevision": "route-2",
+        "sourceDecision": {
+          "componentId": "agent-execution-topology-selection",
+          "decisionRef": "runtime:topology-decision",
+          "decisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "status": "hold",
+          "targetScope": "effective_primary",
+          "holdReasonCodes": ["no_eligible_topology"]
+        },
+        "gap": {
+          "gapId": "gap:supervisor-swarm",
+          "fingerprint": "gap-fingerprint-a",
+          "gapClass": "candidate_coverage_gap",
+          "missingFactIds": [],
+          "conflictingFactIds": [],
+          "uncoveredResponsibilityIds": ["dynamic_assignment"],
+          "rejectedCandidateRefs": ["candidate:architecture-only"],
+          "evidenceRefs": ["evidence:topology-selection"]
+        },
+        "ownership": {
+          "ownerClass": "repository",
+          "discoverability": "local",
+          "userOwnedInformationClasses": ["none"],
+          "ownerRef": "owner:loop-architecture-adaptation"
+        },
+        "impact": {
+          "material": true,
+          "riskClass": "medium",
+          "effectClass": "none",
+          "reversibility": "reversible",
+          "blockedOutputIds": ["topology-selection-decision"]
+        },
+        "resolutionContext": {
+          "localDiscoveryExhausted": true,
+          "externalEvidencePending": false,
+          "safetyOrAuthorityBlocked": false,
+          "humanDecisionKind": "none",
+          "viableTaskLocalCandidate": false,
+          "reusableCandidateSignal": true,
+          "sourceAccessRefs": [],
+          "limitationRefs": [],
+          "alternativeRefs": [],
+          "verificationRefs": []
+        },
+        "questionHistory": {
+          "questionFingerprint": null,
+          "priorQuestionDisposition": "none",
+          "unchangedFingerprintCount": 0
+        },
+        "humanDecision": {
+          "state": "absent",
+          "requestRef": null,
+          "requestDigest": null,
+          "gapFingerprint": null,
+          "semanticAcknowledgementDigest": null,
+          "decisionReceiptRef": null,
+          "decisionReceiptDigest": null,
+          "resultDisposition": "none",
+          "changedFactPaths": [],
+          "invalidationRef": null
+        },
+        "resume": {
+          "earliestAffectedComponentId": "work-pattern-context-resolution",
+          "noAnswerDisposition": "remain_held",
+          "expiryRef": "policy:hold-expiry"
+        },
+        "outcome": {
+          "settlementState": "pending",
+          "acceptedOutcomeState": "unavailable",
+          "outcomeRefs": [],
+          "candidateClass": "contract_checker",
+          "candidateOperation": "improve",
+          "repeatedRepresentativeGap": false,
+          "metricIds": ["false_negative"]
+        },
+        "privacy": {
+          "rawQuestionStored": false,
+          "rawAnswerStored": false,
+          "userIdentityStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "92946452fbe058b8bd0f1af5aeb40c6349e8db94cdbb2534a267638210d00d31"
+    },
+    {
+      "id": "single-occurrence-create-withheld",
+      "input": {
+        "kind": "hold-resolution-request/v1",
+        "requestRevision": "request-2",
+        "routeRevision": "route-2",
+        "sourceDecision": {
+          "componentId": "agent-execution-topology-selection",
+          "decisionRef": "runtime:topology-decision",
+          "decisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "status": "hold",
+          "targetScope": "effective_primary",
+          "holdReasonCodes": ["no_eligible_topology"]
+        },
+        "gap": {
+          "gapId": "gap:supervisor-swarm",
+          "fingerprint": "gap-fingerprint-a",
+          "gapClass": "candidate_coverage_gap",
+          "missingFactIds": [],
+          "conflictingFactIds": [],
+          "uncoveredResponsibilityIds": ["dynamic_assignment"],
+          "rejectedCandidateRefs": ["candidate:architecture-only"],
+          "evidenceRefs": ["evidence:topology-selection"]
+        },
+        "ownership": {
+          "ownerClass": "repository",
+          "discoverability": "local",
+          "userOwnedInformationClasses": ["none"],
+          "ownerRef": "owner:loop-architecture-adaptation"
+        },
+        "impact": {
+          "material": true,
+          "riskClass": "medium",
+          "effectClass": "none",
+          "reversibility": "reversible",
+          "blockedOutputIds": ["topology-selection-decision"]
+        },
+        "resolutionContext": {
+          "localDiscoveryExhausted": true,
+          "externalEvidencePending": false,
+          "safetyOrAuthorityBlocked": false,
+          "humanDecisionKind": "none",
+          "viableTaskLocalCandidate": false,
+          "reusableCandidateSignal": true,
+          "sourceAccessRefs": [],
+          "limitationRefs": [],
+          "alternativeRefs": [],
+          "verificationRefs": []
+        },
+        "questionHistory": {
+          "questionFingerprint": null,
+          "priorQuestionDisposition": "none",
+          "unchangedFingerprintCount": 0
+        },
+        "humanDecision": {
+          "state": "absent",
+          "requestRef": null,
+          "requestDigest": null,
+          "gapFingerprint": null,
+          "semanticAcknowledgementDigest": null,
+          "decisionReceiptRef": null,
+          "decisionReceiptDigest": null,
+          "resultDisposition": "none",
+          "changedFactPaths": [],
+          "invalidationRef": null
+        },
+        "resume": {
+          "earliestAffectedComponentId": "work-pattern-context-resolution",
+          "noAnswerDisposition": "remain_held",
+          "expiryRef": "policy:hold-expiry"
+        },
+        "outcome": {
+          "settlementState": "settled",
+          "acceptedOutcomeState": "accepted",
+          "outcomeRefs": ["outcome:accepted-once", "settlement:receipt-once"],
+          "candidateClass": "agent_swarm",
+          "candidateOperation": "create",
+          "repeatedRepresentativeGap": false,
+          "metricIds": ["qualified_dispatch_ratio"]
+        },
+        "privacy": {
+          "rawQuestionStored": false,
+          "rawAnswerStored": false,
+          "userIdentityStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedSha256": "2582c798b8bcd19ebd302f0f466be1366340caf7b15c83ed51c911b382910e5f"
+    },
+    {
+      "id": "mismatched-human-decision",
+      "input": {
+        "kind": "hold-resolution-request/v1",
+        "requestRevision": "request-2",
+        "routeRevision": "route-2",
+        "sourceDecision": {
+          "componentId": "agent-execution-topology-selection",
+          "decisionRef": "runtime:topology-decision",
+          "decisionSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "status": "hold",
+          "targetScope": "effective_primary",
+          "holdReasonCodes": ["no_eligible_topology"]
+        },
+        "gap": {
+          "gapId": "gap:supervisor-swarm",
+          "fingerprint": "gap-fingerprint-a",
+          "gapClass": "candidate_coverage_gap",
+          "missingFactIds": [],
+          "conflictingFactIds": [],
+          "uncoveredResponsibilityIds": ["dynamic_assignment"],
+          "rejectedCandidateRefs": ["candidate:architecture-only"],
+          "evidenceRefs": ["evidence:topology-selection"]
+        },
+        "ownership": {
+          "ownerClass": "user",
+          "discoverability": "user_only",
+          "userOwnedInformationClasses": ["collaboration_need"],
+          "ownerRef": "human-agent:requester"
+        },
+        "impact": {
+          "material": true,
+          "riskClass": "medium",
+          "effectClass": "none",
+          "reversibility": "reversible",
+          "blockedOutputIds": ["topology-selection-decision"]
+        },
+        "resolutionContext": {
+          "localDiscoveryExhausted": true,
+          "externalEvidencePending": false,
+          "safetyOrAuthorityBlocked": false,
+          "humanDecisionKind": "clarification",
+          "viableTaskLocalCandidate": false,
+          "reusableCandidateSignal": false,
+          "sourceAccessRefs": ["source:current-topology-evidence"],
+          "limitationRefs": ["limit:no-exact-supervisor-swarm"],
+          "alternativeRefs": ["alternative:defer", "alternative:retain-scope"],
+          "verificationRefs": ["check:topology-coverage"]
+        },
+        "questionHistory": {
+          "questionFingerprint": null,
+          "priorQuestionDisposition": "none",
+          "unchangedFingerprintCount": 0
+        },
+        "humanDecision": {
+          "state": "resolved",
+          "requestRef": "hitl:request-a",
+          "requestDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "gapFingerprint": "different-gap",
+          "semanticAcknowledgementDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "decisionReceiptRef": "hitl:decision-a",
+          "decisionReceiptDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "resultDisposition": "confirm",
+          "changedFactPaths": ["workRequirements.membership"],
+          "invalidationRef": null
+        },
+        "resume": {
+          "earliestAffectedComponentId": "work-pattern-context-resolution",
+          "noAnswerDisposition": "remain_held",
+          "expiryRef": "policy:hold-expiry"
+        },
+        "outcome": {
+          "settlementState": "unavailable",
+          "acceptedOutcomeState": "unavailable",
+          "outcomeRefs": [],
+          "candidateClass": "none",
+          "candidateOperation": "none",
+          "repeatedRepresentativeGap": false,
+          "metricIds": []
+        },
+        "privacy": {
+          "rawQuestionStored": false,
+          "rawAnswerStored": false,
+          "userIdentityStored": false,
+          "runtimeHandleStored": false
+        },
+        "authorityEffect": "none"
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "humanDecision.gapFingerprint must match gap.fingerprint"
+      }
+    }
+  ]
+}

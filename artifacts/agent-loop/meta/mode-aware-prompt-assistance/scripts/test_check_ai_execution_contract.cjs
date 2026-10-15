@@ -14,7 +14,7 @@ const repositoryResult = checkRepository();
 assert.deepEqual(repositoryResult.issues, []);
 assert.equal(repositoryResult.summary.modes, 6);
 assert.equal(repositoryResult.summary.operationProfiles, 6);
-assert.equal(repositoryResult.summary.routingDimensions, 17);
+assert.equal(repositoryResult.summary.routingDimensions, 29);
 assert.equal(repositoryResult.summary.routingPurposeProfiles, 12);
 assert.equal(repositoryResult.summary.routingModeProfiles, 6);
 assert.equal(repositoryResult.summary.routingArchitectureProfiles, 6);
@@ -39,6 +39,10 @@ invalidCatalogs.operations.transitionContractRef = 'artifacts/loop-architecture/
 invalidCatalogs.operations.modeProfiles[0].commandCapabilityFamilyIds.push('unknown_family');
 invalidCatalogs.operations.modeProfiles[0].precedence = 1;
 invalidCatalogs.operations.requiredNonCommunicationContextKinds[0] = 'owner_source_refs';
+invalidCatalogs.operations.externalToolResolution.profileOwnerRoot = 'artifacts/knowledge/tools';
+invalidCatalogs.operations.commandCapabilityFamilies[0].toolProfileRefs = [
+  'knowledge:tool:codex-cli',
+];
 invalidCatalogs.operations.modeProfiles[1].entryHookRefs.push(
   'artifacts/loop-architecture/hooks/missing.md',
 );
@@ -50,7 +54,9 @@ invalidCatalogs.operations.modeProfiles[5].selection.conditionalRequirements[0].
 invalidCatalogs.operations.routingPolicyRef = 'artifacts/loop-architecture/package/missing.json';
 invalidCatalogs.operations.transitionPolicy.revisionFenceRequired = false;
 invalidCatalogs.routing.authorityEffect = 'grant';
-invalidCatalogs.routing.routingDimensions[0].values = [];
+invalidCatalogs.routing.routingDimensions.find(
+  dimension => dimension.id === 'work_purpose',
+).values = [];
 invalidCatalogs.routing.workPurposeProfiles[0].eligibleModeIds.push('unknown_mode');
 invalidCatalogs.routing.modeRoutingProfiles[0].escalationTargets.push('orchestration');
 invalidCatalogs.routing.architectureRoutingProfiles[0].compatibleModeIds = ['communication'];
@@ -73,6 +79,10 @@ assert.ok(invalidResult.issues.some(issue => issue.includes('transitionContractR
 assert.ok(invalidResult.issues.some(issue => issue.includes('unknown command family')));
 assert.ok(invalidResult.issues.some(issue => issue.includes('incorrect fixed precedence')));
 assert.ok(invalidResult.issues.some(issue => issue.includes('minimum non-communication context')));
+assert.ok(invalidResult.issues.some(issue => issue.includes('defer external provider discovery')));
+assert.ok(
+  invalidResult.issues.some(issue => issue.includes('must not embed provider toolProfileRefs')),
+);
 assert.ok(invalidResult.issues.some(issue => issue.includes('unresolved hook')));
 assert.ok(invalidResult.issues.some(issue => issue.includes('unknown pattern')));
 assert.ok(invalidResult.issues.some(issue => issue.includes('must not grant authority')));

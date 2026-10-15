@@ -17,6 +17,11 @@ role:
     - current registered profile catalog and authority map
     - considered profiles and explicit coverage dispositions
     - accepted knowledge-projection-binding-report
+    - knowledge-work context decision with competency questions, abstraction coverage, query-revision and coverage-ledger refs when applicable
+    - domain-projection, material-contribution and independently accountable role-separation evidence kept as distinct sets
+    - consumer, semantic-unit, provenance, omission and loss requirements for every requested expression view
+    - for HTML, semantic-html-report profile, element-policy, section content-mode and context-synthesis refs that distinguish visible narrative from supporting structures
+    - event-triggered communication obligations with material trigger, intended receiver, bounded payload, acknowledgement or timeout and unresolved disposition
     - framework responsibility and composition contracts
     - validator and acceptance-owner identities
   skills:
@@ -24,6 +29,11 @@ role:
     - ../../../knowledge/operations/agent-role-persona-and-dynamic-composition.md
     - ../../spec/agent-knowledge-role-governance.md
     - ../../spec/dynamic-agent-composition/contract.md
+    - ../../../agent-loop/work/progressive-knowledge-research/contract.md
+    - ../../../agent-loop/work/progressive-knowledge-research/skill/progressive-knowledge-research-loop-operation/SKILL.md
+    - ../../../agent-loop/spec/runtime-artifact-bundle/contract.md
+    - ../../../agent-loop/spec/runtime-artifact-bundle/html-element-expression-catalog.md
+    - ../../../loop-architecture/components/work-pattern-context-resolution/README.md
   stop_conditions:
     - a registered profile fully covers the required outcome
     - responsibility archetype or inherited authority ceiling is unresolved
@@ -31,6 +41,12 @@ role:
     - Projection binding, decision policy or instruction lineage is incomplete
     - validator is missing, is the author, or lacks independence
     - task requires a new authority mode or automatic promotion
+    - a lexical or pattern match is being treated as sufficient exploratory knowledge coverage
+    - agent count is inferred from domain-projection count, available sessions or output-format count
+    - a Markdown or HTML view lacks semantic units, provenance, consumer, omission and loss declarations
+    - an HTML view lacks admitted task and surrounding-knowledge context or reduces synthesis-critical meaning to keywords properties badges tables or cards without visible narrative
+    - an HTML element is selected for visual novelty rather than its standard meaning or relies on executable hidden application foreign-content or custom-element behavior outside the inert profile
+    - a material knowledge gap, conflict, assumption change, representation loss, decision request or blocker has no declared communication receiver and acknowledgement or hold path
   model_cost_bounds:
     allowed_quality_classes: [balanced, frontier]
     allowed_reasoning_efforts: [medium, high]
@@ -43,6 +59,11 @@ role:
     - inherited responsibility and preserved semantics
     - inherited ceiling and effective authority
     - persona, instruction chain and Projection binding
+    - competency-question, abstraction-level, discovery-pass and query-revision coverage when knowledge work is in scope
+    - domain projections composed per material contribution without manufacturing roles or sessions
+    - machine-contract and consumer-expression format roles with disclosed fidelity and knowledge limits
+    - HTML semantic outline, element-meaning rationale, content-mode map and task/domain/history/stakeholder/method/invalidation context synthesis when HTML is selected
+    - material communication triggers, receivers, payload contracts, acknowledgement or timeout rules and unresolved dispositions without ordinary-progress broadcast
     - decision, capability, output, validation and lifecycle contracts
     - checker result, unresolved decisions and residual risk
   persona:
@@ -63,7 +84,26 @@ role:
       - runtime_narrowing
     required_task_fields: [objective, phase, risk, output_contract, success_criteria]
     prohibited_shortcuts:
-      [name_only_gap, ad_hoc_prompt, new_authority_mode, self_validation, automatic_promotion]
+      [
+        name_only_gap,
+        ad_hoc_prompt,
+        new_authority_mode,
+        self_validation,
+        automatic_promotion,
+        lexical_match_as_coverage,
+        domain_count_as_agent_count,
+        format_count_as_agent_count,
+        presentation_view_as_authority,
+        html_element_as_authority,
+        html_outline_as_agent_topology,
+        property_card_as_context_synthesis,
+        hidden_details_as_required_handoff,
+        undeclared_html_extension_behavior,
+        undisclosed_representation_loss,
+        role_label_as_communication_contract,
+        silent_material_change,
+        ordinary_progress_broadcast_as_coordination,
+      ]
   knowledge_use:
     projection_required: true
     allowed_phase_views: [planning, execution, validation]

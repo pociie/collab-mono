@@ -1,0 +1,77 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:swarm-operation-evidence-resolution",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/agent-architecture-coordination/component.json",
+  "purpose": "Verify that a selected Agent Architecture and Agent Swarm actually produced, communicated, validated, aggregated, and settled every required phase contribution.",
+  "researchRef": "artifacts/loop-architecture/components/agent-architecture-coordination/research/swarm-operation-evidence-resolution.research.json",
+  "requirementRefs": [
+    "swarm-operation:actual-members",
+    "swarm-operation:artifact-ledger",
+    "swarm-operation:validation-aggregation",
+    "swarm-operation:non-authority"
+  ],
+  "mechanismClass": "deterministic_rule_engine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/schemas/output.schema.json",
+  "invariants": [
+    "selection evidence never substitutes for actual Swarm operation evidence",
+    "the exact admitted plan phase expertise topology and coordination decisions are bound by digest",
+    "every required contribution has one acknowledged runtime owner and content-bound artifact packet",
+    "every required independent validator is a distinct runtime member with accepted evidence",
+    "every non-aggregator contribution has an acknowledged artifact handoff to the aggregator",
+    "unresolved dissent incomplete aggregation stale packets and unsettled members fail closed",
+    "a ready operation receipt is emitted only after contribution validation aggregation and settlement closure",
+    "the decision cannot activate agents deliver messages accept semantic truth or settle resources"
+  ],
+  "decisionSteps": [
+    "validate exact plan expertise topology and coordination decision bindings",
+    "require Architecture-plus-Swarm selection and exact reusable refs",
+    "bind evidence-qualified roles to acknowledged runtime member subjects",
+    "close every planned contribution against content-bound artifact and delivery receipts",
+    "verify independent validation dissent communication aggregation and settlement",
+    "emit a ready receipt or deterministic hold blockers"
+  ],
+  "failureStates": [
+    "Architecture or Swarm is absent",
+    "selection exists but operation evidence is absent",
+    "a contribution has no artifact or delivery receipt",
+    "a packet is stale or owned by the wrong member",
+    "independent validation or dissent closure is missing",
+    "fan-in communication aggregation or settlement is incomplete"
+  ],
+  "stopConditions": [
+    "one content-bound operation receipt is ready",
+    "one or more non-compensatory blockers remain",
+    "the normalized input is invalid"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 4
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "Runtime and settlement owners produce the referenced evidence; this algorithm only verifies the portable projection.",
+  "runtimeStateStored": false
+}
