@@ -7,7 +7,10 @@ const path = require('node:path');
 const test = require('node:test');
 
 const { checkManifest, computedDigest } = require('./check_runtime_artifact_bundle.cjs');
-const { materializeRequest } = require('./materialize_runtime_artifact_bundle.cjs');
+const {
+  inspectPortableText,
+  materializeRequest,
+} = require('./materialize_runtime_artifact_bundle.cjs');
 
 const PACKAGE = path.resolve(__dirname, '..');
 const REPOSITORY_ROOT = path.resolve(PACKAGE, '../../../..');
@@ -55,6 +58,120 @@ function withTemporaryRepository(callback) {
     fs.rmSync(temporaryRoot, { recursive: true, force: true });
   }
 }
+
+function remoteSubresourceProbeDocument({ meta = '', styles = '', body = '' } = {}) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">${meta}<title>Remote probe</title>${styles}</head><body><main><h1>Remote probe</h1><section id="evidence" data-section-purpose="evidence" aria-labelledby="evidence-heading"><h2 id="evidence-heading">Evidence</h2><p data-semantic-unit-ref="claim:probe" data-context-ref="context:probe">Probe content remains visible.</p>${body}</section></main></body></html>`;
+}
+
+function remoteSubresourceProbeRepresentation() {
+  return {
+    semanticUnitRefs: ['claim:probe'],
+    contextRefs: ['context:probe'],
+    htmlStructure: {
+      kind: 'semantic-html-report/v1',
+      language: 'en',
+      documentTitle: 'Remote probe',
+      bodyRegionOrder: ['main'],
+      headOrderPolicy: 'metadata_title_styles',
+      headingPolicy: 'single_h1_no_skipped_levels',
+      elementPolicy: 'semantic-html-report-elements/v1',
+      narrativePolicy: 'contextual_narrative_required',
+      maxHeadingDepth: 2,
+      sections: [
+        {
+          sectionId: 'evidence',
+          purpose: 'evidence',
+          tag: 'section',
+          parentSectionId: null,
+          headingLevel: 2,
+          contentMode: 'narrative',
+          semanticUnitRefs: ['claim:probe'],
+          contextRefs: ['context:probe'],
+        },
+      ],
+    },
+  };
+}
+
+test('materializer rejects encoded and equivalent remote HTML subresources', () => {
+  const cases = [
+    {
+      name: 'entity-encoded src',
+      body: '<img src="&#x68;ttps://example.invalid/pixel.png" alt="probe">',
+    },
+    {
+      name: 'entity-encoded CSS url',
+      body: '<p style="background-image:url(&#x68;ttps://example.invalid/pixel.png)">Styled probe.</p>',
+    },
+    {
+      name: 'CSS-escaped url',
+      body: String.raw`<p style="background-image:u\72l(\68 ttps://example.invalid/pixel.png)">Styled probe.</p>`,
+    },
+    {
+      name: 'CSS image-set',
+      styles: '<style>main{background-image:image-set("https://example.invalid/a.png" 1x)}</style>',
+    },
+    {
+      name: 'CSS image-set after local url candidate',
+      styles:
+        '<style>main{background-image:image-set(url("./a.png") 1x,"https://example.invalid/b.png" 2x)}</style>',
+    },
+    {
+      name: 'CSS image-set URL containing a semicolon',
+      styles:
+        '<style>main{background-image:image-set("https://example.invalid/a;b.png" 1x)}</style>',
+    },
+    {
+      name: 'entity-encoded refresh',
+      meta: '<meta http-equiv="ref&#x72;esh" content="0;url=https://example.invalid/next">',
+    },
+    {
+      name: 'entity-encoded srcset',
+      body: '<picture><source srcset="&#x68;ttps://example.invalid/a.png 1x"><img src="./fallback.png" alt="probe"></picture>',
+    },
+    {
+      name: 'SVG use',
+      body: '<svg><use href="https://example.invalid/icons.svg#mark"></use></svg>',
+    },
+    {
+      name: 'entity-encoded network path',
+      body: '<img src="&#47;&#47;example.invalid/pixel.png" alt="probe">',
+    },
+    {
+      name: 'URL-parser-normalized tab in scheme',
+      body: '<img src="h&#x9;ttps://example.invalid/pixel.png" alt="probe">',
+    },
+  ];
+  for (const { name, ...documentParts } of cases) {
+    assert.throws(
+      () =>
+        inspectPortableText(
+          remoteSubresourceProbeDocument(documentParts),
+          'text/html',
+          `$probe.${name}`,
+          remoteSubresourceProbeRepresentation(),
+        ),
+      /remote (?:HTML|CSS) subresource|HTML refresh redirect/,
+      name,
+    );
+  }
+});
+
+test('materializer accepts portable local HTML subresources and remote hyperlinks', () => {
+  const value = remoteSubresourceProbeDocument({
+    styles:
+      '<style>main{background-image:url("./background.png")}section{background-image:image-set("./a.png" 1x,"./b.png" 2x)}</style>',
+    body: '<picture><source srcset="./a.avif 1x, ./b.avif 2x"><img src="./fallback.png" alt="probe"></picture><p><a href="https://example.invalid/evidence">Remote evidence link</a> remains navigation, not a subresource.</p>',
+  });
+  assert.doesNotThrow(() =>
+    inspectPortableText(
+      value,
+      'text/html',
+      '$probe.local-subresources',
+      remoteSubresourceProbeRepresentation(),
+    ),
+  );
+});
 
 test('example request materializes an accepted bundle', () => {
   withTemporaryRepository((temporaryRoot, request) => {

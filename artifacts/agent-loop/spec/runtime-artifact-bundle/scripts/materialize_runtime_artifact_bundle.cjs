@@ -106,6 +106,128 @@ function sameSet(left, right) {
   return left.size === right.size && [...left].every(value => right.has(value));
 }
 
+function isRemoteSubresourceUrl(value) {
+  if (typeof value !== 'string') return false;
+  const normalized = value
+    .trim()
+    .replace(/[\t\n\r]/g, '')
+    .replaceAll('\\', '/');
+  return /^https?:/i.test(normalized) || normalized.startsWith('//');
+}
+
+function srcsetContainsRemoteUrl(value) {
+  return String(value)
+    .split(',')
+    .some(candidate => isRemoteSubresourceUrl(candidate.trim().split(/\s+/, 1)[0]));
+}
+
+function normalizeCssForUrlInspection(value) {
+  return String(value)
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\\([0-9a-f]{1,6})(?:\r\n|[\t\n\f\r ])?/gi, (_match, codePoint) => {
+      const value = Number.parseInt(codePoint, 16);
+      return !value || value > 0x10ffff || (value >= 0xd800 && value <= 0xdfff)
+        ? '\ufffd'
+        : String.fromCodePoint(value);
+    })
+    .replace(/\\(?:\r\n|[\n\f\r])/g, '')
+    .replace(/\\(.)/g, '$1');
+}
+
+function cssFunctionBodies(value, pattern) {
+  const bodies = [];
+  for (const match of value.matchAll(pattern)) {
+    const bodyStart = match.index + match[0].length;
+    let depth = 1;
+    let quote = null;
+    for (let index = bodyStart; index < value.length; index += 1) {
+      const character = value[index];
+      if (quote) {
+        if (character === quote) quote = null;
+        continue;
+      }
+      if (character === '"' || character === "'") {
+        quote = character;
+      } else if (character === '(') {
+        depth += 1;
+      } else if (character === ')') {
+        depth -= 1;
+        if (depth === 0) {
+          bodies.push(value.slice(bodyStart, index));
+          break;
+        }
+      }
+    }
+  }
+  return bodies;
+}
+
+function cssContainsRemoteSubresource(value) {
+  const css = normalizeCssForUrlInspection(value);
+  for (const match of css.matchAll(
+    /(?:^|[^\w-])url\s*\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\s*\)/gi,
+  )) {
+    if (isRemoteSubresourceUrl(match[1] ?? match[2] ?? match[3])) return true;
+  }
+  for (const match of css.matchAll(/@import\s+(?:"([^"]*)"|'([^']*)')/gi)) {
+    if (isRemoteSubresourceUrl(match[1] ?? match[2])) return true;
+  }
+  for (const body of cssFunctionBodies(
+    css,
+    /(?:^|[^\w-])(?:-webkit-)?(?:image-set|image)\s*\(/gi,
+  )) {
+    for (const stringToken of body.matchAll(/"([^"]*)"|'([^']*)'/g)) {
+      if (isRemoteSubresourceUrl(stringToken[1] ?? stringToken[2])) return true;
+    }
+  }
+  return false;
+}
+
+function inspectRemoteHtmlSubresources(document, pointer) {
+  const refresh = [...document.querySelectorAll('meta[http-equiv]')].find(
+    meta => meta.getAttribute('http-equiv')?.trim().toLowerCase() === 'refresh',
+  );
+  if (refresh) throw new Error(`${pointer} contains an HTML refresh redirect`);
+
+  const urlAttributes = new Map([
+    ['background', null],
+    ['manifest', new Set(['html'])],
+    ['poster', null],
+    ['src', null],
+    ['data', new Set(['object'])],
+    ['href', new Set(['image', 'link', 'use'])],
+    ['xlink:href', new Set(['image', 'use'])],
+  ]);
+  for (const element of document.querySelectorAll('*')) {
+    const tag = element.localName;
+    if (element.hasAttribute('srcset') && srcsetContainsRemoteUrl(element.getAttribute('srcset'))) {
+      throw new Error(`${pointer} contains a remote HTML subresource in ${tag}[srcset]`);
+    }
+    for (const [attribute, tags] of urlAttributes) {
+      if (
+        element.hasAttribute(attribute) &&
+        (!tags || tags.has(tag)) &&
+        isRemoteSubresourceUrl(element.getAttribute(attribute))
+      ) {
+        throw new Error(`${pointer} contains a remote HTML subresource in ${tag}[${attribute}]`);
+      }
+    }
+    if (
+      element.hasAttribute('style') &&
+      cssContainsRemoteSubresource(element.getAttribute('style'))
+    ) {
+      throw new Error(`${pointer} contains a remote CSS subresource in ${tag}[style]`);
+    }
+  }
+  if (
+    [...document.querySelectorAll('style')].some(style =>
+      cssContainsRemoteSubresource(style.textContent),
+    )
+  ) {
+    throw new Error(`${pointer} contains a remote CSS subresource in style content`);
+  }
+}
+
 function inspectSemanticHtml(value, representation, pointer) {
   const narrativeRequiredPurposes = new Set([
     'purpose_scope',
@@ -132,6 +254,7 @@ function inspectSemanticHtml(value, representation, pointer) {
   if (!document.doctype || document.doctype.name.toLowerCase() !== 'html') {
     throw new Error(`${pointer} must contain one HTML doctype`);
   }
+  inspectRemoteHtmlSubresources(document, pointer);
   if (
     typeof structure.language !== 'string' ||
     document.documentElement.lang.toLowerCase() !== structure.language.toLowerCase()
@@ -586,25 +709,11 @@ function inspectPortableText(value, mediaType, pointer, representation = null) {
   }
   const prohibitedActiveMarkup = [
     /<\s*(?:script|iframe|object|embed|form|base|link)\b/i,
-    /<\s*meta\b[^>]*http-equiv\s*=\s*["']?refresh/i,
     /\son[a-z]+\s*=/i,
     /(?:javascript|data\s*:\s*text\/html)\s*:/i,
   ];
   if (prohibitedActiveMarkup.some(pattern => pattern.test(value))) {
     throw new Error(`${pointer} contains active markup or an executable URL`);
-  }
-  const prohibitedRemoteContent = [
-    /\b(?:src|srcset|poster)\s*=\s*["']?https?:\/\//i,
-    /\b(?:src|srcset|poster)\s*=\s*["']?\/\//i,
-    /\bsrcset\s*=\s*["'][^"']*https?:\/\//i,
-    /\bsrcset\s*=\s*["'][^"']*(?:^|[\s,])\/\//i,
-    /url\s*\(\s*["']?https?:\/\//i,
-    /url\s*\(\s*["']?\/\//i,
-    /@import\s+(?:url\s*\()?\s*["']?https?:\/\//i,
-    /@import\s+(?:url\s*\()?\s*["']?\/\//i,
-  ];
-  if (mediaType === 'text/html' && prohibitedRemoteContent.some(pattern => pattern.test(value))) {
-    throw new Error(`${pointer} contains remote HTML content`);
   }
   if (mediaType === 'text/markdown' && /!\[[^\]]*\]\(\s*<?https?:\/\//i.test(value)) {
     throw new Error(`${pointer} contains a remote Markdown image`);
