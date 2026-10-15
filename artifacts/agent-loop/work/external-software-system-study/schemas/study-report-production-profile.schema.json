@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://agent-loop/work/external-software-system-study/study-report-production-profile/v1",
+  "title": "External software system study report production profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "profileId",
+    "studyId",
+    "objectiveRevisionRef",
+    "requirementRevisionRef",
+    "status",
+    "audience",
+    "manuscript",
+    "editorial",
+    "production",
+    "validation",
+    "continuity",
+    "privacy",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "study-report-production-profile/v1" },
+    "schemaVersion": { "const": 1 },
+    "profileId": { "$ref": "#/$defs/ref" },
+    "studyId": { "$ref": "#/$defs/ref" },
+    "objectiveRevisionRef": { "$ref": "#/$defs/ref" },
+    "requirementRevisionRef": { "$ref": "#/$defs/ref" },
+    "status": { "const": "prepared_candidate" },
+    "audience": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "language",
+        "primaryReaders",
+        "priorKnowledge",
+        "readerGoals",
+        "readerQuestions",
+        "completionOutcomes"
+      ],
+      "properties": {
+        "language": { "type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$" },
+        "primaryReaders": { "$ref": "#/$defs/nonEmptyStrings" },
+        "priorKnowledge": { "$ref": "#/$defs/nonEmptyStrings" },
+        "readerGoals": { "$ref": "#/$defs/nonEmptyStrings" },
+        "readerQuestions": { "$ref": "#/$defs/nonEmptyStrings" },
+        "completionOutcomes": { "$ref": "#/$defs/nonEmptyStrings" }
+      }
+    },
+    "manuscript": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonicalFormat",
+        "canonicalSourcePathTemplate",
+        "frozenCandidateRef",
+        "requiredSectionIds",
+        "chapterContract",
+        "claimEvidencePolicy",
+        "sourceVisibilityPolicy"
+      ],
+      "properties": {
+        "canonicalFormat": { "const": "semantic_html" },
+        "canonicalSourcePathTemplate": { "$ref": "#/$defs/ref" },
+        "frozenCandidateRef": { "$ref": "#/$defs/ref" },
+        "requiredSectionIds": {
+          "type": "array",
+          "minItems": 10,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" }
+        },
+        "chapterContract": { "$ref": "#/$defs/nonEmptyStrings" },
+        "claimEvidencePolicy": { "$ref": "#/$defs/nonEmptyStrings" },
+        "sourceVisibilityPolicy": { "$ref": "#/$defs/nonEmptyStrings" }
+      }
+    },
+    "editorial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "progressiveDisclosure",
+        "outlineGateRequired",
+        "independentEditRequired",
+        "maximumAuthorRevisions",
+        "terminologyPolicy",
+        "codePolicy",
+        "tablePolicy",
+        "diagramPolicy"
+      ],
+      "properties": {
+        "progressiveDisclosure": { "const": true },
+        "outlineGateRequired": { "const": true },
+        "independentEditRequired": { "const": true },
+        "maximumAuthorRevisions": { "type": "integer", "minimum": 1, "maximum": 2 },
+        "terminologyPolicy": { "$ref": "#/$defs/nonEmptyStrings" },
+        "codePolicy": { "$ref": "#/$defs/nonEmptyStrings" },
+        "tablePolicy": { "$ref": "#/$defs/nonEmptyStrings" },
+        "diagramPolicy": { "$ref": "#/$defs/nonEmptyStrings" }
+      }
+    },
+    "production": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mediaType",
+        "pageFormat",
+        "derivedArtifact",
+        "rendererRef",
+        "stylesheetRef",
+        "finalOutputPathTemplate",
+        "supportOutputRootTemplate",
+        "searchableTextRequired",
+        "taggedPdfRequired",
+        "documentOutlineRequired",
+        "embeddedFontObservationRequired",
+        "externalNetworkDuringRender",
+        "rendererBindingFields",
+        "baselineProfile",
+        "archivalProfile",
+        "runtimeQualificationRequired",
+        "knownCapabilityGaps"
+      ],
+      "properties": {
+        "mediaType": { "const": "application/pdf" },
+        "pageFormat": { "const": "A4" },
+        "derivedArtifact": { "const": true },
+        "rendererRef": { "$ref": "#/$defs/ref" },
+        "stylesheetRef": { "$ref": "#/$defs/ref" },
+        "finalOutputPathTemplate": { "$ref": "#/$defs/ref" },
+        "supportOutputRootTemplate": { "$ref": "#/$defs/ref" },
+        "searchableTextRequired": { "const": true },
+        "taggedPdfRequired": { "const": true },
+        "documentOutlineRequired": { "const": true },
+        "embeddedFontObservationRequired": { "const": true },
+        "externalNetworkDuringRender": { "const": "blocked" },
+        "rendererBindingFields": { "$ref": "#/$defs/nonEmptyStrings" },
+        "baselineProfile": { "const": "searchable_tagged_pdf_with_accessible_html_companion" },
+        "archivalProfile": { "enum": ["not_selected", "pdfa_2u"] },
+        "runtimeQualificationRequired": { "const": true },
+        "knownCapabilityGaps": { "$ref": "#/$defs/nonEmptyStrings" }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requiredStages",
+        "requiredPageClasses",
+        "requiredDeterministicChecks",
+        "requiredIndependentChecks",
+        "accessibilityClaimPolicy",
+        "acceptanceSeparated",
+        "publicationSeparated"
+      ],
+      "properties": {
+        "requiredStages": { "$ref": "#/$defs/nonEmptyStrings" },
+        "requiredPageClasses": { "$ref": "#/$defs/nonEmptyStrings" },
+        "requiredDeterministicChecks": { "$ref": "#/$defs/nonEmptyStrings" },
+        "requiredIndependentChecks": { "$ref": "#/$defs/nonEmptyStrings" },
+        "accessibilityClaimPolicy": { "$ref": "#/$defs/nonEmptyStrings" },
+        "acceptanceSeparated": { "const": true },
+        "publicationSeparated": { "const": true }
+      }
+    },
+    "continuity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checkpointIds",
+        "completionEvidenceRefs",
+        "resumePolicy",
+        "unchangedFailurePolicy",
+        "maximumRenderAttempts",
+        "prematureCompletionSignals"
+      ],
+      "properties": {
+        "checkpointIds": { "$ref": "#/$defs/nonEmptyStrings" },
+        "completionEvidenceRefs": { "$ref": "#/$defs/nonEmptyStrings" },
+        "resumePolicy": { "$ref": "#/$defs/nonEmptyStrings" },
+        "unchangedFailurePolicy": { "const": "hold_and_replan" },
+        "maximumRenderAttempts": { "type": "integer", "minimum": 1, "maximum": 2 },
+        "prematureCompletionSignals": { "$ref": "#/$defs/nonEmptyStrings" }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rawPromptStored",
+        "transcriptStored",
+        "privateReasoningStored",
+        "credentialsStored",
+        "mutableRuntimeHandlesStored",
+        "metadataSanitizationRequired"
+      ],
+      "properties": {
+        "rawPromptStored": { "const": false },
+        "transcriptStored": { "const": false },
+        "privateReasoningStored": { "const": false },
+        "credentialsStored": { "const": false },
+        "mutableRuntimeHandlesStored": { "const": false },
+        "metadataSanitizationRequired": { "const": true }
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*\\\\).+$"
+    },
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

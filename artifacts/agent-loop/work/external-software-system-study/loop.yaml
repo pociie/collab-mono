@@ -1,0 +1,507 @@
+schema: agent-loop/v2
+id: external-software-system-study
+revision: v2-report-rsi-prepared-candidate
+status: report_only
+authorityEffect: none
+domain: work
+purposeClass: work
+purpose: Prepare and coordinate one source-grounded external-software study through separately governed Framework, Team, and Individual Agent scopes.
+governanceRef: artifacts/agent-loop/work/external-software-system-study/governance.md
+
+requirementRefs:
+  - artifacts/agent-loop/work/external-software-system-study/requirements/external-software-system-study.requirement.json
+policyRefs:
+  - artifacts/agent-loop/work/external-software-system-study/policy/external-software-system-study.policy.json
+skillRefs:
+  - artifacts/agent-loop/work/external-software-system-study/skill/external-software-system-study-operation/SKILL.md
+
+agentArchitectureRef: artifacts/agents/research/architectures/external-software-system-study.fan-out-fan-in.json
+agentBindings:
+  - roleId: team-coordinator
+    profileRef: artifacts/agents/research/agents/software-system-study-team-coordinator.yaml
+    responsibility: Bind the Team objective, admit members, coordinate direct exchanges, preserve dissent, and reconcile member settlement without authoring domain evidence.
+    nonAuthority: [domain_authorship, framework_control, final_acceptance, publication]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-execution-readiness,
+        artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-settlement,
+      ]
+  - roleId: demand-planner
+    profileRef: artifacts/agents/agent-operation/agents/knowledge-demand-planner.yaml
+    responsibility: Convert the bounded study objective into competency questions, prerequisite outcomes, analysis methods, explanation depth, and capability-distinct domain gaps.
+    nonAuthority: [agent_activation, source_acceptance, publication]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-execution-readiness,
+        artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-evidence-method-catalog,
+      ]
+  - roleId: knowledge-model-curator
+    profileRef: artifacts/agents/agent-operation/agents/knowledge-model-curator.yaml
+    responsibility: Curate the typed prerequisite domain method and cross-domain model while preserving source families, attribution, conflicts, and unknowns.
+    nonAuthority: [claim_acceptance, domain_authorship, publication]
+    outputPortRefs:
+      [artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:domain-evidence-set]
+  - roleId: domain-lane-1
+    profileRef: artifacts/agents/research/agents/software-system-domain-evidence-contributor.yaml
+    responsibility: Own one dynamically projected responsibility-domain question and its source-grounded evidence packet.
+    nonAuthority: [team_synthesis, self_validation, framework_control, publication]
+    outputPortRefs:
+      [artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:domain-evidence-set]
+  - roleId: domain-lane-2
+    profileRef: artifacts/agents/research/agents/software-system-domain-evidence-contributor.yaml
+    responsibility: Own a second independently selected responsibility-domain question and its evidence packet when the demand model requires it.
+    nonAuthority: [team_synthesis, self_validation, framework_control, publication]
+    outputPortRefs:
+      [artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:domain-evidence-set]
+  - roleId: domain-lane-3
+    profileRef: artifacts/agents/research/agents/software-system-domain-evidence-contributor.yaml
+    responsibility: Own a third independently selected responsibility-domain question and its evidence packet when the demand model requires it.
+    nonAuthority: [team_synthesis, self_validation, framework_control, publication]
+    outputPortRefs:
+      [artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:domain-evidence-set]
+  - roleId: source-validator
+    profileRef: artifacts/agents/engineering/agents/source-evidence-reviewer.yaml
+    responsibility: Independently review exact source identity, revision, applicability, correlation, support, and counterevidence for each domain packet.
+    nonAuthority: [candidate_repair, domain_authorship, final_acceptance, publication]
+    outputPortRefs:
+      [artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:domain-evidence-set]
+  - roleId: synthesizer
+    profileRef: artifacts/agents/research/agents/software-system-study-synthesizer.yaml
+    responsibility: Produce one lossless attributed study candidate from settled, source-reviewed domain packets.
+    nonAuthority: [source_validation, candidate_acceptance, publication, framework_control]
+    outputPortRefs:
+      [artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-candidate]
+  - roleId: independent-validator
+    profileRef: artifacts/agents/assurance/agents/independent-knowledge-verifier.yaml
+    responsibility: Independently validate the frozen candidate and its limitations without changing it.
+    nonAuthority: [candidate_repair, publication, runtime_activation, final_acceptance]
+    outputPortRefs:
+      [artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-settlement]
+  - roleId: report-author
+    profileRef: artifacts/agents/research/agents/software-system-study-report-author.yaml
+    responsibility: Bind reader intent and an accepted outline, then author one canonical semantic HTML manuscript from the independently validated frozen study candidate.
+    nonAuthority:
+      [source_claim_repair, pdf_rendering, self_validation, final_acceptance, publication]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-report-manuscript,
+      ]
+  - roleId: report-production-operator
+    profileRef: artifacts/agents/research/agents/software-system-study-report-production-operator.yaml
+    responsibility: Derive exact tagged searchable outlined PDF candidate bytes and a measured render receipt from the frozen manuscript without semantic edits.
+    nonAuthority: [manuscript_authorship, report_validation, final_acceptance, publication]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-report-pdf-candidate,
+      ]
+  - roleId: report-validator
+    profileRef: artifacts/agents/assurance/agents/software-system-study-report-validator.yaml
+    responsibility: Independently inspect manuscript fidelity and the actual PDF semantic visual accessibility font link metadata and privacy evidence without repair.
+    nonAuthority: [candidate_repair, rendering, final_acceptance, publication]
+    outputPortRefs:
+      [
+        artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-report-validation,
+      ]
+  - roleId: report-final-verifier
+    profileRef: artifacts/agents/assurance/agents/software-system-study-report-final-verifier.yaml
+    responsibility: Independently verify the exact frozen manuscript PDF assets render receipt and prior validation aggregate without mutation.
+    nonAuthority: [candidate_repair, rendering, final_acceptance, publication, settlement]
+    outputPortRefs:
+      [artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-settlement]
+
+ports:
+  inputs:
+    - id: study-operation-request
+      payloadKind: external-software-system-study-request/v1
+      requiredFields:
+        [
+          requestRevision,
+          objectiveRevision,
+          requirementRevision,
+          sourceManifestRef,
+          successEvidence,
+          nonGoals,
+        ]
+      privacy: runtime_private
+    - id: inflight-requirement-change
+      payloadKind: external-software-system-study-requirement-change/v1
+      requiredFields:
+        [
+          relation,
+          priorRequirementRevision,
+          successorRequirementRevision,
+          changedDimensions,
+          requesterEvidence,
+        ]
+      privacy: runtime_private
+    - id: working-memory-binding
+      payloadKind: working-memory-binding/v1
+      requiredFields:
+        [
+          objective_revision,
+          namespace_ref,
+          session_cursor,
+          memory_class_refs,
+          checkpoint_refs,
+          retention,
+          expiry,
+          invalidation,
+          digest,
+        ]
+      privacy: metadata_only
+    - id: context-tool-memory-binding
+      payloadKind: context-tool-memory-binding/v1
+      requiredFields:
+        [bindingId, objective, consumer, context, tools, memory, lifecycle, privacy, integrity]
+      privacy: metadata_only
+    - id: study-capability-gap
+      payloadKind: capability-gap-record/v1
+      requiredFields:
+        [
+          objectiveRevisionRef,
+          requirementRevisionRef,
+          affectedNodeRef,
+          requiredCapability,
+          observedFailure,
+          fingerprint,
+          ownerRef,
+          wakeConditionRef,
+        ]
+      privacy: sanitized_runtime_evidence
+  outputs:
+    - id: study-execution-readiness
+      payloadKind: study-execution-readiness/v1
+      requiredFields:
+        [
+          route,
+          architectures,
+          swarms,
+          assignments,
+          coldStartSetRef,
+          messageSetRef,
+          semanticPayloadRefs,
+          evidenceMethodCatalogRef,
+          reportProductionProfileRef,
+          coverageMatrixRef,
+          workingMemoryBindingRef,
+          contextToolMemoryBindingRef,
+          sessionLedgerContractRef,
+          runtimeArtifactBundleContractRef,
+        ]
+      privacy: repository
+    - id: study-evidence-method-catalog
+      payloadKind: study-evidence-method-catalog/v1
+      requiredFields:
+        [
+          objectiveRevisionRef,
+          requirementRevisionRef,
+          sources,
+          methods,
+          prerequisites,
+          domains,
+          analysisRounds,
+          explanationContract,
+          validation,
+        ]
+      privacy: repository
+    - id: domain-evidence-set
+      payloadKind: software-system-domain-evidence-set/v1
+      requiredFields:
+        [objectiveRevision, requirementRevision, packetRefs, validationRefs, conflicts, unknowns]
+      privacy: repository
+    - id: study-candidate
+      payloadKind: external-software-system-study-candidate/v1
+      requiredFields:
+        [
+          objectiveRevision,
+          requirementRevision,
+          domainPacketRefs,
+          claimLedgerRef,
+          dissentRefs,
+          digest,
+        ]
+      privacy: repository
+    - id: study-report-production-profile
+      payloadKind: study-report-production-profile/v1
+      requiredFields:
+        [
+          profileId,
+          studyId,
+          objectiveRevisionRef,
+          requirementRevisionRef,
+          audience,
+          manuscript,
+          editorial,
+          production,
+          validation,
+          continuity,
+          privacy,
+        ]
+      privacy: repository
+    - id: study-report-manuscript
+      payloadKind: external-software-system-study-report-manuscript/v1
+      requiredFields:
+        [
+          objectiveRevision,
+          requirementRevision,
+          reportProfileRef,
+          frozenStudyCandidateRef,
+          acceptedOutlineRef,
+          canonicalHtmlRef,
+          claimEvidenceMatrixRef,
+          chapterCompletionMatrixRef,
+          digest,
+        ]
+      privacy: runtime_artifact
+    - id: study-report-pdf-candidate
+      payloadKind: external-software-system-study-pdf-render-receipt/v1
+      requiredFields:
+        [
+          studyId,
+          requirementRevisionRef,
+          subjects,
+          toolchain,
+          manuscriptAudit,
+          pdfStats,
+          actualPdfTextValidation,
+          deterministicRenderPass,
+          limitations,
+        ]
+      privacy: runtime_artifact
+    - id: study-report-validation
+      payloadKind: external-software-system-study-report-validation/v1
+      requiredFields:
+        [
+          manuscriptDigest,
+          pdfDigest,
+          reportProfileDigest,
+          criterionResults,
+          visualEvidenceRefs,
+          accessibilityEvidenceRefs,
+          limitations,
+          verdict,
+        ]
+      privacy: runtime_artifact
+    - id: study-settlement
+      payloadKind: external-software-system-study-settlement/v1
+      requiredFields:
+        [
+          assignmentSettlements,
+          messageDisposition,
+          claimSettlement,
+          validationDisposition,
+          residualRisks,
+        ]
+      privacy: repository
+
+localWorkflow:
+  entryStageId: bind-revisions-and-route
+  terminalStageIds: [settle-study]
+  stages:
+    - id: bind-revisions-and-route
+      responsibility: Bind the outer objective and exact sources, then resolve the six-mode route before any topology or runtime choice.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: establish-evidence-learning-and-method-baseline
+      responsibility: Bind source families and claim ceilings, inspect the requested teaching methods, assess prerequisite outcomes, select deep domain questions, and define explanation and validation depth.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-evidence-method-catalog,
+        ]
+      failurePolicy: hold
+    - id: cold-start-admission
+      responsibility: Bind separate Framework, Team, and Individual assignments and admit exact context, Working Memory view, capability, communication, write, validation, and settlement boundaries.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-execution-readiness,
+        ]
+      failurePolicy: hold
+    - id: resolve-or-bypass-capability-gaps
+      responsibility: For each exact material Skill or Tool gap, checkpoint only the affected node, evaluate reuse composition and improvement before qualification or construction, independently validate a frozen candidate, and either admit a successor binding at a safe checkpoint or preserve a typed gap; emit not-selected evidence when no gap exists.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-execution-readiness,
+        ]
+      failurePolicy: hold_affected
+    - id: coordinate-domain-subjects
+      responsibility: Run bounded domain Subjects with direct typed exchanges and recipient-negotiated semantic representations while preserving independent ready lanes.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:domain-evidence-set,
+        ]
+      failurePolicy: bounded_recovery
+    - id: validate-domain-evidence
+      responsibility: Independently validate exact domain packets, sources, representation fallbacks, conflicts, and privacy without candidate repair.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:domain-evidence-set,
+        ]
+      failurePolicy: hold
+    - id: synthesize-candidate
+      responsibility: Fan in only settled and compatible domain evidence into one attributed frozen candidate.
+      outputPortRefs:
+        [artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-candidate]
+      failurePolicy: bounded_recovery
+    - id: independent-validation
+      responsibility: Validate the exact frozen candidate, retained dissent, requirement coverage, and conformance without editing the candidate.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: prepare-report-intent-and-outline
+      responsibility: Bind the report audience purpose questions prerequisites detailed chapter contracts PDF profile completion evidence and an independently reviewed immutable outline before prose drafting.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-report-production-profile,
+        ]
+      failurePolicy: hold
+    - id: author-and-freeze-report-manuscript
+      responsibility: Author one accessible semantic HTML manuscript from the independently validated study candidate with exact claim evidence joins progressive disclosure code tables diagrams limitations glossary and explain-back then freeze its digest.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-report-manuscript,
+        ]
+      failurePolicy: bounded_recovery
+    - id: validate-report-manuscript
+      responsibility: Independently validate the exact manuscript against reader intent claim fidelity chapter completeness editorial accessibility and privacy criteria without repair.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-report-validation,
+        ]
+      failurePolicy: hold
+    - id: render-report-pdf-candidate
+      responsibility: Materialize the frozen manuscript through the exact qualified renderer stylesheet assets fonts and no-network profile and emit PDF bytes hashes measurements support artifacts and a replay-safe render receipt without semantic edits.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-report-pdf-candidate,
+        ]
+      failurePolicy: bounded_recovery
+    - id: validate-actual-report-pdf
+      responsibility: Inspect the actual PDF text structure links fonts metadata privacy pages visual layout reading order accessibility and source fidelity with qualified tools and independent review; preserve unavailable capabilities as gaps.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-report-validation,
+        ]
+      failurePolicy: hold
+    - id: verify-frozen-report-aggregate
+      responsibility: Independently verify the exact immutable manuscript PDF assets render receipt and validation aggregate and issue a digest-bound verdict without acceptance publication or repair.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: settle-study
+      responsibility: Reconcile assignments, messages, writes, validations, adapter operations, artifacts, and resources without inferring acceptance or publication.
+      outputPortRefs:
+        [artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-settlement]
+      failurePolicy: hold
+  edges:
+    - { from: bind-revisions-and-route, to: establish-evidence-learning-and-method-baseline }
+    - { from: establish-evidence-learning-and-method-baseline, to: cold-start-admission }
+    - { from: cold-start-admission, to: resolve-or-bypass-capability-gaps }
+    - { from: resolve-or-bypass-capability-gaps, to: coordinate-domain-subjects }
+    - { from: coordinate-domain-subjects, to: validate-domain-evidence }
+    - { from: validate-domain-evidence, to: synthesize-candidate }
+    - { from: synthesize-candidate, to: independent-validation }
+    - { from: independent-validation, to: prepare-report-intent-and-outline }
+    - { from: prepare-report-intent-and-outline, to: author-and-freeze-report-manuscript }
+    - { from: author-and-freeze-report-manuscript, to: validate-report-manuscript }
+    - { from: validate-report-manuscript, to: render-report-pdf-candidate }
+    - { from: render-report-pdf-candidate, to: validate-actual-report-pdf }
+    - { from: validate-actual-report-pdf, to: verify-frozen-report-aggregate }
+    - { from: verify-frozen-report-aggregate, to: settle-study }
+  checkpointStageIds:
+    [
+      cold-start-admission,
+      establish-evidence-learning-and-method-baseline,
+      coordinate-domain-subjects,
+      validate-domain-evidence,
+      synthesize-candidate,
+      prepare-report-intent-and-outline,
+      author-and-freeze-report-manuscript,
+      render-report-pdf-candidate,
+      validate-actual-report-pdf,
+      verify-frozen-report-aggregate,
+    ]
+  maxIterations: 2
+  recoveryPolicy: create_a_successor_only_after_a_changed_requirement_or_failure_fingerprint_and_hold_only_affected_dependencies
+
+gateBindings:
+  - id: prompt-envelope-before-cold-start
+    gateRef: artifacts/gates/execution-preparation/prompt-envelope-completeness/gate.json
+    stageId: cold-start-admission
+    timing: before
+    subjectRef: artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-execution-readiness
+  - id: write-admission-before-domain-work
+    gateRef: artifacts/gates/worktree-coordination/write-admission/gate.json
+    stageId: coordinate-domain-subjects
+    timing: before
+    subjectRef: artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-execution-readiness
+  - id: conformance-after-independent-validation
+    gateRef: artifacts/gates/loop-assurance/conformance-evidence/gate.json
+    stageId: independent-validation
+    timing: after
+    subjectRef: artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-candidate
+
+checkerBindings:
+  - id: study-execution-readiness-contract
+    checkerRef: artifacts/agent-loop/work/external-software-system-study/scripts/check_study_execution_readiness.cjs
+    stageId: cold-start-admission
+    timing: after
+    subjectRef: artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-execution-readiness
+    evidenceKind: study-execution-readiness/v1
+    failurePolicy: hold
+  - id: study-report-production-profile-contract
+    checkerRef: artifacts/agent-loop/work/external-software-system-study/scripts/check_study_report_profile.cjs
+    stageId: prepare-report-intent-and-outline
+    timing: after
+    subjectRef: artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-report-production-profile
+    evidenceKind: study-report-production-profile/v1
+    failurePolicy: hold
+
+completion:
+  requiredOutputPortRefs:
+    [
+      artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-execution-readiness,
+      artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-evidence-method-catalog,
+      artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:domain-evidence-set,
+      artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-candidate,
+      artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-report-production-profile,
+      artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-report-manuscript,
+      artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-report-pdf-candidate,
+      artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-report-validation,
+      artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-settlement,
+    ]
+  settlementPolicy: reconcile_each_assignment_message_claim_artifact_validation_adapter_operation_and_runtime_resource_separately
+  unresolvedPolicy: emit_report_only_gap
+
+guardrails:
+  - no_topology_before_six_mode_route
+  - no_domain_assignment_before_source_method_and_prerequisite_baseline
+  - no_correlated_source_count_as_independent_support
+  - no_video_or_companion_article_as_unbounded_implementation_authority
+  - no_deep_analysis_without_trace_invariants_failures_limits_and_explain_back
+  - no_framework_control_as_study_subject
+  - no_assignment_crosses_framework_team_or_individual_scope
+  - no_material_work_before_cold_start_admission
+  - no_active_runtime_root_outside_the_bound_worktree_memory_namespace
+  - no_peer_memory_merge_or_archive_as_runtime_fallback
+  - no_peer_partial_memory_read_as_semantic_handoff
+  - no_projection_edit_as_canonical_session_mutation
+  - no_lease_expiry_as_ownership_transfer
+  - no_memory_presence_as_truth_completion_acceptance_or_settlement
+  - no_write_without_exact_preflight_and_atomic_claim
+  - no_sequential_role_simulation_when_direct_agent_exchange_is_required
+  - no_representation_changes_semantic_authority_or_privacy
+  - no_transport_ack_as_semantic_alignment_or_acceptance
+  - no_requirement_append_without_successor_revision
+  - no_global_hold_without_shared_precondition
+  - no_author_validator_overlap
+  - no_ordinary_agent_orca_capability
+  - no_provider_runtime_as_semantic_owner
+  - no_completion_from_worker_done_or_checker_pass
+  - no_report_drafting_before_audience_intent_evidence_and_outline_gate
+  - no_pdf_render_before_frozen_canonical_manuscript
+  - no_pdf_completion_from_file_presence_process_exit_runtime_duration_or_html_text_projection
+  - no_pdf_ua_or_pdfa_claim_without_exact_qualified_profile_and_actual_pdf_validation
+  - no_report_author_renderer_validator_final_verifier_acceptance_or_publication_role_collapse
+  - no_skill_or_tool_gap_response_before_reuse_composition_and_improvement_assessment
+  - no_active_agent_self_modification_or_unversioned_skill_or_tool_injection
+  - no_automatic_capability_installation_invocation_adoption_promotion_or_retirement
+  - no_capability_successor_activation_before_independent_validation_checkpoint_and_fresh_admission
+  - no_prompt_transcript_private_reasoning_secret_or_mutable_handle_in_tracked_artifacts

@@ -98,9 +98,9 @@ provider adapter cannot redefine this Loop's ports or any reusable Artifact.
 
 Harbor admission is therefore expressed by this Loop's provider, credential,
 platform, Oracle, privacy, budget, and semantic qualification receipts. The
-project `external-tool-context/v1` contract is scoped to Orca, Git, and GitHub;
-it is not a Harbor admission gate and must not be extended merely to bypass the
-Simulation Loop's provider boundary.
+project `external-tool-context/v2` contract is scoped to qualified Artifact
+Plugin external surfaces; it is not a Harbor admission gate and must not be
+extended merely to bypass the Simulation Loop's provider boundary.
 
 ## Evidence Boundary
 

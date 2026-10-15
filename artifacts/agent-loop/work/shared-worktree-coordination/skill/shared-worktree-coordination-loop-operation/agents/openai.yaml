@@ -1,4 +1,4 @@
 interface:
   display_name: Shared Worktree Coordination
-  short_description: Route parallel repository writes through isolated child worktrees.
-  default_prompt: Use $shared-worktree-coordination-loop-operation to baseline, isolate, validate, integrate, and settle this multi-worker repository task.
+  short_description: Route scoped writers and serialize shared repository effects.
+  default_prompt: Use $shared-worktree-coordination-loop-operation to baseline, claim disjoint scopes, serialize shared effects, validate, integrate, and settle this repository task.

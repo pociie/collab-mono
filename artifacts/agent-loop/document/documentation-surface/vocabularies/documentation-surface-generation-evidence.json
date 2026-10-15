@@ -2,7 +2,7 @@
   "kind": "documentation-surface-generation-evidence/v1",
   "status": "report_only_candidate",
   "authorityEffect": "none",
-  "catalogDigest": "sha256:7f38acd8a294b2f4fdbae274931e8619e91f0dd21cc8e5158865b85d3b7cf019",
+  "catalogDigest": "sha256:c7f2b4202190231fa68142895d3c678795df1e6c3800599845a1563a6b5dd914",
   "sourceBindings": [
     {
       "sourceId": "domain",
@@ -34,7 +34,7 @@
     {
       "sourceId": "routing",
       "ref": "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json",
-      "digest": "sha256:2c6fdf84495d0310f971d33c79d25666f7b14affed10bc4197c220e7e34ae7db",
+      "digest": "sha256:f033647afc1803cdf5c86633e3aa5a2c3853d566493c85caed885df3612fe178",
       "digestKind": "raw_sha256",
       "projectionFields": ["$rawBytes"],
       "lifecycle": "accepted_input_or_current_owner_projection",

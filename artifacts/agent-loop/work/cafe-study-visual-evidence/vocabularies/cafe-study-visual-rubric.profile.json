@@ -1,0 +1,146 @@
+{
+  "kind": "cafe-study-visual-rubric-profile/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "id": "rubric:research-evidence:cafe-study-visual-evidence",
+  "basisRefs": [
+    "artifacts/agent-loop/work/cafe-study-visual-evidence/examples/cafe-study-work-evolution.example.json",
+    "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/contract.md",
+    "artifacts/knowledge/domain/cafe-study-visual-evidence.md"
+  ],
+  "applicability": "Image-only comparison of cafes for visually observable study-environment characteristics under an explicit place-source policy.",
+  "sourcePolicy": {
+    "allowed": [
+      "explicitly selected place metadata fields",
+      "interior images from the selected place surface"
+    ],
+    "excluded": [
+      "review text",
+      "star ratings",
+      "external recommendations",
+      "food photographs without direct study-environment evidence"
+    ],
+    "changeDisposition": "invalidate_and_reassess"
+  },
+  "decisionOrder": ["mandatory", "qualifying", "comparative", "observational"],
+  "mandatoryCriteria": [
+    {
+      "id": "source-provenance",
+      "question": "Does every assessed image retain allowed source, place, and image identity?",
+      "failureDisposition": "exclude_evidence_or_subject"
+    },
+    {
+      "id": "place-scope-and-category",
+      "question": "Is the place in the requested district set and outside explicitly excluded food-led categories?",
+      "failureDisposition": "subject_ineligible"
+    },
+    {
+      "id": "no-prohibited-inference",
+      "question": "Are nonvisual study claims withheld from positive scoring?",
+      "failureDisposition": "withhold_claim_or_close_gate"
+    }
+  ],
+  "qualifyingCriteria": [
+    {
+      "id": "minimum-relevant-images",
+      "condition": "at least three admitted interior images per venue",
+      "failureDisposition": "subject_ineligible"
+    },
+    {
+      "id": "work-surface-coverage",
+      "condition": "at least one admitted image directly shows a usable work surface",
+      "failureDisposition": "subject_ineligible"
+    },
+    {
+      "id": "spatial-coverage",
+      "condition": "at least one admitted image directly shows layout depth aisle or spacing",
+      "failureDisposition": "subject_ineligible"
+    }
+  ],
+  "comparativeCriteria": [
+    {
+      "id": "deskUsability",
+      "label": "work-surface usability",
+      "weight": 32,
+      "observable": "apparent depth width shared-table capacity and table density",
+      "limitation": "perspective does not establish physical dimensions"
+    },
+    {
+      "id": "seatErgonomics",
+      "label": "seating form",
+      "weight": 21,
+      "observable": "backrest presence apparent table-seat height relation and work orientation",
+      "limitation": "images do not establish actual comfort or fatigue"
+    },
+    {
+      "id": "spatialOpenness",
+      "label": "spatial openness",
+      "weight": 21,
+      "observable": "seat spacing aisle width depth and visual obstruction",
+      "limitation": "wide-angle images can exaggerate space"
+    },
+    {
+      "id": "lightView",
+      "label": "daylight and view",
+      "weight": 16,
+      "observable": "window area natural light exterior sight line or long interior sight line",
+      "limitation": "do not raise view score when the outside view is not visible"
+    },
+    {
+      "id": "focusInterior",
+      "label": "focus-oriented interior",
+      "weight": 10,
+      "observable": "visual order restrained palette lighting and decoration density",
+      "limitation": "this is a focus-distraction estimate rather than an aesthetic truth"
+    }
+  ],
+  "ratingScale": {
+    "minimum": 0,
+    "maximum": 5,
+    "anchors": {
+      "0": "directly contrary evidence; use unavailable instead when evidence is absent",
+      "1": "very weak direct cue",
+      "2": "limited direct cues",
+      "3": "clear moderate cues",
+      "4": "strong consistent cues across images",
+      "5": "very strong consistent cues across most relevant images"
+    }
+  },
+  "observationalCriteria": [
+    { "id": "evidenceSufficiency", "scoreContribution": 0 },
+    { "id": "evidenceRejectionProfile", "scoreContribution": 0 },
+    { "id": "evaluatorAgreement", "scoreContribution": 0 },
+    { "id": "observedDuration", "scoreContribution": 0 },
+    { "id": "fieldOutcomeJoin", "scoreContribution": 0 }
+  ],
+  "currentTaskBounds": {
+    "requestedResultCount": 10,
+    "minimumInspectedImages": 80,
+    "targetTimeMinutes": { "minimum": 20, "maximum": 30 },
+    "qualityFloorPolicy": "time_reduces_breadth_not_mandatory_evidence"
+  },
+  "imageAdmission": {
+    "positiveTags": [
+      "wide-table",
+      "standard-work-table",
+      "supportive-seat",
+      "spacious-layout",
+      "clear-aisle",
+      "window-view",
+      "daylight",
+      "calm-interior"
+    ],
+    "rejectTags": ["exterior", "duplicate", "decor-only", "food-menu", "partial-unreadable"],
+    "limitationTags": ["people-obscured", "tight-space", "conflicting-view"],
+    "rule": "admit only direct study-environment evidence and preserve every rejection or limitation reason"
+  },
+  "roleBoundary": [
+    "collector",
+    "image_classifier",
+    "venue_assessor",
+    "integrator",
+    "independent_validator"
+  ],
+  "unknownPolicy": "preserve unavailable and conflicting evidence; do not replace it with zero, a positive score, consensus, or fabricated evidence"
+}

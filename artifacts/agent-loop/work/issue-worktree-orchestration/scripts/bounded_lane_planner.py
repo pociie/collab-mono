@@ -195,7 +195,7 @@ def evaluate(value: Any) -> dict[str, Any]:
             [f"freeze_shared_contract:{ref}" for ref in unresolved],
         )
 
-    if worktree.get("taskRootState") != "clean":
+    if worktree.get("taskRootState") not in {"clean", "scoped_dirty"}:
         return _base_result(
             record,
             "blocked",
@@ -238,7 +238,9 @@ def evaluate(value: Any) -> dict[str, Any]:
         capacity["reviewSlots"],
         capacity["integrationSlots"],
     )
-    if basic_writer_capacity >= 2 and worktree["isolatedChildSlots"] >= 2:
+    if worktree["allowCurrentWriter"] and worktree.get("allowDisjointWriters"):
+        parallel_writers = basic_writer_capacity
+    elif basic_writer_capacity >= 2 and worktree["isolatedChildSlots"] >= 2:
         parallel_writers = min(basic_writer_capacity, worktree["isolatedChildSlots"])
     elif worktree["allowCurrentWriter"] or worktree["isolatedChildSlots"] >= 1:
         parallel_writers = min(1, basic_writer_capacity)
@@ -307,14 +309,18 @@ def evaluate(value: Any) -> dict[str, Any]:
             if component["mode"] == "read_only":
                 placement = "task_root"
                 placement_reason = "read_only_lane_uses_shared_task_root"
-            elif writer_count > 1 or not worktree["allowCurrentWriter"]:
-                # INV-LANE-006: concurrent source writers are isolated even
-                # when their paths differ because integration remains serial.
+            elif not worktree["allowCurrentWriter"]:
                 placement = "isolated_child"
-                placement_reason = "concurrent_or_policy_isolated_source_writer"
+                placement_reason = "current_worktree_writer_not_admitted"
+            elif writer_count > 1 and not worktree.get("allowDisjointWriters"):
+                placement = "isolated_child"
+                placement_reason = "disjoint_writer_capability_not_admitted"
+            elif writer_count > 1:
+                placement = "task_root"
+                placement_reason = "conflict_free_scoped_writers_share_task_root"
             else:
                 placement = "task_root"
-                placement_reason = "single_writer_allowed_after_clean_preflight"
+                placement_reason = "scoped_writer_allowed_after_preflight"
             lanes.append(
                 {
                     "laneId": lane_id,

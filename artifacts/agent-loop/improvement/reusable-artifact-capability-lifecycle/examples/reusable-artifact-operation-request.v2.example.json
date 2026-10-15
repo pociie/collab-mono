@@ -1,0 +1,114 @@
+{
+  "kind": "reusable-artifact-operation-request/v2",
+  "schemaVersion": 2,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "acceptedAsEvidence": false,
+  "requestId": "request:component-responsibility-hardening",
+  "requestRevision": "revision:v1",
+  "requestRelation": "new_objective",
+  "routeBinding": {
+    "decisionRef": "route-decision:component-responsibility-hardening:v1",
+    "decisionDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "effectiveMode": "loop"
+  },
+  "subject": {
+    "subjectRef": "agent-subject:component-responsibility-builder",
+    "agencyRef": "agent-agency:component-responsibility-builder",
+    "agencyDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "responsibilityClass": "builder",
+    "outcomeContract": "outcome:bounded-component-responsibility-hardening",
+    "outputContract": "output:component-contract-and-validation-evidence",
+    "decisionScopes": [
+      "component-responsibility-boundary",
+      "focused-source-change",
+      "focused-validation"
+    ],
+    "nonAuthority": [
+      "adjacent-component-change",
+      "runtime-activation",
+      "effect-admission",
+      "self-acceptance",
+      "integration"
+    ]
+  },
+  "objective": "Strengthen one Loop Architecture Component responsibility boundary without widening adjacent Artifact ownership.",
+  "successEvidenceRefs": [
+    "evidence:component-native-owner-explicit",
+    "evidence:agent-operation-boundary-validated"
+  ],
+  "protectedConstraintRefs": [
+    "constraint:agency-method-choice-preserved",
+    "constraint:authority-effect-none",
+    "constraint:native-artifact-meaning-not-copied"
+  ],
+  "nonGoalRefs": [
+    "non-goal:product-runtime-change",
+    "non-goal:adjacent-component-cleanup",
+    "non-goal:new-architecture-pattern"
+  ],
+  "lifecycleIntent": "improve_existing",
+  "capabilities": [
+    "loop architecture component",
+    "agent agency",
+    "reusable artifact responsibility"
+  ],
+  "inventoryRef": "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
+  "inventoryDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "allowedBaseClasses": ["loop_architecture_component", "agent_profile", "contract_checker"],
+  "allowedScopes": ["framework"],
+  "requiredFacts": ["owner", "scope", "consumer", "validation"],
+  "exactArtifactIds": ["loop-architecture-component:execution-routing"],
+  "relationshipDepth": 1,
+  "maxCandidates": 8,
+  "contextBudget": {
+    "maxSourceMembers": 8,
+    "maxConsumerRefs": 6,
+    "maxValidationRefs": 6
+  },
+  "scopeControl": {
+    "namedUnresolvedFacts": [
+      "Whether the selected Component already exposes an Agent subject operation boundary."
+    ],
+    "allowedRelationshipTypes": ["depends_on", "consumes", "validates"],
+    "expansionRule": "named_unresolved_fact_must_materially_change_routing_delivery_or_acceptance",
+    "adjacentFindingDisposition": "report_only_follow_up",
+    "onBudgetExhaustion": "narrow_and_continue"
+  },
+  "changeControl": {
+    "materialChangeTriggers": [
+      "objective",
+      "native_owner",
+      "artifact_revision",
+      "public_contract",
+      "consumer",
+      "effect",
+      "route_or_topology",
+      "lifecycle",
+      "protected_constraint"
+    ],
+    "onMaterialChange": "signal_and_return_to_structural_owner",
+    "silentWideningAllowed": false
+  },
+  "completion": {
+    "terminalEvidenceRefs": [
+      "evidence:bounded-change-produced",
+      "evidence:adjacent-findings-not-executed"
+    ],
+    "validationRefs": [
+      "validation:reusable-artifact-operation-request-v2",
+      "validation:reusable-artifact-inventory-parity"
+    ],
+    "stopWhenSatisfied": true,
+    "optionalImprovementDisposition": "report_only_follow_up",
+    "decisionBasisRequired": true,
+    "evidenceAndLimitationsRequired": true
+  },
+  "lifecycleBudgetRef": "loop-budget:bounded-artifact-improvement:v1",
+  "dataClassification": "internal",
+  "effectIntent": "local_write",
+  "externalSearchAllowed": false,
+  "constructionAllowed": false,
+  "residualGapProven": true,
+  "requestDigest": "429c305ec7cbe72f206f0469ed946e18d1f68289f6b5e6677afab10dada6a19b"
+}

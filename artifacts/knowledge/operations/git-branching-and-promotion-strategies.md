@@ -138,8 +138,7 @@ are never deleted as routine cleanup.
 
 ## Relationships
 
-- `knowledge:tool:git`
-- `knowledge:tool:github`
+- `tooling/source-collaboration`
 - `knowledge:operation:github-organization-repository-collaboration`
 - `knowledge:operation:post-completion-reconciliation`
 - [Worktree Lifecycle Governance](../../agent-loop/work/shared-worktree-coordination/worktree-lifecycle-governance.md)

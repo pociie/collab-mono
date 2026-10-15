@@ -251,6 +251,12 @@ owner, and effect owner are distinct identities. The record also fixes:
 
 ## Validation
 
+Refresh generated projections in dependency order: reusable-artifact inventory
+first, portfolio snapshot second, then shadow, history, semantic graph, replay,
+and evolution-candidate projections. The portfolio observes the inventory as a
+source artifact; generating the inventory after the portfolio makes the latter
+immediately stale even when both commands succeed.
+
 ```sh
 node artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/scripts/test_artifact_improvement_cycle.cjs
 

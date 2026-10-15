@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://agent-loop/assessment/rubric-management/rubric-lineage/v1",
+  "title": "Cross-domain Rubric Lineage",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schemaVersion", "lineageId", "rubricId", "status", "authorityEffect", "events", "currentBindings", "unresolvedConsequences", "privacy", "integrity"],
+  "properties": {
+    "kind": { "const": "rubric-lineage/v1" }, "schemaVersion": { "const": 1 },
+    "lineageId": { "$ref": "#/$defs/id" }, "rubricId": { "$ref": "#/$defs/id" },
+    "status": { "const": "report_only" }, "authorityEffect": { "const": "none" },
+    "events": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": [
+          "sequence", "eventId", "observedDate", "trigger", "affectedSurfaces",
+          "changeType", "priorRevision", "nextRevision", "sanitizedRationale",
+          "basisRefs", "supersedesEventIds", "compatibility", "migrationRefs",
+          "validationRefs", "rollbackRef", "affectedOperationRefs", "disposition"
+        ],
+        "properties": {
+          "sequence": { "type": "integer", "minimum": 1 }, "eventId": { "$ref": "#/$defs/id" },
+          "observedDate": { "type": "string", "format": "date" }, "trigger": { "$ref": "#/$defs/string" },
+          "affectedSurfaces": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["purpose", "construct", "criterion", "scale", "evidence", "sampling", "aggregation", "role", "operation", "observation", "lifecycle", "output", "architecture"] } },
+          "changeType": { "enum": ["created", "narrowed", "expanded", "corrected", "reweighted", "reprofiled", "operationalized", "observed", "invalidated", "deprecated", "retired"] },
+          "priorRevision": { "type": ["string", "null"] }, "nextRevision": { "$ref": "#/$defs/string" },
+          "sanitizedRationale": { "$ref": "#/$defs/string" }, "basisRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+          "supersedesEventIds": { "$ref": "#/$defs/refs" },
+          "compatibility": { "enum": ["compatible", "migration_required", "breaking", "unavailable"] },
+          "migrationRefs": { "$ref": "#/$defs/refs" }, "validationRefs": { "$ref": "#/$defs/refs" },
+          "rollbackRef": { "type": ["string", "null"] }, "affectedOperationRefs": { "$ref": "#/$defs/refs" },
+          "disposition": { "enum": ["report_only", "candidate", "validated", "rejected", "deferred", "owner_pending"] }
+        }
+      }
+    },
+    "currentBindings": {
+      "type": "object", "additionalProperties": false,
+      "required": ["definitionRef", "definitionRevision", "definitionDigest", "profileRef", "profileRevision", "profileDigest", "operationRefs"],
+      "properties": {
+        "definitionRef": { "$ref": "#/$defs/ref" }, "definitionRevision": { "$ref": "#/$defs/string" },
+        "definitionDigest": { "$ref": "#/$defs/digest" }, "profileRef": { "$ref": "#/$defs/ref" },
+        "profileRevision": { "$ref": "#/$defs/string" }, "profileDigest": { "$ref": "#/$defs/digest" },
+        "operationRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "unresolvedConsequences": { "$ref": "#/$defs/strings" },
+    "privacy": { "$ref": "#/$defs/privacy" }, "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "string": { "type": "string", "minLength": 1 },
+    "id": { "type": "string", "pattern": "^[a-z][A-Za-z0-9_.:/-]+$" },
+    "ref": { "type": "string", "minLength": 1, "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$" },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "nonEmptyRefs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "strings": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/string" } },
+    "privacy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["rawPromptStored", "transcriptStored", "privateReasoningStored", "credentialsStored", "runtimeHandlesStored", "directIdentityStored"],
+      "properties": {
+        "rawPromptStored": { "const": false }, "transcriptStored": { "const": false },
+        "privateReasoningStored": { "const": false }, "credentialsStored": { "const": false },
+        "runtimeHandlesStored": { "const": false }, "directIdentityStored": { "const": false }
+      }
+    },
+    "integrity": { "type": "object", "additionalProperties": false, "required": ["algorithm", "digest"], "properties": { "algorithm": { "const": "sha256" }, "digest": { "$ref": "#/$defs/digest" } } }
+  }
+}

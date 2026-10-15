@@ -119,8 +119,7 @@ CODEOWNERS validity, stale invitations, and audit-log anomalies.
 
 ## Relationships
 
-- `knowledge:tool:github`
-- `knowledge:tool:git`
+- `tooling/source-collaboration`
 - `knowledge:operation:agent-role-persona-dynamic-composition`
 - `knowledge:operation:git-branching-promotion-strategies`
 - [GitHub Work-item Governance](../../agent-loop/work/github-issue-planning/github-work-item-governance.md)

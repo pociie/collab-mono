@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://agent-loop/work/cafe-study-visual-evidence/cafe-study-work-evolution/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "objectiveIdentity",
+    "events",
+    "currentConstraintSnapshot",
+    "artifactResponsibilityProjection",
+    "privacyBoundary"
+  ],
+  "properties": {
+    "kind": { "const": "cafe-study-work-evolution/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "objectiveIdentity": { "type": "string", "minLength": 1 },
+    "events": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sequence",
+          "id",
+          "eventKind",
+          "observedDate",
+          "sanitizedChange",
+          "supersedes",
+          "affectedArtifactClasses",
+          "disposition"
+        ],
+        "properties": {
+          "sequence": { "type": "integer", "minimum": 1 },
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]+$" },
+          "eventKind": {
+            "enum": [
+              "objective_created",
+              "output_requested",
+              "scope_bounded",
+              "role_boundary_changed",
+              "time_budget_changed",
+              "evidence_scale_changed",
+              "rubric_basis_requested",
+              "source_policy_changed",
+              "architecture_optimized",
+              "resource_settled",
+              "artifact_request_changed",
+              "extraction_semantics_corrected",
+              "rsi_improvement_requested",
+              "evaluation_system_artifact_requested",
+              "rubric_scope_generalized",
+              "artifact_architecture_extended"
+            ]
+          },
+          "observedDate": { "type": "string", "format": "date" },
+          "sanitizedChange": { "type": "string", "minLength": 1 },
+          "supersedes": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+          "affectedArtifactClasses": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string" }
+          },
+          "disposition": {
+            "enum": ["add", "narrow", "replace", "observe", "settle", "extract", "improve"]
+          }
+        }
+      }
+    },
+    "currentConstraintSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "districts",
+        "sourcePolicy",
+        "reviewsUsed",
+        "resultCount",
+        "minimumInspectedImages",
+        "timeBudgetMinutes",
+        "roleSeparation",
+        "reportFormat"
+      ],
+      "properties": {
+        "districts": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string" }
+        },
+        "sourcePolicy": { "type": "string", "minLength": 1 },
+        "reviewsUsed": { "const": false },
+        "resultCount": { "type": "integer", "minimum": 1 },
+        "minimumInspectedImages": { "type": "integer", "exclusiveMinimum": 50 },
+        "timeBudgetMinutes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["minimum", "maximum", "qualityFloorPolicy"],
+          "properties": {
+            "minimum": { "type": "integer", "minimum": 1 },
+            "maximum": { "type": "integer", "minimum": 1 },
+            "qualityFloorPolicy": { "const": "time_reduces_breadth_not_mandatory_evidence" }
+          }
+        },
+        "roleSeparation": {
+          "const": [
+            "collector",
+            "image_classifier",
+            "venue_assessor",
+            "integrator",
+            "independent_validator"
+          ]
+        },
+        "reportFormat": { "enum": ["html", "json_and_html"] }
+      }
+    },
+    "artifactResponsibilityProjection": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["artifactClass", "owns", "refs", "derivedFromEvents"],
+        "properties": {
+          "artifactClass": { "type": "string", "minLength": 1 },
+          "owns": { "type": "string", "minLength": 1 },
+          "refs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "derivedFromEvents": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "privacyBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sanitized", "excluded"],
+      "properties": {
+        "sanitized": { "const": true },
+        "excluded": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

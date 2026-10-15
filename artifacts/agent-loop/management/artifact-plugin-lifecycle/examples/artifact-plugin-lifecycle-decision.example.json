@@ -1,0 +1,231 @@
+{
+  "kind": "artifact-plugin-lifecycle-decision/v1",
+  "schemaVersion": 1,
+  "requestId": "request:artifact-plugin-management:harbor-qualification-example",
+  "requestDigest": "sha256:df7d004c2ebc52897d8c61a8b228f3f35cc406b3f02effeeed193e2508a39873",
+  "operation": "qualify",
+  "target": {
+    "pluginId": "engineering/harbor-artifact-improvement",
+    "packageRef": "artifacts/plugins/engineering/harbor-artifact-improvement",
+    "baseVersion": "0.11.0",
+    "candidateVersion": "0.11.0"
+  },
+  "discovery": {
+    "strategy": "front_matter_then_descriptor",
+    "frontMatterRefs": ["artifacts/plugins/engineering/harbor-artifact-improvement/plugin.md"],
+    "disclosedDescriptorRefs": [
+      "artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json"
+    ],
+    "rejectedPackageRefs": [],
+    "inventoryDigest": "sha256:06dc04f955e3d7c4a97cc4ae6ab9826f15569e77ac391f91e72c722475f4060b",
+    "truncated": false
+  },
+  "packageContract": {
+    "manifestRefs": [
+      "artifacts/plugins/engineering/harbor-artifact-improvement/.codex-plugin/plugin.json"
+    ],
+    "descriptorRefs": [
+      "artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json"
+    ],
+    "schemaRefs": [
+      "artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.schema.json"
+    ],
+    "rubricRefs": [
+      "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-use-rubric.json"
+    ],
+    "lifecyclePolicyRefs": [
+      "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-operation-policy.md"
+    ],
+    "checkerRefs": [
+      "artifacts/plugins/engineering/harbor-artifact-improvement/scripts/check-artifact-plugin.cjs"
+    ],
+    "capabilities": [
+      {
+        "key": "engineering/harbor-artifact-improvement:skill:operate-engineering-workset-simulation",
+        "pluginId": "engineering/harbor-artifact-improvement",
+        "kind": "skill",
+        "capabilityId": "operate-engineering-workset-simulation",
+        "nativeRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/skill/operate-engineering-workset-simulation/SKILL.md",
+        "nativeOwnerRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml",
+        "hostExposure": "exposed"
+      },
+      {
+        "key": "engineering/harbor-artifact-improvement:tool:check-simulation-evidence",
+        "pluginId": "engineering/harbor-artifact-improvement",
+        "kind": "tool",
+        "capabilityId": "check-simulation-evidence",
+        "nativeRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/scripts/check_simulation_evidence.py",
+        "nativeOwnerRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml",
+        "hostExposure": "reference_only"
+      }
+    ]
+  },
+  "assessment": {
+    "packageValidation": [
+      {
+        "pluginId": "engineering/harbor-artifact-improvement",
+        "checkerRef": "artifacts/plugins/engineering/harbor-artifact-improvement/scripts/check-artifact-plugin.cjs",
+        "status": "pass",
+        "evidenceRefs": [
+          "artifacts/plugins/engineering/harbor-artifact-improvement/scripts/test-check-artifact-plugin.cjs"
+        ]
+      }
+    ],
+    "rubricResults": [
+      {
+        "pluginId": "engineering/harbor-artifact-improvement",
+        "rubricRef": "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-use-rubric.json",
+        "criterionId": "discovery_fit",
+        "mandatory": true,
+        "status": "pass",
+        "evidenceRefs": ["artifacts/plugins/engineering/harbor-artifact-improvement/plugin.md"]
+      },
+      {
+        "pluginId": "engineering/harbor-artifact-improvement",
+        "rubricRef": "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-use-rubric.json",
+        "criterionId": "native_owner_closure",
+        "mandatory": true,
+        "status": "pass",
+        "evidenceRefs": [
+          "artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json"
+        ]
+      },
+      {
+        "pluginId": "engineering/harbor-artifact-improvement",
+        "rubricRef": "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-use-rubric.json",
+        "criterionId": "required_membership_closure",
+        "mandatory": true,
+        "status": "pass",
+        "evidenceRefs": [
+          "artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json"
+        ]
+      },
+      {
+        "pluginId": "engineering/harbor-artifact-improvement",
+        "rubricRef": "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-use-rubric.json",
+        "criterionId": "conditional_capability_discovery",
+        "mandatory": true,
+        "status": "pass",
+        "evidenceRefs": ["artifacts/plugins/engineering/harbor-artifact-improvement/plugin.md"]
+      },
+      {
+        "pluginId": "engineering/harbor-artifact-improvement",
+        "rubricRef": "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-use-rubric.json",
+        "criterionId": "skill_tool_separation",
+        "mandatory": true,
+        "status": "pass",
+        "evidenceRefs": [
+          "artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json"
+        ]
+      },
+      {
+        "pluginId": "engineering/harbor-artifact-improvement",
+        "rubricRef": "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-use-rubric.json",
+        "criterionId": "tool_contract_and_effect",
+        "mandatory": true,
+        "status": "pass",
+        "evidenceRefs": [
+          "artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json"
+        ]
+      },
+      {
+        "pluginId": "engineering/harbor-artifact-improvement",
+        "rubricRef": "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-use-rubric.json",
+        "criterionId": "progressive_disclosure",
+        "mandatory": true,
+        "status": "pass",
+        "evidenceRefs": ["artifacts/plugins/engineering/harbor-artifact-improvement/plugin.md"]
+      },
+      {
+        "pluginId": "engineering/harbor-artifact-improvement",
+        "rubricRef": "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-use-rubric.json",
+        "criterionId": "host_projection_honesty",
+        "mandatory": true,
+        "status": "pass",
+        "evidenceRefs": [
+          "artifacts/plugins/engineering/harbor-artifact-improvement/.codex-plugin/plugin.json"
+        ]
+      },
+      {
+        "pluginId": "engineering/harbor-artifact-improvement",
+        "rubricRef": "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-use-rubric.json",
+        "criterionId": "codex_consumer_compatibility",
+        "mandatory": true,
+        "status": "pass",
+        "evidenceRefs": [
+          "artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json",
+          "artifacts/plugins/engineering/harbor-artifact-improvement/.codex-plugin/plugin.json"
+        ]
+      },
+      {
+        "pluginId": "engineering/harbor-artifact-improvement",
+        "rubricRef": "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-use-rubric.json",
+        "criterionId": "runtime_output_boundary",
+        "mandatory": true,
+        "status": "pass",
+        "evidenceRefs": [
+          "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-operation-policy.md"
+        ]
+      },
+      {
+        "pluginId": "engineering/harbor-artifact-improvement",
+        "rubricRef": "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-use-rubric.json",
+        "criterionId": "least_privilege_and_privacy",
+        "mandatory": true,
+        "status": "pass",
+        "evidenceRefs": [
+          "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-operation-policy.md"
+        ]
+      },
+      {
+        "pluginId": "engineering/harbor-artifact-improvement",
+        "rubricRef": "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-use-rubric.json",
+        "criterionId": "validation_and_lifecycle",
+        "mandatory": true,
+        "status": "pass",
+        "evidenceRefs": [
+          "artifacts/plugins/engineering/harbor-artifact-improvement/scripts/check-artifact-plugin.cjs",
+          "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-operation-policy.md"
+        ]
+      }
+    ],
+    "collisionFindings": [
+      {
+        "kind": "none",
+        "identities": [],
+        "blocking": false,
+        "disposition": "no_collision",
+        "evidenceRefs": [
+          "artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json"
+        ]
+      }
+    ],
+    "lifecycleTransition": {
+      "policyRef": "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-operation-policy.md",
+      "from": "pilot",
+      "to": "pilot",
+      "eligible": true,
+      "reasonCodes": ["package_requalified"],
+      "settlementEvidenceRefs": [],
+      "rollbackRef": null
+    }
+  },
+  "runtimeBoundary": {
+    "workingMemoryBindingRef": ".collab/memory/plugin-management/harbor-qualification/working-memory-binding.json",
+    "mutableNamespaceRoot": ".collab/memory",
+    "immutableEvidenceRoot": ".collab/artifacts",
+    "pluginLocalGenerated": "prohibited"
+  },
+  "disposition": "qualified",
+  "ownerAction": {
+    "required": false,
+    "ownerRef": null,
+    "action": "none"
+  },
+  "unresolved": [],
+  "limitations": [
+    "This report-only decision does not install, invoke, accept, distribute, promote, deprecate, retire, or otherwise mutate the Plugin."
+  ],
+  "authorityEffect": "none",
+  "digest": "sha256:ef2c06dd2b2cd7bf48563b9b87d653b617cbebfb46b9dcaaa7fb72c9a6fd45db"
+}

@@ -13,7 +13,8 @@ Capture one immutable evidence packet:
 - full repository, worktree, branch, HEAD, tree, base, target, and parent refs;
 - raw porcelain-v1 `-z` digest and exact staged, unstaged, conflicted, and
   untracked paths;
-- dirty-path owners, active writers, and semantic conflict domains;
+- dirty-path owners, active scoped claims, read/write paths, semantic conflict
+  domains, mutable resources, generated-output groups, and Tool effect classes;
 - session, task, dispatch, terminal, checkpoint, claim, and lifecycle refs;
 - contribution, review, integration, retained-ref, and reachability state;
 - task-owned resources and external-effect outcomes;
@@ -40,16 +41,24 @@ record the settlement receipt.
 
 Allow a writer in the current worktree only when:
 
-- it is the only writer;
-- all dirty paths are owned by its accepted slice;
+- its write paths do not overlap another claim's read or write paths;
+- its semantic domains, mutable resources, and generated-output groups are
+  disjoint from active claims;
+- its Tool effect is path-scoped or generated-scoped rather than Git-index,
+  Git-ref, workspace-global, integration, or another serialized class;
+- every dirty path intersecting its read/write scope is owned by its accepted
+  slice, and all unrelated dirty paths have complete attribution;
 - its checkpoint matches current HEAD and dirty digest;
 - lifecycle, claims, and external effects are settled;
-- the work is short and bounded or the worktree is its verified child.
+- runtime backpressure admits another scoped claim.
 
-Route to a child for unrelated dirty state, a second tracked writer,
-long-running/cross-module work, or a distinct accepted base. Resolve ownership
-before routing when a writer or dirty path is untracked. A child is isolation,
-not a way to bypass unresolved ownership or semantic conflicts.
+Serialize a shared-resource effect even when paths are disjoint. Route to a
+child for a real path/domain/resource/output collision that can be isolated, a
+distinct accepted base, broad/destructive tooling, checkpoint recovery, or
+availability isolation. Long-running or cross-module work alone is not a child
+reason. Resolve ownership before routing when a writer or dirty path is
+untracked. A child is isolation, not a way to bypass unresolved ownership or
+semantic conflicts.
 
 For an Orca child, record the full parent worktree id and independently verify
 the Git HEAD selected by the base ref. If the child includes an accepted but

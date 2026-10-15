@@ -42,7 +42,7 @@ MATERIAL_IMPACTS = {
 }
 CLASSIFICATION_METHODS = {"deterministic", "model_assisted", "human_supplied"}
 HUMAN_DECISIONS = {"approve_goal_replan", "defer_request", "reject_request"}
-PARALLEL_MODES = {"serialized_only", "shared_candidate_writers"}
+PARALLEL_MODES = {"serialized_only", "shared_candidate_writers", "shared_disjoint_writers"}
 CANDIDATE_MODES = {
     "private_overlay",
     "enforced_write_broker",
@@ -80,6 +80,7 @@ ALLOW_DECISIONS = {
     "allow_read_only",
     "allow_serialized_execution",
     "allow_shared_candidate_preparation",
+    "allow_shared_scoped_execution",
     "append_successor_plan",
     "hold_current_plan",
     "record_intent_withdrawal",
@@ -488,10 +489,10 @@ def validate_input(data: Any) -> dict[str, Any]:
     if (
         isinstance(policy["candidateCapacity"], bool)
         or not isinstance(policy["candidateCapacity"], int)
-        or not 1 <= policy["candidateCapacity"] <= 2
+        or policy["candidateCapacity"] < 1
     ):
         raise ValueError(
-            "parallelWritePolicy.candidateCapacity must be an integer from 1 to 2"
+            "parallelWritePolicy.candidateCapacity must be an integer >= 1"
         )
     require_choice(
         policy["integrationMode"],
@@ -817,7 +818,11 @@ def make_result(
         elif session["id"] in conflicting_ids:
             action = "withdraw_checkpoint_preserve_and_fence_dependents"
         elif active_writer(session):
-            action = "continue_private_candidate_until_checkpoint"
+            action = (
+                "continue_scoped_writer_until_checkpoint"
+                if root["parallelWritePolicy"]["mode"] == "shared_disjoint_writers"
+                else "continue_private_candidate_until_checkpoint"
+            )
         else:
             action = "remain_read_only"
         dispositions.append({"sessionId": session["id"], "action": action})
@@ -1020,7 +1025,7 @@ def evaluate(data: Any) -> CoordinationResult:
     shared_state_needed = len(writers) > 1 or (
         len(writers) == 1 and proposed["access"] == "writer"
     )
-    if shared_state_needed and policy["mode"] != "shared_candidate_writers":
+    if shared_state_needed and policy["mode"] not in {"shared_candidate_writers", "shared_disjoint_writers"}:
         if proposed["access"] == "read_only":
             return make_result(
                 root,
@@ -1039,6 +1044,73 @@ def evaluate(data: Any) -> CoordinationResult:
             unresolved,
             "route_to_isolated_child",
             "create an isolated child or serialize candidate preparation",
+        )
+
+    if shared_state_needed and policy["mode"] == "shared_disjoint_writers":
+        writer_count = len(writers) + (1 if proposed["access"] == "writer" else 0)
+        if writer_count > policy["candidateCapacity"]:
+            return make_result(
+                root,
+                "require_backpressure",
+                ("shared_writer_capacity_exceeded",),
+                conflicts,
+                unresolved,
+                "queue_or_isolate_incoming_work",
+                "wait for scoped writer capacity or select an isolated child",
+            )
+        if control["candidateMode"] != "direct_shared_checkout":
+            return make_result(
+                root,
+                "require_candidate_capability",
+                ("direct_scoped_checkout_not_selected",),
+                conflicts,
+                unresolved,
+                "withhold_shared_checkout_write",
+                "select the enforced direct shared-checkout claim capability",
+            )
+        if (
+            enforcement["level"] != "enforced"
+            or not enforcement.get("capabilityRef")
+            or not enforcement["evidenceRefs"]
+            or set(policy["serializedCommandClasses"]) != SERIALIZED_COMMAND_CLASSES
+        ):
+            return make_result(
+                root,
+                "require_candidate_capability",
+                ("shared_scope_enforcement_not_proven",),
+                conflicts,
+                unresolved,
+                "withhold_shared_checkout_write",
+                "supply atomic scope-claim evidence and fences for shared command classes",
+            )
+        attribution_issue = dirty_attribution_issue(root, writers)
+        if attribution_issue:
+            decision = (
+                "require_revalidation"
+                if attribution_issue == "dirty_attribution_digest_stale"
+                else "block_unattributed_mutation"
+            )
+            return make_result(
+                root,
+                decision,
+                (attribution_issue,),
+                conflicts,
+                unresolved,
+                "freeze_shared_scope_admission",
+                "refresh or resolve every dirty-path owner before admitting another scoped writer",
+            )
+        if proposed["access"] == "read_only":
+            return make_result(root, "allow_read_only", ("no_write_claim_requested",), conflicts, unresolved, "run_as_bounded_reader", "preserve the immutable baseline and perform no repository mutation")
+        if not proposed["planBinding"]["bound"]:
+            return make_result(root, "require_plan_binding", ("writer_plan_binding_missing",), conflicts, unresolved, "wait_for_selected_plan", "write and validate the bounded execution plan before dispatch")
+        return make_result(
+            root,
+            "allow_shared_scoped_execution",
+            ("conflict_free_direct_scope_claims",),
+            conflicts,
+            unresolved,
+            "admit_scoped_shared_checkout_writer",
+            "acquire the atomic path/domain/resource claim and keep shared Git command classes serialized",
         )
 
     if shared_state_needed:

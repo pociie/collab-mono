@@ -21,10 +21,13 @@ capture the selected loop objective and plan revision, mutable-resource claims,
 request digest and classification evidence. Run the package's
 `worktree_request_coordination.py` before contacting source-writing lanes.
 Read-only requests may proceed against the frozen baseline. A second writer is
-never admitted merely because output paths appear disjoint. Capture read/write
-footprints, intent origin/sequence and propagation path. It requires a private
-candidate overlay or enforced write broker and one integration owner; otherwise
-route it to an isolated child or serialize it.
+never admitted merely because it uses another session or appears to target a
+different output path. Capture read/write footprints, semantic domains,
+mutable resources, generated-output groups, Tool effect class, intent
+origin/sequence, and propagation path. An enforced `shared_disjoint_writers`
+decision plus atomic native claim may admit direct worktree writing; otherwise
+use a private candidate, enforced write broker, isolated child for a closed
+reason, or serialization. Keep one integration owner.
 
 Treat `allow_shared_candidate_preparation` as a simulated report-only outcome
 until a promoted candidate capability exists. Reject stale sequences and

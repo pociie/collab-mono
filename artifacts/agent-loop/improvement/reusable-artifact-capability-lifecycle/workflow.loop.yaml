@@ -17,7 +17,6 @@ skillRefs:
   [
     artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/skill/resolve-reusable-coverage/SKILL.md,
   ]
-pluginRefs: [artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json]
 agentArchitectureRef: artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json
 agentBindings:
   - roleId: orchestrator

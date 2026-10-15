@@ -1,0 +1,754 @@
+{
+  "kind": "study-execution-readiness/v1",
+  "schemaVersion": 1,
+  "studyId": "study:claude-code-internals",
+  "status": "prepared_candidate",
+  "repository": {
+    "id": "repository:collab-mono",
+    "revision": "1bf67e8ca1b9806dce130796bc772c1d9a01a4e2"
+  },
+  "loopArchitecture": {
+    "revision": "1bf67e8ca1b9806dce130796bc772c1d9a01a4e2",
+    "sourceRef": "artifacts/loop-architecture"
+  },
+  "route": {
+    "mode": "orchestration",
+    "decisionRef": "decision:six-mode-route:claude-code-internals-study:1",
+    "continuityRelation": "constraint_refinement"
+  },
+  "architectures": [
+    "artifacts/agents/agent-operation/architectures/study-execution-control.supervisor.json",
+    "artifacts/agents/agent-operation/architectures/study-capability-evolution.pipeline.json",
+    "artifacts/agents/research/architectures/external-software-system-study.fan-out-fan-in.json"
+  ],
+  "swarms": [
+    "artifacts/agent-swarms/agent-operation/study-execution-control/swarm.json",
+    "artifacts/agent-swarms/agent-operation/study-capability-evolution/swarm.json",
+    "artifacts/agent-swarms/research/external-software-system-study/swarm.json"
+  ],
+  "runtimeAdapters": [
+    {
+      "adapterId": "runtime-adapter:codex-subagent:prepared",
+      "executionSurface": "codex_subagent",
+      "selectionStatus": "selected",
+      "operatorAssignmentId": "assignment:runtime-adapter-operator",
+      "activationRef": "activation:codex-subagent-study-preparation:1",
+      "capabilityReceiptRef": "receipt:capability:codex-subagent:1",
+      "allowedOperationClasses": [
+        "operation:spawn-bounded-agent",
+        "operation:send-agent-message",
+        "operation:wait-agent-result",
+        "operation:collect-settlement"
+      ],
+      "authorityEffect": "none"
+    },
+    {
+      "adapterId": "runtime-adapter:orca:inventoried-exception",
+      "executionSurface": "orca_orchestration",
+      "selectionStatus": "not_selected",
+      "operatorAssignmentId": "assignment:runtime-adapter-operator",
+      "activationRef": null,
+      "capabilityReceiptRef": "receipt:capability:orca:not-observed-for-this-run",
+      "allowedOperationClasses": [
+        "operation:spawn-bounded-agent",
+        "operation:structured-agent-message",
+        "operation:terminal-ui-adjustment",
+        "operation:read-back",
+        "operation:release-resource"
+      ],
+      "authorityEffect": "none"
+    }
+  ],
+  "assignments": [
+    {
+      "assignmentId": "assignment:framework-composition-controller",
+      "scopeClass": "framework",
+      "architectureRef": "artifacts/agents/agent-operation/architectures/study-execution-control.supervisor.json",
+      "roleId": "composition-controller",
+      "profileRef": "artifacts/agents/agent-operation/agents/study-composition-controller.yaml",
+      "parentAssignmentId": null,
+      "teamId": null,
+      "selectionStatus": "selected",
+      "providerAccess": "none",
+      "writePaths": ["framework/framework-composition-controller/"],
+      "validatorAssignmentId": "assignment:framework-conformance-validator",
+      "outputContractRef": "contract:study-composition-control-receipt/v1",
+      "atomicClaimRef": "claim:framework-composition-controller:1",
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:runtime-adapter-operator",
+      "scopeClass": "framework",
+      "architectureRef": "artifacts/agents/agent-operation/architectures/study-execution-control.supervisor.json",
+      "roleId": "runtime-adapter-operator",
+      "profileRef": "artifacts/agents/agent-operation/agents/study-runtime-adapter-operator.yaml",
+      "parentAssignmentId": "assignment:framework-composition-controller",
+      "teamId": null,
+      "selectionStatus": "selected",
+      "providerAccess": "runtime_adapter_only",
+      "writePaths": ["framework/runtime-adapter-operator/"],
+      "validatorAssignmentId": "assignment:framework-conformance-validator",
+      "outputContractRef": "contract:study-runtime-adapter-receipt/v1",
+      "atomicClaimRef": "claim:runtime-adapter-operator:1",
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:observation-projector",
+      "scopeClass": "framework",
+      "architectureRef": "artifacts/agents/agent-operation/architectures/study-execution-control.supervisor.json",
+      "roleId": "observation-projector",
+      "profileRef": "artifacts/agents/agent-operation/agents/study-observation-projector.yaml",
+      "parentAssignmentId": "assignment:framework-composition-controller",
+      "teamId": null,
+      "selectionStatus": "selected",
+      "providerAccess": "none",
+      "writePaths": ["framework/observation-projector/"],
+      "validatorAssignmentId": "assignment:framework-conformance-validator",
+      "outputContractRef": "contract:study-runtime-observation/v1",
+      "atomicClaimRef": "claim:observation-projector:1",
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:workflow-frontier-coordinator",
+      "scopeClass": "framework",
+      "architectureRef": "artifacts/agents/agent-operation/architectures/study-execution-control.supervisor.json",
+      "roleId": "workflow-frontier-coordinator",
+      "profileRef": "artifacts/agents/agent-operation/agents/study-workflow-frontier-coordinator.yaml",
+      "parentAssignmentId": "assignment:framework-composition-controller",
+      "teamId": null,
+      "selectionStatus": "selected",
+      "providerAccess": "none",
+      "writePaths": ["framework/workflow-frontier-coordinator/"],
+      "validatorAssignmentId": "assignment:framework-conformance-validator",
+      "outputContractRef": "contract:study-workflow-frontier/v1",
+      "atomicClaimRef": "claim:workflow-frontier-coordinator:1",
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:adaptive-execution-controller",
+      "scopeClass": "framework",
+      "architectureRef": "artifacts/agents/agent-operation/architectures/study-execution-control.supervisor.json",
+      "roleId": "adaptive-execution-controller",
+      "profileRef": "artifacts/agents/agent-operation/agents/study-adaptive-execution-controller.yaml",
+      "parentAssignmentId": "assignment:framework-composition-controller",
+      "teamId": null,
+      "selectionStatus": "selected",
+      "providerAccess": "none",
+      "writePaths": ["framework/adaptive-execution-controller/"],
+      "validatorAssignmentId": "assignment:framework-conformance-validator",
+      "outputContractRef": "contract:study-adaptive-execution-decision/v1",
+      "atomicClaimRef": "claim:adaptive-execution-controller:1",
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:runtime-settlement-reconciler",
+      "scopeClass": "framework",
+      "architectureRef": "artifacts/agents/agent-operation/architectures/study-execution-control.supervisor.json",
+      "roleId": "runtime-settlement-reconciler",
+      "profileRef": "artifacts/agents/agent-operation/agents/study-runtime-settlement-reconciler.yaml",
+      "parentAssignmentId": "assignment:framework-composition-controller",
+      "teamId": null,
+      "selectionStatus": "selected",
+      "providerAccess": "none",
+      "writePaths": ["framework/runtime-settlement-reconciler/"],
+      "validatorAssignmentId": "assignment:framework-conformance-validator",
+      "outputContractRef": "contract:study-runtime-settlement/v1",
+      "atomicClaimRef": "claim:runtime-settlement-reconciler:1",
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:framework-conformance-validator",
+      "scopeClass": "framework",
+      "architectureRef": "artifacts/agents/agent-operation/architectures/study-execution-control.supervisor.json",
+      "roleId": "framework-conformance-validator",
+      "profileRef": "artifacts/agents/agent-operation/agents/study-framework-conformance-validator.yaml",
+      "parentAssignmentId": "assignment:framework-composition-controller",
+      "teamId": null,
+      "selectionStatus": "selected",
+      "providerAccess": "none",
+      "writePaths": ["validation/framework-conformance-validator/"],
+      "validatorAssignmentId": null,
+      "outputContractRef": "contract:study-framework-conformance-report/v1",
+      "atomicClaimRef": "claim:framework-conformance-validator:1",
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:team-coordinator",
+      "scopeClass": "team",
+      "architectureRef": "artifacts/agents/research/architectures/external-software-system-study.fan-out-fan-in.json",
+      "roleId": "team-coordinator",
+      "profileRef": "artifacts/agents/research/agents/software-system-study-team-coordinator.yaml",
+      "parentAssignmentId": "assignment:framework-composition-controller",
+      "teamId": "team:claude-code-internals-study",
+      "selectionStatus": "selected",
+      "providerAccess": "none",
+      "writePaths": ["teams/claude-code-internals-study/coordination/team-coordinator/"],
+      "validatorAssignmentId": "assignment:independent-validator",
+      "outputContractRef": "contract:software-system-study-team-coordination/v1",
+      "atomicClaimRef": "claim:team-coordinator:1",
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:demand-planner",
+      "scopeClass": "team",
+      "architectureRef": "artifacts/agents/research/architectures/external-software-system-study.fan-out-fan-in.json",
+      "roleId": "demand-planner",
+      "profileRef": "artifacts/agents/agent-operation/agents/knowledge-demand-planner.yaml",
+      "parentAssignmentId": "assignment:framework-composition-controller",
+      "teamId": "team:claude-code-internals-study",
+      "selectionStatus": "selected",
+      "providerAccess": "none",
+      "writePaths": ["teams/claude-code-internals-study/coordination/demand-planner/"],
+      "validatorAssignmentId": "assignment:independent-validator",
+      "outputContractRef": "contract:knowledge-demand-model/v1",
+      "atomicClaimRef": "claim:demand-planner:1",
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:knowledge-model-curator",
+      "scopeClass": "team",
+      "architectureRef": "artifacts/agents/research/architectures/external-software-system-study.fan-out-fan-in.json",
+      "roleId": "knowledge-model-curator",
+      "profileRef": "artifacts/agents/agent-operation/agents/knowledge-model-curator.yaml",
+      "parentAssignmentId": "assignment:framework-composition-controller",
+      "teamId": "team:claude-code-internals-study",
+      "selectionStatus": "selected",
+      "providerAccess": "none",
+      "writePaths": ["teams/claude-code-internals-study/coordination/knowledge-model-curator/"],
+      "validatorAssignmentId": "assignment:independent-validator",
+      "outputContractRef": "contract:knowledge-model-revision/v1",
+      "atomicClaimRef": "claim:knowledge-model-curator:1",
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:source-validator",
+      "scopeClass": "team",
+      "architectureRef": "artifacts/agents/research/architectures/external-software-system-study.fan-out-fan-in.json",
+      "roleId": "source-validator",
+      "profileRef": "artifacts/agents/engineering/agents/source-evidence-reviewer.yaml",
+      "parentAssignmentId": "assignment:framework-composition-controller",
+      "teamId": "team:claude-code-internals-study",
+      "selectionStatus": "selected",
+      "providerAccess": "none",
+      "writePaths": ["validation/source-validator/"],
+      "validatorAssignmentId": null,
+      "outputContractRef": "contract:source-evidence-review-report",
+      "atomicClaimRef": "claim:source-validator:1",
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:independent-validator",
+      "scopeClass": "team",
+      "architectureRef": "artifacts/agents/research/architectures/external-software-system-study.fan-out-fan-in.json",
+      "roleId": "independent-validator",
+      "profileRef": "artifacts/agents/assurance/agents/independent-knowledge-verifier.yaml",
+      "parentAssignmentId": "assignment:framework-composition-controller",
+      "teamId": "team:claude-code-internals-study",
+      "selectionStatus": "selected",
+      "providerAccess": "none",
+      "writePaths": ["validation/independent-validator/"],
+      "validatorAssignmentId": null,
+      "outputContractRef": "contract:independent-knowledge-verification/v1",
+      "atomicClaimRef": "claim:independent-validator:1",
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:domain-source-runtime",
+      "scopeClass": "individual",
+      "architectureRef": "artifacts/agents/research/architectures/external-software-system-study.fan-out-fan-in.json",
+      "roleId": "domain-lane-1",
+      "profileRef": "artifacts/agents/research/agents/software-system-domain-evidence-contributor.yaml",
+      "parentAssignmentId": "assignment:team-coordinator",
+      "teamId": "team:claude-code-internals-study",
+      "selectionStatus": "selected",
+      "providerAccess": "none",
+      "writePaths": ["individuals/domain-source-runtime/"],
+      "validatorAssignmentId": "assignment:source-validator",
+      "outputContractRef": "contract:software-system-domain-evidence/v1",
+      "atomicClaimRef": "claim:domain-source-runtime:1",
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:domain-explanation-claims",
+      "scopeClass": "individual",
+      "architectureRef": "artifacts/agents/research/architectures/external-software-system-study.fan-out-fan-in.json",
+      "roleId": "domain-lane-2",
+      "profileRef": "artifacts/agents/research/agents/software-system-domain-evidence-contributor.yaml",
+      "parentAssignmentId": "assignment:team-coordinator",
+      "teamId": "team:claude-code-internals-study",
+      "selectionStatus": "selected",
+      "providerAccess": "none",
+      "writePaths": ["individuals/domain-explanation-claims/"],
+      "validatorAssignmentId": "assignment:source-validator",
+      "outputContractRef": "contract:software-system-domain-evidence/v1",
+      "atomicClaimRef": "claim:domain-explanation-claims:1",
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:domain-local-operating-model",
+      "scopeClass": "individual",
+      "architectureRef": "artifacts/agents/research/architectures/external-software-system-study.fan-out-fan-in.json",
+      "roleId": "domain-lane-3",
+      "profileRef": "artifacts/agents/research/agents/software-system-domain-evidence-contributor.yaml",
+      "parentAssignmentId": "assignment:team-coordinator",
+      "teamId": "team:claude-code-internals-study",
+      "selectionStatus": "selected",
+      "providerAccess": "none",
+      "writePaths": ["individuals/domain-local-operating-model/"],
+      "validatorAssignmentId": "assignment:source-validator",
+      "outputContractRef": "contract:software-system-domain-evidence/v1",
+      "atomicClaimRef": "claim:domain-local-operating-model:1",
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:study-synthesizer",
+      "scopeClass": "individual",
+      "architectureRef": "artifacts/agents/research/architectures/external-software-system-study.fan-out-fan-in.json",
+      "roleId": "synthesizer",
+      "profileRef": "artifacts/agents/research/agents/software-system-study-synthesizer.yaml",
+      "parentAssignmentId": "assignment:team-coordinator",
+      "teamId": "team:claude-code-internals-study",
+      "selectionStatus": "selected",
+      "providerAccess": "none",
+      "writePaths": ["teams/claude-code-internals-study/synthesis/study-synthesizer/"],
+      "validatorAssignmentId": "assignment:independent-validator",
+      "outputContractRef": "contract:external-software-system-study-candidate/v1",
+      "atomicClaimRef": "claim:study-synthesizer:1",
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:study-report-author",
+      "scopeClass": "individual",
+      "architectureRef": "artifacts/agents/research/architectures/external-software-system-study.fan-out-fan-in.json",
+      "roleId": "report-author",
+      "profileRef": "artifacts/agents/research/agents/software-system-study-report-author.yaml",
+      "parentAssignmentId": "assignment:team-coordinator",
+      "teamId": "team:claude-code-internals-study",
+      "selectionStatus": "selected",
+      "providerAccess": "none",
+      "writePaths": ["teams/claude-code-internals-study/report/study-report-author/"],
+      "validatorAssignmentId": "assignment:study-report-validator",
+      "outputContractRef": "contract:external-software-system-study-report-manuscript/v1",
+      "atomicClaimRef": "claim:study-report-author:1",
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:study-report-production-operator",
+      "scopeClass": "individual",
+      "architectureRef": "artifacts/agents/research/architectures/external-software-system-study.fan-out-fan-in.json",
+      "roleId": "report-production-operator",
+      "profileRef": "artifacts/agents/research/agents/software-system-study-report-production-operator.yaml",
+      "parentAssignmentId": "assignment:team-coordinator",
+      "teamId": "team:claude-code-internals-study",
+      "selectionStatus": "selected",
+      "providerAccess": "none",
+      "writePaths": ["teams/claude-code-internals-study/report/study-report-production-operator/"],
+      "validatorAssignmentId": "assignment:study-report-validator",
+      "outputContractRef": "contract:external-software-system-study-pdf-render-receipt/v1",
+      "atomicClaimRef": "claim:study-report-production-operator:1",
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:study-report-validator",
+      "scopeClass": "individual",
+      "architectureRef": "artifacts/agents/research/architectures/external-software-system-study.fan-out-fan-in.json",
+      "roleId": "report-validator",
+      "profileRef": "artifacts/agents/assurance/agents/software-system-study-report-validator.yaml",
+      "parentAssignmentId": "assignment:team-coordinator",
+      "teamId": "team:claude-code-internals-study",
+      "selectionStatus": "selected",
+      "providerAccess": "none",
+      "writePaths": ["validation/study-report-validator/"],
+      "validatorAssignmentId": "assignment:study-report-final-verifier",
+      "outputContractRef": "contract:external-software-system-study-report-validation/v1",
+      "atomicClaimRef": "claim:study-report-validator:1",
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:study-report-final-verifier",
+      "scopeClass": "individual",
+      "architectureRef": "artifacts/agents/research/architectures/external-software-system-study.fan-out-fan-in.json",
+      "roleId": "report-final-verifier",
+      "profileRef": "artifacts/agents/assurance/agents/software-system-study-report-final-verifier.yaml",
+      "parentAssignmentId": "assignment:team-coordinator",
+      "teamId": "team:claude-code-internals-study",
+      "selectionStatus": "selected",
+      "providerAccess": "none",
+      "writePaths": ["validation/study-report-final-verifier/"],
+      "validatorAssignmentId": null,
+      "outputContractRef": "contract:external-software-system-study-report-final-verification/v1",
+      "atomicClaimRef": "claim:study-report-final-verifier:1",
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:study-capability-assessor",
+      "scopeClass": "team",
+      "architectureRef": "artifacts/agents/agent-operation/architectures/study-capability-evolution.pipeline.json",
+      "roleId": "capability-assessor",
+      "profileRef": "artifacts/agents/agent-operation/agents/reusable-capability-assessor.yaml",
+      "parentAssignmentId": "assignment:framework-composition-controller",
+      "teamId": "team:claude-code-internals-study-capability-evolution",
+      "selectionStatus": "not_selected",
+      "providerAccess": "none",
+      "writePaths": [],
+      "validatorAssignmentId": "assignment:study-capability-candidate-validator",
+      "outputContractRef": "contract:reusable-capability-lifecycle-decision-report",
+      "atomicClaimRef": null,
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:study-reuse-discovery-curator",
+      "scopeClass": "individual",
+      "architectureRef": "artifacts/agents/agent-operation/architectures/study-capability-evolution.pipeline.json",
+      "roleId": "reuse-discovery-curator",
+      "profileRef": "artifacts/agents/agent-operation/agents/reusable-artifact-discovery-curator.yaml",
+      "parentAssignmentId": "assignment:study-capability-assessor",
+      "teamId": "team:claude-code-internals-study-capability-evolution",
+      "selectionStatus": "not_selected",
+      "providerAccess": "none",
+      "writePaths": [],
+      "validatorAssignmentId": "assignment:study-capability-candidate-validator",
+      "outputContractRef": "contract:reusable-artifact-selection-report/v1",
+      "atomicClaimRef": null,
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:study-tool-binding-curator",
+      "scopeClass": "individual",
+      "architectureRef": "artifacts/agents/agent-operation/architectures/study-capability-evolution.pipeline.json",
+      "roleId": "tool-binding-curator",
+      "profileRef": "artifacts/agents/execution-preparation/agents/execution-preparation-curator.yaml",
+      "parentAssignmentId": "assignment:study-capability-assessor",
+      "teamId": "team:claude-code-internals-study-capability-evolution",
+      "selectionStatus": "not_selected",
+      "providerAccess": "none",
+      "writePaths": [],
+      "validatorAssignmentId": "assignment:study-tool-binding-validator",
+      "outputContractRef": "contract:loop-owned-output-port-candidate",
+      "atomicClaimRef": null,
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:study-capability-candidate-builder",
+      "scopeClass": "individual",
+      "architectureRef": "artifacts/agents/agent-operation/architectures/study-capability-evolution.pipeline.json",
+      "roleId": "capability-candidate-builder",
+      "profileRef": "artifacts/agents/requirement-realization/agents/artifact-builder.yaml",
+      "parentAssignmentId": "assignment:study-capability-assessor",
+      "teamId": "team:claude-code-internals-study-capability-evolution",
+      "selectionStatus": "not_selected",
+      "providerAccess": "none",
+      "writePaths": [],
+      "validatorAssignmentId": "assignment:study-capability-candidate-validator",
+      "outputContractRef": "contract:reusable-artifact-candidate/v1",
+      "atomicClaimRef": null,
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:study-capability-candidate-validator",
+      "scopeClass": "individual",
+      "architectureRef": "artifacts/agents/agent-operation/architectures/study-capability-evolution.pipeline.json",
+      "roleId": "capability-candidate-validator",
+      "profileRef": "artifacts/agents/requirement-realization/agents/independent-validator.yaml",
+      "parentAssignmentId": "assignment:study-capability-assessor",
+      "teamId": "team:claude-code-internals-study-capability-evolution",
+      "selectionStatus": "not_selected",
+      "providerAccess": "none",
+      "writePaths": [],
+      "validatorAssignmentId": null,
+      "outputContractRef": "contract:requirement-realization-validation-report/v1",
+      "atomicClaimRef": null,
+      "authorityEffect": "none"
+    },
+    {
+      "assignmentId": "assignment:study-tool-binding-validator",
+      "scopeClass": "individual",
+      "architectureRef": "artifacts/agents/agent-operation/architectures/study-capability-evolution.pipeline.json",
+      "roleId": "tool-binding-validator",
+      "profileRef": "artifacts/agents/execution-preparation/agents/execution-preparation-validator.yaml",
+      "parentAssignmentId": "assignment:study-capability-assessor",
+      "teamId": "team:claude-code-internals-study-capability-evolution",
+      "selectionStatus": "not_selected",
+      "providerAccess": "none",
+      "writePaths": [],
+      "validatorAssignmentId": null,
+      "outputContractRef": "contract:loop-owned-output-port-validation",
+      "atomicClaimRef": null,
+      "authorityEffect": "none"
+    }
+  ],
+  "coldStartSetRef": "artifacts/agent-loop/work/external-software-system-study/examples/agent-runtime-cold-start-set.example.json",
+  "messageSetRef": "artifacts/agent-loop/work/external-software-system-study/examples/agent-message-exchange.example.json",
+  "semanticPayloadRefs": [
+    "artifacts/agent-loop/work/external-software-system-study/examples/agent-semantic-payload.rich-formats.example.json"
+  ],
+  "evidenceMethodCatalogRef": "artifacts/agent-loop/work/external-software-system-study/examples/claude-code-internals-study.evidence-method-catalog.example.json",
+  "reportProductionProfileRef": "artifacts/agent-loop/work/external-software-system-study/examples/claude-code-internals-study.report-production-profile.example.json",
+  "coverageMatrixRef": "artifacts/agent-loop/work/external-software-system-study/examples/loop-architecture-coverage-matrix.example.json",
+  "workingMemoryBindingRef": "artifacts/agent-loop/work/external-software-system-study/examples/claude-code-internals-study.working-memory-binding.example.json",
+  "contextToolMemoryBindingRef": "artifacts/agent-loop/work/external-software-system-study/examples/claude-code-internals-study.context-tool-memory-binding.example.json",
+  "sessionLedgerContractRef": "artifacts/agent-loop/work/session-handoff-resume/runtime-work-session-governance.md",
+  "runtimeArtifactBundleContractRef": "artifacts/agent-loop/spec/runtime-artifact-bundle/contract.md",
+  "requirementHistory": [
+    {
+      "revision": 1,
+      "requirementRevisionRef": "requirement:claude-code-internals-study:1",
+      "relation": "initial",
+      "predecessorRef": null,
+      "explicitReplacement": false,
+      "supersedesRefs": []
+    },
+    {
+      "revision": 2,
+      "requirementRevisionRef": "requirement:claude-code-internals-study:2",
+      "relation": "constraint_refinement",
+      "predecessorRef": "requirement:claude-code-internals-study:1",
+      "explicitReplacement": false,
+      "supersedesRefs": []
+    },
+    {
+      "revision": 3,
+      "requirementRevisionRef": "requirement:claude-code-internals-study:3",
+      "relation": "constraint_refinement",
+      "predecessorRef": "requirement:claude-code-internals-study:2",
+      "explicitReplacement": false,
+      "supersedesRefs": []
+    },
+    {
+      "revision": 4,
+      "requirementRevisionRef": "requirement:claude-code-internals-study:4",
+      "relation": "constraint_refinement",
+      "predecessorRef": "requirement:claude-code-internals-study:3",
+      "explicitReplacement": false,
+      "supersedesRefs": []
+    },
+    {
+      "revision": 5,
+      "requirementRevisionRef": "requirement:claude-code-internals-study:5",
+      "relation": "constraint_refinement",
+      "predecessorRef": "requirement:claude-code-internals-study:4",
+      "explicitReplacement": false,
+      "supersedesRefs": []
+    }
+  ],
+  "settlements": [
+    {
+      "resourceRef": "assignment:framework-composition-controller",
+      "resourceKind": "assignment",
+      "state": "prepared",
+      "receiptRef": "settlement:framework-composition-controller"
+    },
+    {
+      "resourceRef": "assignment:runtime-adapter-operator",
+      "resourceKind": "assignment",
+      "state": "prepared",
+      "receiptRef": "settlement:runtime-adapter-operator"
+    },
+    {
+      "resourceRef": "assignment:observation-projector",
+      "resourceKind": "assignment",
+      "state": "prepared",
+      "receiptRef": "settlement:observation-projector"
+    },
+    {
+      "resourceRef": "assignment:workflow-frontier-coordinator",
+      "resourceKind": "assignment",
+      "state": "prepared",
+      "receiptRef": "settlement:workflow-frontier-coordinator"
+    },
+    {
+      "resourceRef": "assignment:adaptive-execution-controller",
+      "resourceKind": "assignment",
+      "state": "prepared",
+      "receiptRef": "settlement:adaptive-execution-controller"
+    },
+    {
+      "resourceRef": "assignment:runtime-settlement-reconciler",
+      "resourceKind": "assignment",
+      "state": "prepared",
+      "receiptRef": "settlement:runtime-settlement-reconciler"
+    },
+    {
+      "resourceRef": "assignment:framework-conformance-validator",
+      "resourceKind": "assignment",
+      "state": "prepared",
+      "receiptRef": "settlement:framework-conformance-validator"
+    },
+    {
+      "resourceRef": "assignment:team-coordinator",
+      "resourceKind": "assignment",
+      "state": "prepared",
+      "receiptRef": "settlement:team-coordinator"
+    },
+    {
+      "resourceRef": "assignment:demand-planner",
+      "resourceKind": "assignment",
+      "state": "prepared",
+      "receiptRef": "settlement:demand-planner"
+    },
+    {
+      "resourceRef": "assignment:knowledge-model-curator",
+      "resourceKind": "assignment",
+      "state": "prepared",
+      "receiptRef": "settlement:knowledge-model-curator"
+    },
+    {
+      "resourceRef": "assignment:source-validator",
+      "resourceKind": "assignment",
+      "state": "prepared",
+      "receiptRef": "settlement:source-validator"
+    },
+    {
+      "resourceRef": "assignment:independent-validator",
+      "resourceKind": "assignment",
+      "state": "prepared",
+      "receiptRef": "settlement:independent-validator"
+    },
+    {
+      "resourceRef": "assignment:domain-source-runtime",
+      "resourceKind": "assignment",
+      "state": "prepared",
+      "receiptRef": "settlement:domain-source-runtime"
+    },
+    {
+      "resourceRef": "assignment:domain-explanation-claims",
+      "resourceKind": "assignment",
+      "state": "prepared",
+      "receiptRef": "settlement:domain-explanation-claims"
+    },
+    {
+      "resourceRef": "assignment:domain-local-operating-model",
+      "resourceKind": "assignment",
+      "state": "prepared",
+      "receiptRef": "settlement:domain-local-operating-model"
+    },
+    {
+      "resourceRef": "assignment:study-synthesizer",
+      "resourceKind": "assignment",
+      "state": "prepared",
+      "receiptRef": "settlement:study-synthesizer"
+    },
+    {
+      "resourceRef": "assignment:study-report-author",
+      "resourceKind": "assignment",
+      "state": "prepared",
+      "receiptRef": "settlement:study-report-author"
+    },
+    {
+      "resourceRef": "assignment:study-report-production-operator",
+      "resourceKind": "assignment",
+      "state": "prepared",
+      "receiptRef": "settlement:study-report-production-operator"
+    },
+    {
+      "resourceRef": "assignment:study-report-validator",
+      "resourceKind": "assignment",
+      "state": "prepared",
+      "receiptRef": "settlement:study-report-validator"
+    },
+    {
+      "resourceRef": "assignment:study-report-final-verifier",
+      "resourceKind": "assignment",
+      "state": "prepared",
+      "receiptRef": "settlement:study-report-final-verifier"
+    },
+    {
+      "resourceRef": "assignment:study-capability-assessor",
+      "resourceKind": "assignment",
+      "state": "not_selected",
+      "receiptRef": "settlement:study-capability-assessor:not-selected"
+    },
+    {
+      "resourceRef": "assignment:study-reuse-discovery-curator",
+      "resourceKind": "assignment",
+      "state": "not_selected",
+      "receiptRef": "settlement:study-reuse-discovery-curator:not-selected"
+    },
+    {
+      "resourceRef": "assignment:study-tool-binding-curator",
+      "resourceKind": "assignment",
+      "state": "not_selected",
+      "receiptRef": "settlement:study-tool-binding-curator:not-selected"
+    },
+    {
+      "resourceRef": "assignment:study-capability-candidate-builder",
+      "resourceKind": "assignment",
+      "state": "not_selected",
+      "receiptRef": "settlement:study-capability-candidate-builder:not-selected"
+    },
+    {
+      "resourceRef": "assignment:study-capability-candidate-validator",
+      "resourceKind": "assignment",
+      "state": "not_selected",
+      "receiptRef": "settlement:study-capability-candidate-validator:not-selected"
+    },
+    {
+      "resourceRef": "assignment:study-tool-binding-validator",
+      "resourceKind": "assignment",
+      "state": "not_selected",
+      "receiptRef": "settlement:study-tool-binding-validator:not-selected"
+    },
+    {
+      "resourceRef": "runtime-adapter:codex-subagent:prepared",
+      "resourceKind": "runtime_adapter",
+      "state": "prepared",
+      "receiptRef": "settlement:runtime-adapter:codex-subagent"
+    },
+    {
+      "resourceRef": "runtime-adapter:orca:inventoried-exception",
+      "resourceKind": "runtime_adapter",
+      "state": "not_selected",
+      "receiptRef": "settlement:runtime-adapter:orca:not-selected"
+    },
+    {
+      "resourceRef": "artifact:study-message-set",
+      "resourceKind": "message_set",
+      "state": "prepared",
+      "receiptRef": "settlement:study-message-set"
+    },
+    {
+      "resourceRef": "payload:claude-code-study-cross-domain-handoff",
+      "resourceKind": "semantic_payload",
+      "state": "prepared",
+      "receiptRef": "settlement:semantic-payload"
+    },
+    {
+      "resourceRef": "artifact:loop-architecture-coverage-matrix",
+      "resourceKind": "coverage_matrix",
+      "state": "prepared",
+      "receiptRef": "settlement:coverage-matrix"
+    },
+    {
+      "resourceRef": "artifacts/agent-loop/work/external-software-system-study/examples/claude-code-internals-study.evidence-method-catalog.example.json",
+      "resourceKind": "evidence_method_catalog",
+      "state": "prepared",
+      "receiptRef": "settlement:evidence-method-catalog"
+    },
+    {
+      "resourceRef": "artifacts/agent-loop/work/external-software-system-study/examples/claude-code-internals-study.report-production-profile.example.json",
+      "resourceKind": "report_production_profile",
+      "state": "prepared",
+      "receiptRef": "settlement:report-production-profile"
+    },
+    {
+      "resourceRef": "artifacts/agent-loop/work/external-software-system-study/examples/claude-code-internals-study.working-memory-binding.example.json",
+      "resourceKind": "working_memory_binding",
+      "state": "prepared",
+      "receiptRef": "settlement:working-memory-binding"
+    },
+    {
+      "resourceRef": "ctm:claude-code-internals-study:framework-controller:r5",
+      "resourceKind": "context_tool_memory_binding",
+      "state": "prepared",
+      "receiptRef": "settlement:context-tool-memory-binding"
+    }
+  ],
+  "privacy": {
+    "rawPromptStored": false,
+    "transcriptStored": false,
+    "privateReasoningStored": false,
+    "credentialsStored": false,
+    "runtimeHandlesStored": false
+  },
+  "authorityEffect": "none"
+}

@@ -1,0 +1,497 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "job-application-report-output-profile.schema.json",
+  "title": "Job Application Report Output Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schema_version",
+    "id",
+    "status",
+    "authority_effect",
+    "purpose",
+    "runtime_defaults",
+    "answer_coverage",
+    "content_quality",
+    "expression_quality",
+    "editorial_quality",
+    "composition_validation",
+    "publication",
+    "final_report",
+    "required_artifacts",
+    "validation",
+    "guardrails"
+  ],
+  "properties": {
+    "kind": { "const": "job-application-report-output-profile/v1" },
+    "schema_version": { "const": 1 },
+    "id": { "$ref": "#/$defs/id" },
+    "status": { "const": "report_only" },
+    "authority_effect": { "const": "none" },
+    "purpose": { "$ref": "#/$defs/nonempty" },
+    "runtime_defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_count",
+        "report_format",
+        "required_sections",
+        "revision_passes",
+        "qualification_threshold"
+      ],
+      "properties": {
+        "candidate_count": { "const": 5 },
+        "report_format": { "const": "pdf" },
+        "required_sections": { "$ref": "#/$defs/nonempty_ids" },
+        "revision_passes": { "const": 1 },
+        "qualification_threshold": { "const": 90 }
+      }
+    },
+    "answer_coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sets", "answers_per_set", "expected_answer_formula", "character_count_unit"],
+      "properties": {
+        "sets": { "const": 5 },
+        "answers_per_set": { "const": "request.questions.length" },
+        "expected_answer_formula": { "const": "candidate_count * request.questions.length" },
+        "character_count_unit": { "const": "unicode_code_points" }
+      }
+    },
+    "content_quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "length_policy",
+        "completion_policy",
+        "context_research_policy",
+        "domain_derivation_policy",
+        "answer_argument_policy",
+        "evidence_selection_policy",
+        "expert_review_policy_ref",
+        "expert_review_execution_policy",
+        "padding_policy",
+        "underdeveloped_action",
+        "unknown_limit_policy",
+        "material_unknown_policy"
+      ],
+      "properties": {
+        "length_policy": { "const": "declared_question_bounds_only" },
+        "completion_policy": { "const": "question_family_moves_with_evidence" },
+        "context_research_policy": {
+          "const": "four_layer_with_question_writing_implications"
+        },
+        "domain_derivation_policy": {
+          "const": "current_posting_and_admitted_sources_only"
+        },
+        "answer_argument_policy": { "const": "one_applicant_owned_position" },
+        "evidence_selection_policy": {
+          "const": "one_primary_experience_or_two_essential_anchors"
+        },
+        "expert_review_policy_ref": { "$ref": "#/$defs/ref" },
+        "expert_review_execution_policy": {
+          "const": "supervised_multi_agent_required"
+        },
+        "padding_policy": { "const": "reject_shared_or_generic_extension" },
+        "underdeveloped_action": {
+          "enum": ["revise_with_specific_evidence", "hold_for_user_confirmation"]
+        },
+        "unknown_limit_policy": {
+          "enum": ["working_bound_marked_provisional", "hold_until_exact_limit"]
+        },
+        "material_unknown_policy": { "const": "classify_then_withhold_blocked_answers" }
+      }
+    },
+    "expression_quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question_family_policy_ref",
+        "ngram_size",
+        "pairwise_overlap_review_threshold",
+        "repeated_sentence_min_codepoints",
+        "minimum_candidate_share",
+        "candidate_question_primary_claim_unique",
+        "review_realization_required",
+        "minimum_distinct_opening_modes",
+        "minimum_distinct_closing_modes",
+        "minimum_distinct_move_sequences",
+        "maximum_primary_evidence_anchors",
+        "maximum_uninterpreted_enumeration_chains",
+        "application_uncertainty_policy",
+        "independent_review_required"
+      ],
+      "properties": {
+        "question_family_policy_ref": { "$ref": "#/$defs/ref" },
+        "ngram_size": { "type": "integer", "minimum": 2, "maximum": 10 },
+        "pairwise_overlap_review_threshold": { "type": "number", "minimum": 0, "maximum": 1 },
+        "repeated_sentence_min_codepoints": { "type": "integer", "minimum": 10 },
+        "minimum_candidate_share": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "candidate_question_primary_claim_unique": { "const": true },
+        "review_realization_required": { "const": true },
+        "minimum_distinct_opening_modes": { "type": "integer", "minimum": 2, "maximum": 5 },
+        "minimum_distinct_closing_modes": { "type": "integer", "minimum": 2, "maximum": 5 },
+        "minimum_distinct_move_sequences": { "type": "integer", "minimum": 2, "maximum": 5 },
+        "maximum_primary_evidence_anchors": { "const": 2 },
+        "maximum_uninterpreted_enumeration_chains": { "type": "integer", "minimum": 0, "maximum": 1 },
+        "application_uncertainty_policy": { "const": "omit_or_narrow_in_answer_explain_in_report" },
+        "independent_review_required": { "const": true }
+      }
+    },
+    "editorial_quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reader_decisions",
+        "comparison_pattern",
+        "card_policy",
+        "answer_text_policy",
+        "raster_policy",
+        "internal_label_policy",
+        "cover_copy_policy",
+        "candidate_identity_policy",
+        "score_profile_policy",
+        "design_system",
+        "template_css_ref",
+        "section_order",
+        "candidate_layout",
+        "adaptive_pagination",
+        "semantic_review_dimensions"
+      ],
+      "properties": {
+        "reader_decisions": { "$ref": "#/$defs/nonempty_strings" },
+        "comparison_pattern": { "const": "aligned_rows_or_true_table" },
+        "card_policy": { "const": "exception_only" },
+        "answer_text_policy": { "const": "live_searchable_text" },
+        "raster_policy": { "const": "purposeful_explanatory_visuals_only" },
+        "internal_label_policy": { "const": "reader_facing_labels_only" },
+        "cover_copy_policy": { "const": "minimal_identity_and_decision_purpose_only" },
+        "candidate_identity_policy": { "const": "one_primary_header_then_compact_continuation" },
+        "score_profile_policy": {
+          "const": "total_and_every_dimension_with_public_label_score_comment"
+        },
+        "design_system": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "style_family",
+            "token_source",
+            "stylesheet_delivery",
+            "inline_style_policy",
+            "heading_policy",
+            "spacing_policy",
+            "running_label_policy"
+          ],
+          "properties": {
+            "style_family": { "const": "restrained_editorial_report" },
+            "token_source": { "const": "profile_stylesheet_custom_properties" },
+            "stylesheet_delivery": { "const": "external_profile_link" },
+            "inline_style_policy": { "const": "disallow" },
+            "heading_policy": { "const": "one_descriptive_heading_per_level" },
+            "spacing_policy": { "const": "profile_spacing_scale_only" },
+            "running_label_policy": { "const": "footer_only_unless_reader_use_is_distinct" }
+          }
+        },
+        "template_css_ref": { "$ref": "#/$defs/ref" },
+        "section_order": { "$ref": "#/$defs/nonempty_ids" },
+        "candidate_layout": { "const": "score_thesis_answers_expert_review" },
+        "adaptive_pagination": { "const": "split_candidate_before_shrinking_body_text" },
+        "semantic_review_dimensions": { "$ref": "#/$defs/nonempty_ids" }
+      }
+    },
+    "composition_validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checker_ref",
+        "profile_stylesheet_marker",
+        "page_selector",
+        "page_role_attribute",
+        "page_body_selector",
+        "maximum_stylesheet_links",
+        "page_role_minimum_occupied_height_ratio",
+        "cover",
+        "source_links",
+        "candidate",
+        "visual"
+      ],
+      "properties": {
+        "checker_ref": { "$ref": "#/$defs/ref" },
+        "profile_stylesheet_marker": { "$ref": "#/$defs/nonempty" },
+        "page_selector": { "$ref": "#/$defs/nonempty" },
+        "page_role_attribute": { "$ref": "#/$defs/nonempty" },
+        "page_body_selector": { "$ref": "#/$defs/nonempty" },
+        "maximum_stylesheet_links": { "const": 1 },
+        "page_role_minimum_occupied_height_ratio": {
+          "type": "object",
+          "additionalProperties": { "type": "number", "minimum": 0.2, "maximum": 1 },
+          "required": [
+            "cover",
+            "reader-guide",
+            "analysis",
+            "comparison",
+            "candidate-start",
+            "candidate-continuation",
+            "final-check"
+          ]
+        },
+        "cover": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title_selector",
+            "purpose_selector",
+            "metadata_item_selector",
+            "maximum_metadata_items",
+            "maximum_visible_codepoints",
+            "maximum_figure_count"
+          ],
+          "properties": {
+            "title_selector": { "$ref": "#/$defs/nonempty" },
+            "purpose_selector": { "$ref": "#/$defs/nonempty" },
+            "metadata_item_selector": { "$ref": "#/$defs/nonempty" },
+            "maximum_metadata_items": { "type": "integer", "minimum": 0, "maximum": 4 },
+            "maximum_visible_codepoints": { "type": "integer", "minimum": 40, "maximum": 400 },
+            "maximum_figure_count": { "const": 0 }
+          }
+        },
+        "source_links": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "selector",
+            "source_id_attribute",
+            "minimum_descriptive_text_codepoints",
+            "visible_raw_url_policy"
+          ],
+          "properties": {
+            "selector": { "$ref": "#/$defs/nonempty" },
+            "source_id_attribute": { "$ref": "#/$defs/nonempty" },
+            "minimum_descriptive_text_codepoints": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 40
+            },
+            "visible_raw_url_policy": { "const": "disallow" }
+          }
+        },
+        "candidate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id_attribute",
+            "primary_page_role",
+            "continuation_page_role",
+            "title_selector",
+            "strategy_selector",
+            "total_score_selector",
+            "dimension_row_selector",
+            "dimension_id_attribute",
+            "dimension_label_selector",
+            "dimension_score_selector",
+            "score_value_attribute",
+            "dimension_comment_selector",
+            "minimum_title_codepoints",
+            "generic_title_patterns",
+            "answer_block_selector",
+            "answer_prompt_selector",
+            "answer_text_selector",
+            "expert_review_row_selector",
+            "expert_review_title_selector",
+            "expert_review_body_selector",
+            "minimum_expert_review_rows",
+            "minimum_expert_review_body_codepoints",
+            "candidate_callout_selector",
+            "maximum_candidate_callouts",
+            "duplicate_review_body_policy"
+          ],
+          "properties": {
+            "id_attribute": { "$ref": "#/$defs/nonempty" },
+            "primary_page_role": { "const": "candidate-start" },
+            "continuation_page_role": { "const": "candidate-continuation" },
+            "title_selector": { "$ref": "#/$defs/nonempty" },
+            "strategy_selector": { "$ref": "#/$defs/nonempty" },
+            "total_score_selector": { "$ref": "#/$defs/nonempty" },
+            "dimension_row_selector": { "$ref": "#/$defs/nonempty" },
+            "dimension_id_attribute": { "$ref": "#/$defs/nonempty" },
+            "dimension_label_selector": { "$ref": "#/$defs/nonempty" },
+            "dimension_score_selector": { "$ref": "#/$defs/nonempty" },
+            "score_value_attribute": { "$ref": "#/$defs/nonempty" },
+            "dimension_comment_selector": { "$ref": "#/$defs/nonempty" },
+            "minimum_title_codepoints": { "type": "integer", "minimum": 6, "maximum": 80 },
+            "generic_title_patterns": { "$ref": "#/$defs/nonempty_strings" },
+            "answer_block_selector": { "$ref": "#/$defs/nonempty" },
+            "answer_prompt_selector": { "$ref": "#/$defs/nonempty" },
+            "answer_text_selector": { "$ref": "#/$defs/nonempty" },
+            "expert_review_row_selector": { "$ref": "#/$defs/nonempty" },
+            "expert_review_title_selector": { "$ref": "#/$defs/nonempty" },
+            "expert_review_body_selector": { "$ref": "#/$defs/nonempty" },
+            "minimum_expert_review_rows": { "type": "integer", "minimum": 3, "maximum": 8 },
+            "minimum_expert_review_body_codepoints": {
+              "type": "integer",
+              "minimum": 12,
+              "maximum": 200
+            },
+            "candidate_callout_selector": { "$ref": "#/$defs/nonempty" },
+            "maximum_candidate_callouts": { "type": "integer", "minimum": 0, "maximum": 2 },
+            "duplicate_review_body_policy": { "const": "disallow_across_candidates" }
+          }
+        },
+        "visual": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "figure_selector",
+            "artifact_id_attribute",
+            "purpose_attribute",
+            "relationship_attribute",
+            "allowed_relationships",
+            "text_equivalent_ref_attribute",
+            "minimum_width_ratio",
+            "maximum_height_ratio"
+          ],
+          "properties": {
+            "figure_selector": { "$ref": "#/$defs/nonempty" },
+            "artifact_id_attribute": { "$ref": "#/$defs/nonempty" },
+            "purpose_attribute": { "$ref": "#/$defs/nonempty" },
+            "relationship_attribute": { "$ref": "#/$defs/nonempty" },
+            "allowed_relationships": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "enum": ["orient", "explain", "compare"] }
+            },
+            "text_equivalent_ref_attribute": { "$ref": "#/$defs/nonempty" },
+            "minimum_width_ratio": { "type": "number", "minimum": 0.25, "maximum": 1 },
+            "maximum_height_ratio": { "type": "number", "minimum": 0.1, "maximum": 0.8 }
+          }
+        }
+      }
+    },
+    "publication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "searchable_text_required",
+        "overflow_policy",
+        "visible_source_policy",
+        "default_public_source_scope",
+        "raster_policy",
+        "minimum_pdf_bytes",
+        "minimum_pdf_text_streams",
+        "minimum_pdf_text_operators",
+        "minimum_pdf_tounicode_maps",
+        "minimum_explanatory_raster_assets"
+      ],
+      "properties": {
+        "searchable_text_required": { "const": true },
+        "overflow_policy": { "const": "no_clipped_content" },
+        "visible_source_policy": { "const": "allowlisted_only" },
+        "default_public_source_scope": { "const": "official_posting_only_unless_explicit_request" },
+        "raster_policy": { "enum": ["required_for_visual_assets", "allowed", "not_required"] },
+        "minimum_pdf_bytes": { "type": "integer", "minimum": 1 },
+        "minimum_pdf_text_streams": { "type": "integer", "minimum": 1 },
+        "minimum_pdf_text_operators": { "type": "integer", "minimum": 1 },
+        "minimum_pdf_tounicode_maps": { "type": "integer", "minimum": 1 },
+        "minimum_explanatory_raster_assets": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "final_report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "media_type",
+        "path_extension",
+        "delivery",
+        "exact_count",
+        "html_disposition"
+      ],
+      "properties": {
+        "role": { "const": "primary_report" },
+        "media_type": { "const": "application/pdf" },
+        "path_extension": { "const": ".pdf" },
+        "delivery": { "const": "final_user_output" },
+        "exact_count": { "const": 1 },
+        "html_disposition": { "const": "runtime_render_source_only" }
+      }
+    },
+    "required_artifacts": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "media_type", "delivery", "required"],
+        "properties": {
+          "role": {
+            "enum": [
+              "primary_report",
+              "text_extract",
+              "raster_asset",
+              "source_document",
+              "application_answer_projection"
+            ]
+          },
+          "media_type": { "$ref": "#/$defs/nonempty" },
+          "delivery": { "enum": ["final_user_output", "runtime_support"] },
+          "required": { "type": "boolean" }
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_result_checker",
+        "request_preflight_checker",
+        "profile_checker",
+        "writing_quality_checker",
+        "composition_checker",
+        "answer_projection_checker",
+        "run_settlement_checker",
+        "render_validation",
+        "independent_semantic_review"
+      ],
+      "properties": {
+        "request_result_checker": { "$ref": "#/$defs/ref" },
+        "request_preflight_checker": { "$ref": "#/$defs/ref" },
+        "profile_checker": { "$ref": "#/$defs/ref" },
+        "writing_quality_checker": { "$ref": "#/$defs/ref" },
+        "composition_checker": { "$ref": "#/$defs/ref" },
+        "answer_projection_checker": { "$ref": "#/$defs/ref" },
+        "run_settlement_checker": { "$ref": "#/$defs/ref" },
+        "render_validation": { "$ref": "#/$defs/nonempty_strings" },
+        "independent_semantic_review": { "const": "required_before_final_use" }
+      }
+    },
+    "guardrails": { "$ref": "#/$defs/nonempty_strings" }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.:/-]+$"
+    },
+    "nonempty": {
+      "type": "string",
+      "minLength": 1
+    },
+    "nonempty_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "nonempty_strings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/nonempty" }
+    },
+    "ref": {
+      "type": "string",
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*\\\\).+$"
+    }
+  }
+}

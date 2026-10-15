@@ -161,7 +161,7 @@ def make_packet(
             "mode": parallel_mode,
             "coordinatorRef": "owner:coordinator",
             "candidateCapacity": 2
-            if parallel_mode == "shared_candidate_writers"
+            if parallel_mode in {"shared_candidate_writers", "shared_disjoint_writers"}
             else 1,
             "integrationOwnerRef": "owner:integration",
             "integrationMode": "transactional_promotion",
@@ -324,6 +324,17 @@ class WorktreeRequestCoordinationTests(unittest.TestCase):
     def test_disjoint_second_writer_routes_to_isolated_child(self) -> None:
         packet = make_packet(with_writer=True)
         self.assert_decision(packet, "require_candidate_isolation")
+
+    def test_enforced_disjoint_second_writer_shares_checkout(self) -> None:
+        packet = make_packet(
+            with_writer=True,
+            parallel_mode="shared_disjoint_writers",
+            enforcement_level="enforced",
+            candidate_mode="direct_shared_checkout",
+        )
+        result = self.assert_decision(packet, "allow_shared_scoped_execution")
+        self.assertEqual("shared_disjoint_writers", result.to_dict()["coordinationMode"])
+        self.assertEqual("admit_scoped_shared_checkout_writer", result.to_dict()["incomingDisposition"])
 
     def test_private_disjoint_second_writer_prepares_candidate(self) -> None:
         packet = make_packet(

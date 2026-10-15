@@ -57,20 +57,26 @@ No project-wide concept pages have been published yet.
 | `knowledge:operation:loop-operation-modeling-framework-qualification` | `system`    | draft   | Langium, XState, document-graph, phase, authority, settlement, Unicode                   | [Loop operation modeling framework qualification](operations/loop-operation-modeling-framework-qualification.md)           |
 | `knowledge:operation:loop-operation-modeling-agent-cli`               | `procedure` | current | agent, CLI, Langium, XState, six-mode, validation, portable-report                       | [Loop operation modeling CLI for agents](operations/loop-operation-modeling-cli.md)                                        |
 | `knowledge:operation:progressive-knowledge-research-graph-readiness`  | `procedure` | current | knowledge-research, competency-question, gap, expert-pool, GraphRAG                      | [Progressive knowledge research and graph readiness](operations/progressive-knowledge-research-and-graph-readiness.md)     |
+| `knowledge:operation:claude-code-internals-study`                     | `procedure` | draft   | Claude Code, source-study, domain-expert, adaptive-composition, validation               | [Claude Code internals study operation](operations/claude-code-internals-study-operation.md)                               |
 | `knowledge:operation:engineering-loop-algorithm-mechanism`            | `procedure` | current | algorithm, mechanism, rubric, artifact-discovery, context-selection, evaluation          | [Engineering loop algorithm and mechanism operation](operations/engineering-loop-algorithm-mechanism-operation.md)         |
 | `knowledge:projection:collab-bounded-parallel-lane-planning`          | `procedure` | current | component, parallel-lane, capacity, worktree, fan-in                                     | [Bounded parallel lane planning](operations/bounded-parallel-lane-planning.md)                                             |
 | `knowledge:operation:local-worktree-parallel-management`              | `procedure` | current | Git, GitHub, Orca, worktree, parallel-work, settlement, lifecycle                        | [Local worktree parallel operation](operations/local-worktree-parallel-operation.md)                                       |
 
 ## Sources
 
-No standalone source-analysis pages have been published yet.
+| Knowledge ID                                                       | Type              | Status | Tags                                                                   | Page                                                                                                                  |
+| ------------------------------------------------------------------ | ----------------- | ------ | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `knowledge:source:claude-code-internals-study-baseline`            | `source-analysis` | draft  | Claude Code, source-study, provenance, versioning, reverse-engineering | [Claude Code internals study source baseline](sources/claude-code-internals-study-source-baseline.md)                 |
+| `knowledge:source:claude-code-internals-study-evidence-method-map` | `source-analysis` | draft  | Claude Code, evidence, prerequisites, methods, deep-analysis           | [Claude Code internals study evidence and method map](sources/claude-code-internals-study-evidence-and-method-map.md) |
 
 ## Work Items
 
-| Knowledge ID                                | Type                 | Status  | Tags                                              | Page                                                                                       |
-| ------------------------------------------- | -------------------- | ------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `knowledge:work-item:issue-63`              | `work-item-research` | current | engineering-governance, operating-model, issue-63 | [Issue 63 engineering operating model](work-items/issue-63-engineering-operating-model.md) |
-| `knowledge:snapshot:open-issues:2026-08-11` | `snapshot`           | current | github, triage, priority, dependencies            | [Open issue triage snapshot](work-items/open-issue-triage-2026-08-11.md)                   |
+| Knowledge ID                                                 | Type                 | Status  | Tags                                                                                  | Page                                                                                                          |
+| ------------------------------------------------------------ | -------------------- | ------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `knowledge:work-item:issue-63`                               | `work-item-research` | current | engineering-governance, operating-model, issue-63                                     | [Issue 63 engineering operating model](work-items/issue-63-engineering-operating-model.md)                    |
+| `knowledge:snapshot:open-issues:2026-08-11`                  | `snapshot`           | current | github, triage, priority, dependencies                                                | [Open issue triage snapshot](work-items/open-issue-triage-2026-08-11.md)                                      |
+| `knowledge:reference:job-application-ai-service-engineer-v5` | `work-item-research` | current | job-application, AI service engineer, question-fit, project-abstraction               | [롯데이노베이트 AI 서비스 엔지니어 지원서 v5 작업 맥락](work-items/job-application-ai-service-engineer-v5.md) |
+| `knowledge:reference:job-application-ai-service-engineer-v6` | `work-item-research` | current | job-application, AI service engineer, report-design, company-analysis, interview-prep | [롯데이노베이트 AI 서비스 엔지니어 지원서 v6 참고 맥락](work-items/job-application-ai-service-engineer-v6.md) |
 
 ## Retrieval Rules
 

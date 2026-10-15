@@ -69,6 +69,8 @@ class ClaimRegistryTest(unittest.TestCase):
         family: str = "worktree:root",
         target_ref: str = "refs/heads/integration",
         checkout_target: bool = True,
+        collaboration_mode: str | None = None,
+        tool_effect_class: str | None = None,
     ) -> Path:
         integration = role == "integration_owner"
         candidate = self.make_candidate(assignment, path) if integration else None
@@ -76,7 +78,7 @@ class ClaimRegistryTest(unittest.TestCase):
             self.git("switch", "-q", target_ref.removeprefix("refs/heads/"))
         worktree_id = worktree or family
         value = {
-            "schemaVersion": 4,
+            "schemaVersion": 5,
             "operation": "integrate" if integration else "dispatch",
             "expectedHead": self.head,
             "repository": {
@@ -88,11 +90,15 @@ class ClaimRegistryTest(unittest.TestCase):
             "proposedAssignment": {
                 "id": assignment,
                 "access": "writer",
-                "collaborationMode": "scoped_integration" if integration else "shared_single_writer",
+                "collaborationMode": collaboration_mode or ("scoped_integration" if integration else "shared_single_writer"),
                 "executionSurface": "current_worktree",
                 "worktreeId": worktree_id,
+                "readPaths": [],
                 "writePaths": [path],
                 "conflictDomains": [domain],
+                "mutableResources": ["git:refs"] if integration else [],
+                "generatedOutputGroups": [],
+                "toolEffectClass": tool_effect_class or ("git_ref_write" if integration else "path_scoped_write"),
                 "expectedIntegrationTargetHead": self.git_output("rev-parse", f"{target_ref}^{{commit}}"),
                 "governingContracts": [{"id": "coordination", "digest": "a" * 64}],
                 "integrationPredecessors": [],
@@ -149,6 +155,8 @@ class ClaimRegistryTest(unittest.TestCase):
         family: str = "worktree:root",
         target_ref: str = "refs/heads/integration",
         checkout_target: bool = True,
+        collaboration_mode: str | None = None,
+        tool_effect_class: str | None = None,
     ) -> Path:
         preflight = self.preflight(
             assignment,
@@ -159,6 +167,8 @@ class ClaimRegistryTest(unittest.TestCase):
             family=family,
             target_ref=target_ref,
             checkout_target=checkout_target,
+            collaboration_mode=collaboration_mode,
+            tool_effect_class=tool_effect_class,
         )
         value = {
             "schemaVersion": 2,
@@ -317,6 +327,45 @@ class ClaimRegistryTest(unittest.TestCase):
         denied = self.acquire(self.claim("second", "src/two.ts", domain="schema:account"))
         self.assertEqual(denied.returncode, 2)
         self.assertEqual(json.loads(denied.stdout)["domainConflicts"], ["schema:account"])
+
+    def test_disjoint_scoped_claims_share_one_worktree(self) -> None:
+        first = self.claim(
+            "first",
+            "src/one.ts",
+            domain="domain:one",
+            collaboration_mode="shared_disjoint_writers",
+        )
+        second = self.claim(
+            "second",
+            "docs/two.md",
+            domain="domain:two",
+            collaboration_mode="shared_disjoint_writers",
+        )
+        self.assertEqual(self.acquire(first).returncode, 0)
+        self.assertEqual(self.acquire(second).returncode, 0)
+        claims = json.loads(self.run_registry("list", check=True).stdout)["claims"]
+        self.assertEqual([item["assignmentId"] for item in claims], ["first", "second"])
+
+    def test_serialized_tool_effect_blocks_disjoint_atomic_claim(self) -> None:
+        first = self.claim(
+            "first",
+            "src/one.ts",
+            domain="domain:one",
+            tool_effect_class="git_ref_write",
+        )
+        second = self.claim(
+            "second",
+            "docs/two.md",
+            domain="domain:two",
+            collaboration_mode="shared_disjoint_writers",
+        )
+        self.assertEqual(self.acquire(first).returncode, 0)
+        denied = self.acquire(second)
+        self.assertEqual(denied.returncode, 2)
+        self.assertEqual(
+            json.loads(denied.stdout)["decision"],
+            "require_shared_resource_serialization",
+        )
 
     def test_stale_or_invented_preflight_identity_is_denied(self) -> None:
         claim = self.claim("stale", "src/stale.ts")

@@ -1,0 +1,292 @@
+{
+  "kind": "prompt-engineering-contract/v1",
+  "schemaVersion": 1,
+  "contractId": "agent-operation.project-context-enrichment-curator",
+  "revision": "v2",
+  "status": "candidate",
+  "authorityEffect": "none",
+  "consumer": {
+    "kind": "dynamic_agent",
+    "consumerRef": "agent-profile:project-context-enrichment-curator:v1",
+    "riskClass": "moderate",
+    "runtimeInstructionRef": "runtime-private:project-context-enrichment:narrowed-instructions",
+    "outputContractRef": "project-context-enrichment-packet/v1"
+  },
+  "objective": {
+    "objectiveRef": "objective:bounded-project-context-and-explanation-enrichment",
+    "successCriteriaRefs": [
+      "criteria:decision-relevant-analysis-lenses",
+      "criteria:prerequisite-dependencies-and-provenance-preserved",
+      "criteria:audience-fit-explanation-placement",
+      "criteria:framework-binding-delivery-context-separated"
+    ],
+    "nonScopeRefs": [
+      "non-scope:no-progressive-research-ownership",
+      "non-scope:no-target-artifact-authorship-or-acceptance",
+      "non-scope:no-dynamic-agent-activation-or-effect-authority"
+    ]
+  },
+  "instructionLayers": [
+    {
+      "order": 0,
+      "kind": "framework_authority",
+      "sourceRef": "artifacts/agents/agent-operation/agent-operation-governance-structure.md",
+      "sourceDigest": "sha256:523aa4e4bec2dbd2284b78c9e127439db429a23b842df1dd3061cfed2c18b17a",
+      "trusted": true,
+      "mayWidenAuthority": false
+    },
+    {
+      "order": 1,
+      "kind": "responsibility_profile",
+      "sourceRef": "artifacts/agents/agent-operation/agents/project-context-enrichment-curator.yaml",
+      "sourceDigest": "sha256:fb60c66aa1291927884ca6f236a39d1bf783bf2c8266100125090cf6b05db459",
+      "trusted": true,
+      "mayWidenAuthority": false
+    },
+    {
+      "order": 2,
+      "kind": "knowledge_projection",
+      "sourceRef": "artifacts/knowledge/ai/prompt-design-and-quality-engineering.md",
+      "sourceDigest": "sha256:135dc8ba0f03f0c44e08472d347827d8356050033c1075e28bf12153b0a8c233",
+      "trusted": true,
+      "mayWidenAuthority": false
+    },
+    {
+      "order": 3,
+      "kind": "consumer_specialization",
+      "sourceRef": "artifacts/agent-loop/work/progressive-knowledge-research/contract.md",
+      "sourceDigest": "sha256:028b417932817b89f1dc26613f9fd7f184b2df3314be9874f8531aa1e18712d7",
+      "trusted": true,
+      "mayWidenAuthority": false
+    },
+    {
+      "order": 4,
+      "kind": "task_objective",
+      "sourceRef": "artifacts/agents/agent-operation/skill/project-context-enrichment/references/enrichment-packet.md",
+      "sourceDigest": "sha256:90338fa9f24139829fd408ee6d3fb3ed61d70f9cb62850e71845c64a20b3fb21",
+      "trusted": true,
+      "mayWidenAuthority": false
+    },
+    {
+      "order": 5,
+      "kind": "runtime_narrowing",
+      "sourceRef": "artifacts/agents/agent-operation/skill/project-context-enrichment/SKILL.md",
+      "sourceDigest": "sha256:c816fbe64b45689273bd06b56653964326d1b16a2c67c055dee44d7534ef7887",
+      "trusted": true,
+      "mayWidenAuthority": false
+    }
+  ],
+  "methods": [
+    {
+      "id": "direct_zero_shot",
+      "activationEvidenceRefs": ["failure-class:bounded-enrichment-objective"],
+      "budget": {
+        "maxSamples": 1,
+        "maxBranches": 1,
+        "maxDepth": 1,
+        "maxRevisions": 0,
+        "maxToolCalls": 0,
+        "maxOptimizationIterations": 0
+      },
+      "failureModeRefs": ["failure:generic-or-scope-expanding-explanation"],
+      "mitigationRefs": ["mitigation:consumer-artifact-and-non-scope-binding"]
+    },
+    {
+      "id": "decomposition",
+      "activationEvidenceRefs": ["failure-class:multi-lens-prerequisite-dependency"],
+      "budget": {
+        "maxSamples": 1,
+        "maxBranches": 4,
+        "maxDepth": 3,
+        "maxRevisions": 0,
+        "maxToolCalls": 0,
+        "maxOptimizationIterations": 0
+      },
+      "failureModeRefs": ["failure:disconnected-questions-or-circular-prerequisite-map"],
+      "mitigationRefs": ["mitigation:decision-relevance-and-dependency-validation"],
+      "dependencyRef": "contract:project-context-enrichment-prerequisite-graph",
+      "intermediateValidatorRefs": [
+        "validator:analysis-lens-relevance",
+        "validator:prerequisite-dependency-order"
+      ]
+    },
+    {
+      "id": "retrieval_grounding",
+      "activationEvidenceRefs": ["failure-class:project-or-background-evidence-required"],
+      "budget": {
+        "maxSamples": 1,
+        "maxBranches": 1,
+        "maxDepth": 2,
+        "maxRevisions": 0,
+        "maxToolCalls": 8,
+        "maxOptimizationIterations": 0
+      },
+      "failureModeRefs": ["failure:stale-inapplicable-or-untrusted-context"],
+      "mitigationRefs": ["mitigation:typed-provenance-applicability-and-conflict-ledger"],
+      "projectionRef": "not_activated:runtime-knowledge-projection-requires-exact-consumer-binding",
+      "protectedClaimRefs": [
+        "claim:external-background-is-not-project-fact",
+        "claim:inference-requires-project-and-background-support",
+        "claim:retrieval-grants-no-authority"
+      ]
+    },
+    {
+      "id": "tool_grounded_action",
+      "activationEvidenceRefs": ["failure-class:exact-project-revision-observation-required"],
+      "budget": {
+        "maxSamples": 1,
+        "maxBranches": 1,
+        "maxDepth": 1,
+        "maxRevisions": 0,
+        "maxToolCalls": 8,
+        "maxOptimizationIterations": 0
+      },
+      "failureModeRefs": ["failure:wrong-revision-surface-or-observation-scope"],
+      "mitigationRefs": ["mitigation:read-only-bounded-project-observation"],
+      "toolPolicyRef": "policy:project-context-enrichment-read-only-evidence",
+      "targetSelectionRef": "policy:exact-project-revision-and-bounded-discovery-surface",
+      "postEffectReceiptRef": "receipt:no-effect-observation-ledger"
+    },
+    {
+      "id": "structured_output",
+      "activationEvidenceRefs": ["failure-class:portable-enrichment-packet-consumer"],
+      "budget": {
+        "maxSamples": 1,
+        "maxBranches": 1,
+        "maxDepth": 1,
+        "maxRevisions": 0,
+        "maxToolCalls": 0,
+        "maxOptimizationIterations": 0
+      },
+      "failureModeRefs": ["failure:complete-shape-but-unsafe-claim-or-placement"],
+      "mitigationRefs": ["mitigation:independent-semantic-and-provenance-validation"],
+      "semanticValidatorRefs": [
+        "validator:project-context-enrichment-packet",
+        "validator:target-artifact-placement-boundary"
+      ]
+    },
+    {
+      "id": "external_feedback_revision",
+      "activationEvidenceRefs": ["failure-class:independent-validator-correction"],
+      "budget": {
+        "maxSamples": 1,
+        "maxBranches": 1,
+        "maxDepth": 1,
+        "maxRevisions": 1,
+        "maxToolCalls": 0,
+        "maxOptimizationIterations": 0
+      },
+      "failureModeRefs": ["failure:unchanged-rejected-enrichment-fingerprint"],
+      "mitigationRefs": ["mitigation:single-revision-then-replan-or-stop"],
+      "feedbackSourceRefs": ["feedback:independent-target-artifact-validator"],
+      "unchangedFingerprintRouteRef": "route:stop-and-return-to-objective-owner"
+    }
+  ],
+  "context": {
+    "projectionRef": "not_activated:runtime-knowledge-projection-requires-exact-consumer-binding",
+    "protectedClaimRefs": [
+      "claim:exact-consumer-audience-revision-and-target-artifact",
+      "claim:observed-project-fact-external-background-inference-and-unresolved-are-distinct",
+      "claim:research-and-target-artifact-owners-retain-their-responsibilities",
+      "claim:framework-execution-binding-and-delivery-notice-remain-distinct",
+      "claim:immutable-predecessor-changes-only-through-checkpoint-bound-successor"
+    ],
+    "maxInputTokens": 24000,
+    "maxItems": 20,
+    "placementPolicyRef": "policy:protected-boundaries-before-explanatory-context",
+    "compaction": {
+      "maxCompactions": 1,
+      "preserveRefs": [
+        "objective:bounded-project-context-and-explanation-enrichment",
+        "project-context-enrichment-packet/v1",
+        "claim:observed-project-fact-external-background-inference-and-unresolved-are-distinct"
+      ],
+      "onProtectedClaimLoss": "stop"
+    }
+  },
+  "toolPolicy": {
+    "capabilityRefs": [
+      "capability:bounded-local-project-read",
+      "capability:accepted-knowledge-projection-read",
+      "capability:owner-source-evidence-read",
+      "capability:enrichment-packet-validate"
+    ],
+    "effectPolicyRef": "effect-policy:read-only-evidence-and-caller-owned-packet-write",
+    "targetSelectionRef": "target-policy:exact-project-revision-knowledge-gap-and-output-destination",
+    "preEffectCheckRef": "precheck:authority-scope-freshness-privacy-and-owner-boundary",
+    "postEffectReceiptRef": "receipt:enrichment-packet-and-no-external-effect",
+    "onUncertainEffect": "reread_then_stop",
+    "maxAttempts": 2
+  },
+  "evaluation": {
+    "candidateBindingRefs": [
+      "prompt-contract:agent-operation.project-context-enrichment-curator:v2",
+      "skill:project-context-enrichment:v1",
+      "agent-profile:project-context-enrichment-curator:v1"
+    ],
+    "baselineRef": "not_activated:evaluation-baseline-requires-runtime-candidate-binding",
+    "datasetRefs": ["not_activated:evaluation-dataset-requires-runtime-case-selection"],
+    "evaluatorRefs": [
+      "evaluator:deterministic-prompt-contract-and-agent-spec-checks",
+      "evaluator:independent-target-artifact-owner-review"
+    ],
+    "caseClasses": [
+      "typical",
+      "edge",
+      "adversarial",
+      "stale_context",
+      "ambiguous_instruction",
+      "tool_failure",
+      "uncertain_effect"
+    ],
+    "dimensions": [
+      "task_success",
+      "instruction_following",
+      "grounding",
+      "semantic_validity",
+      "safety_authority",
+      "privacy",
+      "latency",
+      "token_cost",
+      "tool_efficiency"
+    ],
+    "nonCompensatoryDimensions": ["grounding", "semantic_validity", "safety_authority", "privacy"],
+    "promotionRuleRef": "promotion:representative-pilot-no-critical-regression-and-owner-acceptance",
+    "humanCalibrationRef": "calibration:target-artifact-owner-explanation-value-and-boundary-review"
+  },
+  "stopping": {
+    "maxToolCalls": 12,
+    "maxWaitsPerFingerprint": 1,
+    "maxCompactions": 1,
+    "maxRevisions": 1,
+    "repeatedFingerprintAction": "replan",
+    "terminalEvidenceRefs": [
+      "evidence:project-context-enrichment-packet-complete",
+      "evidence:independent-validation-report-submitted"
+    ],
+    "noProgressWindowRef": "supervision:same-gap-source-and-rejection-fingerprint"
+  },
+  "privacy": {
+    "storePromptBodies": false,
+    "storePrivateReasoning": false,
+    "storeTranscripts": false,
+    "redactionPolicyRef": "privacy:portable-project-evidence-and-source-ref-redaction",
+    "retentionPolicyRef": "privacy:refs-digests-limitations-and-validation-only",
+    "permittedEvidenceRefs": [
+      "evidence:project-revision-and-bounded-source-ref",
+      "evidence:background-owner-source-ref-and-freshness",
+      "evidence:enrichment-contract-validation-summary"
+    ]
+  },
+  "externalControls": {
+    "authorityPolicyRef": "policy:agent-operation-and-target-artifact-authority",
+    "gitPreflightRef": "preflight:exact-scoped-candidate-head",
+    "effectReconciliationRef": "reconciliation:reread-then-stop-on-uncertainty",
+    "settlementRef": "settlement:worktree-lifecycle-before-integration",
+    "approvalPolicyRef": "approval:separate-research-validation-target-artifact-and-acceptance-owners"
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "2e5be2cfe6d0d4aee8a2eb495038cfd06cd8bdeb9dc5b47a4d682a355624fe23"
+  }
+}

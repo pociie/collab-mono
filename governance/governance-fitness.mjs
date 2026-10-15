@@ -1144,6 +1144,18 @@ const checks = [
     ],
   },
   {
+    id: 'GOV-ARTIFACT-001',
+    label: 'Artifact Plugin package and lifecycle boundaries',
+    mode: 'strict',
+    command: ['node', 'governance/artifacts/artifact-plugin-fitness.mjs'],
+  },
+  {
+    id: 'GOV-WORKTREE-001',
+    label: 'shared-worktree scoped concurrency',
+    mode: 'strict',
+    command: ['node', 'governance/worktree/shared-worktree-concurrency-fitness.mjs'],
+  },
+  {
     id: 'GOV-CONFIG-001',
     label: 'config script ownership',
     mode: 'strict',

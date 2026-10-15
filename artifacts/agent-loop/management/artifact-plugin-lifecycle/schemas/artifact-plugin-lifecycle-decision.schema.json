@@ -1,0 +1,311 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://agent-loop/management/artifact-plugin-lifecycle-decision/v1",
+  "title": "Artifact Plugin Lifecycle Decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "requestId",
+    "requestDigest",
+    "operation",
+    "target",
+    "discovery",
+    "packageContract",
+    "assessment",
+    "runtimeBoundary",
+    "disposition",
+    "ownerAction",
+    "unresolved",
+    "limitations",
+    "authorityEffect",
+    "digest"
+  ],
+  "properties": {
+    "kind": { "const": "artifact-plugin-lifecycle-decision/v1" },
+    "schemaVersion": { "const": 1 },
+    "requestId": { "$ref": "#/$defs/id" },
+    "requestDigest": { "$ref": "#/$defs/digest" },
+    "operation": { "$ref": "#/$defs/operation" },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pluginId", "packageRef", "baseVersion", "candidateVersion"],
+      "properties": {
+        "pluginId": { "anyOf": [{ "$ref": "#/$defs/pluginId" }, { "type": "null" }] },
+        "packageRef": { "anyOf": [{ "$ref": "#/$defs/packageRef" }, { "type": "null" }] },
+        "baseVersion": { "anyOf": [{ "$ref": "#/$defs/version" }, { "type": "null" }] },
+        "candidateVersion": { "anyOf": [{ "$ref": "#/$defs/version" }, { "type": "null" }] }
+      }
+    },
+    "discovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strategy",
+        "frontMatterRefs",
+        "disclosedDescriptorRefs",
+        "rejectedPackageRefs",
+        "inventoryDigest",
+        "truncated"
+      ],
+      "properties": {
+        "strategy": { "const": "front_matter_then_descriptor" },
+        "frontMatterRefs": { "$ref": "#/$defs/pluginLocalRefs" },
+        "disclosedDescriptorRefs": { "$ref": "#/$defs/pluginLocalRefs" },
+        "rejectedPackageRefs": { "$ref": "#/$defs/packageRefs" },
+        "inventoryDigest": { "$ref": "#/$defs/digest" },
+        "truncated": { "type": "boolean" }
+      }
+    },
+    "packageContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifestRefs",
+        "descriptorRefs",
+        "schemaRefs",
+        "rubricRefs",
+        "lifecyclePolicyRefs",
+        "checkerRefs",
+        "capabilities"
+      ],
+      "properties": {
+        "manifestRefs": { "$ref": "#/$defs/pluginLocalRefs" },
+        "descriptorRefs": { "$ref": "#/$defs/pluginLocalRefs" },
+        "schemaRefs": { "$ref": "#/$defs/pluginLocalRefs" },
+        "rubricRefs": { "$ref": "#/$defs/pluginLocalRefs" },
+        "lifecyclePolicyRefs": { "$ref": "#/$defs/pluginLocalRefs" },
+        "checkerRefs": { "$ref": "#/$defs/pluginLocalRefs" },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "pluginId",
+              "kind",
+              "capabilityId",
+              "nativeRef",
+              "nativeOwnerRef",
+              "hostExposure"
+            ],
+            "properties": {
+              "key": { "type": "string", "minLength": 5 },
+              "pluginId": { "$ref": "#/$defs/pluginId" },
+              "kind": { "enum": ["skill", "tool", "mcp", "app"] },
+              "capabilityId": { "$ref": "#/$defs/id" },
+              "ownershipClass": { "enum": ["native_artifact", "external_surface"] },
+              "nativeRef": { "$ref": "#/$defs/ref" },
+              "nativeOwnerRef": { "$ref": "#/$defs/ref" },
+              "hostExposure": { "enum": ["exposed", "reference_only", "unsupported"] }
+            }
+          }
+        }
+      }
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "packageValidation",
+        "rubricResults",
+        "collisionFindings",
+        "lifecycleTransition"
+      ],
+      "properties": {
+        "packageValidation": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["pluginId", "checkerRef", "status", "evidenceRefs"],
+            "properties": {
+              "pluginId": { "$ref": "#/$defs/pluginId" },
+              "checkerRef": { "$ref": "#/$defs/pluginLocalRef" },
+              "status": { "$ref": "#/$defs/checkStatus" },
+              "evidenceRefs": { "$ref": "#/$defs/refs" }
+            }
+          }
+        },
+        "rubricResults": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pluginId",
+              "rubricRef",
+              "criterionId",
+              "mandatory",
+              "status",
+              "evidenceRefs"
+            ],
+            "properties": {
+              "pluginId": { "$ref": "#/$defs/pluginId" },
+              "rubricRef": { "$ref": "#/$defs/pluginLocalRef" },
+              "criterionId": { "$ref": "#/$defs/id" },
+              "mandatory": { "type": "boolean" },
+              "status": { "enum": ["pass", "fail", "not_applicable", "unresolved"] },
+              "evidenceRefs": { "$ref": "#/$defs/refs" }
+            }
+          }
+        },
+        "collisionFindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "identities", "blocking", "disposition", "evidenceRefs"],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "plugin_id",
+                  "host_package_name",
+                  "capability_key",
+                  "native_ref_shared",
+                  "none"
+                ]
+              },
+              "identities": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "blocking": { "type": "boolean" },
+              "disposition": { "$ref": "#/$defs/id" },
+              "evidenceRefs": { "$ref": "#/$defs/refs" }
+            }
+          }
+        },
+        "lifecycleTransition": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "policyRef",
+            "from",
+            "to",
+            "eligible",
+            "reasonCodes",
+            "settlementEvidenceRefs",
+            "rollbackRef"
+          ],
+          "properties": {
+            "policyRef": { "$ref": "#/$defs/pluginLocalRef" },
+            "from": { "type": ["string", "null"] },
+            "to": { "type": ["string", "null"] },
+            "eligible": { "type": "boolean" },
+            "reasonCodes": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/id" }
+            },
+            "settlementEvidenceRefs": { "$ref": "#/$defs/refs" },
+            "rollbackRef": { "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] }
+          }
+        }
+      }
+    },
+    "runtimeBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workingMemoryBindingRef",
+        "mutableNamespaceRoot",
+        "immutableEvidenceRoot",
+        "pluginLocalGenerated"
+      ],
+      "properties": {
+        "workingMemoryBindingRef": { "$ref": "#/$defs/ref" },
+        "mutableNamespaceRoot": { "const": ".collab/memory" },
+        "immutableEvidenceRoot": { "const": ".collab/artifacts" },
+        "pluginLocalGenerated": { "const": "prohibited" }
+      }
+    },
+    "disposition": { "enum": ["qualified", "needs_change", "not_applicable", "hold", "reject"] },
+    "ownerAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "ownerRef", "action"],
+      "properties": {
+        "required": { "type": "boolean" },
+        "ownerRef": { "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] },
+        "action": {
+          "enum": [
+            "none",
+            "author",
+            "qualify",
+            "extend",
+            "update",
+            "improve",
+            "deprecate",
+            "retire",
+            "rollback",
+            "reconcile",
+            "resolve_evidence"
+          ]
+        }
+      }
+    },
+    "unresolved": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "limitations": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "authorityEffect": { "const": "none" },
+    "digest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "operation": {
+      "enum": [
+        "discover",
+        "author",
+        "qualify",
+        "extend",
+        "update",
+        "improve",
+        "deprecate",
+        "retire",
+        "rollback",
+        "reconcile"
+      ]
+    },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "pluginId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$" },
+    "packageRef": {
+      "type": "string",
+      "pattern": "^artifacts/plugins/[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$"
+    },
+    "packageRefs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/packageRef" }
+    },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$" },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*\\\\).+$"
+    },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "pluginLocalRef": {
+      "type": "string",
+      "pattern": "^artifacts/plugins/[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*/.+$"
+    },
+    "pluginLocalRefs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/pluginLocalRef" }
+    },
+    "checkStatus": { "enum": ["pass", "fail", "not_run", "unresolved"] },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+  }
+}

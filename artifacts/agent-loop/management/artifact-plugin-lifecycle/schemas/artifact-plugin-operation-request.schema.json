@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://agent-loop/management/artifact-plugin-operation-request/v1",
+  "title": "Artifact Plugin Operation Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "requestId",
+    "operation",
+    "pluginsRootRef",
+    "target",
+    "constraints",
+    "workingMemoryBindingRef",
+    "authorityEffect",
+    "requestDigest"
+  ],
+  "properties": {
+    "kind": { "const": "artifact-plugin-operation-request/v1" },
+    "schemaVersion": { "const": 1 },
+    "requestId": { "$ref": "#/$defs/id" },
+    "operation": { "$ref": "#/$defs/operation" },
+    "pluginsRootRef": { "const": "artifacts/plugins" },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pluginId", "packageRef", "expectedVersion"],
+      "properties": {
+        "pluginId": { "anyOf": [{ "$ref": "#/$defs/pluginId" }, { "type": "null" }] },
+        "packageRef": { "anyOf": [{ "$ref": "#/$defs/packageRef" }, { "type": "null" }] },
+        "expectedVersion": { "anyOf": [{ "$ref": "#/$defs/version" }, { "type": "null" }] }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxCandidates",
+        "requiredCapabilityKinds",
+        "requiredHostIds",
+        "requirePackageLocalContracts",
+        "allowSourceMutation"
+      ],
+      "properties": {
+        "maxCandidates": { "type": "integer", "minimum": 1, "maximum": 50 },
+        "requiredCapabilityKinds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["skill", "tool", "mcp", "app"] }
+        },
+        "requiredHostIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "requirePackageLocalContracts": { "const": true },
+        "allowSourceMutation": { "const": false }
+      }
+    },
+    "evidenceRefs": { "$ref": "#/$defs/refs" },
+    "workingMemoryBindingRef": { "$ref": "#/$defs/ref" },
+    "authorityEffect": { "const": "none" },
+    "requestDigest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "operation": {
+      "enum": [
+        "discover",
+        "author",
+        "qualify",
+        "extend",
+        "update",
+        "improve",
+        "deprecate",
+        "retire",
+        "rollback",
+        "reconcile"
+      ]
+    },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "pluginId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$" },
+    "packageRef": {
+      "type": "string",
+      "pattern": "^artifacts/plugins/[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$"
+    },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$" },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*\\\\).+$"
+    },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "workspace-agent-operations",
+  "version": "0.2.0",
+  "description": "Discover and operate qualified Orca and Codex workspace-agent capabilities.",
+  "author": {
+    "name": "collab-mono"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Workspace Agent Operations",
+    "shortDescription": "Route workspace and agent operations safely.",
+    "longDescription": "Discovers Orca-managed workspace operations and Codex agent-session capabilities, then applies package-owned safety and lifecycle rubrics before separate Tool admission.",
+    "developerName": "collab-mono",
+    "category": "Developer Tools",
+    "capabilities": ["workspace observation", "agent sessions", "orchestration"],
+    "defaultPrompt": [
+      "Resolve the narrowest workspace-agent capability while preserving authority, privacy, state, and settlement boundaries."
+    ]
+  }
+}

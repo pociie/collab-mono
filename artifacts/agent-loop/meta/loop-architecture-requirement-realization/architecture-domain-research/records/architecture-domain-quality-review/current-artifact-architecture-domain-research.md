@@ -300,9 +300,11 @@ Collect:
 Primary sources are source-control, worktree-lifecycle, branch-operation, and
 shared-worktree coordination governance.
 
-Work use: route a second writer or unrelated dirty state to an isolated
-worktree. Isolation is not permission to bypass unresolved semantic or
-ownership conflict.
+Work use: admit a second writer in the verified worktree only when its atomic
+path/domain/resource/output/effect claim is conflict-free and unrelated dirty
+state is fully attributable. Serialize shared effects or route to an isolated
+worktree for a closed reason. Isolation is not permission to bypass unresolved
+semantic or ownership conflict.
 
 ### 12. Artifact identity, workspace memory, privacy, and retention
 

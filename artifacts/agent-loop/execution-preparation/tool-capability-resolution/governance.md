@@ -38,9 +38,9 @@ terminal layout, raw API response, or vendor-specific lifecycle state.
 
 Common architecture specifies why a capability is needed, its authority
 ceiling, effect class, target semantics, required gates, normalized evidence
-and failures. Provider-specific owner guides and scoped skills specify how a
-current public surface is used. Adapter manifests specify which capability a
-provider can implement. A portable operation binding joins those references to
+and failures. A task-selected Artifact Plugin owns the reusable external
+provider profile, scoped Skill, safety rubric, and lifecycle policy. Adapter
+manifests specify which capability a provider can implement. A portable operation binding joins those references to
 one objective, assignment revision and recipient without copying executable
 procedure into common policy.
 
@@ -127,30 +127,24 @@ authority, stale objective revision, or unavailable deterministic validation
 fail closed. Report-only observation is the default fallback when safe; no-op
 with a typed result is preferred to invented success.
 
-## Tool-Specific Mappings
+## Tool-Specific Mapping Boundary
 
-- GitHub implements work-item and source-publication ports. Repository issue or
-  PR state is never the live orchestration ledger.
-- Orca implements orchestration, coordination-message, managed-worktree, and
-  embedded-artifact ports. A Run/Task/Dispatch is adapter evidence, not common
-  package configuration.
-- Git implements local source and contribution ports. Git ancestry and Orca
-  workspace lineage remain distinct.
-- Model providers implement bounded inference capabilities selected after the
-  role, evidence, authority, and cost envelopes are resolved.
-- Observability exporters implement trace, metric, log, or snapshot transport
-  behind [Operational Observability Governance](../../observation/execution-supervision/operational-observability/operational-observability-governance.md).
-  Exporter naming, sampling, retention, and cardinality do not define domain
-  metric meaning or decision authority.
+This Loop defines provider-neutral ports only. External provider mappings,
+current command/API capability groups, version observations, and use rubrics
+belong to a domain-oriented package under `artifacts/plugins/**`. Plugin
+Capability Resolution selects the package; this Loop then selects the
+least-sufficient exact Tool capability from the package descriptor.
 
-Common docs may state “use the orchestration adapter.” Exact Orca commands are
-allowed only inside Orca-specific skill instructions, compatibility references,
-or evidence records. The same rule applies to `gh`, provider SDKs, and browser
-automation.
+Internal repository checkers and generators remain native Artifact Tools even
+when Node, Python, or a shell runs them. A language runtime is an invocation
+mechanism, not automatically an external domain capability. Observability
+exporters remain behind [Operational Observability Governance](../../observation/execution-supervision/operational-observability/operational-observability-governance.md);
+their provider profiles follow the same Plugin boundary when selected.
 
 ## Consumer Context Acquisition
 
-Before a material tool effect, select current reusable profiles and construct
+Before a material external-tool effect, obtain qualified task-relative Plugin
+evidence, select the exact package-owned profile, and construct
 the `tool-binding-candidate/v1` output declared by `loop.yaml`. The record
 binds objective/target revision, selected surface, required and observed
 capabilities, owner/official/installed/project evidence, freshness, exact

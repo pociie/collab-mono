@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://agent-loop/improvement/cafe-study-artifact-improvement/cafe-study-rsi-observation/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "baselineRefs",
+    "evidenceFingerprint",
+    "profileCatalogRef",
+    "observations",
+    "roleSeparation",
+    "cycleEffect",
+    "validationState",
+    "nextCycle"
+  ],
+  "properties": {
+    "kind": { "const": "cafe-study-rsi-observation/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "baselineRefs": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "evidenceFingerprint": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "profileCatalogRef": { "type": "string", "minLength": 1 },
+    "observations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "evidenceEventIds",
+          "componentClass",
+          "profileId",
+          "signal",
+          "operationCandidate",
+          "implementationState",
+          "resultingArtifactRefs",
+          "mandatoryFindings",
+          "qualifyingEvidenceState",
+          "metrics",
+          "mustNotOptimize",
+          "validationPlan",
+          "nextRevisionTrigger"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]+$" },
+          "evidenceEventIds": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "componentClass": {
+            "enum": [
+              "workflow",
+              "loop",
+              "agent_profile",
+              "agent_architecture",
+              "gate",
+              "contract_checker",
+              "knowledge_reference",
+              "skill"
+            ]
+          },
+          "profileId": { "type": "string", "minLength": 1 },
+          "signal": { "type": "string", "minLength": 1 },
+          "operationCandidate": {
+            "enum": ["create", "improve", "split", "merge", "retire", "remove", "retain"]
+          },
+          "implementationState": {
+            "enum": [
+              "implemented_candidate",
+              "partially_implemented",
+              "deferred",
+              "rejected",
+              "retain_unknown"
+            ]
+          },
+          "resultingArtifactRefs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "mandatoryFindings": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "qualifyingEvidenceState": {
+            "enum": ["supported", "partially_supported", "unavailable"]
+          },
+          "metrics": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": { "type": ["string", "number", "boolean", "null"] }
+          },
+          "mustNotOptimize": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "validationPlan": { "type": "string", "minLength": 1 },
+          "nextRevisionTrigger": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "roleSeparation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidateAuthor",
+        "deterministicValidator",
+        "independentValidator",
+        "artifactOwner",
+        "effectOwner",
+        "selfValidation"
+      ],
+      "properties": {
+        "candidateAuthor": { "type": "string", "minLength": 1 },
+        "deterministicValidator": { "type": "string", "minLength": 1 },
+        "independentValidator": { "type": "string", "minLength": 1 },
+        "artifactOwner": { "type": "string", "minLength": 1 },
+        "effectOwner": { "type": "string", "minLength": 1 },
+        "selfValidation": { "const": false }
+      }
+    },
+    "cycleEffect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceMutationByCycle",
+        "automaticPromotion",
+        "acceptedRevision",
+        "effectProvenance"
+      ],
+      "properties": {
+        "sourceMutationByCycle": { "const": false },
+        "automaticPromotion": { "const": false },
+        "acceptedRevision": { "type": "null" },
+        "effectProvenance": {
+          "const": "explicit_user_requested_source_change_separate_from_rsi_decision"
+        }
+      }
+    },
+    "validationState": {
+      "enum": [
+        "deterministic_pass_independent_required",
+        "independent_pass_owner_acceptance_required",
+        "failed",
+        "held"
+      ]
+    },
+    "nextCycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unchangedFingerprintPolicy", "allowedTriggers"],
+      "properties": {
+        "unchangedFingerprintPolicy": { "const": "stop_without_equivalent_candidate" },
+        "allowedTriggers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

@@ -132,25 +132,6 @@ function checkLoop(loopRef, loop, issues) {
     )
       add(issues, 'skill_ref', `${loopRef}:${skillRef}`);
 
-  const pluginRefs = Array.isArray(loop.pluginRefs) ? loop.pluginRefs : [];
-  if (duplicates(pluginRefs)) add(issues, 'plugin_refs', loopRef);
-  for (const pluginRef of pluginRefs) {
-    if (
-      !portable(pluginRef) ||
-      !pluginRef.startsWith('artifacts/plugins/') ||
-      !pluginRef.endsWith('/artifact-plugin.json') ||
-      !fs.existsSync(path.join(root, filePart(pluginRef)))
-    ) {
-      add(issues, 'plugin_ref', `${loopRef}:${pluginRef}`);
-      continue;
-    }
-    const plugin = JSON.parse(fs.readFileSync(path.join(root, filePart(pluginRef)), 'utf8'));
-    if (plugin.kind !== 'artifact-plugin/v1' || plugin.authorityEffect !== 'none')
-      add(issues, 'plugin_identity', `${loopRef}:${pluginRef}`);
-    if (!Array.isArray(plugin.consumerRefs) || !plugin.consumerRefs.includes(loopRef))
-      add(issues, 'plugin_consumer_closure', `${loopRef}:${pluginRef}`);
-  }
-
   const requirementRefs = Array.isArray(loop.requirementRefs) ? loop.requirementRefs : [];
   if (!requirementRefs.length || duplicates(requirementRefs))
     add(issues, 'requirement_refs', loopRef);

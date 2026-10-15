@@ -1,0 +1,283 @@
+{
+  "kind": "agent-architecture-profile/v3",
+  "schemaVersion": 3,
+  "id": "agent-architecture:external-software-system-study-fan-out-fan-in",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:external-software-study-team",
+  "purpose": "Produce one source-grounded external-software study candidate through independently accountable domain Subjects, direct cross-domain communication, source review, lossless fan-in, and independent verification.",
+  "primaryPattern": "fan_out_fan_in",
+  "nestedPatterns": ["expert_pool", "pipeline", "generator_validator"],
+  "roleBindings": [
+    {
+      "id": "team-coordinator",
+      "responsibilityClass": "orchestrator",
+      "profileRef": "artifacts/agents/research/agents/software-system-study-team-coordinator.yaml",
+      "activation": "required_once_per_team_revision",
+      "parentRoleId": null,
+      "validatorRoleId": "independent-validator",
+      "outputContract": "software-system-study-team-coordination/v1"
+    },
+    {
+      "id": "demand-planner",
+      "responsibilityClass": "specialist",
+      "profileRef": "artifacts/agents/agent-operation/agents/knowledge-demand-planner.yaml",
+      "activation": "required_before_domain_assignment",
+      "parentRoleId": "team-coordinator",
+      "validatorRoleId": "independent-validator",
+      "outputContract": "knowledge-demand-model/v1"
+    },
+    {
+      "id": "knowledge-model-curator",
+      "responsibilityClass": "specialist",
+      "profileRef": "artifacts/agents/agent-operation/agents/knowledge-model-curator.yaml",
+      "activation": "required_before_synthesis",
+      "parentRoleId": "team-coordinator",
+      "validatorRoleId": "independent-validator",
+      "outputContract": "knowledge-model-revision/v1"
+    },
+    {
+      "id": "domain-lane-1",
+      "responsibilityClass": "builder",
+      "profileRef": "artifacts/agents/research/agents/software-system-domain-evidence-contributor.yaml",
+      "activation": "required_for_selected_domain_gap",
+      "parentRoleId": "team-coordinator",
+      "validatorRoleId": "source-validator",
+      "outputContract": "software-system-domain-evidence/v1"
+    },
+    {
+      "id": "domain-lane-2",
+      "responsibilityClass": "builder",
+      "profileRef": "artifacts/agents/research/agents/software-system-domain-evidence-contributor.yaml",
+      "activation": "conditional_on_second_independent_domain_gap",
+      "parentRoleId": "team-coordinator",
+      "validatorRoleId": "source-validator",
+      "outputContract": "software-system-domain-evidence/v1"
+    },
+    {
+      "id": "domain-lane-3",
+      "responsibilityClass": "builder",
+      "profileRef": "artifacts/agents/research/agents/software-system-domain-evidence-contributor.yaml",
+      "activation": "conditional_on_third_independent_domain_gap",
+      "parentRoleId": "team-coordinator",
+      "validatorRoleId": "source-validator",
+      "outputContract": "software-system-domain-evidence/v1"
+    },
+    {
+      "id": "source-validator",
+      "responsibilityClass": "validator",
+      "profileRef": "artifacts/agents/engineering/agents/source-evidence-reviewer.yaml",
+      "activation": "required_for_each_domain_candidate",
+      "parentRoleId": "team-coordinator",
+      "validatorRoleId": null,
+      "outputContract": "source-evidence-review-report"
+    },
+    {
+      "id": "synthesizer",
+      "responsibilityClass": "integration_owner",
+      "profileRef": "artifacts/agents/research/agents/software-system-study-synthesizer.yaml",
+      "activation": "required_after_domain_evidence_settlement",
+      "parentRoleId": "team-coordinator",
+      "validatorRoleId": "independent-validator",
+      "outputContract": "external-software-system-study-candidate/v1"
+    },
+    {
+      "id": "independent-validator",
+      "responsibilityClass": "validator",
+      "profileRef": "artifacts/agents/assurance/agents/independent-knowledge-verifier.yaml",
+      "activation": "required_for_frozen_study_candidate",
+      "parentRoleId": "team-coordinator",
+      "validatorRoleId": null,
+      "outputContract": "independent-knowledge-verification/v1"
+    },
+    {
+      "id": "report-author",
+      "responsibilityClass": "integration_owner",
+      "profileRef": "artifacts/agents/research/agents/software-system-study-report-author.yaml",
+      "activation": "required_after_the_frozen_study_candidate_is_independently_validated",
+      "parentRoleId": "team-coordinator",
+      "validatorRoleId": "report-validator",
+      "outputContract": "external-software-system-study-report-manuscript/v1"
+    },
+    {
+      "id": "report-production-operator",
+      "responsibilityClass": "builder",
+      "profileRef": "artifacts/agents/research/agents/software-system-study-report-production-operator.yaml",
+      "activation": "required_after_the_canonical_report_manuscript_is_frozen",
+      "parentRoleId": "team-coordinator",
+      "validatorRoleId": "report-validator",
+      "outputContract": "external-software-system-study-pdf-render-receipt/v1"
+    },
+    {
+      "id": "report-validator",
+      "responsibilityClass": "validator",
+      "profileRef": "artifacts/agents/assurance/agents/software-system-study-report-validator.yaml",
+      "activation": "required_for_the_frozen_manuscript_and_actual_pdf_candidate",
+      "parentRoleId": "team-coordinator",
+      "validatorRoleId": null,
+      "outputContract": "external-software-system-study-report-validation/v1"
+    },
+    {
+      "id": "report-final-verifier",
+      "responsibilityClass": "validator",
+      "profileRef": "artifacts/agents/assurance/agents/software-system-study-report-final-verifier.yaml",
+      "activation": "required_after_report_and_pdf_validation_receipts_are_frozen",
+      "parentRoleId": "team-coordinator",
+      "validatorRoleId": null,
+      "outputContract": "external-software-system-study-report-final-verification/v1"
+    }
+  ],
+  "edges": [
+    {
+      "from": "team-coordinator",
+      "to": "demand-planner",
+      "handoffContract": "study-demand-planning-handoff/v1"
+    },
+    {
+      "from": "demand-planner",
+      "to": "domain-lane-1",
+      "handoffContract": "domain-competency-question-assignment/v1"
+    },
+    {
+      "from": "demand-planner",
+      "to": "domain-lane-2",
+      "handoffContract": "domain-competency-question-assignment/v1"
+    },
+    {
+      "from": "demand-planner",
+      "to": "domain-lane-3",
+      "handoffContract": "domain-competency-question-assignment/v1"
+    },
+    {
+      "from": "domain-lane-1",
+      "to": "source-validator",
+      "handoffContract": "domain-evidence-validation-handoff/v1"
+    },
+    {
+      "from": "domain-lane-2",
+      "to": "source-validator",
+      "handoffContract": "domain-evidence-validation-handoff/v1"
+    },
+    {
+      "from": "domain-lane-3",
+      "to": "source-validator",
+      "handoffContract": "domain-evidence-validation-handoff/v1"
+    },
+    {
+      "from": "source-validator",
+      "to": "knowledge-model-curator",
+      "handoffContract": "validated-domain-evidence-handoff/v1"
+    },
+    {
+      "from": "knowledge-model-curator",
+      "to": "synthesizer",
+      "handoffContract": "study-knowledge-model-handoff/v1"
+    },
+    {
+      "from": "source-validator",
+      "to": "synthesizer",
+      "handoffContract": "validated-domain-fan-in/v1"
+    },
+    {
+      "from": "synthesizer",
+      "to": "independent-validator",
+      "handoffContract": "frozen-study-candidate-handoff/v1"
+    },
+    {
+      "from": "independent-validator",
+      "to": "report-author",
+      "handoffContract": "validated-study-candidate-to-report-handoff/v1"
+    },
+    {
+      "from": "report-author",
+      "to": "report-validator",
+      "handoffContract": "frozen-report-manuscript-validation-handoff/v1"
+    },
+    {
+      "from": "report-author",
+      "to": "report-production-operator",
+      "handoffContract": "frozen-report-manuscript-production-handoff/v1"
+    },
+    {
+      "from": "report-production-operator",
+      "to": "report-validator",
+      "handoffContract": "actual-pdf-candidate-validation-handoff/v1"
+    },
+    {
+      "from": "report-validator",
+      "to": "report-final-verifier",
+      "handoffContract": "frozen-report-validation-aggregate-handoff/v1"
+    },
+    {
+      "from": "report-final-verifier",
+      "to": "team-coordinator",
+      "handoffContract": "study-report-final-verification-settlement-handoff/v1"
+    }
+  ],
+  "aggregation": {
+    "ownerRoleId": "synthesizer",
+    "rule": "preserve every source-reviewed domain packet model revision conflict dissent exclusion and unknown by exact origin before producing one frozen candidate",
+    "dissentPolicy": "retain domain and validator dissent without averaging agent agreement into truth",
+    "unresolvedPolicy": "hold only the dependent synthesis edge and preserve independent domain results with explicit revalidation state"
+  },
+  "independence": {
+    "authorRoleIds": [
+      "demand-planner",
+      "knowledge-model-curator",
+      "domain-lane-1",
+      "domain-lane-2",
+      "domain-lane-3",
+      "synthesizer",
+      "report-author",
+      "report-production-operator"
+    ],
+    "validatorRoleIds": [
+      "source-validator",
+      "independent-validator",
+      "report-validator",
+      "report-final-verifier"
+    ],
+    "acceptanceOwnerExternal": true
+  },
+  "settlement": {
+    "perRoleDispositionRequired": true,
+    "requiredStates": ["not_selected", "completed", "rejected", "held", "settled"],
+    "incompletePolicy": "retain exact role packet revision write claim messages blocker fingerprint and wake condition"
+  },
+  "selection": {
+    "requiredSignals": [
+      "bounded_external_software_study_objective",
+      "multiple_independent_domain_contributions",
+      "direct_cross_domain_dependency_communication",
+      "independent_source_and_candidate_validation",
+      "bounded_dynamic_membership_and_per_resource_settlement"
+    ],
+    "disqualifiers": [
+      "missing_source_revision",
+      "author_validator_role_collapse",
+      "provider_as_semantic_owner",
+      "unclaimed_shared_write",
+      "global_hold_without_shared_precondition",
+      "unbounded_research_or_member_creation"
+    ]
+  },
+  "subjectPolicy": {
+    "subjectRoleIds": ["domain-lane-1", "domain-lane-2", "domain-lane-3", "synthesizer"],
+    "agencyContractRefs": [
+      "artifacts/agents/research/agents/software-system-domain-evidence-contributor.agency.json",
+      "artifacts/agents/research/agents/software-system-study-synthesizer.agency.json"
+    ],
+    "objectiveAssignment": "one_bounded_objective_per_subject",
+    "selfDirection": "preserved_within_each_subject_objective",
+    "methodPrescription": "forbidden",
+    "outcomeAccountability": "retained_by_subject",
+    "coordinatorBoundary": "structure_coordination_aggregation_and_resource_settlement_without_subject_method_replacement",
+    "acceptanceOwnerExternal": true
+  },
+  "nonAuthority": [
+    "the Architecture does not activate a provider surface or worker",
+    "a Team coordinator does not author or accept domain evidence",
+    "direct Agent communication transfers typed context and artifacts but not authority or ownership",
+    "independent validation does not publish or accept the study candidate"
+  ]
+}

@@ -7,6 +7,8 @@
   "baseResponsibilityClasses": [
     "workflow",
     "loop",
+    "loop_architecture_component",
+    "loop_architecture_composition",
     "agent_profile",
     "agent_architecture",
     "agent_swarm",

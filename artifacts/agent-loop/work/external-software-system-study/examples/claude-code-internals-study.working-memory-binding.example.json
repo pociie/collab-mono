@@ -1,0 +1,34 @@
+{
+  "kind": "working-memory-binding/v1",
+  "objective_revision": "objective:claude-code-internals-study:1",
+  "namespace_ref": ".collab/memory/claude-code-internals-study/prepared-run-001",
+  "session_cursor": "memory:claude-code-internals-study:prepared-run-001:cursor-1",
+  "memory_class_refs": {
+    "working": ".collab/memory/claude-code-internals-study/prepared-run-001/working",
+    "episodic": ".collab/memory/claude-code-internals-study/prepared-run-001/episodic",
+    "semantic": "knowledge:operation:claude-code-internals-study",
+    "procedural": "artifacts/agent-loop/work/external-software-system-study/skill/external-software-system-study-operation/SKILL.md",
+    "recovery": ".collab/memory/claude-code-internals-study/prepared-run-001/recovery"
+  },
+  "checkpoint_refs": [
+    ".collab/memory/claude-code-internals-study/prepared-run-001/checkpoints/pre-execution",
+    ".collab/memory/claude-code-internals-study/prepared-run-001/checkpoints/post-study-validation",
+    ".collab/memory/claude-code-internals-study/prepared-run-001/checkpoints/post-report-verification",
+    ".collab/memory/claude-code-internals-study/prepared-run-001/checkpoints/capability-successor-adoption"
+  ],
+  "retention": "runtime-private-until-settlement-and-owner-expiry-review",
+  "expiry": "invalidate-on-objective-cursor-namespace-sensitivity-retention-checkpoint-or-source-change",
+  "invalidation": [
+    "objective_revision_change",
+    "session_cursor_change",
+    "namespace_change",
+    "sensitivity_change",
+    "retention_change",
+    "checkpoint_change",
+    "source_digest_change",
+    "report_bundle_digest_change",
+    "capability_successor_changed"
+  ],
+  "digest": "sha256:ff11e672a57a52f3610fbadd500953fb26e3c3f0bd17e600b2c9485081ff0fcc",
+  "authorityEffect": "none"
+}

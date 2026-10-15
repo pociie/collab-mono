@@ -1,0 +1,116 @@
+{
+  "kind": "rubric-definition/v1",
+  "schemaVersion": 1,
+  "rubricId": "rubric:cafe-study:visual-study-environment",
+  "revision": "v2-managed-structure",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "purpose": {
+    "statement": "Compare visually observable study-environment characteristics of cafes after source and evidence eligibility, without claiming nonvisual conditions.",
+    "evaluandKinds": ["cafe-place", "interior-image-evidence-set"],
+    "intendedDecisionUses": ["report-only eligibility", "eligible cafe comparison", "evidence limitation reporting"],
+    "prohibitedDecisionUses": ["source access authority", "publication acceptance", "real-world comfort guarantee", "review-based reputation ranking"]
+  },
+  "constructs": [
+    { "id": "construct:source-integrity", "label": "source integrity", "definition": "Evidence identity and source compliance for the selected place surface.", "observableBoundary": "Place metadata image URL host place id image index and frozen manifest.", "nonObservableClaims": ["provider completeness", "image recency when no timestamp is exposed"] },
+    { "id": "construct:place-eligibility", "label": "place eligibility", "definition": "Requested district and cafe-category inclusion with explicit food-led category exclusion.", "observableBoundary": "Selected place name category and address metadata.", "nonObservableClaims": ["complete menu composition", "current business status beyond observed metadata"] },
+    { "id": "construct:visual-claim-boundary", "label": "visual claim boundary", "definition": "Only properties directly visible in admitted images may support positive study-environment claims.", "observableBoundary": "Furniture layout work surfaces windows light and visual order.", "nonObservableClaims": ["noise", "outlet availability", "Wi-Fi quality", "congestion", "dwell policy", "actual sitting comfort"] },
+    { "id": "construct:work-surface", "label": "work-surface usability", "definition": "Apparent ability to place a laptop and writing material on visible tables.", "observableBoundary": "Apparent table depth width shared-table capacity and density.", "nonObservableClaims": ["physical dimensions", "table stability"] },
+    { "id": "construct:seating-form", "label": "seating form", "definition": "Visible seating features that may support work posture.", "observableBoundary": "Backrest presence apparent height relation and work orientation.", "nonObservableClaims": ["actual comfort", "long-duration fatigue"] },
+    { "id": "construct:spatial-openness", "label": "spatial openness", "definition": "Visible clearance and depth around work seating.", "observableBoundary": "Seat spacing aisle width zone depth and obstruction.", "nonObservableClaims": ["physical floor area", "peak-time crowding"] },
+    { "id": "construct:light-view", "label": "daylight and view", "definition": "Visible natural light and sight-line opportunity.", "observableBoundary": "Window area daylight exterior view and long interior sight line.", "nonObservableClaims": ["all-day illuminance", "seasonal view quality"] },
+    { "id": "construct:focus-interior", "label": "focus-oriented interior", "definition": "Visual order and restrained complexity relevant to concentration.", "observableBoundary": "Palette lighting arrangement and decoration density.", "nonObservableClaims": ["universal aesthetic quality", "individual concentration outcome"] },
+    { "id": "construct:operation-quality", "label": "rubric operation quality", "definition": "Evidence and evaluator properties used to understand confidence and limits of the operation.", "observableBoundary": "Coverage rejection agreement duration and field-outcome join records.", "nonObservableClaims": ["subject preference quality", "acceptance authority"] }
+  ],
+  "criterionOrder": ["mandatory", "qualifying", "comparative", "observational"],
+  "scales": [
+    {
+      "id": "scale:eligibility-anchor",
+      "measurementLevel": "nominal",
+      "anchors": [
+        { "value": "fails_mandatory", "label": "fails mandatory", "descriptor": "Direct evidence shows a protected requirement failed.", "evidenceFloor": "At least one attributable failing observation or exact check." },
+        { "value": "unavailable", "label": "unavailable", "descriptor": "Required evidence is absent or cannot be interpreted.", "evidenceFloor": "A recorded missing-evidence reason." },
+        { "value": "conflicting", "label": "conflicting", "descriptor": "Attributable evidence supports incompatible claims.", "evidenceFloor": "At least two retained conflicting evidence references." },
+        { "value": "supported", "label": "supported", "descriptor": "The declared evidence floor is met for the criterion.", "evidenceFloor": "Criterion-specific attributable evidence floor." },
+        { "value": "independently_verified", "label": "independently verified", "descriptor": "A separate validator confirmed the supported result on the frozen subject.", "evidenceFloor": "Supported result plus independent validation evidence." }
+      ],
+      "permittedOperations": ["classification", "eligibility reduction"],
+      "missingValuePolicy": "withhold_subject",
+      "contextBound": false
+    },
+    {
+      "id": "scale:visual-cue-0-5",
+      "measurementLevel": "ordinal",
+      "anchors": [
+        { "value": 0, "label": "contrary", "descriptor": "Direct evidence is contrary to the criterion; absent evidence remains unavailable.", "evidenceFloor": "Attributable direct contrary evidence." },
+        { "value": 1, "label": "very weak", "descriptor": "One very weak direct visual cue.", "evidenceFloor": "One admitted image with a weak cue." },
+        { "value": 2, "label": "limited", "descriptor": "Limited direct visual cues.", "evidenceFloor": "Attributable limited cues without broad coverage." },
+        { "value": 3, "label": "moderate", "descriptor": "Clear moderate direct visual cues.", "evidenceFloor": "One or more clear admitted-image cues." },
+        { "value": 4, "label": "strong", "descriptor": "Strong consistent cues across multiple images.", "evidenceFloor": "Multiple admitted images with consistent cues." },
+        { "value": 5, "label": "very strong", "descriptor": "Very strong consistent cues across most relevant images.", "evidenceFloor": "Most relevant admitted images support the criterion." }
+      ],
+      "permittedOperations": ["ordering", "median", "task-local transformed preference index"],
+      "missingValuePolicy": "withhold_criterion",
+      "contextBound": true
+    }
+  ],
+  "criteria": [
+    { "id": "source.provenance", "constructId": "construct:source-integrity", "kind": "mandatory", "question": "Does every assessed image retain allowed source place and image identity?", "observable": "Manifest source host place id image index and URL are attributable.", "scaleRef": "scale:eligibility-anchor", "requiredEvidenceMethods": ["manifest validation", "source allowlist check"], "minimumEvidence": "Every assessed image resolves to the frozen manifest.", "unknownDisposition": "exclude_evidence", "conflictDisposition": "require_context", "notApplicableAllowed": false, "scoreContributionPolicy": "prohibited", "ownerRef": "owner:cafe-study-source-policy", "limitation": "Attribution does not establish provider completeness or image recency." },
+    { "id": "place.scope-and-category", "constructId": "construct:place-eligibility", "kind": "mandatory", "question": "Is the place inside the requested district set and outside explicitly excluded food-led categories?", "observable": "Allowed district and cafe-category tokens without excluded food-led category tokens.", "scaleRef": "scale:eligibility-anchor", "requiredEvidenceMethods": ["place metadata check"], "minimumEvidence": "Current selected place category and address metadata.", "unknownDisposition": "withhold_subject", "conflictDisposition": "require_context", "notApplicableAllowed": false, "scoreContributionPolicy": "prohibited", "ownerRef": "owner:cafe-study-task-profile", "limitation": "Category text does not establish complete menu composition." },
+    { "id": "evidence.no-prohibited-inference", "constructId": "construct:visual-claim-boundary", "kind": "mandatory", "question": "Are nonvisual study properties withheld from positive scoring?", "observable": "No positive claim for noise outlets Wi-Fi congestion dwell policy or actual comfort.", "scaleRef": "scale:eligibility-anchor", "requiredEvidenceMethods": ["claim-source trace", "negative-field check"], "minimumEvidence": "Every positive claim resolves to an allowed visual or metadata field.", "unknownDisposition": "withhold_claim", "conflictDisposition": "withhold_claim", "notApplicableAllowed": false, "scoreContributionPolicy": "prohibited", "ownerRef": "owner:cafe-study-claim-policy", "limitation": "The operation cannot establish nonvisual real-world conditions." },
+    { "id": "evidence.minimum-relevant-images", "constructId": "construct:operation-quality", "kind": "qualifying", "question": "Does the subject have the profile-required minimum admitted evidence?", "observable": "Admitted interior-image count for the subject.", "scaleRef": "scale:eligibility-anchor", "requiredEvidenceMethods": ["image admission count"], "minimumEvidence": "Profile-owned minimum per subject.", "unknownDisposition": "withhold_subject", "conflictDisposition": "require_context", "notApplicableAllowed": false, "scoreContributionPolicy": "prohibited", "ownerRef": "owner:cafe-study-evidence-policy", "limitation": "Count alone does not establish evidence diversity or quality." },
+    { "id": "evidence.work-surface-coverage", "constructId": "construct:work-surface", "kind": "qualifying", "question": "Does admitted evidence directly show a usable work surface?", "observable": "At least one admitted image has a work-surface observation tag.", "scaleRef": "scale:eligibility-anchor", "requiredEvidenceMethods": ["image tag coverage"], "minimumEvidence": "Profile-owned work-surface evidence floor.", "unknownDisposition": "withhold_subject", "conflictDisposition": "require_context", "notApplicableAllowed": false, "scoreContributionPolicy": "prohibited", "ownerRef": "owner:cafe-study-evidence-policy", "limitation": "Perspective does not establish exact dimensions." },
+    { "id": "evidence.spatial-coverage", "constructId": "construct:spatial-openness", "kind": "qualifying", "question": "Does admitted evidence show layout depth aisle or spacing?", "observable": "At least one admitted image has a spatial-layout observation tag.", "scaleRef": "scale:eligibility-anchor", "requiredEvidenceMethods": ["image tag coverage"], "minimumEvidence": "Profile-owned spatial evidence floor.", "unknownDisposition": "withhold_subject", "conflictDisposition": "require_context", "notApplicableAllowed": false, "scoreContributionPolicy": "prohibited", "ownerRef": "owner:cafe-study-evidence-policy", "limitation": "Wide-angle perspective can exaggerate space." },
+    { "id": "deskUsability", "constructId": "construct:work-surface", "kind": "comparative", "question": "How strongly does admitted evidence support apparent work-surface usability?", "observable": "Apparent depth width shared-table capacity and table density.", "scaleRef": "scale:visual-cue-0-5", "requiredEvidenceMethods": ["multi-image visual assessment"], "minimumEvidence": "One admitted work-surface image plus profile floor.", "unknownDisposition": "withhold_criterion", "conflictDisposition": "preserve_dissent", "notApplicableAllowed": false, "scoreContributionPolicy": "profile_defined_or_none", "ownerRef": "owner:cafe-study-domain-rubric", "limitation": "Perspective does not establish physical dimensions." },
+    { "id": "seatErgonomics", "constructId": "construct:seating-form", "kind": "comparative", "question": "How strongly does admitted evidence support work-oriented seating form?", "observable": "Backrest presence apparent height relation and work orientation.", "scaleRef": "scale:visual-cue-0-5", "requiredEvidenceMethods": ["multi-image visual assessment"], "minimumEvidence": "One admitted seating image plus profile floor.", "unknownDisposition": "withhold_criterion", "conflictDisposition": "preserve_dissent", "notApplicableAllowed": false, "scoreContributionPolicy": "profile_defined_or_none", "ownerRef": "owner:cafe-study-domain-rubric", "limitation": "Images do not establish actual comfort or fatigue." },
+    { "id": "spatialOpenness", "constructId": "construct:spatial-openness", "kind": "comparative", "question": "How strongly does admitted evidence support spatial openness?", "observable": "Seat spacing aisle width zone depth and visual obstruction.", "scaleRef": "scale:visual-cue-0-5", "requiredEvidenceMethods": ["multi-image visual assessment"], "minimumEvidence": "One admitted spatial image plus profile floor.", "unknownDisposition": "withhold_criterion", "conflictDisposition": "preserve_dissent", "notApplicableAllowed": false, "scoreContributionPolicy": "profile_defined_or_none", "ownerRef": "owner:cafe-study-domain-rubric", "limitation": "Wide-angle images can exaggerate space." },
+    { "id": "lightView", "constructId": "construct:light-view", "kind": "comparative", "question": "How strongly does admitted evidence support daylight and view opportunity?", "observable": "Window area daylight exterior view or long interior sight line.", "scaleRef": "scale:visual-cue-0-5", "requiredEvidenceMethods": ["multi-image visual assessment"], "minimumEvidence": "Direct window light or sight-line evidence; absence remains unavailable.", "unknownDisposition": "withhold_criterion", "conflictDisposition": "preserve_dissent", "notApplicableAllowed": false, "scoreContributionPolicy": "profile_defined_or_none", "ownerRef": "owner:cafe-study-domain-rubric", "limitation": "Images do not establish all-day light or seasonal view." },
+    { "id": "focusInterior", "constructId": "construct:focus-interior", "kind": "comparative", "question": "How strongly does admitted evidence support visually calm focus-oriented interior order?", "observable": "Visual order restrained palette lighting and decoration density.", "scaleRef": "scale:visual-cue-0-5", "requiredEvidenceMethods": ["multi-image visual assessment"], "minimumEvidence": "Attributable interior overview evidence.", "unknownDisposition": "withhold_criterion", "conflictDisposition": "preserve_dissent", "notApplicableAllowed": false, "scoreContributionPolicy": "profile_defined_or_none", "ownerRef": "owner:cafe-study-domain-rubric", "limitation": "This is a focus-distraction estimate rather than aesthetic truth." },
+    { "id": "operation.evidence-sufficiency", "constructId": "construct:operation-quality", "kind": "observational", "question": "What evidence coverage and diversity supported the operation?", "observable": "Admitted counts and criterion coverage by subject.", "scaleRef": null, "requiredEvidenceMethods": ["operation metric"], "minimumEvidence": "Operation evidence snapshot.", "unknownDisposition": "retain_unavailable", "conflictDisposition": "preserve_dissent", "notApplicableAllowed": false, "scoreContributionPolicy": "zero_only", "ownerRef": "owner:rubric-observation", "limitation": "Evidence volume is not a subject preference score." },
+    { "id": "operation.evidence-rejection", "constructId": "construct:operation-quality", "kind": "observational", "question": "Why was evidence rejected or limited?", "observable": "Rejection duplicate conflict unavailable and limitation reason counts.", "scaleRef": null, "requiredEvidenceMethods": ["operation metric"], "minimumEvidence": "Reason-coded evidence dispositions.", "unknownDisposition": "retain_unavailable", "conflictDisposition": "preserve_dissent", "notApplicableAllowed": false, "scoreContributionPolicy": "zero_only", "ownerRef": "owner:rubric-observation", "limitation": "Rejection rate depends on source and sampling context." },
+    { "id": "operation.evaluator-agreement", "constructId": "construct:operation-quality", "kind": "observational", "question": "How consistently did independent evaluators score the same evidence?", "observable": "Agreement over a double-scored population using a declared method.", "scaleRef": null, "requiredEvidenceMethods": ["independent double scoring", "agreement statistic"], "minimumEvidence": "At least two independent ratings on the same units.", "unknownDisposition": "retain_unavailable", "conflictDisposition": "preserve_dissent", "notApplicableAllowed": true, "scoreContributionPolicy": "zero_only", "ownerRef": "owner:rubric-observation", "limitation": "No agreement claim is available without a shared independently scored population." },
+    { "id": "operation.duration", "constructId": "construct:operation-quality", "kind": "observational", "question": "What elapsed time did the operation consume?", "observable": "Start and end receipts from the same operation clock.", "scaleRef": null, "requiredEvidenceMethods": ["operation timing receipt"], "minimumEvidence": "Comparable start and end timestamps.", "unknownDisposition": "retain_unavailable", "conflictDisposition": "preserve_dissent", "notApplicableAllowed": true, "scoreContributionPolicy": "zero_only", "ownerRef": "owner:rubric-observation", "limitation": "Duration is operational cost rather than subject quality." },
+    { "id": "operation.field-outcome-join", "constructId": "construct:operation-quality", "kind": "observational", "question": "Does a later accepted field outcome support the rubric result?", "observable": "Join between exact operation subjects and independently labeled or owner-accepted outcomes.", "scaleRef": null, "requiredEvidenceMethods": ["accepted-outcome join"], "minimumEvidence": "Complete subject outcome join and independent labels.", "unknownDisposition": "retain_unavailable", "conflictDisposition": "preserve_dissent", "notApplicableAllowed": true, "scoreContributionPolicy": "zero_only", "ownerRef": "owner:rubric-observation", "limitation": "No effectiveness claim is available before a complete field-outcome join." }
+  ],
+  "aggregationMechanisms": [
+    { "id": "aggregation:weighted-sum-after-eligibility", "type": "weighted_sum_after_eligibility", "eligibleCriterionKinds": ["comparative"], "formula": "sum(profile_weight * profile_transformed_anchor) for protected-eligible subjects only", "weightPolicy": "Weights are context-profile preferences and total 100; protected and observational criteria have no weight.", "thresholdPolicy": "Eligibility thresholds precede comparison; no universal favorable score threshold.", "tieBreakPolicy": "Use profile-declared criterion order and preserve unresolved ties.", "missingPolicy": "Withhold subject comparison when an active required comparative criterion is unavailable.", "conflictPolicy": "Preserve conflict and withhold affected comparison rather than select favorable evidence.", "requiresProtectedEligibility": true, "requiresExplicitScaleTransformation": true }
+  ],
+  "evidencePolicy": {
+    "evidenceUnit": "one attributable interior image plus selected place metadata",
+    "allowedSourceClasses": ["selected place metadata", "selected place interior image"],
+    "excludedSourceClasses": ["review text", "star rating", "external recommendation", "food-only image", "exterior-only image"],
+    "requiredProvenanceFields": ["source ref", "place ref", "image ref", "image index", "observed at", "collection activity ref", "responsible role ref"],
+    "admissionRule": "Admit an image only when it directly supports at least one visual study construct and is neither an exterior nor a duplicate.",
+    "rejectionReasonCodes": ["exterior", "duplicate", "decor-only", "food-menu", "partial-unreadable"],
+    "limitationReasonCodes": ["people-obscured", "tight-space", "conflicting-view", "timestamp-unavailable"],
+    "duplicatePolicy": "Keep one evidence unit for the same image or materially identical composition and retain a duplicate relation.",
+    "conflictPolicy": "Retain both sides of conflicting visual evidence and withhold the affected favorable claim.",
+    "samplingPolicy": "A context profile selects and records the population frame method target and achieved coverage.",
+    "freshnessPolicy": "Every snapshot has observedAt validUntil and refresh triggers; stale snapshots invalidate comparison.",
+    "rightsPolicy": "Store links and metadata only unless a separate source right permits copying.",
+    "privacyPolicy": "People are not evaluation subjects; retain no identity inference or image binary in reusable source."
+  },
+  "governance": {
+    "semanticOwnerRef": "artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml",
+    "profileOwnerRef": "owner:cafe-study-task-profile",
+    "operationOwnerRef": "owner:cafe-study-evidence-operation",
+    "validationOwnerRef": "artifacts/agents/requirement-realization/agents/independent-validator.yaml",
+    "acceptanceOwnerExternal": true,
+    "effectOwnerExternal": true,
+    "changeControlRef": "artifacts/agent-loop/assessment/rubric-management/governance.md"
+  },
+  "sourceBasis": [
+    { "ref": "artifacts/agent-loop/work/cafe-study-visual-evidence/examples/cafe-study-work-evolution.example.json", "sourceClass": "sanitized task chronology", "claimSupported": "User priorities source restrictions evidence scale role separation time bounds and global-management correction.", "accessedOn": "2026-09-04", "limitations": "The chronology is a sanitized projection and not a raw transcript." },
+    { "ref": "artifacts/knowledge/domain/cafe-study-visual-evidence.md", "sourceClass": "domain knowledge", "claimSupported": "Visual observability limitations and evidence interpretation.", "accessedOn": "2026-09-04", "limitations": "No field visit or external review evidence is represented." },
+    { "ref": "artifacts/knowledge/architecture/cross-domain-rubric-management.md", "sourceClass": "rubric management knowledge", "claimSupported": "Definition profile operation lineage separation scale semantics provenance and lifecycle.", "accessedOn": "2026-09-04", "limitations": "Common management guidance does not select cafe-specific criteria or weights." }
+  ],
+  "lifecycle": {
+    "state": "profile_resolved",
+    "reviewTriggers": ["new independent visual-selection domain", "evaluator agreement evidence available", "field outcome available"],
+    "invalidationTriggers": ["construct criterion scale or source-policy change", "observable boundary correction", "aggregation mechanism change"],
+    "deprecationPolicy": "Retain earlier definitions with lineage and prevent mixed-revision scoring.",
+    "retirementPolicy": "Retire only after consumer closure replacement migration and independent owner review."
+  },
+  "privacy": { "rawPromptStored": false, "transcriptStored": false, "privateReasoningStored": false, "credentialsStored": false, "runtimeHandlesStored": false, "directIdentityStored": false },
+  "integrity": { "algorithm": "sha256", "digest": "sha256:c7ae5e21e6bb74aa128f708d2d9af31523fc45cc9a7dd27316d0cf7b5d4dc0f8" }
+}

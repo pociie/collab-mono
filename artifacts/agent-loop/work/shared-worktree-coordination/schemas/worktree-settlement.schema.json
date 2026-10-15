@@ -22,7 +22,7 @@
     "observations"
   ],
   "properties": {
-    "schemaVersion": { "enum": [1, 2, 3] },
+    "schemaVersion": { "enum": [1, 2, 3, 4] },
     "topology": { "$ref": "#/$defs/topology" },
     "operation": {
       "enum": [
@@ -180,14 +180,29 @@
   },
   "allOf": [
     {
-      "if": { "properties": { "schemaVersion": { "enum": [2, 3] } } },
+      "if": { "properties": { "schemaVersion": { "enum": [2, 3, 4] } } },
       "then": { "required": ["topology"] }
     },
     {
-      "if": { "properties": { "schemaVersion": { "const": 3 } } },
+      "if": { "properties": { "schemaVersion": { "enum": [3, 4] } } },
       "then": {
         "properties": {
           "resources": { "required": ["generatedEffects"] }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "schemaVersion": { "const": 4 } } },
+      "then": {
+        "properties": {
+          "proposedAssignment": {
+            "required": [
+              "readPaths",
+              "mutableResources",
+              "generatedOutputGroups",
+              "toolEffectClass"
+            ]
+          }
         }
       }
     },
@@ -393,6 +408,11 @@
         "id": { "type": "string", "minLength": 1 },
         "sessionRef": { "type": "string", "minLength": 1 },
         "access": { "enum": ["read_only", "writer"] },
+        "readPaths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/path" }
+        },
         "writePaths": {
           "type": "array",
           "uniqueItems": true,
@@ -403,6 +423,17 @@
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/conflictDomain" }
         },
+        "mutableResources": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/conflictDomain" }
+        },
+        "generatedOutputGroups": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/conflictDomain" }
+        },
+        "toolEffectClass": { "$ref": "#/$defs/toolEffectClass" },
         "sameAcceptedSlice": { "type": "boolean" },
         "longRunning": { "type": "boolean" },
         "crossModule": { "type": "boolean" },
@@ -445,12 +476,39 @@
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/path" }
         },
+        "readPaths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/path" }
+        },
         "conflictDomains": {
           "type": "array",
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/conflictDomain" }
-        }
+        },
+        "mutableResources": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/conflictDomain" }
+        },
+        "generatedOutputGroups": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/conflictDomain" }
+        },
+        "toolEffectClass": { "$ref": "#/$defs/toolEffectClass" }
       }
+    },
+    "toolEffectClass": {
+      "enum": [
+        "read_only",
+        "path_scoped_write",
+        "generated_scoped_write",
+        "git_index_write",
+        "git_ref_write",
+        "workspace_global_write",
+        "external_effect"
+      ]
     },
     "problemFingerprint": {
       "enum": [

@@ -1,0 +1,20 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:artifact-plugin-management:artifact-plugin-lifecycle",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml",
+  "rules": [
+    "Treat one independently versioned Plugin directory as the managed unit; never create a shared protocol, central rubric, generated catalog, or consumer binding registry under artifacts/plugins.",
+    "Discover plugin.md front matter before loading a descriptor, disclose only plausible candidates, and namespace cross-package capability identities as <plugin-id>:<kind>:<capability-id>.",
+    "Bind schema, rubric, lifecycle, host projection, and Checker meaning from the selected package; the management Loop owns only their operation and evidence join.",
+    "Before authoring, extending, splitting, or merging a package boundary, apply the management-owned boundary-timing rubric at its declared stage and preserve exactly one non-compensatory disposition plus any named reassessment trigger.",
+    "Preserve native_artifact Skill and Tool ownership outside the Plugin and external_surface profile ownership inside its exact package; repeated native refs across Plugins are composition evidence rather than ownership or identity collisions.",
+    "Treat duplicate Plugin ids, conflicting host package names, dishonest host exposure, invalid ownership-class boundaries, Plugin-local generated state, and failed mandatory rubric criteria as non-compensatory blockers.",
+    "Every accepted package change requires a new aligned version and complete package-local requalification; runtime observations and lifecycle decisions cannot mutate source or self-promote.",
+    "Keep mutable discovery inventory, lifecycle events, and improvement hypotheses under the active .collab/memory namespace and publish only sanitized immutable evidence under .collab/artifacts through its Workflow owner.",
+    "Plugin selection never grants capability admission, Tool invocation, effect authority, outcome acceptance, distribution, deprecation, rollback, or retirement authority."
+  ],
+  "failurePolicy": "hold_the_affected_plugin_operation_preserve_unaffected_candidates_and_route_one_named_owner_action"
+}

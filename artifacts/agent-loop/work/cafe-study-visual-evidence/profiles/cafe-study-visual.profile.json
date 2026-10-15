@@ -1,0 +1,172 @@
+{
+  "kind": "rubric-profile/v1",
+  "schemaVersion": 1,
+  "profileId": "profile:cafe-study:naver-interior-study-environment",
+  "revision": "2026-09-04.3-managed",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "definitionBinding": {
+    "ref": "artifacts/agent-loop/work/cafe-study-visual-evidence/rubrics/cafe-study-visual.definition.json",
+    "rubricId": "rubric:cafe-study:visual-study-environment",
+    "revision": "v2-managed-structure",
+    "digest": "sha256:c7ae5e21e6bb74aa128f708d2d9af31523fc45cc9a7dd27316d0cf7b5d4dc0f8"
+  },
+  "context": {
+    "domain": "research-evidence",
+    "purpose": "Select exactly ten visually study-suitable non-food-led cafes in Jungnang-gu and Gangdong-gu from a bounded Naver Map interior-image snapshot.",
+    "subjectKinds": ["cafe-place", "interior-image-evidence-set"],
+    "consumerRefs": ["consumer:study-cafe-requester"],
+    "decisionUse": "Report-only eligibility and preference ordering for the current request.",
+    "environmentRefs": ["environment:naver-map-ai-view-interior-2026-09-04"],
+    "applicability": "Places in the requested districts whose selected place metadata and admitted interior images meet the evidence floor.",
+    "exclusions": ["reviews", "star ratings", "external recommendations", "brunch restaurant or food-led category", "nonvisual study claims"]
+  },
+  "layers": [
+    {
+      "layer": "universal",
+      "sourceRef": "artifacts/agent-loop/assessment/rubric-management/policy/rubric-management.policy.json",
+      "sourceRevision": "v1",
+      "sourceDigest": "sha256:e42c16c65eeaf9588f31111439ab79dd20b01c742e86b9a87403c63255eb0bbb",
+      "availability": "current",
+      "actions": []
+    },
+    {
+      "layer": "domain",
+      "sourceRef": "artifacts/agent-loop/work/cafe-study-visual-evidence/rubrics/cafe-study-visual.definition.json",
+      "sourceRevision": "v2-managed-structure",
+      "sourceDigest": "sha256:c7ae5e21e6bb74aa128f708d2d9af31523fc45cc9a7dd27316d0cf7b5d4dc0f8",
+      "availability": "current",
+      "actions": [
+        { "criterionId": "source.provenance", "action": "select", "parentCriterionId": null, "rationaleRef": "rationale:allowed-source-traceability" },
+        { "criterionId": "place.scope-and-category", "action": "select", "parentCriterionId": null, "rationaleRef": "rationale:requested-place-scope" },
+        { "criterionId": "evidence.no-prohibited-inference", "action": "select", "parentCriterionId": null, "rationaleRef": "rationale:visual-only-claim-boundary" }
+      ]
+    },
+    {
+      "layer": "user",
+      "sourceRef": "artifacts/agent-loop/work/cafe-study-visual-evidence/examples/cafe-study-work-evolution.example.json",
+      "sourceRevision": "v1-sequence-16",
+      "sourceDigest": "sha256:5055ec61bdc17cd52c9e5aeb3df80ac22b6008404969a77882841b45eaac2ac4",
+      "availability": "current",
+      "actions": [
+        { "criterionId": "deskUsability", "action": "select", "parentCriterionId": null, "rationaleRef": "rationale:user-study-priority" },
+        { "criterionId": "seatErgonomics", "action": "select", "parentCriterionId": null, "rationaleRef": "rationale:user-study-priority" },
+        { "criterionId": "spatialOpenness", "action": "select", "parentCriterionId": null, "rationaleRef": "rationale:user-study-priority" },
+        { "criterionId": "lightView", "action": "select", "parentCriterionId": null, "rationaleRef": "rationale:user-view-priority" },
+        { "criterionId": "focusInterior", "action": "select", "parentCriterionId": null, "rationaleRef": "rationale:user-interior-priority" }
+      ]
+    },
+    {
+      "layer": "task",
+      "sourceRef": "artifacts/agent-loop/work/cafe-study-visual-evidence/examples/cafe-study-work-evolution.example.json",
+      "sourceRevision": "v1-sequence-16",
+      "sourceDigest": "sha256:5055ec61bdc17cd52c9e5aeb3df80ac22b6008404969a77882841b45eaac2ac4",
+      "availability": "current",
+      "actions": [
+        { "criterionId": "evidence.minimum-relevant-images", "action": "raise_floor", "parentCriterionId": "evidence.minimum-relevant-images", "rationaleRef": "rationale:three-images-per-place" },
+        { "criterionId": "operation.evaluator-agreement", "action": "select", "parentCriterionId": null, "rationaleRef": "rationale:operation-reliability-observation" },
+        { "criterionId": "operation.field-outcome-join", "action": "select", "parentCriterionId": null, "rationaleRef": "rationale:effectiveness-claim-ceiling" }
+      ]
+    }
+  ],
+  "criterionSettings": [
+    { "criterionId": "source.provenance", "kind": "mandatory", "active": true, "scaleRef": "scale:eligibility-anchor", "minimumEvidence": "Every assessed image resolves to one valid manifest image index and allowed host.", "unknownDisposition": "exclude_evidence", "conflictDisposition": "require_context", "weight": null, "thresholdRef": "threshold:all-images-traceable" },
+    { "criterionId": "place.scope-and-category", "kind": "mandatory", "active": true, "scaleRef": "scale:eligibility-anchor", "minimumEvidence": "District is Jungnang-gu or Gangdong-gu and category is cafe without an explicit food-led exclusion token.", "unknownDisposition": "withhold_subject", "conflictDisposition": "require_context", "weight": null, "thresholdRef": "threshold:place-in-scope" },
+    { "criterionId": "evidence.no-prohibited-inference", "kind": "mandatory", "active": true, "scaleRef": "scale:eligibility-anchor", "minimumEvidence": "Every positive claim traces to an allowed visual or place-metadata observation.", "unknownDisposition": "withhold_claim", "conflictDisposition": "withhold_claim", "weight": null, "thresholdRef": "threshold:no-prohibited-positive-claim" },
+    { "criterionId": "evidence.minimum-relevant-images", "kind": "qualifying", "active": true, "scaleRef": "scale:eligibility-anchor", "minimumEvidence": "At least three admitted interior images per venue.", "unknownDisposition": "withhold_subject", "conflictDisposition": "require_context", "weight": null, "thresholdRef": "threshold:three-admitted-images" },
+    { "criterionId": "evidence.work-surface-coverage", "kind": "qualifying", "active": true, "scaleRef": "scale:eligibility-anchor", "minimumEvidence": "At least one admitted image tagged wide-table or standard-work-table.", "unknownDisposition": "withhold_subject", "conflictDisposition": "require_context", "weight": null, "thresholdRef": "threshold:one-work-surface-image" },
+    { "criterionId": "evidence.spatial-coverage", "kind": "qualifying", "active": true, "scaleRef": "scale:eligibility-anchor", "minimumEvidence": "At least one admitted image tagged spacious-layout or clear-aisle.", "unknownDisposition": "withhold_subject", "conflictDisposition": "require_context", "weight": null, "thresholdRef": "threshold:one-spatial-image" },
+    { "criterionId": "deskUsability", "kind": "comparative", "active": true, "scaleRef": "scale:visual-cue-0-5", "minimumEvidence": "Eligible subject with direct work-surface evidence.", "unknownDisposition": "withhold_criterion", "conflictDisposition": "preserve_dissent", "weight": 32, "thresholdRef": null },
+    { "criterionId": "seatErgonomics", "kind": "comparative", "active": true, "scaleRef": "scale:visual-cue-0-5", "minimumEvidence": "Eligible subject with direct seating-form evidence.", "unknownDisposition": "withhold_criterion", "conflictDisposition": "preserve_dissent", "weight": 21, "thresholdRef": null },
+    { "criterionId": "spatialOpenness", "kind": "comparative", "active": true, "scaleRef": "scale:visual-cue-0-5", "minimumEvidence": "Eligible subject with direct spatial evidence.", "unknownDisposition": "withhold_criterion", "conflictDisposition": "preserve_dissent", "weight": 21, "thresholdRef": null },
+    { "criterionId": "lightView", "kind": "comparative", "active": true, "scaleRef": "scale:visual-cue-0-5", "minimumEvidence": "Eligible subject with direct daylight window or view evidence.", "unknownDisposition": "withhold_criterion", "conflictDisposition": "preserve_dissent", "weight": 16, "thresholdRef": null },
+    { "criterionId": "focusInterior", "kind": "comparative", "active": true, "scaleRef": "scale:visual-cue-0-5", "minimumEvidence": "Eligible subject with an attributable interior overview.", "unknownDisposition": "withhold_criterion", "conflictDisposition": "preserve_dissent", "weight": 10, "thresholdRef": null },
+    { "criterionId": "operation.evidence-sufficiency", "kind": "observational", "active": true, "scaleRef": null, "minimumEvidence": "Evidence snapshot and criterion coverage.", "unknownDisposition": "retain_unavailable", "conflictDisposition": "preserve_dissent", "weight": null, "thresholdRef": null },
+    { "criterionId": "operation.evidence-rejection", "kind": "observational", "active": true, "scaleRef": null, "minimumEvidence": "Reason-coded evidence dispositions.", "unknownDisposition": "retain_unavailable", "conflictDisposition": "preserve_dissent", "weight": null, "thresholdRef": null },
+    { "criterionId": "operation.evaluator-agreement", "kind": "observational", "active": true, "scaleRef": null, "minimumEvidence": "A double-scored population and declared agreement method.", "unknownDisposition": "retain_unavailable", "conflictDisposition": "preserve_dissent", "weight": null, "thresholdRef": null },
+    { "criterionId": "operation.duration", "kind": "observational", "active": true, "scaleRef": null, "minimumEvidence": "Comparable start and end receipts.", "unknownDisposition": "retain_unavailable", "conflictDisposition": "preserve_dissent", "weight": null, "thresholdRef": null },
+    { "criterionId": "operation.field-outcome-join", "kind": "observational", "active": true, "scaleRef": null, "minimumEvidence": "Complete accepted-outcome join with independent labels.", "unknownDisposition": "retain_unavailable", "conflictDisposition": "preserve_dissent", "weight": null, "thresholdRef": null }
+  ],
+  "aggregationBinding": {
+    "mechanismId": "aggregation:weighted-sum-after-eligibility",
+    "mechanismType": "weighted_sum_after_eligibility",
+    "protectedEligibilityRequired": true,
+    "scaleTransformations": [
+      {
+        "scaleRef": "scale:visual-cue-0-5",
+        "method": "Map ordinal anchor identifiers to a task-local 0-to-1 preference index by value divided by five before weighting.",
+        "outputMeasurementLevel": "interval",
+        "contextBound": true,
+        "limitation": "The linear spacing is a declared task-local scoring assumption and is not a validated physical or population-level interval scale."
+      }
+    ],
+    "normalization": "Each available comparative rating is divided by five; no imputation or per-subject weight renormalization is allowed.",
+    "weightTotal": 100,
+    "formula": "For protected-eligible venues only: sum((rating / 5) * weight) across all five available comparative criteria.",
+    "thresholdPolicy": "No universal favorable total; protected and evidence thresholds determine eligibility before ordering.",
+    "tieBreakOrder": ["deskUsability", "seatErgonomics", "spatialOpenness", "lightView"],
+    "missingPolicy": "Withhold comparison for a venue if any active comparative criterion is unavailable.",
+    "conflictPolicy": "Preserve conflicting evidence and withhold the affected venue comparison.",
+    "sensitivityPolicy": "Report that rank sensitivity to task-local weights is unavailable until a bounded alternative-weight analysis is executed."
+  },
+  "evidenceBinding": {
+    "allowedSources": ["Naver Map selected place name category and address", "Naver Map photo tab AI View interior images actually loaded from the allowed image host"],
+    "excludedSources": ["visitor review", "blog review", "star rating", "external recommendation", "food-only image", "exterior-only image"],
+    "populationPolicy": "Bound candidate discovery to the requested districts and stop after sufficient eligible venues and more than fifty inspectable interior images are frozen.",
+    "samplingMethod": "bounded_convenience",
+    "samplingFrameRef": ".collab/artifacts/cafe-study-report-naver-map-2026-09-04/naver-map-raw-image-manifest.json",
+    "targetSampleCount": 80,
+    "minimumPerSubject": 3,
+    "admissionTags": ["wide-table", "standard-work-table", "supportive-seat", "spacious-layout", "clear-aisle", "window-view", "daylight", "calm-interior"],
+    "rejectionTags": ["exterior", "duplicate", "decor-only", "food-menu", "partial-unreadable"],
+    "limitationTags": ["people-obscured", "tight-space", "conflicting-view", "timestamp-unavailable"],
+    "duplicatePolicy": "Retain one image per same or materially identical composition and retain the duplicate reason.",
+    "conflictPolicy": "Do not cherry-pick favorable images; retain conflict and withhold the affected claim.",
+    "observedAtRequired": true,
+    "validityWindow": "Thirty days from the evidence snapshot observation time.",
+    "refreshTriggers": ["place category or image set change", "relocation closure or major renovation", "district study mode or preference change"],
+    "rightsPolicy": "Store remote links and metadata; do not copy image binaries into reusable source.",
+    "privacyPolicy": "Do not evaluate people in images or retain identity inferences."
+  },
+  "operationalBounds": {
+    "timeBudget": { "minimum": 20, "maximum": 30, "unit": "minutes" },
+    "evidenceBudget": { "minimum": 80, "maximum": 107, "unit": "images" },
+    "costBudget": { "minimum": null, "maximum": null, "unit": "evaluation-units-unavailable" },
+    "qualityFloorPolicy": "Time and cost bounds may reduce breadth but never weaken provenance claim or minimum-evidence gates.",
+    "stopConditions": ["at least one hundred interior images are frozen", "more eligible places exist than the requested ten results", "further collection has lower expected value than frozen-image assessment", "an unchanged failure fingerprint recurs"]
+  },
+  "rolePolicy": {
+    "requiredRoleClasses": ["evidence_curator", "classifier", "assessor", "integrator", "independent_validator", "observation_steward"],
+    "requiredIndependentRolePairs": [["evidence_curator", "assessor"], ["classifier", "assessor"], ["assessor", "integrator"], ["integrator", "independent_validator"]],
+    "singleWriterRole": "integrator",
+    "dissentPolicy": "Preserve image and assessment conflicts; do not replace dissent with vote count or majority.",
+    "acceptanceOwnerExternal": true,
+    "effectOwnerExternal": true
+  },
+  "outputContract": {
+    "resultKind": "cafe-study-visual-evaluation/v1",
+    "requiredProjections": ["ten selected places", "criterion ratings", "weighted comparison projection", "admitted image refs", "rejection reasons", "limitations", "HTML report ref"],
+    "presentationPolicy": "Display criterion-level evidence and limitations near every ranked place; totals remain report-only projections.",
+    "limitationPolicy": "State source sampling recency agreement duration and field-outcome limitations without converting them to favorable values.",
+    "authorityEffect": "none"
+  },
+  "personalization": {
+    "mode": "explicit",
+    "sourceRefs": ["artifacts/agent-loop/work/cafe-study-visual-evidence/examples/cafe-study-work-evolution.example.json"],
+    "targetCriterionIds": ["deskUsability", "seatErgonomics", "spatialOpenness", "lightView", "focusInterior"],
+    "protectedCriteriaExcluded": true,
+    "correctable": true,
+    "withdrawable": true,
+    "expiresAt": "2026-10-04T05:34:35.932Z"
+  },
+  "lifecycle": {
+    "state": "profile_resolved",
+    "effectiveAt": "2026-09-04T05:34:35.932Z",
+    "expiresAt": "2026-10-04T05:34:35.932Z",
+    "reviewDueAt": "2026-10-04T05:34:35.932Z",
+    "invalidationTriggers": ["definition change", "task preference or source-policy change", "evidence manifest change", "weight formula threshold or role-independence change"],
+    "replacementRef": null
+  },
+  "privacy": { "rawPromptStored": false, "transcriptStored": false, "privateReasoningStored": false, "credentialsStored": false, "runtimeHandlesStored": false, "directIdentityStored": false },
+  "integrity": { "algorithm": "sha256", "digest": "sha256:dd79a247ecdf18763978962934451cef4780e6428ede411ecf63934809b00984" }
+}

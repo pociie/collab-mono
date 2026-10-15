@@ -164,10 +164,10 @@ and raw provider payloads remain in policy-bounded private evidence.
 ## External Tool Context Gate
 
 Before a material external-tool effect, construct
-`external-tool-context/v1` from the exact objective and target revision. Every
+`external-tool-context/v2` from the exact objective and target revision. Every
 selected tool declares:
 
-- the reusable knowledge ID and revision;
+- the selected Artifact Plugin ID and package-owned profile revision;
 - the chosen surface and required/observed/missing capabilities;
 - owner, official, installed, and project evidence actually consulted;
 - freshness and refresh triggers;
@@ -195,7 +195,7 @@ External-tool concerns are split across independently owned artifacts:
 | common contract    | domain/application architecture               | intent, capability, effect, authority ceiling, normalized result and failure semantics             |
 | tool context       | current consumer                              | selected surface, current evidence, gaps, freshness, exact portable target and readiness           |
 | adapter manifest   | composition/adapter owner                     | supported capability, input/output shape, effect class, compatibility and fallback                 |
-| usage instruction  | provider-specific owner guide or scoped skill | exact public command/API procedure, installed-version behavior and provider recovery               |
+| usage instruction  | selected Artifact Plugin package               | qualified provider profile, scoped Skill, version observations, safety rubric, and recovery policy |
 | operation binding  | current assignment                            | event class, exact recipient, instruction reference/digest, effect target, gates and evidence refs |
 | execution envelope | local effect owner                            | mutable locator, credential, raw provider result and retention-bounded attempt state               |
 | effect receipt     | effect/authority owner                        | provider reread, normalized outcome, acknowledgement, ownership transfer or source effect          |

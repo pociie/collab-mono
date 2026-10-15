@@ -1,0 +1,80 @@
+{
+  "kind": "agent-architecture-profile/v1",
+  "schemaVersion": 1,
+  "id": "agent-architecture:evidence-governance:rubric-management-pipeline",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:evidence-governance-agent-architectures",
+  "purpose": "Separate rubric stewardship, evidence curation, semantic assessment, deterministic integration, and independent operation audit across domains.",
+  "primaryPattern": "pipeline",
+  "nestedPatterns": ["generator_validator"],
+  "roleBindings": [
+    {
+      "id": "rubric-steward", "responsibilityClass": "domain_lead",
+      "profileRef": "artifacts/agents/evidence-governance/agents/rubric-steward.yaml",
+      "activation": "when a definition profile or lineage revision is required",
+      "parentRoleId": null, "validatorRoleId": "rubric-operation-auditor",
+      "outputContract": "rubric-definition-and-profile-set/v1"
+    },
+    {
+      "id": "rubric-evidence-curator", "responsibilityClass": "collector",
+      "profileRef": "artifacts/agents/evidence-governance/agents/rubric-evidence-curator.yaml",
+      "activation": "before assessment for one exact source sampling and subject revision",
+      "parentRoleId": null, "validatorRoleId": "rubric-operation-auditor",
+      "outputContract": "rubric-evidence-snapshot/v1"
+    },
+    {
+      "id": "rubric-assessor", "responsibilityClass": "assessor",
+      "profileRef": "artifacts/agents/evidence-governance/agents/rubric-assessor.yaml",
+      "activation": "after definition profile and evidence freeze",
+      "parentRoleId": "rubric-evidence-curator", "validatorRoleId": "rubric-operation-auditor",
+      "outputContract": "rubric-criterion-assessment-set/v1"
+    },
+    {
+      "id": "rubric-operation-auditor", "responsibilityClass": "validator",
+      "profileRef": "artifacts/agents/evidence-governance/agents/rubric-operation-auditor.yaml",
+      "activation": "after the integrated operation record is frozen",
+      "parentRoleId": null, "validatorRoleId": null,
+      "outputContract": "rubric-operation-validation-report/v1"
+    }
+  ],
+  "edges": [
+    { "from": "rubric-steward", "to": "rubric-evidence-curator", "handoffContract": "digest-bound definition profile source policy sampling and role requirements" },
+    { "from": "rubric-evidence-curator", "to": "rubric-assessor", "handoffContract": "immutable subject population evidence and provenance snapshot" },
+    { "from": "rubric-assessor", "to": "rubric-operation-auditor", "handoffContract": "frozen criterion results protected eligibility aggregation trace and limitations" }
+  ],
+  "aggregation": {
+    "ownerRoleId": "rubric-assessor",
+    "rule": "apply the profile-selected deterministic mechanism only after protected eligibility and retain criterion-level source results",
+    "dissentPolicy": "preserve assessor disagreement and validator findings without majority erasure",
+    "unresolvedPolicy": "withhold affected criterion comparison or operation claim and return report-only context"
+  },
+  "independence": {
+    "authorRoleIds": ["rubric-steward", "rubric-evidence-curator", "rubric-assessor"],
+    "validatorRoleIds": ["rubric-operation-auditor"],
+    "acceptanceOwnerExternal": true
+  },
+  "settlement": {
+    "perRoleDispositionRequired": true,
+    "requiredStates": ["completed", "settled", "held", "failed", "not_applicable"],
+    "incompletePolicy": "retain an incomplete report-only operation without acceptance calibration or lifecycle promotion claim"
+  },
+  "selection": {
+    "requiredSignals": [
+      "semantic or multidimensional judgment requires a managed rubric",
+      "definition profile application and lineage change at distinct rates",
+      "material operation requires evidence and validation independence"
+    ],
+    "disqualifiers": [
+      "one exact deterministic rule closes the decision",
+      "domain owner or evidence source is unavailable",
+      "the validator must author the material candidate",
+      "runtime authority or acceptance would be inferred from the architecture"
+    ]
+  },
+  "nonAuthority": [
+    "the architecture does not select domain criteria weights thresholds sources or evaluators",
+    "the architecture does not dispatch workers or grant evidence access",
+    "audit completion does not accept a rubric subject result promotion or effect"
+  ]
+}

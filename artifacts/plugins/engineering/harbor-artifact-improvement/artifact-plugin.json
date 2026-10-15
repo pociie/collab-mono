@@ -1,22 +1,38 @@
 {
-  "kind": "artifact-plugin/v1",
+  "kind": "artifact-plugin/v2",
   "id": "engineering/harbor-artifact-improvement",
-  "version": "0.7.0",
+  "version": "0.11.0",
   "status": "pilot",
   "authorityEffect": "none",
-  "purpose": "Compose exact native Harbor simulation, last-responsible-stage rubric operation, artifact-domain research, engineering evaluation, optimization, and reusable-capability lifecycle Skills and Tools into one reusable host projection without moving their semantic ownership.",
-  "ownerRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/loop.yaml",
+  "purpose": "Expose a progressively disclosed, independently qualified package of repository-owned Harbor simulation, engineering evaluation, and bounded improvement Skills and Tools without moving their native ownership.",
+  "ownerRef": "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml",
+  "discovery": {
+    "frontMatterRef": "artifacts/plugins/engineering/harbor-artifact-improvement/plugin.md",
+    "workKinds": ["artifact-evaluation", "harbor-workset-simulation", "engineering-improvement"],
+    "stages": ["pre-execution", "in-execution", "post-outcome", "improvement"],
+    "positiveCues": [
+      "A frozen Artifact needs Harbor Workset simulation or evidence evaluation.",
+      "A settled Harbor result needs bounded engineering improvement.",
+      "A Harbor simulation result needs evidence or rubric validation."
+    ],
+    "negativeCues": [
+      "The request expects Plugin selection to grant execution, approval, acceptance, or promotion authority.",
+      "The requested helper is task-specific and has no reusable capability boundary.",
+      "A repository Tool is assumed callable solely because the Plugin lists it."
+    ],
+    "progressiveDisclosure": [
+      "plugin_frontmatter",
+      "plugin_descriptor",
+      "selected_capability",
+      "native_artifact",
+      "runtime_context"
+    ]
+  },
   "capabilities": {
     "skills": [
       {
-        "id": "apply-domain-work-pattern-rubric",
-        "ref": "artifacts/agent-loop/assessment/engineering-evaluation/skill/apply-domain-work-pattern-rubric/SKILL.md",
-        "ownerRef": "artifacts/agent-loop/assessment/engineering-evaluation/loop.yaml",
-        "purpose": "Apply the staged domain and work-pattern rubric before topology binding, at observable in-execution adaptation boundaries, and after settled outcomes.",
-        "effectClass": "none"
-      },
-      {
         "id": "operate-engineering-workset-simulation",
+        "membership": "required",
         "ref": "artifacts/agent-loop/assessment/engineering-workset-simulation/skill/operate-engineering-workset-simulation/SKILL.md",
         "ownerRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml",
         "purpose": "Operate one settled provider-neutral engineering Workset through a qualified Harbor adapter.",
@@ -24,6 +40,7 @@
       },
       {
         "id": "assess-simulation-evidence",
+        "membership": "required",
         "ref": "artifacts/agent-loop/assessment/engineering-evaluation/skill/assess-simulation-evidence/SKILL.md",
         "ownerRef": "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml",
         "purpose": "Assess one frozen subject against settled simulation evidence without operating the provider.",
@@ -31,13 +48,15 @@
       },
       {
         "id": "evaluate-workset-terminal-reward",
+        "membership": "conditional",
         "ref": "artifacts/agent-loop/assessment/engineering-evaluation/skill/evaluate-workset-terminal-reward/SKILL.md",
         "ownerRef": "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml",
-        "purpose": "Reduce one completed Workset round into protected gates, multidimensional rewards, and owner-routed findings without promoting an Artifact.",
+        "purpose": "Reduce one completed Workset round into protected gates, multidimensional rewards, and owner-routed findings without promotion.",
         "effectClass": "none"
       },
       {
         "id": "evaluate-artifact-improvement-reward",
+        "membership": "conditional",
         "ref": "artifacts/agent-loop/assessment/engineering-evaluation/skill/evaluate-artifact-improvement-reward/SKILL.md",
         "ownerRef": "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml",
         "purpose": "Reduce protected-gate-first improvement evidence into a report-only reward decision.",
@@ -45,25 +64,20 @@
       },
       {
         "id": "propose-evaluation-guided-improvement",
+        "membership": "conditional",
         "ref": "artifacts/agent-loop/improvement/engineering-optimization/skill/propose-evaluation-guided-improvement/SKILL.md",
         "ownerRef": "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml",
         "purpose": "Propose one bounded improvement at the smallest native owner from settled evaluation evidence.",
-        "effectClass": "none"
-      },
-      {
-        "id": "resolve-reusable-coverage",
-        "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/skill/resolve-reusable-coverage/SKILL.md",
-        "ownerRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/workflow.loop.yaml",
-        "purpose": "Resolve whether a capability is reusable, composable, improvable, or task-specific.",
         "effectClass": "none"
       }
     ],
     "tools": [
       {
         "id": "materialize-harbor-artifact-workset",
+        "membership": "required",
         "ref": "artifacts/agent-loop/assessment/engineering-workset-simulation/adapters/harbor/materialization/scripts/materialize_harbor_artifact_workset.py",
         "ownerRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/adapters/harbor/materialization/contract.md",
-        "purpose": "Materialize one frozen Harbor artifact Workset request deterministically.",
+        "purpose": "Materialize one frozen Harbor Artifact Workset request deterministically.",
         "effectClass": "local_deterministic",
         "invocationKind": "python_cli",
         "inputContractRefs": [
@@ -72,14 +86,20 @@
         "outputContractRefs": [
           "artifacts/agent-loop/assessment/engineering-workset-simulation/adapters/harbor/materialization/contract.md"
         ],
-        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml"
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
       },
       {
         "id": "check-simulation-evidence",
+        "membership": "required",
         "ref": "artifacts/agent-loop/assessment/engineering-workset-simulation/scripts/check_simulation_evidence.py",
         "ownerRef": "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml",
         "purpose": "Validate one engineering Workset simulation evidence packet.",
-        "effectClass": "local_deterministic",
+        "effectClass": "read_only",
         "invocationKind": "python_cli",
         "inputContractRefs": [
           "artifacts/agent-loop/assessment/engineering-workset-simulation/schemas/engineering-workset-simulation-evidence.schema.json"
@@ -87,14 +107,20 @@
         "outputContractRefs": [
           "artifacts/agent-loop/assessment/engineering-workset-simulation/contract.md"
         ],
-        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml"
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
       },
       {
         "id": "check-engineering-evaluation",
+        "membership": "conditional",
         "ref": "artifacts/agent-loop/assessment/engineering-evaluation/scripts/check_engineering_evaluation.cjs",
         "ownerRef": "artifacts/agent-loop/assessment/engineering-evaluation/loop.yaml",
         "purpose": "Validate engineering evaluation profiles, plans, reports, and calibrations.",
-        "effectClass": "local_deterministic",
+        "effectClass": "read_only",
         "invocationKind": "node_cli",
         "inputContractRefs": [
           "artifacts/agent-loop/assessment/engineering-evaluation/schemas/engineering-evaluation-report.schema.json"
@@ -102,14 +128,20 @@
         "outputContractRefs": [
           "artifacts/agent-loop/assessment/engineering-evaluation/contract.md"
         ],
-        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml"
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
       },
       {
         "id": "check-engineering-rubric-operation",
+        "membership": "conditional",
         "ref": "artifacts/agent-loop/assessment/engineering-evaluation/rubric-operation/scripts/check_engineering_rubric_operation.py",
         "ownerRef": "artifacts/agent-loop/assessment/engineering-evaluation/rubric-operation/contract.md",
-        "purpose": "Validate stage-bounded engineering rubric application without treating the rubric result as execution or promotion authority.",
-        "effectClass": "local_deterministic",
+        "purpose": "Validate stage-bounded engineering rubric application without treating its result as execution or promotion authority.",
+        "effectClass": "read_only",
         "invocationKind": "python_cli",
         "inputContractRefs": [
           "artifacts/agent-loop/assessment/engineering-evaluation/rubric-operation/schemas/engineering-rubric-operation.schema.json"
@@ -117,14 +149,20 @@
         "outputContractRefs": [
           "artifacts/agent-loop/assessment/engineering-evaluation/rubric-operation/contract.md"
         ],
-        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml"
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
       },
       {
         "id": "check-artifact-architecture-domain-research",
+        "membership": "conditional",
         "ref": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/scripts/check_architecture_domain_research.cjs",
         "ownerRef": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/contract.md",
-        "purpose": "Validate stable architecture-domain research packets whose declared research and write scope remains under artifacts without reclassifying product-domain truth.",
-        "effectClass": "local_deterministic",
+        "purpose": "Validate stable architecture-domain research packets without reclassifying product-domain truth.",
+        "effectClass": "read_only",
         "invocationKind": "node_cli",
         "inputContractRefs": [
           "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/schemas/architecture-domain-research-packet.schema.json"
@@ -132,14 +170,20 @@
         "outputContractRefs": [
           "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/contract.md"
         ],
-        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml"
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
       },
       {
         "id": "check-engineering-optimization",
+        "membership": "conditional",
         "ref": "artifacts/agent-loop/improvement/engineering-optimization/scripts/check_engineering_optimization.cjs",
         "ownerRef": "artifacts/agent-loop/improvement/engineering-optimization/loop.yaml",
         "purpose": "Validate one protected-gate-first engineering optimization record.",
-        "effectClass": "local_deterministic",
+        "effectClass": "read_only",
         "invocationKind": "node_cli",
         "inputContractRefs": [
           "artifacts/agent-loop/improvement/engineering-optimization/schemas/engineering-optimization.schema.json"
@@ -147,22 +191,12 @@
         "outputContractRefs": [
           "artifacts/agent-loop/improvement/engineering-optimization/contract.md"
         ],
-        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml"
-      },
-      {
-        "id": "check-reusable-artifact-selection",
-        "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/scripts/check_reusable_artifact_capability_lifecycle.py",
-        "ownerRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/loop.yaml",
-        "purpose": "Validate reusable-artifact operation requests and selection reports.",
-        "effectClass": "local_deterministic",
-        "invocationKind": "python_cli",
-        "inputContractRefs": [
-          "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/schemas/reusable-artifact-operation-request.schema.json"
-        ],
-        "outputContractRefs": [
-          "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/schemas/reusable-artifact-selection-report.schema.json"
-        ],
-        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml"
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
       }
     ],
     "mcpServers": [],
@@ -177,6 +211,29 @@
       "referenceOnlyCapabilityKinds": ["tool"]
     }
   ],
+  "consumerCompatibility": {
+    "contract": "codex-plugin-consumer/v1",
+    "portability": "repository_bound",
+    "codexPackageName": "harbor-artifact-improvement",
+    "manifestRef": "artifacts/plugins/engineering/harbor-artifact-improvement/.codex-plugin/plugin.json",
+    "versionAlignment": "exact",
+    "supportedSurfaces": [
+      { "surface": "codex_plugin_host", "integrationMode": "manifest", "status": "validated_local" },
+      { "surface": "codex_sdk", "integrationMode": "host_runtime", "status": "runtime_probe_required" },
+      { "surface": "codex_app_server", "integrationMode": "host_runtime", "status": "runtime_probe_required" }
+    ],
+    "requiredContext": [
+      "repository_root",
+      "repository_revision",
+      "plugin_installation_state",
+      "host_policy"
+    ],
+    "configurationOwner": "consumer_host",
+    "experimentalManagementApi": "not_required",
+    "descriptorConsumption": "governance_only",
+    "referenceOnlyTools": "not_callable",
+    "bindingEffect": "none"
+  },
   "executionProfiles": [
     {
       "id": "codex-host-managed",
@@ -196,34 +253,26 @@
     "provenance": "local_validation_receipt",
     "billOfMaterials": "component_refs_only",
     "distribution": "source_tree",
-    "verificationPolicyRef": "artifacts/plugins/spec/plugin-operation-policy.md"
+    "verificationPolicyRef": "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-operation-policy.md"
   },
-  "consumerRefs": [
-    "artifacts/agents/evidence-governance/agents/engineering-workset-lane-operator.yaml",
-    "artifacts/agent-loop/assessment/engineering-workset-simulation/loop.yaml",
-    "artifacts/agent-loop/assessment/engineering-evaluation/simulation-evidence.loop.yaml",
-    "artifacts/agent-loop/assessment/engineering-evaluation/skill/apply-domain-work-pattern-rubric/SKILL.md",
-    "artifacts/agent-loop/assessment/engineering-evaluation/reward-evaluation.loop.yaml",
-    "artifacts/agent-loop/assessment/engineering-evaluation/workset-terminal-reward.loop.yaml",
-    "artifacts/agent-loop/assessment/engineering-evaluation/rubric-operation/contract.md",
-    "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/contract.md",
-    "artifacts/agent-loop/improvement/engineering-optimization/evaluation-guided-improvement.loop.yaml",
-    "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/workflow.loop.yaml",
-    "artifacts/loop-architecture/components/work-pattern-context-resolution/component.json",
-    "artifacts/knowledge/sources/domain-work-pattern-rubric-operation.md"
-  ],
+  "runtimeArtifacts": {
+    "mutableRoot": ".collab/memory",
+    "immutableEvidenceRoot": ".collab/artifacts",
+    "pluginLocalGenerated": "prohibited",
+    "mutableOwnerRef": "artifacts/agent-loop/execution-preparation/working-memory/governance.md",
+    "evidenceOwnerRef": "artifacts/knowledge/operations/agentic-workspace-runtime-memory.md"
+  },
   "qualification": {
-    "rubricRef": "artifacts/plugins/spec/vocabularies/artifact-plugin-quality-rubric.json",
+    "rubricRef": "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-use-rubric.json",
+    "operationPolicyRef": "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-operation-policy.md",
     "disposition": "compose_existing",
     "evidenceRefs": [
-      "artifacts/plugins/spec/plugin-operation-policy.md",
-      "artifacts/plugins/spec/scripts/check_artifact_plugins.cjs",
-      "artifacts/plugins/spec/scripts/test_check_artifact_plugins.cjs",
-      "artifacts/loop-architecture/components/work-pattern-context-resolution/rubrics/domain-work-pattern/rubric.json",
-      "artifacts/loop-architecture/components/work-pattern-context-resolution/schemas/in-execution-pattern-observation.schema.json",
-      "artifacts/loop-architecture/components/work-pattern-context-resolution/schemas/post-outcome-pattern-observation.schema.json",
-      "artifacts/agent-loop/assessment/engineering-evaluation/skill/apply-domain-work-pattern-rubric/SKILL.md",
-      "artifacts/knowledge/sources/domain-work-pattern-rubric-operation.md"
+      "artifacts/plugins/engineering/harbor-artifact-improvement/plugin.md",
+      "artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.schema.json",
+      "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-use-rubric.json",
+      "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-operation-policy.md",
+      "artifacts/plugins/engineering/harbor-artifact-improvement/scripts/check-artifact-plugin.cjs",
+      "artifacts/plugins/engineering/harbor-artifact-improvement/scripts/test-check-artifact-plugin.cjs"
     ],
     "mandatoryFailures": []
   },
@@ -240,31 +289,25 @@
         "name": "collab.plugin.selection.count",
         "type": "counter",
         "unit": "{selection}",
-        "description": "Plugin selections by stable disposition."
+        "description": "Plugin selection outcomes by stable disposition."
       },
       {
-        "name": "collab.plugin.component.validation.count",
+        "name": "collab.plugin.capability.validation.count",
         "type": "counter",
         "unit": "{validation}",
-        "description": "Native component validation outcomes."
+        "description": "Native capability validation outcomes."
       },
       {
         "name": "collab.plugin.invocation.count",
         "type": "counter",
         "unit": "{invocation}",
-        "description": "Admitted invocation outcomes by capability kind and failure class."
-      },
-      {
-        "name": "collab.plugin.fallback.count",
-        "type": "counter",
-        "unit": "{fallback}",
-        "description": "Qualified fallback decisions."
+        "description": "Separately admitted invocation outcomes by capability kind and failure class."
       },
       {
         "name": "collab.plugin.drift.count",
         "type": "counter",
         "unit": "{drift}",
-        "description": "Descriptor, member, host, policy, or environment drift observations."
+        "description": "Descriptor, native member, host, policy, or environment drift observations."
       }
     ],
     "allowedMetricAttributes": [
@@ -293,34 +336,31 @@
       "host_materialization_receipt",
       "capability_admission_receipt",
       "effect_admission_receipt",
-      "accepted_outcome_join_ref",
-      "in_execution_pattern_observation_ref",
-      "run_private_context_amendment_ref",
-      "post_outcome_pattern_observation_ref",
-      "dynamic_pattern_hypothesis_ref"
+      "accepted_outcome_join_ref"
     ],
     "authorityEffect": "none"
   },
   "lifecycle": {
+    "policyRef": "artifacts/plugins/engineering/harbor-artifact-improvement/plugin-operation-policy.md",
     "supersedes": [],
-    "rollback": "Select the last qualified version, invalidate the failed host projection receipt, and retain affected invocation evidence.",
-    "retirement": "Migrate every consumerRef, revoke distributed projections, retain provenance and evaluation evidence, then mark retired.",
+    "rollback": "Select the last qualified version, invalidate the failed host projection receipt, and retain affected runtime evidence at its work-loop owner.",
+    "retirement": "Settle active uses, revoke distributed projections, retain source-namespaced evidence, and mark this package retired without copying runtime state into it.",
     "invalidationConditions": [
-      "native_member_revision_or_contract_changes",
-      "domain_work_pattern_rubric_or_projection_contract_changes",
-      "host_manifest_or_execution_profile_changes",
-      "capability_or_effect_admission_policy_changes",
-      "mandatory_rubric_failure_or_supply_chain_verification_failure"
+      "native_member_or_contract_change",
+      "discovery_or_rubric_change",
+      "host_manifest_or_execution_profile_change",
+      "codex_consumer_contract_change",
+      "capability_or_effect_admission_policy_change",
+      "mandatory_failure_or_supply_chain_verification_failure"
     ]
   },
   "guardrails": [
-    "Plugin selection never grants tool invocation, runtime effects, acceptance, integration, promotion, or settlement authority.",
-    "Native Skill, Tool, Loop, MCP, and App owners retain their semantics and validation contracts.",
+    "Plugin selection never grants Tool invocation, runtime effects, approval, acceptance, integration, promotion, or settlement authority.",
+    "Native Skill, Tool, Loop, Component, Composition, MCP, and App owners retain their semantics and validation contracts.",
     "Repository Tools remain reference-only in the Codex projection until an admitted adapter exposes them honestly.",
-    "Prompts, transcripts, private reasoning, secrets, credentials, and runtime handles remain outside tracked Plugin artifacts.",
-    "Accepted-outcome coverage is emitted only when an exact invocation-to-outcome join exists.",
-    "One Workset item may emit only a run-private pattern hypothesis; reusable promotion requires independent cross-context recurrence, counterevidence, and a native-owner decision.",
-    "An in-execution rubric observation may request a run-private amendment or operation reassessment but cannot select or mutate an Agent Architecture, Agent Swarm, coordination policy, or reusable source.",
-    "A post-outcome rubric classification does not select or mutate a Workflow Pattern, Agent Architecture, Agent Swarm, coordination policy, or Plugin."
+    "No Plugin-to-Loop binding contract is inferred from discovery, selection, or use.",
+    "Prompts, transcripts, private reasoning, secrets, credentials, provider state, and runtime handles remain outside tracked Plugin artifacts.",
+    "Mutable run state and generated evidence remain in the active work-loop memory or evidence namespace, never a Plugin-local generated directory.",
+    "A runtime observation or scalar reward cannot update, promote, or retire this Plugin or any native Artifact."
   ]
 }

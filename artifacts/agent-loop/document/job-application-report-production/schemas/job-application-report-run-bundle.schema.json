@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "job-application-report-run-bundle.schema.json",
+  "title": "Job Application Report Run Bundle",
+  "description": "Names every runtime record required before the five-set PDF report can be settled.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schema_version",
+    "status",
+    "authority_effect",
+    "run_id",
+    "native_artifact_ref",
+    "profile_ref",
+    "request_ref",
+    "result_ref",
+    "writing_review_ref",
+    "answer_projection_ref",
+    "html_ref",
+    "pdf_ref",
+    "text_extract_ref",
+    "composition_receipt_ref",
+    "render_receipt_ref",
+    "final_user_output_ref"
+  ],
+  "properties": {
+    "kind": { "const": "job-application-report-run-bundle/v1" },
+    "schema_version": { "const": 1 },
+    "status": { "const": "settlement_candidate" },
+    "authority_effect": { "const": "none" },
+    "run_id": { "$ref": "#/$defs/id" },
+    "native_artifact_ref": {
+      "const": "artifacts/agent-loop/document/job-application-report-production/loop.yaml"
+    },
+    "profile_ref": {
+      "const": "artifacts/agent-loop/document/job-application-report-production/profiles/five-set-pdf-report.profile.json"
+    },
+    "request_ref": { "$ref": "#/$defs/ref" },
+    "result_ref": { "$ref": "#/$defs/ref" },
+    "writing_review_ref": { "$ref": "#/$defs/ref" },
+    "answer_projection_ref": { "$ref": "#/$defs/ref" },
+    "html_ref": { "$ref": "#/$defs/ref" },
+    "pdf_ref": { "$ref": "#/$defs/pdfRef" },
+    "text_extract_ref": { "$ref": "#/$defs/ref" },
+    "composition_receipt_ref": { "$ref": "#/$defs/ref" },
+    "render_receipt_ref": { "$ref": "#/$defs/ref" },
+    "final_user_output_ref": { "$ref": "#/$defs/pdfRef" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "ref": {
+      "type": "string",
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*\\\\).+$"
+    },
+    "pdfRef": {
+      "type": "string",
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*\\\\).+\\.pdf$"
+    }
+  }
+}

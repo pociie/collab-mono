@@ -5,7 +5,12 @@
   "ownerLoopRef": "artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml",
   "status": "report_only",
   "authorityEffect": "none",
-  "appliesTo": ["context_projection", "context_transformation", "context_compression"],
+  "appliesTo": [
+    "context_projection",
+    "context_transformation",
+    "context_compression",
+    "repository_evidence_discovery"
+  ],
   "rules": [
     {
       "id": "account-material-candidates",
@@ -51,6 +56,31 @@
       "id": "evaluate-context-order-and-position",
       "requirement": "Material example-backed or long contexts require model-and-workload-bound order and position robustness evidence rather than nominal context-window assumptions.",
       "failureDisposition": "incomplete"
+    },
+    {
+      "id": "classify-repository-question-before-discovery",
+      "requirement": "Bind a repository question to conceptual discovery, known-symbol navigation, relationship trace, structure inspection, or exact lookup before selecting a retrieval capability and budget.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "reject-broad-or-regex-concept-discovery",
+      "requirement": "Conceptual discovery cannot use a guessed synonym list, broad multi-concept OR-regex, or speculative literal-search sequence; exact-literal search is one declared literal in fixed-string mode.",
+      "failureDisposition": "incomplete"
+    },
+    {
+      "id": "route-repository-discovery-by-capability",
+      "requirement": "Prefer admitted semantic retrieval for concepts, symbol navigation for known symbols and relationships, structural outline for unfamiliar named structure, and exact-literal search only for known literals, with bounded capability-aware fallback.",
+      "failureDisposition": "incomplete"
+    },
+    {
+      "id": "verify-repository-candidates-at-source",
+      "requirement": "Retrieval results remain candidates until a bounded canonical source read binds the source revision and range; ranking and tool output have no authority effect.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "admit-semantic-disclosure-separately",
+      "requirement": "A remote or mixed semantic adapter requires a current tool-capability binding and an exact admitted external-transmission decision before repository material is sent.",
+      "failureDisposition": "hold"
     }
   ],
   "invalidationTriggers": [
@@ -62,6 +92,9 @@
     "inflight_requirement_scope_decision_change",
     "mode_state_change",
     "context_example_or_order_change",
+    "repository_question_or_intent_change",
+    "repository_capability_or_index_freshness_change",
+    "repository_privacy_admission_change",
     "privacy_change",
     "context_budget_change"
   ]

@@ -105,12 +105,14 @@ test('definition, profile, and assessment examples are valid report-only evidenc
   assert.deepEqual(checkRecord(example, sources), []);
 });
 
-test('framework catalogs and twelve component responsibility classes are complete', () => {
+test('framework catalogs and fourteen component responsibility classes are complete', () => {
   assert.deepEqual(
     sources.componentCatalog.components.map(component => component.id).sort(),
     [
       'workflow',
       'loop',
+      'loop_architecture_component',
+      'loop_architecture_composition',
       'agent_profile',
       'agent_architecture',
       'agent_swarm',

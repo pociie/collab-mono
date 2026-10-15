@@ -1,0 +1,222 @@
+{
+  "kind": "plugin-boundary-timing-rubric/v1",
+  "schemaVersion": 1,
+  "rubricId": "rubric:artifact-plugin:boundary-timing",
+  "revision": "v1",
+  "status": "pilot",
+  "authorityEffect": "none",
+  "purpose": "Determine whether a reusable capability group should be packaged now, added to an existing Plugin, deferred to a named trigger, retained for direct native use, or rejected as a Plugin boundary.",
+  "criterionOrder": ["mandatory", "qualifying", "comparative", "observational"],
+  "criteria": [
+    {
+      "id": "native_semantic_owner_preserved",
+      "kind": "mandatory",
+      "question": "Can the Plugin package exact native references without moving, copying, or becoming the semantic owner?",
+      "minimumEvidence": "Exact native capability and owner refs plus an ownership-class boundary.",
+      "unknownDisposition": "require_context",
+      "failureDisposition": "reject_packaging",
+      "ownerRef": "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml"
+    },
+    {
+      "id": "cohesive_user_purpose",
+      "kind": "mandatory",
+      "question": "Do the candidate Skills and Tools serve one discoverable user purpose rather than directory proximity?",
+      "minimumEvidence": "One bounded purpose, positive and negative cues, and required versus conditional membership rationale.",
+      "unknownDisposition": "require_context",
+      "failureDisposition": "retain_native_direct",
+      "ownerRef": "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml"
+    },
+    {
+      "id": "independent_lifecycle_boundary",
+      "kind": "mandatory",
+      "question": "Can the candidate version, qualify, drift, roll back, deprecate, and retire independently from adjacent capability groups?",
+      "minimumEvidence": "Distinct invalidation conditions, compatibility boundary, rollback, and retirement fallback.",
+      "unknownDisposition": "defer_until_trigger",
+      "failureDisposition": "retain_native_direct",
+      "ownerRef": "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml"
+    },
+    {
+      "id": "capability_contract_readiness",
+      "kind": "mandatory",
+      "question": "Are exact Skill and Tool contracts mature enough for package membership without inventing missing behavior?",
+      "minimumEvidence": "Stable refs, explicit inputs and outputs, effect class, safety hints, and failure boundary.",
+      "unknownDisposition": "defer_until_trigger",
+      "failureDisposition": "defer_until_trigger",
+      "ownerRef": "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml"
+    },
+    {
+      "id": "validation_closure",
+      "kind": "mandatory",
+      "question": "Can required membership and package shape be validated independently and reproducibly?",
+      "minimumEvidence": "Package-local schema, Checker, negative tests, and native validation refs.",
+      "unknownDisposition": "defer_until_trigger",
+      "failureDisposition": "defer_until_trigger",
+      "ownerRef": "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml"
+    },
+    {
+      "id": "state_effect_authority_separation",
+      "kind": "mandatory",
+      "question": "Can discovery and packaging remain separate from runtime state, Tool binding, effects, approval, acceptance, and settlement?",
+      "minimumEvidence": "Explicit non-authority, effect admission, runtime owner, and settlement boundaries.",
+      "unknownDisposition": "require_context",
+      "failureDisposition": "reject_packaging",
+      "ownerRef": "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml"
+    },
+    {
+      "id": "runtime_output_exclusion",
+      "kind": "mandatory",
+      "question": "Can the package operate without owning generated output, assignments, sessions, credentials, or mutable provider state?",
+      "minimumEvidence": "A prohibited Plugin-local generated boundary and external memory/evidence owners.",
+      "unknownDisposition": "require_context",
+      "failureDisposition": "reject_packaging",
+      "ownerRef": "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml"
+    },
+    {
+      "id": "host_discovery_value",
+      "kind": "qualifying",
+      "question": "Does a host-discoverable front matter and router materially improve task-relative capability discovery?",
+      "minimumEvidence": "At least one realistic direct or indirect request that is not adequately served by a preselected native capability.",
+      "unknownDisposition": "defer_until_trigger",
+      "failureDisposition": "retain_native_direct",
+      "ownerRef": "artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml"
+    },
+    {
+      "id": "multi_capability_composition_value",
+      "kind": "qualifying",
+      "question": "Does packaging clarify a recurring choice among multiple cohesive Skills or Tools?",
+      "minimumEvidence": "Two or more complementary capabilities with a meaningful smallest-capability choice.",
+      "unknownDisposition": "defer_until_trigger",
+      "failureDisposition": "retain_native_direct",
+      "ownerRef": "artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml"
+    },
+    {
+      "id": "consumer_reuse_evidence",
+      "kind": "qualifying",
+      "question": "Is there more than one credible request or consumer path for the package purpose?",
+      "minimumEvidence": "Independent consumer refs, recurring work kinds, or a demonstrated cross-loop discovery need.",
+      "unknownDisposition": "defer_until_trigger",
+      "failureDisposition": "defer_until_trigger",
+      "ownerRef": "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml"
+    },
+    {
+      "id": "context_reduction",
+      "kind": "comparative",
+      "question": "Would progressive disclosure reduce irrelevant context relative to direct broad discovery?",
+      "minimumEvidence": "A bounded comparison of front matter, descriptor, and selected-member loading.",
+      "unknownDisposition": "retain_unavailable",
+      "failureDisposition": "retain_native_direct",
+      "ownerRef": "artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml"
+    },
+    {
+      "id": "overlap_maintenance_cost",
+      "kind": "comparative",
+      "question": "Is the expected overlap and version-maintenance cost lower than the discovery benefit?",
+      "minimumEvidence": "Comparison with existing Plugin purposes, capability keys, native refs, and invalidation conditions.",
+      "unknownDisposition": "retain_unavailable",
+      "failureDisposition": "retain_native_direct",
+      "ownerRef": "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml"
+    },
+    {
+      "id": "trigger_recurrence",
+      "kind": "observational",
+      "question": "How often has the same package-boundary need recurred with stable meaning?",
+      "minimumEvidence": "Reason-coded operations or accepted outcomes joined to the exact candidate revision.",
+      "unknownDisposition": "retain_unavailable",
+      "failureDisposition": "defer_until_trigger",
+      "ownerRef": "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml"
+    },
+    {
+      "id": "contract_maturity",
+      "kind": "observational",
+      "question": "What lifecycle, schema, validation, and consumer maturity is observed for the candidate?",
+      "minimumEvidence": "Current native descriptors, schemas, tests, statuses, and consumer refs.",
+      "unknownDisposition": "retain_unavailable",
+      "failureDisposition": "defer_until_trigger",
+      "ownerRef": "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml"
+    }
+  ],
+  "stageApplications": [
+    {
+      "stage": "discovery",
+      "criterionIds": [
+        "cohesive_user_purpose",
+        "host_discovery_value",
+        "multi_capability_composition_value",
+        "consumer_reuse_evidence"
+      ],
+      "reason": "Reject directory-shaped candidates before loading detailed contracts."
+    },
+    {
+      "stage": "before_author_or_split",
+      "criterionIds": [
+        "native_semantic_owner_preserved",
+        "independent_lifecycle_boundary",
+        "capability_contract_readiness",
+        "state_effect_authority_separation",
+        "runtime_output_exclusion"
+      ],
+      "reason": "Establish an independent, non-authoritative package boundary before source construction."
+    },
+    {
+      "stage": "before_qualification",
+      "criterionIds": [
+        "validation_closure",
+        "native_semantic_owner_preserved",
+        "capability_contract_readiness",
+        "runtime_output_exclusion"
+      ],
+      "reason": "Require deterministic closure and current refs before a package is called qualified."
+    },
+    {
+      "stage": "after_observed_use",
+      "criterionIds": [
+        "context_reduction",
+        "overlap_maintenance_cost",
+        "trigger_recurrence",
+        "contract_maturity"
+      ],
+      "reason": "Use settled observations to improve, split, merge, defer, or retire without self-promotion."
+    }
+  ],
+  "dispositions": [
+    {
+      "id": "package_now",
+      "rule": "All mandatory and qualifying criteria pass and a distinct package purpose, lifecycle, validation closure, and host-discovery benefit are evidenced."
+    },
+    {
+      "id": "extend_existing_now",
+      "rule": "All mandatory and qualifying criteria pass and the capability fits one existing package purpose and invalidation boundary without widening it silently."
+    },
+    {
+      "id": "defer_until_trigger",
+      "rule": "A potentially cohesive boundary lacks current contract, validation, consumer, lifecycle, or maturity evidence and names the exact reassessment trigger."
+    },
+    {
+      "id": "retain_native_direct",
+      "rule": "One native capability is already sufficient or packaging adds less discovery value than overlap and maintenance cost."
+    },
+    {
+      "id": "reject_packaging",
+      "rule": "Packaging would move native meaning, own runtime output, collapse authority or effect decisions, or create a directory-shaped grab bag."
+    }
+  ],
+  "reassessmentTriggers": [
+    "native capability purpose, owner, contract, or validation changes",
+    "a second independent consumer or recurring discovery failure appears",
+    "an existing Plugin purpose or lifecycle boundary changes",
+    "a provider surface gains separate state, effects, recovery, or host projection",
+    "observed context cost or false routing crosses an owner-selected threshold"
+  ],
+  "prohibitedInferences": [
+    "directory proximity implies package cohesion",
+    "one reusable Skill implies a Plugin is needed",
+    "command frequency implies an external surface",
+    "package selection transfers native ownership",
+    "a passed Checker grants qualification or acceptance",
+    "a scalar score compensates for mandatory failure"
+  ],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "sha256:bdb90a55f9f92e08b4a397ac72fe9b1f08158303a815d62706fc10c8ba415c06"
+  }
+}

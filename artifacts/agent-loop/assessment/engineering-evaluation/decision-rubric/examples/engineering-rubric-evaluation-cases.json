@@ -272,6 +272,90 @@
       }
     },
     {
+      "componentClass": "loop_architecture_component",
+      "polarity": "positive",
+      "factSetRef": "facts:cohesive-control-responsibility-typed-ports-and-failure-disposition",
+      "expected": "loop_architecture_component",
+      "caseId": "component-loop_architecture_component-positive",
+      "execution": {
+        "inputRef": "fixture:component-loop_architecture_component-positive",
+        "inputDigest": "sha256:8fbd645572558ad9334cf838cb12427933b103126d45e17aa1c77b6320068e73",
+        "evaluatorRef": "evaluator:deterministic-rubric-case/v1",
+        "observed": "loop_architecture_component",
+        "oracleAgreement": true
+      }
+    },
+    {
+      "componentClass": "loop_architecture_component",
+      "polarity": "negative",
+      "factSetRef": "facts:workflow-wide-order-and-cross-loop-convergence",
+      "expected": "workflow",
+      "caseId": "component-loop_architecture_component-negative",
+      "execution": {
+        "inputRef": "fixture:component-loop_architecture_component-negative",
+        "inputDigest": "sha256:45fac88b19f1d793ef9c5df07e71d2f750dc2d3cf65d78aec42b7c39ccf71e41",
+        "evaluatorRef": "evaluator:deterministic-rubric-case/v1",
+        "observed": "workflow",
+        "oracleAgreement": true
+      }
+    },
+    {
+      "componentClass": "loop_architecture_component",
+      "polarity": "ambiguous",
+      "factSetRef": "facts:component-boundary-or-native-semantics-unknown",
+      "expected": "require_context",
+      "caseId": "component-loop_architecture_component-ambiguous",
+      "execution": {
+        "inputRef": "fixture:component-loop_architecture_component-ambiguous",
+        "inputDigest": "sha256:325fbbfb6675cea8ec330b9718eea9336588ef4eecd4d8bc0ef38c26939f8b75",
+        "evaluatorRef": "evaluator:deterministic-rubric-case/v1",
+        "observed": "require_context",
+        "oracleAgreement": true
+      }
+    },
+    {
+      "componentClass": "loop_architecture_composition",
+      "polarity": "positive",
+      "factSetRef": "facts:component-order-typed-edges-injection-and-reassessment",
+      "expected": "loop_architecture_composition",
+      "caseId": "component-loop_architecture_composition-positive",
+      "execution": {
+        "inputRef": "fixture:component-loop_architecture_composition-positive",
+        "inputDigest": "sha256:0ab3cf74527e4a80021bbff48b7c6a560b7cdbce74d9d048c69713c6f2b0cf33",
+        "evaluatorRef": "evaluator:deterministic-rubric-case/v1",
+        "observed": "loop_architecture_composition",
+        "oracleAgreement": true
+      }
+    },
+    {
+      "componentClass": "loop_architecture_composition",
+      "polarity": "negative",
+      "factSetRef": "facts:single-component-local-decision-semantics",
+      "expected": "loop_architecture_component",
+      "caseId": "component-loop_architecture_composition-negative",
+      "execution": {
+        "inputRef": "fixture:component-loop_architecture_composition-negative",
+        "inputDigest": "sha256:1b522ba7ee9bfa68bf48612aefd90af0e7632fe2e040ba6a112cf90c5c13075d",
+        "evaluatorRef": "evaluator:deterministic-rubric-case/v1",
+        "observed": "loop_architecture_component",
+        "oracleAgreement": true
+      }
+    },
+    {
+      "componentClass": "loop_architecture_composition",
+      "polarity": "ambiguous",
+      "factSetRef": "facts:composition-closure-or-activation-unknown",
+      "expected": "require_context",
+      "caseId": "component-loop_architecture_composition-ambiguous",
+      "execution": {
+        "inputRef": "fixture:component-loop_architecture_composition-ambiguous",
+        "inputDigest": "sha256:a285a74097ec5ec5bb5ecbf5aaa1f34db21f46b5f319a97ab73cbfb9f7caa1cc",
+        "evaluatorRef": "evaluator:deterministic-rubric-case/v1",
+        "observed": "require_context",
+        "oracleAgreement": true
+      }
+    },
+    {
       "componentClass": "agent_profile",
       "polarity": "positive",
       "factSetRef": "facts:stable-purpose-output-evidence-stop",
@@ -1412,6 +1496,32 @@
       }
     },
     {
+      "componentClass": "loop_architecture_component",
+      "coverage": "partial_composable",
+      "expected": "compose_existing",
+      "caseId": "reuse-loop_architecture_component-partial_composable",
+      "execution": {
+        "inputRef": "fixture:reuse-loop_architecture_component-partial_composable",
+        "inputDigest": "sha256:d1d29e5e9b9418567b1fd9adfec1ec087c64f8328dd882436ee8a4fe3b3bb78a",
+        "evaluatorRef": "evaluator:deterministic-rubric-case/v1",
+        "observed": "compose_existing",
+        "oracleAgreement": true
+      }
+    },
+    {
+      "componentClass": "loop_architecture_composition",
+      "coverage": "full_existing",
+      "expected": "reuse_as_is",
+      "caseId": "reuse-loop_architecture_composition-full_existing",
+      "execution": {
+        "inputRef": "fixture:reuse-loop_architecture_composition-full_existing",
+        "inputDigest": "sha256:df63af4208fb8befe7059c4d4bbd8ce189be0949adf9b5ec5caa4d2c560ada03",
+        "evaluatorRef": "evaluator:deterministic-rubric-case/v1",
+        "observed": "reuse_as_is",
+        "oracleAgreement": true
+      }
+    },
+    {
       "componentClass": "agent_profile",
       "coverage": "existing_needs_improvement",
       "expected": "improve_existing",
@@ -1611,6 +1721,6 @@
   ],
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:b6b7ca66f57a7dd38de9260c6ac63fc07b8876acb2209392f62b38b6803fd35b"
+    "digest": "sha256:6153dda9b0b9a9e108048c8211e5b62548577913270d9533deb1ff50b46a6119"
   }
 }

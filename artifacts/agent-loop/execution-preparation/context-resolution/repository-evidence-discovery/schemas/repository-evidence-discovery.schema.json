@@ -1,0 +1,301 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "repository-evidence-discovery.schema.json",
+  "title": "repository-evidence-discovery/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "revision",
+    "lifecycleState",
+    "request",
+    "capabilities",
+    "steps",
+    "evidenceCandidates",
+    "fallbackDisposition",
+    "stopConditions",
+    "limitations",
+    "authorityEffect",
+    "digest"
+  ],
+  "properties": {
+    "schema": { "const": "repository-evidence-discovery/v1" },
+    "id": { "$ref": "#/$defs/id" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "lifecycleState": {
+      "enum": ["planned", "evidence_collected", "held", "not_required"]
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "objectiveRef",
+        "objectiveRevision",
+        "question",
+        "intent",
+        "knownPaths",
+        "knownSymbols",
+        "knownLiterals",
+        "scope",
+        "privacy"
+      ],
+      "properties": {
+        "objectiveRef": { "$ref": "#/$defs/ref" },
+        "objectiveRevision": { "$ref": "#/$defs/ref" },
+        "question": { "$ref": "#/$defs/string" },
+        "intent": {
+          "enum": [
+            "conceptual_discovery",
+            "known_symbol_navigation",
+            "relationship_trace",
+            "structure_inspection",
+            "exact_lookup"
+          ]
+        },
+        "knownPaths": { "$ref": "#/$defs/refs" },
+        "knownSymbols": { "$ref": "#/$defs/strings" },
+        "knownLiterals": { "$ref": "#/$defs/strings" },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rootRefs",
+            "includeKinds",
+            "excludeRefs",
+            "maxCandidates",
+            "maxFiles",
+            "maxRounds"
+          ],
+          "properties": {
+            "rootRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+            "includeKinds": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": ["source", "test", "documentation", "configuration", "artifact"]
+              }
+            },
+            "excludeRefs": { "$ref": "#/$defs/refs" },
+            "maxCandidates": { "type": "integer", "minimum": 1, "maximum": 50 },
+            "maxFiles": { "type": "integer", "minimum": 1, "maximum": 200 },
+            "maxRounds": { "type": "integer", "minimum": 1, "maximum": 5 }
+          }
+        },
+        "privacy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["classification", "externalTransmission", "decisionRef"],
+          "properties": {
+            "classification": {
+              "enum": ["public", "internal", "confidential", "restricted"]
+            },
+            "externalTransmission": {
+              "enum": ["prohibited", "admitted", "not_required", "unresolved"]
+            },
+            "decisionRef": { "$ref": "#/$defs/ref" }
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/capability" }
+    },
+    "steps": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/step" }
+    },
+    "evidenceCandidates": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/evidenceCandidate" }
+    },
+    "fallbackDisposition": {
+      "enum": [
+        "not_needed",
+        "bounded_filesystem_discovery",
+        "require_capability",
+        "require_context",
+        "privacy_hold"
+      ]
+    },
+    "stopConditions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "scope_exhausted",
+          "result_budget_exhausted",
+          "round_budget_exhausted",
+          "unchanged_failure_fingerprint",
+          "required_capability_unavailable",
+          "index_freshness_unknown",
+          "privacy_unresolved",
+          "source_revision_unresolved"
+        ]
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/string" }
+    },
+    "authorityEffect": { "const": "none" },
+    "digest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*\\\\).+$"
+    },
+    "string": { "type": "string", "minLength": 1 },
+    "strings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/string" }
+    },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "capabilityClass": {
+      "enum": [
+        "owner_source_read",
+        "file_inventory",
+        "semantic_retrieval",
+        "workspace_symbol",
+        "definition",
+        "references",
+        "implementation",
+        "call_hierarchy",
+        "type_hierarchy",
+        "structural_outline",
+        "exact_literal_search",
+        "source_range_read"
+      ]
+    },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "class",
+        "status",
+        "locality",
+        "freshnessRef",
+        "toolBindingRef",
+        "limitations"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "class": { "$ref": "#/$defs/capabilityClass" },
+        "status": { "enum": ["available", "degraded", "unavailable", "unknown"] },
+        "locality": { "enum": ["local", "remote", "mixed", "unknown"] },
+        "freshnessRef": { "$ref": "#/$defs/ref" },
+        "toolBindingRef": { "$ref": "#/$defs/ref" },
+        "limitations": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/string" }
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sequence",
+        "capabilityRef",
+        "capabilityClass",
+        "queryForm",
+        "matchMode",
+        "query",
+        "targetRefs",
+        "maxResults",
+        "dependsOn",
+        "expectedOutput",
+        "onFailure"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "sequence": { "type": "integer", "minimum": 1 },
+        "capabilityRef": { "$ref": "#/$defs/id" },
+        "capabilityClass": { "$ref": "#/$defs/capabilityClass" },
+        "queryForm": {
+          "enum": ["objective_question", "known_path", "known_symbol", "exact_literal", "none"]
+        },
+        "matchMode": {
+          "enum": ["natural_language", "path", "symbol", "literal", "not_applicable"]
+        },
+        "query": { "type": "string" },
+        "targetRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "maxResults": { "type": "integer", "minimum": 1, "maximum": 50 },
+        "dependsOn": { "$ref": "#/$defs/refs" },
+        "expectedOutput": {
+          "enum": [
+            "candidate_sources",
+            "candidate_symbols",
+            "definitions",
+            "reference_locations",
+            "implementation_locations",
+            "hierarchy_edges",
+            "structural_outline",
+            "literal_locations",
+            "verified_source_range"
+          ]
+        },
+        "onFailure": {
+          "enum": [
+            "continue_to_declared_fallback",
+            "narrow_scope",
+            "require_capability",
+            "require_context",
+            "hold_privacy",
+            "stop"
+          ]
+        }
+      }
+    },
+    "evidenceCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "stepRef",
+        "sourceRef",
+        "sourceRevisionRef",
+        "rangeRef",
+        "relevanceBasis",
+        "verification",
+        "disposition"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "stepRef": { "$ref": "#/$defs/id" },
+        "sourceRef": { "$ref": "#/$defs/ref" },
+        "sourceRevisionRef": { "type": "string" },
+        "rangeRef": { "type": "string" },
+        "relevanceBasis": { "$ref": "#/$defs/string" },
+        "verification": { "enum": ["pending", "verified", "rejected"] },
+        "disposition": {
+          "enum": ["selected", "irrelevant", "duplicate", "stale", "wrong_scope", "unavailable"]
+        }
+      }
+    }
+  }
+}

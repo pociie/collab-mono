@@ -5,7 +5,7 @@
 - Knowledge ID: `knowledge:decision:external-tool-context-adoption-options`
 - Knowledge type: `decision-context`
 - Status: `current`
-- Scope: `Collab-mono choices for extending external-tool-context/v1 beyond checked portable evidence`
+- Scope: `Collab-mono choices for extending external-tool-context/v2 beyond checked portable evidence`
 - Owners: `tool integration, runtime reliability, external-effect, knowledge-context, and delivery decision owners`
 - Tags: `external-tool, automation, shadow-composer, runtime-envelope, hard-gate, receipt, outbox, atomicity, product-source`
 - Last reviewed: `2026-08-13`
@@ -14,8 +14,8 @@
 
 ## Summary
 
-Collab-mono currently implements adoption level L1: reusable capability
-knowledge, a project composition, a portable `external-tool-context/v1`
+Collab-mono currently implements adoption level L1: package-owned reusable
+capability profiles, task-relative Plugin discovery, a project composition, a portable `external-tool-context/v2`
 record, a semantic checker, workflow routing, and a bounded read-only pilot.
 This is enough to make consumer work reconstructable and to reject malformed
 portable evidence. It is deliberately not a production runtime gate.

@@ -123,10 +123,22 @@ agentComposition:
   unresolvedPolicy: stop_dispatch_and_return_to_pre_route_resolution
 
 collaborationModes:
-  default: task_root_serialized_writer
-  allowed: [task_root_serialized_writer, shared_read_only, shared_single_writer, scoped_integration]
-  sharedWriterLimit: 1
-  chatSessionWriterLimitPerWorktree: 1
+  default: task_root_scoped_writers
+  allowed:
+    [
+      task_root_scoped_writers,
+      task_root_serialized_writer,
+      shared_read_only,
+      shared_single_writer,
+      shared_disjoint_writers,
+      shared_candidate_writers,
+      scoped_integration,
+    ]
+  writerCapacity: conflict_graph_and_runtime_backpressure
+  claimExclusivity:
+    [write_path, read_write_path, semantic_domain, mutable_resource, generated_output_group]
+  serializedEffectClasses:
+    [git_index_write, git_ref_write, workspace_global_write, scoped_integration]
   retryLimitPerFailureFingerprint: 2
   nextPhaseGate: accepted_revalidation_and_scoped_integration
   topology:

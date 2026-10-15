@@ -58,7 +58,7 @@ command whose process exit is itself the declared completion contract.
 
 ## Relationships
 
-- `knowledge:tool:orca-cli`
+- `tooling/workspace-agent-operations`
 - `knowledge:operation:evidence-cross-validation`
 - [Issue worktree orchestration](../../agent-loop/work/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md)
 - [Execution supervision](../../agent-loop/observation/execution-supervision/execution-supervision-governance-structure.md)

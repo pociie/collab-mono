@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://plugins/tooling/workspace-agent-operations/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "id",
+    "version",
+    "status",
+    "authorityEffect",
+    "purpose",
+    "ownerRef",
+    "discovery",
+    "capabilities",
+    "hostProjections",
+    "consumerCompatibility",
+    "executionProfiles",
+    "runtimeArtifacts",
+    "supplyChain",
+    "observability",
+    "lifecycle",
+    "qualification"
+  ],
+  "properties": {
+    "kind": { "const": "artifact-plugin/v2" },
+    "id": { "const": "tooling/workspace-agent-operations" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "status": { "enum": ["pilot", "qualified", "deprecated", "retired"] },
+    "authorityEffect": { "const": "none" },
+    "purpose": { "type": "string", "minLength": 20 },
+    "ownerRef": { "$ref": "#/$defs/ref" },
+    "discovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frontMatterRef",
+        "workKinds",
+        "stages",
+        "positiveCues",
+        "negativeCues",
+        "progressiveDisclosure"
+      ],
+      "properties": {
+        "frontMatterRef": { "$ref": "#/$defs/ref" },
+        "workKinds": { "$ref": "#/$defs/nonEmptyStrings" },
+        "stages": { "$ref": "#/$defs/nonEmptyStrings" },
+        "positiveCues": { "$ref": "#/$defs/nonEmptyStrings" },
+        "negativeCues": { "$ref": "#/$defs/nonEmptyStrings" },
+        "progressiveDisclosure": { "$ref": "#/$defs/nonEmptyStrings" }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["skills", "tools"],
+      "properties": {
+        "skills": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/skill" } },
+        "tools": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/tool" } }
+      }
+    },
+    "hostProjections": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/hostProjection" }
+    },
+    "consumerCompatibility": { "$ref": "#/$defs/consumerCompatibility" },
+    "executionProfiles": { "type": "array", "minItems": 1, "items": { "type": "object" } },
+    "runtimeArtifacts": {
+      "type": "object",
+      "required": [
+        "mutableRoot",
+        "immutableEvidenceRoot",
+        "pluginLocalGenerated",
+        "mutableOwnerRef",
+        "evidenceOwnerRef"
+      ]
+    },
+    "supplyChain": {
+      "type": "object",
+      "required": ["sourceIntegrity", "provenance", "distribution", "verificationPolicyRef"]
+    },
+    "observability": {
+      "type": "object",
+      "required": [
+        "metricNamespace",
+        "allowedMetricAttributes",
+        "forbiddenMetricAttributes",
+        "authorityEffect"
+      ]
+    },
+    "lifecycle": {
+      "type": "object",
+      "required": ["policyRef", "supersedes", "rollback", "retirement", "invalidationConditions"]
+    },
+    "qualification": {
+      "type": "object",
+      "required": [
+        "schemaRef",
+        "rubricRef",
+        "operationPolicyRef",
+        "disposition",
+        "evidenceRefs",
+        "mandatoryFailures"
+      ]
+    }
+  },
+  "$defs": {
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/|~|file:)(?!.*(?:^|/)\\.\\.?($|/))(?!.*\\\\).+$"
+    },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "consumerCompatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "portability",
+        "codexPackageName",
+        "manifestRef",
+        "versionAlignment",
+        "supportedSurfaces",
+        "requiredContext",
+        "configurationOwner",
+        "experimentalManagementApi",
+        "descriptorConsumption",
+        "referenceOnlyTools",
+        "bindingEffect"
+      ],
+      "properties": {
+        "contract": { "const": "codex-plugin-consumer/v1" },
+        "portability": { "const": "repository_bound" },
+        "codexPackageName": { "$ref": "#/$defs/id" },
+        "manifestRef": { "$ref": "#/$defs/ref" },
+        "versionAlignment": { "const": "exact" },
+        "supportedSurfaces": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["surface", "integrationMode", "status"],
+            "properties": {
+              "surface": {
+                "enum": ["codex_plugin_host", "codex_sdk", "codex_app_server"]
+              },
+              "integrationMode": { "enum": ["manifest", "host_runtime"] },
+              "status": { "enum": ["validated_local", "runtime_probe_required"] }
+            }
+          }
+        },
+        "requiredContext": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "repository_root",
+              "repository_revision",
+              "plugin_installation_state",
+              "host_policy"
+            ]
+          }
+        },
+        "configurationOwner": { "const": "consumer_host" },
+        "experimentalManagementApi": { "const": "not_required" },
+        "descriptorConsumption": { "const": "governance_only" },
+        "referenceOnlyTools": { "const": "not_callable" },
+        "bindingEffect": { "const": "none" }
+      }
+    },
+    "baseCapability": {
+      "type": "object",
+      "required": [
+        "id",
+        "membership",
+        "ownershipClass",
+        "ref",
+        "ownerRef",
+        "purpose",
+        "effectClass"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "membership": { "enum": ["required", "conditional"] },
+        "ownershipClass": { "const": "external_surface" },
+        "ref": { "$ref": "#/$defs/ref" },
+        "ownerRef": { "$ref": "#/$defs/ref" },
+        "purpose": { "type": "string", "minLength": 10 },
+        "effectClass": {
+          "enum": [
+            "none",
+            "read_only",
+            "local_mutation",
+            "external_effect",
+            "local_or_external_effect"
+          ]
+        }
+      }
+    },
+    "skill": {
+      "allOf": [{ "$ref": "#/$defs/baseCapability" }, { "type": "object" }],
+      "unevaluatedProperties": false
+    },
+    "tool": {
+      "allOf": [
+        { "$ref": "#/$defs/baseCapability" },
+        {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "invocationKind",
+            "inputContractRefs",
+            "outputContractRefs",
+            "selectionOwnerRef",
+            "safetyHints"
+          ],
+          "properties": {
+            "invocationKind": { "enum": ["external_cli", "mcp", "app"] },
+            "inputContractRefs": { "$ref": "#/$defs/nonEmptyStrings" },
+            "outputContractRefs": { "$ref": "#/$defs/nonEmptyStrings" },
+            "selectionOwnerRef": { "$ref": "#/$defs/ref" },
+            "safetyHints": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["readOnlyHint", "destructiveHint", "openWorldHint"],
+              "properties": {
+                "readOnlyHint": { "type": "boolean" },
+                "destructiveHint": { "type": "boolean" },
+                "openWorldHint": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "hostProjection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "manifestRef",
+        "status",
+        "exposedCapabilityKinds",
+        "referenceOnlyCapabilityKinds"
+      ],
+      "properties": {
+        "host": { "const": "codex" },
+        "manifestRef": { "$ref": "#/$defs/ref" },
+        "status": { "const": "validated_local" },
+        "exposedCapabilityKinds": { "type": "array", "const": ["skill"] },
+        "referenceOnlyCapabilityKinds": { "type": "array", "const": ["tool"] }
+      }
+    }
+  }
+}

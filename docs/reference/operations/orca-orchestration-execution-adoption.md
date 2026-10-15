@@ -194,8 +194,10 @@ Neither surface creates project authority.
 
 ## Git And Worktree Boundary
 
-Before parallel source writing, run shared-worktree preflight and place writers
-in isolated worktrees when required. Before reuse, integration, abandonment or
+Before parallel source writing, run shared-worktree preflight. Conflict-free
+scoped writers may share a verified worktree; serialize Git index/ref,
+integration, workspace-global, and provider-shared effects, and use isolated
+worktrees only for a closed reason. Before reuse, integration, abandonment or
 retirement, run worktree settlement. Resolve accepted Git base, push remote and
 PR target through branch governance; never infer them from Orca lineage or a
 remote name. An ordinary post-activation work branch starts from the accepted

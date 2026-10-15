@@ -7,25 +7,26 @@
 - Status: `current`
 - Scope: `consumer-side CLI, API, MCP, connected-app, and owner-guide use by agent engineering`
 - Owners: `owner:tool-integration`, with provider and project effect owners retaining their own decisions
-- Tags: `agent-engineering, external-tool, CLI, API, MCP, Orca, GitHub, OpenAI, adapter, skill, capability, authority`
-- Last reviewed: `2026-08-20`
+- Tags: `agent-engineering, external-tool, Artifact-Plugin, CLI, API, MCP, Orca, Codex, Git, GitHub, Docker, adapter, skill, capability, authority`
+- Last reviewed: `2026-09-05`
 - Review cadence: `30 days or on provider, plugin, CLI, schema, permission, or project-policy change`
-- Content revision: `agent-engineering-external-tool-surfaces/v1`
+- Content revision: `agent-engineering-external-tool-surfaces/plugin-profile-v2`
 
 ## Summary
 
 Agent engineering needs current, exact provider information, but provider
 manuals, installed versions and visible tools cannot safely become common
 architecture or project authority. This procedure composes project policy,
-reusable capability profiles, current owner guidance and installed observation
+task-selected Artifact Plugin profiles, current owner guidance and installed observation
 into portable readiness evidence while keeping mutable execution data local.
 
 ## Scope And Applicability
 
 Use this page when selecting or documenting an externally owned CLI, API, MCP,
 connected-app or local tool for a reusable skill, agent profile, adapter or
-planned operation. It covers Orca, GitHub, generic MCP and OpenAI guidance as
-source families. Runtime execution, provider mutation, product implementation,
+planned operation. It covers the workspace-agent, source-collaboration, and
+container-build packages plus generic MCP/OpenAI evidence as source families.
+Runtime execution, provider mutation, product implementation,
 credential management and hard enforcement are outside this slice.
 
 ## Decision
@@ -36,12 +37,12 @@ text and not as one universal adapter:
 | Layer                                                 | Owns                                                                                              | Must not own                                                 |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | common loop contract                                  | capability intent, effect class, evidence, target, stop and reconciliation semantics              | provider commands, credentials, session handles, permissions |
-| project tool profile and adapter manifest             | reusable capability vocabulary, supported surfaces, normalized input/output/error mapping         | assignment, approval, acceptance, current provider state     |
+| task-selected Artifact Plugin and adapter manifest    | reusable capability vocabulary, scoped Skill/rubric, supported surfaces, normalized input/output/error mapping | assignment, approval, acceptance, current provider state |
 | version-matched owner guide or official documentation | exact CLI/API/MCP syntax, current fields, limits, version meaning and provider failure behavior   | project authority or project acceptance                      |
 | local execution envelope and receipt                  | exact mutable target, current auth/permission observation, attempt identity, pre/post observation | portable knowledge or reusable instructions                  |
 
 The first three layers can produce a portable
-`external-tool-context/v1`. The fourth remains runtime-private. Tool
+`external-tool-context/v2`. The fourth remains runtime-private. Tool
 availability is evidence of capability only. It never proves authorization,
 correct target selection, successful effect, acknowledgement, acceptance, or
 settlement.
@@ -54,7 +55,7 @@ settlement.
 | `claim:agent-tool:four-layer-separation`      | derived | interface  | Common semantics, reusable profiles/adapters, exact owner procedure and local execution evidence have different owners and retention rules. | high       | `source:tool-governance`, `source:tool-adapter-contract`                         |
 | `claim:agent-tool:version-is-per-surface`     | derived | procedure  | CLI, plugin, connector, MCP server and API revisions remain separate unless their owner publishes compatibility.                            | high       | `source:orca-owner-guide`, `source:github-mcp-toolsets`                          |
 | `claim:agent-tool:least-toolset`              | source  | procedure  | Agent tool exposure should be narrowed to the relevant capabilities and include explicit input, output, error and stopping semantics.       | high       | `source:mcp-tools`, `source:github-mcp-toolsets`, `source:openai-model-guidance` |
-| `claim:agent-tool:closed-schema-gap`          | project | constraint | The current portable context accepts Orca, Git and GitHub tool IDs only; generic MCP/OpenAI entries require a versioned migration.          | high       | `source:tool-adapter-contract`                                                   |
+| `claim:agent-tool:closed-schema-gap`          | project | constraint | The portable context accepts Orca, Codex, Git, GitHub, and Docker through exact domain Plugin IDs; other provider IDs require a versioned package and schema migration. | high       | `source:tool-adapter-contract`                                                   |
 | `claim:agent-tool:qualification-boundary`     | project | interface  | Lifecycle qualification, provider-specific detail mapping, private inspection and activation authority remain separate surfaces.            | high       | `source:tool-qualification`, `source:tool-adapter-contract`                      |
 
 ## Sources And Provenance
@@ -62,7 +63,7 @@ settlement.
 | Source ID                      | Authority         | Locator                                                                                                                               | Revision/observation                         | Supports                                                                                 | Limitations                                                      |
 | ------------------------------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | `source:tool-governance`       | owner-document    | [Tool Capability Resolution Governance](../../../artifacts/agent-loop/execution-preparation/tool-capability-resolution/governance.md) | current branch                               | authority/effect and common/adapter boundaries                                           | provider-neutral                                                 |
-| `source:tool-adapter-contract` | owner-contract    | [Tool Adapter Contract](../../../artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md)      | `external-tool-context/v1`                   | portable record, evidence classes and closed vocabulary                                  | no live truth or authority                                       |
+| `source:tool-adapter-contract` | owner-contract    | [Tool Adapter Contract](../../../artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md)      | `external-tool-context/v2`                   | portable record, evidence classes and closed vocabulary                                  | no live truth or authority                                       |
 | `source:orca-owner-guide`      | primary-external  | version-matched guide returned by the public Orca CLI                                                                                 | installed app `1.4.185`, observed 2026-08-20 | exact installed CLI surface and version meaning                                          | mutable environment observation; no public stable URL            |
 | `source:mcp-tools`             | primary-external  | [MCP tools specification](https://modelcontextprotocol.io/specification/draft/server/tools)                                           | draft observed 2026-08-20                    | tool discovery/schema and safety responsibilities                                        | draft and server-specific variance                               |
 | `source:github-mcp-toolsets`   | primary-external  | [GitHub MCP toolset guidance](https://docs.github.com/en/copilot/how-tos/provide-context/use-mcp-in-your-ide/configure-toolsets)      | observed 2026-08-20                          | capability narrowing                                                                     | does not prove installed server/plugin revision or permission    |
@@ -97,8 +98,8 @@ list:
 
 1. project owner documents decide what the project permits and what evidence
    it requires;
-2. reusable tool profiles state provider-neutral capability knowledge and known
-   limitations;
+2. task-selected Artifact Plugin profiles state provider-neutral capabilities,
+   version observations, use rubrics, and known limitations;
 3. version-matched owner guides or current official documentation decide exact
    provider syntax and response meaning;
 4. installed observations establish only what the selected environment
@@ -111,9 +112,10 @@ authority, and a project rule cannot redefine provider response semantics.
 
 ## Source Families
 
-### Orca CLI
+### Workspace and agent operations
 
-- Select `knowledge:tool:orca-cli` for reusable capabilities and limitations.
+- Select `tooling/workspace-agent-operations` for Orca/Codex capabilities and
+  limitations, then disclose only the relevant profile section.
 - Query the public CLI's bundled, version-matched owner guide immediately
   before exact command construction. The observed Orca application version on
   2026-08-20 was `1.4.185`; this is an observation, not a compatibility promise.
@@ -132,11 +134,11 @@ authority, and a project rule cannot redefine provider response semantics.
 - Use the current [MCP tools specification](https://modelcontextprotocol.io/specification/draft/server/tools)
   as owner semantics and a provider-specific guide for the concrete server.
 
-### GitHub CLI, API, connected app and MCP
+### Source collaboration
 
-- Select `knowledge:tool:github`, then choose one surface for the exact
-  capability. An alternate surface is fallback only when the operation policy
-  permits it and target/auth evidence is reread.
+- Select `tooling/source-collaboration`, then choose Git or GitHub and one
+  surface for the exact capability. An alternate surface is fallback only when
+  the operation policy permits it and target/auth evidence is reread.
 - The locally observed GitHub CLI version on 2026-08-20 was `2.96.0`; it does
   not establish connected-app or MCP revision parity.
 - Restrict MCP exposure to the required toolsets or individual tools using
@@ -152,10 +154,11 @@ authority, and a project rule cannot redefine provider response semantics.
   types and errors; state approval, retry, stopping and handoff boundaries; and
   evaluate the final answer as well as intermediate program output. See
   [OpenAI model guidance](https://developers.openai.com/api/docs/guides/latest-model).
-- The current `external-tool-context/v1` vocabulary enumerates Orca, Git and
-  GitHub only. Until a versioned schema and reusable OpenAI tool profile are
-  owner-accepted, OpenAI guidance may be source evidence for instruction
-  design but must not be invented as an `external-tool-context/v1` tool entry.
+- The current `external-tool-context/v2` vocabulary binds Orca and Codex to
+  `tooling/workspace-agent-operations`, Git and GitHub to
+  `tooling/source-collaboration`, and Docker to
+  `tooling/container-build-delivery`. Other OpenAI/API surfaces remain source
+  evidence until a domain package extension is owner-qualified.
 
 For Codex MCP diagnosis, distinguish configuration, server startup, inventory
 visibility and successful tool calls. User or trusted-project `config.toml`,
@@ -212,14 +215,13 @@ the tool-adapter contract; absence of evidence never defaults to permission.
 
 The present compatibility limitations are:
 
-- Orca `1.4.185` is newer than the reusable profile's `1.4.180` observation,
-  so the live owner guide is required for exact syntax until the profile is
-  refreshed;
+- package profiles record dated compatibility observations, while exact syntax
+  still requires current provider help or a version-matched owner guide;
 - GitHub CLI, connected-app and MCP revisions are separate and must not be
   treated as one version;
-- generic MCP and OpenAI provider surfaces are not tool IDs in
-  `external-tool-context/v1`; adding them requires a schema/profile migration,
-  tests and owner acceptance;
+- a generic MCP server or unlisted provider is not a tool ID; adding one
+  requires a domain package, schema/profile migration, tests, and owner
+  acceptance;
 - this slice intentionally excludes runtime execution, runtime adapter
   implementation and automatic permission enforcement.
 
@@ -237,8 +239,9 @@ rollback, and a separate lifecycle decision.
 - `knowledge:operation:external-tool-context-runtime`
 - `knowledge:operation:external-tool-context-acquisition`
 - `knowledge:operation:tool-adapter-qualification`
-- `knowledge:tool:orca-cli`
-- `knowledge:tool:github`
+- `tooling/workspace-agent-operations`
+- `tooling/source-collaboration`
+- `tooling/container-build-delivery`
 - `knowledge:ai:prompt-design-quality-engineering`
 - [Agent Workflow](../../operations/agent-workflow.md)
 - [External Tool Surface Management Skill](../../../artifacts/agents/agent-operation/skill/external-tool-surface-management/SKILL.md)

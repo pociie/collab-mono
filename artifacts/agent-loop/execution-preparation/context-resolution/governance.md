@@ -140,6 +140,27 @@ The composer MUST search declared stores and owner sources against immutable
 catalog/content revisions. It SHOULD retrieve direct IDs and relationships
 before tags, aliases, lexical, semantic, graph, or agent-assisted matches.
 
+When owner-source discovery requires repository exploration, the composer MUST
+first produce a valid
+[Repository Evidence Discovery](repository-evidence-discovery/contract.md)
+record. It classifies the question before selecting a retrieval capability:
+
+- conceptual discovery uses an admitted semantic retrieval capability when one
+  is current, otherwise a bounded file inventory or structural outline;
+- a known symbol uses workspace-symbol, definition, reference,
+  implementation, call-hierarchy, or type-hierarchy navigation;
+- an unfamiliar named file or module uses structural outline before full-file
+  reading; and
+- exact literal search is reserved for one declared identifier, config key,
+  error message, path fragment, or other known literal.
+
+Concept discovery MUST NOT be implemented as a guessed synonym list, a broad
+multi-concept OR-regex, or a sequence of speculative literal searches. A
+semantic index, language server, outline tool, or MCP server is a separately
+qualified retrieval adapter: its presence does not authorize repository
+disclosure or make its result true. Every selected candidate still requires a
+bounded canonical source read with revision and range evidence.
+
 Every material candidate MUST receive a selected or excluded disposition.
 Exclusions MUST retain a reason such as irrelevant, stale, superseded,
 duplicate, wrong scope, wrong phase, unsafe, inaccessible, or budget-deferred.

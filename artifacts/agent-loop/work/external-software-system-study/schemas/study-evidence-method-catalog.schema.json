@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://agent-loop/work/external-software-system-study/study-evidence-method-catalog/v1",
+  "title": "Study evidence, method, prerequisite, and domain catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "catalogId",
+    "objectiveRevisionRef",
+    "requirementRevisionRef",
+    "sources",
+    "methods",
+    "prerequisites",
+    "domains",
+    "analysisRounds",
+    "explanationContract",
+    "validation",
+    "privacy",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "study-evidence-method-catalog/v1" },
+    "schemaVersion": { "const": 1 },
+    "catalogId": { "$ref": "#/$defs/ref" },
+    "objectiveRevisionRef": { "$ref": "#/$defs/ref" },
+    "requirementRevisionRef": { "$ref": "#/$defs/ref" },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/source" }
+    },
+    "methods": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/method" }
+    },
+    "prerequisites": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/prerequisite" }
+    },
+    "domains": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/domain" }
+    },
+    "analysisRounds": {
+      "type": "array",
+      "minItems": 3,
+      "items": { "$ref": "#/$defs/round" }
+    },
+    "explanationContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "depthLevels",
+        "requiredElements",
+        "requiredFormats",
+        "claimLabels",
+        "unknownPolicy"
+      ],
+      "properties": {
+        "depthLevels": { "$ref": "#/$defs/nonEmptyRefs" },
+        "requiredElements": { "$ref": "#/$defs/nonEmptyRefs" },
+        "requiredFormats": { "$ref": "#/$defs/nonEmptyRefs" },
+        "claimLabels": { "$ref": "#/$defs/nonEmptyRefs" },
+        "unknownPolicy": { "$ref": "#/$defs/string" }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minimumIndependentSourceFamilies",
+        "exactRevisionRequired",
+        "counterevidenceRequired",
+        "codeAnchorRequiredForImplementationClaims",
+        "runtimeObservationCannotProveImplementation",
+        "videoTranscriptRequiredForSpokenClaim",
+        "validatorIndependent"
+      ],
+      "properties": {
+        "minimumIndependentSourceFamilies": { "type": "integer", "minimum": 2 },
+        "exactRevisionRequired": { "const": true },
+        "counterevidenceRequired": { "const": true },
+        "codeAnchorRequiredForImplementationClaims": { "const": true },
+        "runtimeObservationCannotProveImplementation": { "const": true },
+        "videoTranscriptRequiredForSpokenClaim": { "const": true },
+        "validatorIndependent": { "const": true }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rawPromptStored",
+        "transcriptStoredWithoutReview",
+        "privateReasoningStored",
+        "credentialsStored",
+        "sourceBodiesRepublished"
+      ],
+      "properties": {
+        "rawPromptStored": { "const": false },
+        "transcriptStoredWithoutReview": { "const": false },
+        "privateReasoningStored": { "const": false },
+        "credentialsStored": { "const": false },
+        "sourceBodiesRepublished": { "const": false }
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "string": { "type": "string", "minLength": 1 },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*\\\\).+$"
+    },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceId",
+        "sourceKind",
+        "locator",
+        "revisionOrObservation",
+        "evidenceRole",
+        "independenceGroup",
+        "admittedUses",
+        "limitations",
+        "freshness",
+        "relationRefs"
+      ],
+      "properties": {
+        "sourceId": { "$ref": "#/$defs/ref" },
+        "sourceKind": {
+          "enum": [
+            "reconstructed_source",
+            "explanation_repository",
+            "video",
+            "companion_article",
+            "official_reference",
+            "language_reference",
+            "framework_reference",
+            "runtime_reference",
+            "build_reference"
+          ]
+        },
+        "locator": { "$ref": "#/$defs/ref" },
+        "revisionOrObservation": { "$ref": "#/$defs/string" },
+        "evidenceRole": {
+          "enum": [
+            "implementation_observation",
+            "claim_generator",
+            "method_example",
+            "current_public_contract",
+            "prerequisite"
+          ]
+        },
+        "independenceGroup": { "$ref": "#/$defs/ref" },
+        "admittedUses": { "$ref": "#/$defs/nonEmptyRefs" },
+        "limitations": { "$ref": "#/$defs/nonEmptyRefs" },
+        "freshness": { "$ref": "#/$defs/string" },
+        "relationRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "methodId",
+        "name",
+        "evidenceInputKinds",
+        "steps",
+        "outputKinds",
+        "failureModes",
+        "validationRefs"
+      ],
+      "properties": {
+        "methodId": { "$ref": "#/$defs/ref" },
+        "name": { "$ref": "#/$defs/string" },
+        "evidenceInputKinds": { "$ref": "#/$defs/nonEmptyRefs" },
+        "steps": { "$ref": "#/$defs/nonEmptyRefs" },
+        "outputKinds": { "$ref": "#/$defs/nonEmptyRefs" },
+        "failureModes": { "$ref": "#/$defs/nonEmptyRefs" },
+        "validationRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "prerequisite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prerequisiteId",
+        "level",
+        "learningOutcomes",
+        "sourceRefs",
+        "requiredForDomainRefs",
+        "assessmentRefs"
+      ],
+      "properties": {
+        "prerequisiteId": { "$ref": "#/$defs/ref" },
+        "level": { "enum": ["foundation", "working", "advanced"] },
+        "learningOutcomes": { "$ref": "#/$defs/nonEmptyRefs" },
+        "sourceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "requiredForDomainRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "assessmentRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "domain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domainId",
+        "concern",
+        "prerequisiteRefs",
+        "primarySourceRefs",
+        "methodRefs",
+        "deepQuestions",
+        "requiredOutputs",
+        "validationRefs"
+      ],
+      "properties": {
+        "domainId": { "$ref": "#/$defs/ref" },
+        "concern": { "$ref": "#/$defs/string" },
+        "prerequisiteRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "primarySourceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "methodRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "deepQuestions": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/string" }
+        },
+        "requiredOutputs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "validationRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "round": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roundId",
+        "purpose",
+        "concurrency",
+        "inputRefs",
+        "outputRefs",
+        "completionEvidenceRefs",
+        "stopConditionRefs"
+      ],
+      "properties": {
+        "roundId": { "$ref": "#/$defs/ref" },
+        "purpose": { "$ref": "#/$defs/string" },
+        "concurrency": {
+          "enum": ["parallel_independent", "dependency_ordered", "fan_in", "independent_validation"]
+        },
+        "inputRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "outputRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "completionEvidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "stopConditionRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    }
+  }
+}

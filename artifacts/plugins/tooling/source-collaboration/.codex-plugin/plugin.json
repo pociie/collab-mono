@@ -1,0 +1,20 @@
+{
+  "name": "source-collaboration",
+  "version": "0.2.0",
+  "description": "Discover and operate qualified Git and GitHub source-collaboration capabilities.",
+  "author": {
+    "name": "collab-mono"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Source Collaboration",
+    "shortDescription": "Route Git and GitHub collaboration safely.",
+    "longDescription": "Discovers local Git and hosted GitHub collaboration capabilities, preserving repository, worktree, branch, remote, review, and settlement boundaries.",
+    "developerName": "collab-mono",
+    "category": "Developer Tools",
+    "capabilities": ["repository observation", "worktrees", "integration", "hosted collaboration"],
+    "defaultPrompt": [
+      "Resolve the narrowest source-collaboration capability and verify identities, effects, and settlement independently."
+    ]
+  }
+}

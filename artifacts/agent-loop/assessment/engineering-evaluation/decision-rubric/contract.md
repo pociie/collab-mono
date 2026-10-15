@@ -155,11 +155,12 @@ payload, is rejected even when declared and observed labels are resealed.
 
 ## Component Responsibility
 
-The component catalog covers workflow, loop, agent profile, agent architecture,
-Agent Swarm, skill, plugin, hook, Gate, contract/checker, knowledge/reference,
-and dynamic blueprint. Every class names a stable unit, must-not-own set, and
-required reuse evidence. The profile and assessment must compare registered
-reuse and composition before proposing a new or dynamic component.
+The component catalog covers workflow, loop, Loop Architecture component,
+Loop Architecture composition, agent profile, agent architecture, Agent Swarm,
+skill, plugin, hook, Gate, contract/checker, knowledge/reference, and dynamic
+blueprint. Every class names a stable unit, must-not-own set, and required reuse
+evidence. The profile and assessment must compare registered reuse and
+composition before proposing a new or dynamic component.
 
 ## Validation
 

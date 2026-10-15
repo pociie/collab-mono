@@ -58,6 +58,12 @@ parallel meaning for the same responsibility.
 
 ### Control And Lifecycle
 
+- `loop_architecture_component`: one cohesive high-level control decision with
+  typed ports, compliance, local policy Patterns, deterministic mechanisms,
+  research evidence, and explicit failure disposition;
+- `loop_architecture_composition`: mode-bound ordering and compatible port
+  wiring across Components plus injected Artifact refs, runtime handoff, and
+  material-change reassessment;
 - `workflow`: stage graph, typed handoffs, branching, fan-in, stage validation,
   and failure transitions;
 - `loop`: entry, continuation, bounded iteration, checkpoint, recovery,
@@ -241,6 +247,30 @@ fallback, and retirement owners exist.
 Downward inheritance carries defaults and ceilings. Upward feedback carries
 only sanitized, digest-bound observations. Child completion, validation, or
 preference never mutates a parent automatically.
+
+### Agent Subject Boundary
+
+Material inspection, composition, or change of a high-level Component or
+reusable Artifact uses `reusable-artifact-operation-request/v2`. The request
+intersects, but does not replace, the effective Agent Agency, six-mode route,
+native owner, runtime assignment, capability/effect admission, and Loop
+lifecycle. It binds one outcome and output contract, exact candidates and
+discovery bounds, success evidence, protected constraints, non-goals,
+validation, and terminal evidence.
+
+The Agent retains method choice, evidence-driven adaptation, attributable
+dissent, and responsibility for its result. Scope expansion is allowed only
+for a named unresolved fact that can materially change routing, delivery, or
+acceptance and remains inside the declared relationship and context budgets.
+An adjacent improvement is reported but not executed. A change to the
+objective, native owner, artifact revision, public contract, consumer, effect,
+route/topology, lifecycle, or protected constraint is signaled and returned to
+the structural owner rather than silently absorbed.
+
+Success evidence plus required validation is a stop condition, not an invitation
+to optimize neighboring units. The operation record retains decision basis,
+evidence, limitations, unresolved facts, and optional follow-up without storing
+private reasoning or inferring acceptance.
 
 ## Observation And Metrics
 

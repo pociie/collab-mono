@@ -1,0 +1,154 @@
+{
+  "kind": "workflow-composition/v2",
+  "schemaVersion": 2,
+  "workflowId": "workflow:research:cafe-study-visual-evidence-and-improvement",
+  "revision": "v2-managed-rubric-functional-rsi-handoff",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "domain": "research-evidence",
+  "purpose": "Compose one chronology-bound cafe visual-evidence research Loop with a separate component-profile RSI review Loop, preserving functional outcome, improvement disposition, validation, and resource settlement as different states.",
+  "requirementRefs": [
+    "artifacts/agent-loop/work/cafe-study-visual-evidence/requirements/produce-cafe-study-visual-evidence.requirement.json",
+    "artifacts/agent-loop/improvement/cafe-study-artifact-improvement/requirements/review-cafe-study-artifact-improvement.requirement.json"
+  ],
+  "workflowInputs": [
+    {
+      "id": "research-request",
+      "payloadKind": "cafe-study-research-request/v1",
+      "privacy": "runtime_private"
+    },
+    {
+      "id": "work-evolution",
+      "payloadKind": "cafe-study-work-evolution/v1",
+      "privacy": "repository"
+    }
+  ],
+  "loopNodes": [
+    {
+      "id": "visual-evidence-research",
+      "loopRef": "artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/work/cafe-study-visual-evidence/requirements/produce-cafe-study-visual-evidence.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:research-request",
+        "artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:work-evolution"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:cafe-study-research-outcome",
+        "artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:rubric-operation-record",
+        "artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:validation-report"
+      ]
+    },
+    {
+      "id": "artifact-improvement-review",
+      "loopRef": "artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/improvement/cafe-study-artifact-improvement/requirements/review-cafe-study-artifact-improvement.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:work-evolution",
+        "artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:research-outcome"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:rsi-disposition",
+        "artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:validation-report"
+      ]
+    }
+  ],
+  "inputBindings": [
+    {
+      "id": "request-to-research",
+      "workflowInputId": "research-request",
+      "toNodeId": "visual-evidence-research",
+      "toPortRef": "artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:research-request"
+    },
+    {
+      "id": "work-evolution-to-research",
+      "workflowInputId": "work-evolution",
+      "toNodeId": "visual-evidence-research",
+      "toPortRef": "artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:work-evolution"
+    },
+    {
+      "id": "work-evolution-to-rsi",
+      "workflowInputId": "work-evolution",
+      "toNodeId": "artifact-improvement-review",
+      "toPortRef": "artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:work-evolution"
+    }
+  ],
+  "entryNodeIds": ["visual-evidence-research"],
+  "terminalNodeIds": ["artifact-improvement-review"],
+  "edges": [
+    {
+      "id": "research-outcome-to-rsi-review",
+      "fromNodeId": "visual-evidence-research",
+      "fromPortRef": "artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:cafe-study-research-outcome",
+      "toNodeId": "artifact-improvement-review",
+      "toPortRef": "artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:research-outcome",
+      "condition": "the functional outcome and its limitations are frozen and every acquired research resource is terminally classified",
+      "gateRefs": ["artifacts/gates/research-evidence/cafe-study-evidence-admission/gate.json"],
+      "failurePolicy": "hold"
+    }
+  ],
+  "joins": [
+    {
+      "id": "rsi-chronology-outcome-join",
+      "nodeId": "artifact-improvement-review",
+      "requiredEdgeIds": ["research-outcome-to-rsi-review"],
+      "requiredInputBindingIds": ["work-evolution-to-rsi"],
+      "policy": "all_required",
+      "unresolvedPolicy": "emit_report_only_gap"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "cafe-study-research-outcome",
+      "producerNodeId": "visual-evidence-research",
+      "portRef": "artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:cafe-study-research-outcome"
+    },
+    {
+      "id": "cafe-study-validation-report",
+      "producerNodeId": "visual-evidence-research",
+      "portRef": "artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:validation-report"
+    },
+    {
+      "id": "cafe-study-rubric-operation",
+      "producerNodeId": "visual-evidence-research",
+      "portRef": "artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:rubric-operation-record"
+    },
+    {
+      "id": "cafe-study-rsi-disposition",
+      "producerNodeId": "artifact-improvement-review",
+      "portRef": "artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:rsi-disposition"
+    },
+    {
+      "id": "cafe-study-rsi-validation-report",
+      "producerNodeId": "artifact-improvement-review",
+      "portRef": "artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:validation-report"
+    }
+  ],
+  "convergence": {
+    "requiredNodeIds": ["visual-evidence-research", "artifact-improvement-review"],
+    "requiredOutputIds": [
+      "cafe-study-research-outcome",
+      "cafe-study-validation-report",
+      "cafe-study-rubric-operation",
+      "cafe-study-rsi-disposition",
+      "cafe-study-rsi-validation-report"
+    ],
+    "terminalPolicy": "both Loops are terminally classified; functional result improvement finding validation acceptance and effect remain distinct; all acquired resources are settled",
+    "unresolvedPolicy": "emit_report_only_gap"
+  },
+  "guardrails": [
+    "no_runtime_state",
+    "no_implicit_authority",
+    "one_primary_loop_owner_per_requirement",
+    "no_package_semantic_owner",
+    "no_loop_local_stage_copy",
+    "no_raw_prompt_private_reasoning_secret_or_runtime_handle",
+    "no_workflow_level_retry",
+    "no_rsi_source_mutation_promotion_acceptance_or_effect",
+    "no_completion_without_validation_and_resource_settlement"
+  ]
+}

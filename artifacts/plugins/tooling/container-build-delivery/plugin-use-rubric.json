@@ -1,0 +1,109 @@
+{
+  "kind": "artifact-plugin-use-rubric/v1",
+  "pluginId": "tooling/container-build-delivery",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "scoringPolicy": "non_compensatory_axes",
+  "progressiveDisclosure": [
+    "plugin_frontmatter",
+    "plugin_descriptor",
+    "selected_capability",
+    "provider_profile_section",
+    "runtime_context"
+  ],
+  "mandatoryCriteria": [
+    {
+      "id": "domain_fit",
+      "question": "Does the request concern container build planning, construction, publication, or verification?",
+      "failureDisposition": "not_applicable"
+    },
+    {
+      "id": "least_capability",
+      "question": "Is plan inspection or a narrower output sufficient before build or publication?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "surface_freshness",
+      "question": "Were current Docker, BuildKit, Buildx, Bake, and builder capabilities checked where relevant?",
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "target_identity",
+      "question": "Are context, target, platform, builder, cache, output, registry, tag, and digest explicit where relevant?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "state_axis_separation",
+      "question": "Are build, load/export, publication, deployment, verification, and acceptance states separate?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "build_resource_claim",
+      "question": "Are builder, cache, local image store, output path, registry tag, and other mutable build resources explicitly claimed?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "generated_output_boundary",
+      "question": "Are repository-written build outputs declared as scoped generated-output groups with source inputs and settlement policy?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "shared_effect_serialization",
+      "question": "Are operations sharing a builder, mutable cache, local image identity, output, or registry tag serialized or independently allocated?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "authority_effect",
+      "question": "Are process, filesystem, network, credential, publication, and acceptance effects admitted separately?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "recovery_reversibility",
+      "question": "Are cache/output changes, partial publication, cleanup, retry, and rollback bounded?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "evidence_privacy",
+      "question": "Are secrets, registry credentials, private build args, handles, and machine paths excluded from durable Plugin source?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "codex_consumer_compatibility",
+      "question": "Does the package preserve exact Codex identity and version, repository-bound context, honest manifest exposure, consumer-owned configuration, and no dependency on experimental Plugin-management APIs?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "settlement_postcondition",
+      "question": "Were local outputs, registry digests, and verification evidence reread before declaring completion?",
+      "failureDisposition": "require_context"
+    }
+  ],
+  "outcomes": [
+    "use_skill",
+    "use_tool",
+    "require_context",
+    "not_applicable",
+    "reject",
+    "improve_plugin"
+  ],
+  "improvementTriggers": [
+    "provider_surface_drift",
+    "target_or_platform_misbinding",
+    "build_resource_collision",
+    "generated_output_attribution_gap",
+    "implicit_publication",
+    "credential_scope_failure",
+    "codex_consumer_surface_drift",
+    "digest_or_attestation_mismatch"
+  ],
+  "prohibitedInferences": [
+    "build_success_means_published",
+    "different_worktree_means_independent_builder_state",
+    "different_source_paths_mean_independent_cache_or_tag",
+    "published_means_deployed",
+    "codex_sdk_or_app_server_means_plugin_management_api_is_stable",
+    "attestation_present_means_verified",
+    "verified_means_accepted",
+    "weighted_total_compensates_mandatory_failure"
+  ]
+}

@@ -1,0 +1,252 @@
+{
+  "kind": "artifact-plugin/v2",
+  "id": "tooling/source-collaboration",
+  "version": "0.2.0",
+  "status": "pilot",
+  "authorityEffect": "none",
+  "purpose": "Own reusable Git and GitHub external-surface profiles and rubrics while preserving local and hosted source-collaboration boundaries.",
+  "ownerRef": "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml",
+  "discovery": {
+    "frontMatterRef": "artifacts/plugins/tooling/source-collaboration/plugin.md",
+    "workKinds": [
+      "repository-observation",
+      "linked-worktree-management",
+      "source-contribution",
+      "source-integration",
+      "hosted-source-collaboration"
+    ],
+    "stages": ["pre-execution", "in-execution", "post-outcome", "improvement"],
+    "positiveCues": [
+      "Local Git state or mutation is required.",
+      "GitHub collaboration state or effects are required.",
+      "Concurrent source operations need scoped-claim and Tool-effect classification."
+    ],
+    "negativeCues": [
+      "Only workspace-agent operations are required.",
+      "Only container build or delivery is required."
+    ],
+    "progressiveDisclosure": [
+      "plugin_frontmatter",
+      "plugin_descriptor",
+      "selected_capability",
+      "provider_profile_section",
+      "runtime_context"
+    ]
+  },
+  "capabilities": {
+    "skills": [
+      {
+        "id": "operate-source-collaboration-tools",
+        "membership": "required",
+        "ownershipClass": "external_surface",
+        "ref": "artifacts/plugins/tooling/source-collaboration/skills/operate-source-collaboration-tools/SKILL.md",
+        "ownerRef": "artifacts/plugins/tooling/source-collaboration/plugin-operation-policy.md",
+        "purpose": "Route source-collaboration needs through package discovery, scoped-effect classification, provider profiles, and non-compensatory safeguards.",
+        "effectClass": "none"
+      }
+    ],
+    "tools": [
+      {
+        "id": "observe-repository-state",
+        "membership": "required",
+        "ownershipClass": "external_surface",
+        "ref": "artifacts/plugins/tooling/source-collaboration/skills/operate-source-collaboration-tools/references/source-collaboration-capability-profile.md#observe-repository-state",
+        "ownerRef": "artifacts/plugins/tooling/source-collaboration/plugin-operation-policy.md",
+        "purpose": "Read local Git and relevant hosted collaboration state.",
+        "effectClass": "read_only",
+        "invocationKind": "external_cli",
+        "inputContractRefs": [
+          "artifacts/plugins/tooling/source-collaboration/skills/operate-source-collaboration-tools/references/source-collaboration-capability-profile.md"
+        ],
+        "outputContractRefs": [
+          "artifacts/plugins/tooling/source-collaboration/plugin-use-rubric.json"
+        ],
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": true }
+      },
+      {
+        "id": "manage-linked-worktree",
+        "membership": "conditional",
+        "ownershipClass": "external_surface",
+        "ref": "artifacts/plugins/tooling/source-collaboration/skills/operate-source-collaboration-tools/references/source-collaboration-capability-profile.md#manage-linked-worktree",
+        "ownerRef": "artifacts/plugins/tooling/source-collaboration/plugin-operation-policy.md",
+        "purpose": "Operate an explicitly bound Git linked worktree after settlement preflight.",
+        "effectClass": "local_mutation",
+        "invocationKind": "external_cli",
+        "inputContractRefs": [
+          "artifacts/plugins/tooling/source-collaboration/skills/operate-source-collaboration-tools/references/source-collaboration-capability-profile.md"
+        ],
+        "outputContractRefs": [
+          "artifacts/plugins/tooling/source-collaboration/plugin-use-rubric.json"
+        ],
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": { "readOnlyHint": false, "destructiveHint": true, "openWorldHint": false }
+      },
+      {
+        "id": "record-source-contribution",
+        "membership": "conditional",
+        "ownershipClass": "external_surface",
+        "ref": "artifacts/plugins/tooling/source-collaboration/skills/operate-source-collaboration-tools/references/source-collaboration-capability-profile.md#record-source-contribution",
+        "ownerRef": "artifacts/plugins/tooling/source-collaboration/plugin-operation-policy.md",
+        "purpose": "Stage or commit an admitted source contribution without absorbing unrelated changes.",
+        "effectClass": "local_mutation",
+        "invocationKind": "external_cli",
+        "inputContractRefs": [
+          "artifacts/plugins/tooling/source-collaboration/skills/operate-source-collaboration-tools/references/source-collaboration-capability-profile.md"
+        ],
+        "outputContractRefs": [
+          "artifacts/plugins/tooling/source-collaboration/plugin-use-rubric.json"
+        ],
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": { "readOnlyHint": false, "destructiveHint": true, "openWorldHint": false }
+      },
+      {
+        "id": "integrate-source-contribution",
+        "membership": "conditional",
+        "ownershipClass": "external_surface",
+        "ref": "artifacts/plugins/tooling/source-collaboration/skills/operate-source-collaboration-tools/references/source-collaboration-capability-profile.md#integrate-source-contribution",
+        "ownerRef": "artifacts/plugins/tooling/source-collaboration/plugin-operation-policy.md",
+        "purpose": "Integrate an accepted contribution against an independently resolved Git base.",
+        "effectClass": "local_or_external_effect",
+        "invocationKind": "external_cli",
+        "inputContractRefs": [
+          "artifacts/plugins/tooling/source-collaboration/skills/operate-source-collaboration-tools/references/source-collaboration-capability-profile.md"
+        ],
+        "outputContractRefs": [
+          "artifacts/plugins/tooling/source-collaboration/plugin-use-rubric.json"
+        ],
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": { "readOnlyHint": false, "destructiveHint": true, "openWorldHint": true }
+      },
+      {
+        "id": "operate-hosted-collaboration",
+        "membership": "conditional",
+        "ownershipClass": "external_surface",
+        "ref": "artifacts/plugins/tooling/source-collaboration/skills/operate-source-collaboration-tools/references/source-collaboration-capability-profile.md#operate-hosted-collaboration",
+        "ownerRef": "artifacts/plugins/tooling/source-collaboration/plugin-operation-policy.md",
+        "purpose": "Observe or change GitHub issue, pull-request, review, check, role, or branch-flow state.",
+        "effectClass": "external_effect",
+        "invocationKind": "external_cli",
+        "inputContractRefs": [
+          "artifacts/plugins/tooling/source-collaboration/skills/operate-source-collaboration-tools/references/source-collaboration-capability-profile.md"
+        ],
+        "outputContractRefs": [
+          "artifacts/plugins/tooling/source-collaboration/plugin-use-rubric.json"
+        ],
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": { "readOnlyHint": false, "destructiveHint": true, "openWorldHint": true }
+      }
+    ]
+  },
+  "hostProjections": [
+    {
+      "host": "codex",
+      "manifestRef": "artifacts/plugins/tooling/source-collaboration/.codex-plugin/plugin.json",
+      "status": "validated_local",
+      "exposedCapabilityKinds": ["skill"],
+      "referenceOnlyCapabilityKinds": ["tool"]
+    }
+  ],
+  "consumerCompatibility": {
+    "contract": "codex-plugin-consumer/v1",
+    "portability": "repository_bound",
+    "codexPackageName": "source-collaboration",
+    "manifestRef": "artifacts/plugins/tooling/source-collaboration/.codex-plugin/plugin.json",
+    "versionAlignment": "exact",
+    "supportedSurfaces": [
+      { "surface": "codex_plugin_host", "integrationMode": "manifest", "status": "validated_local" },
+      { "surface": "codex_sdk", "integrationMode": "host_runtime", "status": "runtime_probe_required" },
+      { "surface": "codex_app_server", "integrationMode": "host_runtime", "status": "runtime_probe_required" }
+    ],
+    "requiredContext": [
+      "repository_root",
+      "repository_revision",
+      "plugin_installation_state",
+      "host_policy"
+    ],
+    "configurationOwner": "consumer_host",
+    "experimentalManagementApi": "not_required",
+    "descriptorConsumption": "governance_only",
+    "referenceOnlyTools": "not_callable",
+    "bindingEffect": "none"
+  },
+  "executionProfiles": [
+    {
+      "id": "codex-host-managed",
+      "host": "codex",
+      "isolation": "host_managed",
+      "filesystem": "host_policy",
+      "network": "host_policy",
+      "process": "declared_commands_only",
+      "secrets": "runtime_injection_only",
+      "capabilityAdmissionRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+      "effectAdmissionRef": "artifacts/agent-loop/execution-preparation/ai-execution-governance.md",
+      "unsupportedCapabilityKinds": ["mcp", "app"]
+    }
+  ],
+  "runtimeArtifacts": {
+    "mutableRoot": ".collab/memory",
+    "immutableEvidenceRoot": ".collab/artifacts",
+    "pluginLocalGenerated": "prohibited",
+    "mutableOwnerRef": "artifacts/agent-loop/execution-preparation/working-memory/governance.md",
+    "evidenceOwnerRef": "artifacts/knowledge/operations/agentic-workspace-runtime-memory.md"
+  },
+  "supplyChain": {
+    "sourceIntegrity": "repository_revision_and_member_digests",
+    "provenance": "local_validation_receipt",
+    "distribution": "source_tree",
+    "verificationPolicyRef": "artifacts/plugins/tooling/source-collaboration/plugin-operation-policy.md"
+  },
+  "observability": {
+    "metricNamespace": "collab.plugin.source_collaboration",
+    "allowedMetricAttributes": [
+      "plugin_id",
+      "plugin_version",
+      "capability_kind",
+      "stage",
+      "disposition",
+      "failure_class",
+      "host_profile"
+    ],
+    "forbiddenMetricAttributes": [
+      "prompt",
+      "user",
+      "task",
+      "run",
+      "worktree",
+      "path",
+      "branch",
+      "commit",
+      "digest"
+    ],
+    "authorityEffect": "none"
+  },
+  "lifecycle": {
+    "policyRef": "artifacts/plugins/tooling/source-collaboration/plugin-operation-policy.md",
+    "supersedes": [],
+    "rollback": "Select the last qualified version and preserve source and runtime evidence.",
+    "retirement": "Settle active uses and revoke projections without copying runtime state into the package.",
+    "invalidationConditions": [
+      "provider_surface_drift",
+      "branch_flow_policy_drift",
+      "rubric_or_manifest_change",
+      "codex_consumer_contract_change",
+      "required_member_failure"
+    ]
+  },
+  "qualification": {
+    "schemaRef": "artifacts/plugins/tooling/source-collaboration/artifact-plugin.schema.json",
+    "rubricRef": "artifacts/plugins/tooling/source-collaboration/plugin-use-rubric.json",
+    "operationPolicyRef": "artifacts/plugins/tooling/source-collaboration/plugin-operation-policy.md",
+    "disposition": "compose_existing",
+    "evidenceRefs": [
+      "artifacts/plugins/tooling/source-collaboration/plugin.md",
+      "artifacts/plugins/tooling/source-collaboration/artifact-plugin.schema.json",
+      "artifacts/plugins/tooling/source-collaboration/plugin-use-rubric.json",
+      "artifacts/plugins/tooling/source-collaboration/plugin-operation-policy.md",
+      "artifacts/plugins/tooling/source-collaboration/scripts/check-artifact-plugin.cjs",
+      "artifacts/plugins/tooling/source-collaboration/scripts/test-check-artifact-plugin.cjs"
+    ],
+    "mandatoryFailures": []
+  }
+}

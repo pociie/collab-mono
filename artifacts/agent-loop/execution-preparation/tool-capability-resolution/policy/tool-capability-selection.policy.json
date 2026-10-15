@@ -13,6 +13,11 @@
       "failureDisposition": "unavailable"
     },
     {
+      "id": "ownership-class-and-plugin-evidence",
+      "requirement": "Classify the candidate as native_artifact or external_surface; an external_surface candidate requires qualified Plugin Capability Resolution evidence for its exact package and capability.",
+      "failureDisposition": "hold"
+    },
+    {
       "id": "exact-target-and-effect",
       "requirement": "Every candidate binds one exact target, effect class, owner, and authority requirement.",
       "failureDisposition": "hold"
@@ -37,6 +42,7 @@
     "target_change",
     "capability_change",
     "adapter_change",
+    "plugin_profile_change",
     "authority_change",
     "provider_observation_change"
   ]

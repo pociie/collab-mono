@@ -55,6 +55,20 @@ SETTLED_CONTRIBUTION_STATES = {
     "superseded",
     "abandoned_preserved",
 }
+TOOL_EFFECT_CLASSES = {
+    "read_only",
+    "path_scoped_write",
+    "generated_scoped_write",
+    "git_index_write",
+    "git_ref_write",
+    "workspace_global_write",
+    "external_effect",
+}
+SERIALIZED_TOOL_EFFECT_CLASSES = {
+    "git_index_write",
+    "git_ref_write",
+    "workspace_global_write",
+}
 PROBLEM_FINGERPRINTS = {
     "worktree.comment_git_state_drift",
     "worktree.read_only_mutation_detected",
@@ -387,9 +401,23 @@ def _evaluate_v1(data: dict[str, Any], snapshot: GitSnapshot) -> Report:
     require_string(proposed.get("sessionRef"), "proposedAssignment.sessionRef")
     access = require_enum(proposed.get("access"), "proposedAssignment.access", {"read_only", "writer"})
     write_paths = require_paths(proposed.get("writePaths"), "proposedAssignment.writePaths")
+    read_paths = require_paths(proposed.get("readPaths", []), "proposedAssignment.readPaths")
     conflict_domains = require_domains(
         proposed.get("conflictDomains"),
         "proposedAssignment.conflictDomains",
+    )
+    mutable_resources = require_domains(
+        proposed.get("mutableResources", []),
+        "proposedAssignment.mutableResources",
+    )
+    generated_output_groups = require_domains(
+        proposed.get("generatedOutputGroups", []),
+        "proposedAssignment.generatedOutputGroups",
+    )
+    tool_effect_class = require_enum(
+        proposed.get("toolEffectClass", "path_scoped_write" if access == "writer" else "read_only"),
+        "proposedAssignment.toolEffectClass",
+        TOOL_EFFECT_CLASSES,
     )
     same_slice = require_bool(proposed.get("sameAcceptedSlice"), "proposedAssignment.sameAcceptedSlice")
     long_running = require_bool(proposed.get("longRunning"), "proposedAssignment.longRunning")
@@ -572,9 +600,26 @@ def _evaluate_v1(data: dict[str, Any], snapshot: GitSnapshot) -> Report:
                 assignment.get("writePaths"),
                 f"activeAssignments[{index}].writePaths",
             ),
+            "readPaths": require_paths(
+                assignment.get("readPaths", []),
+                f"activeAssignments[{index}].readPaths",
+            ),
             "conflictDomains": require_domains(
                 assignment.get("conflictDomains"),
                 f"activeAssignments[{index}].conflictDomains",
+            ),
+            "mutableResources": require_domains(
+                assignment.get("mutableResources", []),
+                f"activeAssignments[{index}].mutableResources",
+            ),
+            "generatedOutputGroups": require_domains(
+                assignment.get("generatedOutputGroups", []),
+                f"activeAssignments[{index}].generatedOutputGroups",
+            ),
+            "toolEffectClass": require_enum(
+                assignment.get("toolEffectClass", "path_scoped_write" if item_access == "writer" else "read_only"),
+                f"activeAssignments[{index}].toolEffectClass",
+                TOOL_EFFECT_CLASSES,
             ),
         }
         if item_access == "writer" and item_state in ACTIVE_ASSIGNMENT_STATES and item_id != assignment_id:
@@ -645,8 +690,16 @@ def _evaluate_v1(data: dict[str, Any], snapshot: GitSnapshot) -> Report:
     cross_worktree_writers = [writer for writer in active_writers if writer["worktreeId"] != worktree_id]
     for writer in same_worktree_writers:
         path_conflict = any(paths_overlap(left, right) for left in write_paths for right in writer["writePaths"])
+        read_write_conflict = (
+            any(paths_overlap(left, right) for left in write_paths for right in writer["readPaths"])
+            or any(paths_overlap(left, right) for left in read_paths for right in writer["writePaths"])
+        )
         domain_conflict = bool(set(conflict_domains) & set(writer["conflictDomains"]))
-        if path_conflict or domain_conflict:
+        resource_conflict = bool(
+            set(mutable_resources) & set(writer["mutableResources"])
+            or set(generated_output_groups) & set(writer["generatedOutputGroups"])
+        )
+        if path_conflict or read_write_conflict or domain_conflict or resource_conflict:
             findings.append(Finding("same_worktree_writer_overlap", "another writer owns overlapping work"))
             return decision_report(
                 "require_owner_resolution",
@@ -661,8 +714,16 @@ def _evaluate_v1(data: dict[str, Any], snapshot: GitSnapshot) -> Report:
 
     for writer in cross_worktree_writers:
         path_conflict = any(paths_overlap(left, right) for left in write_paths for right in writer["writePaths"])
+        read_write_conflict = (
+            any(paths_overlap(left, right) for left in write_paths for right in writer["readPaths"])
+            or any(paths_overlap(left, right) for left in read_paths for right in writer["writePaths"])
+        )
         domain_conflict = bool(set(conflict_domains) & set(writer["conflictDomains"]))
-        if path_conflict or domain_conflict:
+        resource_conflict = bool(
+            set(mutable_resources) & set(writer["mutableResources"])
+            or set(generated_output_groups) & set(writer["generatedOutputGroups"])
+        )
+        if path_conflict or read_write_conflict or domain_conflict or resource_conflict:
             findings.append(Finding("cross_worktree_predecessor_required", "another worktree owns an ordered conflict"))
             return decision_report(
                 "require_serialized_predecessor",
@@ -773,11 +834,23 @@ def _evaluate_v1(data: dict[str, Any], snapshot: GitSnapshot) -> Report:
                 improvements,
             )
 
-    if same_worktree_writers:
-        findings.append(Finding("second_writer", "another tracked writer already owns the worktree"))
+    serialized_peer_writers = tuple(
+        writer
+        for writer in active_writers
+        if writer["toolEffectClass"] in SERIALIZED_TOOL_EFFECT_CLASSES
+    )
+    if active_writers and (
+        operation in {"change_ref", "integrate"}
+        or tool_effect_class in SERIALIZED_TOOL_EFFECT_CLASSES
+        or serialized_peer_writers
+    ):
+        findings.append(Finding(
+            "shared_git_state_busy",
+            "another scoped writer is active while a repository-shared Git or workspace effect is requested or held",
+        ))
         return decision_report(
-            "require_isolated_child",
-            "create a child from the selected Git base and verify its actual HEAD",
+            "require_shared_resource_serialization",
+            "wait for active path-scoped writers, then acquire the exclusive index/ref or integration lease",
             operation,
             assignment_id,
             worktree_id,
@@ -786,13 +859,19 @@ def _evaluate_v1(data: dict[str, Any], snapshot: GitSnapshot) -> Report:
             improvements,
         )
 
-    dirty_owned_by_assignment = all(owner == assignment_id for owner in dirty_owners.values())
-    dirty_inside_write_set = all(any(paths_overlap(path, owned) for owned in write_paths) for path in snapshot.dirty_paths)
-    if snapshot.dirty_paths and (not same_slice or not dirty_owned_by_assignment or not dirty_inside_write_set):
-        findings.append(Finding("unrelated_dirty_state", "observed dirty state does not belong wholly to the proposed slice"))
+    overlapping_dirty_paths = tuple(
+        path
+        for path in snapshot.dirty_paths
+        if any(paths_overlap(path, owned) for owned in write_paths)
+    )
+    overlapping_dirty_owned = all(
+        dirty_owners[path] == assignment_id for path in overlapping_dirty_paths
+    )
+    if overlapping_dirty_paths and (not same_slice or not overlapping_dirty_owned):
+        findings.append(Finding("overlapping_dirty_state", "dirty state overlaps the proposed claim but belongs to another slice or owner"))
         return decision_report(
-            "require_isolated_child",
-            "preserve the current checkout and create a verified child for the proposed writer",
+            "require_owner_resolution",
+            "preserve the current checkout and resolve the overlapping path claim before writing",
             operation,
             assignment_id,
             worktree_id,
@@ -815,11 +894,22 @@ def _evaluate_v1(data: dict[str, Any], snapshot: GitSnapshot) -> Report:
             improvements,
         )
 
-    if not dedicated_child and (long_running or cross_module or commit_expected):
-        findings.append(Finding("dedicated_child_required", "bounded work exceeds current-checkout exception"))
+    if not dedicated_child and (long_running or cross_module):
+        findings.append(Finding(
+            "shared_writer_recovery_boundary",
+            "long-running or cross-module work remains eligible only while its exact claim and checkpoint stay current",
+        ))
+
+    if same_worktree_writers and commit_expected:
+        findings.append(Finding(
+            "shared_git_state_deferred",
+            "path-scoped writing may proceed, but staging, commit, HEAD, and ref mutation require a later exclusive lease",
+        ))
+
+    if same_worktree_writers:
         return decision_report(
-            "require_isolated_child",
-            "create a dedicated child and retain current checkout availability",
+            "allow_disjoint_writer",
+            "activate the conflict-free scoped writer; do not mutate shared Git state or fan-in-only resources",
             operation,
             assignment_id,
             worktree_id,
@@ -830,7 +920,7 @@ def _evaluate_v1(data: dict[str, Any], snapshot: GitSnapshot) -> Report:
 
     return decision_report(
         "allow_current_writer",
-        "activate exactly one writer within the accepted paths and checkpoint policy",
+        "activate the scoped writer within the accepted paths and checkpoint policy",
         operation,
         assignment_id,
         worktree_id,
@@ -907,8 +997,8 @@ def evaluate(data: dict[str, Any], snapshot: GitSnapshot) -> Report:
             Finding("legacy_generated_effects_unavailable", "v1 input cannot establish generated-output provenance"),
             Finding("generated_effects_migration_required", "supply v3 generated-effect evidence before changing refs or settling the worktree"),
         ))
-    if version not in {2, 3}:
-        raise ValueError("schemaVersion must be 1, 2, or 3")
+    if version not in {2, 3, 4}:
+        raise ValueError("schemaVersion must be 1, 2, 3, or 4")
     legacy = dict(data)
     legacy["schemaVersion"] = 1
     report = _evaluate_v1(legacy, snapshot)

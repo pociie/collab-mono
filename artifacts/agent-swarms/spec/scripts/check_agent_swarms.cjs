@@ -139,10 +139,8 @@ function validateSwarm(record, ref) {
           continue;
         }
         const plugin = readJson(pluginRef);
-        if (plugin.kind !== 'artifact-plugin/v1' || plugin.authorityEffect !== 'none')
+        if (plugin.kind !== 'artifact-plugin/v2' || plugin.authorityEffect !== 'none')
           issues.push(`${ref}:invalid_plugin:${pluginRef}`);
-        if (!Array.isArray(plugin.consumerRefs) || !plugin.consumerRefs.includes(ref))
-          issues.push(`${ref}:plugin_consumer_closure_missing:${pluginRef}`);
       }
   }
   const projectedRoleIds = new Set([

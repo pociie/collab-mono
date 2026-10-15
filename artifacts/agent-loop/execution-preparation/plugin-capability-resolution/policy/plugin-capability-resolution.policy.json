@@ -1,0 +1,52 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:execution-preparation:plugin-capability-resolution",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml",
+  "rules": [
+    {
+      "id": "classify-plugin-need-first",
+      "requirement": "Use an exact Plugin only when host packaging is material and its identity is explicitly bound; otherwise discover by requirement or use the sufficient native capability directly.",
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "frontmatter-before-descriptor",
+      "requirement": "Inspect bounded plugin.md front matter before disclosing descriptors and stop candidates on negative cues.",
+      "failureDisposition": "not_applicable"
+    },
+    {
+      "id": "required-membership-is-package-cohesion",
+      "requirement": "All required package members must qualify together, but required membership never creates a native Artifact back-reference or consumer binding.",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "conditional-members-are-task-relative",
+      "requirement": "Disclose conditional members only when exact work-kind, stage, capability-kind, and cue evidence supports them.",
+      "failureDisposition": "not_applicable"
+    },
+    {
+      "id": "package-local-rubric",
+      "requirement": "Apply the selected package's local rubric non-compensatorily and preserve failed, unknown, and not-applicable criteria.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "selection-is-not-admission",
+      "requirement": "Plugin selection grants no capability loading, Tool invocation, effect, authority, acceptance, promotion, integration, or settlement.",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "runtime-output-boundary",
+      "requirement": "Keep mutable discovery and selection state under .collab/memory and sanitized immutable evidence under .collab/artifacts, never under artifacts/plugins.",
+      "failureDisposition": "reject"
+    }
+  ],
+  "invalidationTriggers": [
+    "work_requirement_change",
+    "plugin_inventory_or_version_change",
+    "package_rubric_or_membership_change",
+    "native_owner_or_contract_change",
+    "host_or_admission_policy_change"
+  ]
+}

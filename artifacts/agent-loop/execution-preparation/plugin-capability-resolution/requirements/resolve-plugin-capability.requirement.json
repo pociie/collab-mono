@@ -1,0 +1,37 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:execution-preparation:resolve-plugin-capability",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml",
+  "statement": "Resolve exact-package need, bounded Plugin discovery, or direct native-capability use from one work requirement while preserving package-local rubrics, required membership, conditional disclosure, and separate Tool and effect admission.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml#port:plugin-resolution-request",
+    "artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml#port:working-memory-binding"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml#port:plugin-capability-resolution"
+  ],
+  "acceptanceCriteria": [
+    "Plugin need is classified as exact-package, discoverable, direct-native, not-required, or unresolved from explicit requirement evidence",
+    "front matter is inspected before plausible descriptors and discovery remains within the declared budget",
+    "selected packages pass their local mandatory rubric and required-member closure before conditional capabilities are disclosed",
+    "every selected capability declares native_artifact ownership outside artifacts/plugins or external_surface ownership inside its exact package",
+    "Plugin selection remains separate from Tool binding, invocation, effects, authority, acceptance, and settlement"
+  ],
+  "failureDispositions": [
+    "use_native_capability_directly",
+    "not_required",
+    "require_context",
+    "reject_mandatory_failure"
+  ],
+  "invalidationTriggers": [
+    "objective_or_work_requirement_change",
+    "selection_intent_or_host_change",
+    "plugin_frontmatter_descriptor_or_version_change",
+    "package_rubric_or_membership_change",
+    "native_capability_contract_change",
+    "working_memory_binding_change"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:research-evidence:cafe-study-visual-evidence",
+  "ownerLoopRef": "artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "appliesTo": [
+    "cafe-study-work-evolution/v1",
+    "cafe-study-evidence-manifest/v1",
+    "cafe-study-image-admission-record/v1",
+    "cafe-study-venue-assessment-record/v1",
+    "cafe-study-visual-evaluation/v1",
+    "rubric-definition/v1",
+    "rubric-profile/v1",
+    "rubric-operation/v1",
+    "rubric-lineage/v1"
+  ],
+  "rules": [
+    {
+      "id": "latest-chronology-first",
+      "requirement": "Resolve current constraints from ordered events and explicit supersession before selecting evidence or topology.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "managed-rubric-before-assessment",
+      "requirement": "Resolve and digest-bind the domain definition and contextual profile before evidence assessment; when reconstructed later, mark the operation retrospective and prohibit a contemporaneous-use claim.",
+      "failureDisposition": "report_retrospective_or_hold"
+    },
+    {
+      "id": "source-boundary-before-content",
+      "requirement": "Admit only source-policy-compliant place metadata and images; excluded reviews and ratings cannot influence image selection or score.",
+      "failureDisposition": "exclude_evidence"
+    },
+    {
+      "id": "classify-before-assess",
+      "requirement": "Freeze collection, classify each image, and pass only admitted images to a separately owned venue assessment.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "noncompensatory-order",
+      "requirement": "Apply mandatory then qualifying criteria before comparative weights; observational evidence never contributes to rank.",
+      "failureDisposition": "close_gate"
+    },
+    {
+      "id": "observable-claims-only",
+      "requirement": "Treat noise Wi-Fi outlet availability congestion dwell policy and actual comfort as unavailable unless a separately allowed evidence source is introduced.",
+      "failureDisposition": "withhold_claim"
+    },
+    {
+      "id": "bounded-resource-recovery",
+      "requirement": "Freeze a sufficient manifest once, prefer offline immutable evaluation, retry only after a changed fingerprint, and settle every browser worker and temporary resource.",
+      "failureDisposition": "settle_and_hold"
+    }
+  ],
+  "invalidationTriggers": [
+    "chronology_or_current_constraint_snapshot_change",
+    "source_or_rubric_revision_change",
+    "role_output_or_architecture_change",
+    "checker_or_gate_change"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:work:external-software-system-study",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/work/external-software-system-study/loop.yaml",
+  "statement": "Prepare and coordinate a source-grounded external-software study through separate Framework Team and Individual Agent scopes with real typed communication, bounded writes, successor-safe requirement changes, explicit source and method provenance, prerequisite-aware domain composition, deep causal explanation, evidence-governed Skill and Tool capability evolution, detailed accessible HTML and derived PDF report production, independent validation, and per-resource settlement.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-operation-request",
+    "artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:inflight-requirement-change",
+    "artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:working-memory-binding",
+    "artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:context-tool-memory-binding",
+    "artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-capability-gap"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-execution-readiness",
+    "artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-evidence-method-catalog",
+    "artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:domain-evidence-set",
+    "artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-candidate",
+    "artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-report-production-profile",
+    "artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-report-manuscript",
+    "artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-report-pdf-candidate",
+    "artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-report-validation",
+    "artifacts/agent-loop/work/external-software-system-study/loop.yaml#port:study-settlement"
+  ],
+  "acceptanceCriteria": [
+    "every selected assignment has exactly one framework team or individual scope and one cold-start disposition",
+    "one native Working Memory binding separates working episodic semantic procedural and recovery memory and supplies one admitted view per selected assignment",
+    "every dispatched Agent receives a native per-consumer context tool memory binding while the canonical session ledger runtime bundle handoff successor and convergence owners remain external refs",
+    "the orchestration route binds an operable Study Architecture and Swarm and a separate Framework control Architecture and Swarm",
+    "one evidence and method catalog binds exact repository revisions requested media companion material public contracts source-family independence analysis methods prerequisite outcomes deep domain questions and explanation depth",
+    "video metadata chapters captions and companion articles retain separate evidence ceilings and no spoken or implementation claim exceeds its admitted transcript version and code anchors",
+    "prerequisite gaps are assessed before advanced domain assignment and create explicit preparatory work or a held dependency rather than hidden assumptions",
+    "deep analysis connects observable traces code mechanisms state ownership invariants alternatives failures recovery security version limits conflicts and unknowns",
+    "one audience and intent bound report profile requires an outline gate detailed chapter contracts progressive disclosure exact claim evidence joins searchable code accessible diagrams tables glossary and explain back",
+    "the accessible HTML manuscript remains canonical while the PDF is a digest joined derived candidate with separate author renderer actual PDF validator acceptance publication and settlement responsibilities",
+    "completion requires actual PDF text structure link font metadata privacy visual and accessibility evidence and cannot be inferred from file presence process exit runtime duration or a checker pass",
+    "an observed Skill or Tool gap routes through reuse first lifecycle assessment frozen candidate construction independent validation and successor checkpoint adoption without active Agent self modification or automatic installation invocation or promotion",
+    "domain Agents exchange questions anchors counterexamples and dependency results directly while validators independently challenge frozen packets",
+    "Agent communication preserves sender recipient causality objective and requirement revisions semantic alignment privacy and receipt separation",
+    "a semantic payload may negotiate several digest-linked representations without changing its canonical meaning",
+    "writers have disjoint exact output ownership preflight atomic claims validators and settlement",
+    "added requirements create predecessor-preserving successors and hold only affected nodes and dependent fan-in",
+    "ordinary Agents have no Orca capability and only an explicitly activated runtime-adapter assignment may use it",
+    "every applicable Loop Architecture Component is represented in the bound coverage matrix",
+    "validation acceptance publication phase transition and settlement remain separate"
+  ],
+  "failureDispositions": [
+    "require_context",
+    "hold_affected_frontier",
+    "replan_changed_topology",
+    "stop_unsettled_or_unauthorized_effect"
+  ],
+  "invalidationTriggers": [
+    "objective_or_requirement_revision_change",
+    "source_or_loop_architecture_revision_change",
+    "evidence_method_catalog_source_family_or_prerequisite_change",
+    "scope_parent_or_role_binding_change",
+    "architecture_swarm_or_coordination_policy_change",
+    "runtime_adapter_or_capability_change",
+    "working_memory_namespace_cursor_retention_checkpoint_or_source_digest_change",
+    "write_claim_or_validation_change",
+    "semantic_payload_or_representation_change",
+    "report_audience_outline_chapter_profile_manuscript_renderer_font_asset_validation_or_output_change",
+    "skill_tool_capability_gap_inventory_candidate_binding_validation_or_lifecycle_change",
+    "unsettled_resource_or_repeated_failure_fingerprint"
+  ]
+}

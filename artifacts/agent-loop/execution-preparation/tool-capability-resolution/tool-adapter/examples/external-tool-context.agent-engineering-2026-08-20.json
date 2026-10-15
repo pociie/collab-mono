@@ -1,5 +1,5 @@
 {
-  "kind": "external-tool-context/v1",
+  "kind": "external-tool-context/v2",
   "contextId": "tool-context:agent-engineering:owner-surface-readiness-2026-08-20",
   "revision": 1,
   "objectiveRef": "objective:document-external-owner-surfaces-without-runtime-execution",
@@ -11,8 +11,8 @@
     {
       "toolId": "orca",
       "selectedSurface": "cli",
-      "selectedKnowledgeId": "knowledge:tool:orca-cli",
-      "knowledgeRevision": "profile-observed:orca:1.4.180;installed-observed:orca:1.4.185:2026-08-20",
+      "selectedPluginId": "tooling/workspace-agent-operations",
+      "profileRevision": "profile-observed:orca:1.4.180;installed-observed:orca:1.4.185:2026-08-20",
       "requiredCapabilities": [
         "version_matched_owner_guide_discovery",
         "machine_readable_command_schema",
@@ -25,7 +25,7 @@
       ],
       "missingCapabilities": [],
       "evidenceSources": [
-        { "class": "reusable_knowledge", "ref": "knowledge:tool:orca-cli" },
+        { "class": "plugin_profile", "ref": "artifacts/plugins/tooling/workspace-agent-operations/skills/operate-workspace-agent-tools/references/workspace-agent-capability-profile.md" },
         { "class": "version_matched_owner", "ref": "owner-guide:orca-cli:installed-1.4.185" },
         {
           "class": "installed_observation",
@@ -58,13 +58,13 @@
     {
       "toolId": "github",
       "selectedSurface": "mcp",
-      "selectedKnowledgeId": "knowledge:tool:github",
-      "knowledgeRevision": "official-mcp-toolset-guidance-observed-2026-08-20;local-gh-2.96.0",
+      "selectedPluginId": "tooling/source-collaboration",
+      "profileRevision": "official-mcp-toolset-guidance-observed-2026-08-20;local-gh-2.96.0",
       "requiredCapabilities": ["mcp_toolset_narrowing", "tool_input_output_schema_discovery"],
       "observedCapabilities": ["mcp_toolset_narrowing", "tool_input_output_schema_discovery"],
       "missingCapabilities": [],
       "evidenceSources": [
-        { "class": "reusable_knowledge", "ref": "knowledge:tool:github" },
+        { "class": "plugin_profile", "ref": "artifacts/plugins/tooling/source-collaboration/skills/operate-source-collaboration-tools/references/source-collaboration-capability-profile.mdhub" },
         {
           "class": "official_owner",
           "ref": "official:github-mcp-toolset-configuration:observed-2026-08-20"
@@ -119,7 +119,7 @@
       "topic": "reusable-profile-observation-trails-installed-owner-guide",
       "classification": "version_unverified",
       "searchedEvidenceRefs": [
-        "knowledge:tool:orca-cli",
+        "artifacts/plugins/tooling/workspace-agent-operations/skills/operate-workspace-agent-tools/references/workspace-agent-capability-profile.md",
         "owner-guide:orca-cli:installed-1.4.185",
         "observation:orca-status-and-agent-context:2026-08-20"
       ],
@@ -134,7 +134,7 @@
       "topic": "installed-github-mcp-server-plugin-and-tool-inventory-revision",
       "classification": "version_unverified",
       "searchedEvidenceRefs": [
-        "knowledge:tool:github",
+        "artifacts/plugins/tooling/source-collaboration/skills/operate-source-collaboration-tools/references/source-collaboration-capability-profile.mdhub",
         "official:github-mcp-toolset-configuration:observed-2026-08-20",
         "observation:github-cli-2.96.0-not-mcp-parity-evidence"
       ],
@@ -173,7 +173,7 @@
     "rawOutputRefs": []
   },
   "validation": {
-    "contractRef": "schema:external-tool-context/v1",
-    "checkerRef": "check_external_tool_context.py/v1"
+    "contractRef": "schema:external-tool-context/v2",
+    "checkerRef": "check_external_tool_context.py/v2"
   }
 }

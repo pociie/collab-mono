@@ -1,0 +1,348 @@
+{
+  "kind": "cafe-study-rsi-observation/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "baselineRefs": [
+    "artifacts/agent-loop/work/cafe-study-visual-evidence/examples/cafe-study-work-evolution.example.json",
+    "artifacts/agent-loop/work/cafe-study-visual-evidence/examples/current-work-outcome.example.json",
+    ".collab/artifacts/cafe-study-report-naver-map-2026-09-04/visual-rubric.json",
+    "artifacts/agent-loop/work/cafe-study-visual-evidence/rubrics/cafe-study-visual.definition.json",
+    "artifacts/agent-loop/work/cafe-study-visual-evidence/profiles/cafe-study-visual.profile.json",
+    ".collab/artifacts/cafe-study-report-naver-map-2026-09-04/rubric-operation.json",
+    "artifacts/agent-loop/work/cafe-study-visual-evidence/examples/cafe-study-rubric-lineage.example.json"
+  ],
+  "evidenceFingerprint": "sha256:3498db33569acb0c8e0c18553c38501da0fbb9c82ee7c9e29d6c6429f634c844",
+  "profileCatalogRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json",
+  "observations": [
+    {
+      "id": "source-policy-churn",
+      "evidenceEventIds": ["rubric-provenance-question", "naver-interior-images-only"],
+      "componentClass": "knowledge_reference",
+      "profileId": "artifact-rsi:knowledge-reference/v1",
+      "signal": "Source and preference rules changed after initial evaluation framing, so provenance applicability exclusions and refresh rules need one explicit reference.",
+      "operationCandidate": "create",
+      "implementationState": "implemented_candidate",
+      "resultingArtifactRefs": ["artifacts/knowledge/domain/cafe-study-visual-evidence.md"],
+      "mandatoryFindings": [
+        "claim identity and applicability are bounded",
+        "review exclusion and visual inference limits are explicit",
+        "refresh triggers preserve source change"
+      ],
+      "qualifyingEvidenceState": "partially_supported",
+      "metrics": {
+        "sourcePolicyCorrections": 1,
+        "staleClaimState": "unmeasured",
+        "acceptedOutcomeJoin": "unavailable"
+      },
+      "mustNotOptimize": ["citation_count", "popularity", "bias_free_claim"],
+      "validationPlan": "Run knowledge fitness and independently review whether each claim stays visual and task-applicable.",
+      "nextRevisionTrigger": "provider image taxonomy or user source policy changes"
+    },
+    {
+      "id": "classification-assessment-collision",
+      "evidenceEventIds": ["separate-visual-responsibilities", "chronology-first-correction"],
+      "componentClass": "agent_profile",
+      "profileId": "artifact-rsi:agent-profile/v1",
+      "signal": "The prior visual-evaluator role combined image admission and venue assessment, which have different outputs and validator needs.",
+      "operationCandidate": "split",
+      "implementationState": "implemented_candidate",
+      "resultingArtifactRefs": [
+        "artifacts/agents/research/agents/cafe-study-image-classifier.yaml",
+        "artifacts/agents/research/agents/cafe-study-environment-assessor.yaml"
+      ],
+      "mandatoryFindings": [
+        "each profile has one responsibility identity",
+        "image admission precedes venue assessment",
+        "neither profile owns integration validation or acceptance"
+      ],
+      "qualifyingEvidenceState": "supported",
+      "metrics": {
+        "responsibilityCollisionBefore": true,
+        "responsibilityCollisionAfterCandidate": false,
+        "validationRework": "unmeasured"
+      },
+      "mustNotOptimize": ["agent_count", "activity_count", "persona_similarity", "self_promotion"],
+      "validationPlan": "Replay one mixed image set and reject any venue score emitted by the classifier or admission decision emitted by the assessor.",
+      "nextRevisionTrigger": "repeated cross-role output leakage or a genuinely inseparable output contract"
+    },
+    {
+      "id": "browser-traversal-bottleneck",
+      "evidenceEventIds": ["resource-topology-optimization", "browser-resource-release"],
+      "componentClass": "loop",
+      "profileId": "artifact-rsi:loop/v1",
+      "signal": "Repeated per-image browser traversal created avoidable recovery and settlement cost after sufficient images were already loaded.",
+      "operationCandidate": "improve",
+      "implementationState": "implemented_candidate",
+      "resultingArtifactRefs": ["artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml"],
+      "mandatoryFindings": [
+        "collection has an immutable checkpoint",
+        "retry requires a changed fingerprint",
+        "completion requires per-resource settlement"
+      ],
+      "qualifyingEvidenceState": "partially_supported",
+      "metrics": {
+        "inspectedImages": 107,
+        "browserPassesAfterFreeze": 0,
+        "unsettledResourcesReported": 0,
+        "timeToRecoveryMinutes": "unmeasured"
+      },
+      "mustNotOptimize": ["iteration_count", "worker_count", "completion_without_convergence"],
+      "validationPlan": "Replay terminal nonterminal retry-stop and resource-settlement cases with a frozen manifest.",
+      "nextRevisionTrigger": "new recovery failure or measured checkpoint cost regression"
+    },
+    {
+      "id": "evidence-sufficiency-score-leak",
+      "evidenceEventIds": ["rubric-provenance-question", "naver-interior-images-only"],
+      "componentClass": "contract_checker",
+      "profileId": "artifact-rsi:contract-checker/v1",
+      "signal": "Evidence quantity was initially at risk of compensating for study-environment preference quality instead of remaining an eligibility or observational measure.",
+      "operationCandidate": "improve",
+      "implementationState": "implemented_candidate",
+      "resultingArtifactRefs": [
+        "artifacts/agent-loop/work/cafe-study-visual-evidence/vocabularies/cafe-study-visual-rubric.profile.json",
+        "artifacts/agent-loop/work/cafe-study-visual-evidence/scripts/check_cafe_study_visual_evidence.mjs"
+      ],
+      "mandatoryFindings": [
+        "decision order is mandatory qualifying comparative observational",
+        "comparative weights total one hundred",
+        "observational score contribution is zero"
+      ],
+      "qualifyingEvidenceState": "supported",
+      "metrics": {
+        "deterministicReplay": "implemented",
+        "negativeFixture": "implemented",
+        "falsePositive": "unmeasured",
+        "falseNegative": "unmeasured"
+      },
+      "mustNotOptimize": [
+        "passing_fixture_count",
+        "schema_size",
+        "self_validation",
+        "weakened_gate"
+      ],
+      "validationPlan": "Use negative fixtures for observational-score leakage review-source leakage low image floor and invalid supersession.",
+      "nextRevisionTrigger": "rubric tier weight or vocabulary changes"
+    },
+    {
+      "id": "evaluator-agreement-unavailable",
+      "evidenceEventIds": ["resource-topology-optimization"],
+      "componentClass": "agent_architecture",
+      "profileId": "artifact-rsi:agent-architecture/v1",
+      "signal": "Disjoint venue partitions reduce duplicate work but do not measure agreement or correlated visual judgment on the same evidence.",
+      "operationCandidate": "improve",
+      "implementationState": "partially_implemented",
+      "resultingArtifactRefs": [
+        "artifacts/agents/research/architectures/cafe-study-visual-evidence.pipeline.json"
+      ],
+      "mandatoryFindings": [
+        "classification and assessment responsibilities are separated",
+        "one independent validator is structurally bound",
+        "same-image agreement remains unavailable"
+      ],
+      "qualifyingEvidenceState": "unavailable",
+      "metrics": {
+        "aggregationLoss": "unmeasured",
+        "sameImageAgreement": null,
+        "handoffWait": "unmeasured",
+        "recoveryTime": "unmeasured"
+      },
+      "mustNotOptimize": [
+        "agent_count",
+        "message_count",
+        "consensus_without_dissent",
+        "parallelism_without_settlement"
+      ],
+      "validationPlan": "Double-code a bounded stratified shadow sample and preserve disagreements before changing production partitioning.",
+      "nextRevisionTrigger": "an independently reviewed same-image agreement and disagreement report"
+    },
+    {
+      "id": "elapsed-time-unverified",
+      "evidenceEventIds": ["twenty-to-thirty-minute-budget", "resource-topology-optimization"],
+      "componentClass": "loop",
+      "profileId": "artifact-rsi:loop/v1",
+      "signal": "The timebox influenced architecture decisions but actual elapsed duration was not retained, so speed improvement cannot be claimed.",
+      "operationCandidate": "improve",
+      "implementationState": "deferred",
+      "resultingArtifactRefs": ["artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml"],
+      "mandatoryFindings": [
+        "time is observational rather than a quality gate",
+        "mandatory evidence cannot be weakened to meet time",
+        "the current duration remains unavailable"
+      ],
+      "qualifyingEvidenceState": "unavailable",
+      "metrics": {
+        "targetMinimumMinutes": 20,
+        "targetMaximumMinutes": 30,
+        "observedDurationMinutes": null
+      },
+      "mustNotOptimize": ["iteration_count", "worker_count", "completion_without_convergence"],
+      "validationPlan": "Add monotonic stage timing receipts in a future runtime adapter and compare accepted outcomes at the same evidence floor.",
+      "nextRevisionTrigger": "a measured run with stage and total durations"
+    },
+    {
+      "id": "field-outcome-join-unavailable",
+      "evidenceEventIds": ["initial-objective", "naver-interior-images-only"],
+      "componentClass": "knowledge_reference",
+      "profileId": "artifact-rsi:knowledge-reference/v1",
+      "signal": "Image-only ranking has no observed visit outcome for noise comfort congestion outlets or actual study suitability.",
+      "operationCandidate": "retain",
+      "implementationState": "retain_unknown",
+      "resultingArtifactRefs": ["artifacts/knowledge/domain/cafe-study-visual-evidence.md"],
+      "mandatoryFindings": [
+        "visual claims are not promoted to field truth",
+        "unknown nonvisual facts remain explicit",
+        "a later visit is a separate evidence class"
+      ],
+      "qualifyingEvidenceState": "unavailable",
+      "metrics": {
+        "fieldOutcomeCoverage": 0,
+        "citationFaithfulness": "not_applicable",
+        "conflictPreservation": true
+      },
+      "mustNotOptimize": ["document_count", "citation_count", "popularity", "bias_free_claim"],
+      "validationPlan": "Join voluntary structured post-visit observations to the exact venue evidence revision without rewriting the original visual record.",
+      "nextRevisionTrigger": "a consented field observation tied to the exact source snapshot"
+    },
+    {
+      "id": "chronology-first-native-projection",
+      "evidenceEventIds": ["chronology-first-correction", "rsi-artifact-improvement"],
+      "componentClass": "workflow",
+      "profileId": "artifact-rsi:workflow/v1",
+      "signal": "A runtime reuse inventory could not express work evolution or assign extracted responsibilities to native artifact owners.",
+      "operationCandidate": "create",
+      "implementationState": "implemented_candidate",
+      "resultingArtifactRefs": [
+        "artifacts/workflows/research/cafe-study-visual-evidence/workflow.json",
+        "artifacts/agent-loop/work/cafe-study-visual-evidence/examples/cafe-study-work-evolution.example.json"
+      ],
+      "mandatoryFindings": [
+        "the chronology precedes artifact projection",
+        "each requirement has one primary Loop owner",
+        "functional and improvement lifecycles hand off through typed ports"
+      ],
+      "qualifyingEvidenceState": "partially_supported",
+      "metrics": {
+        "handoffCompletion": "structurally_validated",
+        "fanInLoss": "unmeasured",
+        "stageRework": "unmeasured",
+        "topologyChangeAmplification": "reduced_by_native_refs"
+      },
+      "mustNotOptimize": [
+        "stage_count",
+        "parallelism_without_independence",
+        "completion_without_acceptance"
+      ],
+      "validationPlan": "Validate loop ports workflow edges gate refs terminal convergence and a material-change replay.",
+      "nextRevisionTrigger": "a new material user correction or failed handoff replay"
+    },
+    {
+      "id": "rubric-management-lifecycle-gap",
+      "evidenceEventIds": [
+        "evaluation-system-artifact-request",
+        "global-rubric-management-scope",
+        "architecture-native-rubric-extension"
+      ],
+      "componentClass": "loop",
+      "profileId": "artifact-rsi:loop/v1",
+      "signal": "The combined visual-rubric file could describe one task but could not independently evolve stable semantics, contextual settings, exact evidence application, operation observations, and change lineage across domains.",
+      "operationCandidate": "create",
+      "implementationState": "implemented_candidate",
+      "resultingArtifactRefs": [
+        "artifacts/agent-loop/assessment/rubric-management/loop.yaml",
+        "artifacts/agent-loop/assessment/rubric-management/governance.md",
+        "artifacts/knowledge/architecture/cross-domain-rubric-management.md"
+      ],
+      "mandatoryFindings": [
+        "the common lifecycle has an explicit entry and terminal classification",
+        "definition profile operation and lineage are separately revision-bound",
+        "domain meaning and runtime evidence remain outside the global Loop owner",
+        "unchanged failure fingerprints stop rather than recurse",
+        "all operation roles and evidence resources require terminal settlement"
+      ],
+      "qualifyingEvidenceState": "partially_supported",
+      "metrics": {
+        "convergenceRate": "structurally_validated",
+        "retryCount": 0,
+        "timeToRecovery": "unmeasured",
+        "unsettledResourceCount": 0
+      },
+      "mustNotOptimize": [
+        "iteration_count",
+        "worker_count",
+        "completion_without_convergence"
+      ],
+      "validationPlan": "Validate the generic Loop and replay one domain pilot through definition profile operation and lineage without importing the pilot criteria into global policy.",
+      "nextRevisionTrigger": "a second domain pilot, a lifecycle-transition failure, or an unresolved ownership collision"
+    },
+    {
+      "id": "rubric-cross-record-check-gap",
+      "evidenceEventIds": [
+        "evaluation-system-artifact-request",
+        "global-rubric-management-scope",
+        "architecture-native-rubric-extension"
+      ],
+      "componentClass": "contract_checker",
+      "profileId": "artifact-rsi:contract-checker/v1",
+      "signal": "JSON shape alone could not detect stale cross-record digests, protected-weight leakage, ordinal arithmetic without transformation, role collisions, retrospective execution overclaim, outcome-join overclaim, or forward lineage supersession.",
+      "operationCandidate": "create",
+      "implementationState": "implemented_candidate",
+      "resultingArtifactRefs": [
+        "artifacts/agent-loop/assessment/rubric-management/schemas/rubric-definition.schema.json",
+        "artifacts/agent-loop/assessment/rubric-management/schemas/rubric-profile.schema.json",
+        "artifacts/agent-loop/assessment/rubric-management/schemas/rubric-operation.schema.json",
+        "artifacts/agent-loop/assessment/rubric-management/schemas/rubric-lineage.schema.json",
+        "artifacts/agent-loop/assessment/rubric-management/scripts/check_rubric_management.mjs",
+        "artifacts/agent-loop/assessment/rubric-management/scripts/test_rubric_management.mjs"
+      ],
+      "mandatoryFindings": [
+        "record shapes are closed by declared JSON Schema dialects",
+        "cross-record semantic and digest invariants are deterministic",
+        "protected criteria reduce before comparative aggregation",
+        "negative fixtures cover overclaim and stale-binding failures",
+        "the cafe pilot is a compatibility consumer rather than global semantic policy"
+      ],
+      "qualifyingEvidenceState": "supported",
+      "metrics": {
+        "deterministicReplay": "implemented",
+        "falsePositive": "unmeasured",
+        "falseNegative": "unmeasured",
+        "unknownContext": "retained",
+        "migrationBreakage": "retrospective_profile_not_claimed_as_original"
+      },
+      "mustNotOptimize": [
+        "passing_fixture_count",
+        "schema_size",
+        "self_validation",
+        "weakened_gate"
+      ],
+      "validationPlan": "Run positive and negative cross-record fixtures, exact digest checks, the native Loop checker, and an independent semantic review before any active lifecycle state.",
+      "nextRevisionTrigger": "a second domain reveals a false positive, false negative, missing state, or incompatible migration"
+    }
+  ],
+  "roleSeparation": {
+    "candidateAuthor": "role:candidate-author",
+    "deterministicValidator": "tool:check-cafe-study-rsi-observation",
+    "independentValidator": "role:independent-validator",
+    "artifactOwner": "owner:native-artifact-family",
+    "effectOwner": "owner:explicit-request-or-lifecycle-decision",
+    "selfValidation": false
+  },
+  "cycleEffect": {
+    "sourceMutationByCycle": false,
+    "automaticPromotion": false,
+    "acceptedRevision": null,
+    "effectProvenance": "explicit_user_requested_source_change_separate_from_rsi_decision"
+  },
+  "validationState": "deterministic_pass_independent_required",
+  "nextCycle": {
+    "unchangedFingerprintPolicy": "stop_without_equivalent_candidate",
+    "allowedTriggers": [
+      "chronology change",
+      "accepted outcome evidence",
+      "profile catalog change",
+      "target revision change",
+      "independent validation or owner decision"
+    ]
+  }
+}

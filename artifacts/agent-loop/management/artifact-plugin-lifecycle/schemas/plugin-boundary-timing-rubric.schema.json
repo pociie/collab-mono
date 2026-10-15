@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://agent-loop/management/artifact-plugin-lifecycle/plugin-boundary-timing-rubric/v1",
+  "title": "Artifact Plugin Boundary Timing Rubric",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "rubricId",
+    "revision",
+    "status",
+    "authorityEffect",
+    "purpose",
+    "criterionOrder",
+    "criteria",
+    "stageApplications",
+    "dispositions",
+    "reassessmentTriggers",
+    "prohibitedInferences",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "plugin-boundary-timing-rubric/v1" },
+    "schemaVersion": { "const": 1 },
+    "rubricId": { "const": "rubric:artifact-plugin:boundary-timing" },
+    "revision": { "$ref": "#/$defs/id" },
+    "status": { "enum": ["report_only", "pilot", "active", "deprecated", "retired"] },
+    "authorityEffect": { "const": "none" },
+    "purpose": { "$ref": "#/$defs/string" },
+    "criterionOrder": {
+      "type": "array",
+      "prefixItems": [
+        { "const": "mandatory" },
+        { "const": "qualifying" },
+        { "const": "comparative" },
+        { "const": "observational" }
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "question",
+          "minimumEvidence",
+          "unknownDisposition",
+          "failureDisposition",
+          "ownerRef"
+        ],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "kind": { "enum": ["mandatory", "qualifying", "comparative", "observational"] },
+          "question": { "$ref": "#/$defs/string" },
+          "minimumEvidence": { "$ref": "#/$defs/string" },
+          "unknownDisposition": {
+            "enum": ["require_context", "defer_until_trigger", "retain_unavailable"]
+          },
+          "failureDisposition": {
+            "enum": ["reject_packaging", "defer_until_trigger", "retain_native_direct"]
+          },
+          "ownerRef": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "stageApplications": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["stage", "criterionIds", "reason"],
+        "properties": {
+          "stage": {
+            "enum": [
+              "discovery",
+              "before_author_or_split",
+              "before_qualification",
+              "after_observed_use"
+            ]
+          },
+          "criterionIds": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/id" }
+          },
+          "reason": { "$ref": "#/$defs/string" }
+        }
+      }
+    },
+    "dispositions": {
+      "type": "array",
+      "minItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "rule"],
+        "properties": {
+          "id": {
+            "enum": [
+              "package_now",
+              "extend_existing_now",
+              "defer_until_trigger",
+              "retain_native_direct",
+              "reject_packaging"
+            ]
+          },
+          "rule": { "$ref": "#/$defs/string" }
+        }
+      }
+    },
+    "reassessmentTriggers": { "$ref": "#/$defs/nonEmptyStrings" },
+    "prohibitedInferences": { "$ref": "#/$defs/nonEmptyStrings" },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "string": { "type": "string", "minLength": 3 },
+    "ref": {
+      "type": "string",
+      "minLength": 3,
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"
+    },
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/string" }
+    }
+  }
+}

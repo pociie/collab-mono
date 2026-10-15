@@ -1,0 +1,26 @@
+{
+  "kind": "artifact-plugin-operation-request/v1",
+  "schemaVersion": 1,
+  "requestId": "request:artifact-plugin-management:harbor-qualification-example",
+  "operation": "qualify",
+  "pluginsRootRef": "artifacts/plugins",
+  "target": {
+    "pluginId": "engineering/harbor-artifact-improvement",
+    "packageRef": "artifacts/plugins/engineering/harbor-artifact-improvement",
+    "expectedVersion": "0.11.0"
+  },
+  "constraints": {
+    "maxCandidates": 5,
+    "requiredCapabilityKinds": ["skill", "tool"],
+    "requiredHostIds": ["codex"],
+    "requirePackageLocalContracts": true,
+    "allowSourceMutation": false
+  },
+  "evidenceRefs": [
+    "artifacts/plugins/engineering/harbor-artifact-improvement/plugin.md",
+    "artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json"
+  ],
+  "workingMemoryBindingRef": ".collab/memory/plugin-management/harbor-qualification/working-memory-binding.json",
+  "authorityEffect": "none",
+  "requestDigest": "sha256:df7d004c2ebc52897d8c61a8b228f3f35cc406b3f02effeeed193e2508a39873"
+}

@@ -1,0 +1,359 @@
+{
+  "kind": "cafe-study-work-evolution/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "objectiveIdentity": "2026-09-04-seoul-jungnang-gangdong-image-only-study-cafe-research",
+  "events": [
+    {
+      "sequence": 1,
+      "id": "initial-objective",
+      "eventKind": "objective_created",
+      "observedDate": "2026-09-04",
+      "sanitizedChange": "Compare ten non-brunch cafes in Jungnang-gu and Gangdong-gu for visually apparent view, work tables, interior atmosphere, and spatial openness.",
+      "supersedes": [],
+      "affectedArtifactClasses": ["loop", "knowledge_reference"],
+      "disposition": "add"
+    },
+    {
+      "sequence": 2,
+      "id": "html-and-rubric-output",
+      "eventKind": "output_requested",
+      "observedDate": "2026-09-04",
+      "sanitizedChange": "Require an HTML result with places and image evidence evaluated through an explicit rubric.",
+      "supersedes": [],
+      "affectedArtifactClasses": ["workflow", "contract_checker"],
+      "disposition": "add"
+    },
+    {
+      "sequence": 3,
+      "id": "bounded-image-collection",
+      "eventKind": "scope_bounded",
+      "observedDate": "2026-09-04",
+      "sanitizedChange": "Replace exhaustive city-wide image collection with a bounded candidate and image sample.",
+      "supersedes": ["initial-objective"],
+      "affectedArtifactClasses": ["loop"],
+      "disposition": "narrow"
+    },
+    {
+      "sequence": 4,
+      "id": "separate-visual-responsibilities",
+      "eventKind": "role_boundary_changed",
+      "observedDate": "2026-09-04",
+      "sanitizedChange": "Assign collection and visual classification or evaluation to separate agents with explicit handoffs.",
+      "supersedes": [],
+      "affectedArtifactClasses": ["agent_profile", "agent_architecture"],
+      "disposition": "replace"
+    },
+    {
+      "sequence": 5,
+      "id": "twenty-to-thirty-minute-budget",
+      "eventKind": "time_budget_changed",
+      "observedDate": "2026-09-04",
+      "sanitizedChange": "Use a twenty-to-thirty-minute target as a breadth and resource tradeoff without weakening mandatory evidence.",
+      "supersedes": [],
+      "affectedArtifactClasses": ["loop", "workflow"],
+      "disposition": "narrow"
+    },
+    {
+      "sequence": 6,
+      "id": "ten-results-and-more-images",
+      "eventKind": "evidence_scale_changed",
+      "observedDate": "2026-09-04",
+      "sanitizedChange": "Keep exactly ten result venues and increase image inspection while optimizing non-evidence overhead.",
+      "supersedes": ["bounded-image-collection"],
+      "affectedArtifactClasses": ["loop", "contract_checker"],
+      "disposition": "replace"
+    },
+    {
+      "sequence": 7,
+      "id": "rubric-provenance-question",
+      "eventKind": "rubric_basis_requested",
+      "observedDate": "2026-09-04",
+      "sanitizedChange": "Make the rubric evidence basis and the distinction between user preference, project rubric mechanics, and source observations explicit.",
+      "supersedes": [],
+      "affectedArtifactClasses": ["knowledge_reference", "contract_checker"],
+      "disposition": "add"
+    },
+    {
+      "sequence": 8,
+      "id": "naver-interior-images-only",
+      "eventKind": "source_policy_changed",
+      "observedDate": "2026-09-04",
+      "sanitizedChange": "Use Naver Map place metadata and interior-image surface only, exclude reviews and external ratings, inspect materially more than fifty images, and reject visually irrelevant evidence.",
+      "supersedes": ["initial-objective", "bounded-image-collection"],
+      "affectedArtifactClasses": ["loop", "gate", "knowledge_reference", "contract_checker"],
+      "disposition": "replace"
+    },
+    {
+      "sequence": 9,
+      "id": "resource-topology-optimization",
+      "eventKind": "architecture_optimized",
+      "observedDate": "2026-09-04",
+      "sanitizedChange": "Replace repeated per-image browser traversal with a frozen snapshot, bounded read-only partitions, and single-writer fan-in.",
+      "supersedes": [],
+      "affectedArtifactClasses": ["agent_architecture", "loop", "workflow"],
+      "disposition": "improve"
+    },
+    {
+      "sequence": 10,
+      "id": "browser-resource-release",
+      "eventKind": "resource_settled",
+      "observedDate": "2026-09-04",
+      "sanitizedChange": "Release browser and worker resources after the frozen evidence and result were materialized.",
+      "supersedes": [],
+      "affectedArtifactClasses": ["loop"],
+      "disposition": "settle"
+    },
+    {
+      "sequence": 11,
+      "id": "artifact-responsibility-request",
+      "eventKind": "artifact_request_changed",
+      "observedDate": "2026-09-04",
+      "sanitizedChange": "Represent useful work elements according to the repository artifact model rather than only as one runtime report bundle.",
+      "supersedes": [],
+      "affectedArtifactClasses": [
+        "workflow",
+        "loop",
+        "agent_profile",
+        "agent_architecture",
+        "gate",
+        "skill",
+        "contract_checker",
+        "knowledge_reference"
+      ],
+      "disposition": "extract"
+    },
+    {
+      "sequence": 12,
+      "id": "chronology-first-correction",
+      "eventKind": "extraction_semantics_corrected",
+      "observedDate": "2026-09-04",
+      "sanitizedChange": "Reconstruct the work chronologically first, then project each responsibility into its native artifact owner; current-file reuse is not the organizing principle.",
+      "supersedes": ["artifact-responsibility-request"],
+      "affectedArtifactClasses": ["workflow", "loop", "contract_checker"],
+      "disposition": "replace"
+    },
+    {
+      "sequence": 13,
+      "id": "rsi-artifact-improvement",
+      "eventKind": "rsi_improvement_requested",
+      "observedDate": "2026-09-04",
+      "sanitizedChange": "Identify component-specific RSI improvements and express observation, candidate, independent validation, revision, and stop boundaries as artifacts.",
+      "supersedes": [],
+      "affectedArtifactClasses": [
+        "workflow",
+        "loop",
+        "agent_profile",
+        "agent_architecture",
+        "gate",
+        "skill",
+        "contract_checker",
+        "knowledge_reference"
+      ],
+      "disposition": "improve"
+    },
+    {
+      "sequence": 14,
+      "id": "evaluation-system-artifact-request",
+      "eventKind": "evaluation_system_artifact_requested",
+      "observedDate": "2026-09-04",
+      "sanitizedChange": "Represent the evaluation system itself—including criteria, profile choices, operation evidence, observations, and change history—through native artifact responsibilities.",
+      "supersedes": [],
+      "affectedArtifactClasses": ["loop", "skill", "contract_checker", "knowledge_reference", "runtime_evidence"],
+      "disposition": "extract"
+    },
+    {
+      "sequence": 15,
+      "id": "global-rubric-management-scope",
+      "eventKind": "rubric_scope_generalized",
+      "observedDate": "2026-09-04",
+      "sanitizedChange": "Generalize rubric management beyond the cafe task while keeping domain constructs, sources, weights, and thresholds with their consuming Loop.",
+      "supersedes": [],
+      "affectedArtifactClasses": ["loop", "agent_profile", "agent_architecture", "skill", "contract_checker", "knowledge_reference"],
+      "disposition": "improve"
+    },
+    {
+      "sequence": 16,
+      "id": "architecture-native-rubric-extension",
+      "eventKind": "artifact_architecture_extended",
+      "observedDate": "2026-09-04",
+      "sanitizedChange": "Place common definition, profile, operation, lineage, validation, and lifecycle structure in the assessment Loop; retain the cafe definition and profile with the cafe Work Loop and the exact operation under runtime artifacts.",
+      "supersedes": ["evaluation-system-artifact-request", "global-rubric-management-scope"],
+      "affectedArtifactClasses": ["workflow", "loop", "agent_profile", "agent_architecture", "skill", "contract_checker", "knowledge_reference", "runtime_evidence"],
+      "disposition": "replace"
+    }
+  ],
+  "currentConstraintSnapshot": {
+    "districts": ["서울 중랑구", "서울 강동구"],
+    "sourcePolicy": "Naver Map place metadata and AI View interior images only",
+    "reviewsUsed": false,
+    "resultCount": 10,
+    "minimumInspectedImages": 80,
+    "timeBudgetMinutes": {
+      "minimum": 20,
+      "maximum": 30,
+      "qualityFloorPolicy": "time_reduces_breadth_not_mandatory_evidence"
+    },
+    "roleSeparation": [
+      "collector",
+      "image_classifier",
+      "venue_assessor",
+      "integrator",
+      "independent_validator"
+    ],
+    "reportFormat": "json_and_html"
+  },
+  "artifactResponsibilityProjection": [
+    {
+      "artifactClass": "workflow",
+      "owns": "ordering and typed handoff from the research Loop to the RSI improvement Loop",
+      "refs": ["artifacts/workflows/research/cafe-study-visual-evidence/workflow.json"],
+      "derivedFromEvents": [
+        "html-and-rubric-output",
+        "twenty-to-thirty-minute-budget",
+        "chronology-first-correction",
+        "rsi-artifact-improvement"
+      ]
+    },
+    {
+      "artifactClass": "loop",
+      "owns": "bounded functional lifecycle and separate report-only recursive improvement lifecycle",
+      "refs": [
+        "artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml",
+        "artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml"
+      ],
+      "derivedFromEvents": [
+        "initial-objective",
+        "naver-interior-images-only",
+        "resource-topology-optimization",
+        "rsi-artifact-improvement"
+      ]
+    },
+    {
+      "artifactClass": "agent_profile",
+      "owns": "stable collection classification assessment and integration responsibilities",
+      "refs": [
+        "artifacts/agents/research/agents/cafe-study-evidence-collector.yaml",
+        "artifacts/agents/research/agents/cafe-study-image-classifier.yaml",
+        "artifacts/agents/research/agents/cafe-study-environment-assessor.yaml",
+        "artifacts/agents/research/agents/cafe-study-evidence-integrator.yaml"
+      ],
+      "derivedFromEvents": ["separate-visual-responsibilities", "rsi-artifact-improvement"]
+    },
+    {
+      "artifactClass": "agent_architecture",
+      "owns": "role independence handoff single-writer aggregation validation and settlement topology",
+      "refs": [
+        "artifacts/agents/research/architectures/cafe-study-visual-evidence.pipeline.json",
+        "artifacts/agents/research/architectures/cafe-study-artifact-improvement.generator-validator.json"
+      ],
+      "derivedFromEvents": [
+        "separate-visual-responsibilities",
+        "resource-topology-optimization",
+        "rsi-artifact-improvement"
+      ]
+    },
+    {
+      "artifactClass": "gate",
+      "owns": "reusable evidence and improvement admission conditions with normalized outcomes",
+      "refs": [
+        "artifacts/gates/research-evidence/cafe-study-evidence-admission/gate.json",
+        "artifacts/gates/research-evidence/cafe-study-improvement-admission/gate.json"
+      ],
+      "derivedFromEvents": ["naver-interior-images-only", "rsi-artifact-improvement"]
+    },
+    {
+      "artifactClass": "skill",
+      "owns": "repeatable procedures supporting each Loop without owning task facts or authority",
+      "refs": [
+        "artifacts/agent-loop/work/cafe-study-visual-evidence/skill/evaluate-cafe-study-visual-evidence/SKILL.md",
+        "artifacts/agent-loop/improvement/cafe-study-artifact-improvement/skill/review-cafe-study-artifact-improvement/SKILL.md"
+      ],
+      "derivedFromEvents": ["artifact-responsibility-request", "rsi-artifact-improvement"]
+    },
+    {
+      "artifactClass": "contract_checker",
+      "owns": "closed record shapes and deterministic noncompensatory invariants",
+      "refs": [
+        "artifacts/agent-loop/work/cafe-study-visual-evidence/schemas/cafe-study-work-evolution.schema.json",
+        "artifacts/agent-loop/work/cafe-study-visual-evidence/scripts/check_cafe_study_visual_evidence.mjs",
+        "artifacts/agent-loop/improvement/cafe-study-artifact-improvement/scripts/check_cafe_study_rsi_observation.mjs"
+      ],
+      "derivedFromEvents": [
+        "html-and-rubric-output",
+        "rubric-provenance-question",
+        "chronology-first-correction",
+        "rsi-artifact-improvement"
+      ]
+    },
+    {
+      "artifactClass": "knowledge_reference",
+      "owns": "portable claims provenance applicability limitations and refresh rules for image-only study-cafe assessment",
+      "refs": ["artifacts/knowledge/domain/cafe-study-visual-evidence.md"],
+      "derivedFromEvents": ["rubric-provenance-question", "naver-interior-images-only"]
+    },
+    {
+      "artifactClass": "runtime_evidence",
+      "owns": "task-specific place image evaluation and HTML results without becoming reusable source authority",
+      "refs": [
+        ".collab/artifacts/cafe-study-report-naver-map-2026-09-04/naver-map-raw-image-manifest.json",
+        ".collab/artifacts/cafe-study-report-naver-map-2026-09-04/evaluation.json",
+        ".collab/artifacts/cafe-study-report-naver-map-2026-09-04/naver-map-cafe-study-report.html"
+      ],
+      "derivedFromEvents": [
+        "ten-results-and-more-images",
+        "naver-interior-images-only",
+        "resource-topology-optimization"
+      ]
+    },
+    {
+      "artifactClass": "rubric_management_contract",
+      "owns": "cross-domain definition profile operation lineage lifecycle provenance measurement and deterministic cross-record invariants without acquiring domain meaning",
+      "refs": [
+        "artifacts/agent-loop/assessment/rubric-management/loop.yaml",
+        "artifacts/agent-loop/assessment/rubric-management/governance.md",
+        "artifacts/agent-loop/assessment/rubric-management/policy/rubric-management.policy.json",
+        "artifacts/agent-loop/assessment/rubric-management/schemas/rubric-definition.schema.json",
+        "artifacts/agent-loop/assessment/rubric-management/schemas/rubric-profile.schema.json",
+        "artifacts/agent-loop/assessment/rubric-management/schemas/rubric-operation.schema.json",
+        "artifacts/agent-loop/assessment/rubric-management/schemas/rubric-lineage.schema.json",
+        "artifacts/knowledge/architecture/cross-domain-rubric-management.md"
+      ],
+      "derivedFromEvents": [
+        "evaluation-system-artifact-request",
+        "global-rubric-management-scope",
+        "architecture-native-rubric-extension"
+      ]
+    },
+    {
+      "artifactClass": "rubric_domain_assets",
+      "owns": "cafe-specific constructs evidence semantics context profile weights thresholds operation projection and rubric change lineage",
+      "refs": [
+        "artifacts/agent-loop/work/cafe-study-visual-evidence/rubrics/cafe-study-visual.definition.json",
+        "artifacts/agent-loop/work/cafe-study-visual-evidence/profiles/cafe-study-visual.profile.json",
+        "artifacts/agent-loop/work/cafe-study-visual-evidence/examples/cafe-study-rubric-lineage.example.json",
+        ".collab/artifacts/cafe-study-report-naver-map-2026-09-04/rubric-operation.json"
+      ],
+      "derivedFromEvents": [
+        "rubric-provenance-question",
+        "naver-interior-images-only",
+        "evaluation-system-artifact-request",
+        "architecture-native-rubric-extension"
+      ]
+    }
+  ],
+  "privacyBoundary": {
+    "sanitized": true,
+    "excluded": [
+      "raw prompt text",
+      "private reasoning",
+      "transcripts",
+      "credentials",
+      "cookies",
+      "browser handles",
+      "mutable assignments",
+      "copied image binaries"
+    ]
+  }
+}

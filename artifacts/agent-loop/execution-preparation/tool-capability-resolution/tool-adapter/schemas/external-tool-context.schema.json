@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "external-tool-context.schema.json",
+  "$id": "external-tool-context/v2",
   "title": "External tool context",
   "type": "object",
   "additionalProperties": false,
@@ -22,7 +22,7 @@
     "validation"
   ],
   "properties": {
-    "kind": { "const": "external-tool-context/v1" },
+    "kind": { "const": "external-tool-context/v2" },
     "contextId": { "$ref": "#/$defs/ref" },
     "revision": { "type": "integer", "minimum": 1 },
     "objectiveRef": { "$ref": "#/$defs/ref" },
@@ -80,8 +80,8 @@
       "additionalProperties": false,
       "required": ["contractRef", "checkerRef"],
       "properties": {
-        "contractRef": { "const": "schema:external-tool-context/v1" },
-        "checkerRef": { "const": "check_external_tool_context.py/v1" }
+        "contractRef": { "const": "schema:external-tool-context/v2" },
+        "checkerRef": { "const": "check_external_tool_context.py/v2" }
       }
     }
   },
@@ -99,7 +99,7 @@
       "properties": {
         "class": {
           "enum": [
-            "reusable_knowledge",
+            "plugin_profile",
             "official_owner",
             "version_matched_owner",
             "installed_observation",
@@ -115,8 +115,8 @@
       "required": [
         "toolId",
         "selectedSurface",
-        "selectedKnowledgeId",
-        "knowledgeRevision",
+        "selectedPluginId",
+        "profileRevision",
         "requiredCapabilities",
         "observedCapabilities",
         "missingCapabilities",
@@ -126,12 +126,12 @@
         "limitations"
       ],
       "properties": {
-        "toolId": { "enum": ["orca", "git", "github"] },
+        "toolId": { "enum": ["orca", "codex", "git", "github", "docker"] },
         "selectedSurface": {
           "enum": ["cli", "mcp", "connected_app", "provider_api", "local_binary"]
         },
-        "selectedKnowledgeId": { "$ref": "#/$defs/ref" },
-        "knowledgeRevision": { "$ref": "#/$defs/ref" },
+        "selectedPluginId": { "$ref": "#/$defs/ref" },
+        "profileRevision": { "$ref": "#/$defs/ref" },
         "requiredCapabilities": { "$ref": "#/$defs/refs" },
         "observedCapabilities": { "$ref": "#/$defs/refs" },
         "missingCapabilities": { "$ref": "#/$defs/refs" },
@@ -169,7 +169,7 @@
       "additionalProperties": false,
       "required": ["toolId", "kind", "ref", "portable"],
       "properties": {
-        "toolId": { "enum": ["orca", "git", "github"] },
+        "toolId": { "enum": ["orca", "codex", "git", "github", "docker"] },
         "kind": { "$ref": "#/$defs/ref" },
         "ref": { "$ref": "#/$defs/ref" },
         "portable": { "const": true }
@@ -191,7 +191,7 @@
       ],
       "properties": {
         "gapId": { "$ref": "#/$defs/ref" },
-        "toolId": { "enum": ["orca", "git", "github"] },
+        "toolId": { "enum": ["orca", "codex", "git", "github", "docker"] },
         "topic": { "$ref": "#/$defs/ref" },
         "classification": {
           "enum": [
@@ -224,7 +224,7 @@
       "required": ["unknownId", "toolId", "reason", "blocking", "ownerRef", "resumeCondition"],
       "properties": {
         "unknownId": { "$ref": "#/$defs/ref" },
-        "toolId": { "enum": ["orca", "git", "github"] },
+        "toolId": { "enum": ["orca", "codex", "git", "github", "docker"] },
         "reason": { "$ref": "#/$defs/ref" },
         "blocking": { "type": "boolean" },
         "ownerRef": { "$ref": "#/$defs/ref" },

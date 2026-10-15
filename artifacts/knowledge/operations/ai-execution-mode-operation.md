@@ -163,8 +163,7 @@ worktree, session, and external-effect state reconcile.
 - `knowledge:operation:knowledge-projection-contextualization`
 - `knowledge:operation:event-driven-orchestration`
 - `knowledge:operation:post-completion-reconciliation`
-- `knowledge:tool:codex-cli`
-- `knowledge:tool:orca-cli`
+- `tooling/workspace-agent-operations`
 
 ## Retrieval Cues
 

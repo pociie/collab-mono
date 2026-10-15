@@ -1,0 +1,118 @@
+{
+  "kind": "agent-architecture-profile/v1",
+  "schemaVersion": 1,
+  "id": "agent-architecture:research:cafe-study-visual-evidence-pipeline",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:research-agent-architectures",
+  "purpose": "Separate source collection, image admission, venue assessment, deterministic integration, and independent validation while allowing only immutable, disjoint visual-evidence partitions to fan out.",
+  "primaryPattern": "pipeline",
+  "nestedPatterns": ["bounded_fan_out_fan_in", "generator_validator"],
+  "roleBindings": [
+    {
+      "id": "evidence-collector",
+      "responsibilityClass": "collector",
+      "profileRef": "artifacts/agents/research/agents/cafe-study-evidence-collector.yaml",
+      "activation": "once per frozen source-policy and task revision",
+      "parentRoleId": null,
+      "validatorRoleId": "independent-validator",
+      "outputContract": "cafe-study-evidence-manifest/v1"
+    },
+    {
+      "id": "image-classifier",
+      "responsibilityClass": "classifier",
+      "profileRef": "artifacts/agents/research/agents/cafe-study-image-classifier.yaml",
+      "activation": "after manifest freeze over disjoint image partitions",
+      "parentRoleId": "evidence-collector",
+      "validatorRoleId": "independent-validator",
+      "outputContract": "cafe-study-image-admission-record/v1"
+    },
+    {
+      "id": "environment-assessor",
+      "responsibilityClass": "assessor",
+      "profileRef": "artifacts/agents/research/agents/cafe-study-environment-assessor.yaml",
+      "activation": "after image admission over eligible disjoint venue partitions",
+      "parentRoleId": "image-classifier",
+      "validatorRoleId": "independent-validator",
+      "outputContract": "cafe-study-venue-assessment-record/v1"
+    },
+    {
+      "id": "evidence-integrator",
+      "responsibilityClass": "integrator",
+      "profileRef": "artifacts/agents/research/agents/cafe-study-evidence-integrator.yaml",
+      "activation": "once after all required partitions are terminally classified",
+      "parentRoleId": null,
+      "validatorRoleId": "independent-validator",
+      "outputContract": "cafe-study-visual-evaluation/v1"
+    },
+    {
+      "id": "independent-validator",
+      "responsibilityClass": "validator",
+      "profileRef": "artifacts/agents/requirement-realization/agents/independent-validator.yaml",
+      "activation": "after the integrated candidate and criteria are frozen",
+      "parentRoleId": null,
+      "validatorRoleId": null,
+      "outputContract": "requirement-realization-validation-report/v1"
+    }
+  ],
+  "edges": [
+    {
+      "from": "evidence-collector",
+      "to": "image-classifier",
+      "handoffContract": "immutable manifest with source place and image identity"
+    },
+    {
+      "from": "image-classifier",
+      "to": "environment-assessor",
+      "handoffContract": "admitted and rejected image dispositions with attributable reasons"
+    },
+    {
+      "from": "environment-assessor",
+      "to": "evidence-integrator",
+      "handoffContract": "criterion assessments with supporting counterevidence unknowns and limitations"
+    },
+    {
+      "from": "evidence-integrator",
+      "to": "independent-validator",
+      "handoffContract": "frozen evaluation candidate criteria revision and deterministic trace"
+    }
+  ],
+  "aggregation": {
+    "ownerRoleId": "evidence-integrator",
+    "rule": "single-writer lossless fan-in followed by gate-first deterministic weighting and tie-break",
+    "dissentPolicy": "preserve conflicting image and assessor evidence without majority erasure",
+    "unresolvedPolicy": "hold affected criterion or emit an explicitly incomplete report-only result"
+  },
+  "independence": {
+    "authorRoleIds": [
+      "evidence-collector",
+      "image-classifier",
+      "environment-assessor",
+      "evidence-integrator"
+    ],
+    "validatorRoleIds": ["independent-validator"],
+    "acceptanceOwnerExternal": true
+  },
+  "settlement": {
+    "perRoleDispositionRequired": true,
+    "requiredStates": ["completed", "failed", "held", "settled"],
+    "incompletePolicy": "do not claim workflow convergence while a role partition or acquired resource is unsettled"
+  },
+  "selection": {
+    "requiredSignals": [
+      "image collection and semantic judgment require distinct outputs",
+      "frozen evidence partitions can be assessed independently",
+      "shared report output requires one deterministic integration owner"
+    ],
+    "disqualifiers": [
+      "mutable source traversal is shared among evaluators",
+      "parallelism does not shorten the critical path after context and fan-in cost",
+      "independent validation is unavailable but would be represented as completed"
+    ]
+  },
+  "nonAuthority": [
+    "the architecture does not dispatch workers or grant source access",
+    "a role completion does not imply evaluation acceptance",
+    "parallel count and activity count are not quality evidence"
+  ]
+}

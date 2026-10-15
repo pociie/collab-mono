@@ -10,11 +10,11 @@
     "rubricRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/vocabularies/engineering-rubric-definition.json",
     "rubricDigest": "sha256:f2194fe2b631339c7261dd4f1156f50cbe719fc6162169dff461db99a798d2cf",
     "profileRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/profiles/six-mode-follow-up.profile.json",
-    "profileDigest": "sha256:62f7aa81c59e436a9f4268554a6391a72be52d2c2a62658dcb99764cbd6fc08c",
+    "profileDigest": "sha256:412cdd54e9d4b5b21e92ce71c2750201db5f660ba43c346d8ed754b1bc555860",
     "assessmentRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/examples/engineering-rubric-assessment.example.json",
-    "assessmentDigest": "sha256:1b3cc48707aefaaab91baaff65e5b09f94104ef2b0a6d5ee5d06b12fcb967676",
+    "assessmentDigest": "sha256:3c2143967f48d8917b3033cc2926642591f6bcd065e0b03f24a2e6ddfe450638",
     "promptContractRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/examples/engineering-rubric-assessor-prompt-contract.example.json",
-    "promptContractDigest": "sha256:c452340acae32aaad3a98516ff1f33f855d6e0458864f732d3985de4defa45d2",
+    "promptContractDigest": "sha256:c8b7a94f8bc08708ccaa16067aa0f91529d541c44651b5912c1be1976c8abf76",
     "outcome": "eligible_for_separate_selection",
     "valid": true,
     "authorityEffect": "none"
@@ -77,6 +77,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:fc048228a4edb46d76e9dbff98be23ddce869175f020845716e495aec97a0bad"
+    "digest": "sha256:72009a89bc467c3a6f56c22f983625afb5317fe97fcae6313ffc8ba7fc697967"
   }
 }

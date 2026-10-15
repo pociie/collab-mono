@@ -1,5 +1,5 @@
 {
-  "kind": "external-tool-context/v1",
+  "kind": "external-tool-context/v2",
   "contextId": "tool-context:pilot:collab-mono-owner-axis-read",
   "revision": 1,
   "objectiveRef": "objective:verify-orca-git-github-owner-axis-read-only",
@@ -11,15 +11,15 @@
     {
       "toolId": "orca",
       "selectedSurface": "cli",
-      "selectedKnowledgeId": "knowledge:tool:orca-cli",
-      "knowledgeRevision": "observed:orca:1.4.180:2026-08-13",
+      "selectedPluginId": "tooling/workspace-agent-operations",
+      "profileRevision": "observed:orca:1.4.180:2026-08-13",
       "requiredCapabilities": ["runtime_observe", "worktree_observe"],
       "observedCapabilities": ["runtime_observe", "worktree_observe"],
       "missingCapabilities": [],
       "evidenceSources": [
         {
-          "class": "reusable_knowledge",
-          "ref": "knowledge:tool:orca-cli"
+          "class": "plugin_profile",
+          "ref": "artifacts/plugins/tooling/workspace-agent-operations/skills/operate-workspace-agent-tools/references/workspace-agent-capability-profile.md"
         },
         {
           "class": "version_matched_owner",
@@ -58,15 +58,15 @@
     {
       "toolId": "git",
       "selectedSurface": "local_binary",
-      "selectedKnowledgeId": "knowledge:tool:git",
-      "knowledgeRevision": "observed:git:2.39.3-apple-git-146:2026-08-13",
+      "selectedPluginId": "tooling/source-collaboration",
+      "profileRevision": "observed:git:2.39.3-apple-git-146:2026-08-13",
       "requiredCapabilities": ["repository_observe", "revision_resolve", "worktree_observe"],
       "observedCapabilities": ["repository_observe", "revision_resolve", "worktree_observe"],
       "missingCapabilities": [],
       "evidenceSources": [
         {
-          "class": "reusable_knowledge",
-          "ref": "knowledge:tool:git"
+          "class": "plugin_profile",
+          "ref": "artifacts/plugins/tooling/source-collaboration/skills/operate-source-collaboration-tools/references/source-collaboration-capability-profile.md"
         },
         {
           "class": "official_owner",
@@ -105,8 +105,8 @@
     {
       "toolId": "github",
       "selectedSurface": "connected_app",
-      "selectedKnowledgeId": "knowledge:tool:github",
-      "knowledgeRevision": "observed:github-app-and-cli-2.96.0:2026-08-13",
+      "selectedPluginId": "tooling/source-collaboration",
+      "profileRevision": "observed:github-app-and-cli-2.96.0:2026-08-13",
       "requiredCapabilities": [
         "authentication_observe",
         "default_branch_observe",
@@ -120,8 +120,8 @@
       "missingCapabilities": [],
       "evidenceSources": [
         {
-          "class": "reusable_knowledge",
-          "ref": "knowledge:tool:github"
+          "class": "plugin_profile",
+          "ref": "artifacts/plugins/tooling/source-collaboration/skills/operate-source-collaboration-tools/references/source-collaboration-capability-profile.mdhub"
         },
         {
           "class": "official_owner",
@@ -186,7 +186,7 @@
       "topic": "public-consumer-compare-and-start-transaction",
       "classification": "surface_undocumented",
       "searchedEvidenceRefs": [
-        "knowledge:tool:orca-cli",
+        "artifacts/plugins/tooling/workspace-agent-operations/skills/operate-workspace-agent-tools/references/workspace-agent-capability-profile.md",
         "owner-guide:orca-cli:installed-1.4.180",
         "observation:pilot:orca-runtime-and-worktree:2026-08-13"
       ],
@@ -201,7 +201,7 @@
       "topic": "connected-app-repository-read-normalized-detail",
       "classification": "surface_undocumented",
       "searchedEvidenceRefs": [
-        "knowledge:tool:github",
+        "artifacts/plugins/tooling/source-collaboration/skills/operate-source-collaboration-tools/references/source-collaboration-capability-profile.mdhub",
         "official:github-repository-api",
         "observation:pilot:github-connected-app-cli-and-remote-main:2026-08-13"
       ],
@@ -231,7 +231,7 @@
     "rawOutputRefs": []
   },
   "validation": {
-    "contractRef": "schema:external-tool-context/v1",
-    "checkerRef": "check_external_tool_context.py/v1"
+    "contractRef": "schema:external-tool-context/v2",
+    "checkerRef": "check_external_tool_context.py/v2"
   }
 }

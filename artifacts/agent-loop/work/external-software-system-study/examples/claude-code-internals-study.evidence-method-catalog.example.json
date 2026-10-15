@@ -1,0 +1,1275 @@
+{
+  "kind": "study-evidence-method-catalog/v1",
+  "schemaVersion": 1,
+  "catalogId": "catalog:claude-code-internals-study:evidence-method:1",
+  "objectiveRevisionRef": "objective:claude-code-internals-study:1",
+  "requirementRevisionRef": "requirement:claude-code-internals-study:5",
+  "sources": [
+    {
+      "sourceId": "source:reconstructed-tree",
+      "sourceKind": "reconstructed_source",
+      "locator": "https://github.com/stupidhumans/claude-code-source-code/tree/2ca5ddabfed5f220812ea11f029eda03b21bc4c1",
+      "revisionOrObservation": "git:2ca5ddabfed5f220812ea11f029eda03b21bc4c1",
+      "evidenceRole": "implementation_observation",
+      "independenceGroup": "source-family:reconstructed-claude-code-2.1.88",
+      "admittedUses": [
+        "use:exact-path-static-observation",
+        "use:call-chain-trace",
+        "use:domain-boundary-map"
+      ],
+      "limitations": [
+        "limit:unofficial-reconstruction",
+        "limit:missing-feature-gated-modules",
+        "limit:no-current-product-inference",
+        "limit:no-root-open-source-license"
+      ],
+      "freshness": "fixed until source SHA changes",
+      "relationRefs": [
+        "source:explainer-repository",
+        "source:video-async-generator",
+        "source:video-react-enter-flow"
+      ]
+    },
+    {
+      "sourceId": "source:explainer-repository",
+      "sourceKind": "explanation_repository",
+      "locator": "https://github.com/Windy3f3f3f3f/how-claude-code-works/tree/f4d6505ed9162a0ee6be089190f74c419ecacb19",
+      "revisionOrObservation": "git:f4d6505ed9162a0ee6be089190f74c419ecacb19",
+      "evidenceRole": "claim_generator",
+      "independenceGroup": "source-family:derived-explanation-reconstruction",
+      "admittedUses": [
+        "use:topic-discovery",
+        "use:diagram-hypothesis",
+        "use:analysis-method-review",
+        "use:claim-candidate-generation"
+      ],
+      "limitations": [
+        "limit:mixed-version-evidence",
+        "limit:claim-level-source-links-incomplete",
+        "limit:correlated-with-reconstructed-source"
+      ],
+      "freshness": "fixed until explainer SHA changes",
+      "relationRefs": ["source:reconstructed-tree"]
+    },
+    {
+      "sourceId": "source:video-async-generator",
+      "sourceKind": "video",
+      "locator": "https://www.youtube.com/watch?v=3ZnBDXQQN_E",
+      "revisionOrObservation": "youtube:3ZnBDXQQN_E:observed-2026-09-22:published-2026-05-09T17:00:07-07:00:2367s",
+      "evidenceRole": "method_example",
+      "independenceGroup": "source-family:boaz-reconstruction-explanation",
+      "admittedUses": [
+        "use:chapter-map",
+        "use:async-generator-teaching-sequence",
+        "use:vertical-trace-method-example"
+      ],
+      "limitations": [
+        "limit:full-caption-transcript-not-admitted",
+        "limit:spoken-claim-needs-timestamped-transcript",
+        "limit:companion-article-and-source-family-correlated"
+      ],
+      "freshness": "re-observe metadata and captions before execution",
+      "relationRefs": ["source:article-async-generator", "source:reconstructed-tree"]
+    },
+    {
+      "sourceId": "source:article-async-generator",
+      "sourceKind": "companion_article",
+      "locator": "https://productengineer.info/community/articles/ko/claude-code-async-generator",
+      "revisionOrObservation": "web:observed-2026-09-22:published-2026-05-11",
+      "evidenceRole": "claim_generator",
+      "independenceGroup": "source-family:boaz-reconstruction-explanation",
+      "admittedUses": [
+        "use:onquery-to-queryloop-map",
+        "use:async-generator-hypothesis",
+        "use:sse-to-ui-teaching-model"
+      ],
+      "limitations": [
+        "limit:pseudocode-not-source-proof",
+        "limit:cross-verification-claim-needs-source-manifests",
+        "limit:implementation-claim-needs-code-anchor"
+      ],
+      "freshness": "snapshot-specific; re-read on article change",
+      "relationRefs": ["source:video-async-generator", "source:reconstructed-tree"]
+    },
+    {
+      "sourceId": "source:video-react-enter-flow",
+      "sourceKind": "video",
+      "locator": "https://www.youtube.com/watch?v=W83jWFwEnTU",
+      "revisionOrObservation": "youtube:W83jWFwEnTU:observed-2026-09-22:published-2026-05-02T17:00:25-07:00:2709s",
+      "evidenceRole": "method_example",
+      "independenceGroup": "source-family:boaz-reconstruction-explanation",
+      "admittedUses": [
+        "use:chapter-map",
+        "use:react-ink-teaching-sequence",
+        "use:user-enter-vertical-trace-example"
+      ],
+      "limitations": [
+        "limit:full-caption-transcript-not-admitted",
+        "limit:spoken-claim-needs-timestamped-transcript",
+        "limit:companion-article-and-source-family-correlated"
+      ],
+      "freshness": "re-observe metadata and captions before execution",
+      "relationRefs": ["source:article-react-app", "source:reconstructed-tree"]
+    },
+    {
+      "sourceId": "source:article-react-app",
+      "sourceKind": "companion_article",
+      "locator": "https://productengineer.info/community/articles/ko/claude-code-react-app",
+      "revisionOrObservation": "web:observed-2026-09-22",
+      "evidenceRole": "claim_generator",
+      "independenceGroup": "source-family:boaz-reconstruction-explanation",
+      "admittedUses": [
+        "use:react-ink-architecture-hypothesis",
+        "use:prompt-submit-trace",
+        "use:terminal-rendering-teaching-model"
+      ],
+      "limitations": [
+        "limit:pseudocode-and-diagrams-need-code-anchors",
+        "limit:version-applicability-needs-review",
+        "limit:source-family-correlation"
+      ],
+      "freshness": "snapshot-specific; re-read on article change",
+      "relationRefs": ["source:video-react-enter-flow", "source:reconstructed-tree"]
+    },
+    {
+      "sourceId": "source:anthropic-tool-loop",
+      "sourceKind": "official_reference",
+      "locator": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
+      "revisionOrObservation": "web:observed-2026-09-22",
+      "evidenceRole": "current_public_contract",
+      "independenceGroup": "source-family:anthropic-official",
+      "admittedUses": [
+        "use:tool-use-contract",
+        "use:stop-reason-loop-comparison",
+        "use:client-server-execution-boundary"
+      ],
+      "limitations": [
+        "limit:public-contract-not-private-implementation",
+        "limit:current-docs-may-postdate-snapshot"
+      ],
+      "freshness": "re-read before current-product comparison",
+      "relationRefs": ["source:anthropic-streaming"]
+    },
+    {
+      "sourceId": "source:anthropic-streaming",
+      "sourceKind": "official_reference",
+      "locator": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+      "revisionOrObservation": "web:observed-2026-09-22",
+      "evidenceRole": "current_public_contract",
+      "independenceGroup": "source-family:anthropic-official",
+      "admittedUses": ["use:sse-event-contract", "use:streaming-api-comparison"],
+      "limitations": [
+        "limit:public-contract-not-claude-code-call-graph",
+        "limit:current-docs-may-postdate-snapshot"
+      ],
+      "freshness": "re-read before current-product comparison",
+      "relationRefs": ["source:anthropic-tool-loop"]
+    },
+    {
+      "sourceId": "source:mdn-async-generator",
+      "sourceKind": "language_reference",
+      "locator": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function*",
+      "revisionOrObservation": "web:observed-2026-09-22",
+      "evidenceRole": "prerequisite",
+      "independenceGroup": "source-family:javascript-language-reference",
+      "admittedUses": ["use:async-generator-semantics", "use:yield-await-model"],
+      "limitations": ["limit:language-semantics-not-project-design-intent"],
+      "freshness": "stable reference; review on material language update",
+      "relationRefs": ["source:mdn-for-await"]
+    },
+    {
+      "sourceId": "source:mdn-for-await",
+      "sourceKind": "language_reference",
+      "locator": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for-await...of",
+      "revisionOrObservation": "web:observed-2026-09-22",
+      "evidenceRole": "prerequisite",
+      "independenceGroup": "source-family:javascript-language-reference",
+      "admittedUses": ["use:async-iterator-consumer-semantics", "use:early-exit-cleanup-semantics"],
+      "limitations": ["limit:language-semantics-not-source-control-flow-proof"],
+      "freshness": "stable reference; review on material language update",
+      "relationRefs": ["source:mdn-async-generator"]
+    },
+    {
+      "sourceId": "source:react-render-commit",
+      "sourceKind": "framework_reference",
+      "locator": "https://react.dev/learn/render-and-commit",
+      "revisionOrObservation": "web:observed-2026-09-22",
+      "evidenceRole": "prerequisite",
+      "independenceGroup": "source-family:react-official",
+      "admittedUses": ["use:state-render-commit-semantics", "use:ui-update-explanation"],
+      "limitations": [
+        "limit:dom-examples-require-ink-adaptation",
+        "limit:framework-contract-not-project-wiring-proof"
+      ],
+      "freshness": "re-read on React major-version change",
+      "relationRefs": ["source:ink-readme"]
+    },
+    {
+      "sourceId": "source:ink-readme",
+      "sourceKind": "framework_reference",
+      "locator": "https://github.com/vadimdemedes/ink",
+      "revisionOrObservation": "web:observed-2026-09-22",
+      "evidenceRole": "prerequisite",
+      "independenceGroup": "source-family:ink-official",
+      "admittedUses": [
+        "use:react-cli-renderer-contract",
+        "use:terminal-lifecycle-model",
+        "use:ansi-output-boundary"
+      ],
+      "limitations": [
+        "limit:current-ink-docs-may-differ-from-snapshot-version",
+        "limit:library-contract-not-project-wiring-proof"
+      ],
+      "freshness": "bind the installed Ink version during execution",
+      "relationRefs": ["source:react-render-commit"]
+    },
+    {
+      "sourceId": "source:typescript-handbook",
+      "sourceKind": "language_reference",
+      "locator": "https://www.typescriptlang.org/docs/handbook/intro.html",
+      "revisionOrObservation": "web:observed-2026-09-22",
+      "evidenceRole": "prerequisite",
+      "independenceGroup": "source-family:typescript-official",
+      "admittedUses": ["use:typescript-module-type-reading", "use:typescript-learning-path"],
+      "limitations": ["limit:language-guide-not-project-runtime-proof"],
+      "freshness": "re-read on material TypeScript-version change",
+      "relationRefs": ["source:node-event-loop"]
+    },
+    {
+      "sourceId": "source:node-event-loop",
+      "sourceKind": "runtime_reference",
+      "locator": "https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick",
+      "revisionOrObservation": "web:observed-2026-09-22",
+      "evidenceRole": "prerequisite",
+      "independenceGroup": "source-family:node-official",
+      "admittedUses": ["use:event-loop-phase-model", "use:async-runtime-prerequisite"],
+      "limitations": ["limit:node-contract-not-bun-or-project-scheduling-proof"],
+      "freshness": "bind the execution runtime version before runtime claims",
+      "relationRefs": ["source:typescript-handbook"]
+    },
+    {
+      "sourceId": "source:tc39-source-map",
+      "sourceKind": "build_reference",
+      "locator": "https://tc39.es/ecma426/",
+      "revisionOrObservation": "web:observed-2026-09-22",
+      "evidenceRole": "prerequisite",
+      "independenceGroup": "source-family:ecma426-standard",
+      "admittedUses": ["use:source-map-format", "use:reconstruction-provenance-model"],
+      "limitations": ["limit:format-standard-not-artifact-chain-of-custody"],
+      "freshness": "bind the cited specification revision during reconstruction review",
+      "relationRefs": ["source:bun-bundler"]
+    },
+    {
+      "sourceId": "source:bun-bundler",
+      "sourceKind": "build_reference",
+      "locator": "https://bun.sh/docs/bundler",
+      "revisionOrObservation": "web:observed-2026-09-22",
+      "evidenceRole": "prerequisite",
+      "independenceGroup": "source-family:bun-official",
+      "admittedUses": [
+        "use:bundling-and-source-map-prerequisite",
+        "use:tree-shaking-and-build-model"
+      ],
+      "limitations": ["limit:current-bundler-docs-not-snapshot-build-proof"],
+      "freshness": "bind the reconstructed artifact's build-tool version when known",
+      "relationRefs": ["source:tc39-source-map"]
+    },
+    {
+      "sourceId": "source:yoga-layout",
+      "sourceKind": "framework_reference",
+      "locator": "https://www.yogalayout.dev/docs/about-yoga",
+      "revisionOrObservation": "web:observed-2026-09-22",
+      "evidenceRole": "prerequisite",
+      "independenceGroup": "source-family:yoga-official",
+      "admittedUses": ["use:flex-layout-prerequisite", "use:terminal-layout-role-separation"],
+      "limitations": ["limit:layout-contract-not-terminal-renderer-proof"],
+      "freshness": "bind the snapshot's Yoga integration version during implementation analysis",
+      "relationRefs": ["source:ink-readme"]
+    },
+    {
+      "sourceId": "source:google-technical-writing",
+      "sourceKind": "official_reference",
+      "locator": "https://developers.google.com/tech-writing/one/documents",
+      "revisionOrObservation": "web:observed-2026-09-22",
+      "evidenceRole": "prerequisite",
+      "independenceGroup": "source-family:google-technical-writing",
+      "admittedUses": [
+        "use:audience-purpose-scope-contract",
+        "use:document-outline-and-navigation"
+      ],
+      "limitations": ["limit:writing-guidance-not-project-factual-evidence"],
+      "freshness": "re-read when the report-writing contract materially changes",
+      "relationRefs": ["source:w3c-wcag22-pdf-techniques"]
+    },
+    {
+      "sourceId": "source:w3c-wcag22-pdf-techniques",
+      "sourceKind": "official_reference",
+      "locator": "https://www.w3.org/WAI/WCAG22/Techniques/pdf/",
+      "revisionOrObservation": "web:observed-2026-09-22",
+      "evidenceRole": "prerequisite",
+      "independenceGroup": "source-family:w3c-wai",
+      "admittedUses": [
+        "use:pdf-accessibility-test-design",
+        "use:semantic-html-and-text-alternative-requirements"
+      ],
+      "limitations": ["limit:technique-use-does-not-prove-wcag-conformance"],
+      "freshness": "bind the cited WCAG technique set for each report release",
+      "relationRefs": ["source:pdf-association-accessibility"]
+    },
+    {
+      "sourceId": "source:w3c-css-paged-media",
+      "sourceKind": "official_reference",
+      "locator": "https://www.w3.org/TR/css-page-3/",
+      "revisionOrObservation": "web:observed-2026-09-22",
+      "evidenceRole": "prerequisite",
+      "independenceGroup": "source-family:w3c-css",
+      "admittedUses": ["use:paged-media-layout-contract", "use:page-size-margin-and-break-design"],
+      "limitations": ["limit:specification-not-renderer-conformance-proof"],
+      "freshness": "bind the cited specification state and renderer version",
+      "relationRefs": ["source:playwright-page-pdf"]
+    },
+    {
+      "sourceId": "source:playwright-page-pdf",
+      "sourceKind": "framework_reference",
+      "locator": "https://playwright.dev/docs/api/class-page#page-pdf",
+      "revisionOrObservation": "web:observed-2026-09-22",
+      "evidenceRole": "prerequisite",
+      "independenceGroup": "source-family:playwright-official",
+      "admittedUses": [
+        "use:html-to-pdf-render-binding",
+        "use:tagged-pdf-and-outline-option-binding"
+      ],
+      "limitations": ["limit:api-option-does-not-prove-output-accessibility"],
+      "freshness": "bind the installed Playwright and Chromium versions for every render receipt",
+      "relationRefs": ["source:w3c-css-paged-media"]
+    },
+    {
+      "sourceId": "source:pdf-association-accessibility",
+      "sourceKind": "official_reference",
+      "locator": "https://pdfa.org/resource/pdf-accessibility-overview/",
+      "revisionOrObservation": "web:observed-2026-09-22",
+      "evidenceRole": "prerequisite",
+      "independenceGroup": "source-family:pdf-association",
+      "admittedUses": ["use:pdf-accessibility-risk-model", "use:pdf-ua-qualification-boundary"],
+      "limitations": ["limit:overview-not-a-pdf-ua-validation-receipt"],
+      "freshness": "bind the selected PDF/UA target and validation profile",
+      "relationRefs": ["source:w3c-wcag22-pdf-techniques", "source:verapdf-validation"]
+    },
+    {
+      "sourceId": "source:verapdf-validation",
+      "sourceKind": "official_reference",
+      "locator": "https://docs.verapdf.org/validation/",
+      "revisionOrObservation": "web:observed-2026-09-22",
+      "evidenceRole": "prerequisite",
+      "independenceGroup": "source-family:verapdf-official",
+      "admittedUses": [
+        "use:pdfa-validator-selection",
+        "use:machine-readable-validation-receipt-design"
+      ],
+      "limitations": [
+        "limit:validator-pass-does-not-prove-content-correctness-or-reader-usability"
+      ],
+      "freshness": "bind validator version, profile, and policy before an archival claim",
+      "relationRefs": ["source:pdf-association-accessibility"]
+    }
+  ],
+  "methods": [
+    {
+      "methodId": "method:provenance-and-version-lock",
+      "name": "Provenance and version lock",
+      "evidenceInputKinds": [
+        "source-kind:repository",
+        "source-kind:documentation",
+        "source-kind:media"
+      ],
+      "steps": [
+        "step:resolve-exact-identity",
+        "step:record-revision-version-date",
+        "step:classify-authority-and-rights",
+        "step:bind-freshness-and-invalidations"
+      ],
+      "outputKinds": [
+        "output:source-manifest",
+        "output:version-lane-map",
+        "output:rights-and-use-boundary"
+      ],
+      "failureModes": [
+        "failure:branch-only-anchor",
+        "failure:official-origin-inference",
+        "failure:version-collapse",
+        "failure:public-means-open-source"
+      ],
+      "validationRefs": [
+        "validation:source-identity",
+        "validation:freshness",
+        "validation:rights-boundary"
+      ]
+    },
+    {
+      "methodId": "method:user-event-vertical-trace",
+      "name": "User event to terminal effect vertical trace",
+      "evidenceInputKinds": [
+        "source-kind:code",
+        "source-kind:diagram-hypothesis",
+        "source-kind:framework-contract"
+      ],
+      "steps": [
+        "step:choose-observable-entry-event",
+        "step:trace-symbol-and-data-edges",
+        "step:record-async-boundaries",
+        "step:trace-state-to-render-effect",
+        "step:retain-missing-edge"
+      ],
+      "outputKinds": [
+        "output:call-chain",
+        "output:sequence-diagram",
+        "output:data-shape-transition-table"
+      ],
+      "failureModes": [
+        "failure:filename-proximity-as-call-edge",
+        "failure:pseudocode-as-implementation",
+        "failure:ui-state-as-completion"
+      ],
+      "validationRefs": [
+        "validation:exact-code-anchor",
+        "validation:edge-by-edge-support",
+        "validation:negative-path"
+      ]
+    },
+    {
+      "methodId": "method:async-control-flow-reconstruction",
+      "name": "Async generator and agent-loop control-flow reconstruction",
+      "evidenceInputKinds": [
+        "source-kind:code",
+        "source-kind:language-contract",
+        "source-kind:api-contract"
+      ],
+      "steps": [
+        "step:identify-producer-consumer",
+        "step:mark-await-yield-cancel-boundaries",
+        "step:model-turn-and-stop-reasons",
+        "step:trace-tool-result-reinjection",
+        "step:test-alternative-explanations"
+      ],
+      "outputKinds": [
+        "output:state-machine",
+        "output:turn-timeline",
+        "output:cancellation-and-recovery-map"
+      ],
+      "failureModes": [
+        "failure:while-loop-equals-agent",
+        "failure:generator-design-intent-inference",
+        "failure:stream-event-type-drift"
+      ],
+      "validationRefs": [
+        "validation:language-semantics",
+        "validation:source-control-flow",
+        "validation:official-api-comparison"
+      ]
+    },
+    {
+      "methodId": "method:claim-atomization-and-triangulation",
+      "name": "Claim atomization and source-family triangulation",
+      "evidenceInputKinds": [
+        "source-kind:implementation",
+        "source-kind:explanation",
+        "source-kind:official-contract",
+        "source-kind:observation"
+      ],
+      "steps": [
+        "step:split-claim-by-version-and-mechanism",
+        "step:label-observation-inference-and-intent",
+        "step:group-correlated-sources",
+        "step:seek-counterevidence",
+        "step:assign-status-and-confidence"
+      ],
+      "outputKinds": ["output:claim-ledger", "output:conflict-register", "output:unknown-register"],
+      "failureModes": [
+        "failure:document-count-as-independence",
+        "failure:agreement-as-truth",
+        "failure:absence-as-nonexistence",
+        "failure:video-authority-inflation",
+        "failure:internal-count-or-model-conflict-hidden"
+      ],
+      "validationRefs": [
+        "validation:source-family-independence",
+        "validation:counterevidence",
+        "validation:atomic-claim"
+      ]
+    },
+    {
+      "methodId": "method:domain-model-and-invariant-analysis",
+      "name": "Domain model, invariant, and failure-mode analysis",
+      "evidenceInputKinds": [
+        "source-kind:code-map",
+        "source-kind:call-chain",
+        "source-kind:claim-ledger"
+      ],
+      "steps": [
+        "step:name-owned-state-and-boundaries",
+        "step:identify-invariants",
+        "step:enumerate-failure-and-recovery-paths",
+        "step:compare-design-alternatives",
+        "step:link-cross-domain-effects"
+      ],
+      "outputKinds": [
+        "output:domain-dossier",
+        "output:invariant-table",
+        "output:failure-recovery-matrix",
+        "output:cross-domain-model"
+      ],
+      "failureModes": [
+        "failure:directory-name-as-domain",
+        "failure:happy-path-only",
+        "failure:implementation-detail-as-contract"
+      ],
+      "validationRefs": [
+        "validation:domain-owner-review",
+        "validation:cross-domain-coherence",
+        "validation:adversarial-case"
+      ]
+    },
+    {
+      "methodId": "method:progressive-explain-back",
+      "name": "Progressive explain-back from concept to limitations",
+      "evidenceInputKinds": [
+        "source-kind:validated-domain-dossier",
+        "source-kind:learner-prerequisite-profile"
+      ],
+      "steps": [
+        "step:state-mental-model",
+        "step:walk-one-concrete-trace",
+        "step:bind-exact-code-anchors",
+        "step:explain-why-and-alternatives",
+        "step:show-failure-recovery-and-unknowns",
+        "step:check-learner-explain-back"
+      ],
+      "outputKinds": [
+        "output:layered-explanation",
+        "output:annotated-diagram",
+        "output:guided-code-walkthrough",
+        "output:assessment"
+      ],
+      "failureModes": [
+        "failure:terminology-without-mechanism",
+        "failure:diagram-without-source-map",
+        "failure:detail-without-learning-sequence",
+        "failure:uncertainty-hidden"
+      ],
+      "validationRefs": [
+        "validation:learner-explain-back",
+        "validation:traceability",
+        "validation:accessibility-fallback"
+      ]
+    },
+    {
+      "methodId": "method:technical-report-information-architecture-and-pdf-validation",
+      "name": "Evidence-led technical report authorship, rendering, and reader validation",
+      "evidenceInputKinds": [
+        "source-kind:validated-study-synthesis",
+        "source-kind:frozen-claim-ledger",
+        "source-kind:report-production-profile"
+      ],
+      "steps": [
+        "step:bind-reader-purpose-and-claim-ceiling",
+        "step:design-question-led-information-architecture",
+        "step:compose-evidence-linked-prose-tables-code-and-diagrams",
+        "step:freeze-manuscript-and-render-reproducibly",
+        "step:validate-source-semantics-and-actual-pdf",
+        "step:run-independent-frozen-bundle-review"
+      ],
+      "outputKinds": [
+        "output:study-report-manuscript",
+        "output:accessible-html-report",
+        "output:study-report-pdf",
+        "output:pdf-render-receipt",
+        "output:report-validation-report"
+      ],
+      "failureModes": [
+        "failure:summary-without-causal-depth",
+        "failure:citation-detached-from-claim",
+        "failure:source-html-check-substituted-for-pdf-check",
+        "failure:file-existence-treated-as-completion",
+        "failure:writer-self-certification"
+      ],
+      "validationRefs": [
+        "validation:claim-to-evidence-traceability",
+        "validation:actual-pdf-text-links-fonts-and-metadata",
+        "validation:reader-task-walkthrough",
+        "validation:independent-frozen-report-bundle"
+      ]
+    }
+  ],
+  "prerequisites": [
+    {
+      "prerequisiteId": "prerequisite:typescript-node-runtime",
+      "level": "foundation",
+      "learningOutcomes": [
+        "outcome:read-typescript-modules-and-types",
+        "outcome:explain-node-event-loop-stream-and-process-lifecycle"
+      ],
+      "sourceRefs": [
+        "source:typescript-handbook",
+        "source:node-event-loop",
+        "source:reconstructed-tree"
+      ],
+      "requiredForDomainRefs": [
+        "domain:bootstrap-composition",
+        "domain:agent-loop-streaming",
+        "domain:terminal-ui"
+      ],
+      "assessmentRefs": [
+        "assessment:trace-import-to-runtime-owner",
+        "assessment:classify-sync-async-boundaries"
+      ]
+    },
+    {
+      "prerequisiteId": "prerequisite:javascript-async-iteration",
+      "level": "working",
+      "learningOutcomes": [
+        "outcome:explain-iterator-and-async-iterator-protocols",
+        "outcome:trace-await-yield-for-await-and-early-exit-cleanup"
+      ],
+      "sourceRefs": ["source:mdn-async-generator", "source:mdn-for-await"],
+      "requiredForDomainRefs": ["domain:agent-loop-streaming", "domain:tool-dispatch"],
+      "assessmentRefs": [
+        "assessment:annotate-query-loop-turn",
+        "assessment:compare-callback-promise-and-async-generator"
+      ]
+    },
+    {
+      "prerequisiteId": "prerequisite:react-ink-terminal-rendering",
+      "level": "working",
+      "learningOutcomes": [
+        "outcome:explain-state-render-commit",
+        "outcome:explain-ink-layout-ansi-and-terminal-lifecycle"
+      ],
+      "sourceRefs": ["source:react-render-commit", "source:ink-readme", "source:yoga-layout"],
+      "requiredForDomainRefs": ["domain:terminal-ui"],
+      "assessmentRefs": [
+        "assessment:trace-enter-to-render",
+        "assessment:separate-react-ink-terminal-responsibilities"
+      ]
+    },
+    {
+      "prerequisiteId": "prerequisite:claude-api-streaming-tool-use",
+      "level": "working",
+      "learningOutcomes": [
+        "outcome:explain-sse-message-events",
+        "outcome:explain-tool-use-tool-result-stop-reason-loop",
+        "outcome:separate-client-and-server-tool-execution"
+      ],
+      "sourceRefs": ["source:anthropic-streaming", "source:anthropic-tool-loop"],
+      "requiredForDomainRefs": [
+        "domain:agent-loop-streaming",
+        "domain:tool-dispatch",
+        "domain:permission-security"
+      ],
+      "assessmentRefs": [
+        "assessment:reconstruct-tool-round-trip",
+        "assessment:classify-stop-reasons"
+      ]
+    },
+    {
+      "prerequisiteId": "prerequisite:reverse-engineering-evidence",
+      "level": "advanced",
+      "learningOutcomes": [
+        "outcome:distinguish-observation-inference-and-intent",
+        "outcome:use-exact-code-anchors-and-negative-evidence",
+        "outcome:preserve-version-and-source-family-limits"
+      ],
+      "sourceRefs": [
+        "source:reconstructed-tree",
+        "source:explainer-repository",
+        "source:tc39-source-map",
+        "source:bun-bundler"
+      ],
+      "requiredForDomainRefs": ["domain:provenance-build", "domain:all-cross-domain-synthesis"],
+      "assessmentRefs": [
+        "assessment:atomize-and-grade-claims",
+        "assessment:find-counterevidence",
+        "assessment:state-non-inference-boundaries"
+      ]
+    },
+    {
+      "prerequisiteId": "prerequisite:agent-systems-context-security",
+      "level": "advanced",
+      "learningOutcomes": [
+        "outcome:model-agent-state-tools-context-and-recovery",
+        "outcome:separate-permission-policy-from-tool-capability",
+        "outcome:reason-about-context-budget-and-compaction"
+      ],
+      "sourceRefs": ["source:anthropic-tool-loop", "source:reconstructed-tree"],
+      "requiredForDomainRefs": [
+        "domain:context-memory-recovery",
+        "domain:permission-security",
+        "domain:task-agent-orchestration"
+      ],
+      "assessmentRefs": [
+        "assessment:model-agent-boundaries",
+        "assessment:threat-and-recovery-walkthrough"
+      ]
+    },
+    {
+      "prerequisiteId": "prerequisite:technical-report-and-pdf-literacy",
+      "level": "working",
+      "learningOutcomes": [
+        "outcome:design-a-reader-and-purpose-specific-technical-report",
+        "outcome:separate-source-semantics-rendering-and-actual-pdf-validation",
+        "outcome:state-accessibility-and-archival-claims-only-at-their-evidence-ceiling"
+      ],
+      "sourceRefs": [
+        "source:google-technical-writing",
+        "source:w3c-wcag22-pdf-techniques",
+        "source:w3c-css-paged-media",
+        "source:playwright-page-pdf",
+        "source:pdf-association-accessibility",
+        "source:verapdf-validation"
+      ],
+      "requiredForDomainRefs": ["domain:technical-report-and-pdf-publication"],
+      "assessmentRefs": [
+        "assessment:map-reader-task-to-report-section",
+        "assessment:distinguish-render-receipt-from-accessibility-conformance"
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "domainId": "domain:provenance-build",
+      "concern": "Reconstruction provenance, package/version identity, build boundaries, missing modules, feature gates, and rights",
+      "prerequisiteRefs": [
+        "prerequisite:reverse-engineering-evidence",
+        "prerequisite:typescript-node-runtime"
+      ],
+      "primarySourceRefs": ["source:reconstructed-tree", "source:explainer-repository"],
+      "methodRefs": [
+        "method:provenance-and-version-lock",
+        "method:claim-atomization-and-triangulation"
+      ],
+      "deepQuestions": [
+        "Which observed files belong to the claimed snapshot and which modules are absent or reconstructed?",
+        "What can build success prove and what product-parity claims remain prohibited?",
+        "How do source rights constrain quotation, redistribution, and publication?"
+      ],
+      "requiredOutputs": [
+        "output:source-manifest",
+        "output:missing-module-map",
+        "output:rights-and-use-boundary"
+      ],
+      "validationRefs": [
+        "validation:source-identity",
+        "validation:negative-evidence",
+        "validation:rights-boundary"
+      ]
+    },
+    {
+      "domainId": "domain:bootstrap-composition",
+      "concern": "CLI entrypoints, configuration loading, dependency composition, interactive/headless selection, and root lifecycle",
+      "prerequisiteRefs": [
+        "prerequisite:typescript-node-runtime",
+        "prerequisite:reverse-engineering-evidence"
+      ],
+      "primarySourceRefs": ["source:reconstructed-tree", "source:explainer-repository"],
+      "methodRefs": [
+        "method:user-event-vertical-trace",
+        "method:domain-model-and-invariant-analysis"
+      ],
+      "deepQuestions": [
+        "Which entrypoint constructs the interactive runtime and how are configuration and services injected?",
+        "Where do interactive, print, resume, and headless paths diverge and reconverge?",
+        "Which teardown and cancellation owners prevent leaked resources?"
+      ],
+      "requiredOutputs": [
+        "output:bootstrap-call-graph",
+        "output:composition-boundary-map",
+        "output:lifecycle-state-model"
+      ],
+      "validationRefs": [
+        "validation:exact-code-anchor",
+        "validation:alternate-entrypath",
+        "validation:teardown-path"
+      ]
+    },
+    {
+      "domainId": "domain:terminal-ui",
+      "concern": "Prompt input, React state, Ink reconciliation, layout, ANSI rendering, streaming updates, and terminal behavior",
+      "prerequisiteRefs": [
+        "prerequisite:typescript-node-runtime",
+        "prerequisite:react-ink-terminal-rendering"
+      ],
+      "primarySourceRefs": [
+        "source:video-react-enter-flow",
+        "source:article-react-app",
+        "source:react-render-commit",
+        "source:ink-readme",
+        "source:reconstructed-tree"
+      ],
+      "methodRefs": [
+        "method:user-event-vertical-trace",
+        "method:claim-atomization-and-triangulation",
+        "method:progressive-explain-back"
+      ],
+      "deepQuestions": [
+        "What exact path connects Enter in PromptInput to query execution and subsequent UI state updates?",
+        "Which work belongs to React, Ink, Yoga, ANSI output, and Node terminal streams respectively?",
+        "How do streaming cadence, static output, resize, cancellation, and non-interactive mode alter rendering?"
+      ],
+      "requiredOutputs": [
+        "output:enter-to-render-sequence",
+        "output:ui-state-ownership-table",
+        "output:terminal-failure-mode-map"
+      ],
+      "validationRefs": [
+        "validation:code-to-diagram-trace",
+        "validation:framework-version-binding",
+        "validation:non-interactive-case"
+      ]
+    },
+    {
+      "domainId": "domain:agent-loop-streaming",
+      "concern": "Query loop turns, async iteration, SSE accumulation, stop reasons, cancellation, steering, and response completion",
+      "prerequisiteRefs": [
+        "prerequisite:javascript-async-iteration",
+        "prerequisite:claude-api-streaming-tool-use",
+        "prerequisite:agent-systems-context-security"
+      ],
+      "primarySourceRefs": [
+        "source:video-async-generator",
+        "source:article-async-generator",
+        "source:anthropic-streaming",
+        "source:anthropic-tool-loop",
+        "source:reconstructed-tree"
+      ],
+      "methodRefs": [
+        "method:async-control-flow-reconstruction",
+        "method:claim-atomization-and-triangulation",
+        "method:progressive-explain-back"
+      ],
+      "deepQuestions": [
+        "What constitutes one user answer, model turn, and loop iteration, and where do their boundaries differ?",
+        "How do SSE deltas become accumulated assistant state and streamed UI effects?",
+        "Which stop, abort, error, compaction, and continuation paths end or resume the loop?",
+        "Is async-generator use necessary, contingent, or simply one viable design at this snapshot?"
+      ],
+      "requiredOutputs": [
+        "output:query-loop-state-machine",
+        "output:stream-event-transition-table",
+        "output:cancellation-and-recovery-map",
+        "output:design-alternative-analysis"
+      ],
+      "validationRefs": [
+        "validation:source-control-flow",
+        "validation:language-semantics",
+        "validation:official-api-comparison",
+        "validation:counterexample"
+      ]
+    },
+    {
+      "domainId": "domain:tool-dispatch",
+      "concern": "Tool discovery, schemas, selection, dispatch, concurrency, result normalization, edit effects, and reinjection",
+      "prerequisiteRefs": [
+        "prerequisite:javascript-async-iteration",
+        "prerequisite:claude-api-streaming-tool-use",
+        "prerequisite:agent-systems-context-security"
+      ],
+      "primarySourceRefs": [
+        "source:reconstructed-tree",
+        "source:anthropic-tool-loop",
+        "source:explainer-repository"
+      ],
+      "methodRefs": [
+        "method:user-event-vertical-trace",
+        "method:async-control-flow-reconstruction",
+        "method:domain-model-and-invariant-analysis"
+      ],
+      "deepQuestions": [
+        "How are visible tool schemas assembled and filtered for one request?",
+        "Where are tool inputs validated, permissions checked, effects executed, and results mapped back to tool_use ids?",
+        "Which tools may run concurrently and how are partial or failed effects reconciled?"
+      ],
+      "requiredOutputs": [
+        "output:tool-lifecycle-sequence",
+        "output:tool-registry-map",
+        "output:effect-and-result-contract"
+      ],
+      "validationRefs": [
+        "validation:tool-use-id-join",
+        "validation:effect-readback",
+        "validation:partial-failure-case"
+      ]
+    },
+    {
+      "domainId": "domain:permission-security",
+      "concern": "Permission modes, rule precedence, trust, hooks, sandboxing, shell risk, approval, and denial behavior",
+      "prerequisiteRefs": [
+        "prerequisite:claude-api-streaming-tool-use",
+        "prerequisite:agent-systems-context-security",
+        "prerequisite:reverse-engineering-evidence"
+      ],
+      "primarySourceRefs": ["source:reconstructed-tree", "source:explainer-repository"],
+      "methodRefs": [
+        "method:domain-model-and-invariant-analysis",
+        "method:claim-atomization-and-triangulation"
+      ],
+      "deepQuestions": [
+        "Which policy layers decide allow, deny, ask, or sandbox, and what is their exact precedence?",
+        "How are compound shell commands and indirect effects classified?",
+        "What evidence distinguishes capability, user approval, execution success, and settled effect?"
+      ],
+      "requiredOutputs": [
+        "output:permission-decision-table",
+        "output:threat-model",
+        "output:denial-and-recovery-trace"
+      ],
+      "validationRefs": [
+        "validation:precedence-case-matrix",
+        "validation:security-counterexample",
+        "validation:no-authority-inference"
+      ]
+    },
+    {
+      "domainId": "domain:context-memory-recovery",
+      "concern": "Instruction assembly, message history, token accounting, compaction, session memory, persistence, resume, and recovery",
+      "prerequisiteRefs": [
+        "prerequisite:agent-systems-context-security",
+        "prerequisite:typescript-node-runtime",
+        "prerequisite:reverse-engineering-evidence"
+      ],
+      "primarySourceRefs": [
+        "source:reconstructed-tree",
+        "source:explainer-repository",
+        "source:anthropic-tool-loop"
+      ],
+      "methodRefs": [
+        "method:user-event-vertical-trace",
+        "method:domain-model-and-invariant-analysis",
+        "method:claim-atomization-and-triangulation"
+      ],
+      "deepQuestions": [
+        "Which inputs enter the model context, in what order, and under which budget and precedence rules?",
+        "What triggers compaction and which semantic facts must survive it?",
+        "Which state is ephemeral, session-persistent, reusable, or recovery-only, and how is stale state rejected?"
+      ],
+      "requiredOutputs": [
+        "output:context-assembly-map",
+        "output:token-and-compaction-model",
+        "output:persistence-and-recovery-boundary"
+      ],
+      "validationRefs": [
+        "validation:context-order",
+        "validation:compaction-preservation",
+        "validation:resume-staleness-case"
+      ]
+    },
+    {
+      "domainId": "domain:task-agent-orchestration",
+      "concern": "Tasks, subagents, background work, team coordination, cancellation, ownership, handoff, and settlement",
+      "prerequisiteRefs": [
+        "prerequisite:agent-systems-context-security",
+        "prerequisite:reverse-engineering-evidence"
+      ],
+      "primarySourceRefs": ["source:reconstructed-tree", "source:explainer-repository"],
+      "methodRefs": [
+        "method:domain-model-and-invariant-analysis",
+        "method:claim-atomization-and-triangulation"
+      ],
+      "deepQuestions": [
+        "Which constructs are model-facing tools, runtime tasks, subagents, teams, or background processes, and how do their lifecycles differ?",
+        "How are context, tools, ownership, cancellation, results, and errors transferred across agent boundaries?",
+        "What proves completion and resource settlement beyond a worker-finished signal?"
+      ],
+      "requiredOutputs": [
+        "output:multi-agent-taxonomy",
+        "output:handoff-and-ownership-model",
+        "output:completion-and-settlement-matrix"
+      ],
+      "validationRefs": [
+        "validation:lifecycle-axis-separation",
+        "validation:failure-propagation",
+        "validation:resource-settlement"
+      ]
+    },
+    {
+      "domainId": "domain:all-cross-domain-synthesis",
+      "concern": "Cross-domain causal model from input through context, model, tools, persistence, UI, observation, and recovery",
+      "prerequisiteRefs": [
+        "prerequisite:reverse-engineering-evidence",
+        "prerequisite:agent-systems-context-security"
+      ],
+      "primarySourceRefs": [
+        "source:reconstructed-tree",
+        "source:explainer-repository",
+        "source:anthropic-tool-loop",
+        "source:anthropic-streaming"
+      ],
+      "methodRefs": [
+        "method:claim-atomization-and-triangulation",
+        "method:domain-model-and-invariant-analysis",
+        "method:progressive-explain-back"
+      ],
+      "deepQuestions": [
+        "Which causal chain explains one complete prompt-to-settled-result path without skipping ownership or persistence boundaries?",
+        "Where do domains exchange data, authority, lifecycle state, and failure signals?",
+        "Which conclusions are snapshot facts, current contracts, explanatory hypotheses, or unresolved unknowns?"
+      ],
+      "requiredOutputs": [
+        "output:cross-domain-system-model",
+        "output:validated-claim-ledger",
+        "output:layered-study-guide",
+        "output:remaining-question-backlog"
+      ],
+      "validationRefs": [
+        "validation:cross-domain-coherence",
+        "validation:end-to-end-trace",
+        "validation:independent-frozen-candidate-review"
+      ]
+    },
+    {
+      "domainId": "domain:technical-report-and-pdf-publication",
+      "concern": "Reader-centered technical report authorship, evidence traceability, reproducible PDF production, accessibility, archival qualification, and independent final verification",
+      "prerequisiteRefs": [
+        "prerequisite:reverse-engineering-evidence",
+        "prerequisite:technical-report-and-pdf-literacy"
+      ],
+      "primarySourceRefs": [
+        "source:google-technical-writing",
+        "source:w3c-wcag22-pdf-techniques",
+        "source:w3c-css-paged-media",
+        "source:playwright-page-pdf",
+        "source:pdf-association-accessibility",
+        "source:verapdf-validation"
+      ],
+      "methodRefs": [
+        "method:claim-atomization-and-triangulation",
+        "method:progressive-explain-back",
+        "method:technical-report-information-architecture-and-pdf-validation"
+      ],
+      "deepQuestions": [
+        "Which reader decisions and explain-back tasks determine the report hierarchy, examples, diagrams, and appendices?",
+        "How is every material mechanism claim linked to exact source anchors, evidence class, version, uncertainty, and counterevidence?",
+        "Which checks operate on source HTML, which inspect the rendered PDF, and which require assistive-technology or human reader review?",
+        "What exact receipts justify searchable, tagged, accessible, archival, accepted, or published status without conflating them?"
+      ],
+      "requiredOutputs": [
+        "output:report-production-profile",
+        "output:study-report-manuscript",
+        "output:accessible-html-report",
+        "output:study-report-pdf",
+        "output:pdf-render-receipt",
+        "output:report-validation-report",
+        "output:independent-final-verification"
+      ],
+      "validationRefs": [
+        "validation:report-depth-and-traceability",
+        "validation:actual-pdf-inspection",
+        "validation:accessibility-claim-ceiling",
+        "validation:frozen-bundle-digest",
+        "validation:independent-reader-task-walkthrough"
+      ]
+    }
+  ],
+  "analysisRounds": [
+    {
+      "roundId": "round:foundation-and-source-assurance",
+      "purpose": "Establish learner prerequisites, exact source identities, evidence classes, domain demand, and claim ceilings before deep interpretation.",
+      "concurrency": "parallel_independent",
+      "inputRefs": [
+        "source:reconstructed-tree",
+        "source:explainer-repository",
+        "source:video-async-generator",
+        "source:video-react-enter-flow"
+      ],
+      "outputRefs": [
+        "output:source-manifest",
+        "output:prerequisite-assessment",
+        "output:domain-demand-map",
+        "output:analysis-method-plan"
+      ],
+      "completionEvidenceRefs": [
+        "receipt:source-identity-review",
+        "receipt:prerequisite-gap-review",
+        "receipt:domain-demand-acceptance"
+      ],
+      "stopConditionRefs": [
+        "stop:source-identity-unresolved",
+        "stop:rights-boundary-unresolved",
+        "stop:prerequisite-gap-blocks-domain"
+      ]
+    },
+    {
+      "roundId": "round:domain-trace-and-model",
+      "purpose": "Run capability-matched domain lanes that exchange questions and exact evidence while producing code-anchored causal models.",
+      "concurrency": "parallel_independent",
+      "inputRefs": [
+        "output:source-manifest",
+        "output:prerequisite-assessment",
+        "output:domain-demand-map"
+      ],
+      "outputRefs": [
+        "output:domain-dossiers",
+        "output:direct-agent-exchanges",
+        "output:claim-ledger",
+        "output:cross-domain-dependency-map"
+      ],
+      "completionEvidenceRefs": [
+        "receipt:domain-source-review",
+        "receipt:message-semantic-alignment",
+        "receipt:domain-output-settlement"
+      ],
+      "stopConditionRefs": [
+        "stop:missing-code-anchor",
+        "stop:unresolved-mandatory-conflict",
+        "stop:domain-owner-or-validator-missing"
+      ]
+    },
+    {
+      "roundId": "round:adversarial-cross-validation",
+      "purpose": "Challenge causal models with counterevidence, alternate entry paths, failure cases, version drift, and source-family independence checks.",
+      "concurrency": "independent_validation",
+      "inputRefs": [
+        "output:domain-dossiers",
+        "output:claim-ledger",
+        "output:cross-domain-dependency-map"
+      ],
+      "outputRefs": [
+        "output:validated-domain-dossiers",
+        "output:conflict-register",
+        "output:unknown-register",
+        "output:correction-requests"
+      ],
+      "completionEvidenceRefs": [
+        "receipt:adversarial-case-review",
+        "receipt:source-family-review",
+        "receipt:frozen-domain-candidate-validation"
+      ],
+      "stopConditionRefs": [
+        "stop:validator-not-independent",
+        "stop:candidate-mutated-during-validation",
+        "stop:same-rejection-fingerprint"
+      ]
+    },
+    {
+      "roundId": "round:pedagogical-synthesis-and-explain-back",
+      "purpose": "Integrate validated domain models into a layered, detailed explanation and verify that learners can reconstruct the mechanisms and limits.",
+      "concurrency": "fan_in",
+      "inputRefs": [
+        "output:validated-domain-dossiers",
+        "output:conflict-register",
+        "output:unknown-register"
+      ],
+      "outputRefs": [
+        "output:cross-domain-system-model",
+        "output:layered-study-guide",
+        "output:guided-code-walkthroughs",
+        "output:learner-explain-back-results"
+      ],
+      "completionEvidenceRefs": [
+        "receipt:cross-domain-coherence",
+        "receipt:accessibility-and-format-review",
+        "receipt:learner-explain-back",
+        "receipt:independent-study-candidate-validation"
+      ],
+      "stopConditionRefs": [
+        "stop:unsupported-causal-edge",
+        "stop:learning-gap-hidden",
+        "stop:unknown-presented-as-fact"
+      ]
+    },
+    {
+      "roundId": "round:report-authorship-render-and-validation",
+      "purpose": "Turn the validated study into a detailed reader-facing report, render the frozen manuscript reproducibly, and independently validate the actual PDF bundle.",
+      "concurrency": "dependency_ordered",
+      "inputRefs": [
+        "output:validated-study-synthesis",
+        "output:validated-claim-ledger",
+        "output:report-production-profile"
+      ],
+      "outputRefs": [
+        "output:study-report-manuscript",
+        "output:accessible-html-report",
+        "output:study-report-pdf",
+        "output:pdf-render-receipt",
+        "output:report-validation-report",
+        "output:independent-final-verification"
+      ],
+      "completionEvidenceRefs": [
+        "receipt:manuscript-freeze",
+        "receipt:pdf-render",
+        "receipt:actual-pdf-inspection",
+        "receipt:reader-task-walkthrough",
+        "receipt:independent-frozen-report-bundle"
+      ],
+      "stopConditionRefs": [
+        "stop:study-synthesis-unsettled",
+        "stop:report-capability-gap-unresolved",
+        "stop:actual-pdf-not-inspected",
+        "stop:final-verifier-not-independent",
+        "stop:file-existence-only-completion"
+      ]
+    }
+  ],
+  "explanationContract": {
+    "depthLevels": [
+      "depth:mental-model",
+      "depth:observable-trace",
+      "depth:code-mechanism",
+      "depth:invariants-and-design-tradeoffs",
+      "depth:failure-recovery-security",
+      "depth:limits-conflicts-unknowns"
+    ],
+    "requiredElements": [
+      "element:why-this-concern-matters",
+      "element:prerequisite-recap",
+      "element:exact-source-anchors",
+      "element:step-by-step-data-and-control-flow",
+      "element:state-ownership",
+      "element:alternative-designs",
+      "element:counterexample",
+      "element:version-and-evidence-limit",
+      "element:explain-back-question"
+    ],
+    "requiredFormats": [
+      "format:canonical-json",
+      "format:detailed-markdown",
+      "format:table",
+      "format:diagram-with-text-fallback",
+      "format:code-anchor",
+      "format:validation-receipt",
+      "format:accessible-html-report",
+      "format:derived-pdf-report"
+    ],
+    "claimLabels": [
+      "claim-label:implementation-observation",
+      "claim-label:public-contract",
+      "claim-label:runtime-observation",
+      "claim-label:secondary-explanation",
+      "claim-label:verified-architecture",
+      "claim-label:pedagogical-simplification",
+      "claim-label:design-rationale",
+      "claim-label:runtime-performance",
+      "claim-label:process-provenance",
+      "claim-label:internally-inconsistent",
+      "claim-label:version-unbound",
+      "claim-label:inference",
+      "claim-label:unknown"
+    ],
+    "unknownPolicy": "Preserve unresolved edges, missing modules, source conflicts, and design-intent uncertainty; never fill them with a plausible narrative."
+  },
+  "validation": {
+    "minimumIndependentSourceFamilies": 2,
+    "exactRevisionRequired": true,
+    "counterevidenceRequired": true,
+    "codeAnchorRequiredForImplementationClaims": true,
+    "runtimeObservationCannotProveImplementation": true,
+    "videoTranscriptRequiredForSpokenClaim": true,
+    "validatorIndependent": true
+  },
+  "privacy": {
+    "rawPromptStored": false,
+    "transcriptStoredWithoutReview": false,
+    "privateReasoningStored": false,
+    "credentialsStored": false,
+    "sourceBodiesRepublished": false
+  },
+  "authorityEffect": "none"
+}

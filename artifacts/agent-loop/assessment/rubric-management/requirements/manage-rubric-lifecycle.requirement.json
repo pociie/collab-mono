@@ -1,0 +1,42 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:assessment:manage-cross-domain-rubric-lifecycle",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/assessment/rubric-management/loop.yaml",
+  "statement": "Represent and validate cross-domain rubric definitions, contextual profiles, exact applications, observations, and change lineage without acquiring domain meaning, acceptance, or effect authority.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-management-request",
+    "artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-evidence-snapshot"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-definition",
+    "artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-profile",
+    "artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-operation",
+    "artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-lineage",
+    "artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-validation-report"
+  ],
+  "acceptanceCriteria": [
+    "definition profile operation and lineage have separate revision-bound identities and digests",
+    "domain criteria and weights remain owned by the consuming Loop while common lifecycle and cross-record checks remain global",
+    "mandatory and qualifying criteria cannot be compensated by comparative aggregation",
+    "source sampling provenance scale arithmetic uncertainty role independence and output projection are explicit",
+    "operation observations distinguish unavailable from zero and cannot self-promote a rubric",
+    "runtime evidence and mutable state stay outside reusable source"
+  ],
+  "failureDispositions": [
+    "hold_on_missing_owner_purpose_or_exact_binding",
+    "reject_protected_floor_or_authority_weakening",
+    "withhold_aggregation_on_ineligible_or_unknown_required_criteria",
+    "invalidate_stale_definition_profile_evidence_evaluator_or_formula_binding",
+    "retain_unavailable_observation_without_imputation"
+  ],
+  "invalidationTriggers": [
+    "rubric_definition_or_profile_revision_change",
+    "subject_population_evidence_or_source_policy_change",
+    "scale_formula_threshold_or_tie_break_change",
+    "evaluator_tool_prompt_contract_or_independence_change",
+    "accepted_outcome_correction_or_field_context_change"
+  ]
+}

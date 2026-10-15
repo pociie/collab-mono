@@ -8,8 +8,9 @@ Record:
   integration target ref and observed HEAD;
 - `runtime`: run, canonical consumer, coordinator, active dispatches, unresolved
   messages;
-- `assignment`: task, child worktree, branch, exact read/write/excluded paths,
-  semantic conflict domains, and integration predecessors;
+- `assignment`: task, selected worktree, branch, exact read/write/excluded
+  paths, semantic conflict domains, mutable resources, generated-output
+  groups, Tool effect class, and integration predecessors;
 - `generated_outputs`: producer commands, source HEADs, output roots,
   ignore/tracking rules, reproducibility, settlement policies, and evidence
   refs for any install, validation, build, test, or generator side effect;
@@ -26,17 +27,20 @@ receipts; generic mutable names such as `preflight-input.json` and
 ## Routing Decision
 
 Run Worktree Settlement before choosing a collaboration mode. It decides
-whether the observed checkout may keep one writer, must route a known writer to
-a child, must stop for ownership resolution, or must settle interruption,
-lifecycle, effects, or retirement first.
+whether the observed checkout may admit a conflict-free scoped writer, must
+serialize a shared effect, must route a writer to a child, must stop for
+ownership resolution, or must settle interruption, lifecycle, effects, or
+retirement first.
 
-Choose the task root first: readers may coexist, but exactly one writer holds
-mutable claims, followed by a read-only validator and accepted integration.
-Create a delegated child only for concurrent writer isolation, different base,
-broad/destructive tooling, immutable-checkpoint recovery, long-running
-availability, or a serialized semantic conflict. Record exact selector and
-start receipt, full child lineage and claims; role, model, review, research,
-ordinary commits, and ordinary cross-module scope are not child reasons.
+Choose the task root first. Readers and conflict-free scoped writers may
+coexist when each writer has exact path/domain/resource/output claims and the
+capacity policy admits it. Serialize Git index/ref, workspace-global,
+integration, fan-in, migration, root-formatter, and other declared shared
+effects. Create a delegated child only for an actual collision, different
+base, broad/destructive tooling, immutable-checkpoint recovery, or availability
+isolation. Record exact selector and start receipt, full child lineage and
+claims; chat count, role, model, review, research, ordinary commits, and
+ordinary cross-module scope are not child reasons.
 
 Apply path and semantic-domain claims across every active worktree with the
 same repository and integration target. A different worktree id is isolation
@@ -55,9 +59,10 @@ content file and returns the desired catalog entry as handoff intent; it does
 not edit the shared catalog. The integration owner adds accepted entries once,
 after ordering all child contributions.
 
-Different chat sessions may inspect one checkout, but a second chat does not
-use the disjoint-writer exception. It remains read-only until the prior writer
-checkpoints and claims are released or transferred.
+Different chat sessions may inspect or write one checkout. A later chat remains
+read-only until it atomically acquires a conflict-free scoped claim; it never
+inherits permission from another chat's claim. Chat count is not a conflict
+axis.
 
 ## Dependency Gate
 
@@ -104,11 +109,12 @@ it discards base identity, commit provenance, and three-way conflict evidence.
 Use explicit cherry-pick/merge machinery in a clean integration checkout and
 resolve only accepted paths.
 
-Physical writer ownership follows the checkout. After independent acceptance,
-settle and release the child worker claim; then acquire an integration-owner
-claim in the target worktree before applying the commit or fan-in intent. A
-competing winner in that interval fences integration and becomes an explicit
-predecessor. Never write in the parent under a claim that names the child.
+Scoped writer ownership follows the exact checkout plus claim. After
+independent acceptance, settle and release the contribution claim; then acquire
+an integration-owner claim in the target worktree before applying a commit or
+fan-in intent. A competing shared-resource winner in that interval fences
+integration and becomes an explicit predecessor. Never write under a claim
+that names another worktree or scope.
 The target claim requires an exact full symbolic ref, target HEAD, physical-path
 selector receipt, and task-root worktree identity. Release re-resolves the ref
 and proves that it advanced to the settled integration HEAD.

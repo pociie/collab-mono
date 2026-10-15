@@ -1,0 +1,120 @@
+{
+  "kind": "workflow-composition/v2",
+  "schemaVersion": 2,
+  "workflowId": "workflow:plugin-management:artifact-plugin-lifecycle-round",
+  "revision": "v1-report-only",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "domain": "artifact-plugin-management",
+  "purpose": "Compose one objective-scoped Working Memory binding with one Artifact Plugin lifecycle-management operation while keeping package contracts, runtime state, generated evidence, and source authority separate.",
+  "requirementRefs": [
+    "artifacts/agent-loop/execution-preparation/working-memory/requirements/working-memory.requirement.json",
+    "artifacts/agent-loop/management/artifact-plugin-lifecycle/requirements/manage-artifact-plugin-lifecycle.requirement.json"
+  ],
+  "workflowInputs": [
+    {
+      "id": "context-projection",
+      "payloadKind": "context-projection/v2",
+      "privacy": "runtime_private"
+    },
+    {
+      "id": "plugin-operation-request",
+      "payloadKind": "artifact-plugin-operation-request/v1",
+      "privacy": "repository"
+    }
+  ],
+  "loopNodes": [
+    {
+      "id": "working-memory",
+      "loopRef": "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/execution-preparation/working-memory/requirements/working-memory.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:context-projection"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding"
+      ]
+    },
+    {
+      "id": "artifact-plugin-lifecycle",
+      "loopRef": "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/management/artifact-plugin-lifecycle/requirements/manage-artifact-plugin-lifecycle.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml#port:plugin-operation-request",
+        "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml#port:working-memory-binding"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml#port:plugin-lifecycle-decision"
+      ]
+    }
+  ],
+  "inputBindings": [
+    {
+      "id": "context-to-working-memory",
+      "workflowInputId": "context-projection",
+      "toNodeId": "working-memory",
+      "toPortRef": "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:context-projection"
+    },
+    {
+      "id": "operation-to-plugin-lifecycle",
+      "workflowInputId": "plugin-operation-request",
+      "toNodeId": "artifact-plugin-lifecycle",
+      "toPortRef": "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml#port:plugin-operation-request"
+    }
+  ],
+  "entryNodeIds": ["working-memory"],
+  "terminalNodeIds": ["artifact-plugin-lifecycle"],
+  "edges": [
+    {
+      "id": "memory-to-plugin-lifecycle",
+      "fromNodeId": "working-memory",
+      "fromPortRef": "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding",
+      "toNodeId": "artifact-plugin-lifecycle",
+      "toPortRef": "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml#port:working-memory-binding",
+      "condition": "the objective-scoped namespace, cursor, retention, expiry, and invalidation are classified without disclosing private memory content",
+      "gateRefs": ["artifacts/gates/execution-preparation/working-memory-boundary/gate.json"],
+      "failurePolicy": "hold"
+    }
+  ],
+  "joins": [
+    {
+      "id": "plugin-lifecycle-input-join",
+      "nodeId": "artifact-plugin-lifecycle",
+      "requiredEdgeIds": ["memory-to-plugin-lifecycle"],
+      "requiredInputBindingIds": ["operation-to-plugin-lifecycle"],
+      "policy": "all_required",
+      "unresolvedPolicy": "emit_report_only_gap"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "plugin-lifecycle-decision",
+      "producerNodeId": "artifact-plugin-lifecycle",
+      "portRef": "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml#port:plugin-lifecycle-decision"
+    }
+  ],
+  "convergence": {
+    "requiredNodeIds": ["working-memory", "artifact-plugin-lifecycle"],
+    "requiredOutputIds": ["plugin-lifecycle-decision"],
+    "terminalPolicy": "the_memory_binding_and_plugin_operation_are_exactly_joined_and_the_decision_is_terminally_classified_without_source_capability_or_host_effect",
+    "unresolvedPolicy": "emit_report_only_gap"
+  },
+  "guardrails": [
+    "no_runtime_state",
+    "no_implicit_authority",
+    "one_primary_loop_owner_per_requirement",
+    "no_package_semantic_owner",
+    "no_runtime_state_in_workflow_or_plugin_source",
+    "no_central_plugin_protocol_or_generated_catalog",
+    "no_plugin_consumer_binding_contract",
+    "no_workflow_ownership_of_plugin_rubric_or_lifecycle_semantics",
+    "no_plugin_selection_as_capability_or_effect_admission",
+    "no_source_mutation_distribution_or_transition_authority",
+    "no_workflow_level_unbounded_retry"
+  ]
+}

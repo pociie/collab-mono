@@ -1,0 +1,31 @@
+{
+  "kind": "gate-definition/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "gate:research-evidence:cafe-study-evidence-admission",
+  "subjectClass": "cafe-study-visual-evidence-candidate",
+  "evaluatorRef": "artifacts/agent-loop/work/cafe-study-visual-evidence/scripts/check_cafe_study_visual_evidence.mjs",
+  "policyRef": "artifacts/agent-loop/work/cafe-study-visual-evidence/policy/cafe-study-visual-evidence.policy.json",
+  "normalizedStates": [
+    "unresolved",
+    "open",
+    "closed",
+    "held",
+    "routed_to_hitl",
+    "expired",
+    "unavailable",
+    "not_applicable"
+  ],
+  "lifetime": "exact task source rubric and evidence-manifest revisions",
+  "failurePolicy": "hold",
+  "exceptionPolicyRef": "exception-policy:no-source-provenance-review-exclusion-or-eligibility-waiver/v1",
+  "requiredAuthorityClass": "authority:none",
+  "invalidationTriggers": [
+    "task_objective_or_district_change",
+    "source_or_place_metadata_change",
+    "rubric_or_image_admission_vocabulary_change",
+    "evidence_manifest_or_assessment_change"
+  ]
+}

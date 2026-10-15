@@ -1,0 +1,19 @@
+{
+  "kind": "job-application-report-run-bundle/v1",
+  "schema_version": 1,
+  "status": "settlement_candidate",
+  "authority_effect": "none",
+  "run_id": "run:job-application-report-example",
+  "native_artifact_ref": "artifacts/agent-loop/document/job-application-report-production/loop.yaml",
+  "profile_ref": "artifacts/agent-loop/document/job-application-report-production/profiles/five-set-pdf-report.profile.json",
+  "request_ref": "runtime/job-application/request.json",
+  "result_ref": "runtime/job-application/result.json",
+  "writing_review_ref": "runtime/job-application/writing-quality-review.json",
+  "answer_projection_ref": "runtime/job-application/application-answer-projection.json",
+  "html_ref": "runtime/job-application/report.html",
+  "pdf_ref": "runtime/job-application/report.pdf",
+  "text_extract_ref": "runtime/job-application/report.txt",
+  "composition_receipt_ref": "runtime/job-application/composition-receipt.json",
+  "render_receipt_ref": "runtime/job-application/render-receipt.json",
+  "final_user_output_ref": "runtime/job-application/report.pdf"
+}

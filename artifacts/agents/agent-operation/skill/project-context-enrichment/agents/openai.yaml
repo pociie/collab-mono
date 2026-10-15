@@ -1,0 +1,7 @@
+interface:
+  display_name: 'Project Context Enrichment'
+  short_description: 'Map project focus and prerequisite knowledge'
+  default_prompt: "Use $project-context-enrichment to identify this project's key inspection lenses, prerequisite knowledge, and provenance-safe explanation bridges for the target artifact."
+
+policy:
+  allow_implicit_invocation: true

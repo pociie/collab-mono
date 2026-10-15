@@ -314,6 +314,11 @@ class IssueExecutionIntakeTest(unittest.TestCase):
         errors = MODULE.validate(record)
         self.assertIn("execute_now requires a writable preflight decision", errors)
 
+    def test_execute_now_accepts_disjoint_writer_preflight(self):
+        record = valid_record()
+        record["preflight"]["decision"] = "allow_disjoint_writer"
+        self.assertEqual([], MODULE.validate(record))
+
     def test_execute_now_requires_complete_component_coverage(self):
         record = valid_record()
         record["execution"]["lanePlan"]["coveredComponentCount"] = 0

@@ -211,9 +211,8 @@ Publish reusable learning only after sanitization and knowledge-change review.
 - `knowledge:operation:git-branching-promotion-strategies`
 - `knowledge:operation:post-completion-reconciliation`
 - `knowledge:operation:task-context-knowledge-reuse`
-- `knowledge:tool:orca-cli`
-- `knowledge:tool:codex-cli`
-- `knowledge:tool:git`
+- `tooling/workspace-agent-operations`
+- `tooling/source-collaboration`
 - [Working Memory Loop](../../agent-loop/execution-preparation/working-memory/loop.yaml)
 
 ## Retrieval Cues

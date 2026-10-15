@@ -1,0 +1,148 @@
+{
+  "kind": "agent-swarm/v1",
+  "schemaVersion": 1,
+  "id": "agent-swarm:study-execution-control",
+  "domain": "agent-operation",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:external-software-study-framework",
+  "purpose": "Select a bounded Framework control population for one external-software study while keeping control, provider adaptation, observation, change response, settlement, and conformance separate from Study Subject work.",
+  "agentArchitectureRef": "artifacts/agents/agent-operation/architectures/study-execution-control.supervisor.json",
+  "profileRefs": [
+    "artifacts/agents/agent-operation/agents/study-adaptive-execution-controller.yaml",
+    "artifacts/agents/agent-operation/agents/study-composition-controller.yaml",
+    "artifacts/agents/agent-operation/agents/study-framework-conformance-validator.yaml",
+    "artifacts/agents/agent-operation/agents/study-observation-projector.yaml",
+    "artifacts/agents/agent-operation/agents/study-runtime-adapter-operator.yaml",
+    "artifacts/agents/agent-operation/agents/study-runtime-settlement-reconciler.yaml",
+    "artifacts/agents/agent-operation/agents/study-workflow-frontier-coordinator.yaml"
+  ],
+  "coordinator": {
+    "roleId": "composition-controller",
+    "profileRef": "artifacts/agents/agent-operation/agents/study-composition-controller.yaml",
+    "mode": "coordination_only"
+  },
+  "memberPolicy": {
+    "selectionMode": "bounded_dynamic",
+    "eligibleRoleIds": [
+      "runtime-adapter-operator",
+      "observation-projector",
+      "workflow-frontier-coordinator",
+      "adaptive-execution-controller",
+      "runtime-settlement-reconciler",
+      "framework-conformance-validator"
+    ],
+    "minimumActiveMembers": 4,
+    "maximumActiveMembers": 6,
+    "maximumConcurrency": 4,
+    "qualificationRefs": [
+      "artifacts/agent-loop/work/external-software-system-study/contract.md",
+      "artifacts/agent-loop/work/external-software-system-study/schemas/study-execution-readiness.schema.json",
+      "artifacts/agents/agent-operation/architectures/study-execution-control.supervisor.json"
+    ],
+    "activationEvidence": [
+      "exact objective requirement plan and Loop Architecture revisions",
+      "separate Framework Team and Individual scope bindings",
+      "one selected runtime adapter capability and operation boundary when execution is active",
+      "one provider-neutral observation source and Workflow frontier",
+      "one independent conformance validator and per-resource settlement owner"
+    ]
+  },
+  "dispatchPolicy": {
+    "scheduling": "dependency_ordered",
+    "inputContractRefs": [
+      "artifacts/agent-loop/work/external-software-system-study/schemas/study-execution-readiness.schema.json",
+      "artifacts/loop-architecture/components/workflow-execution-coordination/README.md",
+      "artifacts/loop-architecture/components/adaptive-execution-control/README.md"
+    ],
+    "outputContractKinds": [
+      "study-composition-control-receipt/v1",
+      "study-runtime-adapter-receipt/v1",
+      "study-runtime-observation/v1",
+      "study-workflow-frontier/v1",
+      "study-adaptive-execution-decision/v1",
+      "study-runtime-settlement/v1",
+      "study-framework-conformance-report/v1"
+    ],
+    "maximumRevisions": 1,
+    "unchangedFailurePolicy": "replan",
+    "unchangedFailureScope": "same_lane_revision",
+    "sharedFailureScopeEvidenceRequired": true
+  },
+  "topologyCompatibility": {
+    "compatibleModes": ["orchestration"],
+    "workflowPatternBindings": [
+      {
+        "patternId": "supervisor",
+        "compatibleModes": ["orchestration"],
+        "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/adaptive-supervision/coordination-policy.json",
+        "agreementPolicy": {
+          "mechanism": "owner_decides_after_advice",
+          "participantRoleIds": [
+            "composition-controller",
+            "runtime-adapter-operator",
+            "observation-projector",
+            "workflow-frontier-coordinator",
+            "adaptive-execution-controller",
+            "runtime-settlement-reconciler",
+            "framework-conformance-validator"
+          ],
+          "requiredRoleIds": [
+            "composition-controller",
+            "observation-projector",
+            "workflow-frontier-coordinator",
+            "runtime-settlement-reconciler",
+            "framework-conformance-validator"
+          ],
+          "decisionOwnerRoleId": "composition-controller",
+          "minimumApprovals": 0,
+          "vetoRoleIds": ["framework-conformance-validator"],
+          "abstentionPolicy": "hold_required",
+          "evidenceRequired": true,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        }
+      }
+    ],
+    "responsibilityClasses": ["builder", "orchestrator", "specialist", "validator"],
+    "requiredSignals": [
+      "separate_framework_and_subject_compositions",
+      "observable_multi_agent_execution",
+      "provider_neutral_runtime_adapter_boundary",
+      "affected_only_requirement_reallocation",
+      "independent_framework_conformance_validation"
+    ],
+    "disqualifiers": [
+      "framework_role_authors_study_content",
+      "provider_adapter_becomes_semantic_owner",
+      "observation_directly_causes_mutation",
+      "global_hold_without_shared_precondition",
+      "missing_resource_settlement"
+    ],
+    "structuralCost": 7
+  },
+  "aggregationPolicy": {
+    "ownerRoleId": "composition-controller",
+    "requiredPacketStates": ["accepted", "rejected", "deferred", "dissenting", "unresolved"],
+    "dissentPolicy": "preserve",
+    "unresolvedPolicy": "hold"
+  },
+  "stopConditions": [
+    "Framework and Study Subject responsibilities collapse",
+    "runtime adapter target capability authority or read-back is unresolved",
+    "an observation is used as a command completion or acceptance",
+    "a requirement change would hold unrelated ready work",
+    "a control role message claim output or runtime resource remains unsettled"
+  ],
+  "settlement": {
+    "perResource": true,
+    "requiredStates": ["completed_or_held", "delivery_reconciled", "settled"],
+    "retentionPolicy": "release_or_explicitly_retain"
+  },
+  "nonAuthority": [
+    "the descriptor does not provision live workers or provider sessions",
+    "control-plane activity does not count as study evidence or claim validation",
+    "an Orca adapter candidate remains inactive until its exact dedicated assignment is selected",
+    "the Swarm grants no source mutation acceptance publication or external-effect authority"
+  ]
+}

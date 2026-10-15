@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://plugins/tooling/source-collaboration/v1",
+  "type": "object",
+  "required": [
+    "kind",
+    "id",
+    "version",
+    "authorityEffect",
+    "ownerRef",
+    "discovery",
+    "capabilities",
+    "hostProjections",
+    "consumerCompatibility",
+    "runtimeArtifacts",
+    "lifecycle",
+    "qualification"
+  ],
+  "properties": {
+    "kind": { "const": "artifact-plugin/v2" },
+    "id": { "const": "tooling/source-collaboration" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "authorityEffect": { "const": "none" },
+    "ownerRef": { "type": "string", "minLength": 1 },
+    "discovery": {
+      "type": "object",
+      "required": [
+        "frontMatterRef",
+        "workKinds",
+        "positiveCues",
+        "negativeCues",
+        "progressiveDisclosure"
+      ]
+    },
+    "capabilities": {
+      "type": "object",
+      "required": ["skills", "tools"],
+      "properties": {
+        "skills": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/capability" } },
+        "tools": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/tool" } }
+      }
+    },
+    "hostProjections": { "type": "array", "minItems": 1 },
+    "consumerCompatibility": { "$ref": "#/$defs/consumerCompatibility" },
+    "runtimeArtifacts": {
+      "type": "object",
+      "required": ["mutableRoot", "immutableEvidenceRoot", "pluginLocalGenerated"]
+    },
+    "lifecycle": { "type": "object", "required": ["policyRef"] },
+    "qualification": {
+      "type": "object",
+      "required": ["schemaRef", "rubricRef", "operationPolicyRef", "evidenceRefs"]
+    }
+  },
+  "$defs": {
+    "consumerCompatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "portability",
+        "codexPackageName",
+        "manifestRef",
+        "versionAlignment",
+        "supportedSurfaces",
+        "requiredContext",
+        "configurationOwner",
+        "experimentalManagementApi",
+        "descriptorConsumption",
+        "referenceOnlyTools",
+        "bindingEffect"
+      ],
+      "properties": {
+        "contract": { "const": "codex-plugin-consumer/v1" },
+        "portability": { "const": "repository_bound" },
+        "codexPackageName": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "manifestRef": {
+          "type": "string",
+          "minLength": 3,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+        },
+        "versionAlignment": { "const": "exact" },
+        "supportedSurfaces": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["surface", "integrationMode", "status"],
+            "properties": {
+              "surface": {
+                "enum": ["codex_plugin_host", "codex_sdk", "codex_app_server"]
+              },
+              "integrationMode": { "enum": ["manifest", "host_runtime"] },
+              "status": { "enum": ["validated_local", "runtime_probe_required"] }
+            }
+          }
+        },
+        "requiredContext": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "repository_root",
+              "repository_revision",
+              "plugin_installation_state",
+              "host_policy"
+            ]
+          }
+        },
+        "configurationOwner": { "const": "consumer_host" },
+        "experimentalManagementApi": { "const": "not_required" },
+        "descriptorConsumption": { "const": "governance_only" },
+        "referenceOnlyTools": { "const": "not_callable" },
+        "bindingEffect": { "const": "none" }
+      }
+    },
+    "capability": {
+      "type": "object",
+      "required": [
+        "id",
+        "membership",
+        "ownershipClass",
+        "ref",
+        "ownerRef",
+        "purpose",
+        "effectClass"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "membership": { "enum": ["required", "conditional"] },
+        "ownershipClass": { "const": "external_surface" },
+        "ref": { "type": "string", "minLength": 1 },
+        "ownerRef": { "type": "string", "minLength": 1 }
+      }
+    },
+    "tool": {
+      "allOf": [
+        { "$ref": "#/$defs/capability" },
+        {
+          "type": "object",
+          "required": [
+            "invocationKind",
+            "inputContractRefs",
+            "outputContractRefs",
+            "selectionOwnerRef",
+            "safetyHints"
+          ]
+        }
+      ]
+    }
+  }
+}

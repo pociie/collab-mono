@@ -20,8 +20,9 @@ Before a writer starts or resumes, answer one question from current evidence:
 
 ```text
 may this assignment continue in the observed worktree?
-  -> yes: keep one bounded writer and refresh its checkpoint
-  -> no, but ownership is known: create or select an isolated child
+  -> yes: acquire one conflict-free scoped claim and refresh its checkpoint
+  -> shared resource conflict: serialize that resource or integration lease
+  -> different base or isolatable broad/destructive effect: select a child
   -> no, ownership is unknown: fence mutation and resolve ownership
   -> no, lifecycle diverged: reconcile canonical facts before source work
 ```
@@ -34,15 +35,18 @@ ignored output, non-reproducible evidence, or explicitly tracked source.
 ## Task-Root-First Topology
 
 The **Task Root Worktree** is the one explicitly selected worktree for a task;
-it is the default surface for the coordinator, researchers, one serialized
-source writer, read-only validator, and integration owner. These are separate
-terminals or dispatches in the same worktree, not reasons to create children.
+it is the default surface for the coordinator, researchers, conflict-free
+scoped source writers, read-only validators, and a serialized integration
+owner. These are separate terminals or dispatches in the same worktree, not
+reasons to create children.
 A **Delegated Child Worktree** is an exception-only isolated descendant: use it
 only for actual concurrent-writer isolation, a different accepted Git base,
-broad/destructive tooling isolation, immutable-checkpoint recovery,
-long-running availability isolation, or an explicitly serialized semantic
-conflict. Role, model, review, research, convenience, ordinary commits, and
-ordinary cross-module scope are not child reasons; unknown ownership stops.
+broad/destructive tooling isolation, immutable-checkpoint recovery, or
+long-running availability isolation. Semantic and shared-resource conflicts
+serialize even across worktrees; use a child only when physical isolation
+removes the collision. Role, model, review, research, convenience, ordinary
+commits, and ordinary cross-module scope are not child reasons; unknown
+ownership stops.
 
 **Vertical Integration** accepts an already-reviewed child only into its direct
 parent. **Subtree Acceptance** means every leaf contribution and claim beneath
@@ -57,9 +61,9 @@ receipt to prove the requested root. `current`, `active`, empty, and other
 ambiguous selectors are forbidden where the coordinator is attached elsewhere;
 any selector/receipt mismatch fences mutation. At most
 three active delegated children are allowed, normally at depth 1. The closed
-child reasons are concurrent writer isolation, different accepted Git base,
-broad/destructive tooling, immutable checkpoint recovery, long-running
-availability, and serialized semantic conflict; depth 2 permits only the
+child reasons are an isolatable writer collision, different accepted Git base,
+broad/destructive tooling, immutable checkpoint recovery, and long-running
+availability; depth 2 permits only the
 broad/destructive or immutable-recovery reasons, never fan-out. A root or parent cannot
 promote, integrate horizontally, retire, abandon, or deliver while any
 descendant is active, unknown, unreviewed, claim-owning, or unsettled.
@@ -73,10 +77,11 @@ direct parent only; it cannot horizontally fan in, push, or open/update a PR.
 
 The default is not to prohibit useful work in the current checkout. The
 default is to prove that the current checkout is the correct execution
-surface. A clean dedicated child with one claimed writer is normally safe. A
-current checkout with only same-slice dirty paths may also be safe for one
-short bounded writer. An unrelated dirty path, a second writer, a broad claim,
-or an unresolved owner routes the assignment away from the checkout.
+surface. A current checkout may host multiple writers when every dirty path is
+attributed and their read/write paths, semantic domains, mutable resources,
+generated-output groups, and tool effects are conflict-free. Broad claims,
+unknown owners, different bases, and effects that cannot be serialized safely
+route the assignment away from the checkout.
 
 ## Separate State Axes
 
@@ -101,17 +106,18 @@ does not change Git state.
 A writer may continue in the observed worktree only when all of these facts
 are true:
 
-- exactly one active writer owns the worktree;
-- every dirty path has a current owner and belongs to the accepted slice;
-- the proposed exact write set contains every same-slice dirty path it may
-  modify;
-- no other assignment claims an overlapping path or semantic conflict domain;
+- every active writer owns an atomic exact-scope claim;
+- every dirty path has a current owner;
+- the proposed exact write and read sets do not overlap dirty paths owned by
+  another assignment;
+- no other assignment claims an overlapping write/read path, semantic domain,
+  mutable resource, or generated-output group;
+- Git index/ref and other workspace-global effects have an exclusive lease;
 - the observed HEAD and dirty-state digest match the accepted checkpoint;
 - canonical and projected lifecycle state agree;
 - no external effect has an unknown outcome;
 - the assignment authority, validation, and stop conditions remain current;
-- the work is short and bounded, or the checkout is already the assignment's
-  dedicated child.
+- the work has a bounded checkpoint and recovery policy.
 
 Read-only inspection may continue when write eligibility is unresolved, as
 long as the inspection does not run mutating formatters, fix commands,
@@ -121,10 +127,10 @@ generators, setup hooks, or tests with write side effects.
 
 Create or select an isolated child when:
 
-- the current checkout contains unrelated dirty paths;
-- another tracked writer already owns the current checkout;
-- the task is long-running, resumable, cross-module, or commit-producing and
-  the current checkout is not its dedicated child;
+- dirty ownership or scope isolation cannot be established;
+- another tracked writer owns an overlapping path, dependency, domain,
+  generated output, or mutable resource that cannot be serialized;
+- a broad or destructive effect cannot be bounded by an exclusive lease;
 - the current integration checkout must remain available for fan-in;
 - the writer needs a different accepted base or governing-contract revision;
 - a requirement change preserves the current contribution but starts a new
@@ -146,8 +152,9 @@ writers by accident.
 
 - A second chat defaults to read-only discovery.
 - Starting a terminal or receiving a prompt does not acquire source claims.
-- A new chat becomes writer only after the prior writer checkpoints and
-  releases or transfers the exact claims.
+- A new chat becomes a writer after it acquires a conflict-free exact claim;
+  overlapping claims still require checkpoint, release, transfer, or child
+  isolation.
 - A normal transfer uses the Session Handoff And Resume contract.
 - If the prior chat ended without a sealed handoff, use an observer-generated
   interruption snapshot and Worktree Settlement. Do not invent the prior

@@ -13,7 +13,8 @@
     "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml#port:tool-binding-candidate"
   ],
   "acceptanceCriteria": [
-    "required capability, exact target, effect class, owner, adapter observation, and freshness are explicit",
+    "required capability, ownership class, exact target, effect class, owner, adapter observation, and freshness are explicit",
+    "external_surface candidates bind qualified task-relative Plugin Capability Resolution evidence while native_artifact candidates retain their existing repository owner",
     "pre-read, post-read, idempotency, approval, fallback, and failure behavior are bound",
     "capability availability and qualification remain separate from permission and effect authority",
     "unknown target, effect, authority, or provider state fails closed"

@@ -277,7 +277,7 @@ function semanticFindings(blueprint) {
       continue;
     }
     const plugin = JSON.parse(fs.readFileSync(pluginPath, 'utf8'));
-    if (plugin.kind !== 'artifact-plugin/v1' || plugin.authorityEffect !== 'none')
+    if (plugin.kind !== 'artifact-plugin/v2' || plugin.authorityEffect !== 'none')
       findings.push(
         issue(
           'plugin_identity_invalid',

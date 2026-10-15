@@ -1,0 +1,347 @@
+{
+  "kind": "job-application-report-request/v1",
+  "schema_version": 1,
+  "request_id": "request:example:ai-service-engineer",
+  "revision": "example-r1",
+  "application": {
+    "company_name": "Example Service Company",
+    "role_title": "AI Service Engineer",
+    "language": "ko-KR",
+    "official_posting_source_ids": ["source-posting"]
+  },
+  "questions": [
+    {
+      "id": "question-capability",
+      "prompt": "지원 직무에서 지식과 기술 역량을 어떻게 발휘할지 설명해 주세요.",
+      "min_chars": 30,
+      "max_chars": 700,
+      "required_contents": ["지식 및 기술 역량", "직무에서의 발휘 방법"],
+      "focus": {
+        "family_id": "capability-and-contribution",
+        "primary_claim": "기술 역량을 서비스 결과와 운영 책임으로 연결할 수 있다.",
+        "reader_takeaway": "요구를 서비스 결과와 확인 가능한 백엔드 책임으로 바꾸는 지원자다.",
+        "reviewer_need": "지원자가 맡을 수 있는 책임과 기여 방식을 확인한다.",
+        "evidence_function": "직무 분석과 확인된 프로젝트 역량을 연결한다.",
+        "rhetorical_move_ids": [
+          "direct-answer",
+          "choice-or-action",
+          "company-role-connection",
+          "future-direction"
+        ],
+        "voice_evidence_ids": ["applicant-fact-backend", "applicant-value-improvement"],
+        "closing_function": "concrete-contribution",
+        "non_overlap_boundary": "프로젝트 수행 연대기나 삶의 가치관 자체를 중심으로 쓰지 않는다."
+      },
+      "user_confirmation_ids": ["applicant-fact-backend", "applicant-value-improvement"]
+    },
+    {
+      "id": "question-project",
+      "prompt": "프로젝트를 완수하기 위해 노력한 경험을 구체적으로 소개해 주세요.",
+      "min_chars": 30,
+      "max_chars": 700,
+      "required_contents": ["프로젝트 종류와 규모", "본인 역할과 기여", "수행 과정", "배운 점"],
+      "focus": {
+        "family_id": "project-problem-and-achievement",
+        "primary_claim": "불확실한 요구를 책임과 검증 기준으로 바꾸며 프로젝트를 완수했다.",
+        "reader_takeaway": "문제를 정의하고 선택의 이유와 완료 한계를 확인하며 끝까지 수행하는 지원자다.",
+        "reviewer_need": "실제 행동, 판단, 한계, 학습을 통해 수행 방식을 확인한다.",
+        "evidence_function": "프로젝트 관찰과 지원자 진술을 인과 순서로 사용한다.",
+        "rhetorical_move_ids": [
+          "relevant-context",
+          "choice-or-action",
+          "reason-or-tradeoff",
+          "result-or-boundary",
+          "learning-or-change"
+        ],
+        "voice_evidence_ids": ["applicant-fact-backend", "project-claim-feedback-loop"],
+        "closing_function": "earned-learning",
+        "non_overlap_boundary": "직무 포부보다 프로젝트에서 이미 수행한 행동과 배움을 중심으로 쓴다."
+      },
+      "user_confirmation_ids": ["applicant-fact-backend", "unknown-outcome-metric"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "source-posting",
+      "source_type": "official_posting",
+      "locator": "https://example.com/recruit/ai-service-engineer",
+      "authority": "primary",
+      "observed_at": "2026-09-14T09:00:00+09:00",
+      "digest": null,
+      "visibility": "public_report_allowed"
+    },
+    {
+      "id": "source-company",
+      "source_type": "official_company",
+      "locator": "https://example.com/company/service",
+      "authority": "primary",
+      "observed_at": "2026-09-14T09:05:00+09:00",
+      "digest": null,
+      "visibility": "public_report_allowed"
+    },
+    {
+      "id": "source-applicant",
+      "source_type": "applicant_statement",
+      "locator": "runtime/evidence/applicant-statement.json",
+      "authority": "applicant_owned",
+      "observed_at": "2026-09-14T09:10:00+09:00",
+      "digest": null,
+      "visibility": "runtime_private"
+    },
+    {
+      "id": "source-project",
+      "source_type": "project_repository",
+      "locator": "runtime/evidence/project-snapshot.json",
+      "authority": "project_observation",
+      "observed_at": "2026-09-14T09:15:00+09:00",
+      "digest": null,
+      "visibility": "runtime_private"
+    }
+  ],
+  "application_analysis": {
+    "company_context": [
+      {
+        "id": "company-context-service-operation",
+        "observation": "회사는 AI 기능 자체보다 실제 서비스 연계와 지속적인 운영을 함께 다룬다.",
+        "evidence_refs": ["source-posting", "source-company"],
+        "writing_implication": "모델 이름보다 사용자 결과, 연계, 검증, 운영 책임을 중심으로 역량을 설명한다.",
+        "certainty": "fact"
+      }
+    ],
+    "role_domain_concerns": [
+      {
+        "id": "role-concern-reliable-flow",
+        "observation": "직무는 백엔드 연계, 데이터 처리, 오류 대응, 결과 확인이 이어지는 서비스 흐름을 요구한다.",
+        "evidence_refs": ["source-posting"],
+        "writing_implication": "개별 기술 스펙보다 흐름을 설계하고 검증하는 책임을 보여 준다.",
+        "certainty": "fact"
+      }
+    ],
+    "domain_stakes": [
+      {
+        "id": "domain-stake-decision-continuity",
+        "observation": "이 서비스의 결과를 사용자가 다음 업무 판단에 사용하므로 오류·중단·설명 불가능성은 업무 지연과 신뢰 저하로 이어질 수 있다.",
+        "evidence_refs": ["source-company", "source-posting"],
+        "writing_implication": "정확한 결과와 사람이 다시 확인할 수 있는 상태를 함께 책임지는 관점으로 기여를 설명한다.",
+        "certainty": "inference"
+      }
+    ],
+    "fit_hypotheses": [
+      {
+        "id": "fit-hypothesis-structure-and-validation",
+        "statement": "지원자의 백엔드 구조 설계 경험은 AI 서비스 연계와 운영 검증 책임으로 전이될 수 있다.",
+        "evidence_refs": ["source-posting", "source-project", "source-applicant"],
+        "confirmation_required": true
+      }
+    ],
+    "question_writing_implications": [
+      {
+        "id": "writing-implication-capability",
+        "question_id": "question-capability",
+        "context_claim": "AI 서비스 엔지니어는 모델 기능을 실제 업무 흐름에 연결하고 결과를 확인 가능한 상태로 만들어야 한다.",
+        "writing_implication": "백엔드 기술 목록 대신 사용자의 다음 판단을 지키는 구조화·검증 역량을 한 경험으로 설명한다.",
+        "evidence_refs": ["role-concern-reliable-flow", "domain-stake-decision-continuity"],
+        "applicant_relevance_refs": ["applicant-fact-backend", "applicant-value-improvement"],
+        "exclusion_boundary": "프로젝트 전 과정과 기술 목록은 프로젝트 경험 문항에 남긴다."
+      },
+      {
+        "id": "writing-implication-project",
+        "question_id": "question-project",
+        "context_claim": "프로젝트 경험 문항은 규모보다 책임·선택·완수 과정·변화를 확인한다.",
+        "writing_implication": "개인 프로젝트에서 책임 경계와 검증 기준을 바꾼 한 결정이 완수와 학습으로 이어진 과정을 전개한다.",
+        "evidence_refs": ["source-posting", "domain-stake-decision-continuity"],
+        "applicant_relevance_refs": ["project-personal-backend", "project-claim-feedback-loop"],
+        "exclusion_boundary": "입사 후 포부와 회사 일반론은 결론 한 문장 이상 확장하지 않는다."
+      }
+    ]
+  },
+  "applicant_evidence": {
+    "facts": [
+      {
+        "id": "applicant-fact-backend",
+        "statement": "개인 백엔드 프로젝트의 요구 분석, 구조 설계, 구현, 검증을 주도했다.",
+        "source_refs": ["source-applicant", "source-project"],
+        "confirmed": true,
+        "allowed_uses": ["question-capability", "question-project"]
+      }
+    ],
+    "value_statements": [
+      {
+        "id": "applicant-value-improvement",
+        "statement": "불편이나 반복 오류를 발견하면 원인과 대안을 검토해 구조적으로 개선하려 한다.",
+        "source_refs": ["source-applicant"],
+        "confirmed": true,
+        "allowed_uses": ["question-capability", "question-project"]
+      }
+    ],
+    "unknowns": [
+      {
+        "id": "unknown-outcome-metric",
+        "needed_fact": "프로젝트 개선 전후를 비교할 수 있는 검증 또는 운영 지표",
+        "affected_question_ids": ["question-project"],
+        "why_material": "완수 경험의 결과를 과장 없이 더 구체적으로 설명할 수 있다.",
+        "acceptable_evidence": "테스트 결과, 오류 감소 기록, 작업 시간 비교, 배포 후 관찰 중 하나",
+        "resolution": "narrow_to_confirmed_scope"
+      }
+    ]
+  },
+  "project_evidence": [
+    {
+      "id": "project-personal-backend",
+      "kind": "결제 및 자산 관리 기능을 포함한 개인 백엔드 애플리케이션",
+      "scale": "1인 개인 프로젝트",
+      "applicant_role": "요구 분석부터 설계, 구현, 검증까지 전 과정 담당",
+      "contribution": "서비스 흐름과 책임 경계를 정의하고 변경 시 확인할 기준을 코드와 문서에 반영",
+      "process": "문제를 정의하고 대안을 비교한 뒤 선택 이유와 한계를 남기며 반복적으로 구조를 개선",
+      "learning": "완수는 기능 동작뿐 아니라 책임, 검증 가능성, 설명 가능성을 함께 갖추는 일임을 배움",
+      "claims": [
+        {
+          "id": "project-claim-responsibility-boundary",
+          "statement": "기능 단위가 아니라 서비스 책임과 변경 영향을 기준으로 구조를 나눴다.",
+          "source_refs": ["source-project", "source-applicant"],
+          "certainty": "applicant_confirmed",
+          "outcome_limit": "구조와 검증 방식은 확인되지만 실제 사용자 운영 성과는 확인되지 않았다."
+        },
+        {
+          "id": "project-claim-feedback-loop",
+          "statement": "발견한 오류와 피드백을 다음 설계 판단에 반영하는 반복 과정을 운영했다.",
+          "source_refs": ["source-project", "source-applicant"],
+          "certainty": "observed",
+          "outcome_limit": "반복 개선 과정은 확인되지만 정량 효과는 별도 자료가 필요하다."
+        }
+      ],
+      "language_translations": [
+        {
+          "internal_term": "loop architecture",
+          "universal_term": "변경과 검증 결과를 다음 설계에 반영하는 반복 개선 구조",
+          "use_condition": "내부 명칭보다 프로젝트 수행 방식과 직무 전이 가능성을 설명할 때 사용"
+        }
+      ]
+    }
+  ],
+  "source_policy": {
+    "as_of": "2026-09-14",
+    "prefer_primary": true,
+    "allowed_source_ids": [
+      "source-posting",
+      "source-company",
+      "source-applicant",
+      "source-project"
+    ],
+    "visible_source_ids": ["source-posting"],
+    "public_source_scope": "official_posting_only",
+    "missing_evidence_policy": "request_context"
+  },
+  "quality_profile": {
+    "policy_ref": "artifacts/agent-loop/document/job-application-report-production/vocabularies/job-application-report-quality-policy.json",
+    "mandatory_gate_ids": [
+      "request-and-question-coverage",
+      "source-and-freshness-boundary",
+      "context-research-and-writing-implication",
+      "applicant-attribution-and-confirmation",
+      "project-evidence-and-causality",
+      "contextual-synthesis-and-applicant-authorship",
+      "role-domain-language-clarity",
+      "publication-and-privacy-safety"
+    ],
+    "dimensions": [
+      { "id": "question-fit-and-differentiation", "weight": 20 },
+      { "id": "role-and-domain-alignment", "weight": 20 },
+      { "id": "applicant-viewpoint-and-values", "weight": 18 },
+      { "id": "evidence-causality-and-attribution", "weight": 18 },
+      { "id": "expression-specificity-and-coherence", "weight": 14 },
+      { "id": "clarity-and-interview-defensibility", "weight": 10 }
+    ],
+    "rating_min": 0,
+    "rating_max": 4,
+    "qualification_threshold": 90,
+    "score_meaning": "editing_fitness_not_hiring_probability",
+    "revision_passes": 1
+  },
+  "output_profile": {
+    "profile_ref": "artifacts/agent-loop/document/job-application-report-production/profiles/five-set-pdf-report.profile.json",
+    "candidate_count": 5,
+    "report_format": "pdf",
+    "audiences": ["지원자", "취업 전문가"],
+    "required_sections": [
+      "application-overview",
+      "company-role-analysis",
+      "question-analysis",
+      "candidate-answers",
+      "candidate-evaluation",
+      "expert-review",
+      "interview-preparation",
+      "material-requests"
+    ],
+    "design": {
+      "tone": "신뢰감 있는 간결한 편집 보고서",
+      "comparison_layout": "vertical",
+      "avoid_patterns": ["반복 카드 배열", "내부 작업 기록", "한 줄짜리 모호한 지침"],
+      "raster_policy": "allowed"
+    },
+    "publication": {
+      "searchable_text_required": true,
+      "overflow_policy": "no_clipped_content",
+      "visible_source_policy": "allowlisted_only",
+      "content_policies": [
+        {
+          "id": "exclude-internal-bookkeeping",
+          "category": "internal_process_exclusion",
+          "severity": "mandatory",
+          "target": "public_text_extract",
+          "expectation": "absent",
+          "matcher": {
+            "type": "literal_any",
+            "values": ["quality-loop", "evaluation-rubric", ".json"]
+          },
+          "rationale": "독자가 이용할 내용과 내부 구현 기록을 분리한다."
+        },
+        {
+          "id": "exclude-local-absolute-path",
+          "category": "privacy_path_exclusion",
+          "severity": "mandatory",
+          "target": "public_text_extract",
+          "expectation": "absent",
+          "matcher": {
+            "type": "regex_any",
+            "values": ["/Users/[^\\s]+", "file://[^\\s]+"]
+          },
+          "rationale": "로컬 경로와 환경 정보를 공개 보고서에 노출하지 않는다."
+        },
+        {
+          "id": "require-reader-sections",
+          "category": "reader_navigation_presence",
+          "severity": "mandatory",
+          "target": "public_text_extract",
+          "expectation": "present",
+          "matcher": {
+            "type": "literal_any",
+            "values": ["지원 답안", "면접 준비"]
+          },
+          "rationale": "지원자가 실제 선택과 면접 준비에 사용할 핵심 내용의 존재를 확인한다."
+        }
+      ]
+    }
+  },
+  "privacy_boundary": {
+    "public_evidence_ids": [
+      "source-posting",
+      "source-company",
+      "company-context-service-operation",
+      "role-concern-reliable-flow"
+    ],
+    "prohibited_content_categories": [
+      "private-reasoning",
+      "raw-prompt",
+      "runtime-handle",
+      "secret",
+      "unconsented-identity"
+    ],
+    "identity_handling": "explicit_consent_only"
+  },
+  "stop_budget": {
+    "max_research_rounds": 2,
+    "max_revision_passes": 1,
+    "unchanged_failure_limit": 1
+  }
+}

@@ -5,7 +5,7 @@
 - Artifact ID: `<stable-id>`
 - Version: `<version>`
 - Status: `report_only`
-- Base responsibility class: `<workflow|loop|agent_profile|agent_architecture|skill|hook|gate|contract_checker|knowledge_reference|dynamic_blueprint>`
+- Base responsibility class: `<workflow|loop|loop_architecture_component|loop_architecture_composition|agent_profile|agent_architecture|agent_swarm|skill|plugin|hook|gate|contract_checker|knowledge_reference|dynamic_blueprint>`
 - Specialization: `<optional-specialization>`
 - Scope: `<framework|team|personal|unresolved>`
 - Parent ref: `<exact-parent-ref-or-none>`

@@ -3,15 +3,17 @@
 ## Decision
 
 `artifacts/plugins/**` is the reusable packaging, host-projection,
-distribution, execution-profile, lifecycle, supply-chain, and observability
-family for exact native capability references. A Plugin does not become the
-semantic catalog for Skills or Tools:
+execution-profile, lifecycle, supply-chain, and observability family for exact
+native capability references and stable package-owned external-surface
+profiles. A Plugin does not become the semantic catalog for Skills or Tools:
 
 - a Skill remains owned by the narrowest Agent or Loop that owns its procedure;
 - a deterministic Tool remains with the Artifact that owns its transformation
   or validation contract;
 - Tool Capability Resolution selects the least sufficient concrete Tool;
-- MCP, App, provider, and external-domain facts remain with external/adapters;
+- stable provider capability profiles may be package-owned while credentials,
+  sessions, live availability, raw provider state, and product adapters remain
+  outside the Plugin;
 - runtime capability, instruction, authority, and effect admission remain
   separate decisions.
 
@@ -24,20 +26,27 @@ successful, accepted, or promoted.”
 ```text
 artifacts/plugins/
   README.md
-  spec/
-    README.md
-    plugin-operation-policy.md
-    schemas/artifact-plugin.schema.json
-    vocabularies/artifact-plugin-quality-rubric.json
-    scripts/check_artifact_plugins.cjs
-    scripts/test_check_artifact_plugins.cjs
   <domain>/<plugin-id>/
-    artifact-plugin.json
-    .codex-plugin/plugin.json        optional Codex projection
+    .codex-plugin/plugin.json        Codex host projection when supported
+    README.md                        package-local operating guide
+    plugin.md                        low-cost discovery front matter
+    artifact-plugin.json             provider-neutral descriptor
+    artifact-plugin.schema.json      package-owned descriptor schema
+    plugin-use-rubric.json           use, evaluation, improvement, retirement
+    plugin-operation-policy.md       lifecycle and runtime-output boundary
     skills/<projection>/SKILL.md     thin host routing Skill
+    scripts/                         package-local validation only
     .mcp.json                        only when an MCP adapter is packaged
     .app.json                        only when an App adapter is packaged
     assets/                          optional projection assets
+
+artifacts/agent-loop/management/artifact-plugin-lifecycle/
+  loop.yaml                          portfolio operation, not package semantics
+  rubrics/plugin-boundary-timing.rubric.json
+  schemas/, examples/, scripts/      report-only operation validation
+
+governance/artifacts/artifact-plugin-fitness.mjs
+                                     repository-wide shape and checker fan-in
 ```
 
 The provider-neutral `artifact-plugin.json` is the source descriptor. Host
@@ -45,16 +54,31 @@ manifests are projections and must state which capability kinds they actually
 expose and which remain reference-only. A repository script listed as a Tool
 does not become a Codex-native Tool merely because a Codex manifest exists.
 
-The first pilot is
-`artifacts/plugins/engineering/harbor-artifact-improvement/`. It composes
-native Harbor Workset simulation, timely rubric-operation, artifact-domain
-research, engineering evaluation, Workset terminal reward, Artifact-
-improvement reward, optimization, and reusable-coverage
-capabilities. Codex exposes its thin routing Skill; repository Tools remain
-reference-only until a validated adapter and runtime admission make one
-callable. Product-domain truth and Work Pattern selection remain outside the
-Plugin: the package only makes the exact native assessment and validation
-capabilities reusable across compatible Harbor operations.
+Each descriptor also owns a `consumerCompatibility` declaration. Its repository
+identity remains `<domain>/<plugin-id>`, while the Codex manifest name remains
+`<plugin-id>`; package, discovery-front-matter, and manifest versions align
+exactly. Current source-tree packages are `repository_bound`, so SDK and App
+Server consumers must bind repository root, repository revision, current Plugin
+installation state, and effective host policy. SDK/App Server support describes
+host-runtime integration, not a promise that experimental Plugin-management
+RPC is stable or required.
+
+An external Codex application's adapter or composition root owns process
+startup, App Server initialization, authentication, settings, approvals, and
+runtime receipts. Product domain modules, product Plugin Catalogs, and Tool
+runtimes do not parse Artifact Plugin descriptors or manifest files directly.
+The repository validates that separation through
+`governance/artifacts/codex-plugin-consumer-compatibility-fitness.mjs`; the full
+package contract is defined locally in
+`artifacts/plugins/codex-consumer-compatibility.md`.
+
+Current packages cover Loop Architecture control and assurance, Harbor Artifact
+improvement, workspace-agent operations, source collaboration, and container
+build delivery. Each package has its own descriptor schema, rubric, lifecycle
+policy, Checker, and tests. Codex exposes thin routing Skills; repository Tools
+remain reference-only until a validated adapter and runtime admission make one
+callable. Product-domain truth, native Loop semantics, Tool selection, and
+runtime effects remain outside each Plugin.
 
 ## Plugin Resolution Algorithm
 
@@ -62,9 +86,10 @@ For one consumer responsibility:
 
 1. bind the exact requirement, consumer, environment, protected constraints,
    output, failure, invalidation, and acceptance facts;
-2. discover distributed `artifact-plugin.json` descriptors without treating
-   directory presence as availability;
-3. validate descriptor shape, native owner/member closure, consumer closure,
+2. discover `plugin.md` front matter within the bounded package root without
+   treating directory presence as availability;
+3. disclose `artifact-plugin.json` only for plausible candidates, then validate
+   descriptor shape, native owner/member closure, consumer compatibility,
    host-projection honesty, execution profiles, supply-chain declarations,
    lifecycle, and observability;
 4. compare compatible candidates by requirement coverage and structural cost;
@@ -84,9 +109,14 @@ Unknown compatibility, provenance, or admission facts produce
 
 ## Operation And Execution Environment
 
-The lifecycle is author, qualify, package, attest, distribute, materialize,
-admit, execute, observe, update, and rollback/retire. The normative details are
-in `artifacts/plugins/spec/plugin-operation-policy.md`.
+Each package owns its versioned use rubric and lifecycle policy. Portfolio
+discovery, collision checks, qualification evidence binding, update,
+deprecation, rollback, retirement, and reconciliation are operated by the
+report-only
+`artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml`.
+Authoring, extension, split, and merge candidates first pass that Loop's
+management-owned boundary-timing rubric; the rubric determines timing but does
+not replace package-local contracts or authorize a source transition.
 
 Every Plugin declares maximum execution profiles along independent axes:
 
@@ -153,9 +183,9 @@ without copying those responsibilities into Agency, Architecture, or Swarm.
 
 ## Rubrics
 
-Plugin qualification uses
-`artifact-plugin-quality-rubric/v1`. The following failures are
-non-compensatory:
+Plugin qualification uses the selected package's local
+`plugin-use-rubric.json`. Boundary authoring and restructuring use the separate
+management-owned timing rubric. The following failures are non-compensatory:
 
 - native owner closure or host-projection dishonesty;
 - untyped Tool input/output or unresolved Tool selection owner;
@@ -232,14 +262,19 @@ availability.
 ## Validation
 
 ```sh
-node artifacts/plugins/spec/scripts/check_artifact_plugins.cjs
-node artifacts/plugins/spec/scripts/test_check_artifact_plugins.cjs
+node governance/artifacts/codex-plugin-consumer-compatibility-fitness.mjs
+node governance/artifacts/test-codex-plugin-consumer-compatibility-fitness.mjs
+node governance/artifacts/artifact-plugin-fitness.mjs
+node artifacts/agent-loop/management/artifact-plugin-lifecycle/scripts/check_plugin_boundary_assessment.cjs
+node artifacts/agent-loop/management/artifact-plugin-lifecycle/scripts/test_check_plugin_boundary_assessment.cjs
 node artifacts/agents/spec/scripts/check_agent_spec.cjs
 python3 -m unittest artifacts/agents/spec/agency/scripts/test_resolve_agent_agency.py
 node --test artifacts/agents/spec/dynamic-agent-composition/scripts/test_check_dynamic_agent_blueprint.cjs
 node artifacts/agent-swarms/spec/scripts/check_agent_swarms.cjs
 ```
 
-Host-specific validation is additional. For the Codex pilot, run the official
-Plugin validator and the Skill validator against the Plugin root and projected
-Skill.
+Repository Plugin fitness discovers and runs every package-local Checker and
+test plus consumer compatibility, management, and task-relative resolution
+checks. Host-specific runtime validation is additional. For a Codex package,
+run the Plugin validator against the exact package root and probe the selected
+SDK or App Server host before relying on current installation state.

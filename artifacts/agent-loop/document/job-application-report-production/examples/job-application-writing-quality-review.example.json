@@ -1,0 +1,646 @@
+{
+  "kind": "job-application-writing-quality-review/v1",
+  "schema_version": 1,
+  "request_ref": {
+    "path": "runtime/request.json",
+    "digest": "1111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "result_ref": {
+    "path": "runtime/result.json",
+    "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+  },
+  "research_review": {
+    "status": "pass",
+    "company_identity_status": "pass",
+    "role_responsibility_status": "pass",
+    "domain_stakes_status": "pass",
+    "applicant_relevance_status": "pass",
+    "question_implication_status": "pass",
+    "source_ids": ["source-posting", "source-company", "source-applicant", "source-project"],
+    "observations": [
+      { "dimension": "company_identity", "status": "pass", "evidence_refs": ["company-context-service-operation"], "evidence": "회사가 AI 기능을 실제 서비스 운영과 연결한다.", "writing_effect": "기능 소개보다 서비스 결과를 중심 주장으로 선택했다." },
+      { "dimension": "role_responsibility", "status": "pass", "evidence_refs": ["role-concern-reliable-flow"], "evidence": "직무가 연계·데이터 처리·오류 대응·결과 확인을 맡는다.", "writing_effect": "기술 목록보다 끝까지 확인하는 책임을 강조했다." },
+      { "dimension": "domain_stakes", "status": "pass", "evidence_refs": ["domain-stake-decision-continuity"], "evidence": "서비스 결과는 사용자의 다음 업무 판단에 영향을 준다.", "writing_effect": "정확성과 확인 가능성을 사용자의 결과와 연결했다." },
+      { "dimension": "applicant_relevance", "status": "pass", "evidence_refs": ["applicant-fact-backend"], "evidence": "지원자는 백엔드 구조 설계와 반복 개선 경험을 확인했다.", "writing_effect": "구조화와 개선을 지원자 고유 판단으로 사용했다." },
+      { "dimension": "question_implication", "status": "pass", "evidence_refs": ["writing-implication-capability", "writing-implication-project"], "evidence": "역량과 프로젝트 문항의 독자 질문을 구분했다.", "writing_effect": "역량 문항은 전이 가능성, 프로젝트 문항은 완수 과정에 집중했다." }
+    ],
+    "limitations": []
+  },
+  "expert_panel": [
+    { "reviewer_id": "company-context-reviewer", "runtime_specialization": "AI 기능을 실제 서비스 운영과 연결하는 회사 방향", "source_ids": ["source-posting", "source-company"], "review_scope": "회사 정보가 답안의 선택을 실제로 바꾸는지 검토", "status": "pass", "limitation": "회사 자료로 개인 동기를 추정하지 않는다." },
+    { "reviewer_id": "domain-responsibility-reviewer", "runtime_specialization": "업무 판단에 사용되는 서비스 결과의 정확성과 확인 가능성", "source_ids": ["source-posting", "source-company"], "review_scope": "현재 도메인의 실패 영향과 품질 기준을 검토", "status": "pass", "limitation": "도메인 원칙을 지원자 경험으로 바꾸지 않는다." },
+    { "reviewer_id": "applicant-evidence-reviewer", "runtime_specialization": "백엔드 구조 설계와 반복 개선 경험", "source_ids": ["source-applicant", "source-project"], "review_scope": "지원자의 선택·기여·한계가 확인된 근거에 머무는지 검토", "status": "pass", "limitation": "확인되지 않은 감정·규모·성과를 보완하지 않는다." },
+    { "reviewer_id": "question-expression-reviewer", "runtime_specialization": "역량과 프로젝트 문항의 독자 질문", "source_ids": ["source-posting", "source-applicant", "source-project"], "review_scope": "문항 적합성·선택적 근거·인과·표현 구분을 검토", "status": "pass", "limitation": "모든 문항에 하나의 문장 틀을 적용하지 않는다." },
+    { "reviewer_id": "interview-defensibility-reviewer", "runtime_specialization": "주요 주장과 보완 사실의 면접 방어", "source_ids": ["source-posting", "source-applicant", "source-project"], "review_scope": "후속 질문과 최소 확인 자료를 검토", "status": "pass", "limitation": "지원자 대신 답변이나 제출 여부를 결정하지 않는다." }
+  ],
+  "swarm_review": {
+    "protocol_ref": "vocabularies/job-application-expert-review-swarm-policy.json",
+    "execution_mode": "supervised_multi_agent",
+    "logical_reviewer_ids": ["company-context-reviewer", "domain-responsibility-reviewer", "applicant-evidence-reviewer", "question-expression-reviewer", "interview-defensibility-reviewer"],
+    "proposal_rounds": 1,
+    "challenge_rounds": 1,
+    "proposals": [
+      { "reviewer_id": "company-context-reviewer", "scope": "회사 맥락", "finding": "회사 자료가 답안의 책임 선택을 바꾼다.", "evidence_refs": ["company-context-service-operation"], "proposed_disposition": "preserve" },
+      { "reviewer_id": "domain-responsibility-reviewer", "scope": "도메인 책임", "finding": "사용자의 다음 판단을 지키는 품질 기준이 필요하다.", "evidence_refs": ["domain-stake-decision-continuity"], "proposed_disposition": "preserve" },
+      { "reviewer_id": "applicant-evidence-reviewer", "scope": "지원자 근거", "finding": "확인된 설계 선택에서 지원자 판단을 읽을 수 있다.", "evidence_refs": ["applicant-fact-backend"], "proposed_disposition": "preserve" },
+      { "reviewer_id": "question-expression-reviewer", "scope": "문항과 표현", "finding": "역량과 프로젝트 문항은 서로 다른 근거 기능을 갖는다.", "evidence_refs": ["writing-implication-capability"], "proposed_disposition": "preserve" },
+      { "reviewer_id": "interview-defensibility-reviewer", "scope": "면접 방어", "finding": "성과와 직접 기여의 경계를 후속 질문으로 확인해야 한다.", "evidence_refs": ["unknown-outcome-metric"], "proposed_disposition": "request-evidence" }
+    ],
+    "challenges": [
+      { "challenger_id": "company-context-reviewer", "target_reviewer_id": "domain-responsibility-reviewer", "issue": "도메인 원칙을 회사 정책으로 쓰지 않는다.", "evidence_refs": ["source-company"], "outcome": "resolved" },
+      { "challenger_id": "domain-responsibility-reviewer", "target_reviewer_id": "applicant-evidence-reviewer", "issue": "품질 원칙이 지원자의 운영 경험을 증명하지 않는다.", "evidence_refs": ["source-project"], "outcome": "resolved" },
+      { "challenger_id": "applicant-evidence-reviewer", "target_reviewer_id": "question-expression-reviewer", "issue": "표현을 위해 개인 의미를 새로 만들지 않는다.", "evidence_refs": ["source-applicant"], "outcome": "resolved" },
+      { "challenger_id": "question-expression-reviewer", "target_reviewer_id": "interview-defensibility-reviewer", "issue": "제한 설명이 답안의 중심을 대체하지 않게 한다.", "evidence_refs": ["question-project"], "outcome": "resolved" },
+      { "challenger_id": "interview-defensibility-reviewer", "target_reviewer_id": "company-context-reviewer", "issue": "회사 선택 이유는 개인 근거로 방어할 수 있어야 한다.", "evidence_refs": ["question-capability"], "outcome": "resolved" }
+    ],
+    "reconciliations": [
+      { "issue": "회사·도메인 맥락과 지원자 경험의 귀속 경계", "evidence_precedence": "회사 사실은 공식 자료, 개인 경험은 지원자·프로젝트 근거를 우선한다.", "decision": "도메인 맥락은 결과의 중요성을 설명하고 경험 소유권은 별도 근거에 한정한다.", "affected_question_ids": ["question-capability", "question-project"] }
+    ],
+    "unresolved_material_dissent": [],
+    "final_validator_status": "pass",
+    "status": "pass"
+  },
+  "question_reviews": [
+    {
+      "candidate_id": "candidate-a",
+      "question_id": "question-capability",
+      "family_id": "capability-and-contribution",
+      "observed_move_ids": [
+        "direct-answer",
+        "choice-or-action",
+        "company-role-connection",
+        "future-direction"
+      ],
+      "controlling_idea": "서비스 요구를 사용자 결과와 검증 가능한 백엔드 흐름으로 전환할 수 있다.",
+      "reader_takeaway": "요구를 서비스 결과와 확인 가능한 백엔드 책임으로 바꾸는 지원자다.",
+      "realization": {
+        "opening_mode": "direct-claim",
+        "move_sequence": [
+          "direct-answer",
+          "choice-or-action",
+          "company-role-connection",
+          "future-direction"
+        ],
+        "evidence_emphasis": "서비스 흐름과 검증 지점 설계",
+        "judgment_emphasis": "사용자 결과를 먼저 정의하는 판단",
+        "closing_mode": "role-contribution",
+        "uncertainty_disposition": "none-needed"
+      },
+      "contextual_synthesis": { "applicant_position": "사용자 결과와 확인 기준을 먼저 구조화한다.", "primary_evidence_refs": ["project-claim-responsibility-boundary"], "evidence_interpretation": "구조 설계는 기술 분류가 아니라 사용자가 결과를 확인할 수 있게 하는 책임이라는 판단을 얻었다.", "company_or_domain_consequence": "AI 기능이 실제 업무에서 신뢰할 수 있는 서비스 흐름으로 이어진다.", "excluded_material": ["프로젝트 전 과정의 나열"] },
+      "family_fit_status": "pass",
+      "applicant_voice_status": "pass",
+      "synthesis_status": "pass",
+      "selective_evidence_status": "pass",
+      "applicant_authorship_status": "pass",
+      "company_domain_integration_status": "pass",
+      "answer_boundary_status": "pass",
+      "public_language_status": "pass",
+      "expression_status": "pass",
+      "observed_enumeration_chain_count": 0,
+      "interpreted_enumeration_chain_count": 0,
+      "enumeration_chain_excerpts": [],
+      "expert_observations": [
+        { "perspective": "applicant_evidence", "evidence_refs": ["project-claim-feedback-loop"], "assessment": "확인된 경험에서 지원자의 판단이 드러난다.", "why_it_matters": "이력 나열보다 반복 가능한 작업 방식을 보여 준다.", "action": "선택의 이유와 달라진 기준을 유지한다.", "interview_probe": "그 판단을 바꾼 구체적인 상황은 무엇이었나요?" },
+        { "perspective": "question_expression", "evidence_refs": ["writing-implication-capability", "writing-implication-project"], "assessment": "중심 주장과 근거가 문항의 독자 질문에 맞는다.", "why_it_matters": "다른 문항과 답변 역할을 구분한다.", "action": "핵심 근거를 깊게 설명하고 주변 이력은 제외한다.", "interview_probe": "이 답변에서 반드시 남길 한 문장은 무엇인가요?" },
+        { "perspective": "domain_responsibility", "evidence_refs": ["domain-stake-decision-continuity"], "assessment": "업무 결과의 정확성과 확인 가능성을 도메인 책임으로 연결한다.", "why_it_matters": "기술 선택이 사용자에게 미치는 결과를 설명한다.", "action": "현재 자료가 지지하는 품질 속성만 유지한다.", "interview_probe": "이 품질을 실제 업무에서 어떤 상태로 확인하겠습니까?" }
+      ],
+      "findings": []
+    },
+    {
+      "candidate_id": "candidate-a",
+      "question_id": "question-project",
+      "family_id": "project-problem-and-achievement",
+      "observed_move_ids": [
+        "relevant-context",
+        "choice-or-action",
+        "reason-or-tradeoff",
+        "result-or-boundary",
+        "learning-or-change"
+      ],
+      "controlling_idea": "책임 경계와 검증 기준을 반복 개선하며 개인 프로젝트를 완수했다.",
+      "reader_takeaway": "문제를 정의하고 선택의 이유와 완료 한계를 확인하며 끝까지 수행하는 지원자다.",
+      "realization": {
+        "opening_mode": "scene",
+        "move_sequence": [
+          "relevant-context",
+          "choice-or-action",
+          "reason-or-tradeoff",
+          "result-or-boundary",
+          "learning-or-change"
+        ],
+        "evidence_emphasis": "책임 경계를 다시 나눈 과정",
+        "judgment_emphasis": "검증 가능한 상태를 완수로 보는 판단",
+        "closing_mode": "earned-learning",
+        "uncertainty_disposition": "narrow-to-confirmed-scope"
+      },
+      "contextual_synthesis": { "applicant_position": "완수는 구현뿐 아니라 선택과 확인 기준을 남기는 일이다.", "primary_evidence_refs": ["project-claim-feedback-loop"], "evidence_interpretation": "반복 오류를 다음 설계에 반영하며 완료의 기준을 바꾸었다.", "company_or_domain_consequence": "변경 이후에도 결과를 설명하고 개선할 수 있는 서비스 기반이 된다.", "excluded_material": ["입사 후 포부의 확장"] },
+      "family_fit_status": "pass",
+      "applicant_voice_status": "pass",
+      "synthesis_status": "pass",
+      "selective_evidence_status": "pass",
+      "applicant_authorship_status": "pass",
+      "company_domain_integration_status": "pass",
+      "answer_boundary_status": "pass",
+      "public_language_status": "pass",
+      "expression_status": "pass",
+      "observed_enumeration_chain_count": 0,
+      "interpreted_enumeration_chain_count": 0,
+      "enumeration_chain_excerpts": [],
+      "expert_observations": [
+        { "perspective": "applicant_evidence", "evidence_refs": ["project-claim-feedback-loop"], "assessment": "확인된 경험에서 지원자의 판단이 드러난다.", "why_it_matters": "이력 나열보다 반복 가능한 작업 방식을 보여 준다.", "action": "선택의 이유와 달라진 기준을 유지한다.", "interview_probe": "그 판단을 바꾼 구체적인 상황은 무엇이었나요?" },
+        { "perspective": "question_expression", "evidence_refs": ["writing-implication-capability", "writing-implication-project"], "assessment": "중심 주장과 근거가 문항의 독자 질문에 맞는다.", "why_it_matters": "다른 문항과 답변 역할을 구분한다.", "action": "핵심 근거를 깊게 설명하고 주변 이력은 제외한다.", "interview_probe": "이 답변에서 반드시 남길 한 문장은 무엇인가요?" },
+        { "perspective": "domain_responsibility", "evidence_refs": ["domain-stake-decision-continuity"], "assessment": "업무 결과의 정확성과 확인 가능성을 도메인 책임으로 연결한다.", "why_it_matters": "기술 선택이 사용자에게 미치는 결과를 설명한다.", "action": "현재 자료가 지지하는 품질 속성만 유지한다.", "interview_probe": "이 품질을 실제 업무에서 어떤 상태로 확인하겠습니까?" }
+      ],
+      "findings": []
+    },
+    {
+      "candidate_id": "candidate-b",
+      "question_id": "question-capability",
+      "family_id": "capability-and-contribution",
+      "observed_move_ids": [
+        "direct-answer",
+        "choice-or-action",
+        "company-role-connection",
+        "future-direction"
+      ],
+      "controlling_idea": "기술 복잡성을 사용자와 운영자가 이해하고 검증할 수 있는 책임 구조로 바꿀 수 있다.",
+      "reader_takeaway": "복잡한 기술을 업무 참여자가 확인할 수 있는 책임과 흐름으로 설명하는 지원자다.",
+      "realization": {
+        "opening_mode": "evidence-first",
+        "move_sequence": [
+          "choice-or-action",
+          "direct-answer",
+          "company-role-connection",
+          "future-direction"
+        ],
+        "evidence_emphasis": "협업자가 이해할 수 있는 책임 언어",
+        "judgment_emphasis": "설명 가능한 구조를 우선하는 판단",
+        "closing_mode": "repeatable-practice",
+        "uncertainty_disposition": "none-needed"
+      },
+      "contextual_synthesis": { "applicant_position": "복잡한 구조를 다른 사람이 확인할 수 있는 책임 언어로 바꾼다.", "primary_evidence_refs": ["project-claim-responsibility-boundary"], "evidence_interpretation": "설계의 가치는 구성요소 수가 아니라 협업자가 변경 영향을 이해하는 데 있다고 보았다.", "company_or_domain_consequence": "서비스 연계와 운영에서 책임 공백을 줄이는 데 기여한다.", "excluded_material": ["기술 목록"] },
+      "family_fit_status": "pass",
+      "applicant_voice_status": "pass",
+      "synthesis_status": "pass",
+      "selective_evidence_status": "pass",
+      "applicant_authorship_status": "pass",
+      "company_domain_integration_status": "pass",
+      "answer_boundary_status": "pass",
+      "public_language_status": "pass",
+      "expression_status": "pass",
+      "observed_enumeration_chain_count": 0,
+      "interpreted_enumeration_chain_count": 0,
+      "enumeration_chain_excerpts": [],
+      "expert_observations": [
+        { "perspective": "applicant_evidence", "evidence_refs": ["project-claim-feedback-loop"], "assessment": "확인된 경험에서 지원자의 판단이 드러난다.", "why_it_matters": "이력 나열보다 반복 가능한 작업 방식을 보여 준다.", "action": "선택의 이유와 달라진 기준을 유지한다.", "interview_probe": "그 판단을 바꾼 구체적인 상황은 무엇이었나요?" },
+        { "perspective": "question_expression", "evidence_refs": ["writing-implication-capability", "writing-implication-project"], "assessment": "중심 주장과 근거가 문항의 독자 질문에 맞는다.", "why_it_matters": "다른 문항과 답변 역할을 구분한다.", "action": "핵심 근거를 깊게 설명하고 주변 이력은 제외한다.", "interview_probe": "이 답변에서 반드시 남길 한 문장은 무엇인가요?" },
+        { "perspective": "domain_responsibility", "evidence_refs": ["domain-stake-decision-continuity"], "assessment": "업무 결과의 정확성과 확인 가능성을 도메인 책임으로 연결한다.", "why_it_matters": "기술 선택이 사용자에게 미치는 결과를 설명한다.", "action": "현재 자료가 지지하는 품질 속성만 유지한다.", "interview_probe": "이 품질을 실제 업무에서 어떤 상태로 확인하겠습니까?" }
+      ],
+      "findings": []
+    },
+    {
+      "candidate_id": "candidate-b",
+      "question_id": "question-project",
+      "family_id": "project-problem-and-achievement",
+      "observed_move_ids": [
+        "relevant-context",
+        "choice-or-action",
+        "reason-or-tradeoff",
+        "result-or-boundary",
+        "learning-or-change"
+      ],
+      "controlling_idea": "설계 판단과 한계를 다른 사람이 확인할 수 있게 만들며 프로젝트를 완수했다.",
+      "reader_takeaway": "선택의 이유와 한계를 설명 가능한 상태로 만들어 완수를 판단하는 지원자다.",
+      "realization": {
+        "opening_mode": "contrast",
+        "move_sequence": [
+          "result-or-boundary",
+          "relevant-context",
+          "choice-or-action",
+          "reason-or-tradeoff",
+          "learning-or-change"
+        ],
+        "evidence_emphasis": "설계 선택과 한계를 남긴 기록",
+        "judgment_emphasis": "인수 가능한 상태를 완수로 보는 판단",
+        "closing_mode": "responsibility-boundary",
+        "uncertainty_disposition": "narrow-to-confirmed-scope"
+      },
+      "contextual_synthesis": { "applicant_position": "설계 판단과 한계를 설명할 수 있을 때 프로젝트가 완수된다.", "primary_evidence_refs": ["project-claim-feedback-loop"], "evidence_interpretation": "오류와 피드백을 남겨 다음 선택의 근거로 삼는 방식을 익혔다.", "company_or_domain_consequence": "후속 변경과 인수인계에서 같은 문제를 반복할 가능성을 낮춘다.", "excluded_material": ["지원동기"] },
+      "family_fit_status": "pass",
+      "applicant_voice_status": "pass",
+      "synthesis_status": "pass",
+      "selective_evidence_status": "pass",
+      "applicant_authorship_status": "pass",
+      "company_domain_integration_status": "pass",
+      "answer_boundary_status": "pass",
+      "public_language_status": "pass",
+      "expression_status": "pass",
+      "observed_enumeration_chain_count": 0,
+      "interpreted_enumeration_chain_count": 0,
+      "enumeration_chain_excerpts": [],
+      "expert_observations": [
+        { "perspective": "applicant_evidence", "evidence_refs": ["project-claim-feedback-loop"], "assessment": "확인된 경험에서 지원자의 판단이 드러난다.", "why_it_matters": "이력 나열보다 반복 가능한 작업 방식을 보여 준다.", "action": "선택의 이유와 달라진 기준을 유지한다.", "interview_probe": "그 판단을 바꾼 구체적인 상황은 무엇이었나요?" },
+        { "perspective": "question_expression", "evidence_refs": ["writing-implication-capability", "writing-implication-project"], "assessment": "중심 주장과 근거가 문항의 독자 질문에 맞는다.", "why_it_matters": "다른 문항과 답변 역할을 구분한다.", "action": "핵심 근거를 깊게 설명하고 주변 이력은 제외한다.", "interview_probe": "이 답변에서 반드시 남길 한 문장은 무엇인가요?" },
+        { "perspective": "domain_responsibility", "evidence_refs": ["domain-stake-decision-continuity"], "assessment": "업무 결과의 정확성과 확인 가능성을 도메인 책임으로 연결한다.", "why_it_matters": "기술 선택이 사용자에게 미치는 결과를 설명한다.", "action": "현재 자료가 지지하는 품질 속성만 유지한다.", "interview_probe": "이 품질을 실제 업무에서 어떤 상태로 확인하겠습니까?" }
+      ],
+      "findings": []
+    },
+    {
+      "candidate_id": "candidate-c",
+      "question_id": "question-capability",
+      "family_id": "capability-and-contribution",
+      "observed_move_ids": [
+        "direct-answer",
+        "choice-or-action",
+        "company-role-connection",
+        "future-direction"
+      ],
+      "controlling_idea": "서비스 요구를 결과와 실패 확인 기준으로 구조화할 수 있다.",
+      "reader_takeaway": "요구를 성공과 실패의 확인 기준으로 바꾸는 지원자라는 판단이 남는다.",
+      "realization": {
+        "opening_mode": "contrast",
+        "move_sequence": [
+          "company-role-connection",
+          "direct-answer",
+          "choice-or-action",
+          "future-direction"
+        ],
+        "evidence_emphasis": "결과와 실패를 함께 확인하는 기준",
+        "judgment_emphasis": "성공 경로만큼 실패 확인을 중시하는 판단",
+        "closing_mode": "responsibility-boundary",
+        "uncertainty_disposition": "none-needed"
+      },
+      "contextual_synthesis": { "applicant_position": "성공 경로와 함께 실패 시 확인할 상태를 설계한다.", "primary_evidence_refs": ["project-claim-responsibility-boundary"], "evidence_interpretation": "요구를 구현 항목이 아니라 결과와 실패 조건으로 읽는 습관을 만들었다.", "company_or_domain_consequence": "서비스 오류를 더 빨리 구분하고 사용자 영향을 줄이는 기반이 된다.", "excluded_material": ["프로젝트 세부 구성"] },
+      "family_fit_status": "pass",
+      "applicant_voice_status": "pass",
+      "synthesis_status": "pass",
+      "selective_evidence_status": "pass",
+      "applicant_authorship_status": "pass",
+      "company_domain_integration_status": "pass",
+      "answer_boundary_status": "pass",
+      "public_language_status": "pass",
+      "expression_status": "pass",
+      "observed_enumeration_chain_count": 0,
+      "interpreted_enumeration_chain_count": 0,
+      "enumeration_chain_excerpts": [],
+      "expert_observations": [
+        { "perspective": "applicant_evidence", "evidence_refs": ["project-claim-feedback-loop"], "assessment": "확인된 경험에서 지원자의 판단이 드러난다.", "why_it_matters": "이력 나열보다 반복 가능한 작업 방식을 보여 준다.", "action": "선택의 이유와 달라진 기준을 유지한다.", "interview_probe": "그 판단을 바꾼 구체적인 상황은 무엇이었나요?" },
+        { "perspective": "question_expression", "evidence_refs": ["writing-implication-capability", "writing-implication-project"], "assessment": "중심 주장과 근거가 문항의 독자 질문에 맞는다.", "why_it_matters": "다른 문항과 답변 역할을 구분한다.", "action": "핵심 근거를 깊게 설명하고 주변 이력은 제외한다.", "interview_probe": "이 답변에서 반드시 남길 한 문장은 무엇인가요?" },
+        { "perspective": "domain_responsibility", "evidence_refs": ["domain-stake-decision-continuity"], "assessment": "업무 결과의 정확성과 확인 가능성을 도메인 책임으로 연결한다.", "why_it_matters": "기술 선택이 사용자에게 미치는 결과를 설명한다.", "action": "현재 자료가 지지하는 품질 속성만 유지한다.", "interview_probe": "이 품질을 실제 업무에서 어떤 상태로 확인하겠습니까?" }
+      ],
+      "findings": []
+    },
+    {
+      "candidate_id": "candidate-c",
+      "question_id": "question-project",
+      "family_id": "project-problem-and-achievement",
+      "observed_move_ids": [
+        "relevant-context",
+        "choice-or-action",
+        "reason-or-tradeoff",
+        "result-or-boundary",
+        "learning-or-change"
+      ],
+      "controlling_idea": "변경 영향을 드러내는 책임 경계로 설계를 수정하며 프로젝트를 완수했다.",
+      "reader_takeaway": "변경의 영향을 발견하고 구조를 다시 나누며 완수한 지원자라는 판단이 남는다.",
+      "realization": {
+        "opening_mode": "evidence-first",
+        "move_sequence": [
+          "choice-or-action",
+          "reason-or-tradeoff",
+          "relevant-context",
+          "result-or-boundary",
+          "learning-or-change"
+        ],
+        "evidence_emphasis": "변경 영향을 드러낸 구조 수정",
+        "judgment_emphasis": "초기 설계를 고수하지 않는 판단",
+        "closing_mode": "repeatable-practice",
+        "uncertainty_disposition": "narrow-to-confirmed-scope"
+      },
+      "contextual_synthesis": { "applicant_position": "변경 영향을 드러내는 경계로 설계를 고쳐 프로젝트를 완수했다.", "primary_evidence_refs": ["project-claim-feedback-loop"], "evidence_interpretation": "변경이 반복되는 지점을 책임 재설계의 신호로 읽게 됐다.", "company_or_domain_consequence": "요구 변화가 잦아도 서비스 결과를 안정적으로 유지하는 데 도움을 준다.", "excluded_material": ["역량 일반론"] },
+      "family_fit_status": "pass",
+      "applicant_voice_status": "pass",
+      "synthesis_status": "pass",
+      "selective_evidence_status": "pass",
+      "applicant_authorship_status": "pass",
+      "company_domain_integration_status": "pass",
+      "answer_boundary_status": "pass",
+      "public_language_status": "pass",
+      "expression_status": "pass",
+      "observed_enumeration_chain_count": 0,
+      "interpreted_enumeration_chain_count": 0,
+      "enumeration_chain_excerpts": [],
+      "expert_observations": [
+        { "perspective": "applicant_evidence", "evidence_refs": ["project-claim-feedback-loop"], "assessment": "확인된 경험에서 지원자의 판단이 드러난다.", "why_it_matters": "이력 나열보다 반복 가능한 작업 방식을 보여 준다.", "action": "선택의 이유와 달라진 기준을 유지한다.", "interview_probe": "그 판단을 바꾼 구체적인 상황은 무엇이었나요?" },
+        { "perspective": "question_expression", "evidence_refs": ["writing-implication-capability", "writing-implication-project"], "assessment": "중심 주장과 근거가 문항의 독자 질문에 맞는다.", "why_it_matters": "다른 문항과 답변 역할을 구분한다.", "action": "핵심 근거를 깊게 설명하고 주변 이력은 제외한다.", "interview_probe": "이 답변에서 반드시 남길 한 문장은 무엇인가요?" },
+        { "perspective": "domain_responsibility", "evidence_refs": ["domain-stake-decision-continuity"], "assessment": "업무 결과의 정확성과 확인 가능성을 도메인 책임으로 연결한다.", "why_it_matters": "기술 선택이 사용자에게 미치는 결과를 설명한다.", "action": "현재 자료가 지지하는 품질 속성만 유지한다.", "interview_probe": "이 품질을 실제 업무에서 어떤 상태로 확인하겠습니까?" }
+      ],
+      "findings": []
+    },
+    {
+      "candidate_id": "candidate-d",
+      "question_id": "question-capability",
+      "family_id": "capability-and-contribution",
+      "observed_move_ids": [
+        "direct-answer",
+        "choice-or-action",
+        "company-role-connection",
+        "future-direction"
+      ],
+      "controlling_idea": "변경 영향을 추적할 수 있는 책임 구조로 AI 기능과 서비스를 연결할 수 있다.",
+      "reader_takeaway": "변경 영향을 추적할 수 있게 서비스 책임을 설계하는 지원자라는 판단이 남는다.",
+      "realization": {
+        "opening_mode": "decision-point",
+        "move_sequence": [
+          "choice-or-action",
+          "direct-answer",
+          "future-direction",
+          "company-role-connection"
+        ],
+        "evidence_emphasis": "변경 영향과 책임 경계",
+        "judgment_emphasis": "변경 가능성을 먼저 고려하는 판단",
+        "closing_mode": "earned-learning",
+        "uncertainty_disposition": "none-needed"
+      },
+      "contextual_synthesis": { "applicant_position": "변경의 영향을 추적할 수 있는 구조로 서비스 연결을 설계한다.", "primary_evidence_refs": ["project-claim-responsibility-boundary"], "evidence_interpretation": "책임 경계를 변경 원인과 결과를 찾는 지도처럼 사용하게 됐다.", "company_or_domain_consequence": "연계된 서비스의 변경 위험을 더 명확히 판단할 수 있다.", "excluded_material": ["도구 이름"] },
+      "family_fit_status": "pass",
+      "applicant_voice_status": "pass",
+      "synthesis_status": "pass",
+      "selective_evidence_status": "pass",
+      "applicant_authorship_status": "pass",
+      "company_domain_integration_status": "pass",
+      "answer_boundary_status": "pass",
+      "public_language_status": "pass",
+      "expression_status": "pass",
+      "observed_enumeration_chain_count": 0,
+      "interpreted_enumeration_chain_count": 0,
+      "enumeration_chain_excerpts": [],
+      "expert_observations": [
+        { "perspective": "applicant_evidence", "evidence_refs": ["project-claim-feedback-loop"], "assessment": "확인된 경험에서 지원자의 판단이 드러난다.", "why_it_matters": "이력 나열보다 반복 가능한 작업 방식을 보여 준다.", "action": "선택의 이유와 달라진 기준을 유지한다.", "interview_probe": "그 판단을 바꾼 구체적인 상황은 무엇이었나요?" },
+        { "perspective": "question_expression", "evidence_refs": ["writing-implication-capability", "writing-implication-project"], "assessment": "중심 주장과 근거가 문항의 독자 질문에 맞는다.", "why_it_matters": "다른 문항과 답변 역할을 구분한다.", "action": "핵심 근거를 깊게 설명하고 주변 이력은 제외한다.", "interview_probe": "이 답변에서 반드시 남길 한 문장은 무엇인가요?" },
+        { "perspective": "domain_responsibility", "evidence_refs": ["domain-stake-decision-continuity"], "assessment": "업무 결과의 정확성과 확인 가능성을 도메인 책임으로 연결한다.", "why_it_matters": "기술 선택이 사용자에게 미치는 결과를 설명한다.", "action": "현재 자료가 지지하는 품질 속성만 유지한다.", "interview_probe": "이 품질을 실제 업무에서 어떤 상태로 확인하겠습니까?" }
+      ],
+      "findings": []
+    },
+    {
+      "candidate_id": "candidate-d",
+      "question_id": "question-project",
+      "family_id": "project-problem-and-achievement",
+      "observed_move_ids": [
+        "relevant-context",
+        "choice-or-action",
+        "reason-or-tradeoff",
+        "result-or-boundary",
+        "learning-or-change"
+      ],
+      "controlling_idea": "협업자가 선택과 한계를 이해할 수 있는 상태까지 프로젝트를 완수했다.",
+      "reader_takeaway": "다른 사람이 이어받을 수 있는 설명 가능성을 완수의 기준으로 삼는 지원자라는 판단이 남는다.",
+      "realization": {
+        "opening_mode": "decision-point",
+        "move_sequence": [
+          "reason-or-tradeoff",
+          "choice-or-action",
+          "relevant-context",
+          "learning-or-change",
+          "result-or-boundary"
+        ],
+        "evidence_emphasis": "선택과 한계를 남긴 설명",
+        "judgment_emphasis": "인수 가능한 상태를 완수로 보는 판단",
+        "closing_mode": "responsibility-boundary",
+        "uncertainty_disposition": "narrow-to-confirmed-scope"
+      },
+      "contextual_synthesis": { "applicant_position": "다른 사람이 선택과 한계를 이해할 수 있는 상태까지 마무리한다.", "primary_evidence_refs": ["project-claim-feedback-loop"], "evidence_interpretation": "기록과 검증을 구현 이후의 부가 작업이 아닌 완수 조건으로 보게 됐다.", "company_or_domain_consequence": "협업자가 안전하게 이어받고 다음 개선을 판단할 수 있다.", "excluded_material": ["회사 소개"] },
+      "family_fit_status": "pass",
+      "applicant_voice_status": "pass",
+      "synthesis_status": "pass",
+      "selective_evidence_status": "pass",
+      "applicant_authorship_status": "pass",
+      "company_domain_integration_status": "pass",
+      "answer_boundary_status": "pass",
+      "public_language_status": "pass",
+      "expression_status": "pass",
+      "observed_enumeration_chain_count": 0,
+      "interpreted_enumeration_chain_count": 0,
+      "enumeration_chain_excerpts": [],
+      "expert_observations": [
+        { "perspective": "applicant_evidence", "evidence_refs": ["project-claim-feedback-loop"], "assessment": "확인된 경험에서 지원자의 판단이 드러난다.", "why_it_matters": "이력 나열보다 반복 가능한 작업 방식을 보여 준다.", "action": "선택의 이유와 달라진 기준을 유지한다.", "interview_probe": "그 판단을 바꾼 구체적인 상황은 무엇이었나요?" },
+        { "perspective": "question_expression", "evidence_refs": ["writing-implication-capability", "writing-implication-project"], "assessment": "중심 주장과 근거가 문항의 독자 질문에 맞는다.", "why_it_matters": "다른 문항과 답변 역할을 구분한다.", "action": "핵심 근거를 깊게 설명하고 주변 이력은 제외한다.", "interview_probe": "이 답변에서 반드시 남길 한 문장은 무엇인가요?" },
+        { "perspective": "domain_responsibility", "evidence_refs": ["domain-stake-decision-continuity"], "assessment": "업무 결과의 정확성과 확인 가능성을 도메인 책임으로 연결한다.", "why_it_matters": "기술 선택이 사용자에게 미치는 결과를 설명한다.", "action": "현재 자료가 지지하는 품질 속성만 유지한다.", "interview_probe": "이 품질을 실제 업무에서 어떤 상태로 확인하겠습니까?" }
+      ],
+      "findings": []
+    },
+    {
+      "candidate_id": "candidate-e",
+      "question_id": "question-capability",
+      "family_id": "capability-and-contribution",
+      "observed_move_ids": [
+        "direct-answer",
+        "choice-or-action",
+        "company-role-connection",
+        "future-direction"
+      ],
+      "controlling_idea": "반복되는 불편을 서비스 구조와 검증 방식의 개선으로 전환할 수 있다.",
+      "reader_takeaway": "반복 불편을 재현 가능한 개선 과제로 바꾸는 지원자라는 판단이 남는다.",
+      "realization": {
+        "opening_mode": "future-state",
+        "move_sequence": [
+          "future-direction",
+          "company-role-connection",
+          "direct-answer",
+          "choice-or-action"
+        ],
+        "evidence_emphasis": "반복 오류와 개선 결과",
+        "judgment_emphasis": "불편을 구조적 개선 기회로 보는 판단",
+        "closing_mode": "result-emphasis",
+        "uncertainty_disposition": "none-needed"
+      },
+      "contextual_synthesis": { "applicant_position": "반복되는 불편을 구조와 검증 방식의 개선으로 전환한다.", "primary_evidence_refs": ["project-claim-feedback-loop"], "evidence_interpretation": "반복 오류를 개인의 주의가 아니라 설계를 바꿔야 할 신호로 해석했다.", "company_or_domain_consequence": "사용자와 운영자가 같은 불편을 반복하지 않는 서비스 흐름을 만든다.", "excluded_material": ["전체 이력 나열"] },
+      "family_fit_status": "pass",
+      "applicant_voice_status": "pass",
+      "synthesis_status": "pass",
+      "selective_evidence_status": "pass",
+      "applicant_authorship_status": "pass",
+      "company_domain_integration_status": "pass",
+      "answer_boundary_status": "pass",
+      "public_language_status": "pass",
+      "expression_status": "pass",
+      "observed_enumeration_chain_count": 0,
+      "interpreted_enumeration_chain_count": 0,
+      "enumeration_chain_excerpts": [],
+      "expert_observations": [
+        { "perspective": "applicant_evidence", "evidence_refs": ["project-claim-feedback-loop"], "assessment": "확인된 경험에서 지원자의 판단이 드러난다.", "why_it_matters": "이력 나열보다 반복 가능한 작업 방식을 보여 준다.", "action": "선택의 이유와 달라진 기준을 유지한다.", "interview_probe": "그 판단을 바꾼 구체적인 상황은 무엇이었나요?" },
+        { "perspective": "question_expression", "evidence_refs": ["writing-implication-capability", "writing-implication-project"], "assessment": "중심 주장과 근거가 문항의 독자 질문에 맞는다.", "why_it_matters": "다른 문항과 답변 역할을 구분한다.", "action": "핵심 근거를 깊게 설명하고 주변 이력은 제외한다.", "interview_probe": "이 답변에서 반드시 남길 한 문장은 무엇인가요?" },
+        { "perspective": "domain_responsibility", "evidence_refs": ["domain-stake-decision-continuity"], "assessment": "업무 결과의 정확성과 확인 가능성을 도메인 책임으로 연결한다.", "why_it_matters": "기술 선택이 사용자에게 미치는 결과를 설명한다.", "action": "현재 자료가 지지하는 품질 속성만 유지한다.", "interview_probe": "이 품질을 실제 업무에서 어떤 상태로 확인하겠습니까?" }
+      ],
+      "findings": []
+    },
+    {
+      "candidate_id": "candidate-e",
+      "question_id": "question-project",
+      "family_id": "project-problem-and-achievement",
+      "observed_move_ids": [
+        "relevant-context",
+        "choice-or-action",
+        "reason-or-tradeoff",
+        "result-or-boundary",
+        "learning-or-change"
+      ],
+      "controlling_idea": "반복되는 오류를 재현하고 검증하는 개선 과정으로 프로젝트를 완수했다.",
+      "reader_takeaway": "오류 재현과 후속 검증을 반복해 프로젝트를 끝까지 개선한 지원자라는 판단이 남는다.",
+      "realization": {
+        "opening_mode": "future-state",
+        "move_sequence": [
+          "learning-or-change",
+          "result-or-boundary",
+          "relevant-context",
+          "choice-or-action",
+          "reason-or-tradeoff"
+        ],
+        "evidence_emphasis": "오류 재현과 후속 검증",
+        "judgment_emphasis": "검증 결과를 다음 설계에 반영하는 판단",
+        "closing_mode": "result-emphasis",
+        "uncertainty_disposition": "narrow-to-confirmed-scope"
+      },
+      "contextual_synthesis": { "applicant_position": "오류를 재현하고 다음 설계에 반영하는 과정으로 완수한다.", "primary_evidence_refs": ["project-claim-feedback-loop"], "evidence_interpretation": "재현 가능한 확인이 있어야 개선이 일회성 대응을 넘어선다고 배웠다.", "company_or_domain_consequence": "반복 문제의 원인을 팀이 공유하고 서비스 품질을 지속적으로 높일 수 있다.", "excluded_material": ["직무 포부의 반복"] },
+      "family_fit_status": "pass",
+      "applicant_voice_status": "pass",
+      "synthesis_status": "pass",
+      "selective_evidence_status": "pass",
+      "applicant_authorship_status": "pass",
+      "company_domain_integration_status": "pass",
+      "answer_boundary_status": "pass",
+      "public_language_status": "pass",
+      "expression_status": "pass",
+      "observed_enumeration_chain_count": 0,
+      "interpreted_enumeration_chain_count": 0,
+      "enumeration_chain_excerpts": [],
+      "expert_observations": [
+        { "perspective": "applicant_evidence", "evidence_refs": ["project-claim-feedback-loop"], "assessment": "확인된 경험에서 지원자의 판단이 드러난다.", "why_it_matters": "이력 나열보다 반복 가능한 작업 방식을 보여 준다.", "action": "선택의 이유와 달라진 기준을 유지한다.", "interview_probe": "그 판단을 바꾼 구체적인 상황은 무엇이었나요?" },
+        { "perspective": "question_expression", "evidence_refs": ["writing-implication-capability", "writing-implication-project"], "assessment": "중심 주장과 근거가 문항의 독자 질문에 맞는다.", "why_it_matters": "다른 문항과 답변 역할을 구분한다.", "action": "핵심 근거를 깊게 설명하고 주변 이력은 제외한다.", "interview_probe": "이 답변에서 반드시 남길 한 문장은 무엇인가요?" },
+        { "perspective": "domain_responsibility", "evidence_refs": ["domain-stake-decision-continuity"], "assessment": "업무 결과의 정확성과 확인 가능성을 도메인 책임으로 연결한다.", "why_it_matters": "기술 선택이 사용자에게 미치는 결과를 설명한다.", "action": "현재 자료가 지지하는 품질 속성만 유지한다.", "interview_probe": "이 품질을 실제 업무에서 어떤 상태로 확인하겠습니까?" }
+      ],
+      "findings": []
+    }
+  ],
+  "cross_candidate_reviews": [
+    {
+      "question_id": "question-capability",
+      "max_pairwise_ngram_jaccard": 0,
+      "repeated_long_sentence_hashes": [],
+      "justified_repetitions": [],
+      "strategy_distinction": "다섯 후보는 사용자 결과, 설명 가능성, 실패 기준, 변경 영향, 반복 개선을 서로 다른 중심 주장과 결론으로 전개한다.",
+      "status": "pass"
+    },
+    {
+      "question_id": "question-project",
+      "max_pairwise_ngram_jaccard": 0,
+      "repeated_long_sentence_hashes": [],
+      "justified_repetitions": [],
+      "strategy_distinction": "다섯 후보는 반복 개선, 설명 가능성, 구조 수정, 인수 가능성, 오류 검증을 서로 다른 완수 기준으로 삼는다.",
+      "status": "pass"
+    }
+  ],
+  "editorial_review": {
+    "status": "pass",
+    "audience_separation": "pass",
+    "information_hierarchy": "pass",
+    "comparison_structure": "pass",
+    "page_economy": "pass",
+    "public_labels": "pass",
+    "cover_purpose": "pass",
+    "cover_restraint": "pass",
+    "heading_nonredundancy": "pass",
+    "candidate_score_visibility": "pass",
+    "pagination_coherence": "pass",
+    "visual_integration": "pass",
+    "source_link_usability": "pass",
+    "single_stylesheet_integrity": "pass",
+    "design_consistency": "pass",
+    "reviewed_page_numbers": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    "reviewed_candidate_ids": [
+      "candidate-a",
+      "candidate-b",
+      "candidate-c",
+      "candidate-d",
+      "candidate-e"
+    ],
+    "observations": [
+      {
+        "dimension": "audience_separation",
+        "status": "pass",
+        "evidence": "독자용 분석과 런타임 검증 기록이 분리되어 있다."
+      },
+      {
+        "dimension": "information_hierarchy",
+        "status": "pass",
+        "evidence": "제목, 본문, 평가 행의 읽기 순서가 일관된다."
+      },
+      {
+        "dimension": "comparison_structure",
+        "status": "pass",
+        "evidence": "다섯 후보의 동일 평가축을 정렬된 행으로 비교할 수 있다."
+      },
+      {
+        "dimension": "page_economy",
+        "status": "pass",
+        "evidence": "각 페이지가 하나의 독자 과업을 충분한 밀도로 수행한다."
+      },
+      {
+        "dimension": "public_labels",
+        "status": "pass",
+        "evidence": "내부 식별자 대신 독자가 이해할 수 있는 평가명과 설명을 사용한다."
+      },
+      {
+        "dimension": "cover_purpose",
+        "status": "pass",
+        "evidence": "표지는 회사, 직무, 보고서 목적만 전달한다."
+      },
+      {
+        "dimension": "cover_restraint",
+        "status": "pass",
+        "evidence": "표지에는 지원 맥락과 독자 결정에 필요한 최소 정보만 있다."
+      },
+      {
+        "dimension": "heading_nonredundancy",
+        "status": "pass",
+        "evidence": "후보별 제목과 전략 문장이 서로 다른 정보를 제공한다."
+      },
+      {
+        "dimension": "candidate_score_visibility",
+        "status": "pass",
+        "evidence": "모든 후보에서 총점과 전체 평가축의 점수·설명이 함께 보인다."
+      },
+      {
+        "dimension": "pagination_coherence",
+        "status": "pass",
+        "evidence": "후보 페이지가 연속되고 답안 및 검토 단위가 페이지 사이에서 분리되지 않는다."
+      },
+      {
+        "dimension": "visual_integration",
+        "status": "pass",
+        "evidence": "각 PNG가 관련 섹션 안에서 캡션과 검색 가능한 설명을 함께 제공한다."
+      },
+      {
+        "dimension": "source_link_usability",
+        "status": "pass",
+        "evidence": "출처는 원문 주소 대신 자료명을 링크 텍스트로 사용한다."
+      },
+      {
+        "dimension": "single_stylesheet_integrity",
+        "status": "pass",
+        "evidence": "표시된 프로필 스타일시트 한 개만 보고서에 연결한다."
+      },
+      {
+        "dimension": "design_consistency",
+        "status": "pass",
+        "evidence": "외부 프로필 스타일시트의 타이포그래피와 간격 체계만 사용한다."
+      }
+    ],
+    "findings": []
+  },
+  "overall_status": "pass",
+  "limitations": [
+    "예시는 구조와 검증 동작을 설명하며 실제 채용 답안의 의미 품질을 승인하지 않는다."
+  ],
+  "authority_effect": "none"
+}

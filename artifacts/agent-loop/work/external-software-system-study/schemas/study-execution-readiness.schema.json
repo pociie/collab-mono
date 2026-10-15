@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://agent-loop/work/external-software-system-study/study-execution-readiness/v1",
+  "title": "External software system study execution readiness",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "studyId",
+    "status",
+    "repository",
+    "loopArchitecture",
+    "route",
+    "architectures",
+    "swarms",
+    "runtimeAdapters",
+    "assignments",
+    "coldStartSetRef",
+    "messageSetRef",
+    "semanticPayloadRefs",
+    "evidenceMethodCatalogRef",
+    "reportProductionProfileRef",
+    "coverageMatrixRef",
+    "workingMemoryBindingRef",
+    "contextToolMemoryBindingRef",
+    "sessionLedgerContractRef",
+    "runtimeArtifactBundleContractRef",
+    "requirementHistory",
+    "settlements",
+    "privacy",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "study-execution-readiness/v1" },
+    "schemaVersion": { "const": 1 },
+    "studyId": { "$ref": "#/$defs/ref" },
+    "status": { "enum": ["prepared_candidate", "require_context", "not_admitted"] },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "revision"],
+      "properties": {
+        "id": { "$ref": "#/$defs/ref" },
+        "revision": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+      }
+    },
+    "loopArchitecture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revision", "sourceRef"],
+      "properties": {
+        "revision": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "sourceRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "decisionRef", "continuityRelation"],
+      "properties": {
+        "mode": { "const": "orchestration" },
+        "decisionRef": { "$ref": "#/$defs/ref" },
+        "continuityRelation": {
+          "enum": ["new_objective", "continuation", "constraint_refinement", "correction"]
+        }
+      }
+    },
+    "architectures": { "$ref": "#/$defs/nonEmptyRefs" },
+    "swarms": { "$ref": "#/$defs/nonEmptyRefs" },
+    "runtimeAdapters": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/runtimeAdapter" }
+    },
+    "assignments": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/assignment" } },
+    "coldStartSetRef": { "$ref": "#/$defs/ref" },
+    "messageSetRef": { "$ref": "#/$defs/ref" },
+    "semanticPayloadRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+    "evidenceMethodCatalogRef": { "$ref": "#/$defs/ref" },
+    "reportProductionProfileRef": { "$ref": "#/$defs/ref" },
+    "coverageMatrixRef": { "$ref": "#/$defs/ref" },
+    "workingMemoryBindingRef": { "$ref": "#/$defs/ref" },
+    "contextToolMemoryBindingRef": { "$ref": "#/$defs/ref" },
+    "sessionLedgerContractRef": { "$ref": "#/$defs/ref" },
+    "runtimeArtifactBundleContractRef": { "$ref": "#/$defs/ref" },
+    "requirementHistory": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/requirementRevision" }
+    },
+    "settlements": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/settlement" } },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rawPromptStored",
+        "transcriptStored",
+        "privateReasoningStored",
+        "credentialsStored",
+        "runtimeHandlesStored"
+      ],
+      "properties": {
+        "rawPromptStored": { "const": false },
+        "transcriptStored": { "const": false },
+        "privateReasoningStored": { "const": false },
+        "credentialsStored": { "const": false },
+        "runtimeHandlesStored": { "const": false }
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*\\\\).+$"
+    },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "runtimeAdapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapterId",
+        "executionSurface",
+        "selectionStatus",
+        "operatorAssignmentId",
+        "activationRef",
+        "capabilityReceiptRef",
+        "allowedOperationClasses",
+        "authorityEffect"
+      ],
+      "properties": {
+        "adapterId": { "$ref": "#/$defs/ref" },
+        "executionSurface": { "enum": ["codex_subagent", "orca_orchestration", "external_a2a"] },
+        "selectionStatus": { "enum": ["selected", "not_selected"] },
+        "operatorAssignmentId": { "$ref": "#/$defs/ref" },
+        "activationRef": { "type": ["string", "null"] },
+        "capabilityReceiptRef": { "$ref": "#/$defs/ref" },
+        "allowedOperationClasses": { "$ref": "#/$defs/nonEmptyRefs" },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assignmentId",
+        "scopeClass",
+        "architectureRef",
+        "roleId",
+        "profileRef",
+        "parentAssignmentId",
+        "teamId",
+        "selectionStatus",
+        "providerAccess",
+        "writePaths",
+        "validatorAssignmentId",
+        "outputContractRef",
+        "atomicClaimRef",
+        "authorityEffect"
+      ],
+      "properties": {
+        "assignmentId": { "$ref": "#/$defs/ref" },
+        "scopeClass": { "enum": ["framework", "team", "individual"] },
+        "architectureRef": { "$ref": "#/$defs/ref" },
+        "roleId": { "$ref": "#/$defs/ref" },
+        "profileRef": { "$ref": "#/$defs/ref" },
+        "parentAssignmentId": { "type": ["string", "null"] },
+        "teamId": { "type": ["string", "null"] },
+        "selectionStatus": { "enum": ["selected", "not_selected"] },
+        "providerAccess": { "enum": ["none", "runtime_adapter_only"] },
+        "writePaths": { "$ref": "#/$defs/refs" },
+        "validatorAssignmentId": { "type": ["string", "null"] },
+        "outputContractRef": { "$ref": "#/$defs/ref" },
+        "atomicClaimRef": { "type": ["string", "null"] },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "requirementRevision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "requirementRevisionRef",
+        "relation",
+        "predecessorRef",
+        "explicitReplacement",
+        "supersedesRefs"
+      ],
+      "properties": {
+        "revision": { "type": "integer", "minimum": 1 },
+        "requirementRevisionRef": { "$ref": "#/$defs/ref" },
+        "relation": {
+          "enum": ["initial", "continuation", "constraint_refinement", "correction", "replacement"]
+        },
+        "predecessorRef": { "type": ["string", "null"] },
+        "explicitReplacement": { "type": "boolean" },
+        "supersedesRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "settlement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resourceRef", "resourceKind", "state", "receiptRef"],
+      "properties": {
+        "resourceRef": { "$ref": "#/$defs/ref" },
+        "resourceKind": {
+          "enum": [
+            "assignment",
+            "message_set",
+            "semantic_payload",
+            "evidence_method_catalog",
+            "report_production_profile",
+            "capability_evolution_candidate",
+            "coverage_matrix",
+            "runtime_adapter",
+            "write_claim",
+            "working_memory_binding",
+            "context_tool_memory_binding"
+          ]
+        },
+        "state": { "enum": ["prepared", "not_selected", "held", "settled"] },
+        "receiptRef": { "$ref": "#/$defs/ref" }
+      }
+    }
+  }
+}

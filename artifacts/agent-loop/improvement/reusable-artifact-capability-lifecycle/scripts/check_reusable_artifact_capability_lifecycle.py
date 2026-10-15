@@ -21,10 +21,42 @@ sys.modules[SPEC.name] = SELECTOR
 SPEC.loader.exec_module(SELECTOR)
 
 DIGEST = re.compile(r"^[0-9a-f]{64}$")
+PREFIXED_DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
 ID = re.compile(r"^[a-z][a-z0-9_.:/-]+$")
-BASE_CLASSES = {"workflow", "loop", "agent_profile", "agent_architecture", "skill", "hook", "contract_checker", "knowledge_reference", "dynamic_blueprint"}
+BASE_CLASSES = {
+    "workflow", "loop", "loop_architecture_component", "loop_architecture_composition",
+    "agent_profile", "agent_architecture", "agent_swarm", "skill", "plugin", "hook", "gate",
+    "contract_checker", "knowledge_reference", "dynamic_blueprint",
+}
 SCOPES = {"framework", "team", "personal", "unresolved"}
 REQUIRED_FACTS = {"owner", "scope", "consumer", "validation"}
+REQUEST_RELATIONS = {
+    "new_objective", "continue_objective", "explain_within_objective",
+    "inspect_within_objective", "validate_current_outcome", "correct_prior_outcome",
+    "refine_constraints", "change_execution_surface", "replace_objective", "control_session",
+}
+MODES = {"communication", "investigation", "single_task", "loop", "orchestration", "session_control"}
+RESPONSIBILITY_CLASSES = {
+    "orchestrator", "domain_lead", "builder", "validator", "integration_owner",
+    "specialist", "qualification_issuer", "governance_steward",
+}
+LIFECYCLE_INTENTS = {
+    "inspect", "reuse_as_is", "compose_existing", "improve_existing", "qualify_external",
+    "wrap_external", "build_internal", "retain_task_specific", "retire_or_supersede_candidate",
+}
+RELATIONSHIPS = {
+    "defines", "consumes", "depends_on", "validates", "generates",
+    "binds_capability", "observed_in", "migrates_from", "supersedes",
+}
+MATERIAL_CHANGE_TRIGGERS = {
+    "objective", "native_owner", "artifact_revision", "public_contract", "consumer",
+    "effect", "route_or_topology", "lifecycle", "protected_constraint",
+}
+CORE_MATERIAL_CHANGE_TRIGGERS = {
+    "objective", "native_owner", "artifact_revision", "public_contract", "effect", "route_or_topology",
+}
+DATA_CLASSIFICATIONS = {"public", "internal", "confidential", "restricted", "unavailable"}
+EFFECT_INTENTS = {"none", "read", "local_write", "external_write", "destructive", "unavailable"}
 PROHIBITED_KEYS = {"score", "scores", "weight", "weights", "weightedTotal", "rating", "average", "total"}
 
 
@@ -43,9 +75,120 @@ def privacy_findings(value: Any, path: str = "$") -> list[str]:
     return findings
 
 
+def unique_strings(value: Any, *, non_empty: bool = False) -> bool:
+    return (
+        isinstance(value, list)
+        and (not non_empty or bool(value))
+        and all(isinstance(item, str) and item for item in value)
+        and len(value) == len(set(value))
+    )
+
+
+def check_request_v2(value: dict[str, Any], findings: list[str]) -> None:
+    if value.get("requestRevision") is None or not ID.fullmatch(str(value.get("requestRevision", ""))):
+        findings.append("request_revision")
+    if value.get("requestRelation") not in REQUEST_RELATIONS:
+        findings.append("request_relation")
+
+    route = value.get("routeBinding")
+    if not isinstance(route, dict) or set(route) != {"decisionRef", "decisionDigest", "effectiveMode"}:
+        findings.append("route_binding_shape")
+    else:
+        if not isinstance(route.get("decisionRef"), str) or not route["decisionRef"]:
+            findings.append("route_decision_ref")
+        if not PREFIXED_DIGEST.fullmatch(str(route.get("decisionDigest", ""))):
+            findings.append("route_decision_digest")
+        if route.get("effectiveMode") not in MODES:
+            findings.append("effective_mode")
+
+    subject = value.get("subject")
+    subject_fields = {
+        "subjectRef", "agencyRef", "agencyDigest", "responsibilityClass", "outcomeContract",
+        "outputContract", "decisionScopes", "nonAuthority",
+    }
+    if not isinstance(subject, dict) or set(subject) != subject_fields:
+        findings.append("subject_shape")
+    else:
+        for field in ("subjectRef", "agencyRef", "outcomeContract", "outputContract"):
+            if not isinstance(subject.get(field), str) or not subject[field]:
+                findings.append(f"subject_{field}")
+        if not PREFIXED_DIGEST.fullmatch(str(subject.get("agencyDigest", ""))):
+            findings.append("agency_digest")
+        if subject.get("responsibilityClass") not in RESPONSIBILITY_CLASSES:
+            findings.append("responsibility_class")
+        if not unique_strings(subject.get("decisionScopes"), non_empty=True):
+            findings.append("decision_scopes")
+        if not unique_strings(subject.get("nonAuthority"), non_empty=True):
+            findings.append("non_authority")
+
+    for field in ("successEvidenceRefs", "protectedConstraintRefs", "nonGoalRefs"):
+        if not unique_strings(value.get(field), non_empty=True):
+            findings.append(field)
+    if value.get("lifecycleIntent") not in LIFECYCLE_INTENTS:
+        findings.append("lifecycle_intent")
+
+    scope = value.get("scopeControl")
+    scope_fields = {
+        "namedUnresolvedFacts", "allowedRelationshipTypes", "expansionRule",
+        "adjacentFindingDisposition", "onBudgetExhaustion",
+    }
+    if not isinstance(scope, dict) or set(scope) != scope_fields:
+        findings.append("scope_control_shape")
+    else:
+        if not unique_strings(scope.get("namedUnresolvedFacts")):
+            findings.append("named_unresolved_facts")
+        relationships = scope.get("allowedRelationshipTypes")
+        if not unique_strings(relationships, non_empty=True) or not set(relationships or []).issubset(RELATIONSHIPS):
+            findings.append("allowed_relationship_types")
+        if scope.get("expansionRule") != "named_unresolved_fact_must_materially_change_routing_delivery_or_acceptance":
+            findings.append("expansion_rule")
+        if scope.get("adjacentFindingDisposition") != "report_only_follow_up":
+            findings.append("adjacent_finding_disposition")
+        if scope.get("onBudgetExhaustion") not in {"hold", "narrow_and_continue"}:
+            findings.append("budget_exhaustion")
+
+    change = value.get("changeControl")
+    if not isinstance(change, dict) or set(change) != {"materialChangeTriggers", "onMaterialChange", "silentWideningAllowed"}:
+        findings.append("change_control_shape")
+    else:
+        triggers = change.get("materialChangeTriggers")
+        if (
+            not unique_strings(triggers, non_empty=True)
+            or not set(triggers or []).issubset(MATERIAL_CHANGE_TRIGGERS)
+            or not CORE_MATERIAL_CHANGE_TRIGGERS.issubset(set(triggers or []))
+        ):
+            findings.append("material_change_triggers")
+        if change.get("onMaterialChange") != "signal_and_return_to_structural_owner":
+            findings.append("material_change_action")
+        if change.get("silentWideningAllowed") is not False:
+            findings.append("silent_widening")
+
+    completion = value.get("completion")
+    completion_fields = {
+        "terminalEvidenceRefs", "validationRefs", "stopWhenSatisfied",
+        "optionalImprovementDisposition", "decisionBasisRequired", "evidenceAndLimitationsRequired",
+    }
+    if not isinstance(completion, dict) or set(completion) != completion_fields:
+        findings.append("completion_shape")
+    else:
+        for field in ("terminalEvidenceRefs", "validationRefs"):
+            if not unique_strings(completion.get(field), non_empty=True):
+                findings.append(f"completion_{field}")
+        if completion.get("stopWhenSatisfied") is not True:
+            findings.append("completion_stop")
+        if completion.get("optionalImprovementDisposition") != "report_only_follow_up":
+            findings.append("optional_improvement_disposition")
+        if completion.get("decisionBasisRequired") is not True:
+            findings.append("decision_basis")
+        if completion.get("evidenceAndLimitationsRequired") is not True:
+            findings.append("evidence_and_limitations")
+    if not isinstance(value.get("lifecycleBudgetRef"), str) or not value["lifecycleBudgetRef"]:
+        findings.append("lifecycle_budget_ref")
+
+
 def check_request(value: dict[str, Any]) -> list[str]:
     findings = privacy_findings(value)
-    required = {
+    required_v1 = {
         "kind", "schemaVersion", "status", "authorityEffect", "acceptedAsEvidence",
         "requestId", "objective", "capabilities", "inventoryRef", "inventoryDigest",
         "allowedBaseClasses", "allowedScopes", "requiredFacts", "exactArtifactIds",
@@ -53,9 +196,24 @@ def check_request(value: dict[str, Any]) -> list[str]:
         "effectIntent", "externalSearchAllowed", "constructionAllowed",
         "residualGapProven", "requestDigest",
     }
+    required_v2 = required_v1 | {
+        "requestRevision", "requestRelation", "routeBinding", "subject", "successEvidenceRefs",
+        "protectedConstraintRefs", "nonGoalRefs", "lifecycleIntent", "scopeControl", "changeControl",
+        "completion", "lifecycleBudgetRef",
+    }
+    kind = value.get("kind")
+    if kind == "reusable-artifact-operation-request/v1":
+        required = required_v1
+        expected_version = 1
+    elif kind == "reusable-artifact-operation-request/v2":
+        required = required_v2
+        expected_version = 2
+    else:
+        required = required_v1
+        expected_version = None
     if set(value) != required: findings.append("request_root_shape")
-    if value.get("kind") != "reusable-artifact-operation-request/v1": findings.append("request_kind")
-    if value.get("schemaVersion") != 1: findings.append("schema_version")
+    if expected_version is None: findings.append("request_kind")
+    if value.get("schemaVersion") != expected_version: findings.append("schema_version")
     if value.get("status") != "report_only": findings.append("status")
     if value.get("authorityEffect") != "none": findings.append("authority_effect")
     if value.get("acceptedAsEvidence") is not False: findings.append("accepted_as_evidence")
@@ -75,6 +233,12 @@ def check_request(value: dict[str, Any]) -> list[str]:
     if not isinstance(budget, dict) or set(budget) != {"maxSourceMembers", "maxConsumerRefs", "maxValidationRefs"}: findings.append("context_budget_shape")
     elif not (1 <= budget["maxSourceMembers"] <= 50 and 0 <= budget["maxConsumerRefs"] <= 50 and 0 <= budget["maxValidationRefs"] <= 50): findings.append("context_budget")
     if not DIGEST.fullmatch(str(value.get("inventoryDigest", ""))): findings.append("inventory_digest")
+    if value.get("dataClassification") not in DATA_CLASSIFICATIONS: findings.append("data_classification")
+    if value.get("effectIntent") not in EFFECT_INTENTS: findings.append("effect_intent")
+    for field in ("externalSearchAllowed", "constructionAllowed", "residualGapProven"):
+        if not isinstance(value.get(field), bool): findings.append(field)
+    if expected_version == 2:
+        check_request_v2(value, findings)
     if not DIGEST.fullmatch(str(value.get("requestDigest", ""))): findings.append("request_digest_shape")
     elif value["requestDigest"] != SELECTOR.canonical_digest(value, "requestDigest"): findings.append("request_digest_mismatch")
     return sorted(set(findings))

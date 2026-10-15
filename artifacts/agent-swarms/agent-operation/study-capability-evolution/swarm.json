@@ -1,0 +1,159 @@
+{
+  "kind": "agent-swarm/v1",
+  "schemaVersion": 1,
+  "id": "agent-swarm:study-capability-evolution",
+  "domain": "agent-operation",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:external-software-study-capability-evolution",
+  "purpose": "Select the smallest conditional RSI team needed to resolve an observed study Skill or tool gap without automatic installation, invocation, active-run mutation, or promotion.",
+  "agentArchitectureRef": "artifacts/agents/agent-operation/architectures/study-capability-evolution.pipeline.json",
+  "profileRefs": [
+    "artifacts/agents/agent-operation/agents/reusable-artifact-discovery-curator.yaml",
+    "artifacts/agents/agent-operation/agents/reusable-capability-assessor.yaml",
+    "artifacts/agents/execution-preparation/agents/execution-preparation-curator.yaml",
+    "artifacts/agents/execution-preparation/agents/execution-preparation-validator.yaml",
+    "artifacts/agents/requirement-realization/agents/artifact-builder.yaml",
+    "artifacts/agents/requirement-realization/agents/independent-validator.yaml"
+  ],
+  "coordinator": {
+    "roleId": "capability-assessor",
+    "profileRef": "artifacts/agents/agent-operation/agents/reusable-capability-assessor.yaml",
+    "mode": "coordination_only"
+  },
+  "memberPolicy": {
+    "selectionMode": "bounded_dynamic",
+    "eligibleRoleIds": [
+      "reuse-discovery-curator",
+      "tool-binding-curator",
+      "capability-candidate-builder",
+      "capability-candidate-validator",
+      "tool-binding-validator"
+    ],
+    "minimumActiveMembers": 3,
+    "maximumActiveMembers": 5,
+    "maximumConcurrency": 3,
+    "qualificationRefs": [
+      "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/contract.md",
+      "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/contract.md",
+      "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml"
+    ],
+    "activationEvidence": [
+      "one exact study node capability gap and changed fingerprint",
+      "one digest-bound local reusable-artifact inventory and bounded discovery request",
+      "one native owner lifecycle owner validator output root retry and rollback binding",
+      "one checkpoint-safe successor plan that leaves unaffected study lanes ready"
+    ]
+  },
+  "dispatchPolicy": {
+    "scheduling": "dependency_ordered",
+    "inputContractRefs": [
+      "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/schemas/reusable-artifact-operation-request-v2.schema.json",
+      "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/assessment/schemas/capability-gap-record.schema.json"
+    ],
+    "outputContractKinds": [
+      "reusable-artifact-selection-report/v1",
+      "reusable-capability-lifecycle-decision-report",
+      "loop-owned-output-port-candidate",
+      "reusable-artifact-candidate/v1",
+      "requirement-realization-validation-report/v1",
+      "loop-owned-output-port-validation"
+    ],
+    "maximumRevisions": 1,
+    "unchangedFailurePolicy": "replan",
+    "unchangedFailureScope": "same_lane_revision",
+    "sharedFailureScopeEvidenceRequired": true
+  },
+  "topologyCompatibility": {
+    "compatibleModes": ["orchestration"],
+    "workflowPatternBindings": [
+      {
+        "patternId": "pipeline",
+        "compatibleModes": ["orchestration"],
+        "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+        "agreementPolicy": {
+          "mechanism": "not_required",
+          "participantRoleIds": [
+            "capability-assessor",
+            "reuse-discovery-curator",
+            "capability-candidate-builder",
+            "capability-candidate-validator"
+          ],
+          "requiredRoleIds": [
+            "capability-assessor",
+            "reuse-discovery-curator",
+            "capability-candidate-validator"
+          ],
+          "decisionOwnerRoleId": null,
+          "minimumApprovals": 0,
+          "vetoRoleIds": [],
+          "abstentionPolicy": "exclude",
+          "evidenceRequired": true,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        }
+      },
+      {
+        "patternId": "generator_validator",
+        "compatibleModes": ["orchestration"],
+        "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/bounded-revision/coordination-policy.json",
+        "agreementPolicy": {
+          "mechanism": "negotiated_revision",
+          "participantRoleIds": [
+            "capability-assessor",
+            "capability-candidate-builder",
+            "capability-candidate-validator",
+            "tool-binding-curator",
+            "tool-binding-validator"
+          ],
+          "requiredRoleIds": ["capability-candidate-validator"],
+          "decisionOwnerRoleId": "capability-assessor",
+          "minimumApprovals": 0,
+          "vetoRoleIds": ["capability-candidate-validator", "tool-binding-validator"],
+          "abstentionPolicy": "hold_required",
+          "evidenceRequired": true,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        }
+      }
+    ],
+    "responsibilityClasses": ["builder", "specialist", "validator"],
+    "requiredSignals": [
+      "material_study_capability_gap",
+      "exact_changed_failure_or_requirement_fingerprint",
+      "reuse_first_evidence_available",
+      "candidate_author_and_validator_can_remain_independent"
+    ],
+    "disqualifiers": [
+      "speculative_improvement_without_observed_gap",
+      "unchanged_rejected_fingerprint",
+      "automatic_installation_invocation_or_promotion",
+      "active_instruction_or_tool_mutation_without_successor_checkpoint"
+    ],
+    "structuralCost": 6
+  },
+  "aggregationPolicy": {
+    "ownerRoleId": "capability-assessor",
+    "requiredPacketStates": ["accepted", "rejected", "deferred", "dissenting", "unresolved"],
+    "dissentPolicy": "preserve",
+    "unresolvedPolicy": "hold"
+  },
+  "stopConditions": [
+    "the gap owner target scope effect or success evidence is unresolved",
+    "reuse composition or improvement evidence has not been evaluated before construction",
+    "a Skill or tool candidate would contain prompts transcripts secrets credentials or runtime handles",
+    "the candidate lacks independent validation rollback or a native lifecycle owner",
+    "the same rejected fingerprint is being retried",
+    "active-run injection would bypass successor cold-start and downstream invalidation"
+  ],
+  "settlement": {
+    "perResource": true,
+    "requiredStates": ["completed_or_held", "delivery_reconciled", "settled"],
+    "retentionPolicy": "release_or_explicitly_retain"
+  },
+  "nonAuthority": [
+    "the swarm does not automatically install invoke adopt promote or retire a Skill tool adapter or MCP surface",
+    "validated capability candidates remain report-only until their native lifecycle owner accepts them",
+    "the current study resumes with a new binding only after an exact checkpoint and successor admission"
+  ]
+}

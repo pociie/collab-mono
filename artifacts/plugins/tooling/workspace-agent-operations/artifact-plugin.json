@@ -1,0 +1,242 @@
+{
+  "kind": "artifact-plugin/v2",
+  "id": "tooling/workspace-agent-operations",
+  "version": "0.2.0",
+  "status": "pilot",
+  "authorityEffect": "none",
+  "purpose": "Own discoverable Orca and Codex external-surface profiles and their use rubric while deferring exact Tool binding, effects, acceptance, and settlement to their native owners.",
+  "ownerRef": "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml",
+  "discovery": {
+    "frontMatterRef": "artifacts/plugins/tooling/workspace-agent-operations/plugin.md",
+    "workKinds": [
+      "workspace-observation",
+      "managed-workspace-operation",
+      "agent-session-operation",
+      "agent-orchestration"
+    ],
+    "stages": ["pre-execution", "in-execution", "post-outcome", "improvement"],
+    "positiveCues": [
+      "Current managed-workspace or agent-session state is needed.",
+      "An Orca or Codex operation must be capability- and effect-qualified.",
+      "Worker placement must preserve native scoped-write admission and shared-effect serialization."
+    ],
+    "negativeCues": [
+      "Only Git or GitHub source collaboration is needed.",
+      "An internal deterministic repository Tool already covers the requirement."
+    ],
+    "progressiveDisclosure": [
+      "plugin_frontmatter",
+      "plugin_descriptor",
+      "selected_capability",
+      "provider_profile_section",
+      "runtime_context"
+    ]
+  },
+  "capabilities": {
+    "skills": [
+      {
+        "id": "operate-workspace-agent-tools",
+        "membership": "required",
+        "ownershipClass": "external_surface",
+        "ref": "artifacts/plugins/tooling/workspace-agent-operations/skills/operate-workspace-agent-tools/SKILL.md",
+        "ownerRef": "artifacts/plugins/tooling/workspace-agent-operations/plugin-operation-policy.md",
+        "purpose": "Apply progressive discovery, scoped-placement boundaries, and the package rubric to workspace-agent Tool needs.",
+        "effectClass": "none"
+      },
+      {
+        "id": "orca-orchestration-execution",
+        "membership": "conditional",
+        "ownershipClass": "external_surface",
+        "ref": "artifacts/plugins/tooling/workspace-agent-operations/skills/orca-orchestration-execution/SKILL.md",
+        "ownerRef": "artifacts/plugins/tooling/workspace-agent-operations/plugin-operation-policy.md",
+        "purpose": "Materialize and supervise an already admitted finite DAG on the Orca orchestration surface.",
+        "effectClass": "none"
+      }
+    ],
+    "tools": [
+      {
+        "id": "observe-workspace-agent-runtime",
+        "membership": "required",
+        "ownershipClass": "external_surface",
+        "ref": "artifacts/plugins/tooling/workspace-agent-operations/skills/operate-workspace-agent-tools/references/workspace-agent-capability-profile.md#observe-workspace-agent-runtime",
+        "ownerRef": "artifacts/plugins/tooling/workspace-agent-operations/plugin-operation-policy.md",
+        "purpose": "Read current workspace, worktree, terminal, task, session, or capability state without mutation.",
+        "effectClass": "read_only",
+        "invocationKind": "external_cli",
+        "inputContractRefs": [
+          "artifacts/plugins/tooling/workspace-agent-operations/skills/operate-workspace-agent-tools/references/workspace-agent-capability-profile.md"
+        ],
+        "outputContractRefs": [
+          "artifacts/plugins/tooling/workspace-agent-operations/plugin-use-rubric.json"
+        ],
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false }
+      },
+      {
+        "id": "control-managed-workspace",
+        "membership": "conditional",
+        "ownershipClass": "external_surface",
+        "ref": "artifacts/plugins/tooling/workspace-agent-operations/skills/operate-workspace-agent-tools/references/workspace-agent-capability-profile.md#control-managed-workspace",
+        "ownerRef": "artifacts/plugins/tooling/workspace-agent-operations/plugin-operation-policy.md",
+        "purpose": "Create, update, or remove an explicitly bound Orca-managed workspace resource.",
+        "effectClass": "local_mutation",
+        "invocationKind": "external_cli",
+        "inputContractRefs": [
+          "artifacts/plugins/tooling/workspace-agent-operations/skills/operate-workspace-agent-tools/references/workspace-agent-capability-profile.md"
+        ],
+        "outputContractRefs": [
+          "artifacts/plugins/tooling/workspace-agent-operations/plugin-use-rubric.json"
+        ],
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": { "readOnlyHint": false, "destructiveHint": true, "openWorldHint": false }
+      },
+      {
+        "id": "operate-agent-session",
+        "membership": "conditional",
+        "ownershipClass": "external_surface",
+        "ref": "artifacts/plugins/tooling/workspace-agent-operations/skills/operate-workspace-agent-tools/references/workspace-agent-capability-profile.md#operate-agent-session",
+        "ownerRef": "artifacts/plugins/tooling/workspace-agent-operations/plugin-operation-policy.md",
+        "purpose": "Start, observe, communicate with, or stop a bounded provider agent session.",
+        "effectClass": "local_or_external_effect",
+        "invocationKind": "external_cli",
+        "inputContractRefs": [
+          "artifacts/plugins/tooling/workspace-agent-operations/skills/operate-workspace-agent-tools/references/workspace-agent-capability-profile.md"
+        ],
+        "outputContractRefs": [
+          "artifacts/plugins/tooling/workspace-agent-operations/plugin-use-rubric.json"
+        ],
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": { "readOnlyHint": false, "destructiveHint": true, "openWorldHint": true }
+      },
+      {
+        "id": "coordinate-agent-work",
+        "membership": "conditional",
+        "ownershipClass": "external_surface",
+        "ref": "artifacts/plugins/tooling/workspace-agent-operations/skills/operate-workspace-agent-tools/references/workspace-agent-capability-profile.md#coordinate-agent-work",
+        "ownerRef": "artifacts/plugins/tooling/workspace-agent-operations/plugin-operation-policy.md",
+        "purpose": "Dispatch, supervise, message, or reconcile bounded agent work without implying acceptance.",
+        "effectClass": "external_effect",
+        "invocationKind": "external_cli",
+        "inputContractRefs": [
+          "artifacts/plugins/tooling/workspace-agent-operations/skills/operate-workspace-agent-tools/references/workspace-agent-capability-profile.md"
+        ],
+        "outputContractRefs": [
+          "artifacts/plugins/tooling/workspace-agent-operations/plugin-use-rubric.json"
+        ],
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": { "readOnlyHint": false, "destructiveHint": false, "openWorldHint": true }
+      }
+    ]
+  },
+  "hostProjections": [
+    {
+      "host": "codex",
+      "manifestRef": "artifacts/plugins/tooling/workspace-agent-operations/.codex-plugin/plugin.json",
+      "status": "validated_local",
+      "exposedCapabilityKinds": ["skill"],
+      "referenceOnlyCapabilityKinds": ["tool"]
+    }
+  ],
+  "consumerCompatibility": {
+    "contract": "codex-plugin-consumer/v1",
+    "portability": "repository_bound",
+    "codexPackageName": "workspace-agent-operations",
+    "manifestRef": "artifacts/plugins/tooling/workspace-agent-operations/.codex-plugin/plugin.json",
+    "versionAlignment": "exact",
+    "supportedSurfaces": [
+      { "surface": "codex_plugin_host", "integrationMode": "manifest", "status": "validated_local" },
+      { "surface": "codex_sdk", "integrationMode": "host_runtime", "status": "runtime_probe_required" },
+      { "surface": "codex_app_server", "integrationMode": "host_runtime", "status": "runtime_probe_required" }
+    ],
+    "requiredContext": [
+      "repository_root",
+      "repository_revision",
+      "plugin_installation_state",
+      "host_policy"
+    ],
+    "configurationOwner": "consumer_host",
+    "experimentalManagementApi": "not_required",
+    "descriptorConsumption": "governance_only",
+    "referenceOnlyTools": "not_callable",
+    "bindingEffect": "none"
+  },
+  "executionProfiles": [
+    {
+      "id": "codex-host-managed",
+      "host": "codex",
+      "isolation": "host_managed",
+      "filesystem": "host_policy",
+      "network": "host_policy",
+      "process": "declared_commands_only",
+      "secrets": "runtime_injection_only",
+      "capabilityAdmissionRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+      "effectAdmissionRef": "artifacts/agent-loop/execution-preparation/ai-execution-governance.md",
+      "unsupportedCapabilityKinds": ["mcp", "app"]
+    }
+  ],
+  "runtimeArtifacts": {
+    "mutableRoot": ".collab/memory",
+    "immutableEvidenceRoot": ".collab/artifacts",
+    "pluginLocalGenerated": "prohibited",
+    "mutableOwnerRef": "artifacts/agent-loop/execution-preparation/working-memory/governance.md",
+    "evidenceOwnerRef": "artifacts/knowledge/operations/agentic-workspace-runtime-memory.md"
+  },
+  "supplyChain": {
+    "sourceIntegrity": "repository_revision_and_member_digests",
+    "provenance": "local_validation_receipt",
+    "distribution": "source_tree",
+    "verificationPolicyRef": "artifacts/plugins/tooling/workspace-agent-operations/plugin-operation-policy.md"
+  },
+  "observability": {
+    "metricNamespace": "collab.plugin.workspace_agent",
+    "allowedMetricAttributes": [
+      "plugin_id",
+      "plugin_version",
+      "capability_kind",
+      "stage",
+      "disposition",
+      "failure_class",
+      "host_profile"
+    ],
+    "forbiddenMetricAttributes": [
+      "prompt",
+      "user",
+      "task",
+      "run",
+      "worktree",
+      "path",
+      "branch",
+      "commit",
+      "digest"
+    ],
+    "authorityEffect": "none"
+  },
+  "lifecycle": {
+    "policyRef": "artifacts/plugins/tooling/workspace-agent-operations/plugin-operation-policy.md",
+    "supersedes": [],
+    "rollback": "Select the last qualified version and retain runtime evidence at its work-loop owner.",
+    "retirement": "Settle active uses and revoke projections without copying runtime state into the package.",
+    "invalidationConditions": [
+      "provider_surface_drift",
+      "rubric_or_manifest_change",
+      "codex_consumer_contract_change",
+      "required_member_failure",
+      "admission_policy_change"
+    ]
+  },
+  "qualification": {
+    "schemaRef": "artifacts/plugins/tooling/workspace-agent-operations/artifact-plugin.schema.json",
+    "rubricRef": "artifacts/plugins/tooling/workspace-agent-operations/plugin-use-rubric.json",
+    "operationPolicyRef": "artifacts/plugins/tooling/workspace-agent-operations/plugin-operation-policy.md",
+    "disposition": "compose_existing",
+    "evidenceRefs": [
+      "artifacts/plugins/tooling/workspace-agent-operations/plugin.md",
+      "artifacts/plugins/tooling/workspace-agent-operations/artifact-plugin.schema.json",
+      "artifacts/plugins/tooling/workspace-agent-operations/plugin-use-rubric.json",
+      "artifacts/plugins/tooling/workspace-agent-operations/plugin-operation-policy.md",
+      "artifacts/plugins/tooling/workspace-agent-operations/scripts/check-artifact-plugin.cjs",
+      "artifacts/plugins/tooling/workspace-agent-operations/scripts/test-check-artifact-plugin.cjs"
+    ],
+    "mandatoryFailures": []
+  }
+}

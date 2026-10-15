@@ -1,0 +1,119 @@
+{
+  "kind": "workflow-composition/v2",
+  "schemaVersion": 2,
+  "workflowId": "workflow:execution-preparation:plugin-capability-resolution-round",
+  "revision": "v1-report-only",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "runtimeEffect": "none",
+  "domain": "execution-preparation",
+  "purpose": "Compose one objective-scoped Working Memory binding with task-relative Artifact Plugin need and capability resolution while preserving package-local rubrics, native ownership, and separate Tool and effect admission.",
+  "requirementRefs": [
+    "artifacts/agent-loop/execution-preparation/working-memory/requirements/working-memory.requirement.json",
+    "artifacts/agent-loop/execution-preparation/plugin-capability-resolution/requirements/resolve-plugin-capability.requirement.json"
+  ],
+  "workflowInputs": [
+    {
+      "id": "context-projection",
+      "payloadKind": "context-projection/v2",
+      "privacy": "runtime_private"
+    },
+    {
+      "id": "plugin-resolution-request",
+      "payloadKind": "plugin-capability-resolution-request/v1",
+      "privacy": "metadata_only"
+    }
+  ],
+  "loopNodes": [
+    {
+      "id": "working-memory",
+      "loopRef": "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/execution-preparation/working-memory/requirements/working-memory.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:context-projection"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding"
+      ]
+    },
+    {
+      "id": "plugin-capability-resolution",
+      "loopRef": "artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml",
+      "requirementRefs": [
+        "artifacts/agent-loop/execution-preparation/plugin-capability-resolution/requirements/resolve-plugin-capability.requirement.json"
+      ],
+      "inputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml#port:plugin-resolution-request",
+        "artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml#port:working-memory-binding"
+      ],
+      "outputPortRefs": [
+        "artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml#port:plugin-capability-resolution"
+      ]
+    }
+  ],
+  "inputBindings": [
+    {
+      "id": "context-to-working-memory",
+      "workflowInputId": "context-projection",
+      "toNodeId": "working-memory",
+      "toPortRef": "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:context-projection"
+    },
+    {
+      "id": "request-to-plugin-resolution",
+      "workflowInputId": "plugin-resolution-request",
+      "toNodeId": "plugin-capability-resolution",
+      "toPortRef": "artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml#port:plugin-resolution-request"
+    }
+  ],
+  "entryNodeIds": ["working-memory"],
+  "terminalNodeIds": ["plugin-capability-resolution"],
+  "edges": [
+    {
+      "id": "memory-to-plugin-resolution",
+      "fromNodeId": "working-memory",
+      "fromPortRef": "artifacts/agent-loop/execution-preparation/working-memory/loop.yaml#port:working-memory-binding",
+      "toNodeId": "plugin-capability-resolution",
+      "toPortRef": "artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml#port:working-memory-binding",
+      "condition": "the objective-scoped namespace cursor retention and invalidation are classified without disclosing private memory content",
+      "gateRefs": ["artifacts/gates/execution-preparation/working-memory-boundary/gate.json"],
+      "failurePolicy": "hold"
+    }
+  ],
+  "joins": [
+    {
+      "id": "plugin-resolution-input-join",
+      "nodeId": "plugin-capability-resolution",
+      "requiredEdgeIds": ["memory-to-plugin-resolution"],
+      "requiredInputBindingIds": ["request-to-plugin-resolution"],
+      "policy": "all_required",
+      "unresolvedPolicy": "emit_report_only_gap"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "plugin-capability-resolution",
+      "producerNodeId": "plugin-capability-resolution",
+      "portRef": "artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml#port:plugin-capability-resolution"
+    }
+  ],
+  "convergence": {
+    "requiredNodeIds": ["working-memory", "plugin-capability-resolution"],
+    "requiredOutputIds": ["plugin-capability-resolution"],
+    "terminalPolicy": "the_memory_binding_and_plugin_requirement_are_exactly_joined_and_one_non_authoritative_dependency_disposition_is_terminally_classified",
+    "unresolvedPolicy": "emit_report_only_gap"
+  },
+  "guardrails": [
+    "no_runtime_state",
+    "no_implicit_authority",
+    "one_primary_loop_owner_per_requirement",
+    "no_package_semantic_owner",
+    "no_plugin_to_loop_binding_contract",
+    "no_native_artifact_back_reference_to_plugin",
+    "no_central_plugin_catalog_or_rubric",
+    "no_plugin_selection_as_capability_or_effect_admission",
+    "no_package_lifecycle_or_source_mutation",
+    "no_workflow_level_unbounded_retry"
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: External Software System Study
+  short_description: Coordinate a source-grounded study through separate framework, team, and individual agents.
+  default_prompt: Use $external-software-system-study-operation to prepare or operate this study with exact revisions, cold-start admission, direct typed communication, rich semantic representations, bounded writes, independent validation, requirement-successor handling, and settlement.

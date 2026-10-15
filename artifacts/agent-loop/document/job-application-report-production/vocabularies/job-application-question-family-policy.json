@@ -1,0 +1,93 @@
+{
+  "kind": "job-application-question-family-policy/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "purpose": "Select a question-specific rhetorical structure without forcing every application answer into one project-story template.",
+  "moves": [
+    { "id": "direct-answer", "meaning": "State the answer's controlling idea in language that directly resolves the prompt." },
+    { "id": "relevant-context", "meaning": "Provide only the situation or background needed to understand the claim." },
+    { "id": "choice-or-action", "meaning": "Show what the applicant chose or did, with the applicant as the attributable actor." },
+    { "id": "reason-or-tradeoff", "meaning": "Explain the judgment, constraint, or alternative behind the choice." },
+    { "id": "result-or-boundary", "meaning": "State an observed result, consequence, limitation, or unresolved fact without invention." },
+    { "id": "learning-or-change", "meaning": "Show what changed in the applicant's understanding or later behavior." },
+    { "id": "company-role-connection", "meaning": "Connect admitted company or role evidence to a concrete responsibility or contribution." },
+    { "id": "value-in-action", "meaning": "Make a personal principle visible through a choice and its consequence, not a slogan alone." },
+    { "id": "other-person-perspective", "meaning": "Represent another person's need, concern, or feedback fairly when collaboration is material." },
+    { "id": "self-management", "meaning": "Explain the repeatable practice used to control a weakness or sustain growth." },
+    { "id": "future-direction", "meaning": "Name the next responsibility or result the applicant intends to pursue and why it follows from prior evidence." }
+  ],
+  "families": [
+    {
+      "id": "capability-and-contribution",
+      "readerQuestion": "What can this applicant reliably contribute in this role, and what evidence makes that claim credible?",
+      "requiredMoveIds": ["direct-answer", "choice-or-action", "company-role-connection"],
+      "conditionalMoveIds": ["reason-or-tradeoff", "result-or-boundary", "future-direction"],
+      "preferredClosingFunctions": ["concrete-contribution", "responsibility-commitment"],
+      "avoid": ["technology inventory without work meaning", "generic promise disconnected from evidence", "repeating the full project chronology"]
+    },
+    {
+      "id": "project-problem-and-achievement",
+      "readerQuestion": "How did the applicant understand a real challenge, make a consequential choice, and verify completion or learning?",
+      "requiredMoveIds": ["relevant-context", "choice-or-action", "reason-or-tradeoff", "result-or-boundary", "learning-or-change"],
+      "conditionalMoveIds": ["direct-answer", "other-person-perspective", "company-role-connection"],
+      "preferredClosingFunctions": ["earned-learning", "changed-practice"],
+      "avoid": ["chronology without a decision", "unsupported scale or outcome", "future contribution replacing the requested experience"]
+    },
+    {
+      "id": "motivation-and-company-fit",
+      "readerQuestion": "Why this company and role now, and how do the applicant's prior interests and choices support that motivation?",
+      "requiredMoveIds": ["direct-answer", "company-role-connection", "choice-or-action"],
+      "conditionalMoveIds": ["relevant-context", "future-direction", "result-or-boundary"],
+      "preferredClosingFunctions": ["mutual-fit", "specific-next-responsibility"],
+      "avoid": ["company praise that could name any employer", "restating the posting", "career goal without a present reason"]
+    },
+    {
+      "id": "strength-and-work-style",
+      "readerQuestion": "Which recurring behavior distinguishes this applicant, and when has it created useful consequences?",
+      "requiredMoveIds": ["direct-answer", "value-in-action", "result-or-boundary"],
+      "conditionalMoveIds": ["relevant-context", "choice-or-action", "company-role-connection"],
+      "preferredClosingFunctions": ["work-value", "role-relevance"],
+      "avoid": ["adjective list", "strength asserted only by self-description", "turning the answer into a project summary"]
+    },
+    {
+      "id": "weakness-and-self-management",
+      "readerQuestion": "Does the applicant understand a genuine downside and use a credible practice to reduce its work impact?",
+      "requiredMoveIds": ["direct-answer", "result-or-boundary", "self-management"],
+      "conditionalMoveIds": ["relevant-context", "learning-or-change", "company-role-connection"],
+      "preferredClosingFunctions": ["managed-risk", "continuing-improvement"],
+      "avoid": ["disguised strength", "fatal role mismatch without mitigation", "claiming the weakness is completely solved"]
+    },
+    {
+      "id": "values-and-formative-experience",
+      "readerQuestion": "What principle actually guides the applicant, where is it visible in a choice, and how would it shape work with others?",
+      "requiredMoveIds": ["direct-answer", "value-in-action", "choice-or-action"],
+      "conditionalMoveIds": ["relevant-context", "learning-or-change", "company-role-connection"],
+      "preferredClosingFunctions": ["principle-at-work", "organizational-practice"],
+      "avoid": ["moral slogan without tension", "generic social virtue", "technical mechanism replacing personal meaning"]
+    },
+    {
+      "id": "collaboration-and-conflict",
+      "readerQuestion": "How does the applicant understand another party, align responsibilities, and repair disagreement or coordination failure?",
+      "requiredMoveIds": ["relevant-context", "other-person-perspective", "choice-or-action", "result-or-boundary"],
+      "conditionalMoveIds": ["reason-or-tradeoff", "learning-or-change", "company-role-connection"],
+      "preferredClosingFunctions": ["relationship-learning", "repeatable-collaboration-practice"],
+      "avoid": ["making the other party the problem", "communication as a vague cure", "solo project architecture used as proof of team conflict handling"]
+    },
+    {
+      "id": "growth-and-career-direction",
+      "readerQuestion": "What responsibility does the applicant want to grow into, and how do current evidence and company context make that path plausible?",
+      "requiredMoveIds": ["direct-answer", "future-direction", "company-role-connection"],
+      "conditionalMoveIds": ["choice-or-action", "learning-or-change", "result-or-boundary"],
+      "preferredClosingFunctions": ["staged-growth", "business-or-user-outcome"],
+      "avoid": ["title-only ambition", "distant vision without an initial contribution", "promising outcomes outside the applicant's control"]
+    }
+  ],
+  "classificationRules": [
+    "Classify by the decision the evaluator is asking for, not by keywords alone.",
+    "If one prompt combines families, select one primary family and record only the secondary moves required by explicit prompt clauses.",
+    "A project example may support any family, but it must serve that family's reader question instead of imposing a project chronology.",
+    "STAR is one useful behavioral sequence for project or collaboration evidence; it is not the universal structure for motivation, values, strengths, weaknesses, or career direction.",
+    "Question limits define a boundary, not a target occupancy. Add a sentence only when it advances a required move or removes a material ambiguity."
+  ]
+}

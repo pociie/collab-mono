@@ -110,10 +110,8 @@ function validateProjectProfile(profile, file, mapped) {
       continue;
     }
     const plugin = readJson(ref);
-    if (plugin.kind !== 'artifact-plugin/v1' || plugin.authorityEffect !== 'none')
+    if (plugin.kind !== 'artifact-plugin/v2' || plugin.authorityEffect !== 'none')
       add(issues, file, `invalid Plugin ref ${ref}`);
-    if (!Array.isArray(plugin.consumerRefs) || !plugin.consumerRefs.includes(file))
-      add(issues, file, `Plugin consumer closure is missing ${ref}`);
   }
   if (['agent-profile/v3', 'agent-profile/v4'].includes(profile?.profile?.schema)) {
     const agencyRef = profile?.role?.agency_contract_ref;

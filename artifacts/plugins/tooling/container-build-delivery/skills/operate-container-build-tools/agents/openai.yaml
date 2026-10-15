@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Container Build Delivery'
+  short_description: 'Route container operations with shared-resource claims.'
+  default_prompt: 'Use $operate-container-build-tools to resolve the least-sufficient container capability, generated outputs, resource claims, and effect boundaries.'

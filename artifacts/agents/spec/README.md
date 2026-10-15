@@ -162,6 +162,10 @@ Agent Profile + Agent Architecture + Agent Context
 Agent Agency + Persona
   -> bounded objective subjectivity and goal-conditioned expression
 
+Agent Agency + reusable-artifact-operation-request/v2
+  -> method autonomy bound to one native Artifact owner, outcome, discovery
+     surface, material-change return, validation, and terminal evidence
+
 Requirement Context Handoff Meta Loop + semantic-context-fidelity Gate
   -> task-bound concern and bounded-context meaning at every message boundary
 

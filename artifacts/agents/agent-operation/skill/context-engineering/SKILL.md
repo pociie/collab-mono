@@ -14,6 +14,14 @@ Use this skill to feed a loop the right evidence at the right time.
 - Separate guaranteed local references from discovered source evidence.
 - Load only the source files, tests, plans, logs, and artifacts needed for the
   current slice.
+- For repository concept discovery, use the Context Resolution
+  `repository-evidence-discovery/v1` contract. Prefer an admitted semantic
+  retrieval capability; after a symbol is found use symbol navigation, and use
+  structural outline before reading unfamiliar implementations.
+- Use literal search only for one known exact identifier, key, error message,
+  or other declared literal. Do not generate broad synonym OR-regex patterns
+  such as `term-a|term-b|term-c`, and do not emulate one with repeated guessed
+  literal searches.
 - Treat generated files, runtime evidence, and legacy artifacts as source
   evidence unless a loop package guarantees them.
 - Surface conflicts between docs, source, and user request instead of silently
@@ -25,10 +33,14 @@ Use this skill to feed a loop the right evidence at the right time.
 1. Identify the current loop or workflow boundary.
 2. Read the package governance document and relevant common loop architecture.
 3. List guaranteed references available inside the package.
-4. Discover source evidence from the active request and repository state.
-5. Exclude unrelated files, stale run output, and hidden conversation-only
+4. If source evidence is not already located, classify the repository question
+   and validate a bounded discovery record using
+   `../../../../agent-loop/execution-preparation/context-resolution/repository-evidence-discovery/contract.md`.
+5. Discover source evidence through the selected capability and verify each
+   selected result against a canonical source revision and range.
+6. Exclude unrelated files, stale run output, and hidden conversation-only
    assumptions.
-6. Produce a compact context-selection report before planning or execution.
+7. Produce a compact context-selection report before planning or execution.
 
 ## Context Layers
 

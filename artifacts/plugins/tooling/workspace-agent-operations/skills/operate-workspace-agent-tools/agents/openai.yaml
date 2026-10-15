@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Workspace Agent Operations'
+  short_description: 'Route Orca and Codex workspace-agent operations.'
+  default_prompt: 'Use $operate-workspace-agent-tools to resolve the least-sufficient workspace-agent capability and its safety boundaries.'

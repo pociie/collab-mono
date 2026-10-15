@@ -122,15 +122,17 @@ Use [Worktree Lifecycle Governance](worktree-lifecycle-governance.md) and the
 resuming a writer, settling interruption, abandoning a contribution, or
 retiring a child.
 
-The current checkout is eligible for one writer only when every dirty path is
-owned by the same accepted slice, the worktree checkpoint is fresh, lifecycle
-and external effects are settled, and the task is bounded or already in its
-dedicated child. Route a known second writer or unrelated slice to a verified
-child. Unknown dirty ownership is not a child-routing decision; fence mutation
-and resolve the owner first.
+The current checkout is eligible for scoped writers when every dirty path has
+a known owner, the checkpoint is fresh, lifecycle and external effects are
+settled, and atomic claims prove no write/write, read/write, semantic-domain,
+mutable-resource, or generated-output conflict. Serialize Git index, HEAD/ref,
+fan-in, and other workspace-global effects. Route to a verified child only for
+different-base, recovery, or effects that cannot be safely scoped. Unknown
+dirty ownership fences mutation before any routing decision.
 
-Distinct chat sessions may inspect one worktree, but write authority transfers
-through an explicit checkpoint and claim transition. A terminal start, card
+Distinct chat sessions may inspect one worktree and may hold disjoint scoped
+claims. Overlapping write authority transfers through an explicit checkpoint
+and claim transition. A terminal start, card
 status, comment, provider continuation, or worker completion never creates or
 releases source authority.
 

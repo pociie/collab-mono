@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://agent-loop/work/cafe-study-visual-evidence/cafe-study-visual-evaluation/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "taskRevision",
+    "workEvolutionRef",
+    "rubricRef",
+    "sourcePolicy",
+    "summary",
+    "outcomeRefs",
+    "validation",
+    "limitations"
+  ],
+  "properties": {
+    "kind": { "const": "cafe-study-visual-evaluation/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "taskRevision": { "type": "string", "minLength": 1 },
+    "workEvolutionRef": { "type": "string", "minLength": 1 },
+    "rubricRef": { "type": "string", "minLength": 1 },
+    "sourcePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["providerSurface", "imageSurface", "reviewsUsed", "externalRatingsUsed"],
+      "properties": {
+        "providerSurface": { "type": "string", "minLength": 1 },
+        "imageSurface": { "type": "string", "minLength": 1 },
+        "reviewsUsed": { "const": false },
+        "externalRatingsUsed": { "const": false }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidateCount",
+        "inspectedImageCount",
+        "admittedImageCount",
+        "selectedVenueCount",
+        "reviewCount",
+        "observedDurationMinutes"
+      ],
+      "properties": {
+        "candidateCount": { "type": "integer", "minimum": 1 },
+        "inspectedImageCount": { "type": "integer", "minimum": 1 },
+        "admittedImageCount": { "type": "integer", "minimum": 0 },
+        "selectedVenueCount": { "type": "integer", "minimum": 1 },
+        "reviewCount": { "const": 0 },
+        "observedDurationMinutes": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "outcomeRefs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manifest", "evaluation", "report", "runtimeArchitecture"],
+      "properties": {
+        "manifest": { "type": "string", "minLength": 1 },
+        "evaluation": { "type": "string", "minLength": 1 },
+        "report": { "type": "string", "minLength": 1 },
+        "runtimeArchitecture": { "type": "string", "minLength": 1 }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["deterministic", "independentSemantic", "fieldOutcomeJoin"],
+      "properties": {
+        "deterministic": { "enum": ["passed", "failed", "unavailable"] },
+        "independentSemantic": {
+          "enum": ["passed", "failed", "unavailable", "required_before_activation"]
+        },
+        "fieldOutcomeJoin": { "enum": ["available", "unavailable"] }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

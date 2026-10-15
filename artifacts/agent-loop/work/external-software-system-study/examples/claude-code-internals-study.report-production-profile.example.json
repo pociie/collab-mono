@@ -1,0 +1,230 @@
+{
+  "kind": "study-report-production-profile/v1",
+  "schemaVersion": 1,
+  "profileId": "profile:claude-code-internals-study:deep-technical-pdf:1",
+  "studyId": "study:claude-code-internals",
+  "objectiveRevisionRef": "objective:claude-code-internals-study:1",
+  "requirementRevisionRef": "requirement:claude-code-internals-study:5",
+  "status": "prepared_candidate",
+  "audience": {
+    "language": "ko-KR",
+    "primaryReaders": [
+      "reader:software-engineer-learning-claude-code-internals",
+      "reader:study-facilitator-validating-source-grounded-understanding"
+    ],
+    "priorKnowledge": [
+      "prior:can-read-typescript-and-basic-react",
+      "prior:understands-promises-streams-and-command-line-programs",
+      "prior:does-not-need-prior-claude-code-internals-knowledge"
+    ],
+    "readerGoals": [
+      "goal:form-a-source-bounded-mental-model-of-the-system",
+      "goal:trace-one-prompt-through-loop-tools-state-ui-and-settlement",
+      "goal:distinguish-observation-contract-inference-and-unknown"
+    ],
+    "readerQuestions": [
+      "question:what-can-this-snapshot-and-its-sources-actually-prove",
+      "question:how-do-bootstrap-agent-loop-tools-ui-memory-and-security-connect",
+      "question:why-were-these-mechanisms-chosen-and-where-can-they-fail",
+      "question:how-can-a-reader-reproduce-and-challenge-the-analysis"
+    ],
+    "completionOutcomes": [
+      "outcome:explain-the-cross-domain-control-and-data-flow",
+      "outcome:follow-code-anchors-and-reconstruct-a-vertical-trace",
+      "outcome:identify-invariants-alternatives-failure-recovery-security-and-version-limits",
+      "outcome:state-unresolved-conflicts-without-filling-them"
+    ]
+  },
+  "manuscript": {
+    "canonicalFormat": "semantic_html",
+    "canonicalSourcePathTemplate": ".collab/artifacts/claude-code-internals-study/<run-id>/report/manuscript/study-report.html",
+    "frozenCandidateRef": "artifact:frozen-claude-code-internals-study-candidate",
+    "requiredSectionIds": [
+      "report-purpose",
+      "executive-model",
+      "evidence-and-version-boundary",
+      "prerequisite-primer",
+      "analysis-method",
+      "system-map",
+      "domain-deep-dives",
+      "end-to-end-trace",
+      "failures-recovery-and-security",
+      "conflicts-limits-and-unknowns",
+      "study-exercises-and-explain-back",
+      "glossary",
+      "sources-and-code-anchors"
+    ],
+    "chapterContract": [
+      "chapter:state-one-reader-question-and-why-it-matters",
+      "chapter:recap-only-the-prerequisites-needed-next",
+      "chapter:separate-observation-contract-inference-and-unknown",
+      "chapter:show-one-concrete-trace-before-broad-generalization",
+      "chapter:join-each-implementation-claim-to-versioned-code-anchors",
+      "chapter:explain-state-ownership-invariants-alternatives-and-tradeoffs",
+      "chapter:cover-failure-recovery-security-and-version-limits",
+      "chapter:close-with-an-explain-back-question-and-follow-up-path"
+    ],
+    "claimEvidencePolicy": [
+      "claim:no-implementation-claim-without-exact-snapshot-anchor",
+      "claim:no-video-spoken-claim-without-admitted-timestamped-transcript",
+      "claim:correlated-source-families-do-not-count-as-independent-support",
+      "claim:diagram-and-pseudocode-remain-explanatory-until-code-anchored",
+      "claim:retain-disagreement-negative-evidence-and-unknowns"
+    ],
+    "sourceVisibilityPolicy": [
+      "source:use-descriptive-links-and-readable-source-notes",
+      "source:show-version-date-authority-and-limitation-near-material-claims",
+      "source:do-not-publish-private-prompts-transcripts-reasoning-or-runtime-handles",
+      "source:respect-source-rights-and-quotation-limits"
+    ]
+  },
+  "editorial": {
+    "progressiveDisclosure": true,
+    "outlineGateRequired": true,
+    "independentEditRequired": true,
+    "maximumAuthorRevisions": 2,
+    "terminologyPolicy": [
+      "term:define-specialized-terms-at-first-use",
+      "term:use-one-name-for-one-concept",
+      "term:include-a-glossary-and-expand-acronyms",
+      "term:prefer-concrete-owner-action-and-state-language"
+    ],
+    "codePolicy": [
+      "code:bind-excerpts-to-repository-commit-path-and-symbol-or-range",
+      "code:explain-why-the-excerpt-matters-before-detail",
+      "code:wrap-or-scroll-without-clipping-and-never-rasterize-essential-code",
+      "code:separate-source-excerpt-from-pseudocode"
+    ],
+    "tablePolicy": [
+      "table:use-caption-column-headers-and-row-headers-when-applicable",
+      "table:repeat-headers-and-avoid-splitting-semantic-rows",
+      "table:provide-prose-summary-for-dense-comparisons",
+      "table:do-not-use-tables-for-page-layout"
+    ],
+    "diagramPolicy": [
+      "diagram:one-question-or-relationship-per-figure",
+      "diagram:caption-source-map-and-searchable-text-equivalent-required",
+      "diagram:do-not-use-color-as-the-only-meaning-carrier",
+      "diagram:do-not-imply-runtime-observation-from-conceptual-layout"
+    ]
+  },
+  "production": {
+    "mediaType": "application/pdf",
+    "pageFormat": "A4",
+    "derivedArtifact": true,
+    "rendererRef": "artifacts/agent-loop/work/external-software-system-study/scripts/render_study_report_pdf.mjs",
+    "stylesheetRef": "artifacts/agent-loop/work/external-software-system-study/assets/technical-study-report.css",
+    "finalOutputPathTemplate": ".collab/artifacts/claude-code-internals-study/<run-id>/report/final/claude-code-internals-study.pdf",
+    "supportOutputRootTemplate": ".collab/artifacts/claude-code-internals-study/<run-id>/report/support/",
+    "searchableTextRequired": true,
+    "taggedPdfRequired": true,
+    "documentOutlineRequired": true,
+    "embeddedFontObservationRequired": true,
+    "externalNetworkDuringRender": "blocked",
+    "rendererBindingFields": [
+      "binding:repository-revision",
+      "binding:manuscript-digest",
+      "binding:profile-digest",
+      "binding:stylesheet-digest",
+      "binding:node-playwright-and-chromium-versions",
+      "binding:font-observations",
+      "binding:locale-and-timezone"
+    ],
+    "baselineProfile": "searchable_tagged_pdf_with_accessible_html_companion",
+    "archivalProfile": "not_selected",
+    "runtimeQualificationRequired": true,
+    "knownCapabilityGaps": [
+      "gap:repository-owned-playwright-and-chromium-version-binding-not-yet-accepted",
+      "gap:licensed-korean-body-and-mono-font-files-and-embedding-inspector-not-yet-bound",
+      "gap:actual-pdf-text-link-font-metadata-and-attachment-inspection-toolchain-not-yet-qualified",
+      "gap:pdf-ua-manual-assistive-technology-validation-capability-not-yet-bound",
+      "gap:pdfa-converter-icc-profile-and-verapdf-not-selected"
+    ]
+  },
+  "validation": {
+    "requiredStages": [
+      "stage:outline-and-reader-intent-review",
+      "stage:claim-evidence-and-chapter-completeness-review",
+      "stage:canonical-manuscript-editorial-review",
+      "stage:deterministic-render-and-structure-validation",
+      "stage:actual-pdf-visual-and-accessibility-review",
+      "stage:aggregate-report-settlement"
+    ],
+    "requiredPageClasses": [
+      "page:cover-and-purpose",
+      "page:dense-prose",
+      "page:code",
+      "page:table",
+      "page:diagram",
+      "page:sources-and-final-page"
+    ],
+    "requiredDeterministicChecks": [
+      "check:required-section-id-and-heading-presence",
+      "check:no-horizontal-overflow-in-prose-code-table-or-figure",
+      "check:pdf-header-page-count-text-stream-tounicode-structure-tree-and-outline",
+      "check:descriptive-links-figure-alt-caption-and-table-caption-header",
+      "check:document-title-language-metadata-and-output-hashes",
+      "check:no-external-network-request-during-render",
+      "check:privacy-and-prohibited-runtime-content-scan"
+    ],
+    "requiredIndependentChecks": [
+      "check:reader-purpose-and-progressive-disclosure",
+      "check:claim-to-evidence-fidelity-and-uncertainty-preservation",
+      "check:chapter-depth-code-diagram-table-and-source-note-quality",
+      "check:representative-actual-pdf-page-legibility-pagination-and-balance",
+      "check:keyboard-screen-reader-oriented-structure-and-text-equivalent-limitations",
+      "check:explain-back-questions-support-the-declared-learning-outcomes"
+    ],
+    "accessibilityClaimPolicy": [
+      "accessibility:generate-tagged-pdf-with-outline-language-and-text-alternatives",
+      "accessibility:run-automated-and-independent-manual-inspection",
+      "accessibility:do-not-claim-pdf-ua-or-pdf-a-conformance-without-qualified-validator-evidence",
+      "accessibility:preserve-unavailable-checks-as-explicit-limitations"
+    ],
+    "acceptanceSeparated": true,
+    "publicationSeparated": true
+  },
+  "continuity": {
+    "checkpointIds": [
+      "checkpoint:report-intent-and-audience",
+      "checkpoint:accepted-outline",
+      "checkpoint:chapter-matrix-complete",
+      "checkpoint:frozen-manuscript",
+      "checkpoint:render-receipt",
+      "checkpoint:independent-pdf-validation",
+      "checkpoint:report-resource-settlement"
+    ],
+    "completionEvidenceRefs": [
+      "evidence:all-mandatory-chapters-and-reader-questions-settled",
+      "evidence:no-unresolved-blocking-claim-or-source-rights-gap",
+      "evidence:frozen-manuscript-and-pdf-digests-joined",
+      "evidence:deterministic-render-checks-pass",
+      "evidence:actual-pdf-visual-and-accessibility-review-pass-with-limitations-recorded",
+      "evidence:all-authorship-render-validation-message-and-file-resources-settled"
+    ],
+    "resumePolicy": [
+      "resume:restart-from-latest-digest-bound-validated-checkpoint",
+      "resume:revalidate-every-downstream-artifact-after-an-upstream-change",
+      "resume:preserve-failed-output-and-fingerprint-before-retry",
+      "resume:never-infer-success-from-worker-exit-timeout-or-file-presence"
+    ],
+    "unchangedFailurePolicy": "hold_and_replan",
+    "maximumRenderAttempts": 2,
+    "prematureCompletionSignals": [
+      "signal:worker-done-without-output-validation-and-settlement",
+      "signal:pdf-file-exists-without-frozen-manuscript-fidelity",
+      "signal:checker-pass-without-independent-semantic-and-visual-review",
+      "signal:short-runtime-or-token-use-as-quality-evidence",
+      "signal:publication-or-acceptance-inferred-from-report-production"
+    ]
+  },
+  "privacy": {
+    "rawPromptStored": false,
+    "transcriptStored": false,
+    "privateReasoningStored": false,
+    "credentialsStored": false,
+    "mutableRuntimeHandlesStored": false,
+    "metadataSanitizationRequired": true
+  },
+  "authorityEffect": "none"
+}

@@ -46,6 +46,8 @@ ports:
       requiredFields:
         [
           capability_ref,
+          ownership_class,
+          plugin_resolution_ref,
           target_ref,
           effect_class,
           owner_ref,
@@ -70,7 +72,7 @@ localWorkflow:
       outputPortRefs: []
       failurePolicy: hold
     - id: resolve-tool-surface
-      responsibility: Select the least sufficient current tool surface and bind reconciliation and fallback behavior.
+      responsibility: Classify native_artifact or external_surface ownership, require qualified Plugin resolution evidence for the latter, select the least sufficient current tool surface, and bind reconciliation and fallback behavior.
       outputPortRefs:
         [
           artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml#port:tool-binding-candidate,
@@ -115,6 +117,7 @@ completion:
 
 guardrails:
   - no_package_semantic_owner
+  - no_external_surface_without_qualified_plugin_resolution
   - no_capability_as_authority
   - no_availability_as_permission
   - no_unknown_effect_retry

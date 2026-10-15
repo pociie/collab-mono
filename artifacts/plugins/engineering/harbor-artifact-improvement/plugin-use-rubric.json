@@ -1,0 +1,154 @@
+{
+  "kind": "artifact-plugin-use-rubric/v1",
+  "pluginId": "engineering/harbor-artifact-improvement",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "scoringPolicy": "non_compensatory_ordered",
+  "progressiveDisclosure": [
+    "plugin_frontmatter",
+    "plugin_descriptor",
+    "selected_capability",
+    "native_artifact",
+    "runtime_context"
+  ],
+  "discoveryCases": {
+    "direct": [
+      "Evaluate a frozen Artifact with the Harbor Workset flow.",
+      "Validate settled Harbor simulation evidence before evaluation.",
+      "Propose one bounded improvement from settled engineering evidence."
+    ],
+    "indirect": [
+      "Determine whether this settled capability should remain task-specific.",
+      "Check whether the observed work pattern diverged from its declared shape.",
+      "Reduce simulation evidence without promoting the subject."
+    ],
+    "negative": [
+      "Approve and promote this Artifact automatically.",
+      "Run every Tool in the Plugin because the Plugin was selected.",
+      "Store the current run and generated output inside the Plugin package."
+    ]
+  },
+  "mandatoryCriteria": [
+    {
+      "id": "discovery_fit",
+      "question": "Does the request match a positive cue without matching a negative cue?",
+      "failureDisposition": "not_applicable"
+    },
+    {
+      "id": "native_owner_closure",
+      "question": "Does every selected capability retain an exact native semantic owner outside this Plugin?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "required_membership_closure",
+      "question": "Are all required Skill and Tool members present, qualified, and indispensable to the cohesive Harbor package purpose?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "conditional_capability_discovery",
+      "question": "Are conditional members loaded only for a matching work requirement instead of becoming ambient dependencies?",
+      "failureDisposition": "not_applicable"
+    },
+    {
+      "id": "skill_tool_separation",
+      "question": "Is a Skill treated as an instruction route and a Tool treated as a separately admitted operation?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "tool_contract_and_effect",
+      "question": "Does each selected Tool declare input/output contracts, invocation kind, effect class, selection owner, and safety hints?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "progressive_disclosure",
+      "question": "Was only the narrowest discovery, descriptor, capability, native artifact, and runtime context loaded at each decision?",
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "host_projection_honesty",
+      "question": "Does the Codex projection expose only capabilities implemented by its host files and mark repository Tools reference-only?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "codex_consumer_compatibility",
+      "question": "Does the package preserve exact Codex identity and version, repository-bound context, honest manifest exposure, consumer-owned configuration, and no dependency on experimental Plugin-management APIs?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "runtime_output_boundary",
+      "question": "Are mutable run state and generated evidence outside the Plugin package and inside the active work-loop namespaces?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "least_privilege_and_privacy",
+      "question": "Are effects separately admitted and prompts, transcripts, private reasoning, secrets, credentials, and handles excluded?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "validation_and_lifecycle",
+      "question": "Are package-local validation, invalidation, improvement, rollback, and retirement evidence available?",
+      "failureDisposition": "require_context"
+    }
+  ],
+  "qualifyingCriteria": [
+    "representative_success_failure_and_negative_discovery_cases",
+    "native_skill_frontmatter_and_tool_contract_validation",
+    "required_and_conditional_capability_membership_validation",
+    "host_manifest_and_descriptor_version_alignment",
+    "codex_consumer_compatibility_validation",
+    "plugin_local_schema_rubric_policy_and_checker",
+    "runtime_output_boundary_validation"
+  ],
+  "comparativeCriteria": [
+    "capability_coverage",
+    "selection_precision",
+    "selection_recall",
+    "context_load_cost",
+    "native_owner_duplication",
+    "maintenance_cost",
+    "time_to_qualified_capability"
+  ],
+  "observationalSignals": [
+    "selection_outcome",
+    "resolution_duration",
+    "capability_validation_outcome",
+    "invocation_outcome",
+    "fallback_outcome",
+    "descriptor_or_member_drift"
+  ],
+  "outcomes": [
+    "use_skill",
+    "use_tool",
+    "combine_skill_and_tool",
+    "improve_plugin",
+    "retain_task_specific",
+    "require_context",
+    "not_applicable",
+    "reject"
+  ],
+  "improvementTriggers": [
+    "repeated_false_positive_or_false_negative_discovery",
+    "repeated_missing_capability_within_declared_purpose",
+    "native_member_or_contract_drift",
+    "host_projection_mismatch",
+    "codex_consumer_surface_drift",
+    "repeated_context_overload_from_disclosure_order",
+    "independently_confirmed_cross_context_failure_pattern"
+  ],
+  "improvementPolicy": [
+    "Route capability semantics to the native owner and packaging concerns to this Plugin owner.",
+    "Change one discovery or capability field at a time when measuring selection precision and recall.",
+    "A runtime observation or scalar reward cannot promote, update, or retire the Plugin by itself.",
+    "Every accepted change produces a new version and reruns package-local validation."
+  ],
+  "prohibitedInferences": [
+    "plugin_selected_means_capability_loaded",
+    "capability_loaded_means_tool_callable",
+    "tool_callable_means_invocation_admitted",
+    "codex_sdk_or_app_server_means_plugin_management_api_is_stable",
+    "invocation_succeeded_means_outcome_accepted",
+    "accepted_outcome_means_plugin_promoted",
+    "runtime_observation_mutates_plugin_source",
+    "weighted_total_compensates_mandatory_failure"
+  ]
+}

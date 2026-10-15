@@ -1,0 +1,316 @@
+{
+  "kind": "agent-semantic-payload/v1",
+  "schemaVersion": 1,
+  "payloadId": "payload:claude-code-study-cross-domain-handoff",
+  "payloadRevisionRef": "payload-revision:claude-code-study-cross-domain-handoff:1",
+  "requestRevisionRef": "request:claude-code-internals-study:1",
+  "objectiveRevisionRef": "objective:claude-code-internals-study:1",
+  "requirementRevisionRef": "requirement:claude-code-internals-study:2",
+  "channelRef": "channel:domain-peer-direct-exchange",
+  "payloadClass": "handoff",
+  "senderAssignmentRef": "assignment:domain-source-runtime",
+  "recipientAssignmentRef": "assignment:domain-explanation-claims",
+  "semanticCore": {
+    "contractRef": "contract:software-system-domain-evidence/v1",
+    "statementRefs": ["statement:runtime-loop-claim", "statement:source-explainer-disagreement"],
+    "conflictRefs": ["conflict:source-vs-explainer-tool-loop"],
+    "unknownRefs": ["unknown:runtime-version-applicability"],
+    "expectedActionRefs": ["action:verify-explainer-claim-against-source-anchor"],
+    "canonicalizationRef": "canonicalization:sorted-json/v1",
+    "semanticDigest": "sha256:e7196a95df37d248b80015e056ae66ad4f59af7287593b4d57c3a66662f2eb96"
+  },
+  "formatNegotiations": [
+    {
+      "recipientAssignmentRef": "assignment:domain-explanation-claims",
+      "capabilityProfileRef": "capability-profile:structured-and-visual-study-reviewer:1",
+      "capabilityProfileDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "acceptedKinds": [
+        "json",
+        "markdown",
+        "plain_text",
+        "table",
+        "diagram",
+        "code_anchor",
+        "diff",
+        "image",
+        "validation_receipt"
+      ],
+      "preferredKinds": ["json", "markdown", "table", "diagram"],
+      "maxMessageBytes": 131072,
+      "accessibilityProfileRef": "runtime-private:accessibility-profile:explanation-claims",
+      "requiredFallbackKinds": ["plain_text", "table"],
+      "selectedRepresentationRefs": [
+        "representation:canonical-json",
+        "representation:markdown",
+        "representation:claim-table",
+        "representation:dependency-diagram",
+        "representation:plain-text-fallback"
+      ],
+      "disposition": "matched",
+      "reasonCodes": ["canonical_json_supported", "visual_summary_with_accessible_fallback"]
+    }
+  ],
+  "representations": [
+    {
+      "representationId": "representation:canonical-json",
+      "kind": "json",
+      "relationToSemanticCore": "canonical",
+      "mediaType": "application/json",
+      "contentRef": "artifact:study/communications/cross-domain-handoff.json",
+      "content": {
+        "claim": "The runtime loop claim must be checked against an exact source anchor before synthesis.",
+        "conflicts": [
+          "The explainer presents a broader tool-loop interpretation than the pinned source proves."
+        ],
+        "requiredAction": "Verify the explainer claim against the pinned source anchor and preserve version applicability.",
+        "unknowns": ["Whether the claim applies to versions after the pinned source revision."]
+      },
+      "contentDigest": "sha256:e7196a95df37d248b80015e056ae66ad4f59af7287593b4d57c3a66662f2eb96",
+      "byteLength": 406,
+      "coverageRefs": ["statement:runtime-loop-claim", "statement:source-explainer-disagreement"],
+      "derivedFromRefs": [],
+      "lossiness": "none",
+      "omissionRefs": [],
+      "limitations": [],
+      "fallbackRepresentationRefs": [],
+      "formatDetails": { "canonicalization": "sorted_object_keys_compact_json" },
+      "privacyClass": "repository",
+      "authorityEffect": "none"
+    },
+    {
+      "representationId": "representation:markdown",
+      "kind": "markdown",
+      "relationToSemanticCore": "equivalent_view",
+      "mediaType": "text/markdown",
+      "contentRef": "artifact:study/communications/cross-domain-handoff.md",
+      "content": "## Cross-domain handoff\n\nVerify the runtime-loop explanation against the pinned source anchor. Preserve the explainer/source conflict and the unknown version applicability before synthesis.",
+      "contentDigest": "sha256:f7e06418be417a49116c9073c6b9f6023b119f971157c8b3c5ada844ed3895f7",
+      "byteLength": 189,
+      "coverageRefs": ["statement:runtime-loop-claim", "statement:source-explainer-disagreement"],
+      "derivedFromRefs": ["representation:canonical-json"],
+      "lossiness": "none",
+      "omissionRefs": [],
+      "limitations": [],
+      "fallbackRepresentationRefs": ["representation:plain-text-fallback"],
+      "formatDetails": { "language": "en", "headingMap": ["cross-domain-handoff"] },
+      "privacyClass": "repository",
+      "authorityEffect": "none"
+    },
+    {
+      "representationId": "representation:plain-text-fallback",
+      "kind": "plain_text",
+      "relationToSemanticCore": "accessibility_fallback",
+      "mediaType": "text/plain",
+      "contentRef": "artifact:study/communications/cross-domain-handoff.txt",
+      "content": "Check the runtime-loop explanation against the pinned source. Keep the disagreement and unknown version applicability visible before synthesis.",
+      "contentDigest": "sha256:920d4d1ef5f3534f860b542f10c53ad2a771fc7852d3924098dd858d46915b8f",
+      "byteLength": 143,
+      "coverageRefs": ["statement:runtime-loop-claim", "statement:source-explainer-disagreement"],
+      "derivedFromRefs": ["representation:canonical-json"],
+      "lossiness": "none",
+      "omissionRefs": [],
+      "limitations": [],
+      "fallbackRepresentationRefs": [],
+      "formatDetails": { "language": "en" },
+      "privacyClass": "repository",
+      "authorityEffect": "none"
+    },
+    {
+      "representationId": "representation:claim-table",
+      "kind": "table",
+      "relationToSemanticCore": "equivalent_view",
+      "mediaType": "application/vnd.study.table+json",
+      "contentRef": "artifact:study/communications/cross-domain-claim-table.json",
+      "content": {
+        "columns": ["item", "state", "next_action"],
+        "rows": [
+          ["runtime-loop claim", "requires source verification", "inspect exact anchor"],
+          ["source/explainer disagreement", "preserved conflict", "do not synthesize as consensus"],
+          ["version applicability", "unknown", "retain limitation"]
+        ]
+      },
+      "contentDigest": "sha256:c37ea779a750f8c50062e52916cca83518ad86580ec4e2f7ea47728c386e9063",
+      "byteLength": 272,
+      "coverageRefs": ["statement:runtime-loop-claim", "statement:source-explainer-disagreement"],
+      "derivedFromRefs": ["representation:canonical-json"],
+      "lossiness": "none",
+      "omissionRefs": [],
+      "limitations": [],
+      "fallbackRepresentationRefs": ["representation:plain-text-fallback"],
+      "formatDetails": {
+        "columnSchemaRef": "schema:study-claim-table/v1",
+        "rowSetDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "privacyClass": "repository",
+      "authorityEffect": "none"
+    },
+    {
+      "representationId": "representation:dependency-diagram",
+      "kind": "diagram",
+      "relationToSemanticCore": "equivalent_view",
+      "mediaType": "text/mermaid",
+      "contentRef": "artifact:study/communications/cross-domain-flow.mmd",
+      "content": "flowchart LR\n  E[Explainer claim] --> V[Source-anchor verification]\n  S[Pinned source] --> V\n  V --> C{Conflict preserved}\n  C --> F[Eligible synthesis input]",
+      "contentDigest": "sha256:1650b3e4ec88df0e64f475413112a36badb055c89a45b9f964b695b99731950d",
+      "byteLength": 158,
+      "coverageRefs": ["statement:runtime-loop-claim", "statement:source-explainer-disagreement"],
+      "derivedFromRefs": ["representation:canonical-json"],
+      "lossiness": "none",
+      "omissionRefs": [],
+      "limitations": [],
+      "fallbackRepresentationRefs": [
+        "representation:claim-table",
+        "representation:plain-text-fallback"
+      ],
+      "formatDetails": {
+        "sourceRepresentationRef": "representation:dependency-diagram",
+        "altText": "The explainer claim and pinned source both enter source-anchor verification; any conflict remains explicit before the result can enter synthesis.",
+        "nodeEdgeStatementMapRef": "mapping:cross-domain-flow-statements:1"
+      },
+      "privacyClass": "repository",
+      "authorityEffect": "none"
+    },
+    {
+      "representationId": "representation:source-code-anchor",
+      "kind": "code_anchor",
+      "relationToSemanticCore": "evidence_for",
+      "mediaType": "application/vnd.study.code-anchor+json",
+      "contentRef": "artifact:study/communications/source-code-anchor.json",
+      "content": {
+        "path": "src/entrypoints/cli.ts",
+        "symbol": "query",
+        "purpose": "Verify the runtime-loop boundary at the pinned source revision."
+      },
+      "contentDigest": "sha256:019d73a787a37734fc16ca018add62bebf563c162fc8711dd69438d5921b6da6",
+      "byteLength": 126,
+      "coverageRefs": ["statement:runtime-loop-claim"],
+      "derivedFromRefs": [],
+      "lossiness": "none",
+      "omissionRefs": [],
+      "limitations": [
+        "The anchor supports only the pinned revision and does not prove later versions."
+      ],
+      "fallbackRepresentationRefs": ["representation:plain-text-fallback"],
+      "formatDetails": {
+        "repositoryRef": "repository:stupidhumans/claude-code-source-code",
+        "commit": "2ca5ddabfed5f220812ea11f029eda03b21bc4c1",
+        "path": "src/entrypoints/cli.ts",
+        "symbol": "query",
+        "excerptDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "privacyClass": "repository",
+      "authorityEffect": "none"
+    },
+    {
+      "representationId": "representation:claim-correction-diff",
+      "kind": "diff",
+      "relationToSemanticCore": "change_set_for",
+      "mediaType": "text/x-diff",
+      "contentRef": "artifact:study/communications/claim-correction.patch",
+      "content": "- The explainer claim is confirmed.\n+ The explainer claim requires exact source-anchor verification and retains a version limitation.",
+      "contentDigest": "sha256:6a80792b0f4dd54bc23156935b2a17702c3961a37c16ae4adf4d4907a19868a2",
+      "byteLength": 133,
+      "coverageRefs": ["statement:source-explainer-disagreement"],
+      "derivedFromRefs": ["representation:canonical-json"],
+      "lossiness": "partial",
+      "omissionRefs": ["statement:runtime-loop-claim"],
+      "limitations": ["This patch shows the wording correction, not the full evidence packet."],
+      "fallbackRepresentationRefs": ["representation:markdown"],
+      "formatDetails": {
+        "baseRevisionRef": "claim-ledger:revision:1",
+        "baseDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "targetRevisionRef": "claim-ledger:revision:2",
+        "targetDigest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "patchFormat": "unified",
+        "patchDigest": "sha256:6a80792b0f4dd54bc23156935b2a17702c3961a37c16ae4adf4d4907a19868a2",
+        "affectedAnchorRefs": ["representation:source-code-anchor"]
+      },
+      "privacyClass": "repository",
+      "authorityEffect": "none"
+    },
+    {
+      "representationId": "representation:rendered-diagram-image",
+      "kind": "image",
+      "relationToSemanticCore": "partial_view",
+      "mediaType": "image/png",
+      "contentRef": "artifact:study/communications/cross-domain-flow.png",
+      "content": "sanitized-example-image-bytes-placeholder",
+      "contentDigest": "sha256:2325abdd448850a300cba00468bad4ee0f5f9b07931e5936dfaae2764076cf35",
+      "byteLength": 41,
+      "coverageRefs": ["statement:runtime-loop-claim"],
+      "derivedFromRefs": ["representation:dependency-diagram"],
+      "lossiness": "partial",
+      "omissionRefs": ["statement:source-explainer-disagreement"],
+      "limitations": [
+        "The rendered image is illustrative and cannot replace the source graph or claim table."
+      ],
+      "fallbackRepresentationRefs": [
+        "representation:dependency-diagram",
+        "representation:claim-table",
+        "representation:plain-text-fallback"
+      ],
+      "formatDetails": {
+        "provenanceRef": "render-receipt:cross-domain-flow:1",
+        "altText": "Rendered flow from explainer and source evidence through verification to conflict-preserving synthesis eligibility.",
+        "metadataSanitized": true,
+        "exifPresent": false
+      },
+      "privacyClass": "repository",
+      "authorityEffect": "none"
+    },
+    {
+      "representationId": "representation:validation-receipt",
+      "kind": "validation_receipt",
+      "relationToSemanticCore": "validation_of",
+      "mediaType": "application/vnd.study.validation-receipt+json",
+      "contentRef": "artifact:study/validation/cross-domain-handoff-validation.json",
+      "content": {
+        "result": "passed_with_limitations",
+        "limitations": ["Semantic equivalence still requires independent human or model review."]
+      },
+      "contentDigest": "sha256:f4a31f5d90de5c917802703c16cdd163e1b24304afbfec75944f9373476cbf26",
+      "byteLength": 125,
+      "coverageRefs": ["statement:runtime-loop-claim", "statement:source-explainer-disagreement"],
+      "derivedFromRefs": [
+        "representation:canonical-json",
+        "representation:markdown",
+        "representation:claim-table",
+        "representation:dependency-diagram"
+      ],
+      "lossiness": "none",
+      "omissionRefs": [],
+      "limitations": [
+        "A passing shape and digest check does not prove factual truth, semantic equivalence, acceptance, or publication readiness."
+      ],
+      "fallbackRepresentationRefs": ["representation:plain-text-fallback"],
+      "formatDetails": {
+        "subjectSemanticDigest": "sha256:e7196a95df37d248b80015e056ae66ad4f59af7287593b4d57c3a66662f2eb96",
+        "subjectRepresentationRefs": [
+          "representation:canonical-json",
+          "representation:markdown",
+          "representation:claim-table",
+          "representation:dependency-diagram"
+        ],
+        "planRevisionRef": "validation-plan:semantic-payload:1",
+        "checkerRevisionRef": "checker:study-execution-readiness:1",
+        "result": "passed_with_limitations"
+      },
+      "privacyClass": "repository",
+      "authorityEffect": "none"
+    }
+  ],
+  "privacy": {
+    "classification": "repository",
+    "sanitized": true,
+    "rawPromptStored": false,
+    "transcriptStored": false,
+    "privateReasoningStored": false,
+    "credentialsStored": false,
+    "runtimeHandlesStored": false
+  },
+  "integrity": {
+    "representationSetDigest": "sha256:880bf38f506aaec18408faebf81d7609274b652bfd9287bd871a79462d87c27f"
+  },
+  "status": "prepared",
+  "authorityEffect": "none"
+}

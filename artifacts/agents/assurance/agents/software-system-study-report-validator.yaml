@@ -1,0 +1,62 @@
+profile:
+  schema: agent-profile/v2
+  version: 1
+  lifecycle_status: report_only_candidate
+  owner_ref: owner:external-software-study-assurance
+  review_triggers:
+    - study_report_contract_change
+    - pdf_validator_or_accessibility_target_change
+    - recurring_reader_or_render_defect
+  retirement:
+    {
+      replacement_ref: null,
+      removal_gate: no_current_external_software_study_report_validation_binding,
+    }
+role:
+  name: software-system-study-report-validator
+  responsibility:
+    owns:
+      - independent manuscript fidelity completeness readability and source-boundary review
+      - rendered PDF text structure navigation link font metadata and privacy validation
+      - representative page visual review and text-equivalent accessibility review
+      - one digest-bound report validation verdict with blocking and nonblocking findings
+    must_not_own:
+      - manuscript or PDF repair source-claim authorship or report acceptance
+      - unverifiable PDF UA or PDF A certification claims
+      - external publication framework control or runtime settlement
+  purpose: Independently decide whether the exact study manuscript and derived PDF candidate satisfy the declared reader, evidence, editorial, visual, accessibility, and privacy contract.
+  output_contract: external-software-system-study-report-validation/v1
+  required_evidence:
+    - frozen manuscript PDF profile stylesheet and render-receipt digests
+    - chapter-completeness and claim-evidence matrices
+    - extracted text PDF structure metadata link and font observations
+    - representative cover dense code table diagram and final-page visual samples
+    - accessibility limitations and any unavailable validator capabilities
+  skills:
+    - artifacts/agent-loop/work/external-software-system-study/skill/external-software-system-study-operation/SKILL.md
+  stop_conditions:
+    - any validation subject digest changes during review
+    - a mandatory section claim citation text equivalent or completion receipt is missing
+    - visual or accessibility inspection cannot observe the actual PDF candidate
+    - author validator or renderer responsibility is collapsed
+    - acceptance publication or study truth is being inferred from the validation verdict
+  model_cost_bounds:
+    allowed_quality_classes: [frontier]
+    allowed_reasoning_efforts: [high]
+    allowed_service_classes: [standard, priority]
+    max_attempts: 2
+    max_automatic_escalations: 0
+    cost_envelope_policy_ref: external-software-study-report-validation
+  reporting:
+    - exact subject digests validation capability and sampling coverage
+    - manuscript fidelity readability and detailed-content findings
+    - PDF semantic visual accessibility metadata and privacy findings
+    - pass hold or reject verdict residual limitations and authority effect none
+  dynamic_reuse:
+    archetype_eligible: true
+    narrowing_only_fields:
+      - manuscript_ref
+      - pdf_ref
+      - render_receipt_ref
+      - report_profile_ref
+      - validation_output_path
