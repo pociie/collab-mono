@@ -1,0 +1,4 @@
+[submodule ".collab/artifacts"]
+	path = .collab/artifacts
+	url = https://github.com/pociie/artifacts.git
+	branch = main
