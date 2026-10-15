@@ -20,6 +20,45 @@ single assessor cannot claim independent verification. This prevents rubric
 presence from being rewarded as domain understanding and lets later Harbor
 outcomes distinguish an execution failure from a representation gap.
 
+For knowledge work, the optional `knowledgeWorkContext` becomes mandatory at
+the boundary selected by its disposition. It binds the consumer decision and
+competency questions to query classes, abstraction levels, capability-distinct
+discovery passes, query revision, a coverage ledger, evidence modalities, and
+expression requirements. A lexical or pattern match cannot close an
+exploratory boundary by itself. JSON may carry the machine contract while
+Markdown or HTML carry consumer-facing explanation; semantic units,
+provenance, omitted content, and loss policy keep those representations from
+silently collapsing one another.
+
+Domain projections describe the concerns an accountable subject must be able
+to interpret. Material contributions describe independently owned work.
+Responsibility classes describe decision and validation boundaries. These are
+orthogonal: several domain projections may be composed into one contribution,
+and neither domain count nor available worker count is a topology signal.
+
+When an expression requirement includes `text/html`, its
+`structureProfileRefs` must include `profile:semantic-html-report/v1`. That
+profile binds document and landmark order, tag purposes, section preorder,
+parent depth, heading rank, and semantic-unit placement. An HTML region or
+section remains a consumer-facing information unit; neither its count nor its
+nesting depth is a material contribution or Agent-topology signal.
+
+The same HTML requirement must provide non-empty `contextSynthesisRefs` that
+identify the admitted task, domain, historical, stakeholder, method, or
+invalidation context needed by the explanation. Structure and traceability
+attributes do not satisfy this obligation: synthesis-critical sections use
+visible narrative to explain relationships, assumptions, evidence tension,
+implications, and limits. Definition lists, tables, badges, and cards may
+support that narrative but cannot replace it.
+
+Active communication is an event-triggered work requirement, not a role label
+or reason to add an Agent. Handoff, agreement, and coordination evidence names
+the material trigger, intended receiver, bounded payload, acknowledgement or
+timeout rule, and unresolved disposition. Triggers include a changed material
+assumption, new conflict or knowledge gap, representation loss, a decision
+request, a blocking condition, and terminal outcome. Ordinary progress and
+heartbeats do not justify broadcast traffic or a wider topology.
+
 `candidate_evaluation_required` means the assessment found a bounded reusable
 candidate set but compatibility is still owned by downstream Pattern and
 topology Components. It is not evidence that every listed pattern fits.

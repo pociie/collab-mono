@@ -30,6 +30,7 @@
     },
     "targetScope": { "enum": ["effective_primary", "segment"] },
     "routeDecisionSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "topologyEvidenceSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
     "status": { "enum": ["selected", "hold"] },
     "topologyRequirement": { "enum": ["none", "architecture_only", "architecture_and_swarm"] },
     "requiredCapabilityClasses": {

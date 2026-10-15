@@ -29,6 +29,27 @@ responsibilities, independent-validation need, and membership dynamics from
 the task instruction and workspace obligations. It must preserve the evidence
 refs used for that derivation alongside the request and resulting decision.
 
+When `topologyEvidence` is supplied, it makes the distinction machine-visible:
+`domainProjectionRefs` describe concern lenses carried by a subject,
+`materialContributionRefs` describe owned work, and
+`roleSeparationEvidenceRefs` justify independent decision or validation
+boundaries. `domainProjectionCountIsTopologySignal` is always `false`. One
+Agent may therefore compose several compatible domain projections, while a
+second Agent or Swarm still requires observable contribution, responsibility,
+validation, or membership evidence. Multiple available sessions never satisfy
+that evidence requirement.
+
+HTML elements, landmarks, sections, heading depth, context refs, media types,
+and narrative units describe one consumer-facing representation. Their count
+or richness never establishes a material contribution, independently
+accountable role, dynamic membership need, Agent, or parallel session. A
+handoff expressed as several semantic sections is still one handoff unless the
+work-pattern evidence independently proves separable ownership or validation.
+
+The decision binds normalized topology evidence by digest when that evidence is
+present; the evidence record remains with its owning work-pattern context.
+This keeps the decision portable without copying domain content.
+
 Tracked decisions contain normalized facts, reason codes, and portable refs
 only. Prompt bodies, transcripts, private reasoning, provider handles, and
 runtime state remain outside this Component.

@@ -11,6 +11,7 @@
     "topology-requirement:mode-boundary",
     "topology-requirement:least-structure",
     "topology-requirement:operation-capability",
+    "topology-requirement:domain-projection-is-not-agent-count",
     "topology-requirement:non-authority"
   ],
   "mechanismClass": "deterministic_rule_engine",
@@ -25,6 +26,8 @@
     "single_task and loop select the least topology justified by observable role or membership needs",
     "provider task count queue-claim count and checkout count do not determine semantic contribution shape",
     "delegation and worker surface alone do not create semantic role separation",
+    "domain projection count never creates a contribution role or Agent topology",
+    "supplied topology evidence binds material contributions and independently accountable role separation to exact refs",
     "the decision is bound to an exact route digest and either its effective-primary or segment scope",
     "a required but unavailable operation capability produces hold rather than a selection-only claim",
     "the decision grants no assignment authority or runtime effect"

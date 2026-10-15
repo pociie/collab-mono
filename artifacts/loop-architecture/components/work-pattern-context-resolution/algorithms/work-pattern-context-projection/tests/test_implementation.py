@@ -28,7 +28,7 @@ def assessment(**overrides):
                 "evidenceRefs": ["evidence:requirements"],
                 "unknowns": [],
             }
-            for criterion_id in sorted(MODULE.CRITERION_STAGE)
+            for criterion_id in sorted(MODULE.CORE_CRITERION_STAGE)
         ],
         "domainContext": {
             "purposeRefs": ["domain:payment-retry"],
@@ -89,6 +89,147 @@ class Tests(unittest.TestCase):
         self.assertEqual(result["status"], "selected")
         self.assertEqual(result["unknowns"], ["unknown:idempotency-policy"])
         self.assertEqual(result["blockers"], [])
+
+    def test_knowledge_work_projects_multi_level_discovery_and_expression_needs(self):
+        value = assessment()
+        value["knowledgeWorkContext"] = {
+            "disposition": "required",
+            "decisionRefs": ["decision:explain-architecture"],
+            "competencyQuestionRefs": ["question:why-agent-expression-is-lossy"],
+            "queryClasses": ["causal", "global", "synthesis"],
+            "abstractionLevelRefs": ["abstraction:mechanism", "abstraction:system"],
+            "discoveryPasses": ["direct_identifier", "relational", "hierarchical"],
+            "queryRevisionRef": "policy:revise-on-coverage-gap",
+            "coverageLedgerRef": "ledger:knowledge-coverage",
+            "evidenceModalityRefs": ["evidence:source", "evidence:rendered-report"],
+            "expressionRequirements": {
+                "consumerRefs": ["consumer:architecture-reviewer"],
+                "semanticUnitRefs": ["claim:expression-gap"],
+                "representationRoles": [
+                    "structured_contract",
+                    "narrative_explanation",
+                    "interactive_explanation",
+                ],
+                "mediaTypes": ["application/json", "text/markdown", "text/html"],
+                "explanationCriteria": [
+                    "evidence_or_reasons",
+                    "audience_meaning",
+                    "knowledge_limits",
+                    "contrastive_context",
+                ],
+                "structureProfileRefs": ["profile:semantic-html-report/v1"],
+                "contextSynthesisRefs": ["context:task-domain-and-neighboring-knowledge"],
+                "lossPolicy": "no_silent_loss",
+                "provenanceRequired": True,
+            },
+            "domainProjectionRefs": [
+                "domain:information-retrieval",
+                "domain:explainable-ai",
+            ],
+            "materialContributionRefs": ["contribution:bounded-architecture-change"],
+        }
+        value["criterionAssessments"].extend(
+            {
+                "criterionId": criterion_id,
+                "applicationStage": stage,
+                "anchor": "supported",
+                "evidenceRefs": ["evidence:knowledge-work-context"],
+                "unknowns": [],
+            }
+            for criterion_id, stage in sorted(MODULE.KNOWLEDGE_CRITERION_STAGE.items())
+        )
+        result = MODULE.resolve({
+            "requestRevision": "request-1",
+            "selectedMode": "loop",
+            "targetScope": "effective_primary",
+            "assessment": value,
+        })
+        self.assertEqual(result["status"], "selected")
+        self.assertEqual(result["rubricAssessmentSummary"]["criterionCount"], 10)
+        self.assertEqual(len(result["knowledgeWorkContext"]["domainProjectionRefs"]), 2)
+        self.assertEqual(len(result["knowledgeWorkContext"]["materialContributionRefs"]), 1)
+        self.assertEqual(
+            result["knowledgeWorkContext"]["expressionRequirements"][
+                "structureProfileRefs"
+            ],
+            ["profile:semantic-html-report/v1"],
+        )
+        self.assertEqual(
+            result["knowledgeWorkContext"]["expressionRequirements"][
+                "contextSynthesisRefs"
+            ],
+            ["context:task-domain-and-neighboring-knowledge"],
+        )
+
+        del value["knowledgeWorkContext"]["expressionRequirements"][
+            "structureProfileRefs"
+        ]
+        missing_profile = MODULE.resolve({
+            "requestRevision": "request-1",
+            "selectedMode": "loop",
+            "targetScope": "effective_primary",
+            "assessment": value,
+        })
+        self.assertEqual(missing_profile["status"], "hold")
+        self.assertIn("html_structure_profile_missing", missing_profile["blockers"])
+
+        value["knowledgeWorkContext"]["expressionRequirements"][
+            "structureProfileRefs"
+        ] = ["profile:semantic-html-report/v1"]
+        del value["knowledgeWorkContext"]["expressionRequirements"][
+            "contextSynthesisRefs"
+        ]
+        missing_context = MODULE.resolve({
+            "requestRevision": "request-1",
+            "selectedMode": "loop",
+            "targetScope": "effective_primary",
+            "assessment": value,
+        })
+        self.assertEqual(missing_context["status"], "hold")
+        self.assertIn("html_context_synthesis_missing", missing_context["blockers"])
+
+    def test_knowledge_work_rejects_lexical_only_discovery(self):
+        value = assessment()
+        value["knowledgeWorkContext"] = {
+            "disposition": "required",
+            "decisionRefs": ["decision:answer"],
+            "competencyQuestionRefs": ["question:scope"],
+            "queryClasses": ["exploratory"],
+            "abstractionLevelRefs": ["abstraction:system"],
+            "discoveryPasses": ["lexical"],
+            "queryRevisionRef": "policy:revise",
+            "coverageLedgerRef": "ledger:coverage",
+            "evidenceModalityRefs": ["evidence:source"],
+            "expressionRequirements": {
+                "consumerRefs": ["consumer:reader"],
+                "semanticUnitRefs": ["claim:answer"],
+                "representationRoles": ["narrative_explanation"],
+                "mediaTypes": ["text/markdown"],
+                "explanationCriteria": ["knowledge_limits"],
+                "lossPolicy": "no_silent_loss",
+                "provenanceRequired": True,
+            },
+            "domainProjectionRefs": ["domain:subject"],
+            "materialContributionRefs": ["contribution:answer"],
+        }
+        value["criterionAssessments"].extend(
+            {
+                "criterionId": criterion_id,
+                "applicationStage": stage,
+                "anchor": "supported",
+                "evidenceRefs": ["evidence:declared-context"],
+                "unknowns": [],
+            }
+            for criterion_id, stage in sorted(MODULE.KNOWLEDGE_CRITERION_STAGE.items())
+        )
+        result = MODULE.resolve({
+            "requestRevision": "request-1",
+            "selectedMode": "loop",
+            "targetScope": "effective_primary",
+            "assessment": value,
+        })
+        self.assertEqual(result["status"], "hold")
+        self.assertIn("knowledge_discovery_too_narrow", result["blockers"])
 
     def test_qualifying_domain_conflict_is_preserved_without_global_hold(self):
         value = assessment(conflicts=["domain.business_outcome_and_invariants"])

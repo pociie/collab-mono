@@ -33,7 +33,8 @@
       "role": "reusable_policy",
       "extractedFacts": [
         "static responsibility separation and dynamic membership are different design decisions",
-        "dynamic membership requires explicit coordination and settlement boundaries"
+        "dynamic membership requires explicit coordination and settlement boundaries",
+        "domain projections responsibility classes material contributions and runtime assignments are separate composition dimensions"
       ],
       "limitations": ["knowledge guidance grants no worker or provider capability"]
     },
@@ -94,6 +95,15 @@
         "orchestration-capability-hold",
         "invalid-role-count"
       ]
+    },
+    {
+      "id": "topology-requirement:domain-projection-is-not-agent-count",
+      "statement": "Domain concern projections must remain contextual lenses; only material contribution, independently accountable responsibility or validation, and dynamic membership evidence may increase the topology requirement.",
+      "sourceIds": ["source:agent-role-composition", "source:artifact-composition"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-topology-requirement/algorithms/execution-topology-requirement-resolution/implementation.py"
+      ],
+      "evaluationCaseIds": ["domain-projection-single-contribution", "separable-role-evidence-hold"]
     },
     {
       "id": "topology-requirement:non-authority",
