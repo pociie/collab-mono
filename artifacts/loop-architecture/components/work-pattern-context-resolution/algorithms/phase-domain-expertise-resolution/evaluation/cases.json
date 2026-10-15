@@ -362,6 +362,14 @@
         }
       },
       "expectedSha256": "3c22a6c815e5f6bf9c0adb34cba3902e5fd22f187e1672043fef667f7ad110e2"
+    },
+    {
+      "id": "invalid-payload",
+      "input": [],
+      "expectedError": {
+        "type": "ValueError",
+        "message": "payload must be an object"
+      }
     }
   ]
 }

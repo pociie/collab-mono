@@ -6,6 +6,7 @@
   "required": [
     "kind",
     "routeRevision",
+    "workPatternContextDecisionSha256",
     "status",
     "selectedPatternId",
     "selectedCoordinationPolicyRef",
@@ -13,12 +14,17 @@
     "selectedQualificationBindingDigest",
     "eligiblePatternIds",
     "rejectedPatterns",
+    "decisionReasonCodes",
     "tieBreak",
     "authorityEffect"
   ],
   "properties": {
     "kind": { "const": "agentic-architecture-decision/v1" },
     "routeRevision": { "type": "string" },
+    "workPatternContextDecisionSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
     "status": { "enum": ["selected", "hold"] },
     "selectedPatternId": { "type": ["string", "null"] },
     "selectedCoordinationPolicyRef": { "type": ["string", "null"] },
@@ -32,7 +38,19 @@
     },
     "eligiblePatternIds": { "type": "array", "items": { "type": "string" } },
     "rejectedPatterns": { "type": "array", "items": { "type": "object" } },
-    "tieBreak": { "const": "structural_cost_then_pattern_id" },
+    "decisionReasonCodes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "unique_minimum_structural_cost",
+          "ambiguous_minimum_structural_cost",
+          "no_eligible_pattern"
+        ]
+      }
+    },
+    "tieBreak": { "const": "structural_cost_then_require_context" },
     "authorityEffect": { "const": "none" }
   }
 }

@@ -1,0 +1,169 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/adaptive-execution-control/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Make coverage-gap, explicit-hold, HITL eligibility, native-owner resume, and post-settlement RSI boundaries directly usable by Adaptive Execution Control.",
+  "sources": [
+    {
+      "id": "source:hold:pre-route",
+      "ref": "artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "missing ownership capability lifecycle or recovery remains a non-compensatory hold or require-context result",
+        "material change resumes at the earliest affected native owner",
+        "an unchanged blocker is not retried"
+      ],
+      "limitations": ["pre-route resolution does not ask a user or execute a successor"]
+    },
+    {
+      "id": "source:hold:human-decision",
+      "ref": "artifacts/agent-loop/work/human-decision/contract.md",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "delivery acknowledgement decision evidence activation acceptance and effects remain separate",
+        "silence timeout dismissal or model agreement is never approval",
+        "a Human Decision result requests fresh owner reevaluation and cannot activate a successor"
+      ],
+      "limitations": ["the contract is report-only and does not contact a live user"]
+    },
+    {
+      "id": "source:hold:hitl-information",
+      "ref": "artifacts/agent-loop/meta/six-mode-hitl-feedback/vocabularies/hitl-information-policy.json",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "ask only user-owned intent tradeoff risk privacy acceptance or collaboration facts that technical sources cannot recover",
+        "do not ask a user to select an implementation pattern or rediscover repository state",
+        "defer decline insufficient and out-of-scope answers remain explicit"
+      ],
+      "limitations": [
+        "six-mode feedback itself begins only after its predecessor is completed and settled"
+      ]
+    },
+    {
+      "id": "source:hold:work-propagation",
+      "ref": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/evaluation/rubric.json",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "a hold identifies exact missing conflicting stale or repeated evidence",
+        "direct structured and HITL boundaries require compatible control surfaces",
+        "verification and accepted-outcome joins remain separate from application"
+      ],
+      "limitations": [
+        "the existing algorithm validates a supplied Human Decision ref but does not classify hold eligibility"
+      ]
+    },
+    {
+      "id": "source:hold:reusable-lifecycle",
+      "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/contract.md",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "post-settlement enrichment distinguishes component artifact independent task-local external and require-context routes",
+        "a run-private candidate cannot select or accept reusable promotion",
+        "mandatory evidence cannot be offset by a scalar score"
+      ],
+      "limitations": ["the lifecycle selector grants no write acceptance or promotion authority"]
+    },
+    {
+      "id": "source:hold:rsi-evaluation",
+      "ref": "artifacts/agent-loop/improvement/engineering-optimization/artifact-rsi-evaluation/contract.md",
+      "role": "injected_artifact_contract",
+      "extractedFacts": [
+        "Artifact RSI compares an exact baseline and candidate with accepted-outcome and maintenance joins",
+        "guardrail regression is non-compensatory",
+        "the evaluator cannot promote or mutate the candidate it evaluates"
+      ],
+      "limitations": [
+        "evaluation evidence does not itself create an improvement candidate or promotion"
+      ]
+    },
+    {
+      "id": "source:hold:prompt-quality",
+      "ref": "artifacts/knowledge/ai/prompt-design-and-quality-engineering.md",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "reusable prompts bind outcomes evidence constraints retries privacy and stop conditions rather than private prompt bodies",
+        "external feedback revision requires grounded independent evidence and an unchanged-fingerprint stop",
+        "representative edge and adversarial cases precede promotion"
+      ],
+      "limitations": [
+        "prompt quality guidance cannot grant execution authority or prove user understanding"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "adaptation:normalize-hold-gap",
+      "statement": "Bind one hold to its exact source decision evidence fingerprint owner discoverability impact and privacy-safe resolution context.",
+      "sourceIds": ["source:hold:pre-route", "source:hold:work-propagation"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "local-technical-discovery-a",
+        "local-technical-discovery-b",
+        "safety-block"
+      ]
+    },
+    {
+      "id": "adaptation:resolve-hold-route",
+      "statement": "Select the smallest eligible technical external human task-local or blocked route with deterministic precedence.",
+      "sourceIds": ["source:hold:pre-route", "source:hold:hitl-information"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "local-technical-discovery-a",
+        "external-evidence-wait",
+        "task-local-candidate",
+        "unchanged-fingerprint-stop"
+      ]
+    },
+    {
+      "id": "adaptation:qualify-hitl-boundary",
+      "statement": "Create one Human Decision request candidate only for user-owned information after technical and external evidence routes are exhausted.",
+      "sourceIds": [
+        "source:hold:human-decision",
+        "source:hold:hitl-information",
+        "source:hold:prompt-quality"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": ["user-clarification", "material-human-decision", "hitl-context-missing"]
+    },
+    {
+      "id": "adaptation:resume-native-owner",
+      "statement": "Treat a current usable Human Decision as evidence for reevaluation at the earliest affected native Component without releasing the hold.",
+      "sourceIds": ["source:hold:human-decision", "source:hold:work-propagation"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "resolved-human-decision",
+        "deferred-human-decision",
+        "mismatched-human-decision"
+      ]
+    },
+    {
+      "id": "adaptation:emit-post-settlement-rsi-observation",
+      "statement": "Emit a sanitized Artifact RSI observation only after settlement and explicit accepted-outcome correlation without selecting or promoting a change.",
+      "sourceIds": ["source:hold:reusable-lifecycle", "source:hold:rsi-evaluation"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "settled-supervisor-rsi",
+        "unsettled-rsi-withheld",
+        "single-occurrence-create-withheld"
+      ]
+    }
+  ],
+  "unresolvedQuestions": [
+    "Live runtime adapters and representative user cohorts remain outside this report-only Component candidate."
+  ],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

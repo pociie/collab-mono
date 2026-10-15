@@ -1,0 +1,289 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/components/adaptive-execution-control/artifact-rsi-automation-admission/input.schema.json",
+  "title": "Artifact RSI automation admission request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "requestRevision",
+    "rsiObservation",
+    "automationPolicy",
+    "improvementCycle",
+    "roleBindings",
+    "promotionEvidence",
+    "effectState",
+    "history",
+    "privacy",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "artifact-rsi-automation-admission-request/v1" },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "rsiObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observationRef",
+        "observationDigest",
+        "eligibility",
+        "profileRef",
+        "candidateClass",
+        "candidateOperation",
+        "outcomeRefs",
+        "metricIds",
+        "repeatedRepresentativeGap",
+        "automaticPromotion"
+      ],
+      "properties": {
+        "observationRef": { "type": "string", "minLength": 1 },
+        "observationDigest": { "$ref": "#/$defs/digest" },
+        "eligibility": { "enum": ["not_applicable", "withheld", "eligible"] },
+        "profileRef": { "type": ["string", "null"], "minLength": 1 },
+        "candidateClass": {
+          "enum": [
+            "none",
+            "workflow",
+            "loop",
+            "agent_profile",
+            "agent_architecture",
+            "agent_swarm",
+            "skill",
+            "plugin",
+            "hook",
+            "gate",
+            "contract_checker",
+            "knowledge_reference",
+            "dynamic_blueprint"
+          ]
+        },
+        "candidateOperation": { "enum": ["none", "create", "improve", "retain"] },
+        "outcomeRefs": { "$ref": "#/$defs/refs" },
+        "metricIds": { "$ref": "#/$defs/refs" },
+        "repeatedRepresentativeGap": { "type": "boolean" },
+        "automaticPromotion": { "const": false }
+      }
+    },
+    "automationPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "maxAutomaticCycles",
+        "remainingAutomaticCycles",
+        "allowedCandidateOperations",
+        "targetRoots",
+        "standingAuthorization"
+      ],
+      "properties": {
+        "mode": {
+          "enum": ["observe_only", "candidate_and_validation", "promotion_under_standing_authority"]
+        },
+        "maxAutomaticCycles": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "remainingAutomaticCycles": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "allowedCandidateOperations": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["create", "improve", "retain"] }
+        },
+        "targetRoots": { "$ref": "#/$defs/nonEmptyRefs" },
+        "standingAuthorization": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "ref", "digest", "scopeRefs"],
+          "properties": {
+            "state": { "enum": ["absent", "current", "stale", "revoked"] },
+            "ref": { "type": ["string", "null"], "minLength": 1 },
+            "digest": { "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+            "scopeRefs": { "$ref": "#/$defs/refs" }
+          }
+        }
+      }
+    },
+    "improvementCycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "cycleRef",
+        "cycleDigest",
+        "disposition",
+        "candidateFingerprint",
+        "baselineArtifacts",
+        "candidateArtifacts",
+        "deterministicValidationRefs",
+        "independentValidationRefs",
+        "consumerClosureRef",
+        "migrationPlanRef",
+        "rollbackPlanRef",
+        "decisionRef",
+        "decisionDigest"
+      ],
+      "properties": {
+        "state": { "enum": ["absent", "candidate_ready", "validated", "decided"] },
+        "cycleRef": { "type": ["string", "null"], "minLength": 1 },
+        "cycleDigest": { "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+        "disposition": { "enum": ["none", "recommend", "reject", "require_context"] },
+        "candidateFingerprint": { "type": ["string", "null"], "minLength": 1 },
+        "baselineArtifacts": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/artifactDigest" }
+        },
+        "candidateArtifacts": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/candidateArtifact" }
+        },
+        "deterministicValidationRefs": { "$ref": "#/$defs/refs" },
+        "independentValidationRefs": { "$ref": "#/$defs/refs" },
+        "consumerClosureRef": { "type": ["string", "null"], "minLength": 1 },
+        "migrationPlanRef": { "type": ["string", "null"], "minLength": 1 },
+        "rollbackPlanRef": { "type": ["string", "null"], "minLength": 1 },
+        "decisionRef": { "type": ["string", "null"], "minLength": 1 },
+        "decisionDigest": { "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] }
+      }
+    },
+    "roleBindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidateAuthorRef",
+        "deterministicValidatorRef",
+        "independentValidatorRef",
+        "decisionOwnerRef",
+        "acceptanceOwnerRef",
+        "effectOwnerRef"
+      ],
+      "properties": {
+        "candidateAuthorRef": { "$ref": "#/$defs/ref" },
+        "deterministicValidatorRef": { "$ref": "#/$defs/ref" },
+        "independentValidatorRef": { "$ref": "#/$defs/ref" },
+        "decisionOwnerRef": { "$ref": "#/$defs/ref" },
+        "acceptanceOwnerRef": { "$ref": "#/$defs/ref" },
+        "effectOwnerRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "promotionEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ownerAcceptance",
+        "lifecycleTransition",
+        "worktreeSettlementRefs",
+        "sourcePreReads",
+        "effectCapabilityRef"
+      ],
+      "properties": {
+        "ownerAcceptance": { "$ref": "#/$defs/evidenceReceipt" },
+        "lifecycleTransition": { "$ref": "#/$defs/evidenceReceipt" },
+        "worktreeSettlementRefs": { "$ref": "#/$defs/refs" },
+        "sourcePreReads": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/artifactDigest" }
+        },
+        "effectCapabilityRef": { "type": ["string", "null"], "minLength": 1 }
+      }
+    },
+    "effectState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "operationReceiptRef",
+        "readBackArtifacts",
+        "postEffectValidationRefs",
+        "settlementRefs"
+      ],
+      "properties": {
+        "state": {
+          "enum": ["not_requested", "requested", "applied", "verified", "failed_unknown"]
+        },
+        "operationReceiptRef": { "type": ["string", "null"], "minLength": 1 },
+        "readBackArtifacts": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/artifactDigest" }
+        },
+        "postEffectValidationRefs": { "$ref": "#/$defs/refs" },
+        "settlementRefs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["automationFingerprint", "unchangedFingerprintCount", "priorDisposition"],
+      "properties": {
+        "automationFingerprint": { "type": "string", "minLength": 1 },
+        "unchangedFingerprintCount": { "type": "integer", "minimum": 0 },
+        "priorDisposition": { "enum": ["none", "requested", "applied", "failed"] }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rawPromptStored",
+        "rawOutcomeStored",
+        "privateReasoningStored",
+        "credentialStored",
+        "runtimeHandleStored"
+      ],
+      "properties": {
+        "rawPromptStored": { "const": false },
+        "rawOutcomeStored": { "const": false },
+        "privateReasoningStored": { "const": false },
+        "credentialStored": { "const": false },
+        "runtimeHandleStored": { "const": false }
+      }
+    },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "artifactDigest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactRef", "digest"],
+      "properties": {
+        "artifactRef": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "candidateArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidateRef", "candidateDigest", "targetArtifactRef"],
+      "properties": {
+        "candidateRef": { "$ref": "#/$defs/ref" },
+        "candidateDigest": { "$ref": "#/$defs/digest" },
+        "targetArtifactRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "evidenceReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "ref", "digest"],
+      "properties": {
+        "state": { "enum": ["absent", "accepted", "rejected", "stale", "revoked"] },
+        "ref": { "type": ["string", "null"], "minLength": 1 },
+        "digest": { "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] }
+      }
+    }
+  }
+}

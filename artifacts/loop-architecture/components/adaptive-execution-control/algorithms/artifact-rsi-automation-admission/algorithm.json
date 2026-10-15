@@ -1,0 +1,86 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:artifact-rsi-automation-admission",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/adaptive-execution-control/component.json",
+  "purpose": "Admit bounded automatic Artifact RSI candidate generation and validation, and emit an automatically invocable source-promotion operation candidate only under exact standing authority and evidence-closed lifecycle and effect preconditions.",
+  "researchRef": "artifacts/loop-architecture/components/adaptive-execution-control/research/artifact-rsi-automation-admission.research.json",
+  "requirementRefs": [
+    "adaptation:rsi-automatic-candidate-generation",
+    "adaptation:rsi-independent-validation",
+    "adaptation:source-promotion-admission",
+    "adaptation:source-effect-reconciliation",
+    "adaptation:promoted-outcome-feedback"
+  ],
+  "mechanismClass": "deterministic_rule_engine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/schemas/output.schema.json",
+  "invariants": [
+    "an eligible RSI observation is evidence for a later improvement cycle and is never itself a promotion receipt",
+    "automatic candidate generation and validation are finite revision-bound and separated from decision acceptance and effect owners",
+    "candidate author deterministic validator independent validator decision owner acceptance owner and effect owner remain distinct",
+    "source promotion requires exact baseline and candidate digests consumer closure migration rollback owner acceptance lifecycle transition worktree settlement source pre-read capability and current standing authorization",
+    "standing authorization scope must contain every target and cannot be inferred from the request or a prior successful promotion",
+    "the algorithm emits a provider-neutral action candidate and never writes source grants authority accepts its own candidate or settles its own effect",
+    "application requires exact read-back post-effect validation and settlement before a promoted outcome is recorded",
+    "unknown or partial effects are reconciled before replay and an unchanged fingerprint or exhausted finite cycle budget stops",
+    "tracked artifacts contain refs digests dispositions and sanitized metrics but no prompts outcomes private reasoning credentials identities or mutable handles"
+  ],
+  "decisionSteps": [
+    "bind the eligible post-settlement RSI observation automation policy exact artifact baseline roles and finite cycle budget",
+    "automatically request immutable sandbox candidate generation when allowed and no cycle exists",
+    "automatically request deterministic and independent validation for an immutable candidate",
+    "route a validated candidate to a distinct decision owner then preserve explicit owner acceptance and lifecycle transition boundaries",
+    "admit source promotion only for promotion-under-standing-authority mode after every mandatory precondition is current and exact",
+    "emit one idempotent provider-neutral local-source-write action candidate for the effect owner",
+    "after application request read-back validation and settlement or reconcile an unknown effect",
+    "record a verified promoted outcome only as evidence for a later recursive cycle"
+  ],
+  "failureStates": [
+    "the observation is withheld ineligible or unjoined to settlement and outcome evidence",
+    "automatic cycle budget is exhausted or the automation fingerprint is unchanged",
+    "the candidate operation is outside policy or a target escapes the admitted roots",
+    "candidate validation decision acceptance or effect roles collide",
+    "consumer closure migration rollback owner acceptance lifecycle transition or worktree settlement is missing",
+    "standing authorization is absent stale revoked or does not cover every target",
+    "source pre-read differs from the exact baseline or effect capability is unavailable",
+    "application read-back validation or settlement is absent mismatched or unknown"
+  ],
+  "stopConditions": [
+    "stop an ineligible observation without candidate generation",
+    "stop an unchanged fingerprint or exhausted automatic cycle budget",
+    "stop source promotion at any missing mandatory or qualifying gate",
+    "reconcile unknown or partial effects before retry",
+    "never infer authority acceptance lifecycle transition or source effect from a report-only decision"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/tests/test_implementation.py",
+      "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/evaluation/rubric.json"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 12
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "This algorithm may permit automatic invocation of an exact provider-neutral source-promotion operation under standing authority. It does not perform the write. The separate effect owner must apply, read back, validate, settle, and return receipts before the result can seed another RSI cycle.",
+  "runtimeStateStored": false
+}

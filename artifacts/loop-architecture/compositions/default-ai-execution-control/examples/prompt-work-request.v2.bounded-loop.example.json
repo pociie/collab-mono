@@ -1,0 +1,113 @@
+{
+  "kind": "prompt-work-request/v2",
+  "requestRevision": "request:prompt-authoring-bounded-loop/v1",
+  "promptRef": "prompt:runtime-only/prompt-authoring-bounded-loop",
+  "objectiveRevision": "objective:prompt-authoring-bounded-loop/v1",
+  "engineeringContext": {
+    "engineeringObjective": {
+      "objectiveRef": "objective:prompt-authoring-bounded-loop",
+      "objectiveRevision": "objective:prompt-authoring-bounded-loop/v1",
+      "problemRef": "problem:negative-authoring-cases-are-not-deterministically-covered",
+      "expectedOutcomeRefs": ["outcome:bounded-evaluation-and-correction-cycle"]
+    },
+    "beneficiaries": [
+      {
+        "beneficiaryRef": "beneficiary:composition-maintainer",
+        "intendedBenefitRef": "benefit:detect-authoring-regression-before-runtime-use",
+        "interestRefs": ["interest:finite-reproducible-evaluation"]
+      }
+    ],
+    "qualityScenarios": [
+      {
+        "scenarioRef": "scenario:negative-category-regression",
+        "qualityAttributeRef": "quality:prompt-resilience",
+        "sourceRef": "source:composition-change",
+        "stimulusRef": "stimulus:remove-or-weaken-one-negative-case",
+        "artifactRef": "artifact:prompt-authoring-evaluation-suite",
+        "environmentRef": "environment:offline-deterministic-check",
+        "responseRef": "response:report-the-missing-invariant",
+        "responseMeasureRef": "measure:nonzero-checker-finding-with-exact-case-ref",
+        "validationRef": "validation:prompt-authoring-mutation-test"
+      }
+    ],
+    "constraints": {
+      "projectBoundaryRefs": ["project:collab-mono"],
+      "moduleBoundaryRefs": ["module:default-ai-execution-control-composition"],
+      "tradeoffRefs": ["tradeoff:reference-only-fixtures-over-tracked-prompt-bodies"],
+      "nonGoalRefs": ["non-goal:live-model-evaluation", "non-goal:routing-policy-change"],
+      "riskRefs": ["risk:checker-reimplements-routing"],
+      "compatibilityRefs": ["compatibility:existing-v2-example-remains-valid"]
+    },
+    "environmentSnapshot": {
+      "snapshotRef": "environment-snapshot:prompt-authoring-bounded-loop",
+      "snapshotRevision": "environment-snapshot:prompt-authoring-bounded-loop/v1",
+      "snapshotDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "observedAt": "2026-10-15T00:00:00Z",
+      "freshness": {
+        "state": "current",
+        "validUntil": "2026-11-15T00:00:00Z",
+        "invalidationConditionRefs": [
+          "invalidate:six-mode-policy-change",
+          "invalidate:prompt-work-request-v2-schema-change"
+        ]
+      },
+      "workspaceRef": "workspace:bound-source-revision",
+      "moduleBoundaryMapRef": "config/project-structure/module-boundary-map.mjs",
+      "runtimePostureRef": "runtime-posture:offline-report-only",
+      "capabilityRefs": ["capability:json-schema-validation", "capability:node-test"],
+      "permissionRefs": ["permission:bounded-source-write"],
+      "sandboxRef": "sandbox:isolated-child-worktree",
+      "dataConstraintRefs": ["constraint:no-tracked-prompt-body"]
+    },
+    "acceptanceEvidence": {
+      "acceptanceCriteriaRefs": [
+        "acceptance:required-taxonomy-covered",
+        "acceptance:all-six-modes-have-ready-case"
+      ],
+      "validationObligationRefs": [
+        "validation:evaluation-suite-schema",
+        "validation:semantic-invariant-checker",
+        "validation:negative-mutation-tests"
+      ],
+      "requiredEvidenceRefs": [
+        "evidence:checker-receipt",
+        "evidence:test-receipt",
+        "evidence:git-diff-check"
+      ],
+      "acceptanceOwnerRef": "owner:default-ai-execution-control-composition",
+      "decisionAuthorityRef": "authority:separate-acceptance-owner",
+      "rollbackRefs": ["rollback:remove-new-suite-and-restore-checker"]
+    }
+  },
+  "functionalConcerns": [
+    {
+      "id": "concern:prompt-authoring-evaluation",
+      "purpose": "Evaluate authoring boundaries with finite deterministic correction rounds.",
+      "acceptedArtifactKinds": ["schema", "evaluation_fixture", "checker"],
+      "requiredCapabilityIds": ["capability:json-schema-validation", "capability:node-test"]
+    }
+  ],
+  "artifactReuse": {
+    "preferReuse": true,
+    "allowConstruction": true,
+    "allowedFallbackKinds": ["tool"]
+  },
+  "agentRequirements": {
+    "responsibilityClasses": ["responsibility:composition-contract-maintainer"],
+    "observedSignals": [
+      "signal:bounded-iteration-required",
+      "signal:retry-limit-two",
+      "signal:unchanged-fingerprint-stops"
+    ],
+    "constraints": [
+      "constraint:one-owner",
+      "constraint:no-live-provider-call",
+      "constraint:reassess-on-schema-or-policy-change"
+    ]
+  },
+  "routingFactsRef": "routing-facts:bounded-loop-offline-evaluation/v1",
+  "privacy": {
+    "promptRetention": "runtime_only",
+    "promptBodyStored": false
+  }
+}

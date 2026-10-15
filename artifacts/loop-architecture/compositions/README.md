@@ -31,6 +31,10 @@ prompt-work-request ref + distributed artifact-candidate projection
   -> capability and work-pattern resolution
   -> execution structure and coordination
   -> execution lifecycle and adaptation
+  -> explicit hold resolution through technical, external, bounded HITL,
+     task-local, native-owner reassessment, or post-settlement RSI boundaries
+  -> optional finite RSI candidate automation and conditionally invocable
+     source-promotion operation under exact standing authority and receipts
 ```
 
 `communication` and `investigation` stop after artifact reuse when no execution

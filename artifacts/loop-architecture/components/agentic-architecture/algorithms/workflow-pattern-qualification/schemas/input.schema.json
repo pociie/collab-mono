@@ -3,10 +3,48 @@
   "$id": "https://collab.local/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/input.schema.json",
   "type": "object",
   "additionalProperties": false,
-  "required": ["routeRevision", "selectedMode", "signals", "constraints", "candidates"],
+  "required": [
+    "routeRevision",
+    "selectedMode",
+    "workPatternContextDecision",
+    "signals",
+    "constraints",
+    "candidates"
+  ],
   "properties": {
     "routeRevision": { "type": "string", "minLength": 1 },
     "selectedMode": { "type": "string", "minLength": 1 },
+    "workPatternContextDecision": {
+      "type": "object",
+      "required": [
+        "kind",
+        "requestRevision",
+        "selectedMode",
+        "status",
+        "workRequirements",
+        "blockers",
+        "authorityEffect"
+      ],
+      "properties": {
+        "kind": { "const": "work-pattern-context-decision/v1" },
+        "requestRevision": { "type": "string", "minLength": 1 },
+        "selectedMode": { "type": "string", "minLength": 1 },
+        "status": { "const": "selected" },
+        "workRequirements": {
+          "type": "object",
+          "required": ["workflowSignals"],
+          "properties": {
+            "workflowSignals": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string" }
+            }
+          }
+        },
+        "blockers": { "type": "array", "maxItems": 0 },
+        "authorityEffect": { "const": "none" }
+      }
+    },
     "signals": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
     "constraints": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
     "qualifiedCandidateBindings": {

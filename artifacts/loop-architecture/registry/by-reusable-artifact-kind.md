@@ -6,10 +6,10 @@ This report-only projection classifies stable reusable responsibilities. It gran
 
 ## Snapshot
 
-- Source digest: `4c5e1fd708afa30d4cfa45eef7656926d63d35623265fd57757b8679c7e13f33`
-- Source members: 2635
+- Source digest: `96874e9245cf448136b4855af5e3cfbe6f19d322eb5c551b168dfbb8a4622ee3`
+- Source members: 2665
 - Stable units: 398
-- Classified members: 2501
+- Classified members: 2531
 - Unresolved members: 134
 
 ## Base Responsibility Classes

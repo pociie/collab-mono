@@ -30,8 +30,8 @@
       "limitations": ["expertise projection does not prove a runtime member operated"]
     },
     {
-      "id": "source:openai-orchestration",
-      "ref": "https://developers.openai.com/api/docs/guides/agents/orchestration",
+      "id": "source:agent-role-orchestration",
+      "ref": "artifacts/knowledge/operations/agent-role-persona-and-dynamic-composition.md",
       "role": "implementation_method",
       "extractedFacts": [
         "multi-agent ownership distinguishes handoff from manager-controlled specialist use",
@@ -42,8 +42,8 @@
       ]
     },
     {
-      "id": "source:openai-agent-evals",
-      "ref": "https://developers.openai.com/api/docs/guides/agent-evals",
+      "id": "source:prompt-evaluation",
+      "ref": "artifacts/knowledge/ai/prompt-design-and-quality-engineering.md",
       "role": "evaluation_method",
       "extractedFacts": [
         "workflow traces expose model calls tool calls guardrails and handoffs",
@@ -56,16 +56,21 @@
     {
       "id": "swarm-operation:actual-members",
       "statement": "A selected Swarm must bind required expert validator and aggregator roles to distinct acknowledged runtime member subjects before actual operation can be claimed.",
-      "sourceIds": ["source:coordination-closure", "source:openai-orchestration"],
+      "sourceIds": ["source:coordination-closure", "source:agent-role-orchestration"],
       "implementedBy": [
         "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/implementation.py"
       ],
-      "evaluationCaseIds": ["actual-operation-ready", "selection-without-operation-hold"]
+      "evaluationCaseIds": [
+        "actual-operation-ready",
+        "selection-without-operation-hold",
+        "invalid-mode",
+        "invalid-payload"
+      ]
     },
     {
       "id": "swarm-operation:artifact-ledger",
       "statement": "Every planned contribution must produce one plan-bound content artifact and delivery receipt and non-aggregator artifacts must have acknowledged fan-in communication.",
-      "sourceIds": ["source:phase-expertise", "source:openai-agent-evals"],
+      "sourceIds": ["source:phase-expertise", "source:prompt-evaluation"],
       "implementedBy": [
         "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/implementation.py"
       ],
@@ -74,7 +79,7 @@
     {
       "id": "swarm-operation:validation-aggregation",
       "statement": "Independent validation dissent aggregation and member settlement are non-compensatory and must close before a Swarm operation receipt is ready.",
-      "sourceIds": ["source:coordination-closure", "source:openai-agent-evals"],
+      "sourceIds": ["source:coordination-closure", "source:prompt-evaluation"],
       "implementedBy": [
         "artifacts/loop-architecture/components/agent-architecture-coordination/algorithms/swarm-operation-evidence-resolution/implementation.py"
       ],

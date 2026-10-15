@@ -7,6 +7,12 @@ the least structurally expensive Workflow pattern and its matching coordination
 policy. The decision describes execution shape; it does not become a reusable
 inter-Loop Workflow composition or an Agent Architecture profile.
 
+Structural cost is not an identity-based preference. When more than one
+eligible pattern shares the minimum cost, the decision holds with
+`ambiguous_minimum_structural_cost`; it does not select whichever pattern id
+sorts first. The caller must supply a native, evidence-backed discriminator or
+narrow the candidate set.
+
 The Component consumes the selected Work Pattern Context decision so pattern
 activation evidence remains traceable to task-domain and work-shape
 observations. It does not own domain meaning, semantic rubric assessment, or a

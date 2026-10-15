@@ -6,7 +6,7 @@
   "authorityEffect": "none",
   "runtimeEffect": "none",
   "ownerRef": "owner:loop-architecture-composition",
-  "purpose": "Compose one bounded scope of a prompt-derived objective into a six-mode route, exact plan admission, mode-bound reasoning control, reusable Artifact plan, validated residual-gap dynamic Artifact composition, rubric-bounded phase/domain expertise, least required execution-topology level, evidence-qualified Agentic Architecture and Agent Architecture/Swarm topology, actual Swarm-operation evidence, Workflow frontier, and all-mode material-change reassessment. The owning Workflow repeats this Composition for ordered compound scopes.",
+  "purpose": "Compose one bounded scope of a prompt-derived objective into a six-mode route, exact plan admission, mode-bound reasoning control, reusable Artifact plan, validated residual-gap dynamic Artifact composition, rubric-bounded phase/domain expertise, least required execution-topology level, evidence-qualified Agentic Architecture and Agent Architecture/Swarm topology, actual Swarm-operation evidence, Workflow frontier, all-mode material-change reassessment, and bounded post-settlement Artifact RSI automation admission. The owning Workflow repeats this Composition for ordered compound scopes.",
   "inputPorts": [
     {
       "id": "requirement-context-decision",
@@ -207,6 +207,24 @@
       ],
       "retention": "runtime_only",
       "promptBodyStored": false
+    },
+    {
+      "id": "hold-resolution-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/schemas/input.schema.json"
+      ],
+      "retention": "runtime_only",
+      "promptBodyStored": false
+    },
+    {
+      "id": "artifact-rsi-automation-admission-request",
+      "valueKind": "record",
+      "contractRefs": [
+        "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/schemas/input.schema.json"
+      ],
+      "retention": "runtime_only",
+      "promptBodyStored": false
     }
   ],
   "inputBindings": [
@@ -324,12 +342,25 @@
       "inputId": "propagation-continuation-request",
       "componentId": "adaptive-control",
       "inputPortId": "propagation-continuation-request"
+    },
+    {
+      "inputId": "hold-resolution-request",
+      "componentId": "adaptive-control",
+      "inputPortId": "hold-resolution-request"
+    },
+    {
+      "inputId": "artifact-rsi-automation-admission-request",
+      "componentId": "adaptive-control",
+      "inputPortId": "artifact-rsi-automation-admission-request"
     }
   ],
   "modeActivation": {
     "requestInputId": "prompt-work-request",
     "routingPolicyRef": "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/routing-policy.json",
-    "routeDecision": { "componentId": "execution-routing", "portId": "route-decision" },
+    "routeDecision": {
+      "componentId": "execution-routing",
+      "portId": "route-decision"
+    },
     "modes": [
       {
         "mode": "communication",
@@ -486,7 +517,10 @@
     "authorityEffect": "none"
   },
   "artifactAssembly": {
-    "resolver": { "componentId": "artifact-reuse", "portId": "artifact-reuse-plan" },
+    "resolver": {
+      "componentId": "artifact-reuse",
+      "portId": "artifact-reuse-plan"
+    },
     "candidateDiscovery": "distributed_native_descriptors",
     "centralCatalogAllowed": false,
     "selectionPolicy": "requirement_coverage_then_structural_cost",
@@ -803,7 +837,7 @@
     {
       "id": "adaptive-control",
       "componentId": "adaptive-control",
-      "purpose": "Across all six modes, reassess the earliest affected owner after material change; when an execution topology is applicable, resolve a successor shape and only then derive a compatible bounded work-reallocation candidate.",
+      "purpose": "Across all six modes, reassess the earliest affected owner after material change; resolve compatible successor execution candidates; and after exact settlement and outcome joins admit finite Artifact RSI candidate work or a separately authorized source-promotion operation candidate.",
       "dependsOn": [],
       "activeWhenModes": [
         "communication",
@@ -1047,6 +1081,7 @@
           "artifacts/agents/evidence-governance/architectures/subject-topology-operation-observation.generator-validator.json",
           "artifacts/agents/evidence-governance/architectures/engineering-workset-structure-intervention.supervisor.json",
           "artifacts/agents/evidence-governance/architectures/engineering-workset-simulation.pipeline.json",
+          "artifacts/agents/evidence-governance/architectures/persistent-engineering-workset-lanes.hierarchical-delegation.json",
           "artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json",
           "artifacts/agents/research/architectures/component-algorithm-research.pipeline.json"
         ]
@@ -1061,6 +1096,7 @@
         "artifactRefs": [
           "artifacts/agent-swarms/requirement-realization/functional-requirement-realization/swarm.json",
           "artifacts/agent-swarms/evidence-governance/engineering-workset-simulation/swarm.json",
+          "artifacts/agent-swarms/evidence-governance/persistent-engineering-workset-lanes/swarm.json",
           "artifacts/agent-swarms/research/component-algorithm-research/swarm.json"
         ]
       }
@@ -1331,27 +1367,68 @@
           "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py"
         ]
       }
+    },
+    {
+      "componentId": "adaptive-control",
+      "artifactPortId": "hold-resolution-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/algorithm.json"
+        ]
+      }
+    },
+    {
+      "componentId": "adaptive-control",
+      "artifactPortId": "artifact-rsi-automation-admission-algorithm",
+      "source": {
+        "kind": "artifact_refs",
+        "artifactRefs": [
+          "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/algorithm.json"
+        ]
+      }
     }
   ],
   "edges": [
     {
-      "from": { "componentId": "execution-routing", "portId": "route-decision" },
+      "from": {
+        "componentId": "execution-routing",
+        "portId": "route-decision"
+      },
       "to": {
         "componentId": "execution-plan-admission",
         "portId": "route-decision"
       }
     },
     {
-      "from": { "componentId": "execution-routing", "portId": "route-decision" },
-      "to": { "componentId": "mode-reasoning-control", "portId": "route-decision" }
+      "from": {
+        "componentId": "execution-routing",
+        "portId": "route-decision"
+      },
+      "to": {
+        "componentId": "mode-reasoning-control",
+        "portId": "route-decision"
+      }
     },
     {
-      "from": { "componentId": "execution-routing", "portId": "route-decision" },
-      "to": { "componentId": "artifact-reuse", "portId": "route-decision" }
+      "from": {
+        "componentId": "execution-routing",
+        "portId": "route-decision"
+      },
+      "to": {
+        "componentId": "artifact-reuse",
+        "portId": "route-decision"
+      }
     },
     {
-      "from": { "componentId": "execution-routing", "portId": "route-decision" },
-      "to": { "componentId": "work-pattern-context", "portId": "route-decision" }
+      "from": {
+        "componentId": "execution-routing",
+        "portId": "route-decision"
+      },
+      "to": {
+        "componentId": "work-pattern-context",
+        "portId": "route-decision"
+      }
     },
     {
       "from": {
@@ -1364,8 +1441,14 @@
       }
     },
     {
-      "from": { "componentId": "artifact-reuse", "portId": "artifact-reuse-plan" },
-      "to": { "componentId": "work-pattern-context", "portId": "artifact-reuse-plan" }
+      "from": {
+        "componentId": "artifact-reuse",
+        "portId": "artifact-reuse-plan"
+      },
+      "to": {
+        "componentId": "work-pattern-context",
+        "portId": "artifact-reuse-plan"
+      }
     },
     {
       "from": {
@@ -1388,20 +1471,44 @@
       }
     },
     {
-      "from": { "componentId": "execution-routing", "portId": "route-decision" },
-      "to": { "componentId": "topology-requirement", "portId": "route-decision" }
+      "from": {
+        "componentId": "execution-routing",
+        "portId": "route-decision"
+      },
+      "to": {
+        "componentId": "topology-requirement",
+        "portId": "route-decision"
+      }
     },
     {
-      "from": { "componentId": "execution-routing", "portId": "route-decision" },
-      "to": { "componentId": "agentic-architecture", "portId": "route-decision" }
+      "from": {
+        "componentId": "execution-routing",
+        "portId": "route-decision"
+      },
+      "to": {
+        "componentId": "agentic-architecture",
+        "portId": "route-decision"
+      }
     },
     {
-      "from": { "componentId": "artifact-reuse", "portId": "artifact-reuse-plan" },
-      "to": { "componentId": "agentic-architecture", "portId": "artifact-reuse-plan" }
+      "from": {
+        "componentId": "artifact-reuse",
+        "portId": "artifact-reuse-plan"
+      },
+      "to": {
+        "componentId": "agentic-architecture",
+        "portId": "artifact-reuse-plan"
+      }
     },
     {
-      "from": { "componentId": "execution-routing", "portId": "route-decision" },
-      "to": { "componentId": "topology-selection", "portId": "route-decision" }
+      "from": {
+        "componentId": "execution-routing",
+        "portId": "route-decision"
+      },
+      "to": {
+        "componentId": "topology-selection",
+        "portId": "route-decision"
+      }
     },
     {
       "from": {
@@ -1414,15 +1521,24 @@
       }
     },
     {
-      "from": { "componentId": "artifact-reuse", "portId": "artifact-reuse-plan" },
-      "to": { "componentId": "topology-selection", "portId": "artifact-reuse-plan" }
+      "from": {
+        "componentId": "artifact-reuse",
+        "portId": "artifact-reuse-plan"
+      },
+      "to": {
+        "componentId": "topology-selection",
+        "portId": "artifact-reuse-plan"
+      }
     },
     {
       "from": {
         "componentId": "agentic-architecture",
         "portId": "selected-workflow-pattern"
       },
-      "to": { "componentId": "topology-selection", "portId": "selected-workflow-pattern" }
+      "to": {
+        "componentId": "topology-selection",
+        "portId": "selected-workflow-pattern"
+      }
     },
     {
       "from": {
@@ -1496,8 +1612,14 @@
     }
   ],
   "reassessment": {
-    "trigger": { "componentId": "adaptive-control", "portId": "reassessment-decision" },
-    "resume": { "componentId": "execution-routing", "portId": "work-request" },
+    "trigger": {
+      "componentId": "adaptive-control",
+      "portId": "reassessment-decision"
+    },
+    "resume": {
+      "componentId": "execution-routing",
+      "portId": "work-request"
+    },
     "applicableModes": [
       "communication",
       "investigation",
@@ -1526,10 +1648,22 @@
       "componentId": "adaptive-control",
       "portId": "propagation-continuation-decision"
     },
+    "holdResolutionRequestInputId": "hold-resolution-request",
+    "holdResolutionDecision": {
+      "componentId": "adaptive-control",
+      "portId": "hold-resolution-decision"
+    },
+    "artifactRsiAutomationAdmissionRequestInputId": "artifact-rsi-automation-admission-request",
+    "artifactRsiAutomationAdmissionDecision": {
+      "componentId": "adaptive-control",
+      "portId": "artifact-rsi-automation-admission-decision"
+    },
     "successorOperationWorkflowRef": "artifacts/workflows/agentic-execution/prompt-driven-subject-operation/workflow.json",
     "materialChangeAlgorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/material-change-reassessment/algorithm.json",
     "workChangePropagationAlgorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/work-change-propagation-resolution/algorithm.json",
     "propagationContinuationAlgorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/propagation-continuation-resolution/algorithm.json",
+    "holdResolutionAlgorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/hold-resolution-routing/algorithm.json",
+    "artifactRsiAutomationAdmissionAlgorithmRef": "artifacts/loop-architecture/components/adaptive-execution-control/algorithms/artifact-rsi-automation-admission/algorithm.json",
     "revisionPolicy": "successor_revision_only",
     "maxEquivalentFingerprintRetries": 0
   },
@@ -1688,6 +1822,16 @@
       "id": "propagation-continuation-decision",
       "componentId": "adaptive-control",
       "outputPortId": "propagation-continuation-decision"
+    },
+    {
+      "id": "hold-resolution-decision",
+      "componentId": "adaptive-control",
+      "outputPortId": "hold-resolution-decision"
+    },
+    {
+      "id": "artifact-rsi-automation-admission-decision",
+      "componentId": "adaptive-control",
+      "outputPortId": "artifact-rsi-automation-admission-decision"
     }
   ],
   "runtimeStateStored": false

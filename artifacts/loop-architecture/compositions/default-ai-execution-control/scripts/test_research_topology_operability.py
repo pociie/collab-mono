@@ -81,6 +81,17 @@ def run_proof():
         {
             "routeRevision": revision,
             "selectedMode": "orchestration",
+            "workPatternContextDecision": {
+                "kind": "work-pattern-context-decision/v1",
+                "requestRevision": revision,
+                "selectedMode": "orchestration",
+                "status": "selected",
+                "workRequirements": {
+                    "workflowSignals": workflow_pattern["activationEvidence"]
+                },
+                "blockers": [],
+                "authorityEffect": "none",
+            },
             "signals": workflow_pattern["activationEvidence"],
             "constraints": [],
             "candidates": [
@@ -165,6 +176,7 @@ def run_proof():
                 "blockers": [],
                 "authorityEffect": "none",
             },
+            "agenticArchitectureDecision": qualification,
             "workflowPatternId": qualification["selectedPatternId"],
             "coordinationPolicyRef": qualification["selectedCoordinationPolicyRef"],
             "requiredResponsibilityClasses": responsibility_classes,

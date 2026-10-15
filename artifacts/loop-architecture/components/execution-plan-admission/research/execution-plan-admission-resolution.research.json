@@ -28,8 +28,8 @@
       "limitations": ["native readiness does not select a six-mode route or Agent topology"]
     },
     {
-      "id": "source:openai-orchestration",
-      "ref": "https://developers.openai.com/api/docs/guides/agents/orchestration",
+      "id": "source:agent-role-orchestration",
+      "ref": "artifacts/knowledge/operations/agent-role-persona-and-dynamic-composition.md",
       "role": "implementation_method",
       "extractedFacts": [
         "multi-agent workflows are useful when specialists own different parts of a job",
@@ -40,8 +40,8 @@
       ]
     },
     {
-      "id": "source:openai-agent-evals",
-      "ref": "https://developers.openai.com/api/docs/guides/agent-evals",
+      "id": "source:prompt-evaluation",
+      "ref": "artifacts/knowledge/ai/prompt-design-and-quality-engineering.md",
       "role": "evaluation_method",
       "extractedFacts": [
         "workflow traces can evaluate tool choice handoffs and instruction adherence",
@@ -60,12 +60,17 @@
       "implementedBy": [
         "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/implementation.py"
       ],
-      "evaluationCaseIds": ["communication-not-required", "loop-ready", "orchestration-ready"]
+      "evaluationCaseIds": [
+        "communication-not-required",
+        "loop-ready",
+        "orchestration-ready",
+        "invalid-payload"
+      ]
     },
     {
       "id": "plan-admission:exact-evidence",
       "statement": "Selected plan phase-entry and readiness evidence must agree on request revision mode plan phase and digest and fail closed when missing stale blocked rescope or unresolved.",
-      "sourceIds": ["source:plan-readiness", "source:openai-agent-evals"],
+      "sourceIds": ["source:plan-readiness", "source:prompt-evaluation"],
       "implementedBy": [
         "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/implementation.py"
       ],
@@ -78,7 +83,7 @@
     {
       "id": "plan-admission:orchestration-obligations",
       "statement": "Ready orchestration admission must declare expert Architecture Swarm contribution validation aggregation and settlement evidence as downstream obligations without claiming those operations occurred.",
-      "sourceIds": ["source:mode-operation-policy", "source:openai-orchestration"],
+      "sourceIds": ["source:mode-operation-policy", "source:agent-role-orchestration"],
       "implementedBy": [
         "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/implementation.py"
       ],

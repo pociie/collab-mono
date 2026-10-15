@@ -9,9 +9,11 @@
   "researchRef": "artifacts/loop-architecture/components/agentic-architecture/research/workflow-pattern-qualification.research.json",
   "requirementRefs": [
     "workflow:require-exact-eligibility",
+    "workflow:bind-work-pattern-context-decision",
     "workflow:select-least-structural-cost",
     "workflow:bind-matching-coordination",
     "workflow:accept-qualified-candidate-binding",
+    "workflow:reject-ambiguous-minimum",
     "workflow:preserve-rejections"
   ],
   "mechanismClass": "exact_constraint_filter",
@@ -19,6 +21,7 @@
   "inputSchemaRef": "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/schemas/input.schema.json",
   "outputSchemaRef": "artifacts/loop-architecture/components/agentic-architecture/algorithms/workflow-pattern-qualification/schemas/output.schema.json",
   "invariants": [
+    "selection consumes one exact revision- and mode-matched selected Work Pattern Context decision and preserves its digest",
     "pattern selection cannot compensate for missing authority or capability",
     "a digest-bound qualified candidate binding may satisfy pre-operation activation evidence but never a mode incompatibility, disqualifier, authority gap, or post-operation receipt obligation",
     "observed signals remain preferred when both observed evidence and a qualified candidate binding are available",
@@ -29,13 +32,14 @@
     "derive contribution and dependency shapes from routed facts",
     "exclude patterns whose disqualifiers match the work",
     "require exact observed activation evidence or an exact digest-bound independently qualified candidate binding for each remaining pattern",
-    "choose the least structurally expensive eligible pattern",
+    "choose a pattern only when exactly one eligible pattern has the minimum structural cost; otherwise hold for a missing discriminator",
     "bind its matching coordination policy and preserve rejected alternatives"
   ],
   "failureStates": [
     "no workflow pattern satisfies the exact dependency shape",
     "aggregation ownership is absent",
     "validation independence conflicts with the selected pattern",
+    "more than one eligible pattern has the same minimum structural cost",
     "revision or concurrency is unbounded"
   ],
   "stopConditions": [

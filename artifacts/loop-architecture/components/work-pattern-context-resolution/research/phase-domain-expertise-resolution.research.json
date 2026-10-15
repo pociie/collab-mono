@@ -28,8 +28,8 @@
       "limitations": ["prompt quality cannot create expertise capability or authority"]
     },
     {
-      "id": "source:openai-orchestration",
-      "ref": "https://developers.openai.com/api/docs/guides/agents/orchestration",
+      "id": "source:agent-role-orchestration",
+      "ref": "artifacts/knowledge/operations/agent-role-persona-and-dynamic-composition.md",
       "role": "implementation_method",
       "extractedFacts": [
         "specialists should have narrow concrete jobs with different instructions tools or policy when the contract materially changes",
@@ -58,12 +58,12 @@
       "implementedBy": [
         "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/implementation.py"
       ],
-      "evaluationCaseIds": ["loop-ready", "uncovered-question-hold"]
+      "evaluationCaseIds": ["loop-ready", "uncovered-question-hold", "invalid-payload"]
     },
     {
       "id": "phase-expertise:expert-evidence",
       "statement": "An expert responsibility must bind questions capability evidence output contracts and non-responsibilities so a role title alone cannot satisfy coverage.",
-      "sourceIds": ["source:prompt-quality", "source:openai-orchestration"],
+      "sourceIds": ["source:prompt-quality", "source:agent-role-orchestration"],
       "implementedBy": [
         "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/implementation.py"
       ],
@@ -72,7 +72,7 @@
     {
       "id": "phase-expertise:contribution-output",
       "statement": "Every contribution must have one expert owner expected artifact kinds dependencies and any required independent validator while orchestration additionally requires multiple contributions and aggregation.",
-      "sourceIds": ["source:domain-work-rubric", "source:openai-orchestration"],
+      "sourceIds": ["source:domain-work-rubric", "source:agent-role-orchestration"],
       "implementedBy": [
         "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/implementation.py"
       ],

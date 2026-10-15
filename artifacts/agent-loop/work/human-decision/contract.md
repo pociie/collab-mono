@@ -120,12 +120,15 @@ agreement is never approval, acceptance, consent, selection, or exception.
 
 ## Compatibility Fixtures
 
-The fixture corpus proves the mapping boundary for both the existing six-mode
-HITL specialization and an engineering-gate consumer. Each consumer has a
-terminal-decision and no-answer case. The mapping retains the original owner,
-exact source bindings, and a direct re-evaluation target; it never activates a
-successor. This is structural parity evidence only, not live adapter or human-
-cohort evidence.
+The fixture corpus proves the mapping boundary for the existing six-mode HITL
+specialization, the engineering-gate consumer, and the Loop Architecture
+hold-resolution consumer. Each consumer has a terminal-decision and no-answer
+case. The Loop Architecture mapping additionally preserves the exact source
+decision digest, gap fingerprint, selected hold-resolution route, request
+revision, earliest resume Component, semantic-alignment digests, and post-
+outcome join state. Every mapping retains the original owner and a direct re-
+evaluation target; none activates a successor. This is structural parity
+evidence only, not live adapter or human-cohort evidence.
 
 ## Validation
 

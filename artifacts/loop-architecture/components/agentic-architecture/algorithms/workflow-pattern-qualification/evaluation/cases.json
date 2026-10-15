@@ -9,6 +9,15 @@
       "input": {
         "routeRevision": "workflow-eval-1",
         "selectedMode": "loop",
+        "workPatternContextDecision": {
+          "kind": "work-pattern-context-decision/v1",
+          "requestRevision": "workflow-eval-1",
+          "selectedMode": "loop",
+          "status": "selected",
+          "workRequirements": { "workflowSignals": ["bounded", "ordered"] },
+          "blockers": [],
+          "authorityEffect": "none"
+        },
         "signals": ["ordered", "bounded"],
         "constraints": [],
         "candidates": [
@@ -30,7 +39,7 @@
           }
         ]
       },
-      "expectedSha256": "eff40bf7fedba99cd99ed2bb32357f7debfd048eed430b8378c0062ad01fd54d"
+      "expectedSha256": "ecaa0fb83f49ea251b4fcffc143b947005f3baa9c23540700b3048003d8a9d22"
     },
     {
       "id": "least-cost-selection-b",
@@ -38,6 +47,15 @@
       "input": {
         "routeRevision": "workflow-eval-1",
         "selectedMode": "loop",
+        "workPatternContextDecision": {
+          "kind": "work-pattern-context-decision/v1",
+          "requestRevision": "workflow-eval-1",
+          "selectedMode": "loop",
+          "status": "selected",
+          "workRequirements": { "workflowSignals": ["bounded", "ordered"] },
+          "blockers": [],
+          "authorityEffect": "none"
+        },
         "signals": ["bounded", "ordered"],
         "constraints": [],
         "candidates": [
@@ -59,13 +77,22 @@
           }
         ]
       },
-      "expectedSha256": "eff40bf7fedba99cd99ed2bb32357f7debfd048eed430b8378c0062ad01fd54d"
+      "expectedSha256": "ecaa0fb83f49ea251b4fcffc143b947005f3baa9c23540700b3048003d8a9d22"
     },
     {
       "id": "disqualified-hold",
       "input": {
         "routeRevision": "workflow-eval-2",
         "selectedMode": "loop",
+        "workPatternContextDecision": {
+          "kind": "work-pattern-context-decision/v1",
+          "requestRevision": "workflow-eval-2",
+          "selectedMode": "loop",
+          "status": "selected",
+          "workRequirements": { "workflowSignals": ["bounded"] },
+          "blockers": [],
+          "authorityEffect": "none"
+        },
         "signals": ["bounded"],
         "constraints": ["self_validation"],
         "candidates": [
@@ -79,13 +106,22 @@
           }
         ]
       },
-      "expectedSha256": "0b4dee72e6331c477fd8a405b7f28f877cb9ecce9a5d65760253eba2222a3fca"
+      "expectedSha256": "ed67173302afbd3395a345edaac1d94497e61995264b27adca599213ae72d7bb"
     },
     {
       "id": "qualified-candidate-binding",
       "input": {
         "routeRevision": "workflow-eval-4",
         "selectedMode": "loop",
+        "workPatternContextDecision": {
+          "kind": "work-pattern-context-decision/v1",
+          "requestRevision": "workflow-eval-4",
+          "selectedMode": "loop",
+          "status": "selected",
+          "workRequirements": { "workflowSignals": [] },
+          "blockers": [],
+          "authorityEffect": "none"
+        },
         "signals": [],
         "constraints": [],
         "qualifiedCandidateBindings": [
@@ -106,13 +142,61 @@
           }
         ]
       },
-      "expectedSha256": "1b23026c8893f5ffb7941fa5a9d363de9bc06c5628baeea6453c0418ba8238ce"
+      "expectedSha256": "f20b010db38735e8a45aef2985ea4828ba0bfadd9ae58fc8335cb4bc5152201a"
+    },
+    {
+      "id": "equal-minimum-cost-hold",
+      "input": {
+        "routeRevision": "workflow-eval-ambiguous",
+        "selectedMode": "orchestration",
+        "workPatternContextDecision": {
+          "kind": "work-pattern-context-decision/v1",
+          "requestRevision": "workflow-eval-ambiguous",
+          "selectedMode": "orchestration",
+          "status": "selected",
+          "workRequirements": {
+            "workflowSignals": ["independent_partitions", "capability_candidates"]
+          },
+          "blockers": [],
+          "authorityEffect": "none"
+        },
+        "signals": ["independent_partitions", "capability_candidates"],
+        "constraints": [],
+        "candidates": [
+          {
+            "patternId": "fan_out_fan_in",
+            "structuralCost": 2,
+            "compatibleModes": ["orchestration"],
+            "activationEvidence": ["independent_partitions"],
+            "disqualifiers": ["shared_mutable_output"],
+            "coordinationPolicyRef": "coordination/independent-fan-in"
+          },
+          {
+            "patternId": "expert_pool",
+            "structuralCost": 2,
+            "compatibleModes": ["orchestration"],
+            "activationEvidence": ["capability_candidates"],
+            "disqualifiers": ["indistinguishable_capabilities"],
+            "coordinationPolicyRef": "coordination/capability-route-selection"
+          }
+        ]
+      },
+      "expectedSha256": "3169658a8cbe5e7c945fe9d98a43c3d467583a9e427f89332c355b93593dadd7"
     },
     {
       "id": "duplicate-pattern-id",
       "input": {
         "routeRevision": "workflow-eval-3",
         "selectedMode": "loop",
+        "workPatternContextDecision": {
+          "kind": "work-pattern-context-decision/v1",
+          "requestRevision": "workflow-eval-3",
+          "selectedMode": "loop",
+          "status": "selected",
+          "workRequirements": { "workflowSignals": ["ordered"] },
+          "blockers": [],
+          "authorityEffect": "none"
+        },
         "signals": ["ordered"],
         "constraints": [],
         "candidates": [

@@ -42,6 +42,14 @@ preserves the digest for the coordination Component. The full policy remains
 owned by the selected Swarm descriptor rather than being copied into the
 selection decision.
 
+Selection requires a unique minimum structural cost. Equal-cost eligible
+Architectures or Architecture–Swarm pairs produce
+`ambiguous_minimum_structural_cost`; artifact path ordering is never a hidden
+preference. The decision also reports whether the selected Workflow Pattern is
+the Architecture's `primary` or a `nested` pattern and emits the exact selected
+Swarm binding pattern id. This makes a real Swarm selection distinguishable
+from Architecture-only execution and from a nested-pattern match.
+
 ## Owned Capability
 
 - `component.json`: selection inputs, candidate ports, and selected ref outputs;

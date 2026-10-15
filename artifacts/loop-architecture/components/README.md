@@ -69,8 +69,12 @@ The default component set is:
   global barrier, while changed framework revisions are adopted at safe lane
   boundaries and exact rubric/reward bindings survive;
 - `adaptive-execution-control`: detects material changes, requests a successor
-  routing revision, and resolves a compatible successor topology plus
-  maximum-coverage pending-work reallocation candidate.
+  routing revision, classifies coverage-gap and explicit-hold resolution,
+  projects bounded HITL and post-settlement RSI candidates, admits finite RSI
+  candidate automation and standing-authority source-promotion operation
+  candidates, and resolves a compatible successor topology plus maximum-
+  coverage pending-work reallocation candidate. It never performs the source
+  effect.
 
 The default Composition presents its selected Components through four broader
 domain concerns: intent and reasoning control, capability and work-pattern
