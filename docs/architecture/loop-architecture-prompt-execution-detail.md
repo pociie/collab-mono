@@ -6,7 +6,8 @@
 - Prompt body retention: runtime only
 - Component authority effect: none
 - Component runtime effect: none
-- Snapshot date: 2026-08-27
+- Snapshot source revision: `1bf67e8ca1b9806dce130796bc772c1d9a01a4e2`
+- Snapshot date: 2026-10-15
 
 이 문서는 하나의 프롬프트가
 `artifacts/loop-architecture/compositions/default-ai-execution-control`에
@@ -28,20 +29,31 @@
 
 ```text
 raw prompt (runtime only)
-  -> prompt-work-request + current routing facts
+  -> Requirement Context Handoff decision and bounded scopes
+  -> prompt-work-request/v2 + current routing facts
   -> six-mode route decision
+  -> mode-reasoning-control decision and runtime-private Meta Loop envelope
   -> reusable-artifact coverage
-  -> Workflow pattern + coordination policy
-  -> exact Agent Architecture + Agent Swarm pair
-  -> bounded coordination plan
+  -> work-pattern context and least topology requirement
+  -> conditional Workflow pattern + coordination policy
+  -> exact Agent Architecture + optional matching Agent Swarm
+  -> Subject-operation scope binding and bounded coordination plan
   -> Workflow ready/active/waiting/held frontier
   -> material-change reassessment
   -> compatible successor topology and pending-work reallocation candidate
+  -> separately admitted provider-neutral Subject operation
 ```
 
-`communication`과 `investigation`은 artifact reuse까지만 진행하고,
-`session_control`은 routing에서 끝난다. 아래 네 그림의 전체 경로는
-`single_task`, `loop`, `orchestration`에만 활성화된다.
+현재 descriptor에는 10개 stage가 있다. mode 차원에서 `single_task`, `loop`,
+`orchestration`은 10개 stage에 적격하지만, 실제 활성 범위는 topology
+requirement와의 교집합이다. `none`이면 Agentic Architecture와 coordination은
+활성화되지 않는다. `communication`과 `investigation`은 routing, mode reasoning,
+artifact reuse, work-pattern, topology requirement, topology selection의 명시적
+`not_required` 처리, adaptive control까지 7개 stage에 적격하다.
+`session_control`은 routing, mode reasoning, topology requirement, topology
+selection, adaptive control의 5개 stage에 적격하다. 따라서 비실행 mode도
+routing에서 암묵적으로 끝나지 않으며, topology와 reassessment의
+부재/비필요 상태를 명시한다.
 
 ## 1. Prompt Intake And Six-Mode Routing
 
@@ -50,18 +62,19 @@ raw prompt (runtime only)
 ### 1.1 Runtime Adapter가 만드는 입력
 
 원문 프롬프트는 repository artifact가 아니다. adapter는 원문으로부터 다음
-`prompt-work-request/v1` envelope를 만든다.
+`prompt-work-request/v2` envelope를 만든다.
 
-| Field                | 의미                                                       |
-| -------------------- | ---------------------------------------------------------- |
-| `requestRevision`    | 이번 해석의 불변 revision                                  |
-| `promptRef`          | 원문 대신 사용하는 opaque runtime reference                |
-| `objectiveRevision`  | 현재 목표 해석의 revision                                  |
-| `functionalConcerns` | 해결해야 할 관심사와 요구 capability                       |
-| `artifactReuse`      | 재사용 우선순위와 허용 fallback 종류                       |
-| `agentRequirements`  | 필요한 책임 class와 Agent 조건                             |
-| `routingFactsRef`    | 별도로 정규화된 현재 routing 사실의 reference              |
-| `privacy`            | `promptRetention: runtime_only`, `promptBodyStored: false` |
+| Field                | 의미                                                                            |
+| -------------------- | ------------------------------------------------------------------------------- |
+| `requestRevision`    | 이번 해석의 불변 revision                                                       |
+| `promptRef`          | 원문 대신 사용하는 opaque runtime reference                                     |
+| `objectiveRevision`  | 현재 목표 revision; `engineeringObjective.objectiveRevision`과 정확히 일치      |
+| `engineeringContext` | 목표, 수혜자, quality scenario, 제약, environment snapshot, acceptance evidence |
+| `functionalConcerns` | 해결해야 할 관심사와 요구 capability                                            |
+| `artifactReuse`      | 재사용 우선순위와 허용 fallback 종류                                            |
+| `agentRequirements`  | 필요한 책임 class, 관찰 signal, 제약                                            |
+| `routingFactsRef`    | 별도로 정규화된 현재 routing 사실의 reference                                   |
+| `privacy`            | `promptRetention: runtime_only`, `promptBodyStored: false`                      |
 
 이 envelope와 별도로 adapter는 `workPurpose`, `effectIntent`, `outputShape`,
 `temporalShape`, `contributionShape`, bounded iteration, validation/aggregation
@@ -80,14 +93,14 @@ lifecycle readiness가 불명확하면 다음 Component로 진행하지 않고
 모든 필수 사실이 있으면 아래 순서에서 **처음으로 완전히 만족되는 mode**를
 선택한다.
 
-| 우선순위 | Mode              | 대표 자격 조건                                                          | 활성화 범위              |
-| -------: | ----------------- | ----------------------------------------------------------------------- | ------------------------ |
-|        1 | `communication`   | effect 없음, 즉시 response, one owner, current-state evidence 불필요    | routing + artifact reuse |
-|        2 | `investigation`   | read-only finding/decision, mutation 없음                               | routing + artifact reuse |
-|        3 | `single_task`     | 단일 경계의 plan/artifact/change candidate와 validation contract        | 7개 stage 전체           |
-|        4 | `loop`            | iterative/multi-phase/recovery, bounded iteration과 validation contract | 7개 stage 전체           |
-|        5 | `orchestration`   | 복수 contributor, aggregation contract, capability/lifecycle verified   | 7개 stage 전체           |
-|        6 | `session_control` | explicit session revision에 대한 read/control operation                 | routing only             |
+| 우선순위 | Mode              | 대표 자격 조건                                                          | mode-level 적격 범위                        |
+| -------: | ----------------- | ----------------------------------------------------------------------- | ------------------------------------------- |
+|        1 | `communication`   | effect 없음, 즉시 response, one owner, current-state evidence 불필요    | 7개 stage; execution topology 없음          |
+|        2 | `investigation`   | read-only finding/decision, mutation 없음                               | 7개 stage; execution topology 없음          |
+|        3 | `single_task`     | 단일 경계의 plan/artifact/change candidate와 validation contract        | 10개 stage; least topology requirement 적용 |
+|        4 | `loop`            | iterative/multi-phase/recovery, bounded iteration과 validation contract | 10개 stage; iterative topology disposition  |
+|        5 | `orchestration`   | 복수 contributor, aggregation contract, capability/lifecycle verified   | 10개 stage; multi-Agent topology 후보       |
+|        6 | `session_control` | explicit session revision에 대한 read/control operation                 | 5개 stage; session-control only             |
 
 출력은 선택 mode만이 아니라 모든 후보의 `eligible`/`rejected` 이유,
 blocker, missing/conflicting facts와 material reassessment trigger를 포함한다.
@@ -102,8 +115,10 @@ blocker, missing/conflicting facts와 material reassessment trigger를 포함한
 
 runtime adapter는 중앙 catalog 대신 각 native family에서 descriptor를
 발견하고 해당 family checker로 자격을 검증한 뒤
-`artifact-candidate-projection/v1`을 만든다. 대상 family는 Loop, Workflow,
-Gate, Agent, Agent Swarm, Knowledge, External, Skill, Tool, MCP다.
+`artifact-candidate-projection/v2`를 만든다. 이 projection은 producer와
+revision/digest, 관측 시각과 freshness, environment snapshot, applicability,
+compatibility, qualification을 함께 보존한다. 대상 family는 Loop, Workflow,
+Gate, Agent, Agent Swarm, Knowledge, External, Plugin, Skill, Tool, MCP다.
 
 각 후보는 다음 조건을 모두 만족해야 한다.
 
@@ -121,7 +136,9 @@ capability gap, 거절 이유를 모두 유지한다.
 ### 2.2 Workflow Pattern과 Coordination Policy
 
 Agentic Architecture Component는 실행 순서를 소유하는 Workflow를 고르는
-것이 아니라, 이번 요청에 맞는 **실행 형태**를 고른다.
+것이 아니라, 이번 요청에 맞는 **실행 형태**를 고른다. 이 선택은 topology
+requirement가 `architecture_only` 또는 `architecture_and_swarm`일 때만
+활성화된다. `none`이면 pattern을 억지로 선택하지 않는다.
 
 | Workflow pattern          | 결합되는 coordination policy | 의도                                    |
 | ------------------------- | ---------------------------- | --------------------------------------- |
@@ -135,11 +152,16 @@ Agentic Architecture Component는 실행 순서를 소유하는 Workflow를 고�
 선택 mode와의 호환성, activation evidence, disqualifier 부재를 검사한 뒤
 structural cost와 pattern id로 tie-break한다. 적격 pattern이 없으면 `hold`다.
 
-### 2.3 Exact Agent Architecture + Agent Swarm Pair
+### 2.3 Least Topology And Exact Architecture/Swarm Pair
 
-Topology Selection은 `single_task`, `loop`, `orchestration`에서만 실행된다.
-Agent Architecture와 Agent Swarm을 따로 선택한 뒤 임의로 조합하지 않고,
-아래를 모두 만족하는 **정확한 pair**를 선택한다.
+Topology Selection stage는 여섯 mode 모두에 대해 명시적인 Subject-operation
+scope disposition을 만든다. `communication`, `investigation`,
+`session_control`과 topology requirement `none`인 실행 mode는 Architecture나
+Swarm을 선택하지 않고 `not_required` Subject binding을 남긴다.
+`architecture_only`는 가장 비용이 낮은 호환 Agent Architecture 하나와
+`null` Swarm ref를 선택한다. `architecture_and_swarm`은 Agent Architecture와
+Agent Swarm을 따로 고른 뒤 임의로 조합하지 않고, 아래를 모두 만족하는
+**정확한 pair**를 선택한다.
 
 - 두 descriptor의 upstream qualification이 끝났고 현재 availability가
   `available`
@@ -148,9 +170,11 @@ Agent Architecture와 Agent Swarm을 따로 선택한 뒤 임의로 조합하지
 - 두 descriptor가 required responsibility class를 충족
 - Architecture의 required signal이 관찰되고 disqualifier가 없음
 
-여러 pair가 가능하면 결합 structural cost와 ref 순으로 결정한다. 성공
-출력은 `Pattern + Policy + Architecture + Swarm` tuple이고, 호환 pair가
-없으면 `hold`다. 성공해도 live worker는 만들어지지 않는다.
+여러 pair가 가능하면 결합 structural cost와 ref 순으로 결정한다.
+Architecture-only 성공 출력은 `Pattern + Policy + Architecture + null`,
+Architecture-plus-Swarm 성공 출력은
+`Pattern + Policy + Architecture + Swarm` tuple이다. 요구 수준에 맞는
+후보가 없으면 `hold`다. 성공해도 live worker는 만들어지지 않는다.
 
 ## 3. Coordination Plan And Workflow Frontier
 
@@ -220,10 +244,14 @@ path가 바뀌면 아래 순서에서 가장 이른 영향 owner부터 successor
 
 ```text
 execution-routing
+  -> mode-reasoning-control
   -> artifact-reuse-resolution
+  -> work-pattern-context-resolution
+  -> execution-topology-requirement
   -> agentic-architecture
   -> agent-execution-topology-selection
   -> agent-architecture-coordination
+  -> workflow-execution-coordination
   -> adaptive-execution-control
 ```
 
@@ -257,28 +285,31 @@ matching을 만든다. 모든 work가 매칭되면 `ready`, 하나라도 남으�
 예시 원문이 “재사용 가능한 artifact로 기능 요구사항을 구현하고 검증해줘”라고
 해도 원문만으로 mode가 정해지지는 않는다.
 
-| 정규화된 사실                                                         | 예상 route와 후속 경로                                                                       |
-| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| 한 owner, 단일 change set, 명시된 validation contract                 | `single_task`; 7개 stage 전체를 한 번 통과                                                   |
-| 같은 owner, bounded iteration 또는 recovery 필요                      | `loop`; 매 material successor revision마다 가장 이른 영향 stage부터 재평가                   |
-| 복수 contributor, aggregation contract, capability/lifecycle verified | `orchestration`; exact multi-Agent topology와 coordination plan 필요                         |
-| contributor는 복수지만 aggregation contract 없음                      | `require_context`; Agent 수를 추정해 orchestration하지 않음                                  |
-| 필요한 external fact의 freshness 또는 capability readiness 불명       | `require_context` 또는 artifact-reuse `hold`; repository 파일로 availability를 대체하지 않음 |
+| 정규화된 사실                                                         | 예상 route와 후속 경로                                                                                       |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| 한 owner, 단일 change set, 명시된 validation contract                 | `single_task`; mode 차원에서는 10개 stage에 적격하되 `none`이면 Agentic Architecture와 coordination은 비활성 |
+| 같은 owner, bounded iteration 또는 recovery 필요                      | `loop`; 매 material successor revision마다 가장 이른 영향 stage부터 재평가                                   |
+| 복수 contributor, aggregation contract, capability/lifecycle verified | `orchestration`; exact multi-Agent topology와 coordination plan 필요                                         |
+| contributor는 복수지만 aggregation contract 없음                      | `require_context`; Agent 수를 추정해 orchestration하지 않음                                                  |
+| 필요한 external fact의 freshness 또는 capability readiness 불명       | `require_context` 또는 artifact-reuse `hold`; repository 파일로 availability를 대체하지 않음                 |
 
 즉 프롬프트 텍스트는 요청의 출발점이고, 실제 동작은 명시적 현재 사실과 native
 artifact qualification을 통해 결정된다.
 
 ## Component Ownership Summary
 
-| Component                            | 소유하는 결정                                           | 소유하지 않는 것                              |
-| ------------------------------------ | ------------------------------------------------------- | --------------------------------------------- |
-| `execution-routing`                  | six-mode 적격성, blocker, reassessment trigger          | authority, phase activation, effect admission |
-| `artifact-reuse-resolution`          | concern coverage와 capability gap                       | artifact 의미, runtime availability 생성      |
-| `agentic-architecture`               | Workflow pattern과 coordination policy                  | inter-Loop Workflow graph, Agent 책임         |
-| `agent-execution-topology-selection` | exact Architecture/Swarm pair                           | live worker, assignment, capability grant     |
-| `agent-architecture-coordination`    | bounded participant/communication/closure plan          | acceptance, settlement authority              |
-| `workflow-execution-coordination`    | ready/active/waiting/held frontier와 convergence report | node 실행, Workflow graph 변경                |
-| `adaptive-execution-control`         | material reassessment, successor/reallocation candidate | 실제 topology transition 또는 work 이동       |
+| Component                            | 소유하는 결정                                               | 소유하지 않는 것                              |
+| ------------------------------------ | ----------------------------------------------------------- | --------------------------------------------- |
+| `execution-routing`                  | six-mode 적격성, blocker, reassessment trigger              | authority, phase activation, effect admission |
+| `mode-reasoning-control`             | mode-state와 reasoning envelope의 create/use/supersede/hold | model/provider 선택, private reasoning        |
+| `artifact-reuse-resolution`          | concern coverage와 capability gap                           | artifact 의미, runtime availability 생성      |
+| `work-pattern-context-resolution`    | domain/work-shape facts, coverage, residual hypothesis      | product-domain truth, reusable promotion      |
+| `execution-topology-requirement`     | none/Architecture/Architecture-plus-Swarm 최소 요구         | exact topology 선택, worker 생성              |
+| `agentic-architecture`               | Workflow pattern과 coordination policy                      | inter-Loop Workflow graph, Agent 책임         |
+| `agent-execution-topology-selection` | explicit Subject scope와 요구 수준에 맞는 exact topology    | live worker, assignment, capability grant     |
+| `agent-architecture-coordination`    | bounded participant/communication/closure plan              | acceptance, settlement authority              |
+| `workflow-execution-coordination`    | ready/active/waiting/held frontier와 convergence report     | node 실행, Workflow graph 변경                |
+| `adaptive-execution-control`         | material reassessment, successor/reallocation candidate     | 실제 topology transition 또는 work 이동       |
 
 Composition은 이 결정들의 **순서와 연결**만 소유한다. 실행 순서는 reusable
 Workflow가, Loop-local lifecycle은 Loop가, 정적 책임 topology는 Agent
@@ -289,8 +320,10 @@ Gate가 각각 소유한다.
 
 - [Default AI Execution Control composition](../../artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json)
 - [Composition runtime boundary](../../artifacts/loop-architecture/compositions/default-ai-execution-control/README.md)
-- [Prompt work request schema](../../artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/prompt-work-request.schema.json)
-- [Artifact candidate projection schema](../../artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/artifact-candidate-projection.schema.json)
+- [Prompt authoring guide](loop-architecture-prompt-authoring-guide.md)
+- [Prompt work request v2 schema](../../artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/prompt-work-request.v2.schema.json)
+- [Prompt authoring evaluation suite](../../artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/prompt-authoring-evaluation-suite.v1.json)
+- [Artifact candidate projection v2 schema](../../artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/artifact-candidate-projection.v2.schema.json)
 - [Execution Routing Component](../../artifacts/loop-architecture/components/execution-routing/README.md)
 - [Artifact Reuse Resolution Component](../../artifacts/loop-architecture/components/artifact-reuse-resolution/README.md)
 - [Agentic Architecture Component](../../artifacts/loop-architecture/components/agentic-architecture/README.md)

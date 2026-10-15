@@ -165,6 +165,49 @@ frontier convergence. Memory binding and retained run evidence remain owned by
 `artifacts/workflows/loop-assurance/memory-backed-composition-operability/` and
 its observation Loop; this Composition does not store or reinterpret them.
 
+## Prompt Authoring And Evaluation Boundary
+
+The [Prompt Authoring Guide](../../../../docs/architecture/loop-architecture-prompt-authoring-guide.md)
+is the human-facing entrypoint for this Composition. It asks for objective,
+outcomes, success evidence, scope, non-goals, environment constraints, and stop
+conditions. It does not ask the author to select a mode, Workflow pattern,
+Agent Architecture, Agent Swarm, model, provider, or worker count. Those are
+downstream decisions over normalized current facts.
+
+The reference pack separates three uses:
+
+1. `examples/prompt-work-request.v2.minimal.example.json` is the smallest
+   complete bounded request and is the default starting point;
+2. `examples/prompt-work-request.v2.bounded-loop.example.json` adds finite
+   iteration, rollback, invalidation, and unchanged-blocker constraints;
+3. `examples/prompt-work-request.v2.example.json` is the richer compatibility
+   and source-contract case, not the introductory baseline.
+
+All three examples contain synthetic descriptions and opaque refs. They do not
+retain a user's prompt body or prove that the referenced runtime facts exist.
+The runtime owner must still bind current objective, environment, ownership,
+capability, permission, validation, acceptance, and recovery evidence.
+
+`evaluation/prompt-authoring-evaluation-suite.v1.json` binds opaque runtime
+fixture refs to normalized facts and expected authoring-boundary outcomes. It
+covers ready cases for all six modes and negative cases for missing,
+conflicting, stale, corrected, compound, adversarial, unsafe, and delegated
+one-owner requests. `decompose` means the Requirement Context Handoff and
+owning Workflow must create ordered bounded scopes; it is not a seventh mode.
+
+Run:
+
+```sh
+node artifacts/loop-architecture/compositions/default-ai-execution-control/scripts/check_input_contract_examples.cjs
+node --test artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/prompt-authoring-evaluation.test.cjs
+```
+
+The checker validates every v2 example, the evaluation schema, privacy flags,
+complete category and six-mode coverage, exact preservation of missing and
+conflicting facts, correction continuity, compound non-blending, and the rule
+that delegation does not imply orchestration. It deliberately does not
+reimplement route selection or grant runtime readiness.
+
 ## Runtime Adapter Boundary
 
 Before invoking a component algorithm, a runtime adapter must materialize its
