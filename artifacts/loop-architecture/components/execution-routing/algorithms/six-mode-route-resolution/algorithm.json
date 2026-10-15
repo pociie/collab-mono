@@ -17,6 +17,7 @@
     "routing:separate-information-acquisition-from-criteria-evaluation",
     "routing:require-explicit-loop-completion-boundary",
     "routing:split-information-acquisition-and-mutation",
+    "routing:bind-output-disposition-before-artifact-materialization",
     "routing:defer-agent-architecture-selection",
     "routing:remain-authority-neutral"
   ],
@@ -36,11 +37,14 @@
     "investigation owns one accountable research contribution; multiple material research contributions require orchestration with bounded investigation segments",
     "multi-phase one-owner work with no bounded iteration is held until a phase completion contract is known",
     "information acquisition combined with mutation is held for compound-instruction decomposition rather than silently reclassified",
+    "artifact materialization is held until content class, purpose, retention, target root, and scoped relative path agree with Runtime Artifact Governance",
+    "the retired .collab.artifact root is rejected and cannot be reclassified as runtime-private storage",
     "orchestration records multi-contribution structure without selecting fan-out/fan-in or another Agentic Architecture pattern"
   ],
   "decisionSteps": [
-    "normalize request relation, chronology coverage, prior primary mode, outer obligation, purpose, semantic operation family, effect, output, temporal, contribution, execution surface, uncertainty, risk, reversibility, validation, readiness, and urgency facts",
+    "normalize request relation, chronology coverage, prior primary mode, outer obligation, purpose, semantic operation family, effect, output, output disposition, temporal, contribution, execution surface, uncertainty, risk, reversibility, validation, readiness, and urgency facts",
     "apply non-compensatory authority, capability, effect, lifecycle, and instruction-admission blockers",
+    "before artifact materialization, require a compatible content class, purpose, retention class, target root, and scoped repository-relative path and reject retired roots",
     "turn an unbounded multi-phase one-owner request into an explicit phase-completion context hold and split information-acquisition-plus-mutation into compound obligations",
     "evaluate communication, investigation, single-task, loop, orchestration, and session-control eligibility in increasing structural cost, rejecting investigation when material contribution ownership is not one-owner",
     "select one candidate mode, then preserve, reaffirm, or propose transition from the prior primary mode",
@@ -53,6 +57,7 @@
     "required routing fact is missing",
     "a multi-phase request has no completion boundary",
     "information acquisition and mutation were collapsed into one unsplittable obligation",
+    "artifact materialization has a missing, unknown, conflicting, retired, absolute, traversing, unscoped, or path-inconsistent output disposition",
     "material facts conflict",
     "follow-up chronology is incomplete or conflicting",
     "prior completion or outer-obligation evidence is unresolved",

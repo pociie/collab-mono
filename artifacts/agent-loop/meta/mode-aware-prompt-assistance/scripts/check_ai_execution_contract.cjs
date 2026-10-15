@@ -66,8 +66,6 @@ const CATALOG_PATHS = {
   ),
 };
 
-const KNOWLEDGE_INDEX_PATH = path.join(REPOSITORY_ROOT, 'artifacts', 'knowledge', 'index.md');
-
 const COORDINATOR_MODES = new Set([
   'local_owner',
   'coordination_and_integration',
@@ -216,8 +214,11 @@ const EXPECTED_NON_COMPENSATORY_BLOCKERS = Object.freeze([
   'unresolved_material_source_conflict',
   'capability_unknown_for_effect',
   'lifecycle_unknown_for_worker_pattern',
+  'loop_phase_contract_missing',
+  'semantic_operation_scope_ambiguous',
   'destructive_or_irreversible_effect_unapproved',
   'privacy_or_security_boundary_unresolved',
+  'retired_artifact_root_forbidden',
 ]);
 
 function readJson(filePath) {
@@ -229,7 +230,6 @@ function loadCatalogs() {
     ...Object.fromEntries(
       Object.entries(CATALOG_PATHS).map(([name, filePath]) => [name, readJson(filePath)]),
     ),
-    knowledgeIndexText: fs.readFileSync(KNOWLEDGE_INDEX_PATH, 'utf8'),
   };
 }
 
@@ -276,7 +276,6 @@ function validateCatalogs(catalogs) {
     modelPolicy,
     openaiModels,
     patterns,
-    knowledgeIndexText,
   } = catalogs;
 
   for (const [name, catalog] of Object.entries({
@@ -565,6 +564,10 @@ function validateCatalogs(catalogs) {
     'operation_family',
     'effect_intent',
     'output_shape',
+    'output_content_class',
+    'output_purpose',
+    'output_retention_class',
+    'output_target_root',
     'temporal_shape',
     'contribution_shape',
     'execution_surface',
@@ -735,6 +738,30 @@ function validateCatalogs(catalogs) {
     issues.push('mode operation catalog has incorrect minimum non-communication context');
   }
 
+  const externalToolResolution = operations.externalToolResolution ?? {};
+  const expectedExternalToolResolution = {
+    pluginCapabilityResolutionRef:
+      'artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml',
+    toolCapabilityResolutionRef:
+      'artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml',
+    providerSelection: 'deferred_to_requirement_relative_plugin_discovery',
+    profileOwnerRoot: 'artifacts/plugins',
+  };
+  if (JSON.stringify(externalToolResolution) !== JSON.stringify(expectedExternalToolResolution)) {
+    issues.push(
+      'mode operation catalog must defer external provider discovery to Plugin Capability Resolution and Tool binding to Tool Capability Resolution',
+    );
+  }
+  for (const ref of [
+    externalToolResolution.pluginCapabilityResolutionRef,
+    externalToolResolution.toolCapabilityResolutionRef,
+    externalToolResolution.profileOwnerRoot,
+  ].filter(Boolean)) {
+    if (!fs.existsSync(path.resolve(REPOSITORY_ROOT, ref))) {
+      issues.push(`mode operation external Tool resolution has unresolved owner ${ref}`);
+    }
+  }
+
   const commandFamilyById = new Map();
   for (const family of operations.commandCapabilityFamilies ?? []) {
     commandFamilyById.set(family.id, family);
@@ -748,26 +775,15 @@ function validateCatalogs(catalogs) {
       family.capabilityIds ?? [],
       `capability in command family ${family.id}`,
     );
-    addDuplicateIssues(
-      issues,
-      family.toolProfileRefs ?? [],
-      `tool profile in command family ${family.id}`,
-    );
+    if (Object.hasOwn(family, 'toolProfileRefs')) {
+      issues.push(
+        `command capability family ${family.id} must not embed provider toolProfileRefs; use Plugin Capability Resolution`,
+      );
+    }
     for (const capabilityId of family.capabilityIds ?? []) {
       if (!knownCapabilities.has(capabilityId)) {
         issues.push(
           `command capability family ${family.id} references unknown capability ${capabilityId}`,
-        );
-      }
-    }
-    for (const toolProfileRef of family.toolProfileRefs ?? []) {
-      if (!toolProfileRef.startsWith('knowledge:tool:')) {
-        issues.push(
-          `command capability family ${family.id} has invalid tool profile ${toolProfileRef}`,
-        );
-      } else if (!knowledgeIndexText.includes(`\`${toolProfileRef}\``)) {
-        issues.push(
-          `command capability family ${family.id} references unindexed tool profile ${toolProfileRef}`,
         );
       }
     }

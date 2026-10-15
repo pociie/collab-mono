@@ -211,6 +211,32 @@ function validateUnits(units) {
       if (!componentStages.has(componentId))
         findings.push(`${unit.ref}: component ${componentId} has no stage`);
     }
+
+    const domainConcerns = new Map();
+    const stageDomainMembership = new Map();
+    for (const concern of unit.record.domainConcerns.groups) {
+      if (domainConcerns.has(concern.id))
+        findings.push(`${unit.ref}: duplicate domain concern id ${concern.id}`);
+      domainConcerns.set(concern.id, concern);
+      for (const stageId of concern.stageIds) {
+        if (!stages.has(stageId)) {
+          findings.push(
+            `${unit.ref}: domain concern ${concern.id} references unknown stage ${stageId}`,
+          );
+          continue;
+        }
+        if (stageDomainMembership.has(stageId))
+          findings.push(
+            `${unit.ref}: stage ${stageId} is assigned to more than one domain concern`,
+          );
+        else stageDomainMembership.set(stageId, concern.id);
+      }
+    }
+    for (const stageId of stages.keys()) {
+      if (!stageDomainMembership.has(stageId))
+        findings.push(`${unit.ref}: stage ${stageId} is not assigned to a domain concern`);
+    }
+
     const stageGraph = new Map([...stages.keys()].map(id => [id, []]));
     for (const stage of stages.values()) {
       for (const dependencyId of stage.dependsOn) {

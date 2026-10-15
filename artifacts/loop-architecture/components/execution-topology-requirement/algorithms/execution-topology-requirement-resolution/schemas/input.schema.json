@@ -133,6 +133,34 @@
       "type": "array",
       "uniqueItems": true,
       "items": { "type": "string", "minLength": 1 }
+    },
+    "topologyEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domainProjectionRefs",
+        "materialContributionRefs",
+        "roleSeparationEvidenceRefs",
+        "domainProjectionCountIsTopologySignal"
+      ],
+      "properties": {
+        "domainProjectionRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "materialContributionRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "roleSeparationEvidenceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "domainProjectionCountIsTopologySignal": { "const": false }
+      }
     }
   }
 }

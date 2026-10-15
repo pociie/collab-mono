@@ -11,18 +11,45 @@ and how they close. It does not grant execution authority, install a runtime
 adapter, accept outputs, publish artifacts, or perform automatic promotion of
 reusable components.
 
-## Four Artifact Identities
+## Five Artifact Identities
 
-| Identity                            | Canonical location                                 | Lifecycle                                          | Authority effect                      |
-| ----------------------------------- | -------------------------------------------------- | -------------------------------------------------- | ------------------------------------- |
-| reusable loop/agent/skill/knowledge | `artifacts/**`                                     | versioned source lifecycle                         | none until selected and bound         |
-| task-specific dynamic blueprint     | `.collab/artifacts/<work>/<run>/{loops,agents}/**` | tracked, validated, expired/revised/quarantined    | none                                  |
-| mutable runtime assignment/state    | `.collab/memory/**`                                | active, resumable, settled, archived               | only through owning runtime contracts |
-| generated execution evidence        | `.collab/artifacts/<work>/<run>/**`                | tracked, materialized, validated, settled/retained | none                                  |
+| Identity                            | Canonical location                                            | Lifecycle                                          | Authority effect                      |
+| ----------------------------------- | ------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------- |
+| reusable loop/agent/skill/knowledge | `artifacts/**`                                                | versioned source lifecycle                         | none until selected and bound         |
+| task-specific dynamic blueprint     | `.collab/artifacts/<work>/<run>/{loops,agents}/**`            | tracked, validated, expired/revised/quarantined    | none                                  |
+| mutable runtime assignment/state    | `.collab/memory/**`                                           | active, resumable, settled, archived               | only through owning runtime contracts |
+| runtime-private generated output    | `.collab/runtime/<work>/<run>/{deliverables,tmp}/**`          | private, delivered/expired/quarantined             | none                                  |
+| generated execution evidence        | `.collab/artifacts/<work>/<run>/**`                           | tracked, materialized, validated, settled/retained | none                                  |
 
 `.collab/archive/**` remains namespaced preservation rather than active state or
 a run artifact bundle. Retired singular artifact roots are not compatibility
-surfaces and must not receive new loop/agent composition outputs.
+surfaces and must not receive any new output. In particular,
+`.collab.artifact/**` is never a private-output fallback.
+
+## Output Disposition Before Materialization
+
+Before a filesystem-producing action, bind the output's content class, purpose,
+retention class, target root, and repository-relative target path. Unknown or
+conflicting disposition is a non-compensatory privacy/filesystem blocker.
+
+Use these closed placements:
+
+- user deliverables or temporary working files that contain personal data,
+  secrets, or other runtime-private content go under
+  `.collab/runtime/<work>/<run>/deliverables/**` or
+  `.collab/runtime/<work>/<run>/tmp/**` respectively;
+- mutable assignment, callback, claim, retry, and provider state goes under
+  `.collab/memory/**`; this root is not a user-deliverable directory;
+- only sanitized immutable execution evidence goes under
+  `.collab/artifacts/<work>/<run>/**`;
+- only reviewed reusable source goes under `artifacts/**`; and
+- an external delivery target requires its own capability, authority, and
+  effect decision rather than a local path substitution.
+
+The declared target class and path must agree. A path under
+`.collab.artifact/**`, an absolute path, a traversal path, an unscoped
+`.collab/runtime/**` or `.collab/artifacts/**` path, or a private deliverable
+declared as tracked evidence must fail closed before materialization.
 
 ## Bundle Boundary
 
@@ -80,7 +107,9 @@ accepted objective and runtime preflight
   -> reusable inventory and gap resolution
   -> validated dynamic blueprint when required
   -> mutable assignment under .collab/memory
-  -> execution and sanitized output collection
+  -> classify output content, purpose, retention, target root, and target path
+  -> create private deliverables or temporary files under .collab/runtime when required
+  -> execution and sanitized evidence projection
   -> workflow/branch/worktree/loop/agent provenance projection
   -> materialize new .collab/artifacts bundle without overwrite
   -> validate content, origin, privacy, and digests
@@ -100,6 +129,14 @@ credentials, replayable approvals, mutable provider handles, personal data, or
 absolute user paths. Material model instructions remain runtime-private and are
 reconstructable only from source refs/digests governed by the
 Prompt Engineering Contract.
+
+Runtime-private output is not tracked evidence. It may contain the minimum
+personal or otherwise private content required for the requested deliverable,
+but it must bind purpose and retention, remain under the scoped
+`.collab/runtime` root, and be expired or quarantined through the owning runtime
+lifecycle. A sanitized projection may be created under `.collab/artifacts` only
+as a distinct artifact after content validation; renaming or copying the raw
+file does not make it sanitized.
 
 Removing the broad `.collab/` Git ignore rule does not make mutable runtime
 state publishable. `.collab/memory/**` remains private by default through its
@@ -133,6 +170,10 @@ are satisfied.
 ## Failure And Recovery
 
 - Missing or invalid blueprint: do not materialize or dispatch it.
+- Missing, unknown, conflicting, or path-inconsistent output disposition: do
+  not create the file; return the unresolved content/retention/filesystem fact.
+- Target resolves under `.collab.artifact/**`: stop; choose a current canonical
+  root instead of treating the retired root as private storage.
 - Output contains prohibited content: quarantine the candidate; do not publish
   or copy it into reusable source.
 - Partial materialization: discard only the validated temporary directory and

@@ -1,0 +1,100 @@
+{
+  "kind": "component-algorithm-research/v1",
+  "schemaVersion": 1,
+  "componentRef": "artifacts/loop-architecture/components/execution-plan-admission/component.json",
+  "algorithmRef": "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/algorithm.json",
+  "status": "current",
+  "authorityEffect": "none",
+  "purpose": "Trace mandatory loop and orchestration plan admission to routing, native plan readiness, multi-agent ownership, and evaluation evidence.",
+  "sources": [
+    {
+      "id": "source:mode-operation-policy",
+      "ref": "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-mode-operation.policy.json",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "loop and orchestration use selected plan and phase contracts",
+        "both modes require phase documents and bounded completion evidence"
+      ],
+      "limitations": ["the policy names the obligation but does not validate exact plan evidence"]
+    },
+    {
+      "id": "source:plan-readiness",
+      "ref": "artifacts/agent-loop/document/plan-execution-readiness/plan-execution-efficiency-governance.md",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "plan entry is decided by its native readiness and minimal-phase contracts",
+        "phase selection and advancement remain separate authority decisions"
+      ],
+      "limitations": ["native readiness does not select a six-mode route or Agent topology"]
+    },
+    {
+      "id": "source:openai-orchestration",
+      "ref": "https://developers.openai.com/api/docs/guides/agents/orchestration",
+      "role": "implementation_method",
+      "extractedFacts": [
+        "multi-agent workflows are useful when specialists own different parts of a job",
+        "the design must make final-answer ownership explicit and add specialists only when their contracts materially differ"
+      ],
+      "limitations": [
+        "provider guidance does not define repository plan authority or prove runtime operation"
+      ]
+    },
+    {
+      "id": "source:openai-agent-evals",
+      "ref": "https://developers.openai.com/api/docs/guides/agent-evals",
+      "role": "evaluation_method",
+      "extractedFacts": [
+        "workflow traces can evaluate tool choice handoffs and instruction adherence",
+        "repeatable datasets and evaluation runs are needed to compare workflow changes"
+      ],
+      "limitations": [
+        "provider evaluation surfaces do not replace local deterministic admission checks"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "id": "plan-admission:mode-boundary",
+      "statement": "Plan admission must follow the exact routed primary or segment mode and must be required for loop and orchestration without imposing a plan on other modes.",
+      "sourceIds": ["source:mode-operation-policy", "source:plan-readiness"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/implementation.py"
+      ],
+      "evaluationCaseIds": ["communication-not-required", "loop-ready", "orchestration-ready"]
+    },
+    {
+      "id": "plan-admission:exact-evidence",
+      "statement": "Selected plan phase-entry and readiness evidence must agree on request revision mode plan phase and digest and fail closed when missing stale blocked rescope or unresolved.",
+      "sourceIds": ["source:plan-readiness", "source:openai-agent-evals"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/implementation.py"
+      ],
+      "evaluationCaseIds": [
+        "loop-missing-plan",
+        "loop-stale-phase",
+        "orchestration-blocked-readiness"
+      ]
+    },
+    {
+      "id": "plan-admission:orchestration-obligations",
+      "statement": "Ready orchestration admission must declare expert Architecture Swarm contribution validation aggregation and settlement evidence as downstream obligations without claiming those operations occurred.",
+      "sourceIds": ["source:mode-operation-policy", "source:openai-orchestration"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/implementation.py"
+      ],
+      "evaluationCaseIds": ["orchestration-ready"]
+    },
+    {
+      "id": "plan-admission:non-authority",
+      "statement": "Plan admission remains report-only and cannot create advance execute accept integrate or settle a plan phase Agent or effect.",
+      "sourceIds": ["source:plan-readiness"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-plan-admission/algorithms/execution-plan-admission-resolution/implementation.py"
+      ],
+      "evaluationCaseIds": ["loop-ready"]
+    }
+  ],
+  "unresolvedQuestions": [],
+  "packageSourcesUsed": false,
+  "runtimeStateStored": false
+}

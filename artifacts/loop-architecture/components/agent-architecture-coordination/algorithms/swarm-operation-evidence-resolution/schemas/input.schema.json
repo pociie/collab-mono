@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestRevision",
+    "selectedMode",
+    "planAdmissionDecision",
+    "phaseDomainExpertiseDecision",
+    "topologySelectionDecision",
+    "coordinationPlanDecision",
+    "participants",
+    "contributionPackets",
+    "validationRecords",
+    "communicationReceipts",
+    "aggregation"
+  ],
+  "properties": {
+    "requestRevision": { "$ref": "#/$defs/ref" },
+    "selectedMode": { "enum": ["loop", "orchestration"] },
+    "planAdmissionDecision": { "$ref": "#/$defs/decision" },
+    "phaseDomainExpertiseDecision": {
+      "type": "object",
+      "required": [
+        "kind",
+        "requestRevision",
+        "selectedMode",
+        "status",
+        "planDigest",
+        "phaseDigest",
+        "contributionBindings",
+        "expertRoleBindings",
+        "aggregatorRoleId",
+        "authorityEffect"
+      ],
+      "properties": {
+        "kind": { "const": "phase-domain-expertise-decision/v1" },
+        "requestRevision": { "$ref": "#/$defs/ref" },
+        "selectedMode": { "enum": ["loop", "orchestration"] },
+        "status": { "enum": ["ready", "hold"] },
+        "planDigest": { "type": ["string", "null"] },
+        "phaseDigest": { "type": ["string", "null"] },
+        "contributionBindings": { "type": "array", "items": { "type": "object" } },
+        "expertRoleBindings": { "type": "array", "items": { "type": "object" } },
+        "aggregatorRoleId": { "type": ["string", "null"] },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "topologySelectionDecision": {
+      "type": "object",
+      "required": [
+        "kind",
+        "requestRevision",
+        "selectedMode",
+        "topologyRequirement",
+        "workflowPatternId",
+        "status",
+        "selectedAgentArchitectureRef",
+        "selectedAgentSwarmRef",
+        "authorityEffect"
+      ],
+      "properties": {
+        "kind": { "const": "agent-execution-topology-selection-decision/v1" },
+        "requestRevision": { "$ref": "#/$defs/ref" },
+        "selectedMode": { "enum": ["loop", "orchestration"] },
+        "topologyRequirement": { "enum": ["architecture_only", "architecture_and_swarm"] },
+        "workflowPatternId": { "$ref": "#/$defs/ref" },
+        "status": { "enum": ["selected", "hold"] },
+        "selectedAgentArchitectureRef": { "type": ["string", "null"] },
+        "selectedAgentSwarmRef": { "type": ["string", "null"] },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "coordinationPlanDecision": {
+      "type": "object",
+      "required": ["kind", "requestRevision", "status", "authorityEffect"],
+      "properties": {
+        "kind": { "const": "agent-coordination-plan-decision/v1" },
+        "requestRevision": { "$ref": "#/$defs/ref" },
+        "status": { "enum": ["ready", "hold"] },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "participants": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/participant" }
+    },
+    "contributionPackets": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/contributionPacket" }
+    },
+    "validationRecords": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/validationRecord" }
+    },
+    "communicationReceipts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/communicationReceipt" }
+    },
+    "aggregation": { "$ref": "#/$defs/aggregation" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "decision": {
+      "type": "object",
+      "required": [
+        "kind",
+        "requestRevision",
+        "selectedMode",
+        "status",
+        "planRef",
+        "planDigest",
+        "phaseRef",
+        "phaseDigest",
+        "authorityEffect"
+      ],
+      "properties": {
+        "kind": { "const": "execution-plan-admission-decision/v1" },
+        "requestRevision": { "$ref": "#/$defs/ref" },
+        "selectedMode": { "enum": ["loop", "orchestration"] },
+        "status": { "enum": ["ready", "hold"] },
+        "planRef": { "type": ["string", "null"] },
+        "planDigest": { "type": ["string", "null"] },
+        "phaseRef": { "type": ["string", "null"] },
+        "phaseDigest": { "type": ["string", "null"] },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "participant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "memberId",
+        "roleId",
+        "subjectRef",
+        "activationAcknowledged",
+        "activationReceiptRef",
+        "settlementState",
+        "settlementEvidenceRef"
+      ],
+      "properties": {
+        "memberId": { "$ref": "#/$defs/ref" },
+        "roleId": { "$ref": "#/$defs/ref" },
+        "subjectRef": { "$ref": "#/$defs/ref" },
+        "activationAcknowledged": { "type": "boolean" },
+        "activationReceiptRef": { "$ref": "#/$defs/ref" },
+        "settlementState": { "enum": ["settled", "retained", "unsettled", "unknown"] },
+        "settlementEvidenceRef": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "contributionPacket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contributionId",
+        "memberId",
+        "roleId",
+        "planDigest",
+        "phaseDigest",
+        "artifactRef",
+        "artifactDigest",
+        "artifactKind",
+        "evidenceRefs",
+        "deliveryReceiptRef",
+        "status"
+      ],
+      "properties": {
+        "contributionId": { "$ref": "#/$defs/ref" },
+        "memberId": { "$ref": "#/$defs/ref" },
+        "roleId": { "$ref": "#/$defs/ref" },
+        "planDigest": { "$ref": "#/$defs/digest" },
+        "phaseDigest": { "$ref": "#/$defs/digest" },
+        "artifactRef": { "$ref": "#/$defs/ref" },
+        "artifactDigest": { "$ref": "#/$defs/digest" },
+        "artifactKind": { "$ref": "#/$defs/ref" },
+        "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "deliveryReceiptRef": { "$ref": "#/$defs/ref" },
+        "status": { "enum": ["delivered", "failed", "missing"] }
+      }
+    },
+    "validationRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contributionId",
+        "validatorMemberId",
+        "status",
+        "evidenceRefs",
+        "dissentStatus"
+      ],
+      "properties": {
+        "contributionId": { "$ref": "#/$defs/ref" },
+        "validatorMemberId": { "$ref": "#/$defs/ref" },
+        "status": { "enum": ["accepted", "rejected", "missing"] },
+        "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "dissentStatus": { "enum": ["none", "resolved", "unresolved"] }
+      }
+    },
+    "communicationReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receiptRef",
+        "senderMemberId",
+        "receiverMemberId",
+        "triggerRef",
+        "payloadArtifactRef",
+        "acknowledgementRef",
+        "status"
+      ],
+      "properties": {
+        "receiptRef": { "$ref": "#/$defs/ref" },
+        "senderMemberId": { "$ref": "#/$defs/ref" },
+        "receiverMemberId": { "$ref": "#/$defs/ref" },
+        "triggerRef": { "$ref": "#/$defs/ref" },
+        "payloadArtifactRef": { "$ref": "#/$defs/ref" },
+        "acknowledgementRef": { "$ref": "#/$defs/ref" },
+        "status": { "enum": ["acknowledged", "timed_out", "rejected"] }
+      }
+    },
+    "aggregation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["aggregatorMemberId", "status", "artifactRef", "artifactDigest", "evidenceRefs"],
+      "properties": {
+        "aggregatorMemberId": { "$ref": "#/$defs/ref" },
+        "status": { "enum": ["complete", "incomplete", "blocked"] },
+        "artifactRef": { "$ref": "#/$defs/ref" },
+        "artifactDigest": { "$ref": "#/$defs/digest" },
+        "evidenceRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    }
+  }
+}

@@ -25,7 +25,7 @@
   ],
   "genericEvaluation": {
     "ref": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/examples/engineering-rubric-evaluation-cases.json",
-    "digest": "sha256:b6b7ca66f57a7dd38de9260c6ac63fc07b8876acb2209392f62b38b6803fd35b",
+    "digest": "sha256:6153dda9b0b9a9e108048c8211e5b62548577913270d9533deb1ff50b46a6119",
     "executionStatus": "deterministic_passed",
     "limitations": [
       "generic deterministic fixture supplies all six mode polarities, higher-mode context, all-pattern activation, and five semantic transforms",
@@ -323,6 +323,6 @@
   ],
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:66dcc6f83b22690e306372c16150c468764cd593efd08b3b50496c65b0e07d4c"
+    "digest": "sha256:803f75a69b1e89be1b7191baec158731ba1cc6bbb2c2a52e75042c07fc202fb8"
   }
 }

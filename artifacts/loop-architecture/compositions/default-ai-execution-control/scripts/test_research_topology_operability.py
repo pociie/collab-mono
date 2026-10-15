@@ -170,6 +170,27 @@ def run_proof():
             "requiredResponsibilityClasses": responsibility_classes,
             "observedSignals": observed_signals,
             "constraints": [],
+            "operationQualification": {
+                "kind": "subject-topology-operation-capability-qualification/v1",
+                "requestRevision": revision,
+                "adapterRef": "adapter:composition-proof-native-subject-operation",
+                "adapterSha256": "c" * 64,
+                "qualifiedTopologyBindings": [
+                    {
+                        "agentArchitectureRef": ARCHITECTURE_REF,
+                        "agentSwarmRef": SWARM_REF,
+                        "workflowPatternId": qualification["selectedPatternId"],
+                        "coordinationPolicyRef": qualification[
+                            "selectedCoordinationPolicyRef"
+                        ],
+                        "compatibleModes": ["orchestration"],
+                        "evidenceRefs": [
+                            "composition-proof:native-subject-operation-adapter"
+                        ],
+                    }
+                ],
+                "authorityEffect": "none",
+            },
             "architectureCandidates": [architecture_candidate],
             "swarmCandidates": extraction["swarmCandidates"],
         }

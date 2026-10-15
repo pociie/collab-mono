@@ -1,0 +1,315 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:execution-plan-admission",
+  "cases": [
+    {
+      "id": "communication-not-required",
+      "input": {
+        "requestRevision": "request-1",
+        "selectedMode": "communication",
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "request-1",
+          "status": "selected",
+          "selectedMode": "communication",
+          "continuityDecision": {
+            "effectivePrimaryMode": "communication",
+            "segmentMode": null,
+            "disposition": "standalone"
+          },
+          "architectureSelection": {
+            "targetScope": "effective_primary",
+            "effectivePrimaryMode": "communication",
+            "segmentMode": null
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        },
+        "planBinding": null
+      },
+      "expectedSha256": "e6a59f4bd61465302db0e25dda0ad8404f8b6f26feb69529bf55c588622dc9ed"
+    },
+    {
+      "id": "loop-ready",
+      "input": {
+        "requestRevision": "request-1",
+        "selectedMode": "loop",
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "request-1",
+          "status": "selected",
+          "selectedMode": "loop",
+          "continuityDecision": {
+            "effectivePrimaryMode": "loop",
+            "segmentMode": null,
+            "disposition": "standalone"
+          },
+          "architectureSelection": {
+            "targetScope": "effective_primary",
+            "effectivePrimaryMode": "loop",
+            "segmentMode": null
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        },
+        "planBinding": {
+          "selectedPlan": {
+            "planRef": "docs/plan/example/00-roadmap.md",
+            "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "activePhaseRef": "docs/plan/example/phases/10-phase.md",
+            "activePhaseDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "phaseEntry": {
+            "ref": "evidence:phase-entry",
+            "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+            "requestRevision": "request-1",
+            "selectedMode": "loop",
+            "planRef": "docs/plan/example/00-roadmap.md",
+            "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "phaseRef": "docs/plan/example/phases/10-phase.md",
+            "phaseDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "phaseGeneration": 1,
+            "decision": "execute_now"
+          },
+          "readinessReview": {
+            "ref": "evidence:readiness",
+            "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "requestRevision": "request-1",
+            "selectedMode": "loop",
+            "planRef": "docs/plan/example/00-roadmap.md",
+            "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "activePhaseRef": "docs/plan/example/phases/10-phase.md",
+            "activePhaseDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "status": "ready",
+            "blockers": [],
+            "unresolvedFields": []
+          }
+        }
+      },
+      "expectedSha256": "a63d8888b7b9c56e70d415c6a17eeeaae314b8a3878e785a9065ee1f153399f4"
+    },
+    {
+      "id": "orchestration-ready",
+      "input": {
+        "requestRevision": "request-1",
+        "selectedMode": "orchestration",
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "request-1",
+          "status": "selected",
+          "selectedMode": "orchestration",
+          "continuityDecision": {
+            "effectivePrimaryMode": "orchestration",
+            "segmentMode": null,
+            "disposition": "standalone"
+          },
+          "architectureSelection": {
+            "targetScope": "effective_primary",
+            "effectivePrimaryMode": "orchestration",
+            "segmentMode": null
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        },
+        "planBinding": {
+          "selectedPlan": {
+            "planRef": "docs/plan/example/00-roadmap.md",
+            "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "activePhaseRef": "docs/plan/example/phases/10-phase.md",
+            "activePhaseDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "phaseEntry": {
+            "ref": "evidence:phase-entry",
+            "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+            "requestRevision": "request-1",
+            "selectedMode": "orchestration",
+            "planRef": "docs/plan/example/00-roadmap.md",
+            "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "phaseRef": "docs/plan/example/phases/10-phase.md",
+            "phaseDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "phaseGeneration": 1,
+            "decision": "execute_now"
+          },
+          "readinessReview": {
+            "ref": "evidence:readiness",
+            "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "requestRevision": "request-1",
+            "selectedMode": "orchestration",
+            "planRef": "docs/plan/example/00-roadmap.md",
+            "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "activePhaseRef": "docs/plan/example/phases/10-phase.md",
+            "activePhaseDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "status": "ready",
+            "blockers": [],
+            "unresolvedFields": []
+          }
+        }
+      },
+      "expectedSha256": "79a48e14278f0ca570b54f04a18dd2c7440d65007f32f9beacda86d002b2f535"
+    },
+    {
+      "id": "loop-missing-plan",
+      "input": {
+        "requestRevision": "request-1",
+        "selectedMode": "loop",
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "request-1",
+          "status": "selected",
+          "selectedMode": "loop",
+          "continuityDecision": {
+            "effectivePrimaryMode": "loop",
+            "segmentMode": null,
+            "disposition": "standalone"
+          },
+          "architectureSelection": {
+            "targetScope": "effective_primary",
+            "effectivePrimaryMode": "loop",
+            "segmentMode": null
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        },
+        "planBinding": null
+      },
+      "expectedSha256": "2f53b27a802141ee33fbf1c8e1d94e07ce15d5734407bd4f4f1150551cc2c166"
+    },
+    {
+      "id": "loop-stale-phase",
+      "input": {
+        "requestRevision": "request-1",
+        "selectedMode": "loop",
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "request-1",
+          "status": "selected",
+          "selectedMode": "loop",
+          "continuityDecision": {
+            "effectivePrimaryMode": "loop",
+            "segmentMode": null,
+            "disposition": "standalone"
+          },
+          "architectureSelection": {
+            "targetScope": "effective_primary",
+            "effectivePrimaryMode": "loop",
+            "segmentMode": null
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        },
+        "planBinding": {
+          "selectedPlan": {
+            "planRef": "docs/plan/example/00-roadmap.md",
+            "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "activePhaseRef": "docs/plan/example/phases/10-phase.md",
+            "activePhaseDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "phaseEntry": {
+            "ref": "evidence:phase-entry",
+            "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+            "requestRevision": "request-1",
+            "selectedMode": "loop",
+            "planRef": "docs/plan/example/00-roadmap.md",
+            "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "phaseRef": "docs/plan/example/phases/10-phase.md",
+            "phaseDigest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+            "phaseGeneration": 1,
+            "decision": "execute_now"
+          },
+          "readinessReview": {
+            "ref": "evidence:readiness",
+            "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "requestRevision": "request-1",
+            "selectedMode": "loop",
+            "planRef": "docs/plan/example/00-roadmap.md",
+            "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "activePhaseRef": "docs/plan/example/phases/10-phase.md",
+            "activePhaseDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "status": "ready",
+            "blockers": [],
+            "unresolvedFields": []
+          }
+        }
+      },
+      "expectedSha256": "f3d54c7159742ecade2eb110f6b118ddf4ee1fff432a33457548332e118831a0"
+    },
+    {
+      "id": "orchestration-blocked-readiness",
+      "input": {
+        "requestRevision": "request-1",
+        "selectedMode": "orchestration",
+        "targetScope": "effective_primary",
+        "routeDecision": {
+          "kind": "six-mode-route-decision/v1",
+          "requestRevision": "request-1",
+          "status": "selected",
+          "selectedMode": "orchestration",
+          "continuityDecision": {
+            "effectivePrimaryMode": "orchestration",
+            "segmentMode": null,
+            "disposition": "standalone"
+          },
+          "architectureSelection": {
+            "targetScope": "effective_primary",
+            "effectivePrimaryMode": "orchestration",
+            "segmentMode": null
+          },
+          "blockers": [],
+          "missingFacts": [],
+          "conflictingFacts": [],
+          "authorityEffect": "none"
+        },
+        "planBinding": {
+          "selectedPlan": {
+            "planRef": "docs/plan/example/00-roadmap.md",
+            "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "activePhaseRef": "docs/plan/example/phases/10-phase.md",
+            "activePhaseDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "phaseEntry": {
+            "ref": "evidence:phase-entry",
+            "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+            "requestRevision": "request-1",
+            "selectedMode": "orchestration",
+            "planRef": "docs/plan/example/00-roadmap.md",
+            "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "phaseRef": "docs/plan/example/phases/10-phase.md",
+            "phaseDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "phaseGeneration": 1,
+            "decision": "execute_now"
+          },
+          "readinessReview": {
+            "ref": "evidence:readiness",
+            "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "requestRevision": "request-1",
+            "selectedMode": "orchestration",
+            "planRef": "docs/plan/example/00-roadmap.md",
+            "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "activePhaseRef": "docs/plan/example/phases/10-phase.md",
+            "activePhaseDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "status": "blocked",
+            "blockers": ["capability unavailable"],
+            "unresolvedFields": []
+          }
+        }
+      },
+      "expectedSha256": "48f2525cd0e464f99553d713dd4181b20d35cad965e7c88d102e9b795bf6b830"
+    }
+  ]
+}

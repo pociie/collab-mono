@@ -135,6 +135,68 @@
             "control_receipt"
           ]
         },
+        "outputDisposition": {
+          "description": "Required by the resolver before a mutation produces an artifact. The declared class must agree with the repository-relative path and Runtime Artifact Governance.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contentClass",
+            "purpose",
+            "retentionClass",
+            "targetRoot",
+            "targetPath"
+          ],
+          "properties": {
+            "contentClass": {
+              "enum": [
+                "none",
+                "sanitized",
+                "personal_data",
+                "secret",
+                "runtime_private",
+                "unknown"
+              ]
+            },
+            "purpose": {
+              "enum": [
+                "none",
+                "user_deliverable",
+                "temporary_working_file",
+                "runtime_state",
+                "execution_evidence",
+                "reusable_source",
+                "external_delivery",
+                "unknown"
+              ]
+            },
+            "retentionClass": {
+              "enum": [
+                "none",
+                "temporary",
+                "runtime_private",
+                "sanitized_immutable",
+                "versioned_source",
+                "external_delivery",
+                "unknown"
+              ]
+            },
+            "targetRoot": {
+              "enum": [
+                "none",
+                "collab_runtime",
+                "collab_memory",
+                "collab_artifacts",
+                "artifacts_source",
+                "external_delivery",
+                "unknown"
+              ]
+            },
+            "targetPath": {
+              "type": ["string", "null"],
+              "description": "Repository-relative local path, or null for none/external delivery. Absolute and traversal paths are invalid."
+            }
+          }
+        },
         "temporalShape": {
           "enum": [
             "immediate",

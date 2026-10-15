@@ -1,0 +1,76 @@
+{
+  "kind": "architecture-algorithm/v1",
+  "schemaVersion": 1,
+  "id": "architecture-algorithm:phase-domain-expertise-resolution",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "componentRef": "artifacts/loop-architecture/components/work-pattern-context-resolution/component.json",
+  "purpose": "Bind one admitted phase's domain questions to material contributions, evidence-qualified expert responsibilities, output contracts, validators, and aggregation.",
+  "researchRef": "artifacts/loop-architecture/components/work-pattern-context-resolution/research/phase-domain-expertise-resolution.research.json",
+  "requirementRefs": [
+    "phase-expertise:question-coverage",
+    "phase-expertise:expert-evidence",
+    "phase-expertise:contribution-output",
+    "phase-expertise:non-authority"
+  ],
+  "mechanismClass": "deterministic_rule_engine",
+  "determinism": "exact",
+  "inputSchemaRef": "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/schemas/input.schema.json",
+  "outputSchemaRef": "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/schemas/output.schema.json",
+  "invariants": [
+    "the exact admitted plan and phase precede expertise projection",
+    "domain concerns and competency questions remain distinct from material contributions and runtime actors",
+    "every question is covered by both a material contribution and an evidence-qualified expert role",
+    "every contribution has one owner role expected artifact kinds and any required independent validator",
+    "an expert title without question capability output and non-responsibility evidence fails closed",
+    "orchestration requires multiple contributions and an explicit aggregator",
+    "the decision does not select runtime members activate workers accept outputs or grant authority"
+  ],
+  "decisionSteps": [
+    "validate the exact ready plan-admission decision",
+    "normalize concerns competency questions evidence freshness and conflicts",
+    "validate the material contribution dependency graph and output contracts",
+    "bind expert responsibility capability evidence non-responsibilities and validation",
+    "close question contribution role and aggregation coverage",
+    "emit ready or hold with exact blockers"
+  ],
+  "failureStates": [
+    "plan admission is not ready",
+    "domain evidence is stale or conflicted",
+    "a question has no material contribution or expert",
+    "a contribution has no owner output or required independent validator",
+    "expertise is represented only by a title",
+    "the dependency graph cycles or orchestration lacks aggregation"
+  ],
+  "stopConditions": [
+    "coverage is complete",
+    "one or more non-compensatory blockers remain",
+    "the normalized input is invalid"
+  ],
+  "realization": {
+    "kind": "python",
+    "implementationRef": "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/implementation.py",
+    "entrypoint": "resolve",
+    "implementationRole": "decision_engine",
+    "implementationStatus": "qualified",
+    "validationRefs": [
+      "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/tests/test_implementation.py"
+    ]
+  },
+  "evaluation": {
+    "runnerRef": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+    "casesRef": "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/phase-domain-expertise-resolution/evaluation/cases.json",
+    "requiredChecks": [
+      "exact_expected_output",
+      "repeatability",
+      "input_immutability",
+      "typed_negative_cases",
+      "order_invariance",
+      "schema_conformance"
+    ],
+    "minimumCases": 5
+  },
+  "fallbackDisposition": "hold",
+  "promotionBoundary": "A topology owner may consume only a ready projection; runtime assignment capability effect acceptance and settlement remain separate.",
+  "runtimeStateStored": false
+}

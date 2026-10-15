@@ -12,7 +12,9 @@
     "work-pattern-context:lossless-projection",
     "work-pattern-context:criterion-level-evidence",
     "work-pattern-context:reuse-before-candidate",
-    "work-pattern-context:non-authority"
+    "work-pattern-context:non-authority",
+    "work-pattern-context:knowledge-query-and-abstraction",
+    "work-pattern-context:consumer-expression-fidelity"
   ],
   "mechanismClass": "exact_constraint_filter",
   "determinism": "exact",
@@ -22,6 +24,9 @@
     "the semantic rubric assessment precedes the deterministic projection",
     "rubric identity alone cannot establish criterion satisfaction domain understanding or reusable coverage",
     "the projection never invents domain meaning Workflow signals topology signals or coordination signals",
+    "knowledge-work context preserves competency questions query classes abstraction levels discovery passes query revision coverage evidence modalities and expression requirements",
+    "domain projection count remains distinct from material contribution responsibility and runtime actor counts",
+    "consumer expression views disclose semantic units provenance consumers omissions and loss policy without creating authority",
     "assessor-classified require-context and conflicts produce a hold while nonblocking unknowns remain observable",
     "existing structure and dynamic composition remain distinct from a reusable pattern candidate",
     "candidate hypotheses remain non-authoritative and task-local until separately promoted"

@@ -1,0 +1,426 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:agent-architecture-coordination",
+  "cases": [
+    {
+      "id": "ready-to-deliver-a",
+      "equivalenceGroup": "unordered-projection-inputs",
+      "input": {
+        "requestRevision": "evaluation-r1",
+        "communicationId": "communication:evaluation-handoff",
+        "communicationKind": "candidate_handoff",
+        "materiality": "material",
+        "context": {
+          "objectiveRef": "objective:evaluation",
+          "operationRef": "operation:evaluation",
+          "subjectRef": "subject:evaluation",
+          "sourceRevision": "source-r1",
+          "sourceDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "participants": {
+          "sourceRoleId": "author",
+          "targetRoleId": "reviewer",
+          "observerRoleIds": ["monitor", "coordinator"]
+        },
+        "narrative": {
+          "situation": "The candidate is frozen and ready for an independent review.",
+          "intent": "Review the exact candidate and report findings against the cited rubric.",
+          "constraints": [
+            "Do not edit the candidate or infer acceptance from delivery.",
+            "Keep ownership and publication authority unchanged."
+          ],
+          "evidence": [
+            {
+              "statement": "The source manifest identifies the exact candidate revision.",
+              "refs": ["artifact:manifest", "artifact:candidate"]
+            }
+          ],
+          "nextAction": "Read the frozen candidate and run the bounded validation checks.",
+          "replyOrCompletionCondition": "Reply with a digest-bound report and state whether the result passes, fails, or holds."
+        },
+        "sessionUiProjection": {
+          "projectionId": "session-ui:evaluation-review",
+          "display": {
+            "sessionTitle": "Independent candidate review",
+            "workerLabel": "Reviewer",
+            "activitySummary": "The reviewer is checking the frozen candidate.",
+            "handoffSummary": "The candidate handoff awaits delivery evidence."
+          },
+          "observation": {
+            "state": "not_observed",
+            "evidenceClass": "none",
+            "evidenceRef": null,
+            "evidenceDigest": null
+          },
+          "controlRequest": {
+            "intents": ["rename_surface", "focus_surface"]
+          }
+        },
+        "requiredMilestones": [
+          "semantic_alignment",
+          "delivery",
+          "verification",
+          "acknowledgement",
+          "application"
+        ],
+        "lifecycleObservations": {
+          "delivery": { "state": "not_observed", "evidenceRef": null, "evidenceDigest": null },
+          "acknowledgement": {
+            "state": "not_observed",
+            "evidenceRef": null,
+            "evidenceDigest": null
+          },
+          "semantic_alignment": {
+            "state": "not_evaluated",
+            "evidenceRef": null,
+            "evidenceDigest": null
+          },
+          "application": { "state": "not_observed", "evidenceRef": null, "evidenceDigest": null },
+          "verification": { "state": "not_observed", "evidenceRef": null, "evidenceDigest": null },
+          "acceptance": { "state": "not_observed", "evidenceRef": null, "evidenceDigest": null },
+          "ownership_transfer": {
+            "state": "not_observed",
+            "evidenceRef": null,
+            "evidenceDigest": null
+          },
+          "settlement": { "state": "not_observed", "evidenceRef": null, "evidenceDigest": null }
+        },
+        "adapterEvidenceRefs": ["adapter:receipt-b", "adapter:receipt-a"]
+      },
+      "expectedSha256": "9f7d82d325dafc3ab55ed45bd36bb994d9c890d8469b5b5e185b91e2fa2f79b3"
+    },
+    {
+      "id": "ready-to-deliver-b",
+      "equivalenceGroup": "unordered-projection-inputs",
+      "input": {
+        "requestRevision": "evaluation-r1",
+        "communicationId": "communication:evaluation-handoff",
+        "communicationKind": "candidate_handoff",
+        "materiality": "material",
+        "context": {
+          "objectiveRef": "objective:evaluation",
+          "operationRef": "operation:evaluation",
+          "subjectRef": "subject:evaluation",
+          "sourceRevision": "source-r1",
+          "sourceDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "participants": {
+          "sourceRoleId": "author",
+          "targetRoleId": "reviewer",
+          "observerRoleIds": ["coordinator", "monitor"]
+        },
+        "narrative": {
+          "situation": "The candidate is frozen and ready for an independent review.",
+          "intent": "Review the exact candidate and report findings against the cited rubric.",
+          "constraints": [
+            "Do not edit the candidate or infer acceptance from delivery.",
+            "Keep ownership and publication authority unchanged."
+          ],
+          "evidence": [
+            {
+              "statement": "The source manifest identifies the exact candidate revision.",
+              "refs": ["artifact:candidate", "artifact:manifest"]
+            }
+          ],
+          "nextAction": "Read the frozen candidate and run the bounded validation checks.",
+          "replyOrCompletionCondition": "Reply with a digest-bound report and state whether the result passes, fails, or holds."
+        },
+        "sessionUiProjection": {
+          "projectionId": "session-ui:evaluation-review",
+          "display": {
+            "sessionTitle": "Independent candidate review",
+            "workerLabel": "Reviewer",
+            "activitySummary": "The reviewer is checking the frozen candidate.",
+            "handoffSummary": "The candidate handoff awaits delivery evidence."
+          },
+          "observation": {
+            "state": "not_observed",
+            "evidenceClass": "none",
+            "evidenceRef": null,
+            "evidenceDigest": null
+          },
+          "controlRequest": {
+            "intents": ["focus_surface", "rename_surface"]
+          }
+        },
+        "requiredMilestones": [
+          "delivery",
+          "acknowledgement",
+          "semantic_alignment",
+          "application",
+          "verification"
+        ],
+        "lifecycleObservations": {
+          "delivery": { "state": "not_observed", "evidenceRef": null, "evidenceDigest": null },
+          "acknowledgement": {
+            "state": "not_observed",
+            "evidenceRef": null,
+            "evidenceDigest": null
+          },
+          "semantic_alignment": {
+            "state": "not_evaluated",
+            "evidenceRef": null,
+            "evidenceDigest": null
+          },
+          "application": { "state": "not_observed", "evidenceRef": null, "evidenceDigest": null },
+          "verification": { "state": "not_observed", "evidenceRef": null, "evidenceDigest": null },
+          "acceptance": { "state": "not_observed", "evidenceRef": null, "evidenceDigest": null },
+          "ownership_transfer": {
+            "state": "not_observed",
+            "evidenceRef": null,
+            "evidenceDigest": null
+          },
+          "settlement": { "state": "not_observed", "evidenceRef": null, "evidenceDigest": null }
+        },
+        "adapterEvidenceRefs": ["adapter:receipt-a", "adapter:receipt-b"]
+      },
+      "expectedSha256": "9f7d82d325dafc3ab55ed45bd36bb994d9c890d8469b5b5e185b91e2fa2f79b3"
+    },
+    {
+      "id": "complete-material-handoff",
+      "input": {
+        "requestRevision": "evaluation-r2",
+        "communicationId": "communication:complete-handoff",
+        "communicationKind": "instruction",
+        "materiality": "material",
+        "context": {
+          "objectiveRef": "objective:complete",
+          "operationRef": "operation:complete",
+          "subjectRef": "subject:complete",
+          "sourceRevision": "source-r2",
+          "sourceDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "participants": {
+          "sourceRoleId": "coordinator",
+          "targetRoleId": "author",
+          "observerRoleIds": ["monitor"]
+        },
+        "narrative": {
+          "situation": "The bounded correction input has been frozen for one revision.",
+          "intent": "Apply only the cited correction and preserve every protected boundary.",
+          "constraints": ["Do not create another worker or broaden the candidate scope."],
+          "evidence": [
+            {
+              "statement": "The correction manifest names the one admitted fingerprint.",
+              "refs": ["artifact:correction-manifest"]
+            }
+          ],
+          "nextAction": "Apply the correction and run the named targeted checks.",
+          "replyOrCompletionCondition": "Reply with changed-file digests and the verification result."
+        },
+        "sessionUiProjection": {
+          "projectionId": "session-ui:correction",
+          "display": {
+            "sessionTitle": "Bounded correction",
+            "workerLabel": "Author",
+            "activitySummary": "The author has completed the bounded correction.",
+            "handoffSummary": "The corrected candidate passed the required checks."
+          },
+          "observation": {
+            "state": "visible",
+            "evidenceClass": "ui_receipt",
+            "evidenceRef": "evidence:ui-visible",
+            "evidenceDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "controlRequest": { "intents": [] }
+        },
+        "requiredMilestones": [
+          "delivery",
+          "acknowledgement",
+          "semantic_alignment",
+          "application",
+          "verification"
+        ],
+        "lifecycleObservations": {
+          "delivery": {
+            "state": "delivered",
+            "evidenceRef": "evidence:delivery",
+            "evidenceDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "acknowledgement": {
+            "state": "acknowledged",
+            "evidenceRef": "evidence:receiver-projection",
+            "evidenceDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "semantic_alignment": {
+            "state": "aligned",
+            "evidenceRef": "evidence:alignment",
+            "evidenceDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "application": {
+            "state": "applied",
+            "evidenceRef": "evidence:application",
+            "evidenceDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "verification": {
+            "state": "passed",
+            "evidenceRef": "evidence:verification",
+            "evidenceDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "acceptance": { "state": "not_observed", "evidenceRef": null, "evidenceDigest": null },
+          "ownership_transfer": {
+            "state": "not_observed",
+            "evidenceRef": null,
+            "evidenceDigest": null
+          },
+          "settlement": { "state": "not_observed", "evidenceRef": null, "evidenceDigest": null }
+        },
+        "adapterEvidenceRefs": ["adapter:delivery-receipt"]
+      },
+      "expectedSha256": "e581a436d53d323bc734ff75f38260e3bd396aefbc43ee9649935268578cf375"
+    },
+    {
+      "id": "misaligned-hold",
+      "input": {
+        "requestRevision": "evaluation-r3",
+        "communicationId": "communication:misaligned",
+        "communicationKind": "correction",
+        "materiality": "material",
+        "context": {
+          "objectiveRef": "objective:correction",
+          "operationRef": "operation:correction",
+          "subjectRef": "subject:correction",
+          "sourceRevision": "source-r3",
+          "sourceDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "participants": {
+          "sourceRoleId": "coordinator",
+          "targetRoleId": "author",
+          "observerRoleIds": []
+        },
+        "narrative": {
+          "situation": "The receiver projection changed a protected ownership boundary.",
+          "intent": "Stop the correction until the exact meaning mismatch is resolved.",
+          "constraints": ["Do not activate a replacement worker or edit the protected artifact."],
+          "evidence": [
+            {
+              "statement": "The alignment decision records an ownership mismatch.",
+              "refs": ["decision:alignment"]
+            }
+          ],
+          "nextAction": "Return only the mismatched statement for bounded clarification.",
+          "replyOrCompletionCondition": "Resume only after a new alignment decision changes the unresolved fingerprint."
+        },
+        "sessionUiProjection": {
+          "projectionId": "session-ui:held-correction",
+          "display": {
+            "sessionTitle": "Correction held",
+            "workerLabel": "Author",
+            "activitySummary": "The correction is held at semantic alignment.",
+            "handoffSummary": "The receiver projection does not match the protected boundary."
+          },
+          "observation": {
+            "state": "unknown",
+            "evidenceClass": "none",
+            "evidenceRef": null,
+            "evidenceDigest": null
+          },
+          "controlRequest": { "intents": [] }
+        },
+        "requiredMilestones": ["delivery", "acknowledgement", "semantic_alignment"],
+        "lifecycleObservations": {
+          "delivery": {
+            "state": "delivered",
+            "evidenceRef": "evidence:delivery",
+            "evidenceDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "acknowledgement": {
+            "state": "acknowledged",
+            "evidenceRef": "evidence:receiver-projection",
+            "evidenceDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "semantic_alignment": {
+            "state": "misaligned",
+            "evidenceRef": "decision:alignment",
+            "evidenceDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "application": { "state": "not_observed", "evidenceRef": null, "evidenceDigest": null },
+          "verification": { "state": "not_observed", "evidenceRef": null, "evidenceDigest": null },
+          "acceptance": { "state": "not_observed", "evidenceRef": null, "evidenceDigest": null },
+          "ownership_transfer": {
+            "state": "not_observed",
+            "evidenceRef": null,
+            "evidenceDigest": null
+          },
+          "settlement": { "state": "not_observed", "evidenceRef": null, "evidenceDigest": null }
+        },
+        "adapterEvidenceRefs": []
+      },
+      "expectedSha256": "41126649fc43386f92845a30ca1cb6967e51b4c28a7f0437bece1e0fb7461e2c"
+    },
+    {
+      "id": "fragment-rejected",
+      "input": {
+        "requestRevision": "evaluation-r4",
+        "communicationId": "communication:fragment",
+        "communicationKind": "instruction",
+        "materiality": "informational",
+        "context": {
+          "objectiveRef": "objective:fragment",
+          "operationRef": "operation:fragment",
+          "subjectRef": "subject:fragment",
+          "sourceRevision": "source-r4",
+          "sourceDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "participants": {
+          "sourceRoleId": "author",
+          "targetRoleId": "reviewer",
+          "observerRoleIds": []
+        },
+        "narrative": {
+          "situation": "The candidate is ready for review.",
+          "intent": "Review candidate",
+          "constraints": ["Do not edit the candidate."],
+          "evidence": [{ "statement": "The manifest is frozen.", "refs": ["artifact:manifest"] }],
+          "nextAction": "Read the candidate.",
+          "replyOrCompletionCondition": "Reply after reading the candidate."
+        },
+        "sessionUiProjection": {
+          "projectionId": "session-ui:fragment",
+          "display": {
+            "sessionTitle": "Review",
+            "workerLabel": "Reviewer",
+            "activitySummary": "The reviewer has not started.",
+            "handoffSummary": "The informational message awaits delivery."
+          },
+          "observation": {
+            "state": "not_observed",
+            "evidenceClass": "none",
+            "evidenceRef": null,
+            "evidenceDigest": null
+          },
+          "controlRequest": { "intents": [] }
+        },
+        "requiredMilestones": ["delivery"],
+        "lifecycleObservations": {
+          "delivery": { "state": "not_observed", "evidenceRef": null, "evidenceDigest": null },
+          "acknowledgement": {
+            "state": "not_observed",
+            "evidenceRef": null,
+            "evidenceDigest": null
+          },
+          "semantic_alignment": {
+            "state": "not_evaluated",
+            "evidenceRef": null,
+            "evidenceDigest": null
+          },
+          "application": { "state": "not_observed", "evidenceRef": null, "evidenceDigest": null },
+          "verification": { "state": "not_observed", "evidenceRef": null, "evidenceDigest": null },
+          "acceptance": { "state": "not_observed", "evidenceRef": null, "evidenceDigest": null },
+          "ownership_transfer": {
+            "state": "not_observed",
+            "evidenceRef": null,
+            "evidenceDigest": null
+          },
+          "settlement": { "state": "not_observed", "evidenceRef": null, "evidenceDigest": null }
+        },
+        "adapterEvidenceRefs": []
+      },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "narrative.intent must end with sentence punctuation"
+      }
+    }
+  ]
+}

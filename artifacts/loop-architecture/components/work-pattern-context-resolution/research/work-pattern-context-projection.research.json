@@ -63,6 +63,28 @@
       "limitations": [
         "rubric output is report-only and cannot select or promote a reusable pattern"
       ]
+    },
+    {
+      "id": "source:progressive-knowledge-acquisition",
+      "ref": "artifacts/knowledge/operations/progressive-knowledge-acquisition-and-modeling.md",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "knowledge discovery evolves competency questions taxonomy facets and queries across orthogonal abstraction levels",
+        "retrieval rank or one lexical match is not coverage and unresolved gaps remain explicit"
+      ],
+      "limitations": [
+        "the knowledge loop does not select an execution topology or presentation format"
+      ]
+    },
+    {
+      "id": "source:knowledge-projection-contextualization",
+      "ref": "artifacts/knowledge/operations/knowledge-projection-and-contextualization.md",
+      "role": "reusable_policy",
+      "extractedFacts": [
+        "source knowledge maintained projections consumer execution contexts and derived graph views are separate layers",
+        "lossy transformation preserves source digests selected and omitted claims consumers and transformation lineage"
+      ],
+      "limitations": ["projection policy does not select a file format or runtime Agent topology"]
     }
   ],
   "requirements": [
@@ -110,6 +132,24 @@
         "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/implementation.py"
       ],
       "evaluationCaseIds": ["existing-pattern-a"]
+    },
+    {
+      "id": "work-pattern-context:knowledge-query-and-abstraction",
+      "statement": "Knowledge work must bind consumer decisions and competency questions to query classes abstraction levels capability-distinct discovery passes query revision and explicit coverage rather than closing on one pattern match.",
+      "sourceIds": ["source:progressive-knowledge-acquisition"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/implementation.py"
+      ],
+      "evaluationCaseIds": ["knowledge-work-multilevel-expression"]
+    },
+    {
+      "id": "work-pattern-context:consumer-expression-fidelity",
+      "statement": "Consumer-facing representations must declare semantic units provenance loss and explanation criteria without granting truth authority or semantic equivalence to a format conversion.",
+      "sourceIds": ["source:knowledge-projection-contextualization", "source:rubric-operation"],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/work-pattern-context-resolution/algorithms/work-pattern-context-projection/implementation.py"
+      ],
+      "evaluationCaseIds": ["knowledge-work-multilevel-expression"]
     }
   ],
   "unresolvedQuestions": [],

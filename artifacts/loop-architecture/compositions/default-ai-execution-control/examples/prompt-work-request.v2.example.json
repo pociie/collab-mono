@@ -84,6 +84,13 @@
     "constraints": ["constraint:no-runtime-application-change"]
   },
   "routingFactsRef": "routing-facts:six-mode-single-task-source-change/v1",
+  "outputDisposition": {
+    "contentClass": "sanitized",
+    "purpose": "reusable_source",
+    "retentionClass": "versioned_source",
+    "targetRoot": "artifacts_source",
+    "targetPath": "artifacts/loop-architecture/compositions/default-ai-execution-control/schemas/prompt-work-request.v2.schema.json"
+  },
   "privacy": {
     "promptRetention": "runtime_only",
     "promptBodyStored": false

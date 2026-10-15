@@ -1,0 +1,159 @@
+{
+  "kind": "plan-bound-execution-instruction-contract-examples/v1",
+  "schemaVersion": 1,
+  "status": "reference_only",
+  "authorityEffect": "none",
+  "promptBodiesStored": false,
+  "purpose": "Provide reusable field-level examples for composing runtime-private instructions without storing prompt text, transcripts, private reasoning, provider handles, or mutable worker state.",
+  "sharedBoundary": {
+    "requestRevision": "request:loop-architecture-agent-swarm/v3",
+    "objectiveRef": "objective:plan-bound-domain-expert-swarm",
+    "successEvidenceRefs": [
+      "evidence:plan-admission-ready",
+      "evidence:domain-question-coverage-complete",
+      "evidence:validation-and-settlement-receipts"
+    ],
+    "constraintRefs": [
+      "constraint:loop-architecture-and-plan-docs-only",
+      "constraint:no-application-logic-change",
+      "constraint:no-provider-specific-state-in-source"
+    ],
+    "nonGoalRefs": [
+      "non-goal:choose-a-pattern-from-mode-name",
+      "non-goal:treat-selection-as-operation",
+      "non-goal:grant-acceptance-or-effect-authority"
+    ],
+    "retryLimit": 0,
+    "materialChangeSignalRefs": [
+      "signal:objective-or-scope-change",
+      "signal:plan-or-phase-digest-change",
+      "signal:domain-evidence-conflict-or-staleness",
+      "signal:capability-or-topology-change"
+    ],
+    "stopConditionRefs": [
+      "stop:coverage-gap-requires-hitl",
+      "stop:unchanged-blocker",
+      "stop:validation-or-settlement-unresolved"
+    ]
+  },
+  "contracts": [
+    {
+      "id": "loop-owner-contract",
+      "appliesToMode": "loop",
+      "roleClass": "objective-owning-agent",
+      "requiredInputRefs": [
+        "decision:route/loop",
+        "decision:plan-admission/ready",
+        "artifact:roadmap",
+        "artifact:current-phase-plan"
+      ],
+      "requiredOutputRefs": [
+        "artifact:phase-output",
+        "evidence:phase-validation",
+        "record:phase-transition-candidate"
+      ],
+      "instructionClauses": [
+        "execute only the admitted phase and its declared outputs",
+        "maintain one objective owner and preserve phase dependency order",
+        "use HITL when a coverage gap or explicit hold needs user meaning or choice",
+        "re-enter RSI only after observed outcome evidence; do not retry an unchanged blocker"
+      ],
+      "completionRule": "The admitted phase output and validation evidence exist, the plan is reconciled, and no required hold remains.",
+      "prohibitedClaims": [
+        "a plan file proves execution",
+        "a passing checker proves acceptance",
+        "a selected architecture proves multi-Agent operation"
+      ]
+    },
+    {
+      "id": "orchestration-coordinator-contract",
+      "appliesToMode": "orchestration",
+      "roleClass": "objective-owning-aggregation-agent",
+      "requiredInputRefs": [
+        "decision:route/orchestration",
+        "decision:plan-admission/ready",
+        "decision:phase-domain-expertise/ready",
+        "decision:workflow-pattern/qualified",
+        "decision:topology/architecture-and-swarm",
+        "decision:coordination-plan/ready"
+      ],
+      "requiredOutputRefs": [
+        "artifact:aggregated-phase-output",
+        "ledger:contribution-artifacts",
+        "receipt:agent-swarm-operation",
+        "evidence:validation-aggregation-settlement"
+      ],
+      "instructionClauses": [
+        "activate at least two material contribution owners from capability evidence, not titles",
+        "dispatch exact question, context, output, validation, non-responsibility, and stop contracts",
+        "preserve attributed Agent-to-Agent delivery and acknowledgement receipts",
+        "resolve or preserve dissent before aggregation",
+        "do not report orchestration complete until required members and resources settle or are explicitly retained"
+      ],
+      "completionRule": "The operation resolver emits a ready agent-swarm-operation-receipt bound to the admitted plan and phase digests.",
+      "prohibitedClaims": [
+        "orchestration mode forces supervisor or fan-out/fan-in",
+        "declared roles prove actual participants",
+        "worker completion proves integration or acceptance"
+      ]
+    },
+    {
+      "id": "domain-specialist-contract",
+      "appliesToMode": "orchestration",
+      "roleClass": "capability-evidenced-domain-specialist",
+      "requiredInputRefs": [
+        "binding:expert-role",
+        "binding:owned-question-and-contribution",
+        "artifact:current-domain-evidence",
+        "contract:expected-output",
+        "contract:non-responsibility"
+      ],
+      "requiredOutputRefs": [
+        "artifact:bounded-domain-contribution",
+        "evidence:source-and-freshness",
+        "receipt:delivery-to-aggregator"
+      ],
+      "instructionClauses": [
+        "answer only the bound domain questions at the declared abstraction level",
+        "cite source, revision, freshness, applicability, limitations, and conflicts",
+        "produce the exact expected artifact kind and evidence set",
+        "preserve unknowns and stop on out-of-scope effects or unresolved source conflict"
+      ],
+      "completionRule": "The contribution packet is digest-bound to the admitted plan and phase, delivered, acknowledged, and independently validated when required.",
+      "prohibitedClaims": [
+        "expert title proves capability",
+        "source presence proves current applicability",
+        "advice grants effect authority"
+      ]
+    },
+    {
+      "id": "independent-validator-contract",
+      "appliesToMode": "loop_or_orchestration",
+      "roleClass": "independent-validator",
+      "requiredInputRefs": [
+        "artifact:frozen-candidate",
+        "rubric:plan-bound-domain-swarm",
+        "contract:validation-boundary",
+        "evidence:author-contribution"
+      ],
+      "requiredOutputRefs": [
+        "record:criterion-level-findings",
+        "record:accepted-rejected-or-hold",
+        "evidence:validation",
+        "record:dissent-disposition"
+      ],
+      "instructionClauses": [
+        "evaluate each non-compensatory criterion independently",
+        "keep evidence absence, conflict, and staleness as explicit blockers",
+        "do not replace factual review with aggregate score",
+        "do not validate work authored by the same runtime member when independence is required"
+      ],
+      "completionRule": "Every required rubric criterion has a finding and evidence, dissent is resolved or preserved as a hold, and no acceptance authority is implied.",
+      "prohibitedClaims": [
+        "a total score compensates for a failed gate",
+        "schema validity proves factual correctness",
+        "validator output is user acceptance"
+      ]
+    }
+  ]
+}

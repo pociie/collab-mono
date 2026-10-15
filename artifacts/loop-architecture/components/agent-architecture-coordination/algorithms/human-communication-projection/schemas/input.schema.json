@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/components/agent-architecture-coordination/algorithms/human-communication-projection/input.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestRevision",
+    "communicationId",
+    "communicationKind",
+    "materiality",
+    "context",
+    "participants",
+    "narrative",
+    "sessionUiProjection",
+    "requiredMilestones",
+    "lifecycleObservations",
+    "adapterEvidenceRefs"
+  ],
+  "properties": {
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "communicationId": { "type": "string", "minLength": 1 },
+    "communicationKind": {
+      "enum": [
+        "instruction",
+        "explanation",
+        "question",
+        "answer",
+        "progress_update",
+        "correction",
+        "candidate_handoff",
+        "validation_feedback",
+        "completion_notice",
+        "stop_notice"
+      ]
+    },
+    "materiality": { "enum": ["informational", "material"] },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objectiveRef", "operationRef", "subjectRef", "sourceRevision", "sourceDigest"],
+      "properties": {
+        "objectiveRef": { "type": "string", "minLength": 1 },
+        "operationRef": { "type": "string", "minLength": 1 },
+        "subjectRef": { "type": "string", "minLength": 1 },
+        "sourceRevision": { "type": "string", "minLength": 1 },
+        "sourceDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+      }
+    },
+    "participants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceRoleId", "targetRoleId", "observerRoleIds"],
+      "properties": {
+        "sourceRoleId": { "type": "string", "minLength": 1 },
+        "targetRoleId": { "type": "string", "minLength": 1 },
+        "observerRoleIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "narrative": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "situation",
+        "intent",
+        "constraints",
+        "evidence",
+        "nextAction",
+        "replyOrCompletionCondition"
+      ],
+      "properties": {
+        "situation": { "type": "string", "minLength": 1 },
+        "intent": { "type": "string", "minLength": 1 },
+        "constraints": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["statement", "refs"],
+            "properties": {
+              "statement": { "type": "string", "minLength": 1 },
+              "refs": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        },
+        "nextAction": { "type": "string", "minLength": 1 },
+        "replyOrCompletionCondition": { "type": "string", "minLength": 1 }
+      }
+    },
+    "sessionUiProjection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["projectionId", "display", "observation", "controlRequest"],
+      "properties": {
+        "projectionId": { "type": "string", "minLength": 1 },
+        "display": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sessionTitle", "workerLabel", "activitySummary", "handoffSummary"],
+          "properties": {
+            "sessionTitle": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "workerLabel": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "activitySummary": { "type": "string", "minLength": 1 },
+            "handoffSummary": { "type": "string", "minLength": 1 }
+          }
+        },
+        "observation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "evidenceClass", "evidenceRef", "evidenceDigest"],
+          "properties": {
+            "state": { "enum": ["not_observed", "visible", "hidden", "stale", "unknown"] },
+            "evidenceClass": { "enum": ["none", "ui_inventory", "ui_receipt"] },
+            "evidenceRef": { "type": ["string", "null"] },
+            "evidenceDigest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" }
+          }
+        },
+        "controlRequest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["intents"],
+          "properties": {
+            "intents": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "rename_surface",
+                  "open_adjacent_surface",
+                  "focus_surface",
+                  "set_layout_ratio"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "requiredMilestones": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "delivery",
+          "acknowledgement",
+          "semantic_alignment",
+          "application",
+          "verification",
+          "acceptance",
+          "ownership_transfer",
+          "settlement"
+        ]
+      }
+    },
+    "lifecycleObservations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "delivery",
+        "acknowledgement",
+        "semantic_alignment",
+        "application",
+        "verification",
+        "acceptance",
+        "ownership_transfer",
+        "settlement"
+      ],
+      "properties": {
+        "delivery": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "evidenceRef", "evidenceDigest"],
+          "properties": {
+            "state": { "enum": ["not_observed", "delivered", "failed", "held"] },
+            "evidenceRef": { "type": ["string", "null"] },
+            "evidenceDigest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" }
+          }
+        },
+        "acknowledgement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "evidenceRef", "evidenceDigest"],
+          "properties": {
+            "state": { "enum": ["not_observed", "acknowledged", "rejected", "held"] },
+            "evidenceRef": { "type": ["string", "null"] },
+            "evidenceDigest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" }
+          }
+        },
+        "semantic_alignment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "evidenceRef", "evidenceDigest"],
+          "properties": {
+            "state": {
+              "enum": [
+                "not_evaluated",
+                "aligned",
+                "aligned_with_qualifications",
+                "misaligned",
+                "held"
+              ]
+            },
+            "evidenceRef": { "type": ["string", "null"] },
+            "evidenceDigest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" }
+          }
+        },
+        "application": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "evidenceRef", "evidenceDigest"],
+          "properties": {
+            "state": { "enum": ["not_observed", "applied", "held"] },
+            "evidenceRef": { "type": ["string", "null"] },
+            "evidenceDigest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" }
+          }
+        },
+        "verification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "evidenceRef", "evidenceDigest"],
+          "properties": {
+            "state": { "enum": ["not_observed", "passed", "failed", "held"] },
+            "evidenceRef": { "type": ["string", "null"] },
+            "evidenceDigest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" }
+          }
+        },
+        "acceptance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "evidenceRef", "evidenceDigest"],
+          "properties": {
+            "state": { "enum": ["not_observed", "accepted", "rejected", "held"] },
+            "evidenceRef": { "type": ["string", "null"] },
+            "evidenceDigest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" }
+          }
+        },
+        "ownership_transfer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "evidenceRef", "evidenceDigest"],
+          "properties": {
+            "state": { "enum": ["not_observed", "transferred", "retained", "held"] },
+            "evidenceRef": { "type": ["string", "null"] },
+            "evidenceDigest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" }
+          }
+        },
+        "settlement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "evidenceRef", "evidenceDigest"],
+          "properties": {
+            "state": { "enum": ["not_observed", "settled", "retained", "held"] },
+            "evidenceRef": { "type": ["string", "null"] },
+            "evidenceDigest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" }
+          }
+        }
+      }
+    },
+    "adapterEvidenceRefs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

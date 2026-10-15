@@ -15,7 +15,7 @@
     "acceptedCommit": "22ed49c808e9dd78ef124165cab34932a916b597",
     "acceptedTree": "e245a054477cd366bb080abc53221bab83535598",
     "routingPolicyRef": "artifacts/loop-architecture/components/execution-routing/patterns/six-mode-execution-routing/policy/ai-execution-routing.policy.json",
-    "routingPolicyDigest": "sha256:f033647afc1803cdf5c86633e3aa5a2c3853d566493c85caed885df3612fe178",
+    "routingPolicyDigest": "sha256:4ad1c571009fea56c22738774ca488138bc07256af60a695484fc36c8edf5482",
     "agentReviewSchemaRef": "artifacts/agent-loop/assessment/agent-review/schemas/agent-review-architecture.schema.json",
     "agentReviewSchemaDigest": "sha256:cc72fd366f8defb6b941eab0f2d877dc9ddfdedcc19368a03ae4127cf6fefc34",
     "promptSchemaRef": "artifacts/agent-loop/execution-preparation/prompt-assistance/schemas/prompt-engineering-contract.schema.json",
@@ -88,18 +88,18 @@
       "loop_contract_improvement"
     ],
     "immutableBaseEvaluationRef": "artifacts/agent-loop/assessment/engineering-evaluation/six-mode-offline-evaluation/examples/six-mode-offline-evaluation.example.json",
-    "immutableBaseEvaluationDigest": "sha256:eefa71812f6ac5a4b44626dbaf04aa04080343665cf58533ac7222ca242a7a0b",
+    "immutableBaseEvaluationDigest": "sha256:829b7d2f4878c761ce2460f790bc7c6a54f4cd42773addf19cbc8aaa71c8e3f5",
     "sevenFamilyEvidenceRef": "artifacts/agent-loop/assessment/engineering-evaluation/six-mode-offline-evaluation/examples/phase-40-seven-family-evidence.example.json",
-    "sevenFamilyEvidenceDigest": "sha256:66dcc6f83b22690e306372c16150c468764cd593efd08b3b50496c65b0e07d4c",
+    "sevenFamilyEvidenceDigest": "sha256:803f75a69b1e89be1b7191baec158731ba1cc6bbb2c2a52e75042c07fc202fb8",
     "rubricBindings": {
       "definitionRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/vocabularies/engineering-rubric-definition.json",
       "definitionDigest": "sha256:f2194fe2b631339c7261dd4f1156f50cbe719fc6162169dff461db99a798d2cf",
       "profileRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/profiles/six-mode-follow-up.profile.json",
-      "profileDigest": "sha256:62f7aa81c59e436a9f4268554a6391a72be52d2c2a62658dcb99764cbd6fc08c",
+      "profileDigest": "sha256:412cdd54e9d4b5b21e92ce71c2750201db5f660ba43c346d8ed754b1bc555860",
       "assessmentRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/examples/engineering-rubric-assessment.example.json",
-      "assessmentDigest": "sha256:1b3cc48707aefaaab91baaff65e5b09f94104ef2b0a6d5ee5d06b12fcb967676",
+      "assessmentDigest": "sha256:3c2143967f48d8917b3033cc2926642591f6bcd065e0b03f24a2e6ddfe450638",
       "promptContractRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/examples/engineering-rubric-assessor-prompt-contract.example.json",
-      "promptContractDigest": "sha256:c452340acae32aaad3a98516ff1f33f855d6e0458864f732d3985de4defa45d2"
+      "promptContractDigest": "sha256:c8b7a94f8bc08708ccaa16067aa0f91529d541c44651b5912c1be1976c8abf76"
     },
     "candidateAcceptance": "separate_phase_50_decision_required",
     "componentPromotion": "not_authorized_or_implied"
@@ -137,6 +137,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:02290149bb1e737f4e2f1bc74e407f8686a81eeb648b2b3af9ef455b64088869"
+    "digest": "sha256:7a384a5be0784d91fc0af0412888d298c434191fad73704a474de7d9a5077e74"
   }
 }

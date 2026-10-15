@@ -1,0 +1,88 @@
+{
+  "kind": "workset-domain-work-pattern-rubric/v1",
+  "schemaVersion": 1,
+  "id": "workset-domain-work-pattern-rubric:plan-bound-domain-swarm/v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "purpose": "Apply non-compensatory plan, domain-expertise, topology-fit, actual-Swarm-operation, artifact-ledger, validation, aggregation, and settlement criteria to loop and orchestration phases.",
+  "baseRubricRef": "artifacts/loop-architecture/components/work-pattern-context-resolution/rubrics/domain-work-pattern/rubric.json",
+  "applicationStages": [
+    {
+      "id": "post_route_plan_admission",
+      "criterionIds": ["plan.exact_active_phase_admission"]
+    },
+    {
+      "id": "pre_topology_requirement",
+      "criterionIds": [
+        "expert.question_contribution_output_coverage",
+        "pattern.activation_and_disqualifier_evidence"
+      ]
+    },
+    {
+      "id": "pre_subject_binding",
+      "criterionIds": ["expert.capability_context_and_non_responsibility"]
+    },
+    {
+      "id": "post_swarm_operation",
+      "criterionIds": [
+        "operation.actual_swarm_and_artifact_ledger",
+        "operation.validation_aggregation_and_settlement"
+      ]
+    }
+  ],
+  "criteria": [
+    {
+      "id": "plan.exact_active_phase_admission",
+      "kind": "mandatory",
+      "question": "For loop or orchestration, do the route, request revision, selected plan, active phase, phase-entry decision, readiness review, and all plan/phase digests agree?",
+      "unknownDisposition": "hold_plan_admission"
+    },
+    {
+      "id": "expert.question_contribution_output_coverage",
+      "kind": "mandatory",
+      "question": "Is every domain competency question covered by a material contribution with one owner, expected artifact kind, dependency boundary, and any required independent validator?",
+      "unknownDisposition": "hold_topology_requirement"
+    },
+    {
+      "id": "pattern.activation_and_disqualifier_evidence",
+      "kind": "mandatory",
+      "question": "Does the selected Workflow pattern satisfy its activation evidence and avoid every disqualifier, without using mode, worker count, domain count, or a baseline preference as selection proof?",
+      "unknownDisposition": "hold_pattern_selection"
+    },
+    {
+      "id": "expert.capability_context_and_non_responsibility",
+      "kind": "mandatory",
+      "question": "Does every expert role bind exact questions, capability evidence, contribution and output contracts, minimal context, constraints, and non-responsibilities rather than relying on a title?",
+      "unknownDisposition": "hold_subject_binding"
+    },
+    {
+      "id": "operation.actual_swarm_and_artifact_ledger",
+      "kind": "mandatory_when_orchestration",
+      "question": "Did distinct acknowledged runtime member subjects produce plan-bound content artifacts, delivery receipts, and a complete ledger for every required contribution under the selected Architecture and Swarm?",
+      "unknownDisposition": "hold_orchestration_completion"
+    },
+    {
+      "id": "operation.validation_aggregation_and_settlement",
+      "kind": "mandatory_when_orchestration",
+      "question": "Are independent validation, dissent disposition, content-bound fan-in communication, aggregation, and every required member's settlement or explicit retention complete?",
+      "unknownDisposition": "hold_orchestration_completion"
+    }
+  ],
+  "gatePolicy": {
+    "evaluationOrder": ["mandatory", "qualifying", "comparative", "observational"],
+    "mandatoryFailureCanBeCompensated": false,
+    "aggregateScoreSelectsPattern": false,
+    "passingCheckerImpliesOperation": false,
+    "passingCheckerImpliesAcceptance": false
+  },
+  "evaluationCaseClasses": [
+    "typical",
+    "edge",
+    "adversarial",
+    "stale_context",
+    "ambiguous_instruction",
+    "capability_failure",
+    "unsettled_operation"
+  ],
+  "runtimeStateStored": false
+}

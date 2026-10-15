@@ -9,6 +9,12 @@ bounded material-change reassessment plus successor-topology disposition.
 It does not inline any prompt body, reusable artifact semantics, pattern,
 algorithm, Agent role, Swarm member, or runtime state.
 
+Consumers use the composition through domain concerns rather than treating
+each decision stage as a separate top-level capability. A domain concern is a
+composition-local grouping only: every selected stage belongs to exactly one
+group, task-specific extracted artifacts are excluded, and each Component
+retains its native ports, owner, validation, and failure disposition.
+
 Native units use `compositions/<unit>/composition.json`. The default
 composition discovers candidates through distributed family descriptors; it
 does not maintain one artifact catalog. Candidate Agent Architectures and
@@ -21,13 +27,10 @@ The default flow is:
 ```text
 prompt-work-request ref + distributed artifact-candidate projection
   + immutable Workflow snapshot when execution-bearing stages are eligible
-  -> six-mode route and stage eligibility
-  -> functional-concern artifact reuse plan
-  -> Workflow-pattern selection
-  -> Agent Architecture + Agent Swarm pair selection
-  -> pattern-specific bounded coordination plan and closure
-  -> Workflow frontier, holds, and convergence disposition
-  -> successor-revision reassessment, topology transition, and pending-work matching
+  -> intent and reasoning control
+  -> capability and work-pattern resolution
+  -> execution structure and coordination
+  -> execution lifecycle and adaptation
 ```
 
 `communication` and `investigation` stop after artifact reuse when no execution

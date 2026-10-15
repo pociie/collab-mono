@@ -1,0 +1,367 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:work-pattern-context-resolution",
+  "cases": [
+    {
+      "id": "loop-ready",
+      "input": {
+        "requestRevision": "request-1",
+        "selectedMode": "loop",
+        "planAdmissionDecision": {
+          "kind": "execution-plan-admission-decision/v1",
+          "requestRevision": "request-1",
+          "selectedMode": "loop",
+          "status": "ready",
+          "planRef": "docs/plan/example/00-roadmap.md",
+          "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "phaseRef": "docs/plan/example/phases/10-phase.md",
+          "phaseDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "authorityEffect": "none"
+        },
+        "domainConcerns": [
+          {
+            "concernId": "domain:retrieval",
+            "consumerDecisionRef": "decision:source-coverage",
+            "questionIds": ["question:source", "question:conflict"],
+            "evidenceRefs": ["evidence:source-map"],
+            "freshnessStatus": "current",
+            "sourceConflict": "resolved",
+            "abstractionLevels": ["implementation", "policy"]
+          }
+        ],
+        "contributions": [
+          {
+            "contributionId": "contribution:source-analysis",
+            "concernIds": ["domain:retrieval"],
+            "questionIds": ["question:source", "question:conflict"],
+            "dependencyIds": [],
+            "ownerRoleId": "role:source-expert",
+            "validatorRoleId": null,
+            "expectedArtifactKinds": ["source-evidence-packet/v1"],
+            "independentValidationRequired": false
+          }
+        ],
+        "expertRoles": [
+          {
+            "roleId": "role:source-expert",
+            "responsibilityClass": "domain_specialist",
+            "concernIds": ["domain:retrieval"],
+            "questionIds": ["question:source", "question:conflict"],
+            "contributionIds": ["contribution:source-analysis"],
+            "capabilityEvidenceRefs": ["capability:source-analysis"],
+            "outputContractRefs": ["contract:source-evidence-packet"],
+            "nonResponsibilityRefs": ["non-goal:final-acceptance"]
+          }
+        ],
+        "aggregation": {
+          "required": false,
+          "aggregatorRoleId": null,
+          "outputContractRef": "contract:phase-synthesis",
+          "evidenceRefs": ["evidence:aggregation-policy"]
+        }
+      },
+      "expectedSha256": "d1d1216af7146dea808508b4ec0c6f475ad0ea6f6a594f9d52f52ce6deaf3e22"
+    },
+    {
+      "id": "orchestration-ready",
+      "input": {
+        "requestRevision": "request-1",
+        "selectedMode": "orchestration",
+        "planAdmissionDecision": {
+          "kind": "execution-plan-admission-decision/v1",
+          "requestRevision": "request-1",
+          "selectedMode": "orchestration",
+          "status": "ready",
+          "planRef": "docs/plan/example/00-roadmap.md",
+          "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "phaseRef": "docs/plan/example/phases/10-phase.md",
+          "phaseDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "authorityEffect": "none"
+        },
+        "domainConcerns": [
+          {
+            "concernId": "domain:retrieval",
+            "consumerDecisionRef": "decision:source-coverage",
+            "questionIds": ["question:source", "question:conflict"],
+            "evidenceRefs": ["evidence:source-map"],
+            "freshnessStatus": "current",
+            "sourceConflict": "resolved",
+            "abstractionLevels": ["implementation", "policy"]
+          }
+        ],
+        "contributions": [
+          {
+            "contributionId": "contribution:source-analysis",
+            "concernIds": ["domain:retrieval"],
+            "questionIds": ["question:source"],
+            "dependencyIds": [],
+            "ownerRoleId": "role:source-expert",
+            "validatorRoleId": "role:validator",
+            "expectedArtifactKinds": ["source-evidence-packet/v1"],
+            "independentValidationRequired": true
+          },
+          {
+            "contributionId": "contribution:conflict-analysis",
+            "concernIds": ["domain:retrieval"],
+            "questionIds": ["question:conflict"],
+            "dependencyIds": [],
+            "ownerRoleId": "role:conflict-expert",
+            "validatorRoleId": "role:validator",
+            "expectedArtifactKinds": ["conflict-evidence-packet/v1"],
+            "independentValidationRequired": true
+          }
+        ],
+        "expertRoles": [
+          {
+            "roleId": "role:source-expert",
+            "responsibilityClass": "domain_specialist",
+            "concernIds": ["domain:retrieval"],
+            "questionIds": ["question:source"],
+            "contributionIds": ["contribution:source-analysis"],
+            "capabilityEvidenceRefs": ["capability:source-analysis"],
+            "outputContractRefs": ["contract:source-evidence-packet"],
+            "nonResponsibilityRefs": ["non-goal:final-acceptance"]
+          },
+          {
+            "roleId": "role:conflict-expert",
+            "responsibilityClass": "domain_specialist",
+            "concernIds": ["domain:retrieval"],
+            "questionIds": ["question:conflict"],
+            "contributionIds": ["contribution:conflict-analysis"],
+            "capabilityEvidenceRefs": ["capability:conflict-analysis"],
+            "outputContractRefs": ["contract:conflict-evidence-packet"],
+            "nonResponsibilityRefs": ["non-goal:final-acceptance"]
+          },
+          {
+            "roleId": "role:validator",
+            "responsibilityClass": "validator",
+            "concernIds": ["domain:retrieval"],
+            "questionIds": ["question:source", "question:conflict"],
+            "contributionIds": [],
+            "capabilityEvidenceRefs": ["capability:independent-validation"],
+            "outputContractRefs": ["contract:validation-report"],
+            "nonResponsibilityRefs": ["non-goal:source-authorship"]
+          }
+        ],
+        "aggregation": {
+          "required": true,
+          "aggregatorRoleId": "role:conflict-expert",
+          "outputContractRef": "contract:phase-synthesis",
+          "evidenceRefs": ["evidence:aggregation-policy"]
+        }
+      },
+      "expectedSha256": "77df5bd03ae8887f3ab95b93e4ade59f2be9e5bff68199d32d3c7b7bb02d41ac"
+    },
+    {
+      "id": "expert-title-only-hold",
+      "input": {
+        "requestRevision": "request-1",
+        "selectedMode": "orchestration",
+        "planAdmissionDecision": {
+          "kind": "execution-plan-admission-decision/v1",
+          "requestRevision": "request-1",
+          "selectedMode": "orchestration",
+          "status": "ready",
+          "planRef": "docs/plan/example/00-roadmap.md",
+          "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "phaseRef": "docs/plan/example/phases/10-phase.md",
+          "phaseDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "authorityEffect": "none"
+        },
+        "domainConcerns": [
+          {
+            "concernId": "domain:retrieval",
+            "consumerDecisionRef": "decision:source-coverage",
+            "questionIds": ["question:source", "question:conflict"],
+            "evidenceRefs": ["evidence:source-map"],
+            "freshnessStatus": "current",
+            "sourceConflict": "resolved",
+            "abstractionLevels": ["implementation", "policy"]
+          }
+        ],
+        "contributions": [
+          {
+            "contributionId": "contribution:source-analysis",
+            "concernIds": ["domain:retrieval"],
+            "questionIds": ["question:source"],
+            "dependencyIds": [],
+            "ownerRoleId": "role:source-expert",
+            "validatorRoleId": "role:validator",
+            "expectedArtifactKinds": ["source-evidence-packet/v1"],
+            "independentValidationRequired": true
+          },
+          {
+            "contributionId": "contribution:conflict-analysis",
+            "concernIds": ["domain:retrieval"],
+            "questionIds": ["question:conflict"],
+            "dependencyIds": [],
+            "ownerRoleId": "role:conflict-expert",
+            "validatorRoleId": "role:validator",
+            "expectedArtifactKinds": ["conflict-evidence-packet/v1"],
+            "independentValidationRequired": true
+          }
+        ],
+        "expertRoles": [
+          {
+            "roleId": "role:source-expert",
+            "responsibilityClass": "domain_specialist",
+            "concernIds": ["domain:retrieval"],
+            "questionIds": [],
+            "contributionIds": ["contribution:source-analysis"],
+            "capabilityEvidenceRefs": [],
+            "outputContractRefs": [],
+            "nonResponsibilityRefs": []
+          },
+          {
+            "roleId": "role:conflict-expert",
+            "responsibilityClass": "domain_specialist",
+            "concernIds": ["domain:retrieval"],
+            "questionIds": ["question:conflict"],
+            "contributionIds": ["contribution:conflict-analysis"],
+            "capabilityEvidenceRefs": ["capability:conflict-analysis"],
+            "outputContractRefs": ["contract:conflict-evidence-packet"],
+            "nonResponsibilityRefs": ["non-goal:final-acceptance"]
+          },
+          {
+            "roleId": "role:validator",
+            "responsibilityClass": "validator",
+            "concernIds": ["domain:retrieval"],
+            "questionIds": ["question:source", "question:conflict"],
+            "contributionIds": [],
+            "capabilityEvidenceRefs": ["capability:independent-validation"],
+            "outputContractRefs": ["contract:validation-report"],
+            "nonResponsibilityRefs": ["non-goal:source-authorship"]
+          }
+        ],
+        "aggregation": {
+          "required": true,
+          "aggregatorRoleId": "role:conflict-expert",
+          "outputContractRef": "contract:phase-synthesis",
+          "evidenceRefs": ["evidence:aggregation-policy"]
+        }
+      },
+      "expectedSha256": "c011b6307919350e34e94821ef062d063d4643446e83d7ce3c24cde2d5161af2"
+    },
+    {
+      "id": "uncovered-question-hold",
+      "input": {
+        "requestRevision": "request-1",
+        "selectedMode": "loop",
+        "planAdmissionDecision": {
+          "kind": "execution-plan-admission-decision/v1",
+          "requestRevision": "request-1",
+          "selectedMode": "loop",
+          "status": "ready",
+          "planRef": "docs/plan/example/00-roadmap.md",
+          "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "phaseRef": "docs/plan/example/phases/10-phase.md",
+          "phaseDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "authorityEffect": "none"
+        },
+        "domainConcerns": [
+          {
+            "concernId": "domain:retrieval",
+            "consumerDecisionRef": "decision:source-coverage",
+            "questionIds": ["question:source", "question:conflict", "question:uncovered"],
+            "evidenceRefs": ["evidence:source-map"],
+            "freshnessStatus": "current",
+            "sourceConflict": "resolved",
+            "abstractionLevels": ["implementation", "policy"]
+          }
+        ],
+        "contributions": [
+          {
+            "contributionId": "contribution:source-analysis",
+            "concernIds": ["domain:retrieval"],
+            "questionIds": ["question:source", "question:conflict"],
+            "dependencyIds": [],
+            "ownerRoleId": "role:source-expert",
+            "validatorRoleId": null,
+            "expectedArtifactKinds": ["source-evidence-packet/v1"],
+            "independentValidationRequired": false
+          }
+        ],
+        "expertRoles": [
+          {
+            "roleId": "role:source-expert",
+            "responsibilityClass": "domain_specialist",
+            "concernIds": ["domain:retrieval"],
+            "questionIds": ["question:source", "question:conflict"],
+            "contributionIds": ["contribution:source-analysis"],
+            "capabilityEvidenceRefs": ["capability:source-analysis"],
+            "outputContractRefs": ["contract:source-evidence-packet"],
+            "nonResponsibilityRefs": ["non-goal:final-acceptance"]
+          }
+        ],
+        "aggregation": {
+          "required": false,
+          "aggregatorRoleId": null,
+          "outputContractRef": "contract:phase-synthesis",
+          "evidenceRefs": ["evidence:aggregation-policy"]
+        }
+      },
+      "expectedSha256": "c18e5a5df4f322786293a5c8440c665f7eb96b043c9e9fb8fccd5c00f0f63fd5"
+    },
+    {
+      "id": "orchestration-single-contribution-hold",
+      "input": {
+        "requestRevision": "request-1",
+        "selectedMode": "orchestration",
+        "planAdmissionDecision": {
+          "kind": "execution-plan-admission-decision/v1",
+          "requestRevision": "request-1",
+          "selectedMode": "orchestration",
+          "status": "ready",
+          "planRef": "docs/plan/example/00-roadmap.md",
+          "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "phaseRef": "docs/plan/example/phases/10-phase.md",
+          "phaseDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "authorityEffect": "none"
+        },
+        "domainConcerns": [
+          {
+            "concernId": "domain:retrieval",
+            "consumerDecisionRef": "decision:source-coverage",
+            "questionIds": ["question:source", "question:conflict"],
+            "evidenceRefs": ["evidence:source-map"],
+            "freshnessStatus": "current",
+            "sourceConflict": "resolved",
+            "abstractionLevels": ["implementation", "policy"]
+          }
+        ],
+        "contributions": [
+          {
+            "contributionId": "contribution:source-analysis",
+            "concernIds": ["domain:retrieval"],
+            "questionIds": ["question:source", "question:conflict"],
+            "dependencyIds": [],
+            "ownerRoleId": "role:source-expert",
+            "validatorRoleId": null,
+            "expectedArtifactKinds": ["source-evidence-packet/v1"],
+            "independentValidationRequired": false
+          }
+        ],
+        "expertRoles": [
+          {
+            "roleId": "role:source-expert",
+            "responsibilityClass": "domain_specialist",
+            "concernIds": ["domain:retrieval"],
+            "questionIds": ["question:source", "question:conflict"],
+            "contributionIds": ["contribution:source-analysis"],
+            "capabilityEvidenceRefs": ["capability:source-analysis"],
+            "outputContractRefs": ["contract:source-evidence-packet"],
+            "nonResponsibilityRefs": ["non-goal:final-acceptance"]
+          }
+        ],
+        "aggregation": {
+          "required": true,
+          "aggregatorRoleId": "role:source-expert",
+          "outputContractRef": "contract:phase-synthesis",
+          "evidenceRefs": ["evidence:aggregation-policy"]
+        }
+      },
+      "expectedSha256": "3c22a6c815e5f6bf9c0adb34cba3902e5fd22f187e1672043fef667f7ad110e2"
+    }
+  ]
+}

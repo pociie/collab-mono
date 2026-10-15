@@ -101,11 +101,55 @@ def resolve(payload):
     if any(not isinstance(value, bool) for value in capabilities.values()):
         raise ValueError("operationCapabilities values must be boolean")
     constraints = _strings(payload.get("constraints"), "constraints")
+    topology_evidence = payload.get("topologyEvidence")
+    normalized_topology_evidence = None
+    domain_projections = set()
+    material_contributions = set()
+    role_separation_evidence = set()
+    if topology_evidence is not None:
+        if not isinstance(topology_evidence, dict) or set(topology_evidence) != {
+            "domainProjectionRefs",
+            "materialContributionRefs",
+            "roleSeparationEvidenceRefs",
+            "domainProjectionCountIsTopologySignal",
+        }:
+            raise ValueError("topologyEvidence has an unsupported shape")
+        domain_projections = _strings(
+            topology_evidence.get("domainProjectionRefs"),
+            "topologyEvidence.domainProjectionRefs",
+        )
+        material_contributions = _strings(
+            topology_evidence.get("materialContributionRefs"),
+            "topologyEvidence.materialContributionRefs",
+        )
+        role_separation_evidence = _strings(
+            topology_evidence.get("roleSeparationEvidenceRefs"),
+            "topologyEvidence.roleSeparationEvidenceRefs",
+        )
+        if topology_evidence.get("domainProjectionCountIsTopologySignal") is not False:
+            raise ValueError("domainProjectionCountIsTopologySignal must be false")
+        normalized_topology_evidence = {
+            "domainProjectionRefs": sorted(domain_projections),
+            "materialContributionRefs": sorted(material_contributions),
+            "roleSeparationEvidenceRefs": sorted(role_separation_evidence),
+            "domainProjectionCountIsTopologySignal": False,
+        }
 
     reasons = []
     blockers = []
     required_capabilities = []
     requirement = "none"
+
+    if domain_projections:
+        reasons.append("domain_projections_are_context_not_topology")
+    if contribution != "one_owner" and topology_evidence is not None and not material_contributions:
+        blockers.append("material_contribution_evidence_missing")
+    if (
+        topology_evidence is not None
+        and (role_count > 1 or len(roles) > 1 or independent_validation)
+        and not role_separation_evidence
+    ):
+        blockers.append("role_separation_evidence_missing")
 
     if mode in {"communication", "investigation", "session_control"}:
         reasons.append("mode_has_no_separate_execution_topology")
@@ -148,7 +192,7 @@ def resolve(payload):
     if "forbid_multi_agent_operation" in constraints and requirement != "none":
         blockers.append("multi_agent_operation_forbidden")
 
-    return {
+    result = {
         "kind": "execution-topology-requirement-decision/v1",
         "requestRevision": revision,
         "selectedMode": mode,
@@ -161,3 +205,6 @@ def resolve(payload):
         "blockers": sorted(blockers),
         "authorityEffect": "none",
     }
+    if normalized_topology_evidence is not None:
+        result["topologyEvidenceSha256"] = _sha256(normalized_topology_evidence)
+    return result

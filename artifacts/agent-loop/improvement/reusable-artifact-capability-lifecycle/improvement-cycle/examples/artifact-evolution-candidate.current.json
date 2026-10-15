@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "status": "report_only_candidate",
   "authorityEffect": "none",
-  "candidateId": "artifact-evolution-candidate:4ab876241d69058fd0ded8dd",
+  "candidateId": "artifact-evolution-candidate:f51e4e7e46a68baeea506cdd",
   "requestedOperation": "improve",
   "targetArtifactIds": [
     "artifact:agent_architecture:agent-loop-assessment-agent-review-examples-multi-lens-review-example"
@@ -15,15 +15,15 @@
   "inputs": {
     "portfolio": {
       "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/examples/artifact-portfolio.current.snapshot.json",
-      "digest": "sha256:d5925a4f91a10800f466dba03dfbfad6db2098bc844cd8c32ad6b61570f5d488"
+      "digest": "sha256:a4c1e52ac20acdbc4e890d73d47f1027af76c216e612d98d5875acea58d17aa7"
     },
     "semanticGraph": {
       "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/examples/artifact-semantic-consumer-graph.current.json",
-      "digest": "sha256:5a765a556a2e45c7a76e4c6bde28f9e8482245a30de4c201ad2954c4c057b98d"
+      "digest": "sha256:fd0300fc1714e120e889f63e9460c06a72ab512342ca52e9853af28e2296e7a0"
     },
     "historicalReplay": {
       "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/examples/artifact-operation-historical-replay.current.json",
-      "digest": "sha256:5f96d7a629a4be0a8083c971d5c67550b6eb70ddb8c2c0cceb6ab3ee39334bf8"
+      "digest": "sha256:ee077003634a8b7ff8e81a2991ffa64eeec7e5c95fd2c5ec341e1957053f0587"
     },
     "rubric": {
       "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-evolution-evidence-rubric-policy.json",
@@ -137,6 +137,6 @@
     "retirementExecuted": false,
     "removalExecuted": false
   },
-  "candidateFingerprint": "sha256:fae6401612ea9c8876568bf3339909fe41f666254ab876241d69058fd0ded8dd",
-  "candidateDigest": "sha256:03b032df9662558fa97cd6ac0d3e206e46e4873da000e0d61c9c95e772944ef8"
+  "candidateFingerprint": "sha256:c560da61b4838bf446512e67d0279bbc68855637f51e4e7e46a68baeea506cdd",
+  "candidateDigest": "sha256:e509f820cfed3b2a82524e66a4cd9f6193fa56570577cbf3c68490f20a5d02ff"
 }

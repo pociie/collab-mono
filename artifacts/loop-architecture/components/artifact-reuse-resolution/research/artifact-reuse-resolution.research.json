@@ -71,7 +71,11 @@
       "implementedBy": [
         "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/implementation.py#resolve"
       ],
-      "evaluationCaseIds": ["broad-coverage-a", "uncovered-capability-gap"]
+      "evaluationCaseIds": [
+        "broad-coverage-a",
+        "uncovered-capability-gap",
+        "qualified-plugin-is-native-candidate-not-fallback"
+      ]
     },
     {
       "id": "reuse:prefer-broad-low-cost-coverage",
@@ -89,7 +93,11 @@
       "implementedBy": [
         "artifacts/loop-architecture/components/artifact-reuse-resolution/algorithms/artifact-reuse-resolution/implementation.py#resolve"
       ],
-      "evaluationCaseIds": ["uncovered-capability-gap", "duplicate-candidate-ref"]
+      "evaluationCaseIds": [
+        "uncovered-capability-gap",
+        "qualified-plugin-is-native-candidate-not-fallback",
+        "duplicate-candidate-ref"
+      ]
     },
     {
       "id": "reuse:keep-capability-fallback-nonauthoritative",

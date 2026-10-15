@@ -35,6 +35,20 @@
       ]
     },
     {
+      "id": "source:routing:runtime-artifact-governance",
+      "ref": "artifacts/loop-architecture/spec/runtime-artifact-governance.md",
+      "role": "owner_policy",
+      "extractedFacts": [
+        "runtime-private user deliverables belong under a scoped .collab/runtime work and run root",
+        "mutable runtime state, sanitized immutable evidence, and reusable source retain separate canonical roots",
+        "the retired .collab.artifact root must not receive new output",
+        "unknown or conflicting output disposition stops materialization before a filesystem effect"
+      ],
+      "limitations": [
+        "the governance defines placement and lifecycle boundaries but grants no write, delivery, publication, or acceptance authority"
+      ]
+    },
+    {
       "id": "source:algorithm:evaluation-method",
       "ref": "artifacts/knowledge/sources/responsibility-domain-tool-boundary-and-algorithm-evaluation.md",
       "role": "evaluation_method",
@@ -141,6 +155,24 @@
         "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/implementation.py#resolve"
       ],
       "evaluationCaseIds": ["information-acquisition-mutation-requires-compound-journey"]
+    },
+    {
+      "id": "routing:bind-output-disposition-before-artifact-materialization",
+      "statement": "Hold artifact materialization until content class, purpose, retention class, target root, and scoped repository-relative path form an allowed Runtime Artifact Governance placement; reject .collab.artifact and tracked private output.",
+      "sourceIds": [
+        "source:routing:native-component",
+        "source:routing:native-policy",
+        "source:routing:runtime-artifact-governance"
+      ],
+      "implementedBy": [
+        "artifacts/loop-architecture/components/execution-routing/algorithms/six-mode-route-resolution/implementation.py#resolve"
+      ],
+      "evaluationCaseIds": [
+        "artifact-materialization-missing-output-disposition",
+        "private-user-deliverable-runtime-root",
+        "private-user-deliverable-tracked-root-rejected",
+        "retired-singular-artifact-root-rejected"
+      ]
     },
     {
       "id": "routing:defer-agent-architecture-selection",

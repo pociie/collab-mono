@@ -11,7 +11,8 @@
       "criterionIds": [
         "domain.purpose_and_boundary",
         "domain.business_outcome_and_invariants",
-        "domain.collaborators_language_and_evidence"
+        "domain.collaborators_language_and_evidence",
+        "knowledge.question_and_abstraction_coverage"
       ]
     },
     {
@@ -19,12 +20,18 @@
       "criterionIds": [
         "work.contribution_dependency_and_ownership",
         "work.validation_agreement_and_recovery",
-        "reuse.existing_structure_coverage"
+        "reuse.existing_structure_coverage",
+        "knowledge.discovery_path_and_query_revision",
+        "projection.domain_concern_and_contribution_separation"
       ]
     },
     {
       "id": "pre_subject_binding",
-      "criterionIds": ["projection.role_context_fidelity", "projection.dynamic_artifact_boundary"]
+      "criterionIds": [
+        "projection.role_context_fidelity",
+        "projection.dynamic_artifact_boundary",
+        "expression.consumer_fidelity_and_format_roles"
+      ]
     },
     {
       "id": "in_execution_adaptation",
@@ -74,7 +81,7 @@
     {
       "id": "work.validation_agreement_and_recovery",
       "kind": "mandatory",
-      "question": "Are independent validation, dissent, agreement, aggregation, membership change, reassignment, recovery, and finite stop needs classified independently from worker count while concrete participants and policies remain assignable by operation resolution?",
+      "question": "Are independent validation, dissent, agreement, aggregation, membership change, reassignment, recovery, and finite stop needs classified independently from worker count, with event-triggered communication naming its material trigger, receiver, bounded payload, acknowledgement or timeout, and unresolved disposition while concrete participants and policies remain assignable by operation resolution?",
       "unknownDisposition": "defer_instance_assignment_to_operation_resolution"
     },
     {
@@ -82,6 +89,24 @@
       "kind": "mandatory",
       "question": "Can existing Workflow patterns, Agent Architectures, Agent Swarms, coordination policies, Loops, Skills, or dynamic composition express the requirement before proposing a new pattern?",
       "unknownDisposition": "candidate_evaluation_required"
+    },
+    {
+      "id": "knowledge.question_and_abstraction_coverage",
+      "kind": "mandatory_when_applicable",
+      "question": "For knowledge work, are the consumer decision, independently addressable competency questions, query classes, abstraction levels, and evidence modalities explicit instead of assuming the initial wording or one pattern match bounds the subject?",
+      "unknownDisposition": "require_context"
+    },
+    {
+      "id": "knowledge.discovery_path_and_query_revision",
+      "kind": "mandatory_when_applicable",
+      "question": "Does discovery combine capability-distinct identifier, lexical, semantic, relational, hierarchical, contrastive, or multimodal passes with an explicit query-revision rule and coverage ledger?",
+      "unknownDisposition": "require_context"
+    },
+    {
+      "id": "projection.domain_concern_and_contribution_separation",
+      "kind": "mandatory",
+      "question": "Are domain concern projections, responsibility classes, material contributions, runtime actors, and independent validation kept separate so domain breadth or available worker count cannot manufacture an Agent topology?",
+      "unknownDisposition": "hold_topology_requirement"
     },
     {
       "id": "projection.role_context_fidelity",
@@ -93,6 +118,12 @@
       "id": "projection.dynamic_artifact_boundary",
       "kind": "qualifying",
       "question": "Does every residual task-local dynamic Artifact declare purpose, inputs, gap, owner, scope, expiry, validation, fallback, and reuse-candidate disposition?",
+      "unknownDisposition": "hold_subject_binding"
+    },
+    {
+      "id": "expression.consumer_fidelity_and_format_roles",
+      "kind": "qualifying",
+      "question": "Are semantic units, intended consumers, JSON/Markdown/HTML format roles, provenance, explanation criteria, admitted task and surrounding-knowledge context, and permitted omissions or loss explicit, with HTML bound to a semantic element/structure profile and synthesis-critical sections expressed in visible narrative rather than keyword or property-card summaries, without treating a presentation view, element, region count or depth as authority, semantic equivalence or Agent-topology evidence?",
       "unknownDisposition": "hold_subject_binding"
     },
     {

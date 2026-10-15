@@ -62,6 +62,18 @@ def standalone_continuity():
     }
 
 
+def private_deliverable_disposition(**overrides):
+    value = {
+        "contentClass": "personal_data",
+        "purpose": "user_deliverable",
+        "retentionClass": "runtime_private",
+        "targetRoot": "collab_runtime",
+        "targetPath": ".collab/runtime/petition/2026-10-15/deliverables/petition.pdf",
+    }
+    value.update(overrides)
+    return value
+
+
 class RouteResolutionTests(unittest.TestCase):
     def test_selects_loop_for_bounded_multi_phase_one_owner_work(self):
         result = MODULE.resolve(
@@ -323,6 +335,116 @@ class RouteResolutionTests(unittest.TestCase):
         self.assertIsNone(result["selectedMode"])
         self.assertIn("operation_effect_scope", result["conflictingFacts"])
         self.assertIn("semantic_operation_scope_ambiguous", result["blockers"])
+
+    def test_artifact_materialization_without_output_disposition_requires_context(self):
+        result = MODULE.resolve(
+            {
+                "requestRevision": "r-artifact-missing-disposition",
+                "facts": facts(
+                    outputShape="artifact",
+                    temporalShape="single_boundary",
+                    boundedIteration=False,
+                ),
+                "continuity": standalone_continuity(),
+                "missingFacts": [],
+                "conflictingFacts": [],
+            }
+        )
+        self.assertEqual(result["status"], "require_context")
+        self.assertIn("output_disposition", result["missingFacts"])
+        self.assertIn(
+            "privacy_or_security_boundary_unresolved", result["blockers"]
+        )
+
+    def test_private_user_deliverable_uses_scoped_runtime_root(self):
+        result = MODULE.resolve(
+            {
+                "requestRevision": "r-private-runtime-deliverable",
+                "facts": facts(
+                    outputShape="artifact",
+                    temporalShape="single_boundary",
+                    boundedIteration=False,
+                    outputDisposition=private_deliverable_disposition(),
+                ),
+                "continuity": standalone_continuity(),
+                "missingFacts": [],
+                "conflictingFacts": [],
+            }
+        )
+        self.assertEqual(result["status"], "selected")
+        self.assertEqual(result["selectedMode"], "single_task")
+
+    def test_private_user_deliverable_rejects_tracked_evidence_root(self):
+        result = MODULE.resolve(
+            {
+                "requestRevision": "r-private-tracked-deliverable",
+                "facts": facts(
+                    outputShape="artifact",
+                    temporalShape="single_boundary",
+                    boundedIteration=False,
+                    outputDisposition=private_deliverable_disposition(
+                        targetRoot="collab_artifacts",
+                        targetPath=".collab/artifacts/petition/2026-10-15/petition.pdf",
+                    ),
+                ),
+                "continuity": standalone_continuity(),
+                "missingFacts": [],
+                "conflictingFacts": [],
+            }
+        )
+        self.assertEqual(result["status"], "require_context")
+        self.assertIn("output_disposition", result["conflictingFacts"])
+        self.assertIn(
+            "privacy_or_security_boundary_unresolved", result["blockers"]
+        )
+
+    def test_retired_singular_artifact_root_is_rejected(self):
+        result = MODULE.resolve(
+            {
+                "requestRevision": "r-retired-artifact-root",
+                "facts": facts(
+                    outputShape="artifact",
+                    temporalShape="single_boundary",
+                    boundedIteration=False,
+                    outputDisposition=private_deliverable_disposition(
+                        targetPath=".collab.artifact/petition/petition.pdf"
+                    ),
+                ),
+                "continuity": standalone_continuity(),
+                "missingFacts": [],
+                "conflictingFacts": [],
+            }
+        )
+        self.assertEqual(result["status"], "require_context")
+        self.assertIn("retired_artifact_root_forbidden", result["blockers"])
+        self.assertIn(
+            "output_disposition.target_path", result["conflictingFacts"]
+        )
+
+    def test_absolute_output_path_requires_context(self):
+        result = MODULE.resolve(
+            {
+                "requestRevision": "r-absolute-output-path",
+                "facts": facts(
+                    outputShape="artifact",
+                    temporalShape="single_boundary",
+                    boundedIteration=False,
+                    outputDisposition=private_deliverable_disposition(
+                        targetPath="/tmp/petition.pdf"
+                    ),
+                ),
+                "continuity": standalone_continuity(),
+                "missingFacts": [],
+                "conflictingFacts": [],
+            }
+        )
+        self.assertEqual(result["status"], "require_context")
+        self.assertIn(
+            "output_disposition.target_path", result["conflictingFacts"]
+        )
+        self.assertIn(
+            "privacy_or_security_boundary_unresolved", result["blockers"]
+        )
 
     def test_multi_contribution_validation_defers_pattern_selection(self):
         result = MODULE.resolve(

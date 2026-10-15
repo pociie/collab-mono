@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "requestRevision",
+    "selectedMode",
+    "planAdmissionSha256",
+    "planRef",
+    "planDigest",
+    "phaseRef",
+    "phaseDigest",
+    "status",
+    "phaseDomainExpertiseSha256",
+    "concernCoverage",
+    "contributionBindings",
+    "expertRoleBindings",
+    "aggregatorRoleId",
+    "reasonCodes",
+    "blockers",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "phase-domain-expertise-decision/v1" },
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "selectedMode": { "enum": ["loop", "orchestration"] },
+    "planAdmissionSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "planRef": { "type": ["string", "null"] },
+    "planDigest": { "type": ["string", "null"] },
+    "phaseRef": { "type": ["string", "null"] },
+    "phaseDigest": { "type": ["string", "null"] },
+    "status": { "enum": ["ready", "hold"] },
+    "phaseDomainExpertiseSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "concernCoverage": { "type": "array", "minItems": 1, "items": { "type": "object" } },
+    "contributionBindings": { "type": "array", "minItems": 1, "items": { "type": "object" } },
+    "expertRoleBindings": { "type": "array", "minItems": 1, "items": { "type": "object" } },
+    "aggregatorRoleId": { "type": ["string", "null"] },
+    "reasonCodes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "blockers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "authorityEffect": { "const": "none" }
+  }
+}

@@ -12,6 +12,13 @@ activation evidence remains traceable to task-domain and work-shape
 observations. It does not own domain meaning, semantic rubric assessment, or a
 task-local pattern hypothesis.
 
+The routed mode, requested worker count, number of named domains, and
+`baselinePattern` are never sufficient selection evidence. First reject every
+candidate whose disqualifier is present, then require all of that candidate's
+activation evidence, and only then use structural cost to choose among the
+remaining candidates. An orchestration route therefore does not imply
+`supervisor`, `fan_out_fan_in`, or any other particular pattern.
+
 ## Owned Capability
 
 - `component.json`: route, reuse-plan, Agentic Architecture decision, selected
@@ -24,6 +31,9 @@ task-local pattern hypothesis.
   evidence joined to implementation requirements and cases;
 - `algorithms/workflow-pattern-qualification/`: pure Python selector and its
   local verification surface.
+- `examples/plan-bound-pattern-qualification.example.json`: positive and
+  counterexamples for all six Workflow patterns, including an explicit
+  no-qualified-pattern hold.
 
 ## Does Not Own
 
@@ -34,6 +44,10 @@ A qualified run-private candidate may satisfy a pre-operation pattern evidence
 gap only when its binding is digest-bound and carries independent evidence
 references. It cannot stand in for Subject acknowledgement, execution output,
 terminal reward, or another post-operation receipt.
+
+Pattern selection is also not Agent Architecture selection, Agent Swarm
+selection, member activation, or actual multi-Agent operation. Those are
+separate decisions with separate evidence owners.
 
 Reusable inter-Loop Workflow compositions remain under `artifacts/workflows/**`.
 Agent role topology remains under `artifacts/agents/**`. This component chooses

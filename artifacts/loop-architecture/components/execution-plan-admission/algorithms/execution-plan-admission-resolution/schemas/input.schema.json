@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["requestRevision", "selectedMode", "targetScope", "routeDecision", "planBinding"],
+  "properties": {
+    "requestRevision": { "type": "string", "minLength": 1 },
+    "selectedMode": {
+      "enum": [
+        "communication",
+        "investigation",
+        "single_task",
+        "loop",
+        "orchestration",
+        "session_control"
+      ]
+    },
+    "targetScope": { "enum": ["effective_primary", "segment"] },
+    "routeDecision": {
+      "type": "object",
+      "required": [
+        "kind",
+        "requestRevision",
+        "status",
+        "selectedMode",
+        "continuityDecision",
+        "architectureSelection",
+        "blockers",
+        "missingFacts",
+        "conflictingFacts",
+        "authorityEffect"
+      ],
+      "properties": {
+        "kind": { "const": "six-mode-route-decision/v1" },
+        "requestRevision": { "type": "string", "minLength": 1 },
+        "status": { "const": "selected" },
+        "selectedMode": { "type": "string", "minLength": 1 },
+        "continuityDecision": {
+          "type": "object",
+          "required": ["effectivePrimaryMode", "segmentMode", "disposition"],
+          "properties": {
+            "effectivePrimaryMode": { "type": "string", "minLength": 1 },
+            "segmentMode": { "type": ["string", "null"] },
+            "disposition": { "type": "string", "minLength": 1 }
+          }
+        },
+        "architectureSelection": {
+          "type": "object",
+          "required": ["targetScope", "effectivePrimaryMode", "segmentMode"],
+          "properties": {
+            "targetScope": { "const": "effective_primary" },
+            "effectivePrimaryMode": { "type": "string", "minLength": 1 },
+            "segmentMode": { "type": ["string", "null"] }
+          }
+        },
+        "blockers": { "type": "array", "maxItems": 0 },
+        "missingFacts": { "type": "array", "maxItems": 0 },
+        "conflictingFacts": { "type": "array", "maxItems": 0 },
+        "authorityEffect": { "const": "none" }
+      }
+    },
+    "planBinding": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["selectedPlan", "phaseEntry", "readinessReview"],
+          "properties": {
+            "selectedPlan": { "$ref": "#/$defs/selectedPlan" },
+            "phaseEntry": { "$ref": "#/$defs/phaseEntry" },
+            "readinessReview": { "$ref": "#/$defs/readinessReview" }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "strings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "selectedPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["planRef", "planDigest", "activePhaseRef", "activePhaseDigest"],
+      "properties": {
+        "planRef": { "$ref": "#/$defs/ref" },
+        "planDigest": { "$ref": "#/$defs/digest" },
+        "activePhaseRef": { "$ref": "#/$defs/ref" },
+        "activePhaseDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "phaseEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "digest",
+        "requestRevision",
+        "selectedMode",
+        "planRef",
+        "planDigest",
+        "phaseRef",
+        "phaseDigest",
+        "phaseGeneration",
+        "decision"
+      ],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "requestRevision": { "$ref": "#/$defs/ref" },
+        "selectedMode": { "$ref": "#/$defs/ref" },
+        "planRef": { "$ref": "#/$defs/ref" },
+        "planDigest": { "$ref": "#/$defs/digest" },
+        "phaseRef": { "$ref": "#/$defs/ref" },
+        "phaseDigest": { "$ref": "#/$defs/digest" },
+        "phaseGeneration": { "type": "integer", "minimum": 1 },
+        "decision": { "enum": ["execute_now", "ask_human", "blocked"] }
+      }
+    },
+    "readinessReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "digest",
+        "requestRevision",
+        "selectedMode",
+        "planRef",
+        "planDigest",
+        "activePhaseRef",
+        "activePhaseDigest",
+        "status",
+        "blockers",
+        "unresolvedFields"
+      ],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "requestRevision": { "$ref": "#/$defs/ref" },
+        "selectedMode": { "$ref": "#/$defs/ref" },
+        "planRef": { "$ref": "#/$defs/ref" },
+        "planDigest": { "$ref": "#/$defs/digest" },
+        "activePhaseRef": { "$ref": "#/$defs/ref" },
+        "activePhaseDigest": { "$ref": "#/$defs/digest" },
+        "status": { "enum": ["ready", "ready_with_warnings", "rescope", "blocked"] },
+        "blockers": { "$ref": "#/$defs/strings" },
+        "unresolvedFields": { "$ref": "#/$defs/strings" }
+      }
+    }
+  }
+}

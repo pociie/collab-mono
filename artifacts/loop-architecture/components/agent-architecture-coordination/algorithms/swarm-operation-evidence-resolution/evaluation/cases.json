@@ -1,0 +1,284 @@
+{
+  "kind": "architecture-algorithm-evaluation-cases/v1",
+  "schemaVersion": 1,
+  "componentId": "loop-architecture-component:agent-architecture-coordination",
+  "cases": [
+    {
+      "id": "actual-operation-ready",
+      "input": {
+        "requestRevision": "request-1",
+        "selectedMode": "orchestration",
+        "planAdmissionDecision": {
+          "kind": "execution-plan-admission-decision/v1",
+          "requestRevision": "request-1",
+          "selectedMode": "orchestration",
+          "status": "ready",
+          "planRef": "docs/plan/example/00-roadmap.md",
+          "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "phaseRef": "docs/plan/example/phases/10-phase.md",
+          "phaseDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "authorityEffect": "none"
+        },
+        "phaseDomainExpertiseDecision": {
+          "kind": "phase-domain-expertise-decision/v1",
+          "requestRevision": "request-1",
+          "selectedMode": "orchestration",
+          "status": "ready",
+          "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "phaseDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "contributionBindings": [
+            {
+              "contributionId": "contribution:a",
+              "ownerRoleId": "role:a",
+              "validatorRoleId": "role:validator",
+              "expectedArtifactKinds": ["finding/v1"],
+              "independentValidationRequired": true
+            },
+            {
+              "contributionId": "contribution:b",
+              "ownerRoleId": "role:b",
+              "validatorRoleId": "role:validator",
+              "expectedArtifactKinds": ["decision/v1"],
+              "independentValidationRequired": true
+            }
+          ],
+          "expertRoleBindings": [
+            { "roleId": "role:a" },
+            { "roleId": "role:b" },
+            { "roleId": "role:validator" }
+          ],
+          "aggregatorRoleId": "role:b",
+          "authorityEffect": "none"
+        },
+        "topologySelectionDecision": {
+          "kind": "agent-execution-topology-selection-decision/v1",
+          "requestRevision": "request-1",
+          "selectedMode": "orchestration",
+          "topologyRequirement": "architecture_and_swarm",
+          "workflowPatternId": "fan_out_fan_in",
+          "status": "selected",
+          "selectedAgentArchitectureRef": "artifacts/agents/example-architecture.json",
+          "selectedAgentSwarmRef": "artifacts/agent-swarms/example-swarm.json",
+          "authorityEffect": "none"
+        },
+        "coordinationPlanDecision": {
+          "kind": "agent-coordination-plan-decision/v1",
+          "requestRevision": "request-1",
+          "status": "ready",
+          "authorityEffect": "none"
+        },
+        "participants": [
+          {
+            "memberId": "member:a",
+            "roleId": "role:a",
+            "subjectRef": "subject:a",
+            "activationAcknowledged": true,
+            "activationReceiptRef": "receipt:activation:a",
+            "settlementState": "settled",
+            "settlementEvidenceRef": "receipt:settlement:a"
+          },
+          {
+            "memberId": "member:b",
+            "roleId": "role:b",
+            "subjectRef": "subject:b",
+            "activationAcknowledged": true,
+            "activationReceiptRef": "receipt:activation:b",
+            "settlementState": "settled",
+            "settlementEvidenceRef": "receipt:settlement:b"
+          },
+          {
+            "memberId": "member:validator",
+            "roleId": "role:validator",
+            "subjectRef": "subject:validator",
+            "activationAcknowledged": true,
+            "activationReceiptRef": "receipt:activation:validator",
+            "settlementState": "settled",
+            "settlementEvidenceRef": "receipt:settlement:validator"
+          }
+        ],
+        "contributionPackets": [
+          {
+            "contributionId": "contribution:a",
+            "memberId": "member:a",
+            "roleId": "role:a",
+            "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "phaseDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "artifactRef": "artifact:finding:a",
+            "artifactDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+            "artifactKind": "finding/v1",
+            "evidenceRefs": ["evidence:a"],
+            "deliveryReceiptRef": "receipt:delivery:a",
+            "status": "delivered"
+          },
+          {
+            "contributionId": "contribution:b",
+            "memberId": "member:b",
+            "roleId": "role:b",
+            "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "phaseDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "artifactRef": "artifact:decision:b",
+            "artifactDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "artifactKind": "decision/v1",
+            "evidenceRefs": ["evidence:b"],
+            "deliveryReceiptRef": "receipt:delivery:b",
+            "status": "delivered"
+          }
+        ],
+        "validationRecords": [
+          {
+            "contributionId": "contribution:a",
+            "validatorMemberId": "member:validator",
+            "status": "accepted",
+            "evidenceRefs": ["validation:a"],
+            "dissentStatus": "none"
+          },
+          {
+            "contributionId": "contribution:b",
+            "validatorMemberId": "member:validator",
+            "status": "accepted",
+            "evidenceRefs": ["validation:b"],
+            "dissentStatus": "resolved"
+          }
+        ],
+        "communicationReceipts": [
+          {
+            "receiptRef": "receipt:communication:a-to-b",
+            "senderMemberId": "member:a",
+            "receiverMemberId": "member:b",
+            "triggerRef": "trigger:contribution-delivered",
+            "payloadArtifactRef": "artifact:finding:a",
+            "acknowledgementRef": "ack:b:a",
+            "status": "acknowledged"
+          }
+        ],
+        "aggregation": {
+          "aggregatorMemberId": "member:b",
+          "status": "complete",
+          "artifactRef": "artifact:aggregate",
+          "artifactDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "evidenceRefs": ["evidence:fan-in"]
+        }
+      },
+      "expectedSha256": "cccd7d3a69119c247007fc8b20459cf1498eb45027dafd2805131e3cb0368a86"
+    },
+    {
+      "id": "selection-without-operation-hold",
+      "input": {
+        "requestRevision": "request-1",
+        "selectedMode": "orchestration",
+        "planAdmissionDecision": {
+          "kind": "execution-plan-admission-decision/v1",
+          "requestRevision": "request-1",
+          "selectedMode": "orchestration",
+          "status": "ready",
+          "planRef": "docs/plan/example/00-roadmap.md",
+          "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "phaseRef": "docs/plan/example/phases/10-phase.md",
+          "phaseDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "authorityEffect": "none"
+        },
+        "phaseDomainExpertiseDecision": {
+          "kind": "phase-domain-expertise-decision/v1",
+          "requestRevision": "request-1",
+          "selectedMode": "orchestration",
+          "status": "ready",
+          "planDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "phaseDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "contributionBindings": [
+            {
+              "contributionId": "contribution:a",
+              "ownerRoleId": "role:a",
+              "validatorRoleId": "role:validator",
+              "expectedArtifactKinds": ["finding/v1"],
+              "independentValidationRequired": true
+            },
+            {
+              "contributionId": "contribution:b",
+              "ownerRoleId": "role:b",
+              "validatorRoleId": "role:validator",
+              "expectedArtifactKinds": ["decision/v1"],
+              "independentValidationRequired": true
+            }
+          ],
+          "expertRoleBindings": [
+            { "roleId": "role:a" },
+            { "roleId": "role:b" },
+            { "roleId": "role:validator" }
+          ],
+          "aggregatorRoleId": "role:b",
+          "authorityEffect": "none"
+        },
+        "topologySelectionDecision": {
+          "kind": "agent-execution-topology-selection-decision/v1",
+          "requestRevision": "request-1",
+          "selectedMode": "orchestration",
+          "topologyRequirement": "architecture_and_swarm",
+          "workflowPatternId": "fan_out_fan_in",
+          "status": "selected",
+          "selectedAgentArchitectureRef": "artifacts/agents/example-architecture.json",
+          "selectedAgentSwarmRef": "artifacts/agent-swarms/example-swarm.json",
+          "authorityEffect": "none"
+        },
+        "coordinationPlanDecision": {
+          "kind": "agent-coordination-plan-decision/v1",
+          "requestRevision": "request-1",
+          "status": "ready",
+          "authorityEffect": "none"
+        },
+        "participants": [
+          {
+            "memberId": "member:a",
+            "roleId": "role:a",
+            "subjectRef": "subject:a",
+            "activationAcknowledged": true,
+            "activationReceiptRef": "receipt:activation:a",
+            "settlementState": "settled",
+            "settlementEvidenceRef": "receipt:settlement:a"
+          },
+          {
+            "memberId": "member:b",
+            "roleId": "role:b",
+            "subjectRef": "subject:b",
+            "activationAcknowledged": true,
+            "activationReceiptRef": "receipt:activation:b",
+            "settlementState": "settled",
+            "settlementEvidenceRef": "receipt:settlement:b"
+          },
+          {
+            "memberId": "member:validator",
+            "roleId": "role:validator",
+            "subjectRef": "subject:validator",
+            "activationAcknowledged": true,
+            "activationReceiptRef": "receipt:activation:validator",
+            "settlementState": "settled",
+            "settlementEvidenceRef": "receipt:settlement:validator"
+          }
+        ],
+        "contributionPackets": [],
+        "validationRecords": [],
+        "communicationReceipts": [],
+        "aggregation": {
+          "aggregatorMemberId": "member:b",
+          "status": "incomplete",
+          "artifactRef": "artifact:aggregate",
+          "artifactDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "evidenceRefs": ["evidence:fan-in"]
+        }
+      },
+      "expectedSha256": "202fb46becd24c8a6678ff0937ed0d12b7dc5428f79a51687abc4e7846bb6c8c"
+    },
+    {
+      "id": "invalid-payload",
+      "input": null,
+      "expectedError": { "type": "ValueError", "message": "payload must be an object" }
+    },
+    {
+      "id": "invalid-mode",
+      "input": { "requestRevision": "request-1", "selectedMode": "single_task" },
+      "expectedError": {
+        "type": "ValueError",
+        "message": "selectedMode must be loop or orchestration"
+      }
+    }
+  ]
+}
