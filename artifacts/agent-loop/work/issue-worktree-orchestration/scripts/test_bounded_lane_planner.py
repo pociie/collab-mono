@@ -30,8 +30,8 @@ class BoundedLanePlannerTests(unittest.TestCase):
         self.assertEqual(result["effectiveCapacity"]["parallelWriters"], 2)
         lanes = {lane["laneId"]: lane for lane in result["lanes"]}
         self.assertEqual(lanes["lane:reporting-contract-review"]["worktreePlacement"], "task_root")
-        self.assertEqual(lanes["lane:reporting-persistence"]["worktreePlacement"], "isolated_child")
-        self.assertEqual(lanes["lane:reporting-runtime"]["worktreePlacement"], "isolated_child")
+        self.assertEqual(lanes["lane:reporting-persistence"]["worktreePlacement"], "task_root")
+        self.assertEqual(lanes["lane:reporting-runtime"]["worktreePlacement"], "task_root")
         validator = lanes["lane:independent-validator"]
         self.assertEqual(set(validator["dependsOn"]), {item["laneId"] for item in result["componentCoverage"]})
         self.assertEqual(lanes["lane:integration-owner"]["dependsOn"], ["lane:independent-validator"])
@@ -55,7 +55,16 @@ class BoundedLanePlannerTests(unittest.TestCase):
         result = MODULE.evaluate(record)
 
         self.assertEqual([len(wave["laneIds"]) for wave in result["waves"]], [2, 2])
-        self.assertTrue(all(lane["worktreePlacement"] == "isolated_child" for lane in result["lanes"] if lane["kind"] == "writer"))
+        self.assertTrue(all(lane["worktreePlacement"] == "task_root" for lane in result["lanes"] if lane["kind"] == "writer"))
+
+    def test_policy_can_still_require_isolated_writer_surfaces(self) -> None:
+        record = fixture()
+        record["worktreePolicy"]["allowDisjointWriters"] = False
+
+        result = MODULE.evaluate(record)
+
+        writers = [lane for lane in result["lanes"] if lane["kind"] == "writer"]
+        self.assertTrue(all(lane["worktreePlacement"] == "isolated_child" for lane in writers))
 
     def test_semantic_conflict_serializes_otherwise_independent_writers(self) -> None:
         record = fixture()

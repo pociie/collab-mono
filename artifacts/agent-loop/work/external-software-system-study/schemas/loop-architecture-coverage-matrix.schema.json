@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://agent-loop/work/external-software-system-study/loop-architecture-coverage-matrix/v1",
+  "title": "Loop Architecture coverage matrix",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schemaVersion", "loopArchitectureRevision", "rows", "authorityEffect"],
+  "properties": {
+    "kind": { "const": "loop-architecture-coverage-matrix/v1" },
+    "schemaVersion": { "const": 1 },
+    "loopArchitectureRevision": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "rows": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/row" } },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 1 },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "componentRef",
+        "disposition",
+        "reason",
+        "ownerAssignmentId",
+        "role",
+        "trigger",
+        "inputRef",
+        "outputRef",
+        "validationRef",
+        "fallback",
+        "settlementRef"
+      ],
+      "properties": {
+        "componentRef": {
+          "type": "string",
+          "pattern": "^artifacts/loop-architecture/components/[a-z0-9-]+/component\\.json$"
+        },
+        "disposition": { "enum": ["active", "coverage_or_control_only", "not_applicable"] },
+        "reason": { "type": "string", "minLength": 1 },
+        "ownerAssignmentId": { "$ref": "#/$defs/ref" },
+        "role": { "type": "string", "minLength": 1 },
+        "trigger": { "type": "string", "minLength": 1 },
+        "inputRef": { "$ref": "#/$defs/ref" },
+        "outputRef": { "$ref": "#/$defs/ref" },
+        "validationRef": { "$ref": "#/$defs/ref" },
+        "fallback": { "type": "string", "minLength": 1 },
+        "settlementRef": { "$ref": "#/$defs/ref" }
+      }
+    }
+  }
+}

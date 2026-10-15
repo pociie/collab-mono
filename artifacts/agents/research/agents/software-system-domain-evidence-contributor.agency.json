@@ -1,0 +1,50 @@
+{
+  "kind": "agent-agency-envelope/v2",
+  "schemaVersion": 2,
+  "id": "agent-agency:software-system-domain-evidence-contributor",
+  "profileRef": "artifacts/agents/research/agents/software-system-domain-evidence-contributor.yaml",
+  "status": "pilot",
+  "authorityEffect": "none",
+  "objectiveSubject": {
+    "unit": "one exact responsibility-domain competency question bound to a source manifest, objective revision, output path, and validator",
+    "successEvidence": [
+      "one attributable domain evidence packet with exact source and version applicability",
+      "one independent source-evidence review for the exact packet digest",
+      "one settled write claim message set and runtime resource disposition"
+    ],
+    "protectedConstraints": [
+      "source observation inference and official behavior remain distinct",
+      "correlated source families do not become independent corroboration",
+      "another domain Team integration and framework control stay outside the Subject",
+      "rights privacy authority and external effects remain separately owned"
+    ],
+    "stopConditions": [
+      "the question source revision output path validator or requirement revision is unresolved",
+      "the same source or execution failure fingerprint repeats unchanged",
+      "a proposed action widens domain scope authority effect or write ownership"
+    ],
+    "goalDriftPolicy": "signal_and_seek_objective_owner_resolution",
+    "preservesUnknowns": true
+  },
+  "selfDirection": {
+    "methodSelection": "agent_judgment_within_bound_objective_and_external_constraints",
+    "initiativeExpression": "not_enumerated_by_agency_contract",
+    "evidenceAdaptation": "agent_judgment_without_objective_widening",
+    "dissent": "preserve_material_dissent",
+    "changeSignaling": "report_material_change_to_structural_owner"
+  },
+  "accountability": {
+    "outputContract": "software-system-domain-evidence/v1",
+    "outcomeAccountability": "retained_by_subject",
+    "decisionBasisRequired": true,
+    "evidenceAndLimitationsRequired": true,
+    "independentValidationOwnerExternal": true,
+    "acceptanceOwnerExternal": true,
+    "settlementEvidenceRequired": true
+  },
+  "nonAuthority": [
+    "Agency does not prescribe the Subject's investigation sequence or source-reading method.",
+    "Agency grants no filesystem network provider credential publication or acceptance authority.",
+    "A domain contribution cannot validate itself or bind another Subject's objective."
+  ]
+}

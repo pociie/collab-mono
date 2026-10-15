@@ -75,7 +75,7 @@
     "acceptedBaseRef": "git:example-reporting-base",
     "allowCurrentWriter": true,
     "isolatedChildSlots": 2,
-    "sourceWritersRequireIsolationWhenConcurrent": true
+    "allowDisjointWriters": true
   },
   "completionCapability": {
     "state": "verified",

@@ -1,0 +1,109 @@
+{
+  "kind": "artifact-plugin-use-rubric/v1",
+  "pluginId": "tooling/source-collaboration",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "scoringPolicy": "non_compensatory_axes",
+  "progressiveDisclosure": [
+    "plugin_frontmatter",
+    "plugin_descriptor",
+    "selected_capability",
+    "provider_profile_section",
+    "runtime_context"
+  ],
+  "mandatoryCriteria": [
+    {
+      "id": "domain_fit",
+      "question": "Does the request concern local or hosted source collaboration?",
+      "failureDisposition": "not_applicable"
+    },
+    {
+      "id": "least_capability",
+      "question": "Is a read-only or narrower Git/GitHub capability sufficient?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "surface_freshness",
+      "question": "Were current repository and provider surfaces reread where drift matters?",
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "target_identity",
+      "question": "Are repository, worktree, branch, HEAD, base, remote, hosted repository, and PR target explicit?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "state_axis_separation",
+      "question": "Are working tree, index, commit, remote, PR, review, check, and acceptance states kept separate?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "scope_collision",
+      "question": "Are read/write paths, semantic domains, mutable resources, and generated-output groups explicit and conflict-free under a current atomic claim?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "tool_effect_concurrency",
+      "question": "Is the Tool effect classified, with Git index/ref, integration, workspace-global, and other shared-resource effects serialized?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "dirty_state_attribution",
+      "question": "Are intersecting dirty paths owned by the admitted scope and all unrelated dirty paths attributable without being absorbed?",
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "authority_effect",
+      "question": "Are discovery, command admission, mutation, review, merge, and acceptance separate decisions?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "recovery_reversibility",
+      "question": "Are dirty changes preserved and rollback or recovery bounded before mutation?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "evidence_privacy",
+      "question": "Are credentials, tokens, provider handles, private content, and machine paths excluded from durable Plugin source?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "codex_consumer_compatibility",
+      "question": "Does the package preserve exact Codex identity and version, repository-bound context, honest manifest exposure, consumer-owned configuration, and no dependency on experimental Plugin-management APIs?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "settlement_postcondition",
+      "question": "Were local and hosted postconditions reread before declaring contribution or integration settled?",
+      "failureDisposition": "require_context"
+    }
+  ],
+  "outcomes": [
+    "use_skill",
+    "use_tool",
+    "require_context",
+    "not_applicable",
+    "reject",
+    "improve_plugin"
+  ],
+  "improvementTriggers": [
+    "provider_surface_drift",
+    "identity_misbinding",
+    "dirty_tree_loss_risk",
+    "scope_collision_false_negative",
+    "shared_effect_concurrency",
+    "base_or_remote_inference",
+    "codex_consumer_surface_drift",
+    "settlement_false_positive"
+  ],
+  "prohibitedInferences": [
+    "orca_lineage_defines_git_base",
+    "remote_name_defines_push_target",
+    "same_worktree_means_same_writer_scope",
+    "disjoint_paths_make_git_index_mutation_parallel_safe",
+    "codex_sdk_or_app_server_means_plugin_management_api_is_stable",
+    "commit_exists_means_integrated",
+    "green_check_means_accepted",
+    "weighted_total_compensates_mandatory_failure"
+  ]
+}

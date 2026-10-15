@@ -1,0 +1,38 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:research-evidence:review-cafe-study-artifact-improvement",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml",
+  "statement": "Review sanitized cafe-study work evolution and outcome evidence through the matching component-class RSI profiles and emit bounded improvement dispositions with independent validation, unchanged-fingerprint stopping, and no automatic effect.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:work-evolution",
+    "artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:research-outcome"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:rsi-disposition",
+    "artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:validation-report"
+  ],
+  "acceptanceCriteria": [
+    "every improvement signal cites prior chronology or exact outcome evidence",
+    "every signal maps to one registered component-class RSI profile and an allowed operation",
+    "mandatory qualifying comparative and observational evidence remains noncompensatory",
+    "candidate author deterministic checker independent validator artifact owner and effect owner remain distinct",
+    "unavailable evaluator agreement elapsed duration and field outcomes remain explicit",
+    "the cycle records no automatic source mutation promotion acceptance or authority effect"
+  ],
+  "failureDispositions": [
+    "hold_on_missing_or_conflicting_native_owner",
+    "retain_unknown_for_unavailable_outcome_evidence",
+    "reject_self_validation_or_prohibited_optimization",
+    "stop_unchanged_rejected_fingerprint",
+    "route_validated_candidate_to_separate_artifact_owner"
+  ],
+  "invalidationTriggers": [
+    "work_evolution_or_outcome_change",
+    "target_artifact_or_profile_catalog_revision_change",
+    "candidate_or_validation_change",
+    "artifact_owner_or_effect_authority_change"
+  ]
+}

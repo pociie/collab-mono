@@ -95,7 +95,9 @@ ignore rules are not evidence of origin or ownership.
 The report-only decision vocabulary is:
 
 - `allow_current_writer`;
+- `allow_disjoint_writer`;
 - `allow_read_only`;
+- `require_shared_resource_serialization`;
 - `require_isolated_child`;
 - `require_serialized_predecessor`;
 - `require_safe_checkpoint`;
@@ -109,11 +111,12 @@ The report-only decision vocabulary is:
 - `deny_retirement`;
 - `preserve_and_abandon`.
 
-`allow_current_writer` requires one writer, exact ownership of every dirty
-path, a fresh checkpoint, an accepted slice, settled external effects, and no
-path or semantic conflict. A long-running, cross-module, resumable, or
-commit-producing assignment requires a dedicated child unless the observed
-worktree is already that assignment's verified child.
+`allow_current_writer` admits the first scoped writer. `allow_disjoint_writer`
+admits an additional writer only when dirty ownership is complete and its
+write/read paths, semantic domains, mutable resources, generated-output groups,
+and tool effects have no conflict edge. Long-running, cross-module, resumable,
+or commit-producing work requires bounded checkpoints and serialized Git
+state; those properties alone do not require a child.
 
 `require_isolated_child` is a routing decision, not a failure. It preserves the
 current checkout and records the selected Git base separately from parent
@@ -121,23 +124,26 @@ worktree lineage.
 
 ## Multiple Session Contract
 
-The same worktree may have multiple observing sessions but at most one active
-writer assignment.
+The same worktree may have multiple observing sessions and multiple active
+writer assignments with disjoint atomic claims.
 
 When a distinct session proposes writes:
 
 1. identify the current writer and exact claims;
-2. request a safe checkpoint;
-3. use a sealed handoff when the writer is available;
-4. otherwise record an observer interruption snapshot;
-5. release or transfer claims through canonical decisions;
-6. revalidate the worktree snapshot;
-7. activate the new writer or route it to a child.
+2. compare write/write, read/write, semantic-domain, mutable-resource,
+   generated-output, and tool-effect edges;
+3. acquire a disjoint atomic claim, or request a safe checkpoint for an
+   overlapping claim;
+4. use a sealed handoff when an overlapping writer is available;
+5. otherwise record an observer interruption snapshot;
+6. release or transfer claims through canonical decisions;
+7. revalidate the worktree snapshot and activate, serialize, or isolate the
+   new writer.
 
 Unknown owner, untracked writer, stale claim, or expired heartbeat does not
-authorize claim stealing. A second disjoint writer in the same worktree is not
-the default escape hatch; route it to a child so current and future problems
-remain attributable.
+authorize claim stealing. A disjoint writer is attributable only through its
+own preflight, claim generation, checkpoint, and settlement evidence; an
+unclaimed direct write remains prohibited.
 
 ## Interruption Contract
 

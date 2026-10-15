@@ -16,7 +16,7 @@
     "gates"
   ],
   "properties": {
-    "schemaVersion": { "enum": [2, 3, 4] },
+    "schemaVersion": { "enum": [2, 3, 4, 5] },
     "topology": { "$ref": "#/$defs/topology" },
     "operation": {
       "enum": ["dispatch", "resume", "review", "integrate", "retire"]
@@ -77,14 +77,29 @@
   },
   "allOf": [
     {
-      "if": { "properties": { "schemaVersion": { "enum": [3, 4] } } },
+      "if": { "properties": { "schemaVersion": { "enum": [3, 4, 5] } } },
       "then": { "required": ["topology"] }
     },
     {
-      "if": { "properties": { "schemaVersion": { "const": 4 } } },
+      "if": { "properties": { "schemaVersion": { "enum": [4, 5] } } },
       "then": {
         "properties": {
           "proposedAssignment": { "required": ["generatedOutputs"] }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "schemaVersion": { "const": 5 } } },
+      "then": {
+        "properties": {
+          "proposedAssignment": {
+            "required": [
+              "readPaths",
+              "mutableResources",
+              "generatedOutputGroups",
+              "toolEffectClass"
+            ]
+          }
         }
       }
     },
@@ -282,6 +297,17 @@
         }
       }
     },
+    "toolEffectClass": {
+      "enum": [
+        "read_only",
+        "path_scoped_write",
+        "generated_scoped_write",
+        "git_index_write",
+        "git_ref_write",
+        "workspace_global_write",
+        "external_effect"
+      ]
+    },
     "activeAssignment": {
       "type": "object",
       "additionalProperties": false,
@@ -300,6 +326,11 @@
         "repositoryId": { "type": "string", "minLength": 1 },
         "integrationTargetRef": { "type": "string", "minLength": 1 },
         "worktreeId": { "type": "string", "minLength": 1 },
+        "readPaths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/path" }
+        },
         "writePaths": {
           "type": "array",
           "uniqueItems": true,
@@ -309,7 +340,18 @@
           "type": "array",
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/conflictDomain" }
-        }
+        },
+        "mutableResources": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "generatedOutputGroups": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "toolEffectClass": { "$ref": "#/$defs/toolEffectClass" }
       },
       "allOf": [
         {
@@ -354,6 +396,11 @@
         "id": { "type": "string", "minLength": 1 },
         "access": { "enum": ["read_only", "writer"] },
         "worktreeId": { "type": "string", "minLength": 1 },
+        "readPaths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/path" }
+        },
         "writePaths": {
           "type": "array",
           "uniqueItems": true,
@@ -386,6 +433,17 @@
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/generatedOutput" }
         },
+        "mutableResources": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "generatedOutputGroups": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "toolEffectClass": { "$ref": "#/$defs/toolEffectClass" },
         "contributionState": {
           "enum": [
             "none",

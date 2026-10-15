@@ -1,7 +1,16 @@
 # AGENTS.md
 
-This repository is in an active project-structure reorganization. Keep this file
-short: it is a routing and safety protocol, not a generated codebase tour.
+## Repository Scope
+
+- These instructions apply only to the `collab-mono` repository and extend any
+  personal Codex defaults with repository-owned structure, routing, safety, and
+  validation rules.
+- Every relative path in this file is owned by and resolved from this
+  repository. Personal preferences and cross-repository defaults belong outside
+  the repository and must not be added here.
+- This repository is in an active project-structure reorganization. Keep this
+  file short: it is a routing and safety protocol, not a generated codebase
+  tour.
 
 ## Start Here
 
@@ -16,7 +25,7 @@ short: it is a routing and safety protocol, not a generated codebase tour.
 - Read `docs/architecture/module-operating-model.md` before domain, service, or
   adapter changes.
 - Read `docs/operations/agent-workflow.md` before starting multi-file work.
-- For every prompt, resolve the six-mode structural decision through
+- For every prompt concerning this repository, resolve the six-mode structural decision through
   `artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md` and the
   AI execution routing policy before choosing an agent architecture; preserve
   missing/conflicting facts and reassess on material change. Routing has no
@@ -27,6 +36,14 @@ short: it is a routing and safety protocol, not a generated codebase tour.
   and `artifacts/agent-loop/execution-preparation/prompt-assistance/`; keep
   prompt bodies, private reasoning, transcripts, secrets, and runtime handles
   outside tracked artifacts.
+- Before materially inspecting, composing, or changing a Loop Architecture
+  Component or reusable `artifacts/**` unit, bind one objective-owning Agent
+  subject to an exact native owner, requested outcome, success evidence,
+  non-goals, bounded discovery surface, validation, material-change signals,
+  and stop conditions through the reusable-artifact operation contract. The
+  Agent may choose methods and adapt to evidence inside that boundary; it must
+  not silently add adjacent units, consumers, effects, or architecture. Report
+  optional adjacent improvements as unexecuted follow-up.
 - After six-mode routing, route explicit `.loopop` graph or report-only phase-candidate
   inspection through `knowledge:tool:loop-operation-modeling-cli` and
   `artifacts/agents/agent-operation/skill/loop-operation-modeling-cli/`; its
@@ -44,12 +61,16 @@ short: it is a routing and safety protocol, not a generated codebase tour.
   loop-architecture knowledge contract, and make the issue an executable
   handoff.
 - Before parallel source-writing work, run settlement and shared-worktree
-  preflight, then acquire the repository-shared atomic writer claim. Use
-  assignment/HEAD-specific runtime filenames and isolated child worktrees when
-  the integration checkout is dirty.
-- Child workers do not edit fan-in-only indexes or copy mutable trees between
-  worktrees. Hand off a bounded commit; the integration owner updates indexes
-  and resolves accepted changes with Git's three-way machinery.
+  preflight, then acquire one repository-shared atomic scoped claim per writer.
+  Conflict-free writers may share a verified worktree; serialize Git index/ref,
+  integration, workspace-global, and other declared shared-resource effects.
+  Use assignment/HEAD-specific runtime filenames and a child worktree only for
+  an actual collision, different base, broad/destructive tooling, recovery, or
+  availability isolation.
+- Non-integration writers do not edit fan-in-only indexes or copy mutable trees
+  between worktrees. Hand off a bounded commit when crossing worktrees; the
+  integration owner updates indexes and resolves accepted changes with Git's
+  three-way machinery.
 - Before reusing, recovering, integrating, abandoning, or retiring a worktree, run the
   worktree settlement check; unresolved ownership permits read-only review only.
 - Before discovering, collecting, comparing, archiving, selecting, or resuming

@@ -30,6 +30,42 @@
       "requiredReuseEvidence": ["convergence", "retry_stop", "checkpoint_recovery", "settlement"]
     },
     {
+      "id": "loop_architecture_component",
+      "stableUnit": "one cohesive high-level control responsibility with typed ports, compliance, policy Patterns, deterministic mechanisms, research, evaluation, and failure disposition",
+      "ownerRef": "artifacts/loop-architecture/components/README.md",
+      "mustNotOwn": [
+        "native Artifact meaning behind a port",
+        "task-domain truth",
+        "runtime assignment or effect",
+        "acceptance or settlement"
+      ],
+      "requiredReuseEvidence": [
+        "responsibility_cohesion",
+        "port_and_artifact_boundary",
+        "deterministic_algorithm_evidence",
+        "failure_disposition",
+        "composition_compatibility"
+      ]
+    },
+    {
+      "id": "loop_architecture_composition",
+      "stableUnit": "one high-level controller that orders compatible Components, connects typed ports, injects reusable Artifacts, and declares mode-bound activation and reassessment",
+      "ownerRef": "artifacts/loop-architecture/compositions/README.md",
+      "mustNotOwn": [
+        "Component decision semantics",
+        "native Artifact meaning",
+        "provider runtime operation",
+        "authority, acceptance, or settlement"
+      ],
+      "requiredReuseEvidence": [
+        "component_revision_binding",
+        "typed_edge_compatibility",
+        "mode_activation_boundary",
+        "runtime_adapter_handoff",
+        "reassessment_and_stop_path"
+      ]
+    },
+    {
       "id": "agent_profile",
       "stableUnit": "bounded purpose, responsibility, output, evidence, skill, stop, and reporting contract",
       "ownerRef": "artifacts/agents/spec/agent-composition-governance.md",
@@ -85,8 +121,8 @@
     },
     {
       "id": "plugin",
-      "stableUnit": "versioned composition and distribution binding over exact native Skill, Tool, MCP, and App refs with host compatibility, execution profiles, supply-chain evidence, lifecycle, and observability",
-      "ownerRef": "artifacts/plugins/spec/README.md",
+      "stableUnit": "independently versioned capability package over exact native Skill and Tool refs with discovery metadata, host compatibility, package-local qualification, lifecycle, and observability",
+      "ownerRef": "artifacts/plugins/README.md",
       "mustNotOwn": [
         "referenced capability semantics",
         "live installation or assignment",
@@ -98,7 +134,7 @@
         "host_projection_honesty",
         "execution_environment_compatibility",
         "supply_chain_verification",
-        "consumer_and_observability_compatibility"
+        "discovery_and_observability_compatibility"
       ]
     },
     {

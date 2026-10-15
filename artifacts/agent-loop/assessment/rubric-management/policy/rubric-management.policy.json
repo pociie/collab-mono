@@ -1,0 +1,131 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:assessment:cross-domain-rubric-management",
+  "ownerLoopRef": "artifacts/agent-loop/assessment/rubric-management/loop.yaml",
+  "revision": "v1",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "recordKinds": [
+    "rubric-definition/v1",
+    "rubric-profile/v1",
+    "rubric-operation/v1",
+    "rubric-lineage/v1"
+  ],
+  "criterionOrder": ["mandatory", "qualifying", "comparative", "observational"],
+  "protectedCriterionKinds": ["mandatory", "qualifying"],
+  "profileLayerOrder": ["universal", "project", "domain", "component", "team", "user", "task"],
+  "measurementLevels": ["nominal", "ordinal", "interval", "ratio"],
+  "missingStates": ["not_applicable", "unavailable", "conflicting"],
+  "allowedAggregationTypes": [
+    "none",
+    "lexicographic",
+    "weighted_sum_after_eligibility",
+    "pareto_frontier",
+    "robust_ordinal"
+  ],
+  "operationStageOrder": [
+    "bind_purpose",
+    "resolve_profile",
+    "freeze_evidence",
+    "calibrate_evaluators",
+    "assess",
+    "integrate",
+    "validate",
+    "observe",
+    "classify_lifecycle"
+  ],
+  "roleClasses": [
+    "definition_steward",
+    "profile_steward",
+    "evidence_curator",
+    "classifier",
+    "assessor",
+    "integrator",
+    "independent_validator",
+    "observation_steward",
+    "acceptance_owner",
+    "effect_owner"
+  ],
+  "requiredOperationMetricIds": [
+    "rubric.evidence.coverage",
+    "rubric.evidence.rejection_rate",
+    "rubric.criteria.unavailable_rate",
+    "rubric.assessor.agreement",
+    "rubric.decision.abstention",
+    "rubric.outcome.join_coverage",
+    "rubric.outcome.false_allow",
+    "rubric.outcome.false_block",
+    "rubric.user.correction",
+    "rubric.profile.drift",
+    "rubric.operation.duration_ms",
+    "rubric.cost.evaluation_units"
+  ],
+  "lifecycleStates": [
+    "draft",
+    "profile_resolved",
+    "evidence_ready",
+    "evaluated",
+    "observed",
+    "calibration_due",
+    "invalidated",
+    "deprecated",
+    "retired"
+  ],
+  "lifecycleTransitions": {
+    "draft": ["profile_resolved", "invalidated"],
+    "profile_resolved": ["evidence_ready", "invalidated"],
+    "evidence_ready": ["evaluated", "invalidated"],
+    "evaluated": ["observed", "calibration_due", "invalidated"],
+    "observed": ["calibration_due", "invalidated"],
+    "calibration_due": ["draft", "deprecated", "invalidated"],
+    "invalidated": ["draft", "deprecated"],
+    "deprecated": ["retired", "draft"],
+    "retired": []
+  },
+  "invariants": [
+    "protected criteria have no weights",
+    "comparative aggregation runs only after protected eligibility",
+    "observational metrics do not contribute to subject score",
+    "ordinal arithmetic requires an explicit context-bound transformation",
+    "unknown conflict and not-applicable remain distinct from zero",
+    "profile layers may raise but not weaken a protected floor",
+    "every assessment binds exact definition profile evidence evaluator tool and result revisions",
+    "independence is a declared role-pair and principal-separation property rather than a role label",
+    "rubric output has no authority acceptance promotion or effect",
+    "rubric change creates lineage and invalidates stale operations instead of rewriting history"
+  ],
+  "rules": [
+    {
+      "id": "definition-profile-operation-lineage-separation",
+      "requirement": "Give definition profile operation and lineage separate revision-bound identities and digests while retaining domain meaning with the consuming Loop.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "protected-before-comparative",
+      "requirement": "Resolve mandatory and qualifying criteria before any comparative mechanism and prohibit protected or observational score contribution.",
+      "failureDisposition": "close_gate"
+    },
+    {
+      "id": "scale-aware-arithmetic",
+      "requirement": "Record measurement level and require an explicit context-bound transformation before arithmetic over ordinal anchors.",
+      "failureDisposition": "withhold_aggregation"
+    },
+    {
+      "id": "exact-operation-freeze",
+      "requirement": "Bind exact policy definition profile subject evidence evaluator tool result and observation revisions before a new assessment or declare a retrospective reconstruction.",
+      "failureDisposition": "invalidate_or_report_retrospective"
+    },
+    {
+      "id": "operation-observation-claim-ceiling",
+      "requirement": "Keep operation metrics out of subject scores and require complete independently labeled outcome joins for false-allow false-block or effectiveness claims.",
+      "failureDisposition": "retain_unavailable"
+    },
+    {
+      "id": "immutable-lifecycle-lineage",
+      "requirement": "Append lineage and invalidate stale operations on material change instead of rewriting prior results or self-promoting from a meta-score.",
+      "failureDisposition": "hold"
+    }
+  ],
+  "knowledgeRef": "artifacts/knowledge/architecture/cross-domain-rubric-management.md"
+}

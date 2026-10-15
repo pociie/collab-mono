@@ -68,10 +68,11 @@ npx turbo run build --filter=@collab/app-chat-gateway...
 
 ### External tool context
 
-Before a material Orca, Git, GitHub, CLI, MCP, API, or runtime effect, use
+Before a material Orca, Codex, Git, GitHub, Docker, CLI, MCP, API, or runtime effect, use
 [External tool context operation](../reference/operations/external-tool-context-operation.md)
-to select only the required capability knowledge. Produce a valid
-`external-tool-context/v1` using the
+to discover the domain Artifact Plugin and select only the required capability
+profile. Produce a valid
+`external-tool-context/v2` using the
 [Tool Adapter Contract](../../artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md),
 then add exact mutable locators and current provider/auth observations only in
 the local execution envelope immediately before the effect.
@@ -394,7 +395,8 @@ available terminals as the component count.
 Run the report-only bounded lane planner in
 `artifacts/agent-loop/work/issue-worktree-orchestration/` before creating
 Tasks. Freeze shared-contract decisions first; build writer conflict edges for
-overlapping paths, semantic domains, or mutable resources; then schedule waves
+write/write and read/write paths, semantic domains, mutable resources,
+generated-output groups, and serialized Tool effects; then schedule waves
 within the smallest worker, writer, review, integration, child-worktree,
 context, and total-lane capacity. Every component must appear exactly once in
 coverage. Every Task records explicit dependencies, including an independent
@@ -403,39 +405,44 @@ that depends on validator acceptance.
 
 Before parallel repository work, use the
 [shared-worktree coordination package](../../artifacts/agent-loop/work/shared-worktree-coordination/shared-worktree-coordination-governance-structure.md).
-The dedicated Task Root is the default ownership boundary: coordinator, researchers, one
-serialized writer, read-only validator, and integration owner use separate
-dispatches in that same worktree. Use a delegated child only for actual
-concurrent-writer isolation, a different accepted base, broad/destructive tool
-isolation, checkpoint recovery, availability isolation, or serialized semantic
-conflict—not for a role, model, review, research, ordinary commit, or ordinary
-cross-module task. Verify an exact non-empty `id:` or `path:` worktree selector
-and worker-start receipt;
+The dedicated Task Root is the default ownership boundary: coordinator,
+researchers, conflict-free scoped writers, read-only validators, and one
+integration owner may use separate dispatches in that same worktree. Each
+writer needs an atomic claim over exact read/write paths, semantic domains,
+mutable resources, generated-output groups, and Tool effect class. Serialize
+Git index/ref, integration, workspace-global, fan-in, and other declared shared
+effects. Use a delegated child only for an actual collision, a different
+accepted base, broad/destructive tool isolation, checkpoint recovery, or
+availability isolation—not for chat count, role, model, review, research,
+ordinary commit, or ordinary cross-module scope. Verify an exact non-empty
+`id:` or `path:` worktree selector and worker-start receipt;
 unknown ownership or mismatch stops mutation. Only settled children integrate
 bottom-up, and only the root may fan in or deliver an external PR under an
 explicit Git delivery contract.
 
-Use distinct topology terms: `dedicated_task_root_required` establishes settled
-single-writer ownership, `task_root_single_writer` places that writer in the
-root, and `delegated_child_required` places a writer in an isolated child for
+Use distinct topology terms: `dedicated_task_root_required` establishes a
+settled Task Root, `task_root_scoped_writers` places conflict-free writers in
+that root, `task_root_single_writer` is the compatibility form for a serialized
+claim, and `delegated_child_required` places a writer in an isolated child for
 one of the exception conditions above. A source change does not make every
-delegated child mandatory; every mode still requires exact placement and HEAD
-verification before agent start.
+delegated child mandatory; every mode still requires exact placement, claim,
+and HEAD verification before agent start.
 
 Before continuing in the current checkout, resuming an interrupted chat, or
 retiring a child, apply the
 [worktree settlement hook](../../artifacts/gates/hooks/worktree-settlement/hook.json).
-The current checkout remains eligible only when one writer owns every dirty
-path in the accepted slice and the worktree checkpoint is fresh. Route a known
-disjoint writer to a child; quarantine writes and resolve ownership when the
-writer or dirty state is untracked. Orca lineage and the selected Git base are
-separate facts and both must be recorded.
+The current checkout remains eligible when the proposed claim is conflict-free,
+every intersecting dirty path belongs to its accepted slice, unrelated dirty
+paths are attributable, and the checkpoint is fresh. Admit a known disjoint
+writer in place when capacity permits; serialize shared effects and quarantine
+writes when an owner or dirty state is unknown. Orca lineage and the selected
+Git base are separate facts and both must be recorded.
 
 Use settlement operation `change_ref` before a command changes the checked-out
 source ref when the assignment ran a filesystem-producing tool. Version 3 of
 the settlement input records each generated effect and returns
 `require_safe_checkpoint` while any effect is still planned, present, or
-unknown. Version 4 of shared-worktree preflight requires the corresponding
+unknown. Version 5 of shared-worktree preflight requires the corresponding
 generated-output policy at dispatch, so later sessions can attribute output to
 its producer without reconstructing terminal history.
 
@@ -512,9 +519,10 @@ recipient is missing, stale, unknown, or escalated; preserve independent work.
 
 For issue-driven parallel work, use
 `artifacts/agent-loop/work/issue-worktree-orchestration/`. Concurrency is
-bounded by isolated writer ownership and by integration, validation, and human
-review capacity. Reusable agent profiles are resolved into revision-bound live
-assignments; profiles never prove a worker ran or grant runtime authority.
+bounded by conflict-free scoped claims, serialized shared effects, and
+integration, validation, and human-review capacity. Reusable agent profiles are
+resolved into revision-bound live assignments; profiles never prove a worker
+ran or grant runtime authority.
 
 Use canonical terms from
 `artifacts/knowledge/governance/ubiquitous-language-governance.md`. Keep

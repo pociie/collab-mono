@@ -1,0 +1,150 @@
+{
+  "kind": "agent-architecture-profile/v1",
+  "schemaVersion": 1,
+  "id": "agent-architecture:study-capability-evolution-pipeline",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:external-software-study-capability-evolution",
+  "purpose": "Resolve study-time Skill and tool capability gaps through reuse-first discovery, non-compensatory assessment, separately owned candidate construction, independent validation, and checkpoint-bound adoption without mutating the active run in place.",
+  "primaryPattern": "pipeline",
+  "nestedPatterns": ["expert_pool", "generator_validator"],
+  "roleBindings": [
+    {
+      "id": "capability-assessor",
+      "responsibilityClass": "specialist",
+      "profileRef": "artifacts/agents/agent-operation/agents/reusable-capability-assessor.yaml",
+      "activation": "after a material study capability gap has an exact changed fingerprint",
+      "parentRoleId": null,
+      "validatorRoleId": "capability-candidate-validator",
+      "outputContract": "reusable-capability-lifecycle-decision-report"
+    },
+    {
+      "id": "reuse-discovery-curator",
+      "responsibilityClass": "specialist",
+      "profileRef": "artifacts/agents/agent-operation/agents/reusable-artifact-discovery-curator.yaml",
+      "activation": "before external discovery or internal construction",
+      "parentRoleId": "capability-assessor",
+      "validatorRoleId": "capability-candidate-validator",
+      "outputContract": "reusable-artifact-selection-report/v1"
+    },
+    {
+      "id": "tool-binding-curator",
+      "responsibilityClass": "specialist",
+      "profileRef": "artifacts/agents/execution-preparation/agents/execution-preparation-curator.yaml",
+      "activation": "only when the residual gap requires a tool binding",
+      "parentRoleId": "capability-assessor",
+      "validatorRoleId": "tool-binding-validator",
+      "outputContract": "loop-owned-output-port-candidate"
+    },
+    {
+      "id": "capability-candidate-builder",
+      "responsibilityClass": "builder",
+      "profileRef": "artifacts/agents/requirement-realization/agents/artifact-builder.yaml",
+      "activation": "only after reuse composition improvement adoption and wrapping alternatives leave a repeatable residual gap",
+      "parentRoleId": "capability-assessor",
+      "validatorRoleId": "capability-candidate-validator",
+      "outputContract": "reusable-artifact-candidate/v1"
+    },
+    {
+      "id": "capability-candidate-validator",
+      "responsibilityClass": "validator",
+      "profileRef": "artifacts/agents/requirement-realization/agents/independent-validator.yaml",
+      "activation": "after one Skill or deterministic tool candidate and its criteria are frozen",
+      "parentRoleId": "capability-assessor",
+      "validatorRoleId": null,
+      "outputContract": "requirement-realization-validation-report/v1"
+    },
+    {
+      "id": "tool-binding-validator",
+      "responsibilityClass": "validator",
+      "profileRef": "artifacts/agents/execution-preparation/agents/execution-preparation-validator.yaml",
+      "activation": "after one least-capability tool binding candidate is frozen",
+      "parentRoleId": "capability-assessor",
+      "validatorRoleId": null,
+      "outputContract": "loop-owned-output-port-validation"
+    }
+  ],
+  "edges": [
+    {
+      "from": "capability-assessor",
+      "to": "reuse-discovery-curator",
+      "handoffContract": "study-capability-gap-discovery-request/v1"
+    },
+    {
+      "from": "reuse-discovery-curator",
+      "to": "capability-assessor",
+      "handoffContract": "study-reusable-coverage-handoff/v1"
+    },
+    {
+      "from": "capability-assessor",
+      "to": "tool-binding-curator",
+      "handoffContract": "study-tool-capability-resolution-handoff/v1"
+    },
+    {
+      "from": "capability-assessor",
+      "to": "capability-candidate-builder",
+      "handoffContract": "study-capability-candidate-build-handoff/v1"
+    },
+    {
+      "from": "capability-candidate-builder",
+      "to": "capability-candidate-validator",
+      "handoffContract": "frozen-study-capability-candidate-handoff/v1"
+    },
+    {
+      "from": "tool-binding-curator",
+      "to": "tool-binding-validator",
+      "handoffContract": "frozen-study-tool-binding-candidate-handoff/v1"
+    },
+    {
+      "from": "capability-candidate-validator",
+      "to": "capability-assessor",
+      "handoffContract": "study-capability-validation-result/v1"
+    },
+    {
+      "from": "tool-binding-validator",
+      "to": "capability-assessor",
+      "handoffContract": "study-tool-binding-validation-result/v1"
+    }
+  ],
+  "aggregation": {
+    "ownerRoleId": "capability-assessor",
+    "rule": "evaluate reuse_as_is compose_existing and improve_existing before external qualification local wrapping or internal construction; keep Skill and tool decisions separate",
+    "dissentPolicy": "preserve validator counterevidence missing owner facts and unavailable capability evidence",
+    "unresolvedPolicy": "hold only the dependent study node and retain an exact wake condition"
+  },
+  "independence": {
+    "authorRoleIds": [
+      "capability-assessor",
+      "reuse-discovery-curator",
+      "tool-binding-curator",
+      "capability-candidate-builder"
+    ],
+    "validatorRoleIds": ["capability-candidate-validator", "tool-binding-validator"],
+    "acceptanceOwnerExternal": true
+  },
+  "settlement": {
+    "perRoleDispositionRequired": true,
+    "requiredStates": ["not_selected", "completed", "rejected", "held", "settled"],
+    "incompletePolicy": "do not inject validate promote or retain a capability candidate as active"
+  },
+  "selection": {
+    "requiredSignals": [
+      "material_study_capability_gap",
+      "exact_changed_failure_or_requirement_fingerprint",
+      "reuse_first_evidence_available",
+      "candidate_author_and_validator_can_remain_independent"
+    ],
+    "disqualifiers": [
+      "speculative_improvement_without_observed_gap",
+      "unchanged_rejected_fingerprint",
+      "automatic_installation_invocation_or_promotion",
+      "active_instruction_or_tool_mutation_without_successor_checkpoint"
+    ]
+  },
+  "nonAuthority": [
+    "RSI diagnosis and validation do not mutate the active Agent instruction bundle or tool set",
+    "tool availability and qualification do not grant invocation or effect authority",
+    "a passing checker does not promote a Skill tool adapter or binding",
+    "adoption begins only at a successor checkpoint accepted by the native lifecycle owner"
+  ]
+}

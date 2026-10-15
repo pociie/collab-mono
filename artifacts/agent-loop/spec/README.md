@@ -35,9 +35,10 @@ The format keeps meaning with the artifact that owns it:
   failure dispositions;
 - `skill/*/SKILL.md` owns repeatable operating procedure without owning policy
   or authority;
-- optional `pluginRefs` bind qualified packaging and host projections from
-  `artifacts/plugins/**/artifact-plugin.json` without replacing native Skills,
-  Tool selection, Gate bindings, or local Checkers;
+- Plugin packages may reference native Loop Skills, but a Loop never references
+  the Plugin that packages it. Task-relative packaging is resolved through
+  `execution-preparation/plugin-capability-resolution` and remains outside the
+  native Loop contract;
 - `artifacts/agents/**` owns reusable role and Agent Architecture meaning;
 - `artifacts/gates/**` owns reusable Gate policy meaning;
 - `artifacts/workflows/**` connects Loop ports without copying their semantics.

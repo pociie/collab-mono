@@ -1,0 +1,197 @@
+schema: agent-loop/v2
+id: loop:work:cafe-study-visual-evidence
+revision: v2-managed-rubric-operation
+status: report_only
+authorityEffect: none
+domain: research-evidence
+purposeClass: work
+purpose: 'Produce a traceable image-only cafe study-environment comparison from the latest chronological task constraints while separating collection, classification, assessment, integration, validation, and resource settlement.'
+governanceRef: artifacts/agent-loop/work/cafe-study-visual-evidence/governance.md
+requirementRefs:
+  - artifacts/agent-loop/work/cafe-study-visual-evidence/requirements/produce-cafe-study-visual-evidence.requirement.json
+policyRefs:
+  - artifacts/agent-loop/work/cafe-study-visual-evidence/policy/cafe-study-visual-evidence.policy.json
+skillRefs:
+  - artifacts/agent-loop/work/cafe-study-visual-evidence/skill/evaluate-cafe-study-visual-evidence/SKILL.md
+agentArchitectureRef: artifacts/agents/research/architectures/cafe-study-visual-evidence.pipeline.json
+agentBindings:
+  - roleId: evidence-collector
+    profileRef: artifacts/agents/research/agents/cafe-study-evidence-collector.yaml
+    responsibility: freeze the allowed source snapshot without image or venue judgment
+    nonAuthority: [no_scoring, no_source_access_grant, no_acceptance]
+    outputPortRefs:
+      - artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:evidence-manifest
+  - roleId: image-classifier
+    profileRef: artifacts/agents/research/agents/cafe-study-image-classifier.yaml
+    responsibility: admit or reject frozen images using direct visual relevance only
+    nonAuthority: [no_venue_score, no_source_mutation, no_acceptance]
+    outputPortRefs:
+      - artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:image-admission-record
+  - roleId: environment-assessor
+    profileRef: artifacts/agents/research/agents/cafe-study-environment-assessor.yaml
+    responsibility: assess eligible venues from admitted images against fixed anchors
+    nonAuthority: [no_image_admission, no_weight_change, no_acceptance]
+    outputPortRefs:
+      - artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:venue-assessment-record
+  - roleId: evidence-integrator
+    profileRef: artifacts/agents/research/agents/cafe-study-evidence-integrator.yaml
+    responsibility: deterministically integrate gates scores ranks traceability and report input as sole writer
+    nonAuthority: [no_semantic_assessment, no_self_validation, no_publication]
+    outputPortRefs:
+      - artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:cafe-study-research-outcome
+      - artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:rubric-operation-record
+  - roleId: independent-validator
+    profileRef: artifacts/agents/requirement-realization/agents/independent-validator.yaml
+    responsibility: validate the frozen candidate against exact criteria without mutation
+    nonAuthority: [no_candidate_mutation, no_acceptance, no_activation]
+    outputPortRefs:
+      - artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:validation-report
+ports:
+  inputs:
+    - id: research-request
+      payloadKind: cafe-study-research-request/v1
+      requiredFields:
+        [objective, source_policy, districts, result_count, evidence_budget, time_budget]
+      privacy: runtime_private
+    - id: work-evolution
+      payloadKind: cafe-study-work-evolution/v1
+      requiredFields:
+        [
+          objective_identity,
+          events,
+          current_constraint_snapshot,
+          artifact_responsibility_projection,
+        ]
+      privacy: repository
+  outputs:
+    - id: evidence-manifest
+      payloadKind: cafe-study-evidence-manifest/v1
+      requiredFields:
+        [source_policy_revision, observed_at, places, images, stop_reason, resource_settlement]
+      privacy: repository
+    - id: image-admission-record
+      payloadKind: cafe-study-image-admission-record/v1
+      requiredFields: [manifest_ref, rubric_ref, image_dispositions, conflicts, unknowns]
+      privacy: repository
+    - id: venue-assessment-record
+      payloadKind: cafe-study-venue-assessment-record/v1
+      requiredFields: [admission_record_ref, rubric_ref, venue_assessments, limitations]
+      privacy: repository
+    - id: cafe-study-research-outcome
+      payloadKind: cafe-study-visual-evaluation/v1
+      requiredFields: [work_evolution_ref, rubric_ref, summary, results, report_ref, limitations]
+      privacy: repository
+    - id: validation-report
+      payloadKind: requirement-realization-validation-report/v1
+      requiredFields: [candidate_ref, criteria_ref, findings, authority_effect]
+      privacy: repository
+    - id: rubric-operation-record
+      payloadKind: rubric-operation/v1
+      requiredFields: [operation_id, policy_binding, definition_binding, profile_binding, freeze, evidence_snapshot, role_assignments, stage_receipts, assessment, observation, lifecycle]
+      privacy: metadata_only
+localWorkflow:
+  entryStageId: bind-current-work
+  terminalStageIds: [settle-and-report]
+  stages:
+    - id: bind-current-work
+      responsibility: resolve the latest non-superseded constraints from the chronological record
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: resolve-managed-rubric
+      responsibility: resolve and digest-bind the cafe-owned definition and context profile before a new assessment or declare retrospective reconstruction
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: collect-and-freeze
+      responsibility: collect allowed place and image evidence once and freeze an attributable manifest
+      outputPortRefs:
+        - artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:evidence-manifest
+      failurePolicy: bounded_recovery
+    - id: classify-images
+      responsibility: admit or reject each frozen image before venue assessment
+      outputPortRefs:
+        - artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:image-admission-record
+      failurePolicy: hold
+    - id: assess-venues
+      responsibility: apply fixed visual anchors to only eligible venues
+      outputPortRefs:
+        - artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:venue-assessment-record
+      failurePolicy: hold
+    - id: integrate-result
+      responsibility: apply noncompensatory gates then deterministic weights ranking and report mapping
+      outputPortRefs:
+        - artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:cafe-study-research-outcome
+      failurePolicy: stop
+    - id: validate-frozen-result
+      responsibility: validate structure provenance arithmetic negative cases and chronology traceability independently
+      outputPortRefs:
+        - artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:validation-report
+      failurePolicy: hold
+    - id: project-rubric-operation
+      responsibility: project exact bindings provenance criterion coverage operation observations limitations and lineage without acceptance effect
+      outputPortRefs:
+        - artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:rubric-operation-record
+      failurePolicy: hold
+    - id: settle-and-report
+      responsibility: terminally classify every role and acquired resource without inferring acceptance
+      outputPortRefs:
+        - artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:cafe-study-research-outcome
+        - artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:rubric-operation-record
+        - artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:validation-report
+      failurePolicy: hold
+  edges:
+    - { from: bind-current-work, to: resolve-managed-rubric }
+    - { from: resolve-managed-rubric, to: collect-and-freeze }
+    - { from: collect-and-freeze, to: classify-images }
+    - { from: classify-images, to: assess-venues }
+    - { from: assess-venues, to: integrate-result }
+    - { from: integrate-result, to: validate-frozen-result }
+    - { from: validate-frozen-result, to: project-rubric-operation }
+    - { from: project-rubric-operation, to: settle-and-report }
+  checkpointStageIds: [resolve-managed-rubric, collect-and-freeze, integrate-result, validate-frozen-result]
+  maxIterations: 2
+  recoveryPolicy: retry only after a changed source capability or evidence fingerprint; otherwise hold and settle resources
+gateBindings:
+  - id: source-evidence-before-classification
+    gateRef: artifacts/gates/research-evidence/cafe-study-evidence-admission/gate.json
+    stageId: classify-images
+    timing: before
+    subjectRef: artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:evidence-manifest
+  - id: result-evidence-after-validation
+    gateRef: artifacts/gates/research-evidence/cafe-study-evidence-admission/gate.json
+    stageId: validate-frozen-result
+    timing: after
+    subjectRef: artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:cafe-study-research-outcome
+checkerBindings:
+  - id: deterministic-cafe-study-evidence-check
+    checkerRef: artifacts/agent-loop/work/cafe-study-visual-evidence/scripts/check_cafe_study_visual_evidence.mjs
+    stageId: validate-frozen-result
+    timing: after
+    subjectRef: artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:cafe-study-research-outcome
+    evidenceKind: cafe-study-visual-evidence-check/v1
+    failurePolicy: hold
+  - id: deterministic-managed-rubric-check
+    checkerRef: artifacts/agent-loop/work/cafe-study-visual-evidence/scripts/check_managed_cafe_rubric.mjs
+    stageId: project-rubric-operation
+    timing: after
+    subjectRef: artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:rubric-operation-record
+    evidenceKind: rubric-management-check/v1
+    failurePolicy: hold
+completion:
+  requiredOutputPortRefs:
+    - artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:cafe-study-research-outcome
+    - artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:rubric-operation-record
+    - artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:validation-report
+  settlementPolicy: every role partition browser session temporary file and shared writer is terminally classified and released
+  unresolvedPolicy: emit_report_only_gap
+guardrails:
+  - no_runtime_state
+  - no_implicit_authority
+  - no_reviews_or_external_ratings
+  - no_nonvisual_claim_as_positive_score
+  - no_retrospective_profile_claimed_as_contemporaneous
+  - no_evidence_sufficiency_as_preference_score
+  - no_classifier_as_venue_assessor
+  - no_assessor_as_integrator_or_validator
+  - no_parallelism_without_independence_and_settlement
+  - no_unchanged_failure_fingerprint_retry
+  - no_raw_prompt_private_reasoning_secret_browser_handle_or_image_binary

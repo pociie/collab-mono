@@ -61,7 +61,7 @@ contract still needs only the evidence and cleanup named by that contract.
 
 - `knowledge:operation:event-driven-orchestration`
 - `knowledge:operation:evidence-cross-validation`
-- `knowledge:tool:orca-cli`
+- `tooling/workspace-agent-operations`
 - [Issue worktree orchestration](../../agent-loop/work/issue-worktree-orchestration/issue-worktree-orchestration-governance-structure.md)
 - [Session slice delivery](../../agent-loop/work/session-slice-delivery/session-slice-delivery-governance-structure.md)
 

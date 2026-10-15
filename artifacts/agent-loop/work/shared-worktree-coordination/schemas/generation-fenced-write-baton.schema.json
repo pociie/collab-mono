@@ -115,7 +115,6 @@
         "dirtyOwnershipState": { "enum": ["known", "unknown"] },
         "activeWriters": {
           "type": "array",
-          "maxItems": 2,
           "items": { "$ref": "#/$defs/activeWriter" }
         }
       }

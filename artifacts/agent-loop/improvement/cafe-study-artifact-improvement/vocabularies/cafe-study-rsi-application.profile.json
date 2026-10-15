@@ -1,0 +1,64 @@
+{
+  "kind": "cafe-study-rsi-application-profile/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "genericProfileCatalogRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-rsi-profile-policy.json",
+  "signalRouting": [
+    {
+      "signal": "source_or_preference_policy_churn",
+      "componentClass": "knowledge_reference",
+      "profileId": "artifact-rsi:knowledge-reference/v1"
+    },
+    {
+      "signal": "responsibility_collision",
+      "componentClass": "agent_profile",
+      "profileId": "artifact-rsi:agent-profile/v1"
+    },
+    {
+      "signal": "retry_resource_or_settlement_cost",
+      "componentClass": "loop",
+      "profileId": "artifact-rsi:loop/v1"
+    },
+    {
+      "signal": "noncompensatory_or_false_validation",
+      "componentClass": "contract_checker",
+      "profileId": "artifact-rsi:contract-checker/v1"
+    },
+    {
+      "signal": "aggregation_loss_or_correlated_judgment",
+      "componentClass": "agent_architecture",
+      "profileId": "artifact-rsi:agent-architecture/v1"
+    },
+    {
+      "signal": "handoff_or_topology_change_amplification",
+      "componentClass": "workflow",
+      "profileId": "artifact-rsi:workflow/v1"
+    },
+    {
+      "signal": "false_open_false_close_or_stale_evidence",
+      "componentClass": "gate",
+      "profileId": "artifact-rsi:gate/v1"
+    },
+    {
+      "signal": "procedure_failure_or_portability_drift",
+      "componentClass": "skill",
+      "profileId": "artifact-rsi:skill/v1"
+    }
+  ],
+  "currentWorkPriorities": [
+    "preserve chronology and supersession before extracting artifact responsibilities",
+    "separate collection image admission venue assessment integration and validation",
+    "reduce repeated browser traversal after an immutable evidence snapshot exists",
+    "keep evidence sufficiency agreement elapsed time and field outcome outside preference score",
+    "require a changed fingerprint before another candidate"
+  ],
+  "globalProhibitions": [
+    "scalar_score_across_component_classes",
+    "self_validation",
+    "automatic_source_mutation",
+    "automatic_promotion",
+    "agent_worker_stage_proposal_or_reference_count_as_quality",
+    "missing_outcome_as_success"
+  ]
+}

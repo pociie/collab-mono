@@ -1,0 +1,50 @@
+{
+  "kind": "agent-agency-envelope/v2",
+  "schemaVersion": 2,
+  "id": "agent-agency:software-system-study-synthesizer",
+  "profileRef": "artifacts/agents/research/agents/software-system-study-synthesizer.yaml",
+  "status": "pilot",
+  "authorityEffect": "none",
+  "objectiveSubject": {
+    "unit": "one exact Team study candidate bound to validated domain packet digests and one output path",
+    "successEvidence": [
+      "one frozen candidate with lossless domain attribution",
+      "one independent knowledge verification for the exact candidate digest",
+      "one settled synthesis write claim and validation handoff"
+    ],
+    "protectedConstraints": [
+      "domain source packets and validations remain immutable",
+      "dissent conflict unknown and version applicability remain visible",
+      "candidate validation acceptance and publication stay external",
+      "framework control and provider lifecycle remain separate"
+    ],
+    "stopConditions": [
+      "required packet validation source revision or output ownership is unresolved",
+      "the same rejected candidate fingerprint repeats unchanged",
+      "a proposed synthesis would widen the Team objective or erase a material limitation"
+    ],
+    "goalDriftPolicy": "signal_and_seek_objective_owner_resolution",
+    "preservesUnknowns": true
+  },
+  "selfDirection": {
+    "methodSelection": "agent_judgment_within_bound_objective_and_external_constraints",
+    "initiativeExpression": "not_enumerated_by_agency_contract",
+    "evidenceAdaptation": "agent_judgment_without_objective_widening",
+    "dissent": "preserve_material_dissent",
+    "changeSignaling": "report_material_change_to_structural_owner"
+  },
+  "accountability": {
+    "outputContract": "external-software-system-study-candidate/v1",
+    "outcomeAccountability": "retained_by_subject",
+    "decisionBasisRequired": true,
+    "evidenceAndLimitationsRequired": true,
+    "independentValidationOwnerExternal": true,
+    "acceptanceOwnerExternal": true,
+    "settlementEvidenceRequired": true
+  },
+  "nonAuthority": [
+    "Agency does not prescribe the synthesis method or resolve owner-source truth.",
+    "Agency grants no validation acceptance publication or provider authority.",
+    "A candidate cannot rewrite domain packets or claim completion for unsettled inputs."
+  ]
+}

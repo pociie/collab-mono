@@ -1,0 +1,155 @@
+schema: agent-loop/v2
+id: loop:assessment:cross-domain-rubric-management
+revision: v1-definition-profile-operation-lineage
+status: report_only
+authorityEffect: none
+domain: rubric-management
+purposeClass: assessment
+purpose: 'Manage revision-bound rubric definitions, context profiles, exact applications, observations, and lineage across domains without owning domain criteria or acceptance.'
+governanceRef: artifacts/agent-loop/assessment/rubric-management/governance.md
+requirementRefs:
+  - artifacts/agent-loop/assessment/rubric-management/requirements/manage-rubric-lifecycle.requirement.json
+policyRefs:
+  - artifacts/agent-loop/assessment/rubric-management/policy/rubric-management.policy.json
+skillRefs:
+  - artifacts/agent-loop/assessment/rubric-management/skill/manage-rubric-lifecycle/SKILL.md
+agentArchitectureRef: artifacts/agents/evidence-governance/architectures/rubric-management.pipeline.json
+agentBindings:
+  - roleId: rubric-steward
+    profileRef: artifacts/agents/evidence-governance/agents/rubric-steward.yaml
+    responsibility: maintain common structure and bind domain-owned definition and profile revisions without selecting domain truth
+    nonAuthority: [no_domain_criterion_ownership, no_scoring, no_acceptance]
+    outputPortRefs:
+      - artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-definition
+      - artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-profile
+      - artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-lineage
+  - roleId: rubric-evidence-curator
+    profileRef: artifacts/agents/evidence-governance/agents/rubric-evidence-curator.yaml
+    responsibility: freeze attributable evidence population sampling freshness rights and limitations without assessment
+    nonAuthority: [no_criterion_change, no_scoring, no_acceptance]
+    outputPortRefs:
+      - artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-evidence-snapshot
+  - roleId: rubric-assessor
+    profileRef: artifacts/agents/evidence-governance/agents/rubric-assessor.yaml
+    responsibility: apply the frozen profile and preserve criterion evidence counterevidence missing states and dissent
+    nonAuthority: [no_profile_mutation, no_evidence_recollection, no_acceptance]
+    outputPortRefs:
+      - artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-operation
+  - roleId: rubric-operation-auditor
+    profileRef: artifacts/agents/evidence-governance/agents/rubric-operation-auditor.yaml
+    responsibility: independently validate bindings reduction provenance and observation claims without repair
+    nonAuthority: [no_candidate_mutation, no_acceptance, no_activation]
+    outputPortRefs:
+      - artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-validation-report
+ports:
+  inputs:
+    - id: rubric-management-request
+      payloadKind: rubric-management-request/v1
+      requiredFields: [purpose, evaluand, domain_owner, consumer, decision_use, lifecycle_intent]
+      privacy: runtime_private
+    - id: rubric-evidence-snapshot
+      payloadKind: rubric-evidence-snapshot/v1
+      requiredFields: [subject_ref, population_ref, evidence_ref, evidence_digest, observed_at, provenance, limitations]
+      privacy: metadata_only
+  outputs:
+    - id: rubric-definition
+      payloadKind: rubric-definition/v1
+      requiredFields: [rubric_id, purpose, constructs, criteria, scales, evidence_policy, governance, lifecycle]
+      privacy: repository
+    - id: rubric-profile
+      payloadKind: rubric-profile/v1
+      requiredFields: [profile_id, definition_binding, context, selected_criteria, aggregation, evidence_binding, lifecycle]
+      privacy: repository
+    - id: rubric-operation
+      payloadKind: rubric-operation/v1
+      requiredFields: [operation_id, bindings, context, evidence_snapshot, role_assignments, assessment, observation, lifecycle]
+      privacy: metadata_only
+    - id: rubric-lineage
+      payloadKind: rubric-lineage/v1
+      requiredFields: [lineage_id, rubric_id, events, current_bindings, unresolved_consequences]
+      privacy: repository
+    - id: rubric-validation-report
+      payloadKind: requirement-realization-validation-report/v1
+      requiredFields: [candidate_ref, criteria_ref, findings, authority_effect]
+      privacy: metadata_only
+localWorkflow:
+  entryStageId: bind-purpose-and-owner
+  terminalStageIds: [classify-lifecycle]
+  stages:
+    - id: bind-purpose-and-owner
+      responsibility: bind evaluand decision use consumer domain owner exclusions and lifecycle intent
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: resolve-definition-and-profile
+      responsibility: separate stable definition semantics from context-specific profile selection and protected floors
+      outputPortRefs:
+        - artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-definition
+        - artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-profile
+      failurePolicy: bounded_recovery
+    - id: freeze-evidence-and-protocol
+      responsibility: freeze exact subjects population sampling evidence provenance tools evaluator protocol and observation window
+      outputPortRefs:
+        - artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-evidence-snapshot
+      failurePolicy: hold
+    - id: apply-and-integrate
+      responsibility: apply protected gates before any declared comparative mechanism and preserve uncertainty
+      outputPortRefs:
+        - artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-operation
+      failurePolicy: hold
+    - id: validate-and-observe
+      responsibility: independently validate exact bindings arithmetic provenance missingness and observation claim ceilings
+      outputPortRefs:
+        - artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-validation-report
+      failurePolicy: hold
+    - id: classify-lifecycle
+      responsibility: classify observed calibration-due invalidated deprecated or retired state and append immutable lineage without promotion effect
+      outputPortRefs:
+        - artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-operation
+        - artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-lineage
+        - artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-validation-report
+      failurePolicy: hold
+  edges:
+    - { from: bind-purpose-and-owner, to: resolve-definition-and-profile }
+    - { from: resolve-definition-and-profile, to: freeze-evidence-and-protocol }
+    - { from: freeze-evidence-and-protocol, to: apply-and-integrate }
+    - { from: apply-and-integrate, to: validate-and-observe }
+    - { from: validate-and-observe, to: classify-lifecycle }
+  checkpointStageIds: [resolve-definition-and-profile, freeze-evidence-and-protocol, validate-and-observe]
+  maxIterations: 2
+  recoveryPolicy: revise only after a changed definition profile evidence evaluator or validation fingerprint; otherwise preserve the prior operation and stop
+gateBindings:
+  - id: rubric-contract-before-operation
+    gateRef: artifacts/gates/requirement-realization/contract-completeness/gate.json
+    stageId: freeze-evidence-and-protocol
+    timing: before
+    subjectRef: artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-profile
+  - id: independent-review-after-operation
+    gateRef: artifacts/gates/requirement-realization/independent-review/gate.json
+    stageId: validate-and-observe
+    timing: after
+    subjectRef: artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-operation
+checkerBindings:
+  - id: deterministic-rubric-management-check
+    checkerRef: artifacts/agent-loop/assessment/rubric-management/scripts/check_rubric_management.mjs
+    stageId: validate-and-observe
+    timing: after
+    subjectRef: artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-operation
+    evidenceKind: rubric-management-check/v1
+    failurePolicy: hold
+completion:
+  requiredOutputPortRefs:
+    - artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-operation
+    - artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-lineage
+    - artifacts/agent-loop/assessment/rubric-management/loop.yaml#port:rubric-validation-report
+  settlementPolicy: every definition profile evidence assessment integration validation observation and effect handoff is terminally classified by exact revision
+  unresolvedPolicy: emit_report_only_gap
+guardrails:
+  - no_runtime_state_in_reusable_source
+  - no_domain_semantics_in_global_policy
+  - no_protected_gate_compensation
+  - no_unknown_as_zero_or_pass
+  - no_ordinal_arithmetic_without_explicit_transformation
+  - no_evaluator_profile_mutation
+  - no_self_validation_or_self_promotion
+  - no_authority_acceptance_or_effect_inference
+  - no_raw_prompt_transcript_private_reasoning_identity_secret_or_runtime_handle

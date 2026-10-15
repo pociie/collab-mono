@@ -1009,11 +1009,21 @@ artifacts/
   agent-swarms/spec/             reusable Agent Swarm shape and checks
 
   plugins/<domain>/<unit>/
-    artifact-plugin.json          provider-neutral native capability composition
+    plugin.md                     discovery front matter
+    artifact-plugin.json          provider-neutral capability composition
+    artifact-plugin.schema.json   package-local descriptor contract
+    plugin-use-rubric.json        package-local use and lifecycle judgment
+    plugin-operation-policy.md    package-local operation and output boundary
     .codex-plugin/plugin.json     optional honest Codex host projection
     skills/                       thin host routing Skills; native semantics remain at owner refs
+    scripts/                      package-local validation only
 
-  plugins/spec/                  Plugin shape, operation policy, rubric, and checks
+  agent-loop/management/artifact-plugin-lifecycle/
+    loop.yaml                     report-only portfolio and lifecycle operation
+    rubrics/                      boundary-timing judgment, not package use semantics
+
+  ../governance/artifacts/artifact-plugin-fitness.mjs
+                                  repository-wide Plugin invariant fan-in
 
   external/<domain>/<artifact>/
     external-artifact.json        owner, evidence, freshness and qualification

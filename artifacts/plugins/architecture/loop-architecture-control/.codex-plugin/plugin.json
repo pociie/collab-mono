@@ -1,0 +1,29 @@
+{
+  "name": "loop-architecture-control",
+  "version": "0.3.0",
+  "description": "Discover and route qualified Loop Architecture routing, reuse, work-pattern, and Tool-resolution capabilities while preserving native ownership.",
+  "author": {
+    "name": "collab-mono maintainers"
+  },
+  "repository": "https://github.com/pociie/collab-mono",
+  "keywords": ["loop-architecture", "artifact", "routing", "resolution", "rubric"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Loop Architecture Control",
+    "shortDescription": "Route Loop Architecture control capabilities.",
+    "longDescription": "Uses progressive discovery to route one repository-owned requirement, reuse, work-pattern, or Tool-resolution capability while assurance remains independently packaged.",
+    "developerName": "collab-mono maintainers",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Loop Architecture requirement routing",
+      "Reusable Artifact and work-pattern assessment",
+      "Required and conditional capability membership",
+      "Reference-only reusable-selection validation"
+    ],
+    "defaultPrompt": [
+      "Route this requirement to the narrowest Loop Architecture capability.",
+      "Assess reusable Artifact and Plugin coverage before constructing anything new.",
+      "Resolve the work-pattern or Tool capability needed before execution."
+    ]
+  }
+}

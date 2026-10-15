@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "reusable-artifact-operation-request-v2.schema.json",
+  "title": "Agency-aware Reusable Artifact Operation Request",
+  "description": "Binds one objective-owning Agent subject to a bounded Component or reusable-Artifact operation without prescribing the Agent's method or granting authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "acceptedAsEvidence",
+    "requestId",
+    "requestRevision",
+    "requestRelation",
+    "routeBinding",
+    "subject",
+    "objective",
+    "successEvidenceRefs",
+    "protectedConstraintRefs",
+    "nonGoalRefs",
+    "lifecycleIntent",
+    "capabilities",
+    "inventoryRef",
+    "inventoryDigest",
+    "allowedBaseClasses",
+    "allowedScopes",
+    "requiredFacts",
+    "exactArtifactIds",
+    "relationshipDepth",
+    "maxCandidates",
+    "contextBudget",
+    "scopeControl",
+    "changeControl",
+    "completion",
+    "lifecycleBudgetRef",
+    "dataClassification",
+    "effectIntent",
+    "externalSearchAllowed",
+    "constructionAllowed",
+    "residualGapProven",
+    "requestDigest"
+  ],
+  "properties": {
+    "kind": { "const": "reusable-artifact-operation-request/v2" },
+    "schemaVersion": { "const": 2 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "acceptedAsEvidence": { "const": false },
+    "requestId": { "$ref": "#/$defs/id" },
+    "requestRevision": { "$ref": "#/$defs/id" },
+    "requestRelation": {
+      "enum": [
+        "new_objective",
+        "continue_objective",
+        "explain_within_objective",
+        "inspect_within_objective",
+        "validate_current_outcome",
+        "correct_prior_outcome",
+        "refine_constraints",
+        "change_execution_surface",
+        "replace_objective",
+        "control_session"
+      ]
+    },
+    "routeBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decisionRef", "decisionDigest", "effectiveMode"],
+      "properties": {
+        "decisionRef": { "$ref": "#/$defs/ref" },
+        "decisionDigest": { "$ref": "#/$defs/prefixedDigest" },
+        "effectiveMode": {
+          "enum": [
+            "communication",
+            "investigation",
+            "single_task",
+            "loop",
+            "orchestration",
+            "session_control"
+          ]
+        }
+      }
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subjectRef",
+        "agencyRef",
+        "agencyDigest",
+        "responsibilityClass",
+        "outcomeContract",
+        "outputContract",
+        "decisionScopes",
+        "nonAuthority"
+      ],
+      "properties": {
+        "subjectRef": { "$ref": "#/$defs/ref" },
+        "agencyRef": { "$ref": "#/$defs/ref" },
+        "agencyDigest": { "$ref": "#/$defs/prefixedDigest" },
+        "responsibilityClass": {
+          "enum": [
+            "orchestrator",
+            "domain_lead",
+            "builder",
+            "validator",
+            "integration_owner",
+            "specialist",
+            "qualification_issuer",
+            "governance_steward"
+          ]
+        },
+        "outcomeContract": { "$ref": "#/$defs/string" },
+        "outputContract": { "$ref": "#/$defs/string" },
+        "decisionScopes": { "$ref": "#/$defs/nonEmptyStrings" },
+        "nonAuthority": { "$ref": "#/$defs/nonEmptyStrings" }
+      }
+    },
+    "objective": { "$ref": "#/$defs/string" },
+    "successEvidenceRefs": { "$ref": "#/$defs/nonEmptyStrings" },
+    "protectedConstraintRefs": { "$ref": "#/$defs/nonEmptyStrings" },
+    "nonGoalRefs": { "$ref": "#/$defs/nonEmptyStrings" },
+    "lifecycleIntent": {
+      "enum": [
+        "inspect",
+        "reuse_as_is",
+        "compose_existing",
+        "improve_existing",
+        "qualify_external",
+        "wrap_external",
+        "build_internal",
+        "retain_task_specific",
+        "retire_or_supersede_candidate"
+      ]
+    },
+    "capabilities": { "$ref": "#/$defs/nonEmptyStrings" },
+    "inventoryRef": { "$ref": "#/$defs/ref" },
+    "inventoryDigest": { "$ref": "#/$defs/digest" },
+    "allowedBaseClasses": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/baseClass" }
+    },
+    "allowedScopes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["framework", "team", "personal", "unresolved"] }
+    },
+    "requiredFacts": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["owner", "scope", "consumer", "validation"] }
+    },
+    "exactArtifactIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "relationshipDepth": { "type": "integer", "minimum": 0, "maximum": 2 },
+    "maxCandidates": { "type": "integer", "minimum": 1, "maximum": 50 },
+    "contextBudget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxSourceMembers", "maxConsumerRefs", "maxValidationRefs"],
+      "properties": {
+        "maxSourceMembers": { "type": "integer", "minimum": 1, "maximum": 50 },
+        "maxConsumerRefs": { "type": "integer", "minimum": 0, "maximum": 50 },
+        "maxValidationRefs": { "type": "integer", "minimum": 0, "maximum": 50 }
+      }
+    },
+    "scopeControl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "namedUnresolvedFacts",
+        "allowedRelationshipTypes",
+        "expansionRule",
+        "adjacentFindingDisposition",
+        "onBudgetExhaustion"
+      ],
+      "properties": {
+        "namedUnresolvedFacts": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/string" }
+        },
+        "allowedRelationshipTypes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "defines",
+              "consumes",
+              "depends_on",
+              "validates",
+              "generates",
+              "binds_capability",
+              "observed_in",
+              "migrates_from",
+              "supersedes"
+            ]
+          }
+        },
+        "expansionRule": {
+          "const": "named_unresolved_fact_must_materially_change_routing_delivery_or_acceptance"
+        },
+        "adjacentFindingDisposition": { "const": "report_only_follow_up" },
+        "onBudgetExhaustion": { "enum": ["hold", "narrow_and_continue"] }
+      }
+    },
+    "changeControl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["materialChangeTriggers", "onMaterialChange", "silentWideningAllowed"],
+      "properties": {
+        "materialChangeTriggers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "objective",
+              "native_owner",
+              "artifact_revision",
+              "public_contract",
+              "consumer",
+              "effect",
+              "route_or_topology",
+              "lifecycle",
+              "protected_constraint"
+            ]
+          }
+        },
+        "onMaterialChange": { "const": "signal_and_return_to_structural_owner" },
+        "silentWideningAllowed": { "const": false }
+      }
+    },
+    "completion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "terminalEvidenceRefs",
+        "validationRefs",
+        "stopWhenSatisfied",
+        "optionalImprovementDisposition",
+        "decisionBasisRequired",
+        "evidenceAndLimitationsRequired"
+      ],
+      "properties": {
+        "terminalEvidenceRefs": { "$ref": "#/$defs/nonEmptyStrings" },
+        "validationRefs": { "$ref": "#/$defs/nonEmptyStrings" },
+        "stopWhenSatisfied": { "const": true },
+        "optionalImprovementDisposition": { "const": "report_only_follow_up" },
+        "decisionBasisRequired": { "const": true },
+        "evidenceAndLimitationsRequired": { "const": true }
+      }
+    },
+    "lifecycleBudgetRef": { "$ref": "#/$defs/ref" },
+    "dataClassification": {
+      "enum": ["public", "internal", "confidential", "restricted", "unavailable"]
+    },
+    "effectIntent": {
+      "enum": ["none", "read", "local_write", "external_write", "destructive", "unavailable"]
+    },
+    "externalSearchAllowed": { "type": "boolean" },
+    "constructionAllowed": { "type": "boolean" },
+    "residualGapProven": { "type": "boolean" },
+    "requestDigest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "prefixedDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "ref": { "type": "string", "minLength": 1 },
+    "string": { "type": "string", "minLength": 1 },
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/string" }
+    },
+    "baseClass": {
+      "enum": [
+        "workflow",
+        "loop",
+        "loop_architecture_component",
+        "loop_architecture_composition",
+        "agent_profile",
+        "agent_architecture",
+        "agent_swarm",
+        "skill",
+        "plugin",
+        "hook",
+        "gate",
+        "contract_checker",
+        "knowledge_reference",
+        "dynamic_blueprint"
+      ]
+    }
+  }
+}

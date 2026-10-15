@@ -5,7 +5,7 @@
   "authorityEffect": "none",
   "registryBinding": {
     "registryRef": "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
-    "registryDigest": "sha256:1d279619bf60e79a123c1a8643c146ded0b5d018db71b056954aa6cb44d11e43"
+    "registryDigest": "sha256:57cf2d9da67055bd6f04b0a09b98e33b1dcfabfa975cdf02d6423b6032d7bc49"
   },
   "catalogBinding": {
     "catalogRef": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/vocabularies/architecture-domain-policy.json",
@@ -307,6 +307,6 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "sorted-json-without-integrity-digest/v1",
-    "digest": "sha256:228147945dc746d26b67659d727afbd6fad4e885a6114f781b79728c1f01134d"
+    "digest": "sha256:45142b4ae2e761f3433cb3368f923dd69cedb980a8d5b3d9ea3989ae800878b8"
   }
 }

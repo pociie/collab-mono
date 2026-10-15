@@ -1,0 +1,51 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:research-evidence:cafe-study-artifact-improvement",
+  "ownerLoopRef": "artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "appliesTo": [
+    "cafe-study-work-evolution/v1",
+    "cafe-study-visual-evaluation/v1",
+    "cafe-study-rsi-observation/v1"
+  ],
+  "rules": [
+    {
+      "id": "chronology-and-outcome-first",
+      "requirement": "Bind an observation to exact chronological events and outcome limitations before selecting a component profile or operation.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "component-specific-rsi",
+      "requirement": "Use the registered RSI profile for the exact component class; do not reduce cross-class quality to one scalar score.",
+      "failureDisposition": "reject_candidate"
+    },
+    {
+      "id": "smallest-native-owner-change",
+      "requirement": "Route the smallest create improve split merge retire remove or retain candidate to the native owner without copying its semantics into this Loop.",
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "independent-frozen-validation",
+      "requirement": "Freeze candidate and criteria before author-independent validation and preserve rejection or dissent.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "no-automatic-effect",
+      "requirement": "The RSI cycle cannot mutate source promote lifecycle state grant acceptance or activate control.",
+      "failureDisposition": "reject_candidate"
+    },
+    {
+      "id": "changed-fingerprint-only",
+      "requirement": "Retry only when source evidence criteria capability or candidate fingerprint materially changes.",
+      "failureDisposition": "stop"
+    }
+  ],
+  "invalidationTriggers": [
+    "baseline_fingerprint_change",
+    "component_profile_or_native_owner_change",
+    "candidate_or_validation_revision_change",
+    "effect_or_acceptance_owner_change"
+  ]
+}

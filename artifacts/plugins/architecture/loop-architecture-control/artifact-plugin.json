@@ -1,0 +1,252 @@
+{
+  "kind": "artifact-plugin/v2",
+  "id": "architecture/loop-architecture-control",
+  "version": "0.3.0",
+  "status": "pilot",
+  "authorityEffect": "none",
+  "purpose": "Expose a progressively disclosed package of repository-owned Loop Architecture routing, reusable-Artifact, work-pattern rubric, and Tool-resolution capabilities without absorbing the independently operated assurance package.",
+  "ownerRef": "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml",
+  "discovery": {
+    "frontMatterRef": "artifacts/plugins/architecture/loop-architecture-control/plugin.md",
+    "workKinds": [
+      "loop-architecture-routing",
+      "reusable-capability-assessment",
+      "work-pattern-assessment",
+      "tool-capability-resolution"
+    ],
+    "stages": ["pre-execution", "in-execution", "post-outcome", "improvement"],
+    "positiveCues": [
+      "A requirement needs an exact Loop Architecture semantic owner before component or composition work.",
+      "Reusable Artifact or Plugin coverage must be assessed before construction.",
+      "A work-pattern rubric or least-sufficient Tool capability must be resolved before execution."
+    ],
+    "negativeCues": [
+      "The request is specifically a Harbor Workset simulation or Harbor evidence-improvement operation.",
+      "The request expects Plugin selection to grant invocation, effects, authority, acceptance, or settlement.",
+      "One exact native Skill is already selected and packaging is immaterial."
+    ],
+    "progressiveDisclosure": [
+      "plugin_frontmatter",
+      "plugin_descriptor",
+      "selected_capability",
+      "native_artifact",
+      "runtime_context"
+    ]
+  },
+  "capabilities": {
+    "skills": [
+      {
+        "id": "route-loop-architecture-requirement",
+        "membership": "required",
+        "ref": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/skill/route-loop-architecture-requirement/SKILL.md",
+        "ownerRef": "artifacts/agent-loop/meta/loop-architecture-requirement-realization/workflow.loop.yaml",
+        "purpose": "Route one exact requirement handoff to the smallest native Loop Architecture owner.",
+        "effectClass": "none"
+      },
+      {
+        "id": "resolve-reusable-coverage",
+        "membership": "required",
+        "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/skill/resolve-reusable-coverage/SKILL.md",
+        "ownerRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/workflow.loop.yaml",
+        "purpose": "Resolve reusable, composable, improvable, dynamic, or task-specific Artifact coverage.",
+        "effectClass": "none"
+      },
+      {
+        "id": "apply-domain-work-pattern-rubric",
+        "membership": "conditional",
+        "ref": "artifacts/agent-loop/assessment/engineering-evaluation/skill/apply-domain-work-pattern-rubric/SKILL.md",
+        "ownerRef": "artifacts/agent-loop/assessment/engineering-evaluation/loop.yaml",
+        "purpose": "Apply the staged domain and work-pattern rubric at the declared execution boundary.",
+        "effectClass": "none"
+      },
+      {
+        "id": "resolve-tool-capability",
+        "membership": "conditional",
+        "ref": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/skill/resolve-tool-capability/SKILL.md",
+        "ownerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "purpose": "Resolve a least-sufficient Tool binding separately from Plugin and effect admission.",
+        "effectClass": "none"
+      }
+    ],
+    "tools": [
+      {
+        "id": "check-reusable-artifact-selection",
+        "membership": "required",
+        "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/scripts/check_reusable_artifact_capability_lifecycle.py",
+        "ownerRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/loop.yaml",
+        "purpose": "Validate reusable-Artifact operation requests and selection reports.",
+        "effectClass": "read_only",
+        "invocationKind": "python_cli",
+        "inputContractRefs": [
+          "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/schemas/reusable-artifact-operation-request.schema.json"
+        ],
+        "outputContractRefs": [
+          "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/schemas/reusable-artifact-selection-report.schema.json"
+        ],
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
+      }
+    ],
+    "mcpServers": [],
+    "apps": []
+  },
+  "hostProjections": [
+    {
+      "host": "codex",
+      "manifestRef": "artifacts/plugins/architecture/loop-architecture-control/.codex-plugin/plugin.json",
+      "status": "validated_local",
+      "exposedCapabilityKinds": ["skill"],
+      "referenceOnlyCapabilityKinds": ["tool"]
+    }
+  ],
+  "consumerCompatibility": {
+    "contract": "codex-plugin-consumer/v1",
+    "portability": "repository_bound",
+    "codexPackageName": "loop-architecture-control",
+    "manifestRef": "artifacts/plugins/architecture/loop-architecture-control/.codex-plugin/plugin.json",
+    "versionAlignment": "exact",
+    "supportedSurfaces": [
+      { "surface": "codex_plugin_host", "integrationMode": "manifest", "status": "validated_local" },
+      { "surface": "codex_sdk", "integrationMode": "host_runtime", "status": "runtime_probe_required" },
+      { "surface": "codex_app_server", "integrationMode": "host_runtime", "status": "runtime_probe_required" }
+    ],
+    "requiredContext": [
+      "repository_root",
+      "repository_revision",
+      "plugin_installation_state",
+      "host_policy"
+    ],
+    "configurationOwner": "consumer_host",
+    "experimentalManagementApi": "not_required",
+    "descriptorConsumption": "governance_only",
+    "referenceOnlyTools": "not_callable",
+    "bindingEffect": "none"
+  },
+  "executionProfiles": [
+    {
+      "id": "codex-host-managed",
+      "host": "codex",
+      "isolation": "host_managed",
+      "filesystem": "host_policy",
+      "network": "host_policy",
+      "process": "declared_commands_only",
+      "secrets": "runtime_injection_only",
+      "capabilityAdmissionRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+      "effectAdmissionRef": "artifacts/agent-loop/execution-preparation/ai-execution-governance.md",
+      "unsupportedCapabilityKinds": ["mcp", "app"]
+    }
+  ],
+  "supplyChain": {
+    "sourceIntegrity": "repository_revision_and_member_digests",
+    "provenance": "local_validation_receipt",
+    "billOfMaterials": "component_refs_only",
+    "distribution": "source_tree",
+    "verificationPolicyRef": "artifacts/plugins/architecture/loop-architecture-control/plugin-operation-policy.md"
+  },
+  "runtimeArtifacts": {
+    "mutableRoot": ".collab/memory",
+    "immutableEvidenceRoot": ".collab/artifacts",
+    "pluginLocalGenerated": "prohibited",
+    "mutableOwnerRef": "artifacts/agent-loop/execution-preparation/working-memory/governance.md",
+    "evidenceOwnerRef": "artifacts/knowledge/operations/agentic-workspace-runtime-memory.md"
+  },
+  "qualification": {
+    "rubricRef": "artifacts/plugins/architecture/loop-architecture-control/plugin-use-rubric.json",
+    "operationPolicyRef": "artifacts/plugins/architecture/loop-architecture-control/plugin-operation-policy.md",
+    "disposition": "compose_existing",
+    "evidenceRefs": [
+      "artifacts/plugins/architecture/loop-architecture-control/plugin.md",
+      "artifacts/plugins/architecture/loop-architecture-control/artifact-plugin.schema.json",
+      "artifacts/plugins/architecture/loop-architecture-control/plugin-use-rubric.json",
+      "artifacts/plugins/architecture/loop-architecture-control/plugin-operation-policy.md",
+      "artifacts/plugins/architecture/loop-architecture-control/scripts/check-artifact-plugin.cjs",
+      "artifacts/plugins/architecture/loop-architecture-control/scripts/test-check-artifact-plugin.cjs"
+    ],
+    "mandatoryFailures": []
+  },
+  "observability": {
+    "metricNamespace": "collab.plugin",
+    "instruments": [
+      {
+        "name": "collab.plugin.resolution.duration",
+        "type": "histogram",
+        "unit": "s",
+        "description": "Elapsed time to resolve one qualified Plugin candidate set."
+      },
+      {
+        "name": "collab.plugin.selection.count",
+        "type": "counter",
+        "unit": "{selection}",
+        "description": "Plugin selection outcomes by stable disposition."
+      },
+      {
+        "name": "collab.plugin.capability.validation.count",
+        "type": "counter",
+        "unit": "{validation}",
+        "description": "Native capability validation outcomes."
+      },
+      {
+        "name": "collab.plugin.drift.count",
+        "type": "counter",
+        "unit": "{drift}",
+        "description": "Descriptor, native member, host, policy, or environment drift observations."
+      }
+    ],
+    "allowedMetricAttributes": [
+      "plugin_id",
+      "plugin_version",
+      "capability_kind",
+      "stage",
+      "disposition",
+      "failure_class",
+      "host_profile"
+    ],
+    "forbiddenMetricAttributes": [
+      "prompt",
+      "user",
+      "task",
+      "run",
+      "worktree",
+      "path",
+      "branch",
+      "commit",
+      "digest"
+    ],
+    "traceEvidenceFields": [
+      "plugin_descriptor_digest",
+      "native_member_digests",
+      "host_materialization_receipt",
+      "capability_admission_receipt",
+      "effect_admission_receipt",
+      "accepted_outcome_join_ref"
+    ],
+    "authorityEffect": "none"
+  },
+  "lifecycle": {
+    "policyRef": "artifacts/plugins/architecture/loop-architecture-control/plugin-operation-policy.md",
+    "supersedes": [],
+    "rollback": "Select the last qualified version, invalidate the failed host projection receipt, and retain affected runtime evidence at its work-loop owner.",
+    "retirement": "Settle active uses, revoke distributed projections, retain source-namespaced evidence, and mark this package retired without copying runtime state into it.",
+    "invalidationConditions": [
+      "native_member_or_contract_change",
+      "required_or_conditional_membership_change",
+      "discovery_or_rubric_change",
+      "host_manifest_or_execution_profile_change",
+      "codex_consumer_contract_change",
+      "capability_or_effect_admission_policy_change",
+      "mandatory_failure_or_supply_chain_verification_failure"
+    ]
+  },
+  "guardrails": [
+    "Plugin selection never grants Tool invocation, runtime effects, authority, acceptance, integration, promotion, or settlement.",
+    "Native Skills, Components, Compositions, algorithms, and Tools retain their semantic ownership and contracts.",
+    "Required membership defines package cohesion only and never creates a native Artifact back-reference to this Plugin.",
+    "Conditional members are disclosed only for a matching work requirement.",
+    "Repository Tools remain reference-only in the Codex projection until an admitted adapter exposes them honestly.",
+    "Prompts, transcripts, private reasoning, secrets, credentials, provider state, runtime handles, and Plugin-local generated output are prohibited."
+  ]
+}

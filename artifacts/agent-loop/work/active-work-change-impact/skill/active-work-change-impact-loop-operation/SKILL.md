@@ -26,11 +26,13 @@ active.
 1. Read the common contract, request-coordination contract and hook.
 2. If the request entered through another session in the same worktree, build
    and evaluate the worktree request-coordination packet before impact fan-out.
-   Do not treat a terminal or chat count as ownership. A second writer requires
-   a private candidate or enforced broker under `shared_candidate_writers`;
-   direct shared-checkout writes remain denied. Inspect the derived typed
-   conflict edges and whole connected component; candidate waves remain
-   advisory and must pass ordinary admission.
+   Do not treat a terminal, chat, or physical-worktree count as ownership. A
+   second writer may use `shared_disjoint_writers` only after enforced native
+   preflight and an atomic conflict-free scoped claim; otherwise use a private
+   candidate or enforced broker under `shared_candidate_writers`. Git index/ref,
+   integration, workspace-global, and other shared effects remain serialized.
+   Inspect the derived typed conflict edges and whole connected component;
+   candidate waves remain advisory and must pass ordinary admission.
 3. Capture one baseline; derive its assignment-set digest from assignments
    sorted by id with sorted path and conflict-domain claims. Do not repeatedly
    rediscover a changing checkout.

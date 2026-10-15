@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "job-application-answer-projection.schema.json",
+  "title": "Job Application Answer Projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schema_version", "application", "candidate_sets", "authority_effect"],
+  "properties": {
+    "kind": { "const": "job-application-answer-projection/v1" },
+    "schema_version": { "const": 1 },
+    "application": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["company_name", "role_title"],
+      "properties": {
+        "company_name": { "$ref": "#/$defs/nonempty" },
+        "role_title": { "$ref": "#/$defs/nonempty" },
+        "posting_url": { "$ref": "#/$defs/nonempty" }
+      }
+    },
+    "candidate_sets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["candidate_id", "answers"],
+        "properties": {
+          "candidate_id": { "$ref": "#/$defs/id" },
+          "answers": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["question_id", "prompt", "text", "char_count"],
+              "properties": {
+                "question_id": { "$ref": "#/$defs/id" },
+                "prompt": { "$ref": "#/$defs/nonempty" },
+                "text": { "$ref": "#/$defs/nonempty" },
+                "char_count": { "type": "integer", "minimum": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "authority_effect": { "const": "none" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "nonempty": { "type": "string", "minLength": 1 }
+  }
+}

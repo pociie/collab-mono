@@ -58,7 +58,7 @@ aid, not a mandatory maturity ladder and not effect authority.
 | Level | Name                                        | Adds                                                                                    | Select when                                                                                    | Do not claim                                             |
 | ----- | ------------------------------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
 | L0    | documented manual use                       | owner docs, installed observation, human procedure                                      | infrequent low-risk read with reversible failure                                               | consistent context reuse or deterministic admission      |
-| L1    | checked portable context                    | stable profiles, project composition, `external-tool-context/v1`, semantic checker      | repeated tasks need reconstructable selection, gaps, freshness, privacy and readiness          | live truth, authorization or runtime enforcement         |
+| L1    | checked portable context                    | stable profiles, project composition, `external-tool-context/v2`, semantic checker      | repeated tasks need reconstructable selection, gaps, freshness, privacy and readiness          | live truth, authorization or runtime enforcement         |
 | L2    | shadow discovery and composition            | automatic inventory/profile selection, context composition, mismatch telemetry          | manual composition repeats or capability/toolset drift causes avoidable failures               | blocking safety gate                                     |
 | L3    | runtime-private execution envelope          | exact targets, auth/permission state, mutable handles, provider revision, retention     | automatic JIT binding or cross-process resumption needs private facts                          | portable publication or replayable approval              |
 | L4    | pre-effect admission hard gate              | compare current context/envelope/authority/target immediately before effect             | unsafe starts or mutations must be prevented consistently and L2/L3 evidence is stable         | provider atomicity or effect completion                  |
@@ -98,9 +98,9 @@ by the product owner when only the product can close the race.
 
 - `knowledge:operation:external-tool-context-acquisition`
 - `knowledge:operation:post-completion-reconciliation`
-- `knowledge:tool:orca-cli`
-- `knowledge:tool:git`
-- `knowledge:tool:github`
+- `tooling/workspace-agent-operations`
+- `tooling/source-collaboration`
+- `tooling/container-build-delivery`
 - [Tool Adapter Contract](../../agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md)
 
 ## Retrieval Cues

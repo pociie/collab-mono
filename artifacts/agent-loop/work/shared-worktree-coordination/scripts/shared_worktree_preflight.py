@@ -19,11 +19,14 @@ BLOCKING_DECISIONS = {
     "deny_cross_worktree_overlap",
     "deny_lifecycle",
     "deny_overlap",
+    "deny_read_write_overlap",
+    "deny_resource_overlap",
     "deny_retirement",
     "deny_retry",
     "deny_semantic_overlap",
     "fence_contract_drift",
     "require_revalidation",
+    "require_shared_resource_serialization",
     "require_serialized_integration",
 }
 REQUIRED_DEPENDENCIES = {"accepted_revalidation", "scoped_integration"}
@@ -33,6 +36,20 @@ ALLOWED_MODES = {
     "shared_single_writer",
     "shared_disjoint_writers",
     "scoped_integration",
+}
+TOOL_EFFECT_CLASSES = {
+    "read_only",
+    "path_scoped_write",
+    "generated_scoped_write",
+    "git_index_write",
+    "git_ref_write",
+    "workspace_global_write",
+    "external_effect",
+}
+SERIALIZED_TOOL_EFFECT_CLASSES = {
+    "git_index_write",
+    "git_ref_write",
+    "workspace_global_write",
 }
 CONTRIBUTION_STATES = {
     "none",
@@ -86,8 +103,12 @@ class AssignmentClaim:
     repository_id: str
     integration_target_ref: str
     worktree_id: str
+    read_paths: tuple[str, ...]
     write_paths: tuple[str, ...]
     conflict_domains: tuple[str, ...]
+    mutable_resources: tuple[str, ...]
+    generated_output_groups: tuple[str, ...]
+    tool_effect_class: str
 
 
 @dataclass(frozen=True)
@@ -321,15 +342,35 @@ def require_assignment_claim(value: Any, name: str) -> AssignmentClaim:
             assignment.get("worktreeId"),
             f"{name}.worktreeId",
         ),
+        read_paths=require_paths(assignment.get("readPaths", []), f"{name}.readPaths"),
         write_paths=require_paths(assignment.get("writePaths"), f"{name}.writePaths"),
         conflict_domains=require_conflict_domains(
             assignment.get("conflictDomains"),
             f"{name}.conflictDomains",
         ),
+        mutable_resources=require_strings(
+            assignment.get("mutableResources", []),
+            f"{name}.mutableResources",
+        ),
+        generated_output_groups=require_strings(
+            assignment.get("generatedOutputGroups", []),
+            f"{name}.generatedOutputGroups",
+        ),
+        tool_effect_class=require_closed_value(
+            assignment.get("toolEffectClass", "path_scoped_write" if access == "writer" else "read_only"),
+            f"{name}.toolEffectClass",
+            TOOL_EFFECT_CLASSES,
+        ),
     )
     if claim.access == "writer" and (not claim.write_paths or not claim.conflict_domains):
         raise ValueError(f"{name} writer must declare non-empty write paths and conflict domains")
-    if claim.access == "read_only" and (claim.write_paths or claim.conflict_domains):
+    if claim.access == "read_only" and (
+        claim.write_paths
+        or claim.conflict_domains
+        or claim.mutable_resources
+        or claim.generated_output_groups
+        or claim.tool_effect_class != "read_only"
+    ):
         raise ValueError(f"{name} read_only assignment must not declare write claims")
     return claim
 
@@ -395,9 +436,23 @@ def _evaluate_v2(data: dict[str, Any], baseline: GitBaseline) -> Report:
         raise ValueError("executionSurface must be current_worktree or new_child")
     worktree_id = require_nonempty_string(proposed.get("worktreeId"), "proposedAssignment.worktreeId")
     write_paths = require_paths(proposed.get("writePaths"), "proposedAssignment.writePaths")
+    read_paths = require_paths(proposed.get("readPaths", []), "proposedAssignment.readPaths")
     conflict_domains = require_conflict_domains(
         proposed.get("conflictDomains"),
         "proposedAssignment.conflictDomains",
+    )
+    mutable_resources = require_strings(
+        proposed.get("mutableResources", []),
+        "proposedAssignment.mutableResources",
+    )
+    generated_output_groups = require_strings(
+        proposed.get("generatedOutputGroups", []),
+        "proposedAssignment.generatedOutputGroups",
+    )
+    tool_effect_class = require_closed_value(
+        proposed.get("toolEffectClass", "path_scoped_write" if access == "writer" else "read_only"),
+        "proposedAssignment.toolEffectClass",
+        TOOL_EFFECT_CLASSES,
     )
     expected_target_head = require_commit_id(
         proposed.get("expectedIntegrationTargetHead"), "proposedAssignment.expectedIntegrationTargetHead"
@@ -558,7 +613,13 @@ def _evaluate_v2(data: dict[str, Any], baseline: GitBaseline) -> Report:
         decisions.add("fence_contract_drift")
 
     if access == "read_only":
-        if write_paths or conflict_domains:
+        if (
+            write_paths
+            or conflict_domains
+            or mutable_resources
+            or generated_output_groups
+            or tool_effect_class != "read_only"
+        ):
             add(findings, "read_only_has_write_claims", "read-only assignment declares write claims")
             decisions.add("deny_config")
         elif mode != "shared_read_only":
@@ -577,6 +638,14 @@ def _evaluate_v2(data: dict[str, Any], baseline: GitBaseline) -> Report:
         if mode == "shared_read_only":
             add(findings, "writer_mode_mismatch", "writer cannot use shared_read_only")
             decisions.add("deny_config")
+
+        if mode == "shared_disjoint_writers" and tool_effect_class in SERIALIZED_TOOL_EFFECT_CLASSES:
+            add(
+                findings,
+                "shared_resource_effect_requires_serialization",
+                f"{tool_effect_class} mutates worktree-global Git or workspace state",
+            )
+            decisions.add("require_shared_resource_serialization")
 
         consumer_count = require_count(runtime.get("canonicalConsumerCount"), "runtime.canonicalConsumerCount")
         unresolved_events = require_count(runtime.get("unresolvedLifecycleEvents"), "runtime.unresolvedLifecycleEvents")
@@ -622,9 +691,15 @@ def _evaluate_v2(data: dict[str, Any], baseline: GitBaseline) -> Report:
                 other.assignment_id == assignment_id
                 or other.access == "read_only"
                 or other.repository_id != repository_id
-                or other.integration_target_ref != integration_target_ref
             ):
                 continue
+            if other.tool_effect_class in SERIALIZED_TOOL_EFFECT_CLASSES:
+                add(
+                    findings,
+                    "active_shared_resource_effect",
+                    f"assignment {other.assignment_id} holds serialized {other.tool_effect_class}",
+                )
+                decisions.add("require_shared_resource_serialization")
             collisions = sorted(
                 {
                     left
@@ -633,8 +708,32 @@ def _evaluate_v2(data: dict[str, Any], baseline: GitBaseline) -> Report:
                     if paths_overlap(left, right)
                 }
             )
+            read_write_collisions = sorted(
+                {
+                    path
+                    for path in write_paths
+                    for other_read in other.read_paths
+                    if paths_overlap(path, other_read)
+                }
+                | {
+                    other_write
+                    for read_path in read_paths
+                    for other_write in other.write_paths
+                    if paths_overlap(read_path, other_write)
+                }
+            )
             domain_collisions = sorted(set(conflict_domains) & set(other.conflict_domains))
-            if not collisions and not domain_collisions:
+            resource_collisions = sorted(set(mutable_resources) & set(other.mutable_resources))
+            generated_collisions = sorted(
+                set(generated_output_groups) & set(other.generated_output_groups)
+            )
+            if not (
+                collisions
+                or read_write_collisions
+                or domain_collisions
+                or resource_collisions
+                or generated_collisions
+            ):
                 continue
             if other.assignment_id in integration_predecessors:
                 add(
@@ -650,6 +749,21 @@ def _evaluate_v2(data: dict[str, Any], baseline: GitBaseline) -> Report:
                     f"assignment {other.assignment_id} overlaps: {', '.join(collisions)}",
                 )
                 decisions.add("deny_overlap")
+            elif read_write_collisions:
+                add(
+                    findings,
+                    "active_read_write_claim_overlap",
+                    f"assignment {other.assignment_id} has read/write overlap: {', '.join(read_write_collisions)}",
+                )
+                decisions.add("deny_read_write_overlap")
+            elif resource_collisions or generated_collisions:
+                resources = sorted(set(resource_collisions) | set(generated_collisions))
+                add(
+                    findings,
+                    "active_mutable_resource_overlap",
+                    f"assignment {other.assignment_id} owns shared resources: {', '.join(resources)}",
+                )
+                decisions.add("deny_resource_overlap")
             elif collisions:
                 add(
                     findings,
@@ -672,16 +786,38 @@ def _evaluate_v2(data: dict[str, Any], baseline: GitBaseline) -> Report:
             if dirty_collisions:
                 add(findings, "dirty_write_path_overlap", f"dirty paths overlap claims: {', '.join(dirty_collisions)}")
                 decisions.add("deny_overlap")
-            elif operation == "integrate" and mode == "scoped_integration":
+            else:
+                dirty_read_collisions = sorted(
+                    {
+                        claimed
+                        for claimed in read_paths
+                        for dirty in baseline.dirty_paths
+                        if paths_overlap(claimed, dirty)
+                    }
+                )
+                if dirty_read_collisions:
+                    add(
+                        findings,
+                        "dirty_read_path_overlap",
+                        f"dirty paths overlap declared reads: {', '.join(dirty_read_collisions)}",
+                    )
+                    decisions.add("deny_read_write_overlap")
+            if operation == "integrate" and mode == "scoped_integration" and not dirty_collisions:
                 add(
                     findings,
                     "scoped_integration_ready",
                     "accepted integration paths do not overlap target dirty paths",
                 )
                 decisions.add("allow_scoped_integration")
-            elif baseline.dirty_paths and mode != "isolated_child_required":
+            elif baseline.dirty_paths and mode not in {"isolated_child_required", "shared_disjoint_writers"}:
                 add(findings, "unrelated_dirty_checkout", f"checkout has {len(baseline.dirty_paths)} dirty path(s)")
                 decisions.add("require_isolated_child")
+            elif baseline.dirty_paths and mode == "shared_disjoint_writers":
+                add(
+                    findings,
+                    "attributed_disjoint_dirty_state",
+                    "unrelated dirty paths may coexist only while settlement and claim ownership remain current",
+                )
 
         if execution_surface == "new_child":
             add(findings, "new_child_selected", "create and bind a child worktree before dispatch")
@@ -693,10 +829,7 @@ def _evaluate_v2(data: dict[str, Any], baseline: GitBaseline) -> Report:
             add(findings, "isolated_child_ready", "current checkout is a clean isolated assignment surface")
             decisions.add("allow_isolated_writer")
         elif mode == "shared_single_writer" and not baseline.dirty_paths:
-            add(findings, "single_writer_ready", "clean checkout is eligible for one bounded writer")
-            decisions.add("allow_single_writer")
-        elif mode == "shared_disjoint_writers" and not baseline.dirty_paths:
-            writer_count = 1 + sum(
+            same_worktree_writer_count = sum(
                 1
                 for item in active
                 if isinstance(item, dict)
@@ -704,18 +837,31 @@ def _evaluate_v2(data: dict[str, Any], baseline: GitBaseline) -> Report:
                 and item.get("worktreeId") == worktree_id
                 and item.get("id") != assignment_id
             )
-            if writer_count > 2:
-                add(findings, "shared_writer_limit", f"shared writer count {writer_count} exceeds limit 2")
-                decisions.add("deny_backpressure")
+            if same_worktree_writer_count:
+                add(
+                    findings,
+                    "single_writer_mode_has_peer",
+                    "select shared_disjoint_writers or serialize the existing scoped writer",
+                )
+                decisions.add("deny_config")
             else:
-                add(findings, "disjoint_writer_ready", "clean checkout and explicit claims satisfy the exceptional mode")
+                add(findings, "single_writer_ready", "clean checkout is eligible for one bounded writer")
                 decisions.add("allow_single_writer")
+        elif mode == "shared_disjoint_writers":
+            add(
+                findings,
+                "disjoint_writer_ready",
+                "exact conflict-free claims and scoped effects permit another writer in this checkout",
+            )
+            decisions.add("allow_disjoint_writer")
 
     priority = [
         "fence_contract_drift",
         "deny_retry",
         "deny_lifecycle",
         "deny_overlap",
+        "deny_read_write_overlap",
+        "deny_resource_overlap",
         "deny_retirement",
         "deny_cross_worktree_overlap",
         "deny_semantic_overlap",
@@ -723,8 +869,10 @@ def _evaluate_v2(data: dict[str, Any], baseline: GitBaseline) -> Report:
         "deny_backpressure",
         "deny_config",
         "require_revalidation",
+        "require_shared_resource_serialization",
         "require_isolated_child",
         "allow_isolated_writer",
+        "allow_disjoint_writer",
         "allow_single_writer",
         "allow_retirement",
         "allow_scoped_integration",
@@ -818,8 +966,8 @@ def evaluate(data: dict[str, Any], baseline: GitBaseline) -> Report:
     if version == 2:
         report = _evaluate_v2(data, baseline)
         return replace(report, findings=report.findings + (Finding("legacy_topology_unavailable", "v2 input is compatible but cannot claim task-root topology readiness"), Finding("topology_migration_required", "supply v3 topology evidence before claiming root-only readiness")))
-    if version not in {3, 4}:
-        raise ValueError("schemaVersion must equal 2, 3, or 4")
+    if version not in {3, 4, 5}:
+        raise ValueError("schemaVersion must equal 2, 3, 4, or 5")
     legacy_data = dict(data)
     legacy_data["schemaVersion"] = 2
     report = _evaluate_v2(legacy_data, baseline)
@@ -847,7 +995,7 @@ def evaluate(data: dict[str, Any], baseline: GitBaseline) -> Report:
                 "root_horizontal_integration_required",
             }
             for finding in findings
-        ) else ("deny_config" if version == 4 else report.decision)
+        ) else ("deny_config" if version in {4, 5} else report.decision)
         return replace(report, decision=decision, findings=report.findings + tuple(findings))
     return replace(report, findings=report.findings + tuple(findings))
 

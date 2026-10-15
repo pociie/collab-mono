@@ -1,0 +1,38 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:artifact-plugin-management:manage-artifact-plugin-lifecycle",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml",
+  "statement": "Discover and assess one bounded Artifact Plugin operation from package-local contracts and portfolio collision evidence, then emit one independently validated owner action without operating capabilities or mutating package source.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml#port:plugin-operation-request",
+    "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml#port:working-memory-binding"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml#port:plugin-lifecycle-decision"
+  ],
+  "acceptanceCriteria": [
+    "Plugin candidates are discovered through front matter before descriptor disclosure and the bounded inventory remains runtime-scoped rather than a generated source catalog",
+    "every selected package binds its own descriptor schema rubric lifecycle host projection Checker evidence and capability ownership class without copying native Artifact or provider-manual semantics",
+    "cross-package Plugin and host identities are collision-checked while capability ids are compared through Plugin-namespaced external keys",
+    "the lifecycle proposal preserves versions mandatory failures active-use settlement rollback unresolved facts and one named external owner action",
+    "mutable state and generated evidence remain outside Plugin source and the result grants no capability effect acceptance distribution or transition authority"
+  ],
+  "failureDispositions": [
+    "not_applicable",
+    "needs_package_change",
+    "hold_for_owner_or_evidence",
+    "reject_blocking_collision_or_boundary_violation"
+  ],
+  "invalidationTriggers": [
+    "operation_or_target_change",
+    "plugin_frontmatter_or_descriptor_change",
+    "package_rubric_policy_or_checker_change",
+    "native_capability_contract_change",
+    "host_projection_or_version_change",
+    "portfolio_collision_change",
+    "working_memory_binding_change"
+  ]
+}

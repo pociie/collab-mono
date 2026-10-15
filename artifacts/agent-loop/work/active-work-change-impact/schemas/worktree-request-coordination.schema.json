@@ -391,9 +391,11 @@
         "serializedCommandClasses"
       ],
       "properties": {
-        "mode": { "enum": ["serialized_only", "shared_candidate_writers"] },
+        "mode": {
+          "enum": ["serialized_only", "shared_candidate_writers", "shared_disjoint_writers"]
+        },
         "coordinatorRef": { "$ref": "#/$defs/safeRef" },
-        "candidateCapacity": { "type": "integer", "minimum": 1, "maximum": 2 },
+        "candidateCapacity": { "type": "integer", "minimum": 1 },
         "integrationOwnerRef": { "$ref": "#/$defs/safeRef" },
         "integrationMode": {
           "enum": ["transactional_promotion", "isolated_contributions"]

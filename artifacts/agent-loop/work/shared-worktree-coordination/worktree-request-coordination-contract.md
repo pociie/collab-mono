@@ -13,10 +13,10 @@ worktree, edit a plan, transfer a claim or mutate Git.
 
 ## Operating Invariants
 
-1. The physical running checkout has one integration writer. Multiple sessions
-   may write private candidate deltas for the same logical worktree through
-   `shared_candidate_writers`; direct unmediated shared-checkout mutation is
-   denied.
+1. The physical running checkout may host multiple conflict-free scoped writers
+   through enforced `shared_disjoint_writers`, or private candidate deltas
+   through `shared_candidate_writers`. Direct unclaimed mutation is denied and
+   one integration owner retains final fan-in.
 2. Every request is a versioned intent advertisement bound to originator,
    monotonic sequence, propagation path, objective/plan revision, Git target,
    governing contracts and canonical session set.
@@ -31,17 +31,18 @@ worktree, edit a plan, transfer a claim or mutate Git.
 6. A model may classify impact, but only a referenced prompt-engineering
    contract, evidence refs and a human decision can support a material goal
    change. Prompt bodies and private reasoning are not packet fields.
-7. A write request without conflict still needs an accepted plan binding and a
-   private candidate or enforced write-broker capability. A clean Git merge is
-   not equivalent-rebase proof.
+7. A write request without conflict still needs an accepted plan binding and
+   either an enforced atomic scope claim, private candidate, or write-broker
+   capability. A clean Git merge is not equivalent-rebase proof.
 8. Replacements and withdrawals supersede old assignments explicitly. A stale
    sequence or propagation loop is rejected before prompt delivery.
 9. Checker output is advice. Existing capability owners perform checkpoint,
    claim transfer, worktree creation, plan mutation, Task redistribution and
    objective propagation.
-10. Git index/ref operations and promotion of composed candidates remain with
-    one integration owner. Candidate-local generation is allowed only when all
-    producer inputs/outputs are contained and declared.
+10. Git index/ref operations are serialized under one effect owner at a time;
+    promotion of composed candidates remains with one integration owner.
+    Candidate-local generation is allowed only when all producer inputs and
+    output groups are contained and declared.
 11. Completion requires selected intent, current assignments, promoted state
     and operational evidence to converge; worker completion, delivery, commit
     or passing tests alone is insufficient.
@@ -54,8 +55,8 @@ worktree, edit a plan, transfer a claim or mutate Git.
 The record kind is `worktree-request-coordination/v1`. Its canonical digest is
 the SHA-256 digest of normalized request, control-plane, baseline, workflow,
 sessions, proposed work, parallel-write policy and safety objects. The session-
-set digest sorts sessions and every read/write path, domain and mutable-resource
-claim.
+set digest sorts sessions and every read/write path, domain, and
+mutable-resource claim; the policy separately binds serialized command classes.
 
 The control-plane object records current node, originator, intent identity,
 sequence, prior selected sequence, propagation path, candidate mode/base/delta,
@@ -77,7 +78,7 @@ environment dumps or runtime-private handles.
 | ownership          | untracked or ownerless active writer                             | resolve owner before mutation           |
 | intent freshness   | non-increasing sequence, stale selected/base revision            | reject or rebuild candidate             |
 | propagation loop   | current coordinator already occurs in visited path               | reject advertisement                    |
-| candidate boundary | parallel writer uses direct checkout or unproven broker          | require private candidate or isolation  |
+| candidate boundary | parallel writer uses direct checkout without an enforced scoped claim, or uses an unproven broker | require scoped admission, private candidate or isolation |
 | dirty attribution  | running dirty path has no known origin/candidate                 | freeze promotion and preserve files     |
 | global command     | candidate writer can stage, change refs or mutate running state  | enforce boundary or serialize           |
 | capacity           | writer count or review/integration queue exceeds declared limit  | apply backpressure                      |
@@ -137,9 +138,11 @@ The report-only evaluator applies this order:
 14. `allow_read_only` for a read-only request beside valid selected state;
 15. `append_successor_plan` for successor-only work;
 16. `require_plan_binding` when the write plan is absent or incomplete;
-17. `allow_shared_candidate_preparation` for a conflict-free private candidate
+17. `allow_shared_scoped_execution` for conflict-free direct mutation with
+    enforced atomic scope claims and serialized shared command classes;
+18. `allow_shared_candidate_preparation` for a conflict-free private candidate
     or enforced broker over the current selected base;
-18. `allow_serialized_execution` when no parallel candidate is active and all
+19. `allow_serialized_execution` when no parallel candidate is active and all
     bindings are
     current.
 

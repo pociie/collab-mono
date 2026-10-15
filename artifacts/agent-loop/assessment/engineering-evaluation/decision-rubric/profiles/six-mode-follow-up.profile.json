@@ -21,6 +21,8 @@
   "componentClasses": [
     "workflow",
     "loop",
+    "loop_architecture_component",
+    "loop_architecture_composition",
     "agent_profile",
     "agent_architecture",
     "agent_swarm",
@@ -61,7 +63,7 @@
   },
   "promptContract": {
     "ref": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/examples/engineering-rubric-assessor-prompt-contract.example.json",
-    "digest": "sha256:c452340acae32aaad3a98516ff1f33f855d6e0458864f732d3985de4defa45d2",
+    "digest": "sha256:c8b7a94f8bc08708ccaa16067aa0f91529d541c44651b5912c1be1976c8abf76",
     "knowledgeRefs": [
       "knowledge:architecture:engineering-decision-rubrics-reuse",
       "knowledge:ai:prompt-design-quality-engineering"
@@ -86,6 +88,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:62f7aa81c59e436a9f4268554a6391a72be52d2c2a62658dcb99764cbd6fc08c"
+    "digest": "sha256:412cdd54e9d4b5b21e92ce71c2750201db5f660ba43c346d8ed754b1bc555860"
   }
 }

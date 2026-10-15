@@ -144,8 +144,8 @@ Curated cross-loop knowledge:
 - [Architecture Decision Records](../../knowledge/architecture/architecture-decision-records.md)
 - [DDD Strategic Design And Domain Vision](../../knowledge/domain/ddd-strategic-design.md)
 - [Evidence Cross-Validation Agent Pattern](../../knowledge/operations/evidence-cross-validation-agent-pattern.md)
-- [Orca CLI Capability Profile](../../knowledge/tools/orca-cli-capability-profile.md)
-- [Git Capability Profile](../../knowledge/tools/git-capability-profile.md)
+- [Workspace Agent Operations Plugin](../../plugins/tooling/workspace-agent-operations/README.md)
+- [Source Collaboration Plugin](../../plugins/tooling/source-collaboration/README.md)
 
 Common loop architecture references:
 

@@ -70,6 +70,25 @@ class ExternalToolContextCheckTest(unittest.TestCase):
         value["observedAt"] = "2026-08-12T00:00:00"
         self.assertTrue(any("with timezone" in issue for issue in MODULE.check(value)))
 
+    def test_codex_routes_to_workspace_agent_plugin(self):
+        value = self.context()
+        tool = self.tool(value, "orca")
+        tool["toolId"] = "codex"
+        for binding in value["targetBindings"]:
+            if binding["toolId"] == "orca":
+                binding["toolId"] = "codex"
+        self.assertEqual([], MODULE.check(value))
+
+    def test_docker_routes_to_container_build_plugin(self):
+        value = self.context()
+        tool = self.tool(value, "git")
+        tool["toolId"] = "docker"
+        tool["selectedPluginId"] = "tooling/container-build-delivery"
+        for binding in value["targetBindings"]:
+            if binding["toolId"] == "git":
+                binding["toolId"] = "docker"
+        self.assertEqual([], MODULE.check(value))
+
 
 if __name__ == "__main__":
     unittest.main()

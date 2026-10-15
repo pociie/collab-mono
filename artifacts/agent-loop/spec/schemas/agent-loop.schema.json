@@ -51,7 +51,6 @@
     "requirementRefs": { "$ref": "#/$defs/nonEmptyRefs" },
     "policyRefs": { "$ref": "#/$defs/nonEmptyRefs" },
     "skillRefs": { "$ref": "#/$defs/nonEmptyRefs" },
-    "pluginRefs": { "$ref": "#/$defs/refs" },
     "agentArchitectureRef": { "$ref": "#/$defs/ref" },
     "agentBindings": {
       "type": "array",

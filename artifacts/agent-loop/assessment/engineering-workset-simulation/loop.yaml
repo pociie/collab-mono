@@ -14,9 +14,6 @@ policyRefs:
   - artifacts/agent-loop/assessment/engineering-workset-simulation/policy/engineering-workset-simulation.policy.json
 skillRefs:
   - artifacts/agent-loop/assessment/engineering-workset-simulation/skill/operate-engineering-workset-simulation/SKILL.md
-pluginRefs:
-  - artifacts/plugins/engineering/harbor-artifact-improvement/artifact-plugin.json
-
 agentArchitectureRef: artifacts/agents/evidence-governance/architectures/engineering-workset-structure-intervention.supervisor.json
 agentBindings:
   - roleId: controller

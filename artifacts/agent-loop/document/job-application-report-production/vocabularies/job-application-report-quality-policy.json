@@ -1,0 +1,199 @@
+{
+  "kind": "job-application-report-quality-policy/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "scoreMeaning": "editing_fitness_not_hiring_probability",
+  "applicationOrder": [
+    "freeze_request_and_evidence",
+    "bind_research_implications",
+    "gate_answer_thesis_and_selection",
+    "apply_mandatory_gates",
+    "withhold_ineligible_candidates",
+    "apply_comparative_dimensions",
+    "freeze_findings",
+    "revise_within_budget",
+    "reassess_frozen_revision",
+    "review_contextual_coherence",
+    "validate_publication",
+    "settle_complete_run_bundle",
+    "return_user_confirmation_points"
+  ],
+  "mandatoryGates": [
+    {
+      "id": "request-and-question-coverage",
+      "meaning": "Every answer addresses its exact question, required content, character boundary, and distinct narrative function.",
+      "failure": "Missing or merged question intent cannot be repaired by a high total score."
+    },
+    {
+      "id": "source-and-freshness-boundary",
+      "meaning": "Company, role, and domain claims use admitted sources with sufficient authority and freshness for the request.",
+      "failure": "Stale, absent, or undeclared material remains unavailable or is omitted."
+    },
+    {
+      "id": "context-research-and-writing-implication",
+      "meaning": "The current posting and admitted sources establish company identity, role-owned results, domain stakes, applicant relevance, and a writing consequence for every question that needs context.",
+      "failure": "A company or domain summary that does not change a claim, evidence choice, or contribution boundary cannot qualify as research readiness."
+    },
+    {
+      "id": "applicant-attribution-and-confirmation",
+      "meaning": "Personal facts and value statements remain applicant-owned and every unknown is classified as blocking claim-narrowing or omitted before drafting.",
+      "failure": "The report may request confirmation but may not speak for the applicant or qualify an answer whose blocking personal fact is unresolved."
+    },
+    {
+      "id": "project-evidence-and-causality",
+      "meaning": "Role, contribution, process, learning, outcomes, and limitations are attributable and causally coherent.",
+      "failure": "Implementation details, inferred scale, or unsupported outcomes cannot substitute for evidence."
+    },
+    {
+      "id": "contextual-synthesis-and-applicant-authorship",
+      "meaning": "Each answer develops one applicant-owned position through no more than two essential evidence anchors, explains what the evidence changed in the applicant's judgment, and connects that judgment to a supported company or domain consequence.",
+      "failure": "Project, technology, duty, or company-fact inventory cannot be compensated by fluent prose or a high comparative score."
+    },
+    {
+      "id": "role-domain-language-clarity",
+      "meaning": "The answer uses broadly understood company, service, user, data, operation, and engineering language at the level needed by the posting.",
+      "failure": "Private project vocabulary or vague abstraction must be translated or explained."
+    },
+    {
+      "id": "publication-and-privacy-safety",
+      "meaning": "The visible report follows the runtime source, privacy, accessibility, layout, and content policies.",
+      "failure": "A content-quality score cannot qualify an unsafe or unusable artifact."
+    }
+  ],
+  "defaultComparativeDimensions": [
+    {
+      "id": "question-fit-and-differentiation",
+      "publicLabelKo": "문항 적합성과 답안 구분",
+      "defaultWeight": 20,
+      "construct": "How precisely the answer fulfills this question without repeating another answer's narrative job."
+    },
+    {
+      "id": "role-and-domain-alignment",
+      "publicLabelKo": "기업·직무 맥락의 활용",
+      "defaultWeight": 20,
+      "construct": "How convincingly company and role analysis changes the chosen evidence, responsibilities, and future contribution."
+    },
+    {
+      "id": "applicant-viewpoint-and-values",
+      "publicLabelKo": "지원자의 관점과 판단",
+      "defaultWeight": 18,
+      "construct": "How clearly the applicant's confirmed judgment, priorities, and way of working appear through choices and consequences."
+    },
+    {
+      "id": "evidence-causality-and-attribution",
+      "publicLabelKo": "경험 근거와 인과관계",
+      "defaultWeight": 18,
+      "construct": "How traceable material claims are and how clearly action, reason, result or limitation, and learning connect."
+    },
+    {
+      "id": "expression-specificity-and-coherence",
+      "publicLabelKo": "표현의 구체성과 응집력",
+      "defaultWeight": 14,
+      "construct": "How economically the answer develops one controlling idea with concrete actors, actions, relations, and a question-appropriate close."
+    },
+    {
+      "id": "clarity-and-interview-defensibility",
+      "publicLabelKo": "명료성과 면접 방어 가능성",
+      "defaultWeight": 10,
+      "construct": "How easily a reviewer understands the point and how specifically the applicant can defend it in an interview."
+    }
+  ],
+  "questionFamilyAssessment": {
+    "policyRef": "vocabularies/job-application-question-family-policy.json",
+    "operation": "Each answer receives a non-compensatory family-fit review before candidate-level comparative scoring.",
+    "requiredJudgments": [
+      "the answer resolves the family reader question",
+      "required rhetorical moves are visible and evidence-grounded",
+      "the controlling idea remains unified",
+      "the closing performs the configured family function",
+      "project evidence serves the question rather than replacing its purpose"
+    ]
+  },
+  "expressionAssessment": {
+    "operation": "Use repetition and n-gram measurements as secondary review signals, then require a candidate-question realization review of whether variants differ in controlling claim, opening, move order, evidence emphasis, judgment emphasis, reader takeaway, close, and uncertainty treatment.",
+    "nonCompensatoryFailures": [
+      "shared generic passage used as length repair",
+      "duplicated candidate-question controlling claim or rhetorical realization despite low lexical overlap",
+      "generator-facing caveat or evidence request inserted into an application answer",
+      "project, technology, qualification, or duty inventory without an interpreted relation to the controlling claim",
+      "company or domain background that can be removed without changing the applicant's reasoning",
+      "repeated evidence-limit disclaimers used in place of a bounded positive claim",
+      "internal workflow or rubric language in an application answer",
+      "question-family mismatch",
+      "unsupported applicant voice",
+      "report labels that expose raw internal identifiers",
+      "cover copy that describes report-production capabilities instead of reader purpose",
+      "candidate headings that repeat one identity or strategy across multiple levels",
+      "generic candidate titles that communicate order but not the set's actual emphasis",
+      "missing or repeated candidate expert review used as page-filling copy",
+      "candidate totals displayed without every criterion label score and explanation",
+      "inline styling that bypasses the profile design system",
+      "sparse fragmented pages or detached raster visuals that passed only technical PDF checks"
+    ]
+  },
+  "protectedPublicationPolicyCategories": [
+    {
+      "category": "privacy_path_exclusion",
+      "severity": "mandatory",
+      "expectation": "absent",
+      "meaning": "Exclude local paths, runtime locations, and machine-specific file references from reader-visible text."
+    },
+    {
+      "category": "internal_process_exclusion",
+      "severity": "mandatory",
+      "expectation": "absent",
+      "meaning": "Exclude generator, coordination, scoring implementation, and internal field language from reader-visible text."
+    },
+    {
+      "category": "reader_navigation_presence",
+      "severity": "mandatory",
+      "expectation": "present",
+      "meaning": "Require request-language labels that let the reader find answers, interview preparation, and missing-material guidance."
+    }
+  ],
+  "ratingScale": {
+    "measurementLevel": "ordinal_with_explicit_linear_profile_transform",
+    "minimum": 0,
+    "maximum": 4,
+    "anchors": [
+      { "rating": 0, "meaning": "absent, contradicted, or materially unsupported" },
+      {
+        "rating": 1,
+        "meaning": "recognizable but generic, weakly supported, or substantially incomplete"
+      },
+      { "rating": 2, "meaning": "adequate and partly evidenced, with visible gaps or overlap" },
+      {
+        "rating": 3,
+        "meaning": "specific, coherent, attributable, and well matched to the question"
+      },
+      {
+        "rating": 4,
+        "meaning": "distinctive, economical, fully evidenced within known limits, and interview-defensible"
+      }
+    ],
+    "transform": "weighted_score = weight * (rating - rating_min) / (rating_max - rating_min)"
+  },
+  "aggregation": {
+    "type": "weighted_sum_after_mandatory_eligibility",
+    "requiredWeightTotal": 100,
+    "rounding": "two_decimal_places",
+    "missingComparativeCriterion": "withhold_total",
+    "tieBreak": "prefer stronger mandatory evidence, then clearer question differentiation; otherwise retain both"
+  },
+  "revisionPolicy": {
+    "defaultPasses": 1,
+    "changeBasis": "frozen stage-specific findings from evidence readiness, thesis and selection, contextual coherence, and independent final review",
+    "success": "the revised candidate preserves evidence boundaries and does not reduce its reproducible comparative total",
+    "unchangedFailure": "stop and request the smallest missing fact or owner decision"
+  },
+  "profileRules": [
+    "A runtime profile may change weights and threshold only before assessment and must retain a total weight of 100.",
+    "A runtime profile may add a domain-specific mandatory gate but may not remove or weaken a protected gate.",
+    "Publication content checks are declared as data in the request and evaluated by matcher type; filenames, version labels, project terms, or phrases are not embedded in checker source.",
+    "The profile-only checker is not a request-readiness shortcut; protected rubric and source checks run through the complete request preflight.",
+    "Completion is based on one aggregate run-bundle settlement receipt, not an operator-authored summary of individually executed checks.",
+    "Criterion evidence, counterevidence, unavailable states, and revision reasons remain visible even when a total score is available.",
+    "A qualification threshold selects editing candidates only and has no hiring, acceptance, or submission meaning."
+  ]
+}

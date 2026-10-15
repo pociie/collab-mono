@@ -1,0 +1,3 @@
+interface:
+  display_name: 'Loop Architecture Assurance'
+  short_description: 'Inspect and validate Loop Architecture units'

@@ -1,0 +1,117 @@
+{
+  "kind": "plugin-capability-resolution/v1",
+  "schemaVersion": 1,
+  "requestId": "request:plugin-resolution:loop-component-validation-example",
+  "dependencyDisposition": "discoverable_plugin",
+  "discovery": {
+    "frontMatterRefs": [
+      "artifacts/plugins/architecture/loop-architecture-assurance/plugin.md",
+      "artifacts/plugins/architecture/loop-architecture-control/plugin.md",
+      "artifacts/plugins/engineering/harbor-artifact-improvement/plugin.md"
+    ],
+    "disclosedDescriptorRefs": [
+      "artifacts/plugins/architecture/loop-architecture-assurance/artifact-plugin.json"
+    ],
+    "rejected": [
+      {
+        "pluginId": "architecture/loop-architecture-control",
+        "reason": "Routing and reusable-coverage scope does not own Loop Architecture assurance."
+      },
+      {
+        "pluginId": "engineering/harbor-artifact-improvement",
+        "reason": "Harbor-specific evaluation scope does not cover generic Loop Architecture validation."
+      }
+    ],
+    "budget": {
+      "frontMatterReadCount": 3,
+      "descriptorReadCount": 1,
+      "exhausted": false
+    }
+  },
+  "selection": {
+    "pluginId": "architecture/loop-architecture-assurance",
+    "packageRef": "artifacts/plugins/architecture/loop-architecture-assurance",
+    "version": "0.2.0",
+    "rubricRef": "artifacts/plugins/architecture/loop-architecture-assurance/plugin-use-rubric.json",
+    "checkerRef": "artifacts/plugins/architecture/loop-architecture-assurance/scripts/check-artifact-plugin.cjs",
+    "validationStatus": "pass",
+    "selectedCapabilities": [
+      {
+        "key": "tool:check-loop-architecture-components",
+        "kind": "tool",
+        "id": "check-loop-architecture-components",
+        "membership": "conditional",
+        "ref": "artifacts/loop-architecture/components/spec/scripts/check_loop_architecture_components.cjs",
+        "ownerRef": "artifacts/loop-architecture/components/spec/README.md"
+      }
+    ],
+    "requiredMembershipClosure": {
+      "requiredKeys": [
+        "skill:inspect-loop-conformance",
+        "skill:manage-loop-governance",
+        "tool:check-loop-governance-baseline",
+        "tool:inspect-loop-conformance"
+      ],
+      "missingKeys": [],
+      "status": "pass"
+    },
+    "status": "qualified"
+  },
+  "assessment": [
+    {
+      "criterionId": "plugin_need",
+      "status": "pass",
+      "evidenceRefs": [
+        "artifacts/agent-loop/execution-preparation/plugin-capability-resolution/examples/plugin-capability-resolution-request.example.json"
+      ]
+    },
+    {
+      "criterionId": "discovery_fit",
+      "status": "pass",
+      "evidenceRefs": ["artifacts/plugins/architecture/loop-architecture-assurance/plugin.md"]
+    },
+    {
+      "criterionId": "required_membership_closure",
+      "status": "pass",
+      "evidenceRefs": [
+        "artifacts/plugins/architecture/loop-architecture-assurance/artifact-plugin.json"
+      ]
+    },
+    {
+      "criterionId": "skill_tool_separation",
+      "status": "pass",
+      "evidenceRefs": [
+        "artifacts/plugins/architecture/loop-architecture-assurance/plugin-use-rubric.json"
+      ]
+    },
+    {
+      "criterionId": "codex_consumer_compatibility",
+      "status": "pass",
+      "evidenceRefs": [
+        "artifacts/plugins/architecture/loop-architecture-assurance/artifact-plugin.json",
+        "artifacts/plugins/architecture/loop-architecture-assurance/.codex-plugin/plugin.json"
+      ]
+    },
+    {
+      "criterionId": "runtime_output_boundary",
+      "status": "pass",
+      "evidenceRefs": [
+        "artifacts/plugins/architecture/loop-architecture-assurance/plugin-operation-policy.md"
+      ]
+    }
+  ],
+  "toolBoundary": {
+    "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+    "invocationAdmitted": false,
+    "effectAdmitted": false
+  },
+  "runtimeBoundary": {
+    "mutableRoot": ".collab/memory",
+    "immutableEvidenceRoot": ".collab/artifacts",
+    "pluginLocalGenerated": "prohibited"
+  },
+  "unresolved": [],
+  "status": "eligible",
+  "authorityEffect": "none",
+  "digest": "sha256:70b14d39a04d168a186d522db8982b2e188833d5d676e250f676d2a96544f85e"
+}

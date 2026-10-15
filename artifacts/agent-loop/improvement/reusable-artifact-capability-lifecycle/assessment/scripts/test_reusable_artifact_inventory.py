@@ -100,10 +100,53 @@ class ReusableArtifactInventoryTests(unittest.TestCase):
         inventory = GENERATOR.build_inventory(REPO)
         classes = inventory["summary"]["countsByBaseClass"]
         for required in (
-            "workflow", "loop", "agent_profile", "agent_architecture", "agent_swarm", "skill", "plugin", "hook",
-            "gate", "contract_checker", "knowledge_reference",
+            "workflow", "loop", "loop_architecture_component", "loop_architecture_composition",
+            "agent_profile", "agent_architecture", "agent_swarm", "skill", "plugin", "hook", "gate",
+            "contract_checker", "knowledge_reference",
         ):
             self.assertGreater(classes.get(required, 0), 0, required)
+
+    def test_components_and_compositions_are_independent_high_level_units(self) -> None:
+        inventory = GENERATOR.build_inventory(REPO)
+        units = {unit["id"]: unit for unit in inventory["units"]}
+        component = units["loop-architecture-component:execution-routing"]
+        composition = units["loop-architecture-composition:default-ai-execution-control"]
+        self.assertEqual("loop_architecture_component", component["baseResponsibilityClass"])
+        self.assertEqual("owner:loop-architecture-routing", component["owner"]["value"])
+        self.assertIn(
+            "artifacts/loop-architecture/components/execution-routing/component.json",
+            component["sourceMembers"],
+        )
+        self.assertNotIn(
+            "artifacts/loop-architecture/components/agentic-architecture/component.json",
+            component["sourceMembers"],
+        )
+        self.assertEqual("loop_architecture_composition", composition["baseResponsibilityClass"])
+        self.assertEqual("owner:loop-architecture-composition", composition["owner"]["value"])
+        self.assertIn(
+            "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json",
+            composition["sourceMembers"],
+        )
+        self.assertNotIn(
+            "loop-architecture-composition:artifacts/agents/requirement-realization",
+            units,
+        )
+        self.assertTrue(
+            all(
+                path.startswith("artifacts/loop-architecture/components/")
+                for unit in units.values()
+                if unit["baseResponsibilityClass"] == "loop_architecture_component"
+                for path in unit["sourceMembers"]
+            )
+        )
+        self.assertTrue(
+            all(
+                path.startswith("artifacts/loop-architecture/compositions/")
+                for unit in units.values()
+                if unit["baseResponsibilityClass"] == "loop_architecture_composition"
+                for path in unit["sourceMembers"]
+            )
+        )
 
     def test_gate_hooks_have_native_descriptors_and_protocol_companions(self) -> None:
         inventory = GENERATOR.build_inventory(REPO)

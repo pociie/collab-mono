@@ -1,0 +1,950 @@
+{
+  "kind": "job-application-report-result/v1",
+  "schema_version": 1,
+  "result_id": "result:example:ai-service-engineer",
+  "request_binding": {
+    "ref": "artifacts/agent-loop/document/job-application-report-production/examples/job-application-report-request.example.json",
+    "request_id": "request:example:ai-service-engineer",
+    "revision": "example-r1",
+    "digest": "244dda524e1bc7f116b60e3dfac46a28d29a0eba97305936f198d0bf6d989f5f"
+  },
+  "candidates": [
+    {
+      "id": "candidate-a",
+      "strategy": "사용자 결과와 운영 검증을 연결하는 서비스 설계 역량을 전면에 둔다.",
+      "answers": [
+        {
+          "question_id": "question-capability",
+          "text": "저는 서비스 요구를 기능 목록보다 사용자가 이루려는 결과와 확인 기준으로 구조화하고, 이를 안정적인 백엔드 흐름으로 연결하는 역량을 갖추고 있습니다. 공식 공고에서 확인한 AI 서비스의 연계·운영 책임에 맞춰, 근거가 확인된 데이터 흐름과 오류 대응 기준을 설계하고 결과를 사람이 검토할 수 있게 만드는 데 이 역량을 발휘하겠습니다.",
+          "char_count": 186,
+          "primary_claim": "서비스 요구를 사용자 결과와 검증 가능한 백엔드 흐름으로 전환할 수 있다.",
+          "evidence_refs": [
+            "question-capability",
+            "source-posting",
+            "applicant-fact-backend",
+            "project-claim-responsibility-boundary"
+          ],
+          "inference_refs": ["fit-hypothesis-structure-and-validation"],
+          "unknown_refs": []
+        },
+        {
+          "question_id": "question-project",
+          "text": "개인 백엔드 프로젝트에서 요구사항 분석부터 구조 설계, 구현과 검증까지 전 과정을 주도했습니다. 기능 수를 늘리기보다 책임 경계와 변경 시 확인할 기준을 먼저 정하고, 반복되는 오류를 다음 설계에 반영했습니다. 정량 성과는 아직 확인되지 않았지만, 이 경험을 통해 구현 기술을 나열하는 것보다 사용자 결과와 운영 책임을 연결해 설명하고 검증하는 태도를 배웠습니다.",
+          "char_count": 203,
+          "primary_claim": "책임 경계와 검증 기준을 반복 개선하며 개인 프로젝트를 완수했다.",
+          "evidence_refs": [
+            "question-project",
+            "applicant-fact-backend",
+            "project-personal-backend",
+            "project-claim-feedback-loop"
+          ],
+          "inference_refs": [],
+          "unknown_refs": ["unknown-outcome-metric"]
+        }
+      ],
+      "mandatory_gates": [
+        {
+          "id": "request-and-question-coverage",
+          "status": "pass",
+          "evidence_refs": ["question-capability", "question-project"],
+          "comment": "두 문항의 기능과 필수 내용을 분리해 충족했다."
+        },
+        {
+          "id": "source-and-freshness-boundary",
+          "status": "pass",
+          "evidence_refs": ["source-posting", "source-company"],
+          "comment": "직무와 회사 맥락은 허용된 공식 출처에 한정했다."
+        },
+        {
+          "id": "context-research-and-writing-implication",
+          "status": "pass",
+          "evidence_refs": ["company-context-service-operation", "domain-stake-decision-continuity", "writing-implication-capability", "writing-implication-project"],
+          "comment": "회사·직무·도메인·지원자 근거가 문항별 작성 판단으로 이어진다."
+        },
+        {
+          "id": "applicant-attribution-and-confirmation",
+          "status": "pass",
+          "evidence_refs": ["applicant-fact-backend", "applicant-value-improvement"],
+          "comment": "확인된 지원자 진술만 단정적으로 사용했다."
+        },
+        {
+          "id": "project-evidence-and-causality",
+          "status": "pass",
+          "evidence_refs": ["project-claim-responsibility-boundary", "project-claim-feedback-loop"],
+          "comment": "역할, 행동, 한계, 학습의 인과를 유지했다."
+        },
+        {
+          "id": "contextual-synthesis-and-applicant-authorship",
+          "status": "pass",
+          "evidence_refs": ["applicant-fact-backend", "project-claim-responsibility-boundary", "project-claim-feedback-loop"],
+          "comment": "각 답안은 하나의 지원자 판단과 선택된 근거의 의미를 전개한다."
+        },
+        {
+          "id": "role-domain-language-clarity",
+          "status": "pass",
+          "evidence_refs": ["role-concern-reliable-flow", "project-personal-backend"],
+          "comment": "내부 명칭 대신 서비스·책임·검증 언어를 사용했다."
+        },
+        {
+          "id": "publication-and-privacy-safety",
+          "status": "pass",
+          "evidence_refs": ["source-posting", "source-company"],
+          "comment": "공개 출처와 개인정보 경계를 준수했다."
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "question-fit-and-differentiation",
+          "rating": 4,
+          "weighted_score": 20,
+          "evidence_refs": ["question-capability", "question-project"],
+          "comment": "직무 기여와 프로젝트 수행의 서사 기능이 구분된다."
+        },
+        {
+          "id": "role-and-domain-alignment",
+          "rating": 3.8,
+          "weighted_score": 19,
+          "evidence_refs": ["company-context-service-operation", "role-concern-reliable-flow"],
+          "comment": "연계와 운영 책임이 지원 방식에 반영된다."
+        },
+        {
+          "id": "applicant-viewpoint-and-values",
+          "rating": 3.6,
+          "weighted_score": 16.2,
+          "evidence_refs": ["applicant-value-improvement"],
+          "comment": "개선 가치관이 선택 행동으로 드러난다."
+        },
+        {
+          "id": "evidence-causality-and-attribution",
+          "rating": 4,
+          "weighted_score": 18,
+          "evidence_refs": ["applicant-fact-backend", "project-claim-feedback-loop"],
+          "comment": "사실, 행동, 한계가 분명하다."
+        },
+        {
+          "id": "expression-specificity-and-coherence",
+          "rating": 3.8,
+          "weighted_score": 13.3,
+          "evidence_refs": ["project-personal-backend", "fit-hypothesis-structure-and-validation"],
+          "comment": "구체적인 행위와 책임 관계가 하나의 중심 주장으로 이어진다."
+        },
+        {
+          "id": "clarity-and-interview-defensibility",
+          "rating": 4,
+          "weighted_score": 10,
+          "evidence_refs": ["question-project", "unknown-outcome-metric"],
+          "comment": "성과 한계를 명시해 후속 질문에 방어 가능하다."
+        }
+      ],
+      "total_score": 96.5,
+      "qualified": true,
+      "selection_guidance": "서비스 흐름과 검증 책임을 가장 명확히 보이고 싶을 때 적합하다."
+    },
+    {
+      "id": "candidate-b",
+      "strategy": "복잡한 기술을 이해 가능한 책임과 협업 언어로 바꾸는 역량을 전면에 둔다.",
+      "answers": [
+        {
+          "question_id": "question-capability",
+          "text": "저의 강점은 복잡한 기술을 서비스 이용자와 운영자가 확인할 수 있는 흐름으로 바꾸는 설계 역량입니다. AI 서비스 엔지니어에게 필요한 백엔드 연계, 데이터 처리, 운영 안정성이라는 관심사를 기준으로 요구를 나누고, 실패와 변경이 발생해도 원인을 추적할 수 있는 구조를 만들겠습니다. 기술 선택 자체보다 실제 업무 결과와 검증 가능성을 높이는 데 역량을 집중하겠습니다.",
+          "char_count": 205,
+          "primary_claim": "기술 복잡성을 사용자와 운영자가 이해하고 검증할 수 있는 책임 구조로 바꿀 수 있다.",
+          "evidence_refs": [
+            "question-capability",
+            "role-concern-reliable-flow",
+            "applicant-fact-backend",
+            "project-claim-responsibility-boundary"
+          ],
+          "inference_refs": ["fit-hypothesis-structure-and-validation"],
+          "unknown_refs": []
+        },
+        {
+          "question_id": "question-project",
+          "text": "혼자 진행한 백엔드 프로젝트에서 기획된 요구를 서비스 책임과 데이터 흐름으로 재구성하고 구현·검증까지 마쳤습니다. 진행 중 발견한 문제는 임시 처방보다 원인과 대안을 기록한 뒤 구조에 반영했고, 내부에서만 통하는 표현은 사용자·서비스·운영 관점의 보편적인 언어로 다시 설명했습니다. 이 과정에서 완수란 코드가 동작하는 상태를 넘어, 선택의 이유와 한계를 다른 사람이 확인할 수 있는 상태라는 점을 배웠습니다.",
+          "char_count": 228,
+          "primary_claim": "설계 판단과 한계를 다른 사람이 확인할 수 있게 만들며 프로젝트를 완수했다.",
+          "evidence_refs": [
+            "question-project",
+            "applicant-value-improvement",
+            "project-personal-backend",
+            "project-claim-feedback-loop"
+          ],
+          "inference_refs": [],
+          "unknown_refs": ["unknown-outcome-metric"]
+        }
+      ],
+      "mandatory_gates": [
+        {
+          "id": "request-and-question-coverage",
+          "status": "pass",
+          "evidence_refs": ["question-capability", "question-project"],
+          "comment": "두 문항의 요구와 역할을 모두 충족했다."
+        },
+        {
+          "id": "source-and-freshness-boundary",
+          "status": "pass",
+          "evidence_refs": ["source-posting", "source-company"],
+          "comment": "회사와 직무 주장은 공식 근거 범위 안에 있다."
+        },
+        {
+          "id": "context-research-and-writing-implication",
+          "status": "pass",
+          "evidence_refs": ["company-context-service-operation", "domain-stake-decision-continuity", "writing-implication-capability", "writing-implication-project"],
+          "comment": "회사·직무·도메인·지원자 근거가 문항별 작성 판단으로 이어진다."
+        },
+        {
+          "id": "applicant-attribution-and-confirmation",
+          "status": "pass",
+          "evidence_refs": ["applicant-fact-backend", "applicant-value-improvement"],
+          "comment": "지원자 견해를 확인된 행동과 연결했다."
+        },
+        {
+          "id": "project-evidence-and-causality",
+          "status": "pass",
+          "evidence_refs": ["project-claim-responsibility-boundary", "project-claim-feedback-loop"],
+          "comment": "수행 과정과 학습이 구체적으로 연결된다."
+        },
+        {
+          "id": "contextual-synthesis-and-applicant-authorship",
+          "status": "pass",
+          "evidence_refs": ["applicant-fact-backend", "project-claim-responsibility-boundary", "project-claim-feedback-loop"],
+          "comment": "각 답안은 하나의 지원자 판단과 선택된 근거의 의미를 전개한다."
+        },
+        {
+          "id": "role-domain-language-clarity",
+          "status": "pass",
+          "evidence_refs": ["role-concern-reliable-flow", "project-personal-backend"],
+          "comment": "기술 세부 명칭을 보편적인 책임 언어로 번역했다."
+        },
+        {
+          "id": "publication-and-privacy-safety",
+          "status": "pass",
+          "evidence_refs": ["source-posting", "source-company"],
+          "comment": "공개 가능 근거와 내부 근거를 분리했다."
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "question-fit-and-differentiation",
+          "rating": 3.8,
+          "weighted_score": 19,
+          "evidence_refs": ["question-capability", "question-project"],
+          "comment": "각 문항의 초점이 분명하다."
+        },
+        {
+          "id": "role-and-domain-alignment",
+          "rating": 4,
+          "weighted_score": 20,
+          "evidence_refs": ["company-context-service-operation", "role-concern-reliable-flow"],
+          "comment": "직무 관심사가 답안의 언어와 책임 선택을 바꾼다."
+        },
+        {
+          "id": "applicant-viewpoint-and-values",
+          "rating": 4,
+          "weighted_score": 18,
+          "evidence_refs": ["applicant-value-improvement"],
+          "comment": "설명 가능성과 개선이라는 관점이 선명하다."
+        },
+        {
+          "id": "evidence-causality-and-attribution",
+          "rating": 3.7,
+          "weighted_score": 16.65,
+          "evidence_refs": ["applicant-fact-backend", "project-claim-feedback-loop"],
+          "comment": "정량 성과의 부재를 제외하면 인과와 귀속이 명확하다."
+        },
+        {
+          "id": "expression-specificity-and-coherence",
+          "rating": 4,
+          "weighted_score": 14,
+          "evidence_refs": ["project-personal-backend", "fit-hypothesis-structure-and-validation"],
+          "comment": "행위 주체와 판단의 의미가 명료하고 결론이 문항 목적을 완성한다."
+        },
+        {
+          "id": "clarity-and-interview-defensibility",
+          "rating": 3.8,
+          "weighted_score": 9.5,
+          "evidence_refs": ["question-project", "unknown-outcome-metric"],
+          "comment": "판단 근거를 설명하기 쉽고 부족한 성과 자료도 분명하다."
+        }
+      ],
+      "total_score": 97.15,
+      "qualified": true,
+      "selection_guidance": "지원자의 설계 관점과 협업 가능한 설명 방식을 강조하고 싶을 때 적합하다."
+    },
+    {
+      "id": "candidate-c",
+      "strategy": "요구를 검증 가능한 기준으로 바꾸고 확인되지 않은 성과의 경계를 지키는 판단력을 강조한다.",
+      "answers": [
+        {
+          "question_id": "question-capability",
+          "text": "저는 요구사항을 구현 항목으로 바로 옮기기보다, 서비스가 달성해야 할 결과와 실패 시 확인할 기준으로 정리하는 백엔드 설계 역량을 갖추고 있습니다. AI 서비스 엔지니어로서 데이터가 들어와 결과가 전달되기까지의 책임을 분명히 하고, 오류를 재현하고 수정 결과를 검증할 수 있는 흐름을 만들겠습니다. 확인되지 않은 성과는 과장하지 않고 운영 과정에서 측정 가능한 기준으로 보완하겠습니다.",
+          "char_count": 215,
+          "primary_claim": "서비스 요구를 결과와 실패 확인 기준으로 구조화할 수 있다.",
+          "evidence_refs": [
+            "question-capability",
+            "source-posting",
+            "applicant-fact-backend",
+            "project-claim-responsibility-boundary"
+          ],
+          "inference_refs": ["fit-hypothesis-structure-and-validation"],
+          "unknown_refs": []
+        },
+        {
+          "question_id": "question-project",
+          "text": "결제와 자산 관리 기능을 다룬 1인 백엔드 프로젝트에서 요구 분석, 구조 설계, 구현, 검증을 맡았습니다. 초기 설계가 변경의 영향을 충분히 드러내지 못한다는 문제를 발견한 뒤, 기능별 구분보다 서비스 책임과 데이터 흐름을 기준으로 경계를 다시 정했습니다. 이후 오류와 검증 결과를 다음 설계 판단에 반영했습니다. 정량 지표는 남아 있지 않지만, 완료 여부를 기능 구현뿐 아니라 변경을 설명하고 확인할 수 있는 상태로 판단하는 기준을 배웠습니다.",
+          "char_count": 249,
+          "primary_claim": "변경 영향을 드러내는 책임 경계로 설계를 수정하며 프로젝트를 완수했다.",
+          "evidence_refs": [
+            "question-project",
+            "applicant-fact-backend",
+            "project-personal-backend",
+            "project-claim-responsibility-boundary",
+            "project-claim-feedback-loop"
+          ],
+          "inference_refs": [],
+          "unknown_refs": ["unknown-outcome-metric"]
+        }
+      ],
+      "mandatory_gates": [
+        {
+          "id": "request-and-question-coverage",
+          "status": "pass",
+          "evidence_refs": ["question-capability", "question-project"],
+          "comment": "역량의 발휘 방식과 프로젝트의 수행·학습을 서로 다른 주장으로 완결했다."
+        },
+        {
+          "id": "source-and-freshness-boundary",
+          "status": "pass",
+          "evidence_refs": ["source-posting", "source-company"],
+          "comment": "회사와 직무 관련 단정은 공식 근거 범위로 제한했다."
+        },
+        {
+          "id": "context-research-and-writing-implication",
+          "status": "pass",
+          "evidence_refs": ["company-context-service-operation", "domain-stake-decision-continuity", "writing-implication-capability", "writing-implication-project"],
+          "comment": "회사·직무·도메인·지원자 근거가 문항별 작성 판단으로 이어진다."
+        },
+        {
+          "id": "applicant-attribution-and-confirmation",
+          "status": "pass",
+          "evidence_refs": ["applicant-fact-backend", "applicant-value-improvement"],
+          "comment": "지원자가 확인한 경험과 태도만 사용했다."
+        },
+        {
+          "id": "project-evidence-and-causality",
+          "status": "pass",
+          "evidence_refs": ["project-claim-responsibility-boundary", "project-claim-feedback-loop"],
+          "comment": "문제 인식, 경계 수정, 검증, 학습의 순서를 보존했다."
+        },
+        {
+          "id": "contextual-synthesis-and-applicant-authorship",
+          "status": "pass",
+          "evidence_refs": ["applicant-fact-backend", "project-claim-responsibility-boundary", "project-claim-feedback-loop"],
+          "comment": "각 답안은 하나의 지원자 판단과 선택된 근거의 의미를 전개한다."
+        },
+        {
+          "id": "role-domain-language-clarity",
+          "status": "pass",
+          "evidence_refs": ["role-concern-reliable-flow", "project-personal-backend"],
+          "comment": "백엔드 설계 경험을 서비스 운영 책임과 연결했다."
+        },
+        {
+          "id": "publication-and-privacy-safety",
+          "status": "pass",
+          "evidence_refs": ["source-posting", "source-company"],
+          "comment": "공개 가능한 출처만 보고서에 노출한다."
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "question-fit-and-differentiation",
+          "rating": 3.8,
+          "weighted_score": 19,
+          "evidence_refs": ["question-capability", "question-project"],
+          "comment": "각 문항의 독자 질문에 직접 답한다."
+        },
+        {
+          "id": "role-and-domain-alignment",
+          "rating": 3.8,
+          "weighted_score": 19,
+          "evidence_refs": ["company-context-service-operation", "role-concern-reliable-flow"],
+          "comment": "직무의 연계와 검증 책임을 기여 방향으로 삼았다."
+        },
+        {
+          "id": "applicant-viewpoint-and-values",
+          "rating": 3.8,
+          "weighted_score": 17.1,
+          "evidence_refs": ["applicant-value-improvement"],
+          "comment": "과장보다 확인 기준을 중시하는 관점이 드러난다."
+        },
+        {
+          "id": "evidence-causality-and-attribution",
+          "rating": 3.8,
+          "weighted_score": 17.1,
+          "evidence_refs": ["applicant-fact-backend", "project-claim-feedback-loop"],
+          "comment": "행동과 결과 한계의 귀속이 명확하다."
+        },
+        {
+          "id": "expression-specificity-and-coherence",
+          "rating": 3.8,
+          "weighted_score": 13.3,
+          "evidence_refs": ["project-personal-backend"],
+          "comment": "경계 수정이라는 구체적 선택이 중심 주장을 지지한다."
+        },
+        {
+          "id": "clarity-and-interview-defensibility",
+          "rating": 3.8,
+          "weighted_score": 9.5,
+          "evidence_refs": ["unknown-outcome-metric"],
+          "comment": "확인되지 않은 정량 성과를 분명히 제한했다."
+        }
+      ],
+      "total_score": 95,
+      "qualified": true,
+      "selection_guidance": "근거의 한계를 지키면서 검증 가능한 운영 기여를 강조하고 싶을 때 적합하다."
+    },
+    {
+      "id": "candidate-d",
+      "strategy": "변경 영향을 추적할 수 있는 책임 설계와 협업자가 이어받을 수 있는 설명 가능성을 강조한다.",
+      "answers": [
+        {
+          "question_id": "question-capability",
+          "text": "저의 기술 역량은 서로 연결된 처리 과정을 책임 단위로 나누고, 변경이 생겼을 때 영향을 추적할 수 있게 설계하는 것입니다. 개인 백엔드 프로젝트에서 요구 분석부터 검증까지 주도하며 이 역량을 길렀습니다. 입사 후에는 AI 기능을 독립된 기술로 다루기보다 기존 서비스와 데이터 흐름 안에서 안정적으로 연결하고, 이용자와 운영자가 결과와 오류를 확인할 수 있는 기준을 함께 설계하겠습니다.",
+          "char_count": 216,
+          "primary_claim": "변경 영향을 추적할 수 있는 책임 구조로 AI 기능과 서비스를 연결할 수 있다.",
+          "evidence_refs": [
+            "question-capability",
+            "role-concern-reliable-flow",
+            "applicant-fact-backend",
+            "project-claim-responsibility-boundary"
+          ],
+          "inference_refs": ["fit-hypothesis-structure-and-validation"],
+          "unknown_refs": []
+        },
+        {
+          "question_id": "question-project",
+          "text": "개인 프로젝트로 결제 및 자산 관리 백엔드 애플리케이션을 설계하고 구현했습니다. 혼자 전 과정을 맡았지만 협업자가 이어받는 상황을 가정해 각 책임의 경계와 선택 이유를 설명 가능한 형태로 남겼습니다. 진행 중 문제가 생기면 임시 수정에 그치지 않고 원인을 정의하고 대안을 비교한 뒤 구조와 검증 기준을 함께 바꿨습니다. 이를 통해 프로젝트 완수는 코드를 끝내는 일이 아니라, 다른 사람이 선택의 이유와 남은 한계를 이해할 수 있는 상태를 만드는 일임을 배웠습니다.",
+          "char_count": 259,
+          "primary_claim": "협업자가 선택과 한계를 이해할 수 있는 상태까지 프로젝트를 완수했다.",
+          "evidence_refs": [
+            "question-project",
+            "applicant-fact-backend",
+            "project-personal-backend",
+            "project-claim-responsibility-boundary",
+            "project-claim-feedback-loop"
+          ],
+          "inference_refs": [],
+          "unknown_refs": ["unknown-outcome-metric"]
+        }
+      ],
+      "mandatory_gates": [
+        {
+          "id": "request-and-question-coverage",
+          "status": "pass",
+          "evidence_refs": ["question-capability", "question-project"],
+          "comment": "미래 기여와 완료 경험의 기능을 분리했다."
+        },
+        {
+          "id": "source-and-freshness-boundary",
+          "status": "pass",
+          "evidence_refs": ["source-posting", "source-company"],
+          "comment": "직무 해석은 허용된 공식 자료에 근거한다."
+        },
+        {
+          "id": "context-research-and-writing-implication",
+          "status": "pass",
+          "evidence_refs": ["company-context-service-operation", "domain-stake-decision-continuity", "writing-implication-capability", "writing-implication-project"],
+          "comment": "회사·직무·도메인·지원자 근거가 문항별 작성 판단으로 이어진다."
+        },
+        {
+          "id": "applicant-attribution-and-confirmation",
+          "status": "pass",
+          "evidence_refs": ["applicant-fact-backend", "applicant-value-improvement"],
+          "comment": "지원자의 역할과 선택을 확인된 범위에서 표현했다."
+        },
+        {
+          "id": "project-evidence-and-causality",
+          "status": "pass",
+          "evidence_refs": ["project-claim-responsibility-boundary", "project-claim-feedback-loop"],
+          "comment": "문제 대응이 구조와 검증 기준의 변화로 이어진다."
+        },
+        {
+          "id": "contextual-synthesis-and-applicant-authorship",
+          "status": "pass",
+          "evidence_refs": ["applicant-fact-backend", "project-claim-responsibility-boundary", "project-claim-feedback-loop"],
+          "comment": "각 답안은 하나의 지원자 판단과 선택된 근거의 의미를 전개한다."
+        },
+        {
+          "id": "role-domain-language-clarity",
+          "status": "pass",
+          "evidence_refs": ["role-concern-reliable-flow", "project-personal-backend"],
+          "comment": "기술 명칭보다 연결, 추적, 확인 책임을 사용했다."
+        },
+        {
+          "id": "publication-and-privacy-safety",
+          "status": "pass",
+          "evidence_refs": ["source-posting", "source-company"],
+          "comment": "공개와 내부 근거의 경계를 유지했다."
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "question-fit-and-differentiation",
+          "rating": 4,
+          "weighted_score": 20,
+          "evidence_refs": ["question-capability", "question-project"],
+          "comment": "두 답안의 역할과 결론이 명확히 구별된다."
+        },
+        {
+          "id": "role-and-domain-alignment",
+          "rating": 3.8,
+          "weighted_score": 19,
+          "evidence_refs": ["company-context-service-operation", "role-concern-reliable-flow"],
+          "comment": "서비스 연결과 운영 확인을 직무 기여로 전환했다."
+        },
+        {
+          "id": "applicant-viewpoint-and-values",
+          "rating": 4,
+          "weighted_score": 18,
+          "evidence_refs": ["applicant-value-improvement"],
+          "comment": "설명 가능한 완료 상태라는 개인 기준이 선명하다."
+        },
+        {
+          "id": "evidence-causality-and-attribution",
+          "rating": 3.8,
+          "weighted_score": 17.1,
+          "evidence_refs": ["applicant-fact-backend", "project-claim-responsibility-boundary"],
+          "comment": "본인 역할과 설계 행동이 분명하다."
+        },
+        {
+          "id": "expression-specificity-and-coherence",
+          "rating": 4,
+          "weighted_score": 14,
+          "evidence_refs": ["project-personal-backend"],
+          "comment": "이어받는 사람이라는 관점이 답안 전체를 묶는다."
+        },
+        {
+          "id": "clarity-and-interview-defensibility",
+          "rating": 3.8,
+          "weighted_score": 9.5,
+          "evidence_refs": ["unknown-outcome-metric"],
+          "comment": "구체적 후속 질문으로 검증할 수 있다."
+        }
+      ],
+      "total_score": 97.6,
+      "qualified": true,
+      "selection_guidance": "설계 책임과 협업 가능한 설명 태도를 함께 보여 주고 싶을 때 적합하다."
+    },
+    {
+      "id": "candidate-e",
+      "strategy": "불편을 재현 가능한 문제와 검증 가능한 개선으로 전환하는 가치관을 직무 기여와 연결한다.",
+      "answers": [
+        {
+          "question_id": "question-capability",
+          "text": "저는 반복되는 불편을 단순한 예외로 넘기지 않고, 서비스 구조와 확인 방식의 개선 과제로 전환하는 역량이 있습니다. 요구 분석부터 구현과 검증까지 수행한 경험을 바탕으로 AI 서비스에서도 이용자의 업무 목적, 데이터 처리 과정, 운영자의 확인 지점을 하나의 흐름으로 보겠습니다. 이를 통해 기능을 연결하는 데서 멈추지 않고 실패 원인을 파악하고 다음 개선으로 이어지는 서비스를 만드는 데 기여하겠습니다.",
+          "char_count": 225,
+          "primary_claim": "반복되는 불편을 서비스 구조와 검증 방식의 개선으로 전환할 수 있다.",
+          "evidence_refs": [
+            "question-capability",
+            "role-concern-reliable-flow",
+            "applicant-value-improvement",
+            "project-claim-feedback-loop"
+          ],
+          "inference_refs": ["fit-hypothesis-structure-and-validation"],
+          "unknown_refs": []
+        },
+        {
+          "question_id": "question-project",
+          "text": "결제와 자산 관리를 다루는 1인 백엔드 프로젝트에서 서비스 흐름 분석, 책임 설계, 구현, 검증을 주도했습니다. 개발 과정에서 반복되는 오류와 불명확한 책임 경계를 발견할 때마다 문제를 다시 정의하고 가능한 대안을 검토했습니다. 선택한 방식은 코드와 문서에 반영하고 검증 결과를 다음 판단의 근거로 삼았습니다. 실제 사용자 성과까지 확인하지는 못했지만, 불편을 발견하는 데서 끝내지 않고 재현 가능한 문제와 검증 가능한 개선으로 바꾸는 태도를 배웠습니다.",
+          "char_count": 254,
+          "primary_claim": "반복되는 오류를 재현하고 검증하는 개선 과정으로 프로젝트를 완수했다.",
+          "evidence_refs": [
+            "question-project",
+            "applicant-value-improvement",
+            "project-personal-backend",
+            "project-claim-feedback-loop"
+          ],
+          "inference_refs": [],
+          "unknown_refs": ["unknown-outcome-metric"]
+        }
+      ],
+      "mandatory_gates": [
+        {
+          "id": "request-and-question-coverage",
+          "status": "pass",
+          "evidence_refs": ["question-capability", "question-project"],
+          "comment": "가치관을 역량 발휘와 프로젝트 행동에 각각 맞게 사용했다."
+        },
+        {
+          "id": "source-and-freshness-boundary",
+          "status": "pass",
+          "evidence_refs": ["source-posting", "source-company"],
+          "comment": "회사와 직무 정보는 공식 근거 안에서 사용했다."
+        },
+        {
+          "id": "context-research-and-writing-implication",
+          "status": "pass",
+          "evidence_refs": ["company-context-service-operation", "domain-stake-decision-continuity", "writing-implication-capability", "writing-implication-project"],
+          "comment": "회사·직무·도메인·지원자 근거가 문항별 작성 판단으로 이어진다."
+        },
+        {
+          "id": "applicant-attribution-and-confirmation",
+          "status": "pass",
+          "evidence_refs": ["applicant-fact-backend", "applicant-value-improvement"],
+          "comment": "가치관을 지원자의 실제 행동과 연결했다."
+        },
+        {
+          "id": "project-evidence-and-causality",
+          "status": "pass",
+          "evidence_refs": ["project-claim-responsibility-boundary", "project-claim-feedback-loop"],
+          "comment": "오류 발견부터 개선 확인까지 인과가 이어진다."
+        },
+        {
+          "id": "contextual-synthesis-and-applicant-authorship",
+          "status": "pass",
+          "evidence_refs": ["applicant-fact-backend", "project-claim-responsibility-boundary", "project-claim-feedback-loop"],
+          "comment": "각 답안은 하나의 지원자 판단과 선택된 근거의 의미를 전개한다."
+        },
+        {
+          "id": "role-domain-language-clarity",
+          "status": "pass",
+          "evidence_refs": ["role-concern-reliable-flow", "project-personal-backend"],
+          "comment": "이용자, 데이터 처리, 운영 확인의 언어로 직무를 설명했다."
+        },
+        {
+          "id": "publication-and-privacy-safety",
+          "status": "pass",
+          "evidence_refs": ["source-posting", "source-company"],
+          "comment": "외부 노출 가능한 근거만 표시한다."
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "question-fit-and-differentiation",
+          "rating": 3.8,
+          "weighted_score": 19,
+          "evidence_refs": ["question-capability", "question-project"],
+          "comment": "문항별로 기여와 수행 경험의 초점을 지켰다."
+        },
+        {
+          "id": "role-and-domain-alignment",
+          "rating": 4,
+          "weighted_score": 20,
+          "evidence_refs": ["company-context-service-operation", "role-concern-reliable-flow"],
+          "comment": "서비스 운영의 피드백 흐름을 기여 방향으로 삼았다."
+        },
+        {
+          "id": "applicant-viewpoint-and-values",
+          "rating": 3.8,
+          "weighted_score": 17.1,
+          "evidence_refs": ["applicant-value-improvement"],
+          "comment": "불편을 개선 과제로 바꾸는 관점이 행동으로 드러난다."
+        },
+        {
+          "id": "evidence-causality-and-attribution",
+          "rating": 4,
+          "weighted_score": 18,
+          "evidence_refs": ["applicant-fact-backend", "project-claim-feedback-loop"],
+          "comment": "지원자의 수행과 결과 한계가 분명하다."
+        },
+        {
+          "id": "expression-specificity-and-coherence",
+          "rating": 3.8,
+          "weighted_score": 13.3,
+          "evidence_refs": ["project-personal-backend"],
+          "comment": "재현과 검증이라는 구체적 행동이 중심을 유지한다."
+        },
+        {
+          "id": "clarity-and-interview-defensibility",
+          "rating": 4,
+          "weighted_score": 10,
+          "evidence_refs": ["unknown-outcome-metric"],
+          "comment": "실제 사용자 성과의 부재를 숨기지 않아 방어 가능하다."
+        }
+      ],
+      "total_score": 97.4,
+      "qualified": true,
+      "selection_guidance": "개선 가치관을 서비스 운영 방식과 가장 직접적으로 연결하고 싶을 때 적합하다."
+    }
+  ],
+  "evaluation": {
+    "policy_ref": "artifacts/agent-loop/document/job-application-report-production/vocabularies/job-application-report-quality-policy.json",
+    "rating_min": 0,
+    "rating_max": 4,
+    "threshold": 90,
+    "score_meaning": "editing_fitness_not_hiring_probability",
+    "dimension_weights": [
+      { "id": "question-fit-and-differentiation", "weight": 20 },
+      { "id": "role-and-domain-alignment", "weight": 20 },
+      { "id": "applicant-viewpoint-and-values", "weight": 18 },
+      { "id": "evidence-causality-and-attribution", "weight": 18 },
+      { "id": "expression-specificity-and-coherence", "weight": 14 },
+      { "id": "clarity-and-interview-defensibility", "weight": 10 }
+    ]
+  },
+  "revision": {
+    "configured_passes": 1,
+    "performed_passes": 1,
+    "frozen_finding_ref": "runtime/review/frozen-findings.json",
+    "changes": [
+      {
+        "candidate_id": "candidate-a",
+        "criterion_ids": ["role-and-domain-alignment", "clarity-and-interview-defensibility"],
+        "before_score": 93.5,
+        "after_score": 96.5,
+        "change": "직무 기여를 기술 목록에서 사용자 결과와 운영 검증 책임으로 전환하고 정량 성과의 한계를 명시했다.",
+        "reason": "공고 관심사와 프로젝트 근거의 연결을 강화하면서 면접에서 방어할 수 없는 결과 주장을 제거하기 위해서다."
+      },
+      {
+        "candidate_id": "candidate-b",
+        "criterion_ids": ["applicant-viewpoint-and-values", "expression-specificity-and-coherence"],
+        "before_score": 94.5,
+        "after_score": 97.15,
+        "change": "내부 설계 용어를 다른 사람이 확인 가능한 책임과 설명 방식으로 번역했다.",
+        "reason": "지원자의 가치관이 선언이 아니라 프로젝트 완수 과정의 선택으로 드러나게 하기 위해서다."
+      },
+      {
+        "candidate_id": "candidate-c",
+        "criterion_ids": [
+          "evidence-causality-and-attribution",
+          "clarity-and-interview-defensibility"
+        ],
+        "before_score": 92.5,
+        "after_score": 95,
+        "change": "성과를 단정하던 표현을 확인 기준과 정량 근거의 한계로 바꿨다.",
+        "reason": "프로젝트의 실제 증거 범위를 지키면서 운영 검증 역량을 구체적으로 보여 주기 위해서다."
+      },
+      {
+        "candidate_id": "candidate-d",
+        "criterion_ids": ["applicant-viewpoint-and-values", "expression-specificity-and-coherence"],
+        "before_score": 94.6,
+        "after_score": 97.6,
+        "change": "협업 역량을 추상적으로 주장하던 문장을 다른 사람이 이어받을 수 있는 설명 상태로 구체화했다.",
+        "reason": "1인 프로젝트의 한계를 숨기지 않으면서 협업 환경에 전이 가능한 행동을 드러내기 위해서다."
+      },
+      {
+        "candidate_id": "candidate-e",
+        "criterion_ids": ["role-and-domain-alignment", "evidence-causality-and-attribution"],
+        "before_score": 94.4,
+        "after_score": 97.4,
+        "change": "불편 개선이라는 가치관을 오류 재현, 검증, 다음 판단이라는 실제 수행 과정에 연결했다.",
+        "reason": "가치 선언에 머물지 않고 AI 서비스 운영에 적용할 수 있는 문제 해결 방식으로 표현하기 위해서다."
+      }
+    ]
+  },
+  "qualified_candidate_ids": [
+    "candidate-a",
+    "candidate-b",
+    "candidate-c",
+    "candidate-d",
+    "candidate-e"
+  ],
+  "report": {
+    "format": "pdf",
+    "artifacts": [
+      {
+        "id": "artifact-primary-report",
+        "path": "runtime/report/job-application-report.pdf",
+        "media_type": "application/pdf",
+        "role": "primary_report",
+        "delivery": "final_user_output",
+        "digest": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      {
+        "id": "artifact-source-document",
+        "path": "runtime/render/job-application-report.html",
+        "media_type": "text/html",
+        "role": "source_document",
+        "delivery": "runtime_support",
+        "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      {
+        "id": "artifact-text-extract",
+        "path": "runtime/validation/job-application-report.txt",
+        "media_type": "text/plain",
+        "role": "text_extract",
+        "delivery": "runtime_support",
+        "digest": "3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      {
+        "id": "artifact-application-answer-projection",
+        "path": "runtime/application/job-application-answers.json",
+        "media_type": "application/json",
+        "role": "application_answer_projection",
+        "delivery": "runtime_support",
+        "digest": "4444444444444444444444444444444444444444444444444444444444444444"
+      },
+      {
+        "id": "artifact-raster-company-role",
+        "path": "runtime/assets/company-role.png",
+        "media_type": "image/png",
+        "role": "raster_asset",
+        "delivery": "runtime_support",
+        "digest": "5555555555555555555555555555555555555555555555555555555555555555"
+      },
+      {
+        "id": "artifact-raster-experience",
+        "path": "runtime/assets/experience.png",
+        "media_type": "image/png",
+        "role": "raster_asset",
+        "delivery": "runtime_support",
+        "digest": "6666666666666666666666666666666666666666666666666666666666666666"
+      },
+      {
+        "id": "artifact-raster-selection",
+        "path": "runtime/assets/selection.png",
+        "media_type": "image/png",
+        "role": "raster_asset",
+        "delivery": "runtime_support",
+        "digest": "7777777777777777777777777777777777777777777777777777777777777777"
+      }
+    ],
+    "section_ids": [
+      "application-overview",
+      "company-role-analysis",
+      "question-analysis",
+      "candidate-answers",
+      "candidate-evaluation",
+      "expert-review",
+      "interview-preparation",
+      "material-requests"
+    ],
+    "analysis_sections": [
+      {
+        "id": "analysis-company-role",
+        "title": "기업과 직무 분석을 답안에 적용한 방식",
+        "body": "AI 기술의 명칭보다 서비스 연계, 데이터 흐름, 운영 검증이라는 책임을 답안의 중심으로 삼았다.",
+        "evidence_refs": [
+          "company-context-service-operation",
+          "role-concern-reliable-flow",
+          "source-posting"
+        ]
+      },
+      {
+        "id": "analysis-project-language",
+        "title": "프로젝트 경험을 직무 언어로 전환한 방식",
+        "body": "내부 구조 명칭을 나열하지 않고 사용자 결과, 책임 경계, 변경 검증, 설명 가능성으로 표현했다.",
+        "evidence_refs": [
+          "project-personal-backend",
+          "project-claim-responsibility-boundary",
+          "project-claim-feedback-loop"
+        ]
+      }
+    ],
+    "material_requests": [
+      {
+        "id": "unknown-outcome-metric",
+        "question_ids": ["question-project"],
+        "needed_fact": "개선 전후를 비교할 수 있는 테스트나 운영 관찰 한 가지",
+        "why_it_matters": "프로젝트 완수의 결과를 과장 없이 구체화할 수 있다.",
+        "acceptable_evidence": "테스트 통과 범위, 재현 오류 감소, 수작업 시간 변화, 배포 후 확인 기록 중 하나면 충분하다.",
+        "interview_use": "어떤 기준으로 개선이 끝났다고 판단했는지 설명하는 근거로 사용한다."
+      }
+    ],
+    "interview_preparation": [
+      {
+        "candidate_id": "candidate-a",
+        "question_id": "question-capability",
+        "review_point": "사용자 결과와 확인 기준을 실제 설계 입력으로 바꾼 사례를 하나 준비한다.",
+        "likely_follow_up": "AI 서비스 결과를 사람이 검토할 수 있게 한다는 말의 구체적인 구현은 무엇인가요?",
+        "confirmation_needed": "본인이 직접 정의하거나 구현한 검증 지점의 범위를 확인한다."
+      },
+      {
+        "candidate_id": "candidate-a",
+        "question_id": "question-project",
+        "review_point": "처음 세운 책임 경계가 어떤 오류나 변경으로 수정되었는지 전후 맥락을 준비한다.",
+        "likely_follow_up": "검토한 대안 중 무엇을 버렸고 왜 현재 구조를 선택했나요?",
+        "confirmation_needed": "선택 대안과 실제 검증 결과를 지원자 기억과 기록으로 확인한다."
+      },
+      {
+        "candidate_id": "candidate-b",
+        "question_id": "question-capability",
+        "review_point": "복잡한 기술을 이용자나 운영자가 이해할 수 있는 기준으로 바꾼 구체적인 예를 준비한다.",
+        "likely_follow_up": "운영자가 오류 원인을 추적하도록 어떤 정보를 남겼나요?",
+        "confirmation_needed": "관찰·기록·오류 처리 중 실제 구현한 범위를 확인한다."
+      },
+      {
+        "candidate_id": "candidate-b",
+        "question_id": "question-project",
+        "review_point": "완료 기준을 기능 동작보다 넓게 정의한 이유와 그 판단이 프로젝트에 준 영향을 준비한다.",
+        "likely_follow_up": "혼자 진행한 경험을 팀 협업 역량으로 어떻게 연결할 수 있나요?",
+        "confirmation_needed": "문서화하거나 책임을 나눈 구체적인 산출물과 한계를 확인한다."
+      },
+      {
+        "candidate_id": "candidate-c",
+        "question_id": "question-capability",
+        "review_point": "서비스 결과와 실패 확인 기준을 실제 요구사항에 적용한 사례를 준비한다.",
+        "likely_follow_up": "운영 과정에서 새로 측정하고 싶은 기준은 무엇인가요?",
+        "confirmation_needed": "측정 기준을 정한 경험과 아직 계획에 머무는 부분을 구분한다."
+      },
+      {
+        "candidate_id": "candidate-c",
+        "question_id": "question-project",
+        "review_point": "초기 경계를 다시 나누게 만든 변경이나 오류 한 가지를 구체화한다.",
+        "likely_follow_up": "기능별 구분보다 책임과 데이터 흐름을 택한 이유는 무엇인가요?",
+        "confirmation_needed": "수정 전후 구조와 검증 결과를 저장소 기록으로 확인한다."
+      },
+      {
+        "candidate_id": "candidate-d",
+        "question_id": "question-capability",
+        "review_point": "변경 영향을 추적하기 위해 분리한 책임과 확인 지점을 사례로 준비한다.",
+        "likely_follow_up": "AI 기능과 기존 서비스의 경계를 어디에 두겠습니까?",
+        "confirmation_needed": "직접 설계한 경계와 직무 적용에 대한 가정을 나누어 설명한다."
+      },
+      {
+        "candidate_id": "candidate-d",
+        "question_id": "question-project",
+        "review_point": "다른 사람이 이어받을 수 있도록 실제로 남긴 코드 구조나 문서의 예를 준비한다.",
+        "likely_follow_up": "혼자 개발하면서 협업 가능성을 어떻게 검증했나요?",
+        "confirmation_needed": "실제 산출물과 협업 상황을 가정한 부분을 구분한다."
+      },
+      {
+        "candidate_id": "candidate-e",
+        "question_id": "question-capability",
+        "review_point": "반복되는 불편을 구조 개선 과제로 판단한 기준을 하나 준비한다.",
+        "likely_follow_up": "어떤 불편부터 개선할지 우선순위를 어떻게 정하나요?",
+        "confirmation_needed": "사용자 영향, 빈도, 검증 가능성 중 실제 사용한 기준을 확인한다."
+      },
+      {
+        "candidate_id": "candidate-e",
+        "question_id": "question-project",
+        "review_point": "오류를 재현하고 수정 결과를 다음 설계에 반영한 한 차례의 흐름을 준비한다.",
+        "likely_follow_up": "개선이 충분하다고 판단한 종료 기준은 무엇이었나요?",
+        "confirmation_needed": "테스트나 관찰 기록이 있는 범위와 정량 성과가 없는 범위를 확인한다."
+      }
+    ],
+    "publication_validation": {
+      "page_count": 10,
+      "searchable_text": { "required": true, "passed": true },
+      "raster_assets": { "policy": "allowed", "asset_count": 3, "passed": true },
+      "overflow": { "policy": "no_clipped_content", "passed": true, "findings": [] },
+      "visible_sources": {
+        "source_ids": ["source-posting"],
+        "undeclared_source_ids": [],
+        "passed": true
+      },
+      "privacy": { "passed": true, "findings": [] },
+      "composition": {
+        "required": true,
+        "passed": true,
+        "receipt_ref": "runtime/report-composition-receipt.json"
+      },
+      "content_policy_results": [
+        { "policy_id": "exclude-internal-bookkeeping", "status": "pass", "matches": [] },
+        { "policy_id": "exclude-local-absolute-path", "status": "pass", "matches": [] },
+        {
+          "policy_id": "require-reader-sections",
+          "status": "pass",
+          "matches": ["지원 답안", "면접 준비"]
+        }
+      ],
+      "public_text_extract": "기업·직무 분석\n지원 답안\n후보별 평가와 선택 기준\n면접 준비\n추가로 확인할 자료"
+    }
+  },
+  "retained_unknown_ids": ["unknown-outcome-metric"],
+  "limitations": [
+    "정량 성과 자료가 없어 프로젝트 결과는 구조와 검증 과정의 범위에서만 표현했다.",
+    "지원자의 최종 어조와 개인적 가치 판단은 제출 전에 본인이 확인해야 한다."
+  ],
+  "authority_effect": "none"
+}

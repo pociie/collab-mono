@@ -49,9 +49,9 @@ test('routing example starts from the completed engineering rubric plan', () => 
 test('router binds every canonical generic rubric input and prompt contract', () => {
   const expected = {
     rubricDigest: 'sha256:f2194fe2b631339c7261dd4f1156f50cbe719fc6162169dff461db99a798d2cf',
-    profileDigest: 'sha256:62f7aa81c59e436a9f4268554a6391a72be52d2c2a62658dcb99764cbd6fc08c',
-    assessmentDigest: 'sha256:1b3cc48707aefaaab91baaff65e5b09f94104ef2b0a6d5ee5d06b12fcb967676',
-    promptContractDigest: 'sha256:c452340acae32aaad3a98516ff1f33f855d6e0458864f732d3985de4defa45d2',
+    profileDigest: 'sha256:412cdd54e9d4b5b21e92ce71c2750201db5f660ba43c346d8ed754b1bc555860',
+    assessmentDigest: 'sha256:3c2143967f48d8917b3033cc2926642591f6bcd065e0b03f24a2e6ddfe450638',
+    promptContractDigest: 'sha256:c8b7a94f8bc08708ccaa16067aa0f91529d541c44651b5912c1be1976c8abf76',
   };
   assert.deepEqual(
     Object.fromEntries(Object.keys(expected).map(key => [key, copy().rubricAssessment[key]])),

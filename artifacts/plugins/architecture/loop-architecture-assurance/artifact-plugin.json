@@ -1,0 +1,359 @@
+{
+  "kind": "artifact-plugin/v2",
+  "id": "architecture/loop-architecture-assurance",
+  "version": "0.2.0",
+  "status": "pilot",
+  "authorityEffect": "none",
+  "purpose": "Expose independently qualified Loop conformance inspection, governance-baseline, operation-modeling, Component, Composition, and algorithm assurance capabilities without moving their native ownership.",
+  "ownerRef": "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml",
+  "discovery": {
+    "frontMatterRef": "artifacts/plugins/architecture/loop-architecture-assurance/plugin.md",
+    "workKinds": [
+      "loop-conformance-inspection",
+      "loop-governance-baseline",
+      "loop-operation-modeling",
+      "loop-architecture-validation"
+    ],
+    "stages": ["pre-execution", "in-execution", "post-outcome", "improvement"],
+    "positiveCues": [
+      "An exact Loop revision needs read-only conformance diagnosis or a governance baseline.",
+      "An explicit .loopop document or report-only phase candidate needs bounded modeling.",
+      "A Loop Architecture Component, Composition, or algorithm needs native deterministic validation."
+    ],
+    "negativeCues": [
+      "The requirement still needs semantic-owner routing or reusable-capability selection.",
+      "The request expects a clean assurance report to grant approval, acceptance, promotion, or settlement.",
+      "One already selected native Checker is sufficient and package discovery adds no value."
+    ],
+    "progressiveDisclosure": [
+      "plugin_frontmatter",
+      "plugin_descriptor",
+      "selected_capability",
+      "native_artifact",
+      "runtime_context"
+    ]
+  },
+  "capabilities": {
+    "skills": [
+      {
+        "id": "inspect-loop-conformance",
+        "membership": "required",
+        "ref": "artifacts/agent-loop/inspection/loop-conformance-inspection/skill/inspect-loop-conformance/SKILL.md",
+        "ownerRef": "artifacts/agent-loop/inspection/loop-conformance-inspection/loop.yaml",
+        "purpose": "Inspect one exact reusable Loop revision against its source contracts and governance baseline.",
+        "effectClass": "none"
+      },
+      {
+        "id": "manage-loop-governance",
+        "membership": "required",
+        "ref": "artifacts/agent-loop/management/loop-governance-management/skill/manage-loop-governance/SKILL.md",
+        "ownerRef": "artifacts/agent-loop/management/loop-governance-management/loop.yaml",
+        "purpose": "Resolve applicable governance, control strength, exceptions, and drift for a bounded Loop set.",
+        "effectClass": "none"
+      },
+      {
+        "id": "loop-operation-modeling-cli",
+        "membership": "conditional",
+        "ref": "artifacts/agents/agent-operation/skill/loop-operation-modeling-cli/SKILL.md",
+        "ownerRef": "artifacts/agents/agent-operation/agent-operation-governance-structure.md",
+        "purpose": "Inspect explicit operation documents or a report-only phase candidate through the private modeling surface.",
+        "effectClass": "none"
+      }
+    ],
+    "tools": [
+      {
+        "id": "inspect-loop-conformance",
+        "membership": "required",
+        "ref": "artifacts/agent-loop/inspection/loop-conformance-inspection/scripts/inspect_loop_conformance.py",
+        "ownerRef": "artifacts/agent-loop/inspection/loop-conformance-inspection/loop.yaml",
+        "purpose": "Produce a reproducible read-only conformance report for one exact Loop revision.",
+        "effectClass": "read_only",
+        "invocationKind": "python_cli",
+        "inputContractRefs": [
+          "artifacts/agent-loop/inspection/loop-conformance-inspection/requirements/inspect-loop-conformance.requirement.json"
+        ],
+        "outputContractRefs": [
+          "artifacts/agent-loop/inspection/loop-conformance-inspection/schemas/loop-conformance-report.schema.json"
+        ],
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
+      },
+      {
+        "id": "check-loop-governance-baseline",
+        "membership": "required",
+        "ref": "artifacts/agent-loop/management/loop-governance-management/scripts/check_loop_governance_baseline.py",
+        "ownerRef": "artifacts/agent-loop/management/loop-governance-management/loop.yaml",
+        "purpose": "Validate a governance baseline for an exact bounded Loop population.",
+        "effectClass": "read_only",
+        "invocationKind": "python_cli",
+        "inputContractRefs": [
+          "artifacts/agent-loop/management/loop-governance-management/schemas/loop-governance-baseline.schema.json"
+        ],
+        "outputContractRefs": [
+          "artifacts/agent-loop/management/loop-governance-management/governance.md"
+        ],
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
+      },
+      {
+        "id": "check-engineering-ubiquitous-language",
+        "membership": "conditional",
+        "ref": "artifacts/agent-loop/management/loop-governance-management/scripts/check_engineering_ubiquitous_language.py",
+        "ownerRef": "artifacts/agent-loop/management/loop-governance-management/loop.yaml",
+        "purpose": "Validate engineering vocabulary when an assurance baseline depends on canonical terminology.",
+        "effectClass": "read_only",
+        "invocationKind": "python_cli",
+        "inputContractRefs": [
+          "artifacts/knowledge/governance/vocabularies/engineering-ubiquitous-language-vocabulary.json"
+        ],
+        "outputContractRefs": [
+          "artifacts/agent-loop/management/loop-governance-management/governance.md"
+        ],
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
+      },
+      {
+        "id": "check-loop-architecture-components",
+        "membership": "conditional",
+        "ref": "artifacts/loop-architecture/components/spec/scripts/check_loop_architecture_components.cjs",
+        "ownerRef": "artifacts/loop-architecture/components/spec/README.md",
+        "purpose": "Validate Component descriptors against the native high-level Component contract.",
+        "effectClass": "read_only",
+        "invocationKind": "node_cli",
+        "inputContractRefs": [
+          "artifacts/loop-architecture/components/spec/schemas/loop-architecture-component.schema.json"
+        ],
+        "outputContractRefs": [
+          "artifacts/loop-architecture/components/spec/schemas/component-compliance.schema.json"
+        ],
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
+      },
+      {
+        "id": "check-loop-architecture-compositions",
+        "membership": "conditional",
+        "ref": "artifacts/loop-architecture/compositions/spec/scripts/check_loop_architecture_compositions.cjs",
+        "ownerRef": "artifacts/loop-architecture/compositions/spec/README.md",
+        "purpose": "Validate Composition ordering, activation, and declared Component closure.",
+        "effectClass": "read_only",
+        "invocationKind": "node_cli",
+        "inputContractRefs": [
+          "artifacts/loop-architecture/compositions/spec/schemas/loop-architecture-composition.schema.json"
+        ],
+        "outputContractRefs": ["artifacts/loop-architecture/compositions/spec/README.md"],
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
+      },
+      {
+        "id": "evaluate-loop-architecture-algorithms",
+        "membership": "conditional",
+        "ref": "artifacts/loop-architecture/components/spec/tools/evaluate_component_algorithms.py",
+        "ownerRef": "artifacts/loop-architecture/components/spec/algorithms/README.md",
+        "purpose": "Evaluate executable Component algorithms with native cases and schemas.",
+        "effectClass": "read_only",
+        "invocationKind": "python_cli",
+        "inputContractRefs": [
+          "artifacts/loop-architecture/components/spec/algorithms/schemas/component-algorithm.schema.json"
+        ],
+        "outputContractRefs": ["artifacts/loop-architecture/components/spec/algorithms/README.md"],
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
+      },
+      {
+        "id": "model-loop-operation",
+        "membership": "conditional",
+        "ref": "artifacts/agents/agent-operation/skill/loop-operation-modeling-cli/references/cli-capability-contract.md",
+        "ownerRef": "artifacts/agents/agent-operation/agent-operation-governance-structure.md",
+        "purpose": "Query the private operation-modeling CLI for explicit-document diagnostics or a pure phase candidate.",
+        "effectClass": "read_only",
+        "invocationKind": "shell_cli",
+        "inputContractRefs": [
+          "artifacts/agents/agent-operation/skill/loop-operation-modeling-cli/references/cli-capability-contract.md"
+        ],
+        "outputContractRefs": [
+          "artifacts/agents/agent-operation/skill/loop-operation-modeling-cli/references/report-interpretation.md"
+        ],
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
+      }
+    ],
+    "mcpServers": [],
+    "apps": []
+  },
+  "hostProjections": [
+    {
+      "host": "codex",
+      "manifestRef": "artifacts/plugins/architecture/loop-architecture-assurance/.codex-plugin/plugin.json",
+      "status": "validated_local",
+      "exposedCapabilityKinds": ["skill"],
+      "referenceOnlyCapabilityKinds": ["tool"]
+    }
+  ],
+  "consumerCompatibility": {
+    "contract": "codex-plugin-consumer/v1",
+    "portability": "repository_bound",
+    "codexPackageName": "loop-architecture-assurance",
+    "manifestRef": "artifacts/plugins/architecture/loop-architecture-assurance/.codex-plugin/plugin.json",
+    "versionAlignment": "exact",
+    "supportedSurfaces": [
+      { "surface": "codex_plugin_host", "integrationMode": "manifest", "status": "validated_local" },
+      { "surface": "codex_sdk", "integrationMode": "host_runtime", "status": "runtime_probe_required" },
+      { "surface": "codex_app_server", "integrationMode": "host_runtime", "status": "runtime_probe_required" }
+    ],
+    "requiredContext": [
+      "repository_root",
+      "repository_revision",
+      "plugin_installation_state",
+      "host_policy"
+    ],
+    "configurationOwner": "consumer_host",
+    "experimentalManagementApi": "not_required",
+    "descriptorConsumption": "governance_only",
+    "referenceOnlyTools": "not_callable",
+    "bindingEffect": "none"
+  },
+  "executionProfiles": [
+    {
+      "id": "codex-host-managed",
+      "host": "codex",
+      "isolation": "host_managed",
+      "filesystem": "host_policy",
+      "network": "host_policy",
+      "process": "declared_commands_only",
+      "secrets": "runtime_injection_only",
+      "capabilityAdmissionRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+      "effectAdmissionRef": "artifacts/agent-loop/execution-preparation/ai-execution-governance.md",
+      "unsupportedCapabilityKinds": ["mcp", "app"]
+    }
+  ],
+  "supplyChain": {
+    "sourceIntegrity": "repository_revision_and_member_digests",
+    "provenance": "local_validation_receipt",
+    "billOfMaterials": "component_refs_only",
+    "distribution": "source_tree",
+    "verificationPolicyRef": "artifacts/plugins/architecture/loop-architecture-assurance/plugin-operation-policy.md"
+  },
+  "runtimeArtifacts": {
+    "mutableRoot": ".collab/memory",
+    "immutableEvidenceRoot": ".collab/artifacts",
+    "pluginLocalGenerated": "prohibited",
+    "mutableOwnerRef": "artifacts/agent-loop/execution-preparation/working-memory/governance.md",
+    "evidenceOwnerRef": "artifacts/knowledge/operations/agentic-workspace-runtime-memory.md"
+  },
+  "qualification": {
+    "rubricRef": "artifacts/plugins/architecture/loop-architecture-assurance/plugin-use-rubric.json",
+    "operationPolicyRef": "artifacts/plugins/architecture/loop-architecture-assurance/plugin-operation-policy.md",
+    "disposition": "compose_existing",
+    "evidenceRefs": [
+      "artifacts/plugins/architecture/loop-architecture-assurance/plugin.md",
+      "artifacts/plugins/architecture/loop-architecture-assurance/artifact-plugin.schema.json",
+      "artifacts/plugins/architecture/loop-architecture-assurance/plugin-use-rubric.json",
+      "artifacts/plugins/architecture/loop-architecture-assurance/plugin-operation-policy.md",
+      "artifacts/plugins/architecture/loop-architecture-assurance/scripts/check-artifact-plugin.cjs",
+      "artifacts/plugins/architecture/loop-architecture-assurance/scripts/test-check-artifact-plugin.cjs"
+    ],
+    "mandatoryFailures": []
+  },
+  "observability": {
+    "metricNamespace": "collab.plugin.loop.assurance",
+    "instruments": [
+      {
+        "name": "collab.plugin.loop_assurance.selection.count",
+        "type": "counter",
+        "unit": "{selection}",
+        "description": "Loop-assurance capability selection outcomes."
+      },
+      {
+        "name": "collab.plugin.loop_assurance.validation.count",
+        "type": "counter",
+        "unit": "{validation}",
+        "description": "Native assurance validation outcomes."
+      },
+      {
+        "name": "collab.plugin.loop_assurance.drift.count",
+        "type": "counter",
+        "unit": "{drift}",
+        "description": "Native contract, package, or host-projection drift observations."
+      }
+    ],
+    "allowedMetricAttributes": [
+      "plugin_id",
+      "plugin_version",
+      "capability_kind",
+      "stage",
+      "disposition",
+      "failure_class",
+      "host_profile"
+    ],
+    "forbiddenMetricAttributes": [
+      "prompt",
+      "user",
+      "task",
+      "run",
+      "worktree",
+      "path",
+      "branch",
+      "commit",
+      "digest"
+    ],
+    "traceEvidenceFields": [
+      "plugin_descriptor_digest",
+      "native_member_digests",
+      "capability_admission_receipt",
+      "effect_admission_receipt",
+      "accepted_outcome_join_ref"
+    ],
+    "authorityEffect": "none"
+  },
+  "lifecycle": {
+    "policyRef": "artifacts/plugins/architecture/loop-architecture-assurance/plugin-operation-policy.md",
+    "supersedes": [],
+    "rollback": "Select the last qualified version, invalidate the failed host projection, and retain frozen assurance evidence at its workflow owner.",
+    "retirement": "Settle active uses, revoke the host projection, and preserve native Loop and Checker owners without copying runtime state into the package.",
+    "invalidationConditions": [
+      "native_assurance_contract_change",
+      "required_or_conditional_membership_change",
+      "discovery_or_rubric_change",
+      "host_manifest_or_execution_profile_change",
+      "codex_consumer_contract_change",
+      "assurance_scope_overlap"
+    ]
+  },
+  "guardrails": [
+    "Assurance capability selection never grants Tool invocation, repair, approval, acceptance, promotion, integration, or settlement.",
+    "Native Loops, Skills, Checkers, Component contracts, and Composition contracts retain semantic ownership.",
+    "Routing and reusable-capability selection remain in the Loop Architecture Control Plugin.",
+    "Required membership defines package cohesion only and creates no native Artifact back-reference.",
+    "Conditional members are disclosed only for an exact assurance requirement.",
+    "Repository Tools remain reference-only until Tool Capability Resolution and effect admission.",
+    "Runtime state, prompts, transcripts, secrets, absolute paths, handles, and Plugin-local generated output are prohibited."
+  ]
+}

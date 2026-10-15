@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Source Collaboration'
+  short_description: 'Route scoped Git and GitHub collaboration operations.'
+  default_prompt: 'Use $operate-source-collaboration-tools to resolve the least-sufficient source collaboration capability, classify its concurrency effect, and verify settlement.'

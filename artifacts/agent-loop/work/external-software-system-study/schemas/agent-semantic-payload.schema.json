@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://agent-loop/work/external-software-system-study/agent-semantic-payload/v1",
+  "title": "Agent semantic payload",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "payloadId",
+    "payloadRevisionRef",
+    "requestRevisionRef",
+    "objectiveRevisionRef",
+    "requirementRevisionRef",
+    "channelRef",
+    "payloadClass",
+    "senderAssignmentRef",
+    "recipientAssignmentRef",
+    "semanticCore",
+    "formatNegotiations",
+    "representations",
+    "privacy",
+    "integrity",
+    "status",
+    "authorityEffect"
+  ],
+  "properties": {
+    "kind": { "const": "agent-semantic-payload/v1" },
+    "schemaVersion": { "const": 1 },
+    "payloadId": { "$ref": "#/$defs/ref" },
+    "payloadRevisionRef": { "$ref": "#/$defs/ref" },
+    "requestRevisionRef": { "$ref": "#/$defs/ref" },
+    "objectiveRevisionRef": { "$ref": "#/$defs/ref" },
+    "requirementRevisionRef": { "$ref": "#/$defs/ref" },
+    "channelRef": { "$ref": "#/$defs/ref" },
+    "payloadClass": {
+      "enum": [
+        "question",
+        "reply",
+        "finding",
+        "handoff",
+        "result",
+        "validation",
+        "requirement_revision",
+        "observation",
+        "settlement"
+      ]
+    },
+    "senderAssignmentRef": { "$ref": "#/$defs/ref" },
+    "recipientAssignmentRef": { "$ref": "#/$defs/ref" },
+    "semanticCore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contractRef",
+        "statementRefs",
+        "conflictRefs",
+        "unknownRefs",
+        "expectedActionRefs",
+        "canonicalizationRef",
+        "semanticDigest"
+      ],
+      "properties": {
+        "contractRef": { "$ref": "#/$defs/ref" },
+        "statementRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "conflictRefs": { "$ref": "#/$defs/refs" },
+        "unknownRefs": { "$ref": "#/$defs/refs" },
+        "expectedActionRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "canonicalizationRef": { "$ref": "#/$defs/ref" },
+        "semanticDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "formatNegotiations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/formatNegotiation" }
+    },
+    "representations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/representation" }
+    },
+    "privacy": { "$ref": "#/$defs/privacy" },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["representationSetDigest"],
+      "properties": { "representationSetDigest": { "$ref": "#/$defs/digest" } }
+    },
+    "status": { "enum": ["report_only", "prepared", "delivered", "superseded", "rejected"] },
+    "authorityEffect": { "const": "none" }
+  },
+  "$defs": {
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*\\\\).+$"
+    },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "kind": {
+      "enum": [
+        "json",
+        "markdown",
+        "plain_text",
+        "table",
+        "diagram",
+        "code_anchor",
+        "diff",
+        "image",
+        "validation_receipt"
+      ]
+    },
+    "formatNegotiation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recipientAssignmentRef",
+        "capabilityProfileRef",
+        "capabilityProfileDigest",
+        "acceptedKinds",
+        "preferredKinds",
+        "maxMessageBytes",
+        "accessibilityProfileRef",
+        "requiredFallbackKinds",
+        "selectedRepresentationRefs",
+        "disposition",
+        "reasonCodes"
+      ],
+      "properties": {
+        "recipientAssignmentRef": { "$ref": "#/$defs/ref" },
+        "capabilityProfileRef": { "$ref": "#/$defs/ref" },
+        "capabilityProfileDigest": { "$ref": "#/$defs/digest" },
+        "acceptedKinds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/kind" }
+        },
+        "preferredKinds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/kind" }
+        },
+        "maxMessageBytes": { "type": "integer", "minimum": 1 },
+        "accessibilityProfileRef": { "$ref": "#/$defs/ref" },
+        "requiredFallbackKinds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/kind" }
+        },
+        "selectedRepresentationRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "disposition": { "enum": ["matched", "require_context", "unsupported"] },
+        "reasonCodes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "sanitized",
+        "rawPromptStored",
+        "transcriptStored",
+        "privateReasoningStored",
+        "credentialsStored",
+        "runtimeHandlesStored"
+      ],
+      "properties": {
+        "classification": { "enum": ["public", "repository", "workspace_internal"] },
+        "sanitized": { "const": true },
+        "rawPromptStored": { "const": false },
+        "transcriptStored": { "const": false },
+        "privateReasoningStored": { "const": false },
+        "credentialsStored": { "const": false },
+        "runtimeHandlesStored": { "const": false }
+      }
+    },
+    "representation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "representationId",
+        "kind",
+        "relationToSemanticCore",
+        "mediaType",
+        "contentRef",
+        "content",
+        "contentDigest",
+        "byteLength",
+        "coverageRefs",
+        "derivedFromRefs",
+        "lossiness",
+        "omissionRefs",
+        "limitations",
+        "fallbackRepresentationRefs",
+        "formatDetails",
+        "privacyClass",
+        "authorityEffect"
+      ],
+      "properties": {
+        "representationId": { "$ref": "#/$defs/ref" },
+        "kind": { "$ref": "#/$defs/kind" },
+        "relationToSemanticCore": {
+          "enum": [
+            "canonical",
+            "equivalent_view",
+            "partial_view",
+            "evidence_for",
+            "change_set_for",
+            "accessibility_fallback",
+            "validation_of"
+          ]
+        },
+        "mediaType": { "type": "string", "minLength": 1 },
+        "contentRef": { "$ref": "#/$defs/ref" },
+        "content": {},
+        "contentDigest": { "$ref": "#/$defs/digest" },
+        "byteLength": { "type": "integer", "minimum": 0 },
+        "coverageRefs": { "$ref": "#/$defs/nonEmptyRefs" },
+        "derivedFromRefs": { "$ref": "#/$defs/refs" },
+        "lossiness": { "enum": ["none", "partial", "lossy"] },
+        "omissionRefs": { "$ref": "#/$defs/refs" },
+        "limitations": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "fallbackRepresentationRefs": { "$ref": "#/$defs/refs" },
+        "formatDetails": { "type": "object" },
+        "privacyClass": { "enum": ["public", "repository", "workspace_internal"] },
+        "authorityEffect": { "const": "none" }
+      }
+    }
+  }
+}

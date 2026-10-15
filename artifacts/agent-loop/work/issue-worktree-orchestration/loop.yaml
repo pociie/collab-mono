@@ -405,7 +405,7 @@ preRouteLane:
     worktreePlacement:
       readOnly: task_root
       serialWriter: task_root_after_preflight
-      concurrentWriter: isolated_child
+      concurrentWriter: task_root_after_disjoint_claim_or_isolated_child
     fanIn: [all_component_lanes, independent_validator, single_worktree_delivery_owner]
     authorityEffect: none
   completionPolicy:

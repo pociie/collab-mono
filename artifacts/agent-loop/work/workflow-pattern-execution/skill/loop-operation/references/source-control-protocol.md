@@ -9,20 +9,31 @@ Choose one mode before editing:
 
 | Mode                                  | Use When                                                                                               |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `new_worktree_from_remote_base`       | A new slice should start from the latest remote base or the current checkout is dirty.                 |
-| `continue_current_branch`             | The request explicitly continues the current branch and its existing changes belong to the slice.      |
+| `new_worktree_from_remote_base`       | A new slice needs a different accepted base or a closed isolation/recovery boundary.                   |
+| `continue_current_branch`             | The request continues the current branch under a conflict-free atomic scoped claim.                    |
 | `documentation_only_current_checkout` | The user requested a small documentation update and the checkout has no conflicting unrelated changes. |
 | `integrate_accepted_contributions`    | One integration owner must fan accepted commits into a clean delivery branch and open or update a PR.  |
 | `blocked_needs_handoff`               | The target branch or checkout state cannot be used safely.                                             |
 
-Default to `new_worktree_from_remote_base` for parallel or long-running loop
-work.
+Default to `continue_current_branch` when settlement proves complete dirty
+attribution, the proposed path/domain/resource/output claim is conflict-free,
+its Tool effect is concurrency-safe, and runtime capacity admits it. Use
+`new_worktree_from_remote_base` for a different accepted base, an actual
+collision that physical isolation resolves, broad/destructive tooling,
+checkpoint recovery, or availability isolation. Duration alone is not enough.
 
 Before selecting `continue_current_branch`, apply the
 [Worktree Settlement Hook](../../../../../../gates/hooks/worktree-settlement/hook.json). The current
-checkout is eligible only when one writer owns every dirty path in the accepted
-slice and the worktree checkpoint is fresh. A known second writer routes to an
-isolated child; an unknown writer or dirty owner stops for ownership resolution.
+checkout is eligible when every intersecting dirty path belongs to the accepted
+slice, all unrelated dirty paths are attributable, the checkpoint is fresh,
+and the proposed scoped claim is conflict-free. A known disjoint writer may
+share the checkout after atomic claim acquisition. Git index/ref, integration,
+workspace-global, and other shared-resource effects serialize; an unknown
+writer or dirty owner stops for ownership resolution.
+
+Resolve Git and GitHub commands through the
+`tooling/source-collaboration` Artifact Plugin profile. Plugin selection does
+not replace native claim, branch, effect, review, or settlement decisions.
 
 Use
 [Branch Operation Governance](../../../../shared-worktree-coordination/branch-operation-governance.md) to
@@ -82,7 +93,8 @@ python3 artifacts/agent-loop/work/shared-worktree-coordination/scripts/worktree_
 
 Use another base only when the active plan or repository workflow names it.
 
-Stop before editing when unrelated dirty files would be mixed into the slice,
+Stop before editing when dirty files are unowned or intersect the admitted
+read/write scope,
 when the intended branch is checked out in another worktree, or when a
 destructive Git operation would be required.
 

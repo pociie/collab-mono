@@ -1,6 +1,6 @@
 schema: agent-loop/v2
 id: execution-preparation-context-resolution
-revision: v5-requirement-scoped-context-adaptation
+revision: v6-repository-evidence-discovery
 status: report_only
 authorityEffect: none
 domain: execution-preparation
@@ -23,6 +23,7 @@ agentBindings:
     nonAuthority: [source_truth, tool_grant, memory_mutation, acceptance]
     outputPortRefs:
       [
+        artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:repository-evidence-discovery-record,
         artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:context-projection,
       ]
   - roleId: preparation-validator
@@ -31,6 +32,7 @@ agentBindings:
     nonAuthority: [candidate_repair, source_truth, execution_admission, acceptance]
     outputPortRefs:
       [
+        artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:repository-evidence-discovery-record,
         artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:context-projection,
       ]
 
@@ -58,7 +60,26 @@ ports:
       payloadKind: requirement-scoped-context-adaptation-request/v1
       requiredFields: [scopeDecision, claimBindings, reconciliationRequest]
       privacy: runtime_private
+    - id: repository-evidence-discovery-request
+      payloadKind: repository-evidence-discovery-request/v1
+      requiredFields:
+        [objectiveRef, objectiveRevision, question, intent, scope, privacy, capabilitySnapshotRef]
+      privacy: runtime_private
   outputs:
+    - id: repository-evidence-discovery-record
+      payloadKind: repository-evidence-discovery/v1
+      requiredFields:
+        [
+          request,
+          capabilities,
+          steps,
+          evidenceCandidates,
+          fallbackDisposition,
+          stopConditions,
+          authorityEffect,
+          digest,
+        ]
+      privacy: runtime_private
     - id: inflight-context-reconciliation-decision
       payloadKind: inflight-context-reconciliation-decision/v1
       requiredFields:
@@ -124,6 +145,13 @@ localWorkflow:
           artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:requirement-scoped-context-adaptation-decision,
         ]
       failurePolicy: hold
+    - id: discover-repository-evidence
+      responsibility: When owner sources are not already known, classify one repository question, validate a bounded capability-aware discovery record, reject broad OR-regex concept discovery, and verify selected candidates against canonical source revisions and ranges.
+      outputPortRefs:
+        [
+          artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:repository-evidence-discovery-record,
+        ]
+      failurePolicy: typed_fallback
     - id: select-context
       responsibility: Select and freeze sourced claims while preserving protected and new requirement claims, exclusions, conflicts, unknowns, and qualified example dispositions.
       outputPortRefs:
@@ -147,10 +175,11 @@ localWorkflow:
       failurePolicy: hold
   edges:
     - { from: bind-context-demand, to: reconcile-inflight-requirement }
-    - { from: reconcile-inflight-requirement, to: select-context }
+    - { from: reconcile-inflight-requirement, to: discover-repository-evidence }
+    - { from: discover-repository-evidence, to: select-context }
     - { from: select-context, to: validate-context }
     - { from: validate-context, to: settle-context-projection }
-  checkpointStageIds: [reconcile-inflight-requirement, select-context]
+  checkpointStageIds: [reconcile-inflight-requirement, discover-repository-evidence, select-context]
   maxIterations: 2
   recoveryPolicy: revise_only_after_source_or_failure_fingerprint_change
 
@@ -160,6 +189,15 @@ gateBindings:
     stageId: validate-context
     timing: after
     subjectRef: artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:context-projection
+
+checkerBindings:
+  - id: repository-evidence-discovery-contract
+    checkerRef: artifacts/agent-loop/execution-preparation/context-resolution/scripts/check_repository_evidence_discovery.py
+    stageId: discover-repository-evidence
+    timing: after
+    subjectRef: artifacts/agent-loop/execution-preparation/context-resolution/loop.yaml#port:repository-evidence-discovery-record
+    evidenceKind: repository-evidence-discovery/v1
+    failurePolicy: bounded_recovery
 
 completion:
   requiredOutputPortRefs:
@@ -173,6 +211,9 @@ completion:
 guardrails:
   - no_package_semantic_owner
   - no_whole_repository_context_by_default
+  - no_broad_or_regex_concept_discovery
+  - no_unverified_repository_candidate_as_context
+  - no_remote_semantic_retrieval_without_privacy_admission
   - no_hidden_conversation_dependency
   - no_context_as_authority
   - no_runtime_private_content_in_tracked_output
@@ -183,3 +224,6 @@ toolBindings:
     - artifacts/agent-loop/execution-preparation/context-resolution/algorithms/inflight-context-reconciliation/tests/test_implementation.py
     - artifacts/agent-loop/execution-preparation/context-resolution/algorithms/requirement-scoped-context-adaptation/implementation.py
     - artifacts/agent-loop/execution-preparation/context-resolution/algorithms/requirement-scoped-context-adaptation/tests/test_implementation.py
+    - artifacts/agent-loop/execution-preparation/context-resolution/repository-evidence-discovery/scripts/check_repository_evidence_discovery.py
+    - artifacts/agent-loop/execution-preparation/context-resolution/repository-evidence-discovery/scripts/test_check_repository_evidence_discovery.py
+    - artifacts/agent-loop/execution-preparation/context-resolution/scripts/check_repository_evidence_discovery.py

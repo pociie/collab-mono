@@ -11,7 +11,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from shared_worktree_preflight import collect_baseline, evaluate as evaluate_preflight
+from shared_worktree_preflight import (
+    SERIALIZED_TOOL_EFFECT_CLASSES,
+    collect_baseline,
+    evaluate as evaluate_preflight,
+)
 from worktree_settlement import collect_snapshot, evaluate as evaluate_settlement
 
 
@@ -207,7 +211,10 @@ def verify_preflight(
     if proposed.get("expectedIntegrationTargetHead") != target_oid:
         raise InputError("preflight expected integration target is stale")
     report = evaluate_preflight(preflight, baseline)
-    allowed = {"worker": {"allow_single_writer", "allow_isolated_writer"}, "integration_owner": {"allow_scoped_integration"}}
+    allowed = {
+        "worker": {"allow_single_writer", "allow_disjoint_writer", "allow_isolated_writer"},
+        "integration_owner": {"allow_scoped_integration"},
+    }
     if report.decision not in allowed[role]:
         raise InputError(f"preflight decision {report.decision!r} does not admit role {role}")
     if role == "integration_owner" and report.operation != "integrate":
@@ -301,11 +308,36 @@ def validate_claim_input(repo: Path, value: dict[str, Any]) -> tuple[dict[str, A
         "worktreeId": require_string(proposed.get("worktreeId"), "preflight.proposedAssignment.worktreeId"),
         "worktreeIdentity": worktree_identity,
         "baselineHead": baseline_head,
+        "readPaths": sorted(
+            set(
+                normalize_path(path)
+                for path in require_strings(
+                    proposed.get("readPaths", []),
+                    "preflight.proposedAssignment.readPaths",
+                )
+            )
+        ),
         "writePaths": sorted(set(write_paths)),
         "conflictDomains": require_strings(
             proposed.get("conflictDomains"),
             "preflight.proposedAssignment.conflictDomains",
             non_empty=True,
+        ),
+        "mutableResources": require_strings(
+            proposed.get("mutableResources", []),
+            "preflight.proposedAssignment.mutableResources",
+        ),
+        "generatedOutputGroups": require_strings(
+            proposed.get("generatedOutputGroups", []),
+            "preflight.proposedAssignment.generatedOutputGroups",
+        ),
+        "toolEffectClass": require_string(
+            proposed.get("toolEffectClass", "path_scoped_write"),
+            "preflight.proposedAssignment.toolEffectClass",
+        ),
+        "collaborationMode": require_string(
+            proposed.get("collaborationMode"),
+            "preflight.proposedAssignment.collaborationMode",
         ),
         "role": role,
         "checkedOutRef": checked_out_ref,
@@ -356,7 +388,7 @@ def write_registry(repo: Path, expected_oid: str | None, registry: dict[str, Any
     return update.returncode == 0
 
 
-def claim_conflicts(candidate: dict[str, Any], existing: dict[str, Any]) -> tuple[list[str], list[str]]:
+def claim_conflicts(candidate: dict[str, Any], existing: dict[str, Any]) -> dict[str, list[str]]:
     # One registry exists per Git common directory. v1 deliberately serializes
     # overlapping paths/domains across every declared family because family
     # membership is planning metadata, not an admission authority.
@@ -369,7 +401,35 @@ def claim_conflicts(candidate: dict[str, Any], existing: dict[str, Any]) -> tupl
         }
     )
     domain_conflicts = sorted(set(candidate["conflictDomains"]) & set(existing.get("conflictDomains", [])))
-    return path_conflicts, domain_conflicts
+    read_write_conflicts = sorted(
+        {
+            left
+            for left in candidate.get("writePaths", [])
+            for right in existing.get("readPaths", [])
+            if paths_overlap(left, right)
+        }
+        | {
+            right
+            for left in candidate.get("readPaths", [])
+            for right in existing.get("writePaths", [])
+            if paths_overlap(left, right)
+        }
+    )
+    resource_conflicts = sorted(
+        set(candidate.get("mutableResources", []))
+        & set(existing.get("mutableResources", []))
+    )
+    generated_conflicts = sorted(
+        set(candidate.get("generatedOutputGroups", []))
+        & set(existing.get("generatedOutputGroups", []))
+    )
+    return {
+        "pathConflicts": path_conflicts,
+        "domainConflicts": domain_conflicts,
+        "readWriteConflicts": read_write_conflicts,
+        "resourceConflicts": resource_conflicts,
+        "generatedOutputConflicts": generated_conflicts,
+    }
 
 
 def public_claim(claim: dict[str, Any]) -> dict[str, Any]:
@@ -394,8 +454,13 @@ def acquire(repo: Path, input_path: Path) -> tuple[int, dict[str, Any]]:
                 same_owned_scope = (
                     existing.get("ownerTokenDigest") == owner_token_digest
                     and existing.get("worktreeId") == claim["worktreeId"]
+                    and existing.get("readPaths", []) == claim["readPaths"]
                     and existing.get("writePaths") == claim["writePaths"]
                     and existing.get("conflictDomains") == claim["conflictDomains"]
+                    and existing.get("mutableResources", []) == claim["mutableResources"]
+                    and existing.get("generatedOutputGroups", []) == claim["generatedOutputGroups"]
+                    and existing.get("toolEffectClass", "path_scoped_write") == claim["toolEffectClass"]
+                    and existing.get("collaborationMode", "shared_single_writer") == claim["collaborationMode"]
                     and existing.get("role") == claim["role"]
                 )
                 if same_owned_scope:
@@ -422,14 +487,35 @@ def acquire(repo: Path, input_path: Path) -> tuple[int, dict[str, Any]]:
                     "registryRef": REGISTRY_REF,
                     "owner": public_claim(existing),
                 }
-            path_conflicts, domain_conflicts = claim_conflicts(claim, existing)
-            if path_conflicts or domain_conflicts:
+            if claim["role"] == "integration_owner" or existing.get("role") == "integration_owner":
+                return 2, {
+                    "decision": "require_serialized_integration",
+                    "registryRef": REGISTRY_REF,
+                    "owner": public_claim(existing),
+                }
+            if (
+                claim.get("toolEffectClass") in SERIALIZED_TOOL_EFFECT_CLASSES
+                or existing.get("toolEffectClass") in SERIALIZED_TOOL_EFFECT_CLASSES
+            ):
+                return 2, {
+                    "decision": "require_shared_resource_serialization",
+                    "registryRef": REGISTRY_REF,
+                    "owner": public_claim(existing),
+                }
+            conflicts = claim_conflicts(claim, existing)
+            if any(conflicts.values()):
                 return 2, {
                     "decision": "deny_overlap",
                     "registryRef": REGISTRY_REF,
                     "owner": public_claim(existing),
-                    "pathConflicts": path_conflicts,
-                    "domainConflicts": domain_conflicts,
+                    **conflicts,
+                }
+            if claim["role"] == "worker" and claim["collaborationMode"] != "shared_disjoint_writers":
+                return 2, {
+                    "decision": "deny_collaboration_mode",
+                    "registryRef": REGISTRY_REF,
+                    "owner": public_claim(existing),
+                    "requiredMode": "shared_disjoint_writers",
                 }
         if retry_rebind:
             continue

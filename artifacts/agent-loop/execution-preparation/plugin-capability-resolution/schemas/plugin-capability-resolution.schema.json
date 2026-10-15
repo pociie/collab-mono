@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://agent-loop/execution-preparation/plugin-capability-resolution/v1",
+  "title": "Plugin Capability Resolution",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "requestId",
+    "dependencyDisposition",
+    "discovery",
+    "selection",
+    "assessment",
+    "toolBoundary",
+    "runtimeBoundary",
+    "unresolved",
+    "status",
+    "authorityEffect",
+    "digest"
+  ],
+  "properties": {
+    "kind": { "const": "plugin-capability-resolution/v1" },
+    "schemaVersion": { "const": 1 },
+    "requestId": { "$ref": "#/$defs/id" },
+    "dependencyDisposition": {
+      "enum": [
+        "required_plugin",
+        "discoverable_plugin",
+        "native_capability_direct",
+        "not_required",
+        "require_context",
+        "reject"
+      ]
+    },
+    "discovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["frontMatterRefs", "disclosedDescriptorRefs", "rejected", "budget"],
+      "properties": {
+        "frontMatterRefs": { "$ref": "#/$defs/refs" },
+        "disclosedDescriptorRefs": { "$ref": "#/$defs/refs" },
+        "rejected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["pluginId", "reason"],
+            "properties": {
+              "pluginId": { "$ref": "#/$defs/pluginId" },
+              "reason": { "$ref": "#/$defs/string" }
+            }
+          }
+        },
+        "budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["frontMatterReadCount", "descriptorReadCount", "exhausted"],
+          "properties": {
+            "frontMatterReadCount": { "type": "integer", "minimum": 0 },
+            "descriptorReadCount": { "type": "integer", "minimum": 0 },
+            "exhausted": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "selection": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pluginId",
+            "packageRef",
+            "version",
+            "rubricRef",
+            "checkerRef",
+            "validationStatus",
+            "selectedCapabilities",
+            "requiredMembershipClosure",
+            "status"
+          ],
+          "properties": {
+            "pluginId": { "$ref": "#/$defs/pluginId" },
+            "packageRef": { "$ref": "#/$defs/packageRef" },
+            "version": { "$ref": "#/$defs/version" },
+            "rubricRef": { "$ref": "#/$defs/pluginLocalRef" },
+            "checkerRef": { "$ref": "#/$defs/pluginLocalRef" },
+            "validationStatus": { "enum": ["pass", "fail", "unknown"] },
+            "selectedCapabilities": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/capability" }
+            },
+            "requiredMembershipClosure": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["requiredKeys", "missingKeys", "status"],
+              "properties": {
+                "requiredKeys": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": { "$ref": "#/$defs/capabilityKey" }
+                },
+                "missingKeys": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": { "$ref": "#/$defs/capabilityKey" }
+                },
+                "status": { "enum": ["pass", "fail", "unknown"] }
+              }
+            },
+            "status": { "enum": ["qualified", "unavailable", "require_context", "rejected"] }
+          }
+        }
+      ]
+    },
+    "assessment": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["criterionId", "status", "evidenceRefs"],
+        "properties": {
+          "criterionId": { "$ref": "#/$defs/id" },
+          "status": { "enum": ["pass", "fail", "unknown", "not_applicable"] },
+          "evidenceRefs": { "$ref": "#/$defs/refs" }
+        }
+      }
+    },
+    "toolBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selectionOwnerRef", "invocationAdmitted", "effectAdmitted"],
+      "properties": {
+        "selectionOwnerRef": {
+          "const": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml"
+        },
+        "invocationAdmitted": { "const": false },
+        "effectAdmitted": { "const": false }
+      }
+    },
+    "runtimeBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mutableRoot", "immutableEvidenceRoot", "pluginLocalGenerated"],
+      "properties": {
+        "mutableRoot": { "const": ".collab/memory" },
+        "immutableEvidenceRoot": { "const": ".collab/artifacts" },
+        "pluginLocalGenerated": { "const": "prohibited" }
+      }
+    },
+    "unresolved": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/string" } },
+    "status": { "enum": ["eligible", "not_required", "require_context", "reject"] },
+    "authorityEffect": { "const": "none" },
+    "digest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "string": { "type": "string", "minLength": 1 },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9:._/-]*$" },
+    "pluginId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$" },
+    "packageRef": {
+      "type": "string",
+      "pattern": "^artifacts/plugins/[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$"
+    },
+    "pluginLocalRef": {
+      "type": "string",
+      "pattern": "^artifacts/plugins/[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*/.+$"
+    },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$" },
+    "ref": { "type": "string", "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$" },
+    "refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "capabilityKey": { "type": "string", "pattern": "^(skill|tool|mcp|app):[a-z][a-z0-9-]*$" },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "kind", "id", "membership", "ref", "ownerRef"],
+      "properties": {
+        "key": { "$ref": "#/$defs/capabilityKey" },
+        "kind": { "enum": ["skill", "tool", "mcp", "app"] },
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "membership": { "enum": ["required", "conditional"] },
+        "ownershipClass": { "enum": ["native_artifact", "external_surface"] },
+        "ref": { "$ref": "#/$defs/ref" },
+        "ownerRef": { "$ref": "#/$defs/ref" }
+      }
+    }
+  }
+}

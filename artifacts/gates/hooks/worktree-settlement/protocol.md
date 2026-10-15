@@ -71,12 +71,14 @@ checkpoint, or commit policy and preserve its receipt before the ref changes.
 
 For a proposed writer:
 
-1. Allow the current worktree only when it has one writer, a fresh checkpoint,
-   exact same-slice dirty ownership, settled effects, and no conflict.
-2. Keep the task root as the default for serialized writing, read-only review,
-   and accepted integration. Route to a child only for a named concurrent
-   isolation, different-base, broad/destructive, recovery, availability, or
-   serialized-semantic-conflict exception.
+1. Allow the current worktree when every writer has an atomic exact-scope
+   claim, dirty ownership is complete, the checkpoint is fresh, effects are
+   settled, and no write/write, read/write, semantic-domain, mutable-resource,
+   generated-output, or tool-effect conflict exists.
+2. Keep the task root as the default for scoped writing, immutable read-only
+   review, and serialized accepted integration. Route to a child only for a
+   different base, recovery boundary, or broad/global effect that cannot be
+   safely leased; writer count alone is not an isolation reason.
 3. Require ownership resolution instead of child routing when dirty ownership,
    writer tracking, or claim authority is unknown. A child does not make an
    unresolved conflict disappear.
@@ -97,8 +99,9 @@ For a proposed writer:
    evidence as drift even when target commit/tree/dirty scalars are unchanged.
    Recompute overlap from canonical relative paths and exact domain/contract
    identities; do not trust an alias-normalized or scalar-only classification.
-9. Before exact review, require all physical writers to settle and require
-   validator-eligibility evidence bound to the immutable freeze and criteria.
+9. Before exact review, require the subject writer and scope to settle and
+   require validator-eligibility evidence bound to the immutable freeze and
+   criteria. Unrelated scoped writers may continue.
 
 ## Settle Interruption
 
@@ -151,7 +154,9 @@ They should not become unbounded incident prose in root context files.
 ## Decisions
 
 - `allow_current_writer`
+- `allow_disjoint_writer`
 - `allow_read_only`
+- `require_shared_resource_serialization`
 - `require_isolated_child`
 - `require_serialized_predecessor`
 - `require_safe_checkpoint`

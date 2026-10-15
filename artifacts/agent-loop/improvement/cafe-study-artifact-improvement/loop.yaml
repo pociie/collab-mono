@@ -1,0 +1,148 @@
+schema: agent-loop/v2
+id: loop:improvement:cafe-study-artifact-improvement
+revision: v1-component-profile-rsi
+status: report_only
+authorityEffect: none
+domain: research-evidence
+purposeClass: improvement
+purpose: 'Convert chronology-bound cafe-study failures corrections and unknowns into component-specific RSI candidates with independent validation and no automatic mutation or promotion.'
+governanceRef: artifacts/agent-loop/improvement/cafe-study-artifact-improvement/governance.md
+requirementRefs:
+  - artifacts/agent-loop/improvement/cafe-study-artifact-improvement/requirements/review-cafe-study-artifact-improvement.requirement.json
+policyRefs:
+  - artifacts/agent-loop/improvement/cafe-study-artifact-improvement/policy/cafe-study-artifact-improvement.policy.json
+skillRefs:
+  - artifacts/agent-loop/improvement/cafe-study-artifact-improvement/skill/review-cafe-study-artifact-improvement/SKILL.md
+agentArchitectureRef: artifacts/agents/research/architectures/cafe-study-artifact-improvement.generator-validator.json
+agentBindings:
+  - roleId: responsibility-diagnostician
+    profileRef: artifacts/agents/evidence-governance/agents/component-responsibility-diagnostician.yaml
+    responsibility: bind each observed correction failure or unknown to its probable native component owner
+    nonAuthority: [no_evidence_invention, no_candidate_acceptance, no_source_mutation]
+    outputPortRefs:
+      - artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:gap-diagnosis
+  - roleId: candidate-author
+    profileRef: artifacts/agents/agent-operation/agents/reusable-capability-assessor.yaml
+    responsibility: select retain create improve split merge retire or remove candidate after profile-specific gates
+    nonAuthority: [no_self_validation, no_lifecycle_promotion, no_source_mutation]
+    outputPortRefs:
+      - artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:improvement-candidate
+  - roleId: independent-validator
+    profileRef: artifacts/agents/requirement-realization/agents/independent-validator.yaml
+    responsibility: validate the frozen candidate and negative cases without repair or acceptance
+    nonAuthority: [no_candidate_mutation, no_acceptance, no_activation]
+    outputPortRefs:
+      - artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:validation-report
+ports:
+  inputs:
+    - id: work-evolution
+      payloadKind: cafe-study-work-evolution/v1
+      requiredFields:
+        [
+          objective_identity,
+          events,
+          current_constraint_snapshot,
+          artifact_responsibility_projection,
+        ]
+      privacy: repository
+    - id: research-outcome
+      payloadKind: cafe-study-visual-evaluation/v1
+      requiredFields: [task_revision, summary, outcome_refs, validation, limitations]
+      privacy: repository
+  outputs:
+    - id: gap-diagnosis
+      payloadKind: component-responsibility-gap-diagnosis/v1
+      requiredFields: [signal, evidence_refs, component_class, native_owner, competing_diagnoses]
+      privacy: repository
+    - id: improvement-candidate
+      payloadKind: reusable-capability-lifecycle-decision-report/v1
+      requiredFields: [operation, target_refs, mandatory_findings, qualifying_evidence, next_owner]
+      privacy: repository
+    - id: validation-report
+      payloadKind: requirement-realization-validation-report/v1
+      requiredFields: [candidate_ref, criteria_ref, findings, authority_effect]
+      privacy: repository
+    - id: rsi-disposition
+      payloadKind: cafe-study-rsi-observation/v1
+      requiredFields:
+        [
+          baseline_refs,
+          evidence_fingerprint,
+          observations,
+          role_separation,
+          cycle_effect,
+          next_cycle,
+        ]
+      privacy: repository
+localWorkflow:
+  entryStageId: bind-observed-evolution
+  terminalStageIds: [emit-rsi-disposition]
+  stages:
+    - id: bind-observed-evolution
+      responsibility: freeze exact chronology outcome and evidence fingerprint
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: diagnose-responsibility
+      responsibility: classify each signal and competing cause at one native component-class boundary
+      outputPortRefs:
+        - artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:gap-diagnosis
+      failurePolicy: hold
+    - id: design-component-candidate
+      responsibility: apply the selected RSI profile and design the smallest reversible candidate
+      outputPortRefs:
+        - artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:improvement-candidate
+      failurePolicy: bounded_recovery
+    - id: validate-frozen-candidate
+      responsibility: test mandatory qualifying negative portability migration and nonoptimization criteria independently
+      outputPortRefs:
+        - artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:validation-report
+      failurePolicy: hold
+    - id: emit-rsi-disposition
+      responsibility: preserve implemented deferred rejected and unknown findings without source or lifecycle effect
+      outputPortRefs:
+        - artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:rsi-disposition
+        - artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:validation-report
+      failurePolicy: hold
+  edges:
+    - { from: bind-observed-evolution, to: diagnose-responsibility }
+    - { from: diagnose-responsibility, to: design-component-candidate }
+    - { from: design-component-candidate, to: validate-frozen-candidate }
+    - { from: validate-frozen-candidate, to: emit-rsi-disposition }
+  checkpointStageIds: [bind-observed-evolution, validate-frozen-candidate]
+  maxIterations: 2
+  recoveryPolicy: permit one revised candidate only after a changed evidence or candidate fingerprint; otherwise retain the prior disposition and stop
+gateBindings:
+  - id: improvement-before-candidate-validation
+    gateRef: artifacts/gates/research-evidence/cafe-study-improvement-admission/gate.json
+    stageId: validate-frozen-candidate
+    timing: before
+    subjectRef: artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:improvement-candidate
+  - id: improvement-after-disposition
+    gateRef: artifacts/gates/research-evidence/cafe-study-improvement-admission/gate.json
+    stageId: emit-rsi-disposition
+    timing: after
+    subjectRef: artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:rsi-disposition
+checkerBindings:
+  - id: deterministic-cafe-study-rsi-check
+    checkerRef: artifacts/agent-loop/improvement/cafe-study-artifact-improvement/scripts/check_cafe_study_rsi_observation.mjs
+    stageId: validate-frozen-candidate
+    timing: after
+    subjectRef: artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:rsi-disposition
+    evidenceKind: cafe-study-rsi-check/v1
+    failurePolicy: hold
+completion:
+  requiredOutputPortRefs:
+    - artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:rsi-disposition
+    - artifacts/agent-loop/improvement/cafe-study-artifact-improvement/loop.yaml#port:validation-report
+  settlementPolicy: every diagnosis candidate validation and effect handoff is terminally classified by exact revision and owner
+  unresolvedPolicy: emit_report_only_gap
+guardrails:
+  - no_runtime_state
+  - no_implicit_authority
+  - no_scalar_score_across_component_classes
+  - no_self_validation
+  - no_automatic_source_mutation_or_promotion
+  - no_unchanged_rejected_fingerprint_retry
+  - no_agent_worker_stage_or_proposal_count_as_quality
+  - no_missing_agreement_duration_or_field_outcome_as_success
+  - no_raw_prompt_private_reasoning_secret_or_runtime_handle

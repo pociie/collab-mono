@@ -1,0 +1,143 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:work:external-software-system-study",
+  "ownerLoopRef": "artifacts/agent-loop/work/external-software-system-study/loop.yaml",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "appliesTo": [
+    "study_preparation",
+    "study_execution",
+    "agent_communication",
+    "requirement_change",
+    "study_report_authorship_and_pdf_production",
+    "study_skill_and_tool_capability_evolution",
+    "study_settlement"
+  ],
+  "rules": [
+    {
+      "id": "separate-scope-lifecycles",
+      "requirement": "Every runtime assignment has exactly one Framework Team or Individual scope and a separate parent context output validator and settlement chain.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "cold-start-before-material-work",
+      "requirement": "A newly loaded Agent completes revision context topology capability communication write and instruction admission before its first material read message or write.",
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "native-working-memory-boundary",
+      "requirement": "Every selected assignment consumes one validated objective-scoped Working Memory binding and an admitted class-specific view; active roots peer namespaces archives shared projections immutable artifacts and reusable source remain distinct.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "native-runtime-persistence-owners",
+      "requirement": "Each dispatched Agent consumes a native per-consumer context tool memory binding; the canonical session ledger handoff runtime bundle successor and convergence contracts remain separately owned and are referenced by digest instead of redefined.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "real-agent-communication",
+      "requirement": "Independent Subjects exchange typed question reply dependency result and validation messages directly through the selected coordination policy instead of simulating every role in one sequential author.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "source-role-and-version-separation",
+      "requirement": "Reconstructed implementation explanation media companion material public contracts runtime observation and inference retain separate source roles exact versions independence groups claim ceilings and invalidation triggers.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "video-evidence-ceiling",
+      "requirement": "Video metadata chapters automatic captions and same-author companion articles cannot prove spoken detail implementation design intent or performance without the corresponding admitted transcript code anchor decision evidence or reproducible trace.",
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "prerequisite-before-domain-assignment",
+      "requirement": "The demand planner assesses declared prerequisite learning outcomes before an advanced domain assignment and creates preparatory learning or holds the affected dependency when readiness is missing.",
+      "failureDisposition": "hold_affected"
+    },
+    {
+      "id": "deep-causal-analysis-contract",
+      "requirement": "Every accepted domain explanation binds a mental model observable trace exact source mechanism state ownership invariants alternatives failure recovery security version limits counterevidence unknowns and an explain-back check.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "internal-conflict-preservation",
+      "requirement": "Conflicting counts diagrams source paths version models or rationales are atomized and held for independent review rather than resolved by repetition source count or plausible narrative.",
+      "failureDisposition": "hold_affected"
+    },
+    {
+      "id": "report-intent-outline-and-chapter-contract",
+      "requirement": "Report drafting requires a revision-current audience purpose reader-question profile and an accepted outline that maps every mandatory question to a chapter appendix explicit non-scope or held gap with evidence and validation contracts.",
+      "failureDisposition": "hold_affected"
+    },
+    {
+      "id": "canonical-manuscript-derived-pdf",
+      "requirement": "One writer owns the accessible canonical HTML manuscript; a separate operator derives PDF bytes without semantic edits and a separate validator inspects the actual PDF candidate.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "actual-pdf-validation-and-no-fast-completion",
+      "requirement": "PDF completion requires digest-bound text structure link font metadata privacy visual accessibility and source-fidelity evidence; file presence process exit runtime duration checker success or worker completion is insufficient.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "rsi-is-successor-bound-capability-evolution",
+      "requirement": "A material Skill or Tool gap is checkpointed and evaluated reuse-first through native lifecycle owners; candidates are frozen and independently validated and may enter only through a fresh successor binding at a safe checkpoint.",
+      "failureDisposition": "hold_affected"
+    },
+    {
+      "id": "no-active-self-modification-or-automatic-adoption",
+      "requirement": "No Agent rewrites its active Skill or Tool set and no candidate is automatically installed invoked injected adopted promoted or retired; qualification validation lifecycle acceptance effect authority and settlement remain separate.",
+      "failureDisposition": "stop"
+    },
+    {
+      "id": "semantic-payload-format-negotiation",
+      "requirement": "Multiple representations share one canonical semantic digest and recipient-specific format negotiation with explicit lossiness accessibility fallback privacy and byte digests.",
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "write-only-after-claim",
+      "requirement": "Each writer has an exact disjoint output path preflight atomic claim effect authority and independent validator; shared fan-in has one owner.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "successor-not-raw-append",
+      "requirement": "An added requirement is classified against the outer objective and applied through a predecessor-preserving successor revision rather than appended as unversioned prompt history.",
+      "failureDisposition": "hold_affected"
+    },
+    {
+      "id": "preserve-independent-frontier",
+      "requirement": "Only affected nodes and dependent fan-in are held; unrelated ready nodes remain eligible and their immutable outputs are preserved for compatibility review.",
+      "failureDisposition": "hold_affected"
+    },
+    {
+      "id": "dedicated-orca-adapter-exception",
+      "requirement": "Ordinary Agents cannot use Orca; only a separately assigned explicitly activated runtime-adapter operator may use it and only for exact admitted operations and normalized receipts.",
+      "failureDisposition": "stop"
+    },
+    {
+      "id": "complete-component-coverage",
+      "requirement": "The exact Loop Architecture Component inventory is covered once with owner trigger input output validation fallback and settlement dispositions.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "separate-completion-authorities",
+      "requirement": "Delivery semantic alignment owner acceptance application verification completion publication phase transition and resource settlement remain separate facts.",
+      "failureDisposition": "hold"
+    }
+  ],
+  "invalidationTriggers": [
+    "objective_revision_change",
+    "requirement_revision_change",
+    "source_revision_change",
+    "source_family_method_prerequisite_or_explanation_depth_change",
+    "topology_or_coordination_change",
+    "runtime_adapter_change",
+    "working_memory_binding_change",
+    "write_claim_change",
+    "message_or_semantic_payload_change",
+    "report_profile_outline_manuscript_renderer_font_asset_pdf_or_validation_change",
+    "skill_tool_capability_gap_inventory_candidate_binding_or_lifecycle_change",
+    "validation_or_settlement_change"
+  ]
+}

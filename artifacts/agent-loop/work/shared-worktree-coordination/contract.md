@@ -14,19 +14,22 @@ It does not grant source, orchestration, commit, merge, or completion authority.
 
 ## Operating Invariant
 
-One Task Root Worktree has one physical running-checkout writer: the integration
-owner. Coordinator, researchers and candidate writers use separate dispatches;
-readers may run concurrently, candidate writers mutate only private overlays or
-an enforced write-broker view, the validator remains read-only, and integration
-mutates only after acceptance. `shared_candidate_writers` initially permits at
-most two private candidates for one logical worktree. Delegated children are
-otherwise exception-only and never follow
-merely from a role, model, review, research, ordinary commit, or cross-module
+One Task Root Worktree may host multiple physical path-scoped writers when an
+atomic claim registry proves that their write paths, read/write dependencies,
+semantic conflict domains, mutable resources, generated-output groups, and
+tool effects are disjoint. Shared Git index, HEAD/ref, dependency-graph,
+migration, root-formatter, code-generation fan-in, and integration operations
+remain serialized. Readers may run concurrently, private candidate writers
+remain available when direct checkout mutation is unsuitable, the validator
+remains read-only, and one integration owner performs final fan-in after
+acceptance. Delegated children are exception-only and never follow merely from
+a writer count, role, model, review, research, ordinary commit, or cross-module
 scope.
 
-Every physical-checkout write is also bound to one monotonic baton generation,
-assignment revision, exact scope digest, baseline commit/tree, preflight digest,
-and semantic-predecessor-set digest. The additive generation-baton checker is
+Every physical-checkout write is also bound to one scope-local monotonic baton
+generation, assignment revision, exact scope digest, baseline commit/tree,
+preflight digest, and semantic-predecessor-set digest. The additive
+generation-baton checker is
 report-only: it can reject or describe a candidate decision, but it cannot
 acquire a claim, intercept a write, persist a generation, accept a review, or
 integrate source.
@@ -49,28 +52,28 @@ Use the
 [Worktree Lifecycle And Recovery Contract](./worktree-lifecycle-recovery-contract.md)
 to decide whether an observed checkout remains eligible for its current writer
 and to settle interruption, abandonment, or retirement. Different chat
-sessions may observe one logical worktree. They do not use the legacy
-`shared_disjoint_writers` mechanical mode. A new chat remains read-only against
-the physical checkout unless the request coordinator gives it a private
-candidate or enforced broker view through `shared_candidate_writers`. Chat
-intent, prompt text, lease metadata and post-hoc filesystem observation are
-insufficient.
+sessions may observe one logical worktree. A new chat remains read-only until
+the request coordinator admits `shared_disjoint_writers` through an enforced
+scope claim, or gives it a private candidate or enforced broker view through
+`shared_candidate_writers`. Chat intent, prompt text, lease metadata and
+post-hoc filesystem observation are insufficient.
 
 ## Collaboration Modes
 
-| Mode                       |               Writers | Required conditions                                                                                         | Intended use                         |
-| -------------------------- | --------------------: | ----------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `isolated_child_required`  |         one per child | dedicated branch and worktree, exact write set, bounded handoff                                             | default for source changes           |
-| `shared_read_only`         |                  zero | immutable baseline identity and no source mutation                                                          | investigation and independent review |
-| `shared_single_writer`     |                   one | explicit integration owner, exact staged paths, no unrelated mutation during the slice                      | small coordinator-owned repair       |
-| `shared_disjoint_writers`  |           at most two | clean baseline, non-overlapping exact write sets, short bounded tasks, one integration owner                | exceptional mechanical work only     |
-| `shared_candidate_writers` | at most two initially | current selected base, private overlay or enforced broker, read/write conflict graph, one integration owner | bounded logical-worktree candidates  |
-| `scoped_integration`       |                   one | accepted commit, exact target paths, current target drift and dirty-overlap checks                          | commit-preserving target integration |
+| Mode                       |               Writers | Required conditions                                                                                          | Intended use                         |
+| -------------------------- | --------------------: | ------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
+| `isolated_child_required`  |         one per child | different accepted base, isolatable collision, broad/destructive tooling, recovery, or availability boundary | containment and base separation      |
+| `shared_read_only`         |                  zero | immutable baseline identity and no source mutation                                                           | investigation and independent review |
+| `shared_single_writer`     |                   one | explicit integration owner, exact staged paths, no unrelated mutation during the slice                       | small coordinator-owned repair       |
+| `shared_disjoint_writers`  | capacity-bound scopes | current baseline and claims, no conflict edge, path-scoped effects, serialized shared resources              | ordinary same-checkout parallel work |
+| `shared_candidate_writers` |        capacity-bound | current selected base, private overlay or enforced broker, read/write conflict graph, one integration owner  | bounded logical-worktree candidates  |
+| `scoped_integration`       |                   one | accepted commit, exact target paths, current target drift and dirty-overlap checks                           | commit-preserving target integration |
 
 `shared_disjoint_writers` is denied when path ownership is expressed only as a
 broad directory or glob that can intersect another assignment.
 
-`shared_candidate_writers` is denied for `direct_shared_checkout`. Each writer
+`shared_candidate_writers` is denied for `direct_shared_checkout`; direct
+mutation instead uses `shared_disjoint_writers`. Each writer
 needs a current selected intent/base, monotonic sequence, loop-free propagation
 path, private candidate or enforced broker capability, declared read/write
 paths and domains, contained generated effects and no unresolved conflict edge.
@@ -86,27 +89,33 @@ must retain both source and destination for Git rename and copy records.
 
 Select `isolated_child_required` when any of these conditions is true:
 
-- the current checkout already contains unrelated or unattributed dirty paths;
-- candidate tooling cannot isolate the writer from the physical checkout;
+- the current checkout contains unattributed dirty paths that may overlap the
+  proposed read/write or shared-resource scope;
+- claim enforcement cannot isolate the writer's declared scope from the
+  physical checkout;
 - another active writer can modify the same path, generated output, registry,
   boundary map, package manifest, schema, public contract, or shared plan;
-- the assignment crosses module boundaries or needs a wide validation gate;
-- the task is long-running, resumable, delegated, or expected to produce a
-  commit;
-- the baseline can change while the worker is running;
+- the operation requires a different accepted Git base or an independently
+  movable contribution identity;
+- broad or destructive tooling cannot be reduced to an exclusive shared-
+  resource lease;
+- the assignment needs a stable base that shared-effect serialization cannot
+  preserve in the current checkout;
 - ownership, coordinator identity, lifecycle consumer, or integration authority
   is unresolved.
 
-Dirty integration branches may receive accepted commits, but they must not host
-new parallel source-writing workers. Use `scoped_integration` only after
-independent acceptance. Unrelated dirty paths may remain, but any overlap with
-the accepted commit denies integration.
+Dirty task roots may host new scoped writers only when every dirty path is
+attributed and the proposed read/write/resource scope is disjoint. Use
+`scoped_integration` only after independent acceptance and after acquiring its
+exclusive integration lease. Unrelated dirty paths may remain, but any overlap
+with the accepted commit denies integration.
 
 Before selecting a mode, run Worktree Settlement against the observed HEAD,
 raw dirty-manifest digest, dirty ownership, session/lifecycle state, external
-effects, and active writer inventory. A known second writer routes to an
-isolated child unless every `shared_candidate_writers` condition is current.
-Disjoint write paths are insufficient when read sets overlap. An unknown or
+effects, and active writer inventory. A known additional writer uses
+`shared_disjoint_writers` when every conflict axis and shared tool effect is
+admitted; otherwise it serializes, uses a private candidate, or routes to an
+isolated child. Disjoint write paths are insufficient when read sets overlap. An unknown or
 untracked writer stops mutation for ownership resolution; isolation must not
 hide the unresolved claim.
 
@@ -165,9 +174,11 @@ interception. Continued contention must not spin or repeat a terminal poll.
 
 A held writer presents the same generation and exact scope for every write.
 Missing, stale, future, widened, or mismatched evidence fails before a write
-candidate is reported. Unknown writer inventory, unknown dirty ownership, more
-than one physical writer, changed semantic predecessors, stale preflight, or
-overlapping parent/contract drift fails closed.
+candidate is reported. Unknown writer inventory, unknown dirty ownership, a
+duplicate scope owner, changed semantic predecessors, stale preflight, or
+overlapping parent/contract drift fails closed. Other active writers with
+distinct preflight-bound scope digests do not invalidate this scope-local
+baton.
 
 Every path in scope, candidate, or parent-drift evidence is a canonical,
 repository-relative POSIX path. The evaluator rejects absolute paths,
@@ -183,8 +194,9 @@ validation receipts. Post-freeze mutation under the same generation is denied;
 correction requires a new assignment revision, generation, candidate, and
 review subject.
 
-The independent review is read-only and is denied while any physical writer
-remains active. It binds the freeze digest, exact commit/tree/scope/generation,
+The independent review is read-only and is denied while the reviewed subject's
+writer or scope remains active. Other conflict-free scoped writers may continue
+because review binds an immutable subject. It binds the freeze digest, exact commit/tree/scope/generation,
 criteria revision/digest, validation receipts, and one closed validator-
 eligibility record. Eligibility binds the reviewer, candidate-author assignment,
 freeze, criteria, policy, capability, independence, correlation, and read-only
@@ -195,8 +207,9 @@ A checker result that the review matches has `authorityEffect: none` and
 retain their decisions.
 
 A frozen candidate waiting for review and a same-checkout accepted candidate
-waiting for integration each block another acquisition even below numeric queue
-capacity. Their exact freeze digests are explicit backlog evidence. A blocked
+waiting for integration block reacquisition of their own scope. Unrelated
+candidate backlog blocks only when declared review or integration capacity is
+exhausted. Their exact freeze digests are explicit backlog evidence. A blocked
 assignment records one waiter keyed by assignment revision, named wake
 condition, evidence cursor, and registered generation. An unsettled semantic
 predecessor therefore fences acquire/write while still allowing one deduplicated
@@ -237,7 +250,7 @@ subject; none are defaults of this reusable coordination contract.
 
 ### Compatibility and claim-registry provenance
 
-Request coordination v1, preflight v4, settlement v3, and claim-registry v1
+Request coordination v1, preflight v5, settlement v4, and claim-registry v1
 records remain readable. A record without complete generation, immutable
 freeze, exact-review, and event-wake evidence is `legacy_unfenced`; it supports
 read-only investigation or explicit owner reconciliation only.
@@ -261,7 +274,7 @@ and the deterministic report-only evaluator is
 The closed
 [`private-overlay-preparation/v1`](./schemas/private-overlay-preparation.schema.json)
 packet is an additive, report-only preparation contract. It does not alter or
-migrate generation-baton v1, preflight v4, settlement v3, or request-
+migrate generation-baton v1, preflight v5, settlement v4, or request-
 coordination v1 evidence. A serialized generation-baton v1 record remains
 readable for its existing purpose, but it is `overlay_unproven` whenever a
 private overlay is required and the complete overlay packet is absent.
@@ -335,8 +348,8 @@ predecessors, known locator ownership, current policy, and unchanged live
 surfaces. Unknown private storage disposition remains `gc_unknown`; it never
 authorizes a broad scan or deletion. The repository currently supplies no
 accepted storage, interception, lease, event, promotion, recovery, or GC
-adapter. Disjoint live writers are a separate future path-lease capability and
-are not enabled by this overlay contract.
+adapter. Disjoint live writers are admitted by the sibling atomic scope-claim
+path; this overlay contract neither grants nor replaces that admission.
 
 ## Cross-Worktree Conflict Domains
 
@@ -529,10 +542,12 @@ remains, the gate stays closed without recursively recreating the same tasks.
 
 ## Backpressure
 
-Parallelism is limited by review and integration capacity, not by available
-worker slots. Do not dispatch a new writer when:
+Parallelism is limited by scoped conflicts, Tool-effect serialization, review,
+and integration capacity, not by available worker slots. Do not dispatch a new
+writer when:
 
-- an accepted contribution is waiting for integration;
+- an accepted contribution for the same scope is waiting for integration, or
+  unrelated integration backlog has exhausted declared capacity;
 - the independent reviewer queue has reached its declared capacity;
 - the integration owner cannot review every active write lane;
 - a lifecycle divergence or unacknowledged terminal event is unresolved.

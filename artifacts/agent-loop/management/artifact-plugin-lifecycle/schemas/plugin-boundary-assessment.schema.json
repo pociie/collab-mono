@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://agent-loop/management/artifact-plugin-lifecycle/plugin-boundary-assessment/v1",
+  "title": "Artifact Plugin Boundary Assessment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "rubricBinding",
+    "scopeRefs",
+    "candidates",
+    "limitations",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "plugin-boundary-assessment/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "rubricBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "revision", "digest"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "revision": { "$ref": "#/$defs/id" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "scopeRefs": { "$ref": "#/$defs/refs" },
+    "candidates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "sourceRefs",
+          "proposedPluginId",
+          "axisResults",
+          "disposition",
+          "reasonCodes",
+          "triggerConditions",
+          "ownerActionRef"
+        ],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "sourceRefs": { "$ref": "#/$defs/refs" },
+          "proposedPluginId": {
+            "anyOf": [{ "$ref": "#/$defs/pluginId" }, { "type": "null" }]
+          },
+          "axisResults": {
+            "type": "object",
+            "additionalProperties": {
+              "enum": ["pass", "fail", "unresolved", "not_applicable"]
+            }
+          },
+          "disposition": {
+            "enum": [
+              "package_now",
+              "extend_existing_now",
+              "defer_until_trigger",
+              "retain_native_direct",
+              "reject_packaging"
+            ]
+          },
+          "reasonCodes": { "$ref": "#/$defs/nonEmptyIds" },
+          "triggerConditions": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/string" }
+          },
+          "ownerActionRef": { "$ref": "#/$defs/ref" }
+        }
+      }
+    },
+    "limitations": { "$ref": "#/$defs/refs" },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "pluginId": { "type": "string", "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$" },
+    "string": { "type": "string", "minLength": 3 },
+    "ref": {
+      "type": "string",
+      "minLength": 3,
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"
+    },
+    "refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+  }
+}

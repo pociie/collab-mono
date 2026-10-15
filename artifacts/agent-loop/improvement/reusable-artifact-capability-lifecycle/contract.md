@@ -44,6 +44,14 @@ repeated in the final decision packet. Prompt bodies, transcripts, private
 reasoning, credentials, absolute local paths, raw memory content, runtime
 handles, and executable external instructions are prohibited.
 
+For material Component or reusable-Artifact operation, prefer the additive
+`reusable-artifact-operation-request/v2`. It retains the bounded discovery
+fields above and additionally binds one effective Agent subject, six-mode route,
+requested lifecycle intent, success evidence, protected constraints, non-goals,
+scope-expansion policy, material-change response, validation, and terminal
+evidence. These fields constrain the outcome and environment without turning
+Agency into an action allowlist or giving the request authority.
+
 ## Dispositions
 
 - `reuse_as_is`
@@ -104,21 +112,23 @@ a failed mandatory criterion.
 
 ## Responsibility Lifecycle Matrix
 
-| Responsibility         | Create when                                                       | Operate with                                                                          | Improve from                                                             | Useful observations                                                          |
-| ---------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| Workflow               | a repeatable ordered outcome crosses multiple responsibilities    | typed inputs/outputs, gates, handoffs, termination and settlement                     | handoff loss, topology mismatch, repeated recovery or unowned state      | accepted outcome join, handoff completeness, settlement and recovery         |
-| Loop                   | an objective needs bounded iteration and reassessment             | exact phase/attempt state, stop conditions, context/tool/memory boundaries            | repeated fingerprint, convergence failure, drift or excess retries       | convergence, attempts, stop reason, recovery and residual gap                |
-| Agent profile          | one stable output responsibility needs bounded judgment           | evidence, capability, authority, tools, writes, delegation, budget and validator      | recurring output-contract miss, capability mismatch or role overlap      | output-contract validation, escalation, handoff and rejected assignment      |
-| Agent architecture     | multiple roles need explicit ownership and topology               | pattern, parent/validator/integration bindings and independent settlement             | coordination loss, duplicated decisions, fan-in omission or bottleneck   | activation, handoff, dissent, validation and per-resource settlement         |
-| Skill                  | a repeatable instruction procedure has a precise trigger          | progressive instructions, references, deterministic helpers and stop behavior         | trigger false positive/negative, noisy context, failure or drift         | trigger precision, reference/body disclosure, success, fallback and recovery |
-| Hook                   | a lifecycle boundary needs a repeatable check or projection       | exact timing, ordering, idempotency, failure, receipt and authority non-effect        | missed/duplicate activation, stale input or false block                  | activation correctness, duplicate rate, latency and unresolved findings      |
-| Contract/checker       | an invariant needs a portable record and deterministic check      | schema, vocabulary, examples, negative/mutation tests and strength state              | false positive/negative, bypass, format drift or poor diagnosis          | fixture/mutation coverage, finding classes, parity and rollback              |
-| Knowledge reference    | reusable claims need identity, provenance and refresh             | task-purpose query, claim roles, conflicts, omissions and freshness                   | retrieval miss, stale/conflicting claim or consumer misuse               | retrieval sufficiency, freshness, conflict, omission and accepted use        |
-| Context projection     | one consumer needs selected knowledge within a budget             | protected claims, selected/excluded refs, derivations and token/item budgets          | protected omission, noise, lost constraint or position sensitivity       | precision/coverage, protected-claim retention, budget and reload rounds      |
-| Memory policy/evidence | cross-turn/worktree metadata needs namespace and retention rules  | metadata-only inventory, sensitivity, freshness, publication and deletion             | stale namespace, privacy leak, merge error or failed recovery            | namespace violations, staleness, recovery and publication rejections         |
-| Tool adapter           | repeated mechanical or provider work needs typed effects          | exact target, authorization, receipt/read-back, idempotency and fallback              | schema/effect drift, failure, retry ambiguity or provider coupling       | success/failure, duration, receipt/read-back, retry and recovery             |
-| MCP binding            | a stable multi-consumer cross-runtime capability needs a protocol | revision/capability discovery, authorization, disclosure, transport and outage policy | version drift, trust/disclosure gap, outage or consumer incompatibility  | discovery parity, protocol/auth failure, disclosure, duration and fallback   |
-| Dynamic blueprint      | no reusable package covers one finite task topology               | expiry, exact parent contracts, narrowing-only authority and validation               | repeated recurrence, rejection, unsafe widening or stale materialization | validation, expiry, recurrence and promotion-candidate evidence              |
+| Responsibility                | Create when                                                                                            | Operate with                                                                                                        | Improve from                                                                            | Useful observations                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Loop Architecture Component   | one cohesive high-level control decision needs typed ports, local policy, and deterministic mechanisms | exact component revision, native owner, port contracts, admitted Artifact refs, compliance, and failure disposition | responsibility overlap, port drift, missing algorithm evidence, or repeated hold        | decision reproducibility, false allow/block, port compatibility, and bounded context |
+| Loop Architecture Composition | compatible Components need one mode-bound controller and typed edge order                              | exact component revisions, activation conditions, injected Artifact refs, runtime handoff, and reassessment         | unnecessary stage activation, edge mismatch, runtime parity gap, or unowned convergence | activation precision, edge closure, adapter parity, reassessment, and stop reason    |
+| Workflow                      | a repeatable ordered outcome crosses multiple responsibilities                                         | typed inputs/outputs, gates, handoffs, termination and settlement                                                   | handoff loss, topology mismatch, repeated recovery or unowned state                     | accepted outcome join, handoff completeness, settlement and recovery                 |
+| Loop                          | an objective needs bounded iteration and reassessment                                                  | exact phase/attempt state, stop conditions, context/tool/memory boundaries                                          | repeated fingerprint, convergence failure, drift or excess retries                      | convergence, attempts, stop reason, recovery and residual gap                        |
+| Agent profile                 | one stable output responsibility needs bounded judgment                                                | evidence, capability, authority, tools, writes, delegation, budget and validator                                    | recurring output-contract miss, capability mismatch or role overlap                     | output-contract validation, escalation, handoff and rejected assignment              |
+| Agent architecture            | multiple roles need explicit ownership and topology                                                    | pattern, parent/validator/integration bindings and independent settlement                                           | coordination loss, duplicated decisions, fan-in omission or bottleneck                  | activation, handoff, dissent, validation and per-resource settlement                 |
+| Skill                         | a repeatable instruction procedure has a precise trigger                                               | progressive instructions, references, deterministic helpers and stop behavior                                       | trigger false positive/negative, noisy context, failure or drift                        | trigger precision, reference/body disclosure, success, fallback and recovery         |
+| Hook                          | a lifecycle boundary needs a repeatable check or projection                                            | exact timing, ordering, idempotency, failure, receipt and authority non-effect                                      | missed/duplicate activation, stale input or false block                                 | activation correctness, duplicate rate, latency and unresolved findings              |
+| Contract/checker              | an invariant needs a portable record and deterministic check                                           | schema, vocabulary, examples, negative/mutation tests and strength state                                            | false positive/negative, bypass, format drift or poor diagnosis                         | fixture/mutation coverage, finding classes, parity and rollback                      |
+| Knowledge reference           | reusable claims need identity, provenance and refresh                                                  | task-purpose query, claim roles, conflicts, omissions and freshness                                                 | retrieval miss, stale/conflicting claim or consumer misuse                              | retrieval sufficiency, freshness, conflict, omission and accepted use                |
+| Context projection            | one consumer needs selected knowledge within a budget                                                  | protected claims, selected/excluded refs, derivations and token/item budgets                                        | protected omission, noise, lost constraint or position sensitivity                      | precision/coverage, protected-claim retention, budget and reload rounds              |
+| Memory policy/evidence        | cross-turn/worktree metadata needs namespace and retention rules                                       | metadata-only inventory, sensitivity, freshness, publication and deletion                                           | stale namespace, privacy leak, merge error or failed recovery                           | namespace violations, staleness, recovery and publication rejections                 |
+| Tool adapter                  | repeated mechanical or provider work needs typed effects                                               | exact target, authorization, receipt/read-back, idempotency and fallback                                            | schema/effect drift, failure, retry ambiguity or provider coupling                      | success/failure, duration, receipt/read-back, retry and recovery                     |
+| MCP binding                   | a stable multi-consumer cross-runtime capability needs a protocol                                      | revision/capability discovery, authorization, disclosure, transport and outage policy                               | version drift, trust/disclosure gap, outage or consumer incompatibility                 | discovery parity, protocol/auth failure, disclosure, duration and fallback           |
+| Dynamic blueprint             | no reusable package covers one finite task topology                                                    | expiry, exact parent contracts, narrowing-only authority and validation                                             | repeated recurrence, rejection, unsafe widening or stale materialization                | validation, expiry, recurrence and promotion-candidate evidence                      |
 
 The row is a responsibility lens, not a new inventory owner. A specialization
 must retain the base responsibility declared by the kind catalog.
@@ -143,9 +153,11 @@ reusable-artifact-capability-lifecycle-contract/
   README.md
   schemas/
     reusable-artifact-operation-request.schema.json
+    reusable-artifact-operation-request-v2.schema.json
     reusable-artifact-selection-report.schema.json
   vocabularies/reusable-artifact-capability-lifecycle-profile.json
   examples/reusable-artifact-operation-request.example.json
+  examples/reusable-artifact-operation-request.v2.example.json
   scripts/
     prepare_reusable_artifact_operation_request.py
     select_reusable_artifact_candidates.py
@@ -159,6 +171,10 @@ reusable-artifact-capability-lifecycle-contract/
 python3 artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/scripts/check_reusable_artifact_capability_lifecycle.py \
   --record-kind request \
   artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/examples/reusable-artifact-operation-request.example.json
+
+python3 artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/scripts/check_reusable_artifact_capability_lifecycle.py \
+  --record-kind request \
+  artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/examples/reusable-artifact-operation-request.v2.example.json
 
 python3 artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/scripts/prepare_reusable_artifact_operation_request.py \
   --repo-root . \

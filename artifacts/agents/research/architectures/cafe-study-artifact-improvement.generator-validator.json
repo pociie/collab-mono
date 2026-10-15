@@ -1,0 +1,85 @@
+{
+  "kind": "agent-architecture-profile/v1",
+  "schemaVersion": 1,
+  "id": "agent-architecture:research:cafe-study-artifact-improvement-generator-validator",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:research-agent-architectures",
+  "purpose": "Diagnose chronology-bound RSI signals, design component-specific improvement candidates, and validate frozen candidates independently without automatic source mutation.",
+  "primaryPattern": "pipeline",
+  "nestedPatterns": ["generator_validator"],
+  "roleBindings": [
+    {
+      "id": "responsibility-diagnostician",
+      "responsibilityClass": "specialist",
+      "profileRef": "artifacts/agents/evidence-governance/agents/component-responsibility-diagnostician.yaml",
+      "activation": "when a sanitized work event changes the accepted evidence fingerprint",
+      "parentRoleId": null,
+      "validatorRoleId": "independent-validator",
+      "outputContract": "component-responsibility-gap-diagnosis/v1"
+    },
+    {
+      "id": "candidate-author",
+      "responsibilityClass": "specialist",
+      "profileRef": "artifacts/agents/agent-operation/agents/reusable-capability-assessor.yaml",
+      "activation": "after exact component profile and native owner are resolved",
+      "parentRoleId": "responsibility-diagnostician",
+      "validatorRoleId": "independent-validator",
+      "outputContract": "reusable-capability-lifecycle-decision-report"
+    },
+    {
+      "id": "independent-validator",
+      "responsibilityClass": "validator",
+      "profileRef": "artifacts/agents/requirement-realization/agents/independent-validator.yaml",
+      "activation": "after candidate and evaluation criteria are frozen",
+      "parentRoleId": null,
+      "validatorRoleId": null,
+      "outputContract": "requirement-realization-validation-report/v1"
+    }
+  ],
+  "edges": [
+    {
+      "from": "responsibility-diagnostician",
+      "to": "candidate-author",
+      "handoffContract": "attributable signal native owner component class and competing diagnosis"
+    },
+    {
+      "from": "candidate-author",
+      "to": "independent-validator",
+      "handoffContract": "frozen component-specific candidate mandatory criteria and negative cases"
+    }
+  ],
+  "aggregation": {
+    "ownerRoleId": "candidate-author",
+    "rule": "preserve one disposition per component-class signal and emit no aggregate scalar score",
+    "dissentPolicy": "validator rejection counterevidence and unresolved ownership remain first-class",
+    "unresolvedPolicy": "retain report-only gap and require a changed fingerprint before another candidate"
+  },
+  "independence": {
+    "authorRoleIds": ["responsibility-diagnostician", "candidate-author"],
+    "validatorRoleIds": ["independent-validator"],
+    "acceptanceOwnerExternal": true
+  },
+  "settlement": {
+    "perRoleDispositionRequired": true,
+    "requiredStates": ["completed", "rejected", "held", "settled"],
+    "incompletePolicy": "do not represent an RSI candidate as validated or source-effective"
+  },
+  "selection": {
+    "requiredSignals": [
+      "chronology contains a material correction or repeated failure",
+      "the signal maps to a registered component-class RSI profile",
+      "candidate authorship and validation can remain independent"
+    ],
+    "disqualifiers": [
+      "unchanged rejected fingerprint",
+      "proposal count or agent count is the only improvement signal",
+      "automatic promotion or source mutation is expected"
+    ]
+  },
+  "nonAuthority": [
+    "RSI findings do not mutate source or promote lifecycle state",
+    "validation does not imply owner acceptance",
+    "the architecture does not create approval or effect authority"
+  ]
+}

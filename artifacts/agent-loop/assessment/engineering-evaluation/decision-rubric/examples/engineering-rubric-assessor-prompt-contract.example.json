@@ -38,7 +38,7 @@
       "order": 1,
       "kind": "responsibility_profile",
       "sourceRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/vocabularies/component-responsibility-policy.json",
-      "sourceDigest": "sha256:44dd863a92eecd519c3fd87d5cf63f0c5ace94655725dd9b26c3cb372a7b2d64",
+      "sourceDigest": "sha256:ab89a2d7370fcec5ac80d8ffe656dc2f1104019d0dc8437dc7d8d4e6b2e18c6a",
       "trusted": true,
       "mayWidenAuthority": false
     },
@@ -54,7 +54,7 @@
       "order": 3,
       "kind": "consumer_specialization",
       "sourceRef": "engineering-rubric-profile:six-mode-follow-up/v1",
-      "sourceDigest": "sha256:ce08a63ddda42ff54182539510e8bc3fb33717e5e06aae1ac0e724f1592d55f6",
+      "sourceDigest": "sha256:f07ec7516f979b607c35a5e446436320671ddfd1f7509d75f34740fa2880495c",
       "trusted": true,
       "mayWidenAuthority": false
     },
@@ -238,6 +238,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "c452340acae32aaad3a98516ff1f33f855d6e0458864f732d3985de4defa45d2"
+    "digest": "c8b7a94f8bc08708ccaa16067aa0f91529d541c44651b5912c1be1976c8abf76"
   }
 }

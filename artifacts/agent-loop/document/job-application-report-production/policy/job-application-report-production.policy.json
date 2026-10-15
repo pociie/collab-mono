@@ -1,0 +1,126 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:document:job-application-report-production",
+  "ownerLoopRef": "artifacts/agent-loop/document/job-application-report-production/loop.yaml",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "appliesTo": [
+    "job-application-report-request/v1",
+    "job-application-report-result/v1",
+    "job-application-report-validation/v1",
+    "job-application-writing-quality-review/v1",
+    "job-application-answer-projection/v1",
+    "job-application-report-run-bundle/v1",
+    "job-application-report-settlement-receipt/v1"
+  ],
+  "rules": [
+    {
+      "id": "runtime-facts-remain-runtime",
+      "requirement": "Keep company role question applicant project source report and publication facts in runtime records; reusable source contains only generic contracts policies examples and validators.",
+      "failureDisposition": "reject_source_leak"
+    },
+    {
+      "id": "native-loop-composition",
+      "requirement": "Use the native progressive research context resolution rubric management agent review prompt assistance and session handoff contracts when those responsibilities are selected.",
+      "failureDisposition": "hold_missing_binding"
+    },
+    {
+      "id": "question-differentiation-before-drafting",
+      "requirement": "Classify every question by the evaluator decision it supports and bind a controlling claim reader takeaway rhetorical move plan applicant-voice evidence closing function and non-overlap boundary before generating candidate sets.",
+      "failureDisposition": "hold_undifferentiated_request"
+    },
+    {
+      "id": "question-specific-development-before-comparative",
+      "requirement": "Treat each question's character limits as boundaries and assess development through its family-specific rhetorical moves and evidence; never append a shared or generic passage to approach the maximum.",
+      "failureDisposition": "hold_underdeveloped_or_padded_answer"
+    },
+    {
+      "id": "evidence-and-attribution-boundary",
+      "requirement": "Resolve each material answer claim to admitted evidence or a labeled inference and classify each unknown before drafting as blocking claim-narrowing or omitted. A blocking personal fact withholds the affected answer and qualification.",
+      "failureDisposition": "reject_unsupported_claim"
+    },
+    {
+      "id": "protected-before-comparative",
+      "requirement": "Apply mandatory gates before comparative scoring and prohibit a weighted total from compensating for any protected failure or unavailable required fact.",
+      "failureDisposition": "withhold_qualification"
+    },
+    {
+      "id": "bounded-feedback-edit",
+      "requirement": "Freeze criterion-level findings before editing and allow only the configured bounded revision count; repeated unchanged findings stop with a context request.",
+      "failureDisposition": "stop_unchanged_retry"
+    },
+    {
+      "id": "reader-facing-projection",
+      "requirement": "Expose only information that helps an applicant compare answers confirm facts and prepare for interviews; exclude implementation bookkeeping prompt text private reasoning process archaeology production-capability copy and runtime rhetorical taxonomy. Keep cover copy to application identity and reader purpose.",
+      "failureDisposition": "reject_report_projection"
+    },
+    {
+      "id": "research-and-public-source-separation",
+      "requirement": "Keep detailed research in runtime evidence and expose official posting sources only by default; a broader reader-visible source list requires an explicit request allowlist.",
+      "failureDisposition": "reject_visible_source_scope"
+    },
+    {
+      "id": "application-answer-projection-boundary",
+      "requirement": "Keep any application-ready answer projection separate from the review report. The projection may contain allowed application metadata, question text, candidate labeling, and answer bodies only; do not include loop mechanisms, workflow names, scores, rubric or validation language, interview preparation, confirmation requests, file references, or process commentary.",
+      "failureDisposition": "reject_application_answer_projection"
+    },
+    {
+      "id": "semantic-public-language-separation",
+      "requirement": "Independently review application answers and reader-facing sections for paraphrased workflow scoring source-admission validation or artifact language; lexical content policies supplement but do not replace this meaning-based review.",
+      "failureDisposition": "reject_semantic_process_leak"
+    },
+    {
+      "id": "substantive-candidate-distinction",
+      "requirement": "Measure repeated long passages and cross-candidate n-gram overlap as review signals and require independent evidence that variants differ in thesis evidence use judgment reader takeaway and closing function.",
+      "failureDisposition": "hold_undifferentiated_candidates"
+    },
+    {
+      "id": "editorial-reader-utility",
+      "requirement": "Independently inspect the rendered report for audience separation cover purpose information hierarchy non-redundant headings complete candidate score visibility aligned comparison pagination coherence page economy public labels design consistency and purposeful raster integration; technical rendering success alone is insufficient.",
+      "failureDisposition": "hold_editorially_unusable_report"
+    },
+    {
+      "id": "profile-bound-report-composition",
+      "requirement": "Use the external profile stylesheet without inline overrides; give every page one role; give every candidate one primary identity header and a complete dimension score profile; keep candidate pages contiguous; and bind every raster figure to a purpose caption searchable equivalent and measured display size.",
+      "failureDisposition": "hold_composition_candidate"
+    },
+    {
+      "id": "measured-publication-quality",
+      "requirement": "Validate actual output artifacts against runtime format layout searchable-text raster visible-source and privacy policies instead of assuming quality from generation inputs.",
+      "failureDisposition": "hold_publication_candidate"
+    },
+    {
+      "id": "pdf-profile-binding",
+      "requirement": "Bind the five-set PDF profile for every run of this artifact, reject missing-profile non-five-set and non-PDF requests before drafting, and emit exactly one final searchable PDF primary report; HTML remains runtime render support only.",
+      "failureDisposition": "hold_profile_incomplete"
+    },
+    {
+      "id": "complete-request-preflight",
+      "requirement": "Before research or drafting, run the complete request preflight rather than treating profile shape alone as readiness. Protected gates, default dimensions, publication policy categories, question-family bindings, and applicant-owned confirmation sources must all remain present.",
+      "failureDisposition": "hold_request_preflight"
+    },
+    {
+      "id": "candidate-specific-reader-composition",
+      "requirement": "The actual HTML must preserve every frozen answer and score comment, use descriptive candidate titles, provide substantive candidate-specific expert review, and reject repeated review fill or excessive callout containers while retaining the profile design system.",
+      "failureDisposition": "hold_composition_candidate"
+    },
+    {
+      "id": "aggregate-run-settlement",
+      "requirement": "Completion requires one schema-valid run bundle and a passing aggregate settlement receipt that re-evaluates request, result, expert review, answer projection, actual composition, saved receipt parity, render measurements, searchable answer text, and the sole final PDF. A subset of passing checks cannot settle the run.",
+      "failureDisposition": "hold_incomplete_run_bundle"
+    },
+    {
+      "id": "separate-user-decision",
+      "requirement": "Keep structural validation comparative qualification applicant confirmation final selection submission and hiring outcome as distinct states.",
+      "failureDisposition": "reject_authority_conflation"
+    }
+  ],
+  "invalidationTriggers": [
+    "reusable_owner_contract_change",
+    "request_or_result_schema_change",
+    "quality_scale_gate_or_formula_change",
+    "privacy_or_publication_contract_change",
+    "repeated_false_allow_false_block_or_user_correction"
+  ]
+}

@@ -1,0 +1,148 @@
+schema: agent-loop/v2
+id: artifact-plugin-lifecycle-management
+revision: v1-report-only
+status: report_only
+authorityEffect: none
+domain: artifact-plugin-management
+purposeClass: management
+purpose: Discover and assess independently versioned Artifact Plugin packages, bind package-local qualification and lifecycle evidence, and propose one bounded owner action without creating a central Plugin contract or operating a packaged capability.
+governanceRef: artifacts/agent-loop/management/artifact-plugin-lifecycle/governance.md
+requirementRefs:
+  - artifacts/agent-loop/management/artifact-plugin-lifecycle/requirements/manage-artifact-plugin-lifecycle.requirement.json
+policyRefs:
+  - artifacts/agent-loop/management/artifact-plugin-lifecycle/policy/artifact-plugin-lifecycle.policy.json
+skillRefs:
+  - artifacts/agent-loop/management/artifact-plugin-lifecycle/skill/manage-artifact-plugin-lifecycle/SKILL.md
+agentArchitectureRef: artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json
+agentBindings:
+  - roleId: orchestrator
+    profileRef: artifacts/agents/requirement-realization/agents/requirement-orchestrator.yaml
+    responsibility: Bind one Plugin operation, progressively discover package candidates, preserve package-local contracts, and author one report-only lifecycle decision.
+    nonAuthority:
+      [
+        native_capability_semantics,
+        package_source_mutation,
+        tool_invocation,
+        acceptance,
+        distribution,
+      ]
+    outputPortRefs:
+      - artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml#port:plugin-lifecycle-decision
+  - roleId: validator
+    profileRef: artifacts/agents/requirement-realization/agents/independent-validator.yaml
+    responsibility: Independently validate the frozen decision, package-local checker evidence, namespace collisions, lifecycle transition evidence, and runtime-output boundary.
+    nonAuthority:
+      [candidate_repair, lifecycle_transition_approval, package_source_mutation, acceptance, effect]
+    outputPortRefs:
+      - artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml#port:plugin-lifecycle-decision
+ports:
+  inputs:
+    - id: plugin-operation-request
+      payloadKind: artifact-plugin-operation-request/v1
+      requiredFields: [request_id, operation, plugins_root_ref, target, constraints, request_digest]
+      privacy: repository
+    - id: working-memory-binding
+      payloadKind: working-memory-binding/v1
+      requiredFields:
+        [objective_revision, namespace_ref, session_cursor, retention, invalidation, digest]
+      privacy: metadata_only
+  outputs:
+    - id: plugin-lifecycle-decision
+      payloadKind: artifact-plugin-lifecycle-decision/v1
+      requiredFields:
+        [
+          request_id,
+          operation,
+          target,
+          discovery,
+          package_contract,
+          assessment,
+          runtime_boundary,
+          disposition,
+          owner_action,
+          unresolved,
+          digest,
+        ]
+      privacy: metadata_only
+localWorkflow:
+  entryStageId: bind-operation
+  terminalStageIds: [settle-decision]
+  stages:
+    - id: bind-operation
+      responsibility: Freeze the operation, target identity or discovery scope, request digest, working-memory namespace, constraints, and unresolved owner facts.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: discover-plugin-packages
+      responsibility: Scan package discovery front matter first, disclose descriptors only for plausible candidates, and build a bounded runtime inventory without writing a catalog under artifacts/plugins.
+      outputPortRefs: []
+      failurePolicy: bounded_recovery
+    - id: resolve-package-contract
+      responsibility: Bind each selected package manifest, descriptor, local schema, rubric, lifecycle policy, Checker refs, namespaced capabilities, host projections, and native-artifact or external-surface owner refs without copying their semantics.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: assess-lifecycle-operation
+      responsibility: Evaluate package-local mandatory criteria, cross-package identity and host collisions, version and lifecycle transition evidence, and the smallest package-owner action. For author, extend, split, or merge boundary candidates, apply the boundary-timing rubric at its declared discovery, pre-construction, pre-qualification, and observed-use stages.
+      outputPortRefs:
+        - artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml#port:plugin-lifecycle-decision
+      failurePolicy: bounded_recovery
+    - id: validate-decision
+      responsibility: Independently validate the frozen decision and preserve failed, not-applicable, unresolved, and limitation findings without repairing the package.
+      outputPortRefs:
+        - artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml#port:plugin-lifecycle-decision
+      failurePolicy: hold
+    - id: settle-decision
+      responsibility: Emit one qualified, needs-change, not-applicable, held, or rejected report-only decision and route any source action to the named package owner.
+      outputPortRefs:
+        - artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml#port:plugin-lifecycle-decision
+      failurePolicy: hold
+  edges:
+    - { from: bind-operation, to: discover-plugin-packages }
+    - { from: discover-plugin-packages, to: resolve-package-contract }
+    - { from: resolve-package-contract, to: assess-lifecycle-operation }
+    - { from: assess-lifecycle-operation, to: validate-decision }
+    - { from: validate-decision, to: settle-decision }
+  checkpointStageIds: [discover-plugin-packages, assess-lifecycle-operation]
+  maxIterations: 2
+  recoveryPolicy: revise_only_after_request_package_inventory_checker_or_failure_fingerprint_change
+gateBindings:
+  - id: plugin-lifecycle-after-independent-review
+    gateRef: artifacts/gates/requirement-realization/independent-review/gate.json
+    stageId: validate-decision
+    timing: after
+    subjectRef: artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml#port:plugin-lifecycle-decision
+checkerBindings:
+  - id: plugin-boundary-timing-rubric
+    checkerRef: artifacts/agent-loop/management/artifact-plugin-lifecycle/scripts/check_plugin_boundary_assessment.cjs
+    stageId: assess-lifecycle-operation
+    timing: after
+    subjectRef: artifacts/agent-loop/management/artifact-plugin-lifecycle/rubrics/plugin-boundary-timing.rubric.json
+    evidenceKind: plugin-boundary-timing-validation/v1
+    failurePolicy: hold
+  - id: artifact-plugin-lifecycle-decision
+    checkerRef: artifacts/agent-loop/management/artifact-plugin-lifecycle/scripts/check_artifact_plugin_lifecycle.py
+    stageId: validate-decision
+    timing: after
+    subjectRef: artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml#port:plugin-lifecycle-decision
+    evidenceKind: artifact-plugin-lifecycle-validation/v1
+    failurePolicy: hold
+hookBindings:
+  - id: plugin-lifecycle-proposal-checkpoint
+    hookRef: artifacts/gates/hooks/lifecycle-transition/hook.json
+    stageId: assess-lifecycle-operation
+    timing: on_checkpoint
+    failurePolicy: hold
+    receiptRequired: true
+completion:
+  requiredOutputPortRefs:
+    - artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml#port:plugin-lifecycle-decision
+  settlementPolicy: preserve_request_inventory_package_contract_rubric_transition_collision_runtime_boundary_owner_action_unresolved_and_validation_evidence
+  unresolvedPolicy: emit_report_only_gap
+guardrails:
+  - no_central_plugin_protocol_or_generated_catalog
+  - no_plugin_boundary_authoring_without_timing_rubric_eligibility
+  - no_plugin_consumer_binding_contract
+  - no_package_semantic_owner_for_native_capabilities
+  - no_plugin_local_generated_or_runtime_state
+  - no_plugin_selection_as_capability_or_effect_admission
+  - no_checker_rubric_or_lifecycle_decision_as_acceptance
+  - no_source_mutation_distribution_or_retirement_effect

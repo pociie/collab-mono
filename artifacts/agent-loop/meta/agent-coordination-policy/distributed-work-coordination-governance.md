@@ -38,8 +38,10 @@ a commit; merging a PR does not activate a runtime effect.
 4. Create one bounded objective and versioned plan. Each executable slice names
    dependencies, owner, exact write scope, semantic conflict domains,
    acceptance, validation, checkpoint, and fan-in disposition.
-5. Run shared-worktree preflight. Source writers use isolated child worktrees;
-   review-only workers may share a clean read surface when ownership permits.
+5. Run shared-worktree preflight. Conflict-free scoped source writers may share
+   a verified task-root worktree; serialize Git/shared-resource effects and use
+   isolated children only for a closed collision, base, tooling, recovery, or
+   availability reason. Review-only workers may share a compatible read surface.
 6. Bind Tasks and Dispatch attempts to the objective and plan revision. Runtime
    bindings are discovered evidence and never committed into reusable profiles.
 7. Integrate by accepted intent and invariants. A patch conflict or an already

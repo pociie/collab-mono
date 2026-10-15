@@ -1,0 +1,158 @@
+{
+  "kind": "agent-architecture-profile/v1",
+  "schemaVersion": 1,
+  "id": "agent-architecture:study-execution-control-supervisor",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:external-software-study-framework",
+  "purpose": "Coordinate, observe, adapt, and settle one external-software study execution without entering the Study Subject composition or replacing its Team and Individual outcomes.",
+  "primaryPattern": "supervisor",
+  "nestedPatterns": ["pipeline", "generator_validator"],
+  "roleBindings": [
+    {
+      "id": "composition-controller",
+      "responsibilityClass": "orchestrator",
+      "profileRef": "artifacts/agents/agent-operation/agents/study-composition-controller.yaml",
+      "activation": "required_once_per_objective_revision",
+      "parentRoleId": null,
+      "validatorRoleId": "framework-conformance-validator",
+      "outputContract": "study-composition-control-receipt/v1"
+    },
+    {
+      "id": "runtime-adapter-operator",
+      "responsibilityClass": "builder",
+      "profileRef": "artifacts/agents/agent-operation/agents/study-runtime-adapter-operator.yaml",
+      "activation": "conditional_on_selected_runtime_adapter_binding",
+      "parentRoleId": "composition-controller",
+      "validatorRoleId": "framework-conformance-validator",
+      "outputContract": "study-runtime-adapter-receipt/v1"
+    },
+    {
+      "id": "observation-projector",
+      "responsibilityClass": "specialist",
+      "profileRef": "artifacts/agents/agent-operation/agents/study-observation-projector.yaml",
+      "activation": "required_for_active_execution",
+      "parentRoleId": "composition-controller",
+      "validatorRoleId": "framework-conformance-validator",
+      "outputContract": "study-runtime-observation/v1"
+    },
+    {
+      "id": "workflow-frontier-coordinator",
+      "responsibilityClass": "specialist",
+      "profileRef": "artifacts/agents/agent-operation/agents/study-workflow-frontier-coordinator.yaml",
+      "activation": "required_for_multi_node_workflow",
+      "parentRoleId": "composition-controller",
+      "validatorRoleId": "framework-conformance-validator",
+      "outputContract": "study-workflow-frontier/v1"
+    },
+    {
+      "id": "adaptive-execution-controller",
+      "responsibilityClass": "specialist",
+      "profileRef": "artifacts/agents/agent-operation/agents/study-adaptive-execution-controller.yaml",
+      "activation": "conditional_on_material_change",
+      "parentRoleId": "composition-controller",
+      "validatorRoleId": "framework-conformance-validator",
+      "outputContract": "study-adaptive-execution-decision/v1"
+    },
+    {
+      "id": "runtime-settlement-reconciler",
+      "responsibilityClass": "specialist",
+      "profileRef": "artifacts/agents/agent-operation/agents/study-runtime-settlement-reconciler.yaml",
+      "activation": "required_for_terminal_or_held_resource",
+      "parentRoleId": "composition-controller",
+      "validatorRoleId": "framework-conformance-validator",
+      "outputContract": "study-runtime-settlement/v1"
+    },
+    {
+      "id": "framework-conformance-validator",
+      "responsibilityClass": "validator",
+      "profileRef": "artifacts/agents/agent-operation/agents/study-framework-conformance-validator.yaml",
+      "activation": "required_before_framework_settlement",
+      "parentRoleId": "composition-controller",
+      "validatorRoleId": null,
+      "outputContract": "study-framework-conformance-report/v1"
+    }
+  ],
+  "edges": [
+    {
+      "from": "composition-controller",
+      "to": "runtime-adapter-operator",
+      "handoffContract": "study-runtime-adapter-operation-request/v1"
+    },
+    {
+      "from": "runtime-adapter-operator",
+      "to": "observation-projector",
+      "handoffContract": "study-runtime-adapter-receipt/v1"
+    },
+    {
+      "from": "observation-projector",
+      "to": "workflow-frontier-coordinator",
+      "handoffContract": "study-runtime-observation-handoff/v1"
+    },
+    {
+      "from": "workflow-frontier-coordinator",
+      "to": "adaptive-execution-controller",
+      "handoffContract": "study-change-impact-handoff/v1"
+    },
+    {
+      "from": "adaptive-execution-controller",
+      "to": "runtime-settlement-reconciler",
+      "handoffContract": "study-successor-and-settlement-handoff/v1"
+    },
+    {
+      "from": "composition-controller",
+      "to": "framework-conformance-validator",
+      "handoffContract": "frozen-study-framework-candidate-handoff/v1"
+    },
+    {
+      "from": "runtime-settlement-reconciler",
+      "to": "framework-conformance-validator",
+      "handoffContract": "study-runtime-settlement/v1"
+    }
+  ],
+  "aggregation": {
+    "ownerRoleId": "composition-controller",
+    "rule": "preserve every framework control observation adaptation adapter and settlement record by exact role revision and digest without treating it as Study Subject evidence",
+    "dissentPolicy": "retain validator dissent and lifecycle divergence without averaging or silent retry",
+    "unresolvedPolicy": "hold only the affected control edge or dependent fan-in and preserve an exact wake condition"
+  },
+  "independence": {
+    "authorRoleIds": [
+      "composition-controller",
+      "runtime-adapter-operator",
+      "observation-projector",
+      "workflow-frontier-coordinator",
+      "adaptive-execution-controller",
+      "runtime-settlement-reconciler"
+    ],
+    "validatorRoleIds": ["framework-conformance-validator"],
+    "acceptanceOwnerExternal": true
+  },
+  "settlement": {
+    "perRoleDispositionRequired": true,
+    "requiredStates": ["not_selected", "completed", "failed", "held", "settled"],
+    "incompletePolicy": "retain the exact control receipt resource owner blocker fingerprint and wake condition"
+  },
+  "selection": {
+    "requiredSignals": [
+      "separate_framework_and_subject_compositions",
+      "observable_multi_agent_execution",
+      "provider_neutral_runtime_adapter_boundary",
+      "affected_only_requirement_reallocation",
+      "independent_framework_conformance_validation"
+    ],
+    "disqualifiers": [
+      "framework_role_authors_study_content",
+      "provider_adapter_becomes_semantic_owner",
+      "observation_directly_causes_mutation",
+      "global_hold_without_shared_precondition",
+      "missing_resource_settlement"
+    ]
+  },
+  "nonAuthority": [
+    "framework control does not count as a Study Subject contribution",
+    "architecture selection does not spawn an agent or grant provider capability",
+    "an adapter receipt observation or checker result does not establish completion acceptance or publication",
+    "Orca capability is unavailable to ordinary roles and requires a separate exact runtime-adapter assignment"
+  ]
+}

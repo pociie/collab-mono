@@ -8,16 +8,17 @@
 - Scope: `version-aware discovery, selection, validation, progressive disclosure, and gap handling for external CLI, MCP, API, and runtime tools`
 - Owners: `tool integration governance and knowledge publication owners`
 - Tags: `external-tool, CLI, MCP, API, capability, source-gap, compatibility, progressive-disclosure`
-- Last reviewed: `2026-08-12`
+- Last reviewed: `2026-09-04`
 - Review cadence: `90 days or on tool, contract, or source-policy change`
-- Content revision: `external-tool-context-acquisition/v1`
+- Content revision: `external-tool-context-acquisition/plugin-profile-routing-v2`
 
 ## Summary
 
 An external tool is usable only after the task's required capability is mapped
 to a currently observed surface, the evidence hierarchy is reconciled, and
 missing or conflicting information receives an explicit disposition. Reusable
-capability claims belong in tool profiles; project-specific tool composition
+external-surface capability claims and use rubrics belong in domain-oriented
+Artifact Plugin packages; project-specific tool composition
 belongs in `docs/reference/**`; exact mutable locators and credentials stay in
 runtime-only storage. Missing official documentation produces a bounded gap
 record, never an invented capability or an implicit product-source project.
@@ -62,8 +63,9 @@ listing every tool command.
 ### 2. Resolve evidence in order
 
 1. Read the selected project's authority and safety owners.
-2. Resolve the reusable tool profile by stable knowledge ID.
-3. Read version-matched owner guidance when the tool supplies it.
+2. Run Plugin Capability Resolution and bind an exact package ID and version.
+3. Read only the selected package capability profile and version-matched owner
+   guidance when the tool supplies it.
 4. Consult official product/protocol documentation for stable semantics.
 5. Observe installed version, help, advertised capabilities, authentication
    state, and selected host/runtime without retaining secrets.
@@ -127,9 +129,9 @@ knowledge.
 
 ## Relationships
 
-- `knowledge:tool:orca-cli`
-- `knowledge:tool:git`
-- `knowledge:tool:github`
+- `tooling/workspace-agent-operations`
+- `tooling/source-collaboration`
+- `tooling/container-build-delivery`
 - `knowledge:operation:task-context-knowledge-reuse`
 - [Tool Adapter And Procedural Extension Contract](../../agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/contract.md)
 
@@ -164,3 +166,6 @@ acceptance. It can only produce evidence and a readiness recommendation.
 
 - 2026-08-12: Established consumer-side capability acquisition, progressive
   disclosure, and explicit official-documentation gap handling.
+- 2026-09-04: Moved reusable external-tool profiles and use rubrics into
+  domain-oriented Artifact Plugin packages and made Plugin discovery precede
+  Tool binding.

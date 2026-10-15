@@ -33,6 +33,8 @@ const WORK_ITEM_BINDING_SEGMENTS = new Set(['records', 'outputs']);
 const COMPONENT_CLASSES = [
   'workflow',
   'loop',
+  'loop_architecture_component',
+  'loop_architecture_composition',
   'agent_profile',
   'agent_architecture',
   'agent_swarm',
@@ -173,10 +175,13 @@ function responsibilityState(componentClass, text) {
     workflow:
       /"kind"\s*:\s*"(workflow-pattern-execution-record\/v2|workflow-composition\/(?:v1|v2))"/,
     loop: /(^|\n)workflow:\s*\n|(^|\n)outputs:\s*\n/,
+    loop_architecture_component: /"kind"\s*:\s*"loop-architecture-component\/v1"/,
+    loop_architecture_composition:
+      /"kind"\s*:\s*"loop-architecture-component-composition\/(?:v1|v2)"/,
     agent_profile: /(^|\n)role:\s*\n[\s\S]*?purpose:/,
     agent_architecture: /"kind"\s*:\s*"agent-review-architecture\/v1"/,
     skill: /(^|\n)description:\s*.+|(^|\n)## Workflow\s*$/m,
-    plugin: /"kind"\s*:\s*"artifact-plugin\/v1"/,
+    plugin: /"kind"\s*:\s*"artifact-plugin\/(?:v1|v2)"/,
     hook: /(^|\n)## Purpose\s*$/m,
     gate: /(^|\n)## Purpose\s*$/m,
     contract_checker: /(^|\n)## Purpose\s*$/m,
@@ -243,6 +248,19 @@ function discoverArtifacts() {
       },
     });
   };
+
+  for (const file of walk(
+    path.join(REPO_ROOT, 'artifacts/loop-architecture/components'),
+    item => item.endsWith('/component.json'),
+  )) {
+    add('loop_architecture_component', rel(file), rel(path.dirname(file)));
+  }
+  for (const file of walk(
+    path.join(REPO_ROOT, 'artifacts/loop-architecture/compositions'),
+    item => item.endsWith('/composition.json'),
+  )) {
+    add('loop_architecture_composition', rel(file), rel(path.dirname(file)));
+  }
 
   for (const file of walk(path.join(REPO_ROOT, 'artifacts/agent-loop'), item =>
     item.endsWith('/loop.yaml'),

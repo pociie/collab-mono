@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact://agent-loop/execution-preparation/plugin-capability-resolution-request/v1",
+  "title": "Plugin Capability Resolution Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "requestId",
+    "objectiveRevision",
+    "selectionIntent",
+    "exactPlugin",
+    "workRequirement",
+    "pluginsRootRef",
+    "constraints",
+    "workingMemoryBindingRef",
+    "requestDigest"
+  ],
+  "properties": {
+    "kind": { "const": "plugin-capability-resolution-request/v1" },
+    "schemaVersion": { "const": 1 },
+    "requestId": { "$ref": "#/$defs/id" },
+    "objectiveRevision": { "$ref": "#/$defs/string" },
+    "selectionIntent": {
+      "enum": ["exact_package", "capability_search", "plugin_optional"]
+    },
+    "exactPlugin": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pluginId", "packageRef", "version"],
+          "properties": {
+            "pluginId": { "$ref": "#/$defs/pluginId" },
+            "packageRef": { "$ref": "#/$defs/packageRef" },
+            "version": { "$ref": "#/$defs/version" }
+          }
+        }
+      ]
+    },
+    "workRequirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workKinds",
+        "stage",
+        "capabilityKinds",
+        "cues",
+        "packagingRequired",
+        "nativeCapabilityRef"
+      ],
+      "properties": {
+        "workKinds": { "$ref": "#/$defs/nonEmptyIds" },
+        "stage": { "$ref": "#/$defs/id" },
+        "capabilityKinds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["skill", "tool", "mcp", "app"] }
+        },
+        "cues": { "$ref": "#/$defs/nonEmptyStrings" },
+        "packagingRequired": { "type": "boolean" },
+        "nativeCapabilityRef": {
+          "anyOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }]
+        }
+      }
+    },
+    "pluginsRootRef": { "const": "artifacts/plugins" },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allowedHosts", "maxFrontMatterReads", "maxDescriptorReads"],
+      "properties": {
+        "allowedHosts": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["codex", "generic"] }
+        },
+        "maxFrontMatterReads": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "maxDescriptorReads": { "type": "integer", "minimum": 1, "maximum": 20 }
+      }
+    },
+    "workingMemoryBindingRef": {
+      "type": "string",
+      "pattern": "^\\.collab/memory/.+"
+    },
+    "requestDigest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "string": { "type": "string", "minLength": 1 },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9:._/-]*$" },
+    "pluginId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$" },
+    "packageRef": {
+      "type": "string",
+      "pattern": "^artifacts/plugins/[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$"
+    },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$" },
+    "ref": { "type": "string", "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$" },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "nonEmptyIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+    },
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 3 }
+    }
+  }
+}

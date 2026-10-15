@@ -1,0 +1,317 @@
+schema: agent-loop/v2
+id: loop:document:job-application-report-production
+revision: v1.9-fail-closed-settlement
+status: report_only
+authorityEffect: none
+domain: job-application-report-production
+purposeClass: document
+purpose: Produce exactly five evidence-grounded job-application answer sets and one searchable PDF decision-support report through question differentiation, non-compensatory assessment, one bounded revision, and publication validation without inventing applicant facts or making a submission decision.
+governanceRef: artifacts/agent-loop/document/job-application-report-production/governance.md
+requirementRefs:
+  - artifacts/agent-loop/document/job-application-report-production/requirements/job-application-report-production.requirement.json
+policyRefs:
+  - artifacts/agent-loop/document/job-application-report-production/policy/job-application-report-production.policy.json
+  - artifacts/agent-loop/document/job-application-report-production/vocabularies/job-application-expert-review-swarm-policy.json
+skillRefs:
+  - artifacts/agent-loop/document/job-application-report-production/skill/job-application-report-loop-operation/SKILL.md
+agentArchitectureRef: artifacts/agents/requirement-realization/architectures/requirement-realization.pipeline.json
+agentBindings:
+  - roleId: orchestrator
+    profileRef: artifacts/agents/requirement-realization/agents/requirement-orchestrator.yaml
+    responsibility: Bind one application objective, compose the existing research, context, rubric, review, and handoff responsibilities, and settle exact outputs and unresolved facts.
+    nonAuthority: [no_applicant_impersonation, no_source_truth, no_submission, no_acceptance]
+    outputPortRefs:
+      - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-result
+      - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-validation
+  - roleId: domain-lead
+    profileRef: artifacts/agents/requirement-realization/agents/requirement-domain-lead.yaml
+    responsibility: Derive company identity, role-owned results, domain stakes, and applicant relevance from the current request and admitted sources; turn each finding into a question-specific writing implication while preserving the requester's ownership of personal meaning.
+    nonAuthority: [no_invented_fact, no_unconfirmed_value_claim, no_rubric_operation, no_submission]
+    outputPortRefs:
+      - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-candidate-set
+  - roleId: company-context-reviewer
+    profileRef: artifacts/agents/requirement-realization/agents/requirement-domain-lead.yaml
+    responsibility: Specialize from current official sources to judge whether company identity changes each answer's claim, evidence choice, or contribution boundary; reject removable background and generic praise.
+    nonAuthority: [no_company_policy_inference, no_personal_motivation_invention, no_acceptance]
+    outputPortRefs:
+      - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-writing-quality-review
+  - roleId: domain-responsibility-reviewer
+    profileRef: artifacts/agents/requirement-realization/agents/requirement-domain-lead.yaml
+    responsibility: Derive the current domain's real-world result, affected parties, failure consequences, and quality properties from admitted authoritative sources without carrying an industry template across runs.
+    nonAuthority: [no_fixed_domain_vocabulary, no_company_policy_inference, no_applicant_experience_inference, no_acceptance]
+    outputPortRefs:
+      - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-writing-quality-review
+  - roleId: applicant-evidence-reviewer
+    profileRef: artifacts/agents/requirement-realization/agents/independent-validator.yaml
+    responsibility: Judge whether each answer reveals an applicant-owned choice or value through confirmed evidence, preserves attribution and limits, and avoids resume or technology inventory.
+    nonAuthority: [no_invented_fact, no_unconfirmed_value_claim, no_candidate_mutation, no_acceptance]
+    outputPortRefs:
+      - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-writing-quality-review
+  - roleId: question-expression-reviewer
+    profileRef: artifacts/agents/requirement-realization/agents/independent-validator.yaml
+    responsibility: Judge question-family completion, selective evidence, causal development, semantic clarity, and differentiation without imposing one rhetorical template on unrelated questions.
+    nonAuthority: [no_candidate_mutation, no_fixed_prose_template, no_acceptance]
+    outputPortRefs:
+      - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-writing-quality-review
+  - roleId: interview-defensibility-reviewer
+    profileRef: artifacts/agents/requirement-realization/agents/independent-validator.yaml
+    responsibility: Convert material claims and limits into precise follow-up questions and the smallest confirmation request the applicant can answer before interview or submission.
+    nonAuthority: [no_candidate_mutation, no_applicant_impersonation, no_submission, no_acceptance]
+    outputPortRefs:
+      - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-writing-quality-review
+  - roleId: review-mediator
+    profileRef: artifacts/agents/requirement-realization/agents/requirement-orchestrator.yaml
+    responsibility: Reconcile reviewer proposals and challenges only through declared evidence precedence, preserve unresolved material dissent, freeze accepted findings, and hand the bounded revision set to the builder.
+    nonAuthority: [no_majority_vote_as_truth, no_score_averaging_over_dissent, no_candidate_mutation, no_acceptance]
+    outputPortRefs:
+      - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-expert-review-swarm
+  - roleId: builder
+    profileRef: artifacts/agents/requirement-realization/agents/artifact-builder.yaml
+    responsibility: Compose question-family-specific answer variants only after blocking applicant facts are resolved and each variant has one applicant-owned position, no more than two essential evidence anchors, an interpretation, and a supported company or domain consequence; emit a separate application-answer projection and compose the reader-facing report from one external profile stylesheet, restrained pages, descriptive links, complete vertical score profiles, and integrated PNG figures outside the cover; keep report mechanics and runtime rhetorical taxonomy out of public copy.
+    nonAuthority:
+      [no_evidence_upgrade, no_hidden-reasoning-disclosure, no_self_validation, no_submission]
+    outputPortRefs:
+      - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-candidate-set
+      - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-result
+  - roleId: validator
+    profileRef: artifacts/agents/requirement-realization/agents/independent-validator.yaml
+    responsibility: Validate the frozen request and result against exact coverage, evidence, score, privacy, and publication criteria without rewriting or accepting the report.
+    nonAuthority: [no_candidate_mutation, no_threshold_change, no_acceptance, no_submission]
+    outputPortRefs:
+      - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-validation
+      - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-writing-quality-review
+      - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-output-profile-validation
+ports:
+  inputs:
+    - id: job-application-report-request
+      payloadKind: job-application-report-request/v1
+      requiredFields:
+        [
+          application,
+          questions,
+          applicant_evidence,
+          project_evidence,
+          output_profile,
+          source_policy,
+        ]
+      privacy: runtime_private
+  outputs:
+    - id: job-application-candidate-set
+      payloadKind: job-application-candidate-set/v1
+      requiredFields: [candidate_ids, question_coverage, evidence_bindings, retained_unknowns]
+      privacy: runtime_private
+    - id: job-application-report-result
+      payloadKind: job-application-report-result/v1
+      requiredFields:
+        [request_ref, candidates, evaluation, revision, qualified_candidate_ids, report]
+      privacy: runtime_private
+    - id: job-application-report-validation
+      payloadKind: job-application-report-validation/v1
+      requiredFields: [subject_ref, checks, findings, limitations, authority_effect]
+      privacy: metadata_only
+    - id: job-application-writing-quality-review
+      payloadKind: job-application-writing-quality-review/v1
+      requiredFields:
+        [
+          request_ref,
+          result_ref,
+          question_reviews,
+          cross_candidate_reviews,
+          editorial_review,
+          overall_status,
+        ]
+      privacy: runtime_private
+    - id: job-application-expert-review-swarm
+      payloadKind: job-application-expert-review-swarm/v1
+      requiredFields:
+        [protocol_ref, execution_mode, logical_reviewer_ids, proposals, challenges, reconciliations, final_validator_status, status]
+      privacy: runtime_private
+    - id: job-application-output-profile-validation
+      payloadKind: job-application-output-profile-validation/v1
+      requiredFields:
+        [profile_ref, request_ref, result_ref, candidate_count, final_report, findings, status]
+      privacy: metadata_only
+    - id: job-application-report-run-bundle
+      payloadKind: job-application-report-run-bundle/v1
+      requiredFields:
+        [profile_ref, request_ref, result_ref, writing_review_ref, answer_projection_ref, html_ref, pdf_ref, text_extract_ref, composition_receipt_ref, render_receipt_ref, final_user_output_ref]
+      privacy: runtime_private
+    - id: job-application-report-settlement
+      payloadKind: job-application-report-settlement-receipt/v1
+      requiredFields: [bundle_ref, bundle_digest, checks, issues, final_user_output, status]
+      privacy: metadata_only
+localWorkflow:
+  entryStageId: bind-request-and-completeness
+  terminalStageIds: [settle-or-request-context]
+  stages:
+    - id: bind-request-and-completeness
+      responsibility: Freeze questions, character rules, the mandatory five-set PDF profile, source policy, privacy boundary, design expectations, and user-owned confirmation points; classify every unknown as blocking claim-narrowing or omitted, then run the complete request preflight so reduced protected gates, reduced dimensions, missing publication policies, repository-only personal confirmation, missing-profile, blocking-personal-fact, non-five-set, and non-PDF requests are rejected before affected drafting.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: resolve-context-and-evidence
+      responsibility: Compose progressive research and context resolution to separate official company identity, role-owned results, evidence-grounded domain stakes, applicant-provided facts, project evidence, inferences, conflicts, and unknowns; retain only findings that change a question claim, evidence choice, or contribution boundary.
+      outputPortRefs: []
+      failurePolicy: bounded_recovery
+    - id: differentiate-questions-and-lenses
+      responsibility: Classify each question by reader purpose, bind a supported research implication, then bind every candidate-question pair to its own applicant position, primary evidence anchors, interpretation, company or domain consequence, excluded material, reader takeaway, and rhetorical realization before drafting; a global question map is not a candidate realization.
+      outputPortRefs:
+        - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-candidate-set
+      failurePolicy: hold
+    - id: compose-candidate-sets
+      responsibility: Produce five complete answer sets using universal role and service language, explicit causality, selective evidence, and defensible attribution; prefer one developed experience to project, technology, or duty inventory, vary sentence structure only when it changes emphasis or relationship, and keep generator-facing caveats outside application answers.
+      outputPortRefs:
+        - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-candidate-set
+      failurePolicy: hold
+    - id: conduct-contextual-review-swarm
+      responsibility: Bind the five stable reviewer responsibilities to current sources, collect one parallel evidence-bound proposal round, conduct one targeted cross-challenge round, reconcile by source authority and applicability rather than vote or score average, preserve material dissent, and freeze accepted findings for the builder; runtime lifecycle handles and messages remain private.
+      outputPortRefs:
+        - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-expert-review-swarm
+        - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-writing-quality-review
+      failurePolicy: hold
+    - id: assess-and-revise-once
+      responsibility: Enforce request-specific character boundaries and four ordered checkpoints—evidence readiness, thesis and selection, contextual coherence, and independent final review—then apply mandatory gates, preserve criterion-level evidence, and perform at most one revision against frozen findings without generic or shared length repair.
+      outputPortRefs:
+        - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-candidate-set
+      failurePolicy: bounded_recovery
+    - id: compose-reader-report
+      responsibility: Link exactly one profile-bound editorial stylesheet without inline overrides and use at least the configured number of purposeful PNG explanatory figures outside the cover to present company, role, domain, and applicant implications, question analysis, answers, distinctions, criterion evidence, expert review, interview preparation, and missing-material requests; keep the cover minimal, use descriptive source links rather than visible raw URLs, give each candidate one primary title and complete score profile, declare one role per page, keep candidate pages adjacent, and split dense candidates before shrinking body text.
+      outputPortRefs:
+        - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-result
+      failurePolicy: hold
+    - id: validate-publication-candidate
+      responsibility: Validate content coverage, research sufficiency and question implications, blocking-unknown resolution, character counts, question-family fit, contextual synthesis, selective evidence, applicant authorship, cross-candidate expression signals, answer/report boundary, public-language separation, score arithmetic, source and privacy boundaries, cover restraint, descriptive-link usability, single-stylesheet binding, heading nonredundancy, page roles and density, candidate title specificity, answer-text parity, candidate-specific expert review, score visibility and continuity, raster integration, searchable text, and artifact completeness against the runtime publication profile; assemble the exact run bundle but do not infer completion from any subset of checks.
+      outputPortRefs:
+        - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-validation
+        - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-writing-quality-review
+        - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-output-profile-validation
+        - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-run-bundle
+      failurePolicy: hold
+    - id: settle-or-request-context
+      responsibility: Run the aggregate run-bundle settlement checker against the frozen request, result, writing review, answer projection, actual HTML, composition receipt, render receipt, searchable text extract, and final PDF. Emit qualified candidates and a direct PDF only when every constituent check and their cross-record bindings pass; otherwise return exact missing material and failed criteria without a submission recommendation.
+      outputPortRefs:
+        - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-result
+        - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-validation
+        - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-settlement
+      failurePolicy: route_to_hitl
+  edges:
+    - { from: bind-request-and-completeness, to: resolve-context-and-evidence }
+    - { from: resolve-context-and-evidence, to: differentiate-questions-and-lenses }
+    - { from: differentiate-questions-and-lenses, to: compose-candidate-sets }
+    - { from: compose-candidate-sets, to: conduct-contextual-review-swarm }
+    - { from: conduct-contextual-review-swarm, to: assess-and-revise-once }
+    - { from: assess-and-revise-once, to: compose-reader-report }
+    - { from: compose-reader-report, to: validate-publication-candidate }
+    - { from: validate-publication-candidate, to: settle-or-request-context }
+  checkpointStageIds:
+    [
+      bind-request-and-completeness,
+      resolve-context-and-evidence,
+      differentiate-questions-and-lenses,
+      conduct-contextual-review-swarm,
+      assess-and-revise-once,
+      validate-publication-candidate,
+    ]
+  maxIterations: 2
+  recoveryPolicy: Revise once only from a changed evidence, criterion, or publication finding fingerprint; repeated unchanged failure stops with an exact context request.
+gateBindings:
+  - id: request-completeness-before-drafting
+    gateRef: artifacts/gates/requirement-realization/contract-completeness/gate.json
+    stageId: bind-request-and-completeness
+    timing: after
+    subjectRef: artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-request
+  - id: independent-validation-after-publication-check
+    gateRef: artifacts/gates/requirement-realization/independent-review/gate.json
+    stageId: validate-publication-candidate
+    timing: after
+    subjectRef: artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-result
+checkerBindings:
+  - id: complete-request-preflight
+    checkerRef: artifacts/agent-loop/document/job-application-report-production/scripts/check_job_application_report_request.mjs
+    stageId: bind-request-and-completeness
+    timing: after
+    subjectRef: artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-request
+    evidenceKind: job-application-report-request-validation/v1
+    failurePolicy: hold
+  - id: mandatory-five-set-pdf-profile-check
+    checkerRef: artifacts/agent-loop/document/job-application-report-production/scripts/check_job_application_report_profile.mjs
+    stageId: bind-request-and-completeness
+    timing: after
+    subjectRef: artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-request
+    evidenceKind: job-application-output-profile-validation/v1
+    failurePolicy: hold
+  - id: deterministic-request-result-check
+    checkerRef: artifacts/agent-loop/document/job-application-report-production/scripts/check_job_application_report.mjs
+    stageId: validate-publication-candidate
+    timing: after
+    subjectRef: artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-result
+    evidenceKind: job-application-report-validation/v1
+    failurePolicy: hold
+  - id: independent-writing-quality-check
+    checkerRef: artifacts/agent-loop/document/job-application-report-production/scripts/check_job_application_writing_quality.mjs
+    stageId: validate-publication-candidate
+    timing: after
+    subjectRef: artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-result
+    evidenceKind: job-application-writing-quality-review/v1
+    failurePolicy: hold
+  - id: deterministic-report-composition-check
+    checkerRef: artifacts/agent-loop/document/job-application-report-production/scripts/check_job_application_report_composition.mjs
+    stageId: validate-publication-candidate
+    timing: after
+    subjectRef: artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-result
+    evidenceKind: job-application-report-composition-receipt/v1
+    failurePolicy: hold
+  - id: application-answer-projection-check
+    checkerRef: artifacts/agent-loop/document/job-application-report-production/scripts/check_job_application_answer_projection.mjs
+    stageId: validate-publication-candidate
+    timing: after
+    subjectRef: artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-result
+    evidenceKind: job-application-answer-projection-validation/v1
+    failurePolicy: hold
+  - id: aggregate-run-bundle-settlement
+    checkerRef: artifacts/agent-loop/document/job-application-report-production/scripts/check_job_application_report_run.mjs
+    stageId: settle-or-request-context
+    timing: before
+    subjectRef: artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-run-bundle
+    evidenceKind: job-application-report-settlement-receipt/v1
+    failurePolicy: hold
+completion:
+  requiredOutputPortRefs:
+    - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-result
+    - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-validation
+    - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-writing-quality-review
+    - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-expert-review-swarm
+    - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-output-profile-validation
+    - artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-settlement
+  settlementPolicy: Completion requires one passing job-application-report-settlement-receipt/v1 for the exact run bundle. The receipt must re-run and bind request/profile, request/result, supervised writing review, answer projection, actual HTML composition, saved composition receipt, render measurements, searchable answer text, and the sole final PDF. Individual checker success, metadata-only evidence, an unbound PDF, or a render source cannot establish completion. The user handoff links to the exact PDF named by the passing settlement receipt.
+  unresolvedPolicy: emit_report_only_gap
+guardrails:
+  - no_runtime_facts_or_report_outputs_in_reusable_source
+  - no_company_role_applicant_or_project_claim_without_runtime_evidence
+  - no_private_reasoning_prompt_transcript_secret_or_absolute_path_in_public_output
+  - no_workflow_mechanism_review_metadata_or_process_commentary_in_application_answer_projection
+  - no_mandatory_gate_compensation_by_score
+  - no_score_as_hiring_probability_or_submission_decision
+  - no_internal_project_language_when_universal_domain_language_is_available
+  - no_one_rhetorical_template_for_unrelated_question_families
+  - no_shared_generic_passage_as_character_length_repair
+  - no_candidate_question_primary_claim_or_rhetorical_realization_collapse
+  - no_generator_facing_uncertainty_disclaimer_inside_application_answer
+  - no_qualified_answer_with_blocking_applicant_unknown
+  - no_semantic_workflow_or_rubric_language_in_application_answers
+  - no_production_capability_or_runtime_rhetorical_taxonomy_in_reader_copy
+  - no_raw_internal_criterion_ids_in_reader_facing_report
+  - no_missing_five_set_pdf_profile_binding
+  - no_html_markdown_or_document_primary_report
+  - no_user_facing_html_render_source
+  - no_profile_bound_editorial_template_or_explanatory_png_omission
+  - no_inline_style_or_profile_stylesheet_override
+  - no_duplicate_candidate_identity_or_strategy_hierarchy
+  - no_candidate_total_without_every_public_criterion_score_and_comment
+  - no_undeclared_sparse_or_fragmented_page_role
+  - no_detached_unscaled_or_text-inaccessible_raster_figure
+  - exactly_one_final_user_output_pdf_report
+  - no_completion_without_existing_directly_linked_pdf
+  - no_completion_from_profile_only_or_partial_validation
+  - no_completion_without_passing_aggregate_run_bundle_settlement
+  - no_fixed_candidate_page_asset_or_source_count_outside_runtime_profile
+  - no_self_validation_acceptance_promotion_or_external_effect

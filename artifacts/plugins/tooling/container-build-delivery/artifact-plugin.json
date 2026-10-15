@@ -1,0 +1,233 @@
+{
+  "kind": "artifact-plugin/v2",
+  "id": "tooling/container-build-delivery",
+  "version": "0.2.0",
+  "status": "pilot",
+  "authorityEffect": "none",
+  "purpose": "Own reusable Docker, BuildKit, Buildx, and Bake external-surface profiles and non-compensatory use rubrics.",
+  "ownerRef": "artifacts/agent-loop/management/artifact-plugin-lifecycle/loop.yaml",
+  "discovery": {
+    "frontMatterRef": "artifacts/plugins/tooling/container-build-delivery/plugin.md",
+    "workKinds": [
+      "container-build-plan",
+      "container-image-build",
+      "container-image-publication",
+      "container-attestation-verification"
+    ],
+    "stages": ["pre-execution", "in-execution", "post-outcome", "improvement"],
+    "positiveCues": [
+      "A container build plan or image must be inspected or built.",
+      "An image publication or attestation verification is required.",
+      "Parallel builds need generated-output and shared builder/cache/tag classification."
+    ],
+    "negativeCues": [
+      "Only source collaboration is required.",
+      "Only workspace-agent operations are required."
+    ],
+    "progressiveDisclosure": [
+      "plugin_frontmatter",
+      "plugin_descriptor",
+      "selected_capability",
+      "provider_profile_section",
+      "runtime_context"
+    ]
+  },
+  "capabilities": {
+    "skills": [
+      {
+        "id": "operate-container-build-tools",
+        "membership": "required",
+        "ownershipClass": "external_surface",
+        "ref": "artifacts/plugins/tooling/container-build-delivery/skills/operate-container-build-tools/SKILL.md",
+        "ownerRef": "artifacts/plugins/tooling/container-build-delivery/plugin-operation-policy.md",
+        "purpose": "Route container-build needs through resource/output classification, provider profiles, and non-compensatory safeguards.",
+        "effectClass": "none"
+      }
+    ],
+    "tools": [
+      {
+        "id": "inspect-container-build-plan",
+        "membership": "required",
+        "ownershipClass": "external_surface",
+        "ref": "artifacts/plugins/tooling/container-build-delivery/skills/operate-container-build-tools/references/container-build-capability-profile.md#inspect-container-build-plan",
+        "ownerRef": "artifacts/plugins/tooling/container-build-delivery/plugin-operation-policy.md",
+        "purpose": "Inspect resolved build targets and effects without executing a build.",
+        "effectClass": "read_only",
+        "invocationKind": "external_cli",
+        "inputContractRefs": [
+          "artifacts/plugins/tooling/container-build-delivery/skills/operate-container-build-tools/references/container-build-capability-profile.md"
+        ],
+        "outputContractRefs": [
+          "artifacts/plugins/tooling/container-build-delivery/plugin-use-rubric.json"
+        ],
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false }
+      },
+      {
+        "id": "build-container-image",
+        "membership": "conditional",
+        "ownershipClass": "external_surface",
+        "ref": "artifacts/plugins/tooling/container-build-delivery/skills/operate-container-build-tools/references/container-build-capability-profile.md#build-container-image",
+        "ownerRef": "artifacts/plugins/tooling/container-build-delivery/plugin-operation-policy.md",
+        "purpose": "Build a local or exported image with explicit targets, platforms, caches, and outputs.",
+        "effectClass": "local_or_external_effect",
+        "invocationKind": "external_cli",
+        "inputContractRefs": [
+          "artifacts/plugins/tooling/container-build-delivery/skills/operate-container-build-tools/references/container-build-capability-profile.md"
+        ],
+        "outputContractRefs": [
+          "artifacts/plugins/tooling/container-build-delivery/plugin-use-rubric.json"
+        ],
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": { "readOnlyHint": false, "destructiveHint": true, "openWorldHint": true }
+      },
+      {
+        "id": "publish-container-image",
+        "membership": "conditional",
+        "ownershipClass": "external_surface",
+        "ref": "artifacts/plugins/tooling/container-build-delivery/skills/operate-container-build-tools/references/container-build-capability-profile.md#publish-container-image",
+        "ownerRef": "artifacts/plugins/tooling/container-build-delivery/plugin-operation-policy.md",
+        "purpose": "Publish an explicitly identified image and confirm its registry digest.",
+        "effectClass": "external_effect",
+        "invocationKind": "external_cli",
+        "inputContractRefs": [
+          "artifacts/plugins/tooling/container-build-delivery/skills/operate-container-build-tools/references/container-build-capability-profile.md"
+        ],
+        "outputContractRefs": [
+          "artifacts/plugins/tooling/container-build-delivery/plugin-use-rubric.json"
+        ],
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": { "readOnlyHint": false, "destructiveHint": true, "openWorldHint": true }
+      },
+      {
+        "id": "verify-container-attestation",
+        "membership": "conditional",
+        "ownershipClass": "external_surface",
+        "ref": "artifacts/plugins/tooling/container-build-delivery/skills/operate-container-build-tools/references/container-build-capability-profile.md#verify-container-attestation",
+        "ownerRef": "artifacts/plugins/tooling/container-build-delivery/plugin-operation-policy.md",
+        "purpose": "Verify provenance, SBOM, signature, or attestation policy against an immutable subject.",
+        "effectClass": "read_only",
+        "invocationKind": "external_cli",
+        "inputContractRefs": [
+          "artifacts/plugins/tooling/container-build-delivery/skills/operate-container-build-tools/references/container-build-capability-profile.md"
+        ],
+        "outputContractRefs": [
+          "artifacts/plugins/tooling/container-build-delivery/plugin-use-rubric.json"
+        ],
+        "selectionOwnerRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+        "safetyHints": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": true }
+      }
+    ]
+  },
+  "hostProjections": [
+    {
+      "host": "codex",
+      "manifestRef": "artifacts/plugins/tooling/container-build-delivery/.codex-plugin/plugin.json",
+      "status": "validated_local",
+      "exposedCapabilityKinds": ["skill"],
+      "referenceOnlyCapabilityKinds": ["tool"]
+    }
+  ],
+  "consumerCompatibility": {
+    "contract": "codex-plugin-consumer/v1",
+    "portability": "repository_bound",
+    "codexPackageName": "container-build-delivery",
+    "manifestRef": "artifacts/plugins/tooling/container-build-delivery/.codex-plugin/plugin.json",
+    "versionAlignment": "exact",
+    "supportedSurfaces": [
+      { "surface": "codex_plugin_host", "integrationMode": "manifest", "status": "validated_local" },
+      { "surface": "codex_sdk", "integrationMode": "host_runtime", "status": "runtime_probe_required" },
+      { "surface": "codex_app_server", "integrationMode": "host_runtime", "status": "runtime_probe_required" }
+    ],
+    "requiredContext": [
+      "repository_root",
+      "repository_revision",
+      "plugin_installation_state",
+      "host_policy"
+    ],
+    "configurationOwner": "consumer_host",
+    "experimentalManagementApi": "not_required",
+    "descriptorConsumption": "governance_only",
+    "referenceOnlyTools": "not_callable",
+    "bindingEffect": "none"
+  },
+  "executionProfiles": [
+    {
+      "id": "codex-host-managed",
+      "host": "codex",
+      "isolation": "host_managed",
+      "filesystem": "host_policy",
+      "network": "host_policy",
+      "process": "declared_commands_only",
+      "secrets": "runtime_injection_only",
+      "capabilityAdmissionRef": "artifacts/agent-loop/execution-preparation/tool-capability-resolution/loop.yaml",
+      "effectAdmissionRef": "artifacts/agent-loop/execution-preparation/ai-execution-governance.md",
+      "unsupportedCapabilityKinds": ["mcp", "app"]
+    }
+  ],
+  "runtimeArtifacts": {
+    "mutableRoot": ".collab/memory",
+    "immutableEvidenceRoot": ".collab/artifacts",
+    "pluginLocalGenerated": "prohibited",
+    "mutableOwnerRef": "artifacts/agent-loop/execution-preparation/working-memory/governance.md",
+    "evidenceOwnerRef": "artifacts/knowledge/operations/agentic-workspace-runtime-memory.md"
+  },
+  "supplyChain": {
+    "sourceIntegrity": "repository_revision_and_member_digests",
+    "provenance": "local_validation_receipt",
+    "distribution": "source_tree",
+    "verificationPolicyRef": "artifacts/plugins/tooling/container-build-delivery/plugin-operation-policy.md"
+  },
+  "observability": {
+    "metricNamespace": "collab.plugin.container_build",
+    "allowedMetricAttributes": [
+      "plugin_id",
+      "plugin_version",
+      "capability_kind",
+      "stage",
+      "disposition",
+      "failure_class",
+      "host_profile"
+    ],
+    "forbiddenMetricAttributes": [
+      "prompt",
+      "user",
+      "task",
+      "run",
+      "worktree",
+      "path",
+      "branch",
+      "commit",
+      "digest"
+    ],
+    "authorityEffect": "none"
+  },
+  "lifecycle": {
+    "policyRef": "artifacts/plugins/tooling/container-build-delivery/plugin-operation-policy.md",
+    "supersedes": [],
+    "rollback": "Select the last qualified version and retain runtime evidence at its workflow owner.",
+    "retirement": "Settle active uses and revoke projections without copying runtime state into the package.",
+    "invalidationConditions": [
+      "provider_or_exporter_drift",
+      "rubric_or_manifest_change",
+      "codex_consumer_contract_change",
+      "required_member_failure",
+      "admission_policy_change"
+    ]
+  },
+  "qualification": {
+    "schemaRef": "artifacts/plugins/tooling/container-build-delivery/artifact-plugin.schema.json",
+    "rubricRef": "artifacts/plugins/tooling/container-build-delivery/plugin-use-rubric.json",
+    "operationPolicyRef": "artifacts/plugins/tooling/container-build-delivery/plugin-operation-policy.md",
+    "disposition": "compose_existing",
+    "evidenceRefs": [
+      "artifacts/plugins/tooling/container-build-delivery/plugin.md",
+      "artifacts/plugins/tooling/container-build-delivery/artifact-plugin.schema.json",
+      "artifacts/plugins/tooling/container-build-delivery/plugin-use-rubric.json",
+      "artifacts/plugins/tooling/container-build-delivery/plugin-operation-policy.md",
+      "artifacts/plugins/tooling/container-build-delivery/scripts/check-artifact-plugin.cjs",
+      "artifacts/plugins/tooling/container-build-delivery/scripts/test-check-artifact-plugin.cjs"
+    ],
+    "mandatoryFailures": []
+  }
+}

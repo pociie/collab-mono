@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic semantic checks for external-tool-context/v1."""
+"""Deterministic semantic checks for external-tool-context/v2."""
 
 from __future__ import annotations
 
@@ -10,10 +10,12 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-EXPECTED_KNOWLEDGE = {
-    "orca": "knowledge:tool:orca-cli",
-    "git": "knowledge:tool:git",
-    "github": "knowledge:tool:github",
+EXPECTED_PLUGINS = {
+    "orca": "tooling/workspace-agent-operations",
+    "codex": "tooling/workspace-agent-operations",
+    "git": "tooling/source-collaboration",
+    "github": "tooling/source-collaboration",
+    "docker": "tooling/container-build-delivery",
 }
 READY = {"ready", "ready_with_limitations"}
 OWNER_EVIDENCE = {"official_owner", "version_matched_owner"}
@@ -45,8 +47,8 @@ def all_strings(value: Any):
 
 def check(value: dict[str, Any]) -> list[str]:
     issues: list[str] = []
-    if value.get("kind") != "external-tool-context/v1":
-        issues.append("kind must be external-tool-context/v1")
+    if value.get("kind") != "external-tool-context/v2":
+        issues.append("kind must be external-tool-context/v2")
     if value.get("authorityEffect") != "none":
         issues.append("external tool context must have authorityEffect none")
     if not is_timezone_aware_datetime(value.get("observedAt")):
@@ -71,11 +73,13 @@ def check(value: dict[str, Any]) -> list[str]:
         tool_id = tool.get("toolId")
         tool_ids.append(tool_id)
         prefix = f"tools[{index}]({tool_id})"
-        if tool_id not in EXPECTED_KNOWLEDGE:
+        if tool_id not in EXPECTED_PLUGINS:
             issues.append(f"{prefix}: unsupported toolId")
             continue
-        if tool.get("selectedKnowledgeId") != EXPECTED_KNOWLEDGE[tool_id]:
-            issues.append(f"{prefix}: selectedKnowledgeId must be {EXPECTED_KNOWLEDGE[tool_id]}")
+        if tool.get("selectedPluginId") != EXPECTED_PLUGINS[tool_id]:
+            issues.append(f"{prefix}: selectedPluginId must be {EXPECTED_PLUGINS[tool_id]}")
+        if not tool.get("profileRevision"):
+            issues.append(f"{prefix}: profileRevision is required")
 
         required = set(tool.get("requiredCapabilities", []))
         observed = set(tool.get("observedCapabilities", []))
@@ -93,8 +97,8 @@ def check(value: dict[str, Any]) -> list[str]:
         classes = {
             source.get("class") for source in sources if isinstance(source, dict)
         }
-        if "reusable_knowledge" not in classes:
-            issues.append(f"{prefix}: reusable knowledge evidence is required")
+        if "plugin_profile" not in classes:
+            issues.append(f"{prefix}: Artifact Plugin profile evidence is required")
         if not classes & OWNER_EVIDENCE:
             issues.append(f"{prefix}: official or version-matched owner evidence is required")
         if "installed_observation" not in classes:

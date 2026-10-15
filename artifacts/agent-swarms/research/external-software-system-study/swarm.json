@@ -1,0 +1,288 @@
+{
+  "kind": "agent-swarm/v3",
+  "schemaVersion": 3,
+  "id": "agent-swarm:external-software-system-study",
+  "domain": "research",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerRef": "owner:external-software-study-team",
+  "purpose": "Select a bounded Study Team with three neutral domain lanes, source review, knowledge-model curation, lossless synthesis, direct Agent communication, independent validation, and per-resource settlement.",
+  "agentArchitectureRef": "artifacts/agents/research/architectures/external-software-system-study.fan-out-fan-in.json",
+  "profileRefs": [
+    "artifacts/agents/agent-operation/agents/knowledge-demand-planner.yaml",
+    "artifacts/agents/agent-operation/agents/knowledge-model-curator.yaml",
+    "artifacts/agents/assurance/agents/independent-knowledge-verifier.yaml",
+    "artifacts/agents/assurance/agents/software-system-study-report-final-verifier.yaml",
+    "artifacts/agents/assurance/agents/software-system-study-report-validator.yaml",
+    "artifacts/agents/engineering/agents/source-evidence-reviewer.yaml",
+    "artifacts/agents/research/agents/software-system-domain-evidence-contributor.yaml",
+    "artifacts/agents/research/agents/software-system-study-report-author.yaml",
+    "artifacts/agents/research/agents/software-system-study-report-production-operator.yaml",
+    "artifacts/agents/research/agents/software-system-study-synthesizer.yaml",
+    "artifacts/agents/research/agents/software-system-study-team-coordinator.yaml"
+  ],
+  "coordinator": {
+    "roleId": "team-coordinator",
+    "profileRef": "artifacts/agents/research/agents/software-system-study-team-coordinator.yaml",
+    "mode": "coordination_only"
+  },
+  "memberPolicy": {
+    "selectionMode": "bounded_dynamic",
+    "eligibleRoleIds": [
+      "demand-planner",
+      "knowledge-model-curator",
+      "domain-lane-1",
+      "domain-lane-2",
+      "domain-lane-3",
+      "source-validator",
+      "synthesizer",
+      "independent-validator",
+      "report-author",
+      "report-production-operator",
+      "report-validator",
+      "report-final-verifier"
+    ],
+    "minimumActiveMembers": 10,
+    "maximumActiveMembers": 12,
+    "maximumConcurrency": 5,
+    "qualificationRefs": [
+      "artifacts/agent-loop/work/external-software-system-study/contract.md",
+      "artifacts/agent-loop/work/progressive-knowledge-research/contract.md",
+      "artifacts/agents/research/architectures/external-software-system-study.fan-out-fan-in.json"
+    ],
+    "activationEvidence": [
+      "one exact Team objective source manifest and requirement revision",
+      "one competency question domain projection output path and validator per active lane",
+      "one cold-start admission and atomic write claim per writer",
+      "one communication policy with direct question reply and immutable artifact handoff",
+      "one independent source review per domain packet and one independent candidate verification"
+    ]
+  },
+  "dispatchPolicy": {
+    "scheduling": "bounded_parallel",
+    "inputContractRefs": [
+      "artifacts/agent-loop/work/external-software-system-study/schemas/study-execution-readiness.schema.json",
+      "artifacts/agent-loop/work/progressive-knowledge-research/contract.md"
+    ],
+    "outputContractKinds": [
+      "software-system-study-team-coordination/v1",
+      "knowledge-demand-model/v1",
+      "knowledge-model-revision/v1",
+      "software-system-domain-evidence/v1",
+      "source-evidence-review-report",
+      "external-software-system-study-candidate/v1",
+      "independent-knowledge-verification/v1",
+      "external-software-system-study-report-manuscript/v1",
+      "external-software-system-study-pdf-render-receipt/v1",
+      "external-software-system-study-report-validation/v1",
+      "external-software-system-study-report-final-verification/v1"
+    ],
+    "maximumRevisions": 1,
+    "unchangedFailurePolicy": "replan",
+    "unchangedFailureScope": "same_work_item_and_capability",
+    "sharedFailureScopeEvidenceRequired": true
+  },
+  "topologyCompatibility": {
+    "compatibleModes": ["orchestration"],
+    "workflowPatternBindings": [
+      {
+        "patternId": "fan_out_fan_in",
+        "compatibleModes": ["orchestration"],
+        "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/independent-fan-in/coordination-policy.json",
+        "agreementPolicy": {
+          "mechanism": "evidence_adjudication",
+          "participantRoleIds": [
+            "team-coordinator",
+            "demand-planner",
+            "knowledge-model-curator",
+            "domain-lane-1",
+            "domain-lane-2",
+            "domain-lane-3",
+            "source-validator",
+            "synthesizer",
+            "independent-validator",
+            "report-author",
+            "report-production-operator",
+            "report-validator",
+            "report-final-verifier"
+          ],
+          "requiredRoleIds": [
+            "team-coordinator",
+            "demand-planner",
+            "domain-lane-1",
+            "source-validator",
+            "knowledge-model-curator",
+            "synthesizer",
+            "independent-validator",
+            "report-author",
+            "report-production-operator",
+            "report-validator",
+            "report-final-verifier"
+          ],
+          "decisionOwnerRoleId": "synthesizer",
+          "minimumApprovals": 0,
+          "vetoRoleIds": ["source-validator", "independent-validator"],
+          "abstentionPolicy": "hold_required",
+          "evidenceRequired": true,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        }
+      },
+      {
+        "patternId": "expert_pool",
+        "compatibleModes": ["orchestration"],
+        "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/capability-route-selection/coordination-policy.json",
+        "agreementPolicy": {
+          "mechanism": "owner_decides_after_advice",
+          "participantRoleIds": [
+            "team-coordinator",
+            "demand-planner",
+            "domain-lane-1",
+            "domain-lane-2",
+            "domain-lane-3"
+          ],
+          "requiredRoleIds": ["team-coordinator", "demand-planner"],
+          "decisionOwnerRoleId": "team-coordinator",
+          "minimumApprovals": 0,
+          "vetoRoleIds": [],
+          "abstentionPolicy": "exclude",
+          "evidenceRequired": true,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        }
+      },
+      {
+        "patternId": "pipeline",
+        "compatibleModes": ["orchestration"],
+        "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/ordered-handoff/coordination-policy.json",
+        "agreementPolicy": {
+          "mechanism": "not_required",
+          "participantRoleIds": [
+            "team-coordinator",
+            "domain-lane-1",
+            "source-validator",
+            "synthesizer",
+            "independent-validator",
+            "report-author",
+            "report-production-operator",
+            "report-validator",
+            "report-final-verifier"
+          ],
+          "requiredRoleIds": [
+            "team-coordinator",
+            "domain-lane-1",
+            "source-validator",
+            "synthesizer",
+            "independent-validator",
+            "report-author",
+            "report-production-operator",
+            "report-validator",
+            "report-final-verifier"
+          ],
+          "decisionOwnerRoleId": null,
+          "minimumApprovals": 0,
+          "vetoRoleIds": [],
+          "abstentionPolicy": "exclude",
+          "evidenceRequired": true,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        }
+      },
+      {
+        "patternId": "generator_validator",
+        "compatibleModes": ["orchestration"],
+        "coordinationPolicyRef": "artifacts/loop-architecture/components/agent-architecture-coordination/patterns/bounded-revision/coordination-policy.json",
+        "agreementPolicy": {
+          "mechanism": "negotiated_revision",
+          "participantRoleIds": [
+            "team-coordinator",
+            "synthesizer",
+            "independent-validator",
+            "report-author",
+            "report-production-operator",
+            "report-validator",
+            "report-final-verifier"
+          ],
+          "requiredRoleIds": [
+            "synthesizer",
+            "independent-validator",
+            "report-author",
+            "report-production-operator",
+            "report-validator",
+            "report-final-verifier"
+          ],
+          "decisionOwnerRoleId": "team-coordinator",
+          "minimumApprovals": 0,
+          "vetoRoleIds": ["independent-validator", "report-validator", "report-final-verifier"],
+          "abstentionPolicy": "hold_required",
+          "evidenceRequired": true,
+          "dissentDisposition": "preserve",
+          "timeoutDisposition": "hold"
+        }
+      }
+    ],
+    "responsibilityClasses": [
+      "builder",
+      "integration_owner",
+      "orchestrator",
+      "specialist",
+      "validator"
+    ],
+    "requiredSignals": [
+      "bounded_external_software_study_objective",
+      "multiple_independent_domain_contributions",
+      "direct_cross_domain_dependency_communication",
+      "independent_source_and_candidate_validation",
+      "bounded_dynamic_membership_and_per_resource_settlement"
+    ],
+    "disqualifiers": [
+      "missing_source_revision",
+      "author_validator_role_collapse",
+      "provider_as_semantic_owner",
+      "unclaimed_shared_write",
+      "global_hold_without_shared_precondition",
+      "unbounded_research_or_member_creation"
+    ],
+    "structuralCost": 9
+  },
+  "aggregationPolicy": {
+    "ownerRoleId": "synthesizer",
+    "requiredPacketStates": ["accepted", "rejected", "deferred", "dissenting", "unresolved"],
+    "dissentPolicy": "preserve",
+    "unresolvedPolicy": "hold"
+  },
+  "memberSubjectPolicy": {
+    "subjectRoleIds": ["domain-lane-1", "domain-lane-2", "domain-lane-3", "synthesizer"],
+    "agencyContractRefs": [
+      "artifacts/agents/research/agents/software-system-domain-evidence-contributor.agency.json",
+      "artifacts/agents/research/agents/software-system-study-synthesizer.agency.json"
+    ],
+    "objectiveAssignment": "one_bounded_objective_per_subject",
+    "selfDirection": "preserved_within_each_subject_objective",
+    "methodPrescription": "forbidden",
+    "outcomeAccountability": "retained_by_subject",
+    "coordinatorBoundary": "dispatch_coordination_aggregation_and_resource_settlement_without_subject_method_replacement",
+    "acceptanceOwnerExternal": true
+  },
+  "stopConditions": [
+    "Team objective source manifest or current requirement revision is missing",
+    "an Individual writer lacks cold-start admission exact output ownership or an atomic claim",
+    "direct communication carries raw prompts private reasoning secrets or unstated authority",
+    "a domain packet or study candidate lacks independent validation",
+    "a report is drafted without an accepted outline or rendered without a frozen manuscript",
+    "actual PDF validation or final frozen aggregate verification is missing or not independent",
+    "a requirement change holds an unrelated ready lane or mutates the predecessor",
+    "any Agent claim message output or runtime resource remains unsettled"
+  ],
+  "settlement": {
+    "perResource": true,
+    "requiredStates": ["completed_or_held", "delivery_reconciled", "settled"],
+    "retentionPolicy": "release_or_explicitly_retain"
+  },
+  "nonAuthority": [
+    "the descriptor does not provision live workers or guarantee configured capacity",
+    "role agreement and message delivery do not establish truth authority or acceptance",
+    "a Team fan-in cannot rewrite Individual source packets or validations",
+    "the Swarm grants no provider publication integration or external-effect authority"
+  ]
+}

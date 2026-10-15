@@ -13,15 +13,24 @@ and `../../policy/context-selection.policy.json` before producing a candidate.
 
 1. Freeze the objective revision, consumer, target, exclusions, privacy class,
    and context budget.
-2. Read only declared owner sources and reusable knowledge needed for that
-   objective. Preserve exact source and revision refs.
-3. Account for every material candidate as included or excluded. Keep stale,
+2. When the owner source is not already known, read
+   `../../repository-evidence-discovery/contract.md`, create and validate one
+   `repository-evidence-discovery/v1` record, then follow its query-class route:
+   semantic retrieval for concepts, symbol navigation for known symbols,
+   structural outline for unfamiliar named structure, and fixed-string search
+   only for one declared literal. Never generate a broad multi-concept OR-regex
+   or replace it with speculative synonym searches.
+3. Read only declared owner sources and reusable knowledge needed for that
+   objective. Preserve exact source, revision, and selected range refs. Treat
+   retrieval results as candidates until the canonical source read verifies
+   them.
+4. Account for every material candidate as included or excluded. Keep stale,
    conflicting, unavailable, denied, and unknown outcomes distinct.
-4. Prefer source-preserving selection and ordering. When summarizing or
+5. Prefer source-preserving selection and ordering. When summarizing or
    compressing, record inputs, method, omissions, lossiness, limitations, and
    the resulting digest.
-5. Produce only the fields required by `context-projection/v2`.
-6. Freeze the candidate and hand it to the independent validator and
+6. Produce only the fields required by `context-projection/v2`.
+7. Freeze the candidate and hand it to the independent validator and
    context-sufficiency Gate.
 
 Stop when a material owner, protected constraint, provenance record, privacy

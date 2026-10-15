@@ -1,0 +1,28 @@
+{
+  "name": "loop-architecture-assurance",
+  "version": "0.2.0",
+  "description": "Discover qualified Loop conformance, governance, operation-modeling, and high-level architecture validation capabilities.",
+  "author": {
+    "name": "collab-mono maintainers"
+  },
+  "repository": "https://github.com/pociie/collab-mono",
+  "keywords": ["loop-architecture", "assurance", "conformance", "governance"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Loop Architecture Assurance",
+    "shortDescription": "Inspect and validate Loop Architecture units.",
+    "longDescription": "Routes one exact assurance need to a repository-owned Loop Skill or reference-only validation Tool while preserving native ownership and authority boundaries.",
+    "developerName": "collab-mono maintainers",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Loop conformance inspection",
+      "Loop governance baseline management",
+      "Explicit operation modeling",
+      "Component, Composition, and algorithm validation"
+    ],
+    "defaultPrompt": [
+      "Inspect this exact Loop revision against its governance baseline.",
+      "Validate the selected Loop Architecture component, composition, or algorithm."
+    ]
+  }
+}

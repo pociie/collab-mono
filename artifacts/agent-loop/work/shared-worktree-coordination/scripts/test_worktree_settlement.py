@@ -30,7 +30,7 @@ def input_for(snapshot: object, **overrides: object) -> dict[str, object]:
     head = snapshot.head  # type: ignore[attr-defined]
     dirty_digest = snapshot.dirty_digest  # type: ignore[attr-defined]
     data: dict[str, object] = {
-        "schemaVersion": 3,
+        "schemaVersion": 4,
         "operation": "assess_writer",
         "expectedHead": head,
         "expectedDirtyDigest": dirty_digest,
@@ -50,8 +50,12 @@ def input_for(snapshot: object, **overrides: object) -> dict[str, object]:
             "id": "writer-1",
             "sessionRef": "session-1",
             "access": "writer",
+            "readPaths": [],
             "writePaths": ["src/owned.ts"],
             "conflictDomains": ["source:owned"],
+            "mutableResources": [],
+            "generatedOutputGroups": [],
+            "toolEffectClass": "path_scoped_write",
             "sameAcceptedSlice": True,
             "longRunning": True,
             "crossModule": False,
@@ -258,16 +262,16 @@ class WorktreeSettlementTests(unittest.TestCase):
         report = self.evaluate(data, snapshot)
         self.assertEqual("allow_current_writer", report.decision)
 
-    def test_routes_unrelated_dirty_work_to_child(self) -> None:
+    def test_allows_attributed_unrelated_dirty_work(self) -> None:
         snapshot = self.dirty_snapshot("notes.md")
         data = input_for(snapshot)
         data["dirtyOwnership"] = [
             {"path": "notes.md", "ownerAssignmentId": "writer-existing"}
         ]
         report = self.evaluate(data, snapshot)
-        self.assertEqual("require_isolated_child", report.decision)
+        self.assertEqual("allow_current_writer", report.decision)
 
-    def test_routes_disjoint_second_writer_to_child(self) -> None:
+    def test_allows_disjoint_second_writer_in_current_worktree(self) -> None:
         data = input_for(self.snapshot)
         data["activeAssignments"] = [
             {
@@ -282,7 +286,52 @@ class WorktreeSettlementTests(unittest.TestCase):
             }
         ]
         report = self.evaluate(data, self.snapshot)
-        self.assertEqual("require_isolated_child", report.decision)
+        self.assertEqual("allow_disjoint_writer", report.decision)
+
+    def test_serializes_integration_while_disjoint_writer_is_active(self) -> None:
+        data = input_for(self.snapshot, operation="integrate")
+        data["activeAssignments"] = [
+            {
+                "id": "writer-2",
+                "sessionRef": "session-2",
+                "worktreeId": "worktree-1",
+                "access": "writer",
+                "tracking": "tracked",
+                "state": "active",
+                "writePaths": ["docs/other.md"],
+                "conflictDomains": ["docs:other"],
+            }
+        ]
+        report = self.evaluate(data, self.snapshot)
+        self.assertEqual("require_shared_resource_serialization", report.decision)
+
+    def test_serializes_new_writer_while_active_peer_holds_git_ref_effect(self) -> None:
+        data = input_for(self.snapshot)
+        data["activeAssignments"] = [
+            {
+                "id": "writer-2",
+                "sessionRef": "session-2",
+                "worktreeId": "worktree-2",
+                "access": "writer",
+                "tracking": "tracked",
+                "state": "active",
+                "readPaths": [],
+                "writePaths": ["docs/other.md"],
+                "conflictDomains": ["docs:other"],
+                "mutableResources": [],
+                "generatedOutputGroups": [],
+                "toolEffectClass": "git_ref_write",
+            }
+        ]
+        report = self.evaluate(data, self.snapshot)
+        self.assertEqual("require_shared_resource_serialization", report.decision)
+
+    def test_long_running_task_root_writer_is_scope_admitted(self) -> None:
+        data = input_for(self.snapshot)
+        data["worktree"]["isDedicatedChild"] = False  # type: ignore[index]
+        report = self.evaluate(data, self.snapshot)
+        self.assertEqual("allow_current_writer", report.decision)
+        self.assertIn("shared_writer_recovery_boundary", [item.code for item in report.findings])
 
     def test_requires_owner_resolution_for_overlapping_second_writer(self) -> None:
         data = input_for(self.snapshot)

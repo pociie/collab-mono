@@ -48,7 +48,11 @@ SUPPORTED_SCHEMA_VERSIONS = {
     "issue-execution-intake/v2",
 }
 READY_DECISIONS = {"execute_now", "ready", "ready_with_warnings"}
-WRITABLE_PREFLIGHTS = {"allow_current_writer", "allow_isolated_child"}
+WRITABLE_PREFLIGHTS = {
+    "allow_current_writer",
+    "allow_disjoint_writer",
+    "allow_isolated_child",
+}
 SCHEMA_PATH = Path(__file__).parents[1] / "schemas" / "issue-execution-intake.schema.json"
 
 

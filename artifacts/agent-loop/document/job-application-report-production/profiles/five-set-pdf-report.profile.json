@@ -1,0 +1,288 @@
+{
+  "kind": "job-application-report-output-profile/v1",
+  "schema_version": 1,
+  "id": "profile:job-application:five-set-pdf-report",
+  "status": "report_only",
+  "authority_effect": "none",
+  "purpose": "Produce five differentiated complete answer sets, criterion-level evaluations, expert review and interview guidance in a searchable PDF report.",
+  "runtime_defaults": {
+    "candidate_count": 5,
+    "report_format": "pdf",
+    "required_sections": [
+      "application-overview",
+      "company-role-analysis",
+      "question-analysis",
+      "candidate-answers",
+      "candidate-evaluation",
+      "expert-review",
+      "interview-preparation",
+      "material-requests"
+    ],
+    "revision_passes": 1,
+    "qualification_threshold": 90
+  },
+  "answer_coverage": {
+    "sets": 5,
+    "answers_per_set": "request.questions.length",
+    "expected_answer_formula": "candidate_count * request.questions.length",
+    "character_count_unit": "unicode_code_points"
+  },
+  "content_quality": {
+    "length_policy": "declared_question_bounds_only",
+    "completion_policy": "question_family_moves_with_evidence",
+    "context_research_policy": "four_layer_with_question_writing_implications",
+    "domain_derivation_policy": "current_posting_and_admitted_sources_only",
+    "answer_argument_policy": "one_applicant_owned_position",
+    "evidence_selection_policy": "one_primary_experience_or_two_essential_anchors",
+    "expert_review_policy_ref": "vocabularies/job-application-expert-review-swarm-policy.json",
+    "expert_review_execution_policy": "supervised_multi_agent_required",
+    "padding_policy": "reject_shared_or_generic_extension",
+    "underdeveloped_action": "revise_with_specific_evidence",
+    "unknown_limit_policy": "working_bound_marked_provisional",
+    "material_unknown_policy": "classify_then_withhold_blocked_answers"
+  },
+  "expression_quality": {
+    "question_family_policy_ref": "vocabularies/job-application-question-family-policy.json",
+    "ngram_size": 5,
+    "pairwise_overlap_review_threshold": 0.18,
+    "repeated_sentence_min_codepoints": 24,
+    "minimum_candidate_share": 0.6,
+    "candidate_question_primary_claim_unique": true,
+    "review_realization_required": true,
+    "minimum_distinct_opening_modes": 3,
+    "minimum_distinct_closing_modes": 3,
+    "minimum_distinct_move_sequences": 3,
+    "maximum_primary_evidence_anchors": 2,
+    "maximum_uninterpreted_enumeration_chains": 0,
+    "application_uncertainty_policy": "omit_or_narrow_in_answer_explain_in_report",
+    "independent_review_required": true
+  },
+  "editorial_quality": {
+    "reader_decisions": [
+      "understand how company and role evidence changes the answers",
+      "compare complete answer strategies",
+      "check evidence limits and interview defensibility",
+      "identify the smallest missing facts that would improve a claim"
+    ],
+    "comparison_pattern": "aligned_rows_or_true_table",
+    "card_policy": "exception_only",
+    "answer_text_policy": "live_searchable_text",
+    "raster_policy": "purposeful_explanatory_visuals_only",
+    "internal_label_policy": "reader_facing_labels_only",
+    "cover_copy_policy": "minimal_identity_and_decision_purpose_only",
+    "candidate_identity_policy": "one_primary_header_then_compact_continuation",
+    "score_profile_policy": "total_and_every_dimension_with_public_label_score_comment",
+    "design_system": {
+      "style_family": "restrained_editorial_report",
+      "token_source": "profile_stylesheet_custom_properties",
+      "stylesheet_delivery": "external_profile_link",
+      "inline_style_policy": "disallow",
+      "heading_policy": "one_descriptive_heading_per_level",
+      "spacing_policy": "profile_spacing_scale_only",
+      "running_label_policy": "footer_only_unless_reader_use_is_distinct"
+    },
+    "template_css_ref": "assets/editorial-report-professional.css",
+    "section_order": [
+      "cover",
+      "reader-guide",
+      "company-role-analysis",
+      "domain-interest",
+      "experience-meaning",
+      "question-analysis",
+      "candidate-evaluation",
+      "expert-review",
+      "material-requests",
+      "candidate-selection",
+      "candidate-sets",
+      "final-check"
+    ],
+    "candidate_layout": "score_thesis_answers_expert_review",
+    "adaptive_pagination": "split_candidate_before_shrinking_body_text",
+    "semantic_review_dimensions": [
+      "audience-separation",
+      "information-hierarchy",
+      "comparison-structure",
+      "page-economy",
+      "public-labels",
+      "cover-purpose",
+      "cover-restraint",
+      "heading-nonredundancy",
+      "candidate-score-visibility",
+      "pagination-coherence",
+      "visual-integration",
+      "source-link-usability",
+      "single-stylesheet-integrity",
+      "design-consistency"
+    ]
+  },
+  "composition_validation": {
+    "checker_ref": "scripts/check_job_application_report_composition.mjs",
+    "profile_stylesheet_marker": "data-report-profile-style",
+    "page_selector": ".page",
+    "page_role_attribute": "data-page-role",
+    "page_body_selector": ".page-body",
+    "maximum_stylesheet_links": 1,
+    "page_role_minimum_occupied_height_ratio": {
+      "cover": 0.62,
+      "reader-guide": 0.38,
+      "analysis": 0.38,
+      "comparison": 0.4,
+      "candidate-start": 0.68,
+      "candidate-continuation": 0.58,
+      "final-check": 0.34
+    },
+    "cover": {
+      "title_selector": "[data-report-title]",
+      "purpose_selector": "[data-report-purpose]",
+      "metadata_item_selector": "[data-cover-metadata] > *",
+      "maximum_metadata_items": 3,
+      "maximum_visible_codepoints": 240,
+      "maximum_figure_count": 0
+    },
+    "source_links": {
+      "selector": "a[data-source-link]",
+      "source_id_attribute": "data-source-id",
+      "minimum_descriptive_text_codepoints": 4,
+      "visible_raw_url_policy": "disallow"
+    },
+    "candidate": {
+      "id_attribute": "data-candidate-id",
+      "primary_page_role": "candidate-start",
+      "continuation_page_role": "candidate-continuation",
+      "title_selector": "[data-candidate-title]",
+      "strategy_selector": "[data-candidate-strategy]",
+      "total_score_selector": "[data-candidate-total-score]",
+      "dimension_row_selector": "[data-dimension-id]",
+      "dimension_id_attribute": "data-dimension-id",
+      "dimension_label_selector": "[data-dimension-label]",
+      "dimension_score_selector": "[data-dimension-score]",
+      "score_value_attribute": "data-score-value",
+      "dimension_comment_selector": "[data-dimension-comment]",
+      "minimum_title_codepoints": 10,
+      "generic_title_patterns": [
+        "^(?:후보|답안|세트|candidate|answer|set)\\s*[-_.:#]?[a-z0-9가-힣]*$"
+      ],
+      "answer_block_selector": ".essay-block",
+      "answer_prompt_selector": ".essay-prompt",
+      "answer_text_selector": ".essay-text",
+      "expert_review_row_selector": ".expert-row",
+      "expert_review_title_selector": "h3",
+      "expert_review_body_selector": "p",
+      "minimum_expert_review_rows": 3,
+      "minimum_expert_review_body_codepoints": 24,
+      "candidate_callout_selector": ".callout",
+      "maximum_candidate_callouts": 1,
+      "duplicate_review_body_policy": "disallow_across_candidates"
+    },
+    "visual": {
+      "figure_selector": "figure[data-report-visual]",
+      "artifact_id_attribute": "data-artifact-id",
+      "purpose_attribute": "data-visual-purpose",
+      "relationship_attribute": "data-visual-relationship",
+      "allowed_relationships": ["orient", "explain", "compare"],
+      "text_equivalent_ref_attribute": "data-text-equivalent-ref",
+      "minimum_width_ratio": 0.38,
+      "maximum_height_ratio": 0.55
+    }
+  },
+  "publication": {
+    "searchable_text_required": true,
+    "overflow_policy": "no_clipped_content",
+    "visible_source_policy": "allowlisted_only",
+    "default_public_source_scope": "official_posting_only_unless_explicit_request",
+    "raster_policy": "allowed",
+    "minimum_pdf_bytes": 10000,
+    "minimum_pdf_text_streams": 5,
+    "minimum_pdf_text_operators": 20,
+    "minimum_pdf_tounicode_maps": 1,
+    "minimum_explanatory_raster_assets": 3
+  },
+  "final_report": {
+    "role": "primary_report",
+    "media_type": "application/pdf",
+    "path_extension": ".pdf",
+    "delivery": "final_user_output",
+    "exact_count": 1,
+    "html_disposition": "runtime_render_source_only"
+  },
+  "required_artifacts": [
+    {
+      "role": "primary_report",
+      "media_type": "application/pdf",
+      "delivery": "final_user_output",
+      "required": true
+    },
+    {
+      "role": "source_document",
+      "media_type": "text/html",
+      "delivery": "runtime_support",
+      "required": true
+    },
+    {
+      "role": "text_extract",
+      "media_type": "text/plain",
+      "delivery": "runtime_support",
+      "required": true
+    },
+    {
+      "role": "application_answer_projection",
+      "media_type": "application/json",
+      "delivery": "runtime_support",
+      "required": true
+    },
+    {
+      "role": "raster_asset",
+      "media_type": "image/png",
+      "delivery": "runtime_support",
+      "required": true
+    }
+  ],
+  "validation": {
+    "request_result_checker": "scripts/check_job_application_report.mjs",
+    "request_preflight_checker": "scripts/check_job_application_report_request.mjs",
+    "profile_checker": "scripts/check_job_application_report_profile.mjs",
+    "writing_quality_checker": "scripts/check_job_application_writing_quality.mjs",
+    "composition_checker": "scripts/check_job_application_report_composition.mjs",
+    "answer_projection_checker": "scripts/check_job_application_answer_projection.mjs",
+    "run_settlement_checker": "scripts/check_job_application_report_run.mjs",
+    "render_validation": [
+      "actual PDF page count",
+      "profile stylesheet and report composition inspection",
+      "PDF file signature",
+      "per-page overflow measurement",
+      "PDF text stream and ToUnicode inspection",
+      "visible source allowlist",
+      "content and privacy policy evaluation"
+    ],
+    "independent_semantic_review": "required_before_final_use"
+  },
+  "guardrails": [
+    "This profile is mandatory for every completed run of this artifact; a missing profile binding cannot settle.",
+    "Do not reduce candidate_count below five when this profile is bound.",
+    "Do not substitute Markdown or HTML for the required primary PDF artifact.",
+    "Expose exactly one final review report: a .pdf primary_report with application/pdf media type. HTML is runtime render support only.",
+    "Every set answers every requested question within its request-specific character limits; no fill-ratio target is inferred.",
+    "Every question is classified by reader purpose and reviewed against its own rhetorical moves.",
+    "Repeated long passages and high candidate overlap require independent justification and may not be used as generic length repair.",
+    "Each candidate-question answer has its own primary claim and reviewed realization; low lexical overlap cannot compensate for a copied argument pattern.",
+    "Unknown or unverified facts are omitted or narrow the claim inside the application answer; generator-facing caveats belong in the expert report unless the boundary is itself material to the answer.",
+    "An unknown classified as blocking withholds drafting and candidate qualification until the applicant confirms it.",
+    "Scores describe editing fitness only and never hiring probability.",
+    "Simulation results, inferred fit and missing applicant facts remain explicitly bounded.",
+    "The PDF body remains searchable; raster assets may explain comparisons but may not replace answer text.",
+    "Use the external profile stylesheet without inline style overrides and at least three purposeful PNG explanatory assets; split dense candidate sections across pages before reducing readable body type.",
+    "The cover contains only application identity, report title, a concise reader decision purpose, date, and at most one short status label; it contains no figure, company-role summary, production method, source class, candidate count, searchability, or validator capability copy.",
+    "Detailed research stays in runtime evidence; public references expose official posting sources only unless the request explicitly selects a broader allowlist.",
+    "Visible references use short descriptive link text. A raw URL is never used as running copy or table content, and long links must not control column width or pagination.",
+    "The report links exactly one stylesheet: the marked profile stylesheet. Runtime-specific style sheets, inline style blocks, and element-level style attributes are prohibited.",
+    "Each candidate has one primary identity header, one distinct strategy line, a visible total, and every weighted criterion with its public label, score, and explanation; continuation pages use a compact continuation label.",
+    "Candidate titles describe the set's actual emphasis; generic order labels remain eyebrows, and visible strategies, score comments, prompts, and answers retain parity with the frozen result.",
+    "Each candidate exposes substantive candidate-specific expert review; repeated review filler and excessive candidate callouts fail composition.",
+    "Every page declares one reader role and meets its role-specific occupied-height threshold; answers, score rows, and expert-review units are not split merely to preserve a fixed page count.",
+    "Every PNG is a figure bound to a section, purpose, relation, caption, and searchable text equivalent at a readable report-scale size; it does not repeat an adjacent table as decoration.",
+    "Repeated comparisons use aligned rows or genuine tables; bordered cards are reserved for exceptional callouts.",
+    "Raw criterion IDs and report-production language are replaced with reader-facing labels and explanations.",
+    "Applicant confirmation and final submission remain outside the report-only profile.",
+    "A profile-only or partial validation pass cannot settle a run; completion requires one passing aggregate run-bundle settlement receipt for the exact final PDF."
+  ]
+}

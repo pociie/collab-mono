@@ -122,7 +122,13 @@
         "sharedWorktreePreflightRef": { "$ref": "#/$defs/repositoryPath" },
         "toolCapabilityRef": { "$ref": "#/$defs/repositoryPath" },
         "decision": {
-          "enum": ["allow_current_writer", "allow_isolated_child", "read_only", "blocked"]
+          "enum": [
+            "allow_current_writer",
+            "allow_disjoint_writer",
+            "allow_isolated_child",
+            "read_only",
+            "blocked"
+          ]
         }
       }
     },
@@ -556,6 +562,7 @@
               "enum": [
                 "dedicated_task_root",
                 "task_root_single_writer",
+                "task_root_disjoint_writers",
                 "delegated_child",
                 "shared_read_only"
               ]

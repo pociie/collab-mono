@@ -4,7 +4,7 @@
   "status": "report_only",
   "authorityEffect": "none",
   "responsibilityCatalogRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/vocabularies/component-responsibility-policy.json",
-  "responsibilityCatalogDigest": "sha256:d71743d9ee01a3334c58b3edc96bf2762e483700a89c13b859f557705d8af545",
+  "responsibilityCatalogDigest": "sha256:3b89e1e8bea7090247ffba1867f33475519e9c26818a47d27b3b2ff2976e4e0d",
   "profiles": [
     {
       "profileId": "artifact-rsi:workflow/v1",
@@ -107,6 +107,116 @@
         "unsettled_resource_count"
       ],
       "mustNotOptimize": ["iteration_count", "worker_count", "completion_without_convergence"]
+    },
+    {
+      "profileId": "artifact-rsi:loop-architecture-component/v1",
+      "componentClass": "loop_architecture_component",
+      "stableUnit": "one cohesive high-level control responsibility with typed ports, compliance, policy Patterns, deterministic mechanisms, research, evaluation and failure disposition",
+      "recursionInput": [
+        "accepted_decision_outcome",
+        "port_compatibility_failure",
+        "false_allow_or_block",
+        "repeated_hold"
+      ],
+      "allowedCandidateOperations": [
+        "create",
+        "improve",
+        "split",
+        "merge",
+        "retire",
+        "remove",
+        "retain"
+      ],
+      "splitSignals": [
+        "independent_decision_owners",
+        "disjoint_port_contracts",
+        "separate_change_and_validation_reasons"
+      ],
+      "mergeSignals": [
+        "duplicate_decision_semantics",
+        "identical_owner_and_failure_boundary",
+        "always_coupled_port_evolution"
+      ],
+      "mandatoryCriteria": [
+        "native_owner",
+        "responsibility_cohesion",
+        "typed_ports",
+        "algorithm_and_research_evidence",
+        "failure_disposition",
+        "composition_compatibility"
+      ],
+      "qualifyingEvidence": [
+        "deterministic_evaluation_cases",
+        "negative_and_order_invariance_tests",
+        "representative_composition_use"
+      ],
+      "metrics": [
+        "decision_reproducibility",
+        "false_allow_and_block",
+        "port_compatibility_failure",
+        "bounded_context_use"
+      ],
+      "mustNotOptimize": [
+        "algorithm_count",
+        "port_count",
+        "component_use_count",
+        "passing_structure_without_runtime_parity"
+      ]
+    },
+    {
+      "profileId": "artifact-rsi:loop-architecture-composition/v1",
+      "componentClass": "loop_architecture_composition",
+      "stableUnit": "one mode-bound high-level controller that orders compatible Components, connects typed ports, injects reusable Artifacts and declares runtime handoff and reassessment",
+      "recursionInput": [
+        "accepted_composed_outcome",
+        "unnecessary_stage_activation",
+        "edge_or_revision_mismatch",
+        "runtime_parity_gap"
+      ],
+      "allowedCandidateOperations": [
+        "create",
+        "improve",
+        "split",
+        "merge",
+        "retire",
+        "remove",
+        "retain"
+      ],
+      "splitSignals": [
+        "independent_controller_outcomes",
+        "different_mode_activation_lifecycles",
+        "disjoint_runtime_handoffs"
+      ],
+      "mergeSignals": [
+        "duplicate_component_order",
+        "identical_activation_and_reassessment",
+        "lossless_shared_runtime_handoff"
+      ],
+      "mandatoryCriteria": [
+        "native_owner",
+        "component_revision_binding",
+        "typed_edge_compatibility",
+        "mode_activation_boundary",
+        "runtime_handoff",
+        "reassessment_and_stop_path"
+      ],
+      "qualifyingEvidence": [
+        "all_mode_activation_cases",
+        "component_and_artifact_compatibility",
+        "runtime_adapter_parity"
+      ],
+      "metrics": [
+        "stage_activation_precision",
+        "edge_closure",
+        "runtime_parity",
+        "reassessment_and_stop_reason"
+      ],
+      "mustNotOptimize": [
+        "stage_count",
+        "injected_artifact_count",
+        "component_coverage_without_need",
+        "schema_pass_without_operated_outcome"
+      ]
     },
     {
       "profileId": "artifact-rsi:agent-profile/v1",

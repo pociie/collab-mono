@@ -67,16 +67,18 @@ When the loop action may edit files, follow
 
 - classify the source-control mode;
 - inspect branch, worktree, dirty-checkout, and remote-base status;
-- prefer a dedicated worktree based on the remote base for parallel or
-  long-running slices;
-- stop before editing when unrelated local changes would be mixed into the
-  slice.
+- prefer the verified Task Root with exact scoped claims for conflict-free
+  parallel slices; use a child only for a closed collision, base, tooling,
+  recovery, or availability reason;
+- stop before editing when unknown or intersecting local changes would be
+  mixed into the slice.
 
 Apply Worktree Settlement before reusing the current checkout, resuming an
 interrupted chat, or retiring a child. Keep workspace-manager lineage, Git
-ancestry, contribution state, and canonical session state separate. Route a
-known second writer to a child and stop for explicit ownership resolution when
-dirty work or writer identity is unknown.
+ancestry, contribution state, and canonical session state separate. Admit a
+known disjoint writer in the Task Root only after atomic scoped preflight;
+serialize shared effects, and stop for explicit ownership resolution when dirty
+work or writer identity is unknown.
 
 ## 6. Select One Slice
 

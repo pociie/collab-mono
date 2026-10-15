@@ -68,6 +68,15 @@ composing Loop Architecture may bind those concerns and retain its own
 provenance; the Agency artifact remains unchanged when that architecture is
 replaced.
 
+When the objective operates a Loop Architecture Component or another reusable
+`artifacts/**` unit, the runtime binding uses the Agency-aware
+`reusable-artifact-operation-request/v2`. Agency continues to own method
+judgment, evidence adaptation, dissent, and outcome accountability. The
+operation request separately binds the exact native owner and artifact scope,
+success and non-goal evidence, lifecycle intent, discovery limits, material
+change, validation, and termination. Neither record grants source or effect
+authority, and an adjacent finding cannot widen the objective automatically.
+
 ## Resolution
 
 `resolve_agent_agency.py` resolves an `effective-agent-subject-resolution/v2`.

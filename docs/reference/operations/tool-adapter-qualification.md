@@ -184,7 +184,7 @@ keeps these stage results rather than reducing them to a single timeout.
 - `knowledge:operation:orca-orchestration-execution-adoption`
 - `knowledge:operation:external-tool-context-runtime`
 - [Tool Surface Doctor Skill](../../../artifacts/agents/agent-operation/skill/tool-surface-doctor/SKILL.md)
-- [Orca Orchestration Execution Skill](../../../artifacts/agents/agent-operation/skill/orca-orchestration-execution/SKILL.md)
+- [Orca Orchestration Execution Skill](../../../artifacts/plugins/tooling/workspace-agent-operations/skills/orca-orchestration-execution/SKILL.md)
 - [Tool Surface Doctor Package](../../../apps/tools/tool-surface-doctor/README.md)
 
 ## Retrieval Cues

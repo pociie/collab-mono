@@ -1,0 +1,108 @@
+{
+  "kind": "artifact-plugin-use-rubric/v1",
+  "pluginId": "tooling/workspace-agent-operations",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "scoringPolicy": "non_compensatory_axes",
+  "progressiveDisclosure": [
+    "plugin_frontmatter",
+    "plugin_descriptor",
+    "selected_capability",
+    "provider_profile_section",
+    "runtime_context"
+  ],
+  "mandatoryCriteria": [
+    {
+      "id": "domain_fit",
+      "question": "Does the request concern workspace or agent operations rather than source collaboration or an internal Tool?",
+      "failureDisposition": "not_applicable"
+    },
+    {
+      "id": "least_capability",
+      "question": "Is the selected capability the least powerful surface sufficient for the task?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "surface_freshness",
+      "question": "Were drift-prone commands and installed capabilities checked against current provider evidence?",
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "target_identity",
+      "question": "Are task, workspace, repository, worktree, terminal, session, and dispatch identities bound explicitly where relevant?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "state_axis_separation",
+      "question": "Are provider completion, Git settlement, work acceptance, and phase state kept separate?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "source_scope_admission",
+      "question": "Does each source-writing assignment carry its own native conflict-free scoped claim instead of inheriting permission from provider placement?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "placement_collision",
+      "question": "Are path/domain/resource/output collisions separated from mere worktree or session co-location before worker placement?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "shared_effect_serialization",
+      "question": "Are Git index/ref, integration, workspace-global, and provider-shared resource effects routed to their single effect owner?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "authority_effect",
+      "question": "Are selection, invocation permission, external effects, approval, and acceptance separate decisions?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "recovery_reversibility",
+      "question": "Are stop conditions, rollback or recovery, and destructive targets bounded before mutation?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "evidence_privacy",
+      "question": "Are prompts, transcripts, secrets, credentials, handles, and unportable runtime identity excluded from durable Plugin source?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "codex_consumer_compatibility",
+      "question": "Does the package preserve exact Codex identity and version, repository-bound context, honest manifest exposure, consumer-owned configuration, and no dependency on experimental Plugin-management APIs?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "settlement_postcondition",
+      "question": "Is the relevant worktree, task, session, and owner state reread before reporting settlement?",
+      "failureDisposition": "require_context"
+    }
+  ],
+  "outcomes": [
+    "use_skill",
+    "use_tool",
+    "require_context",
+    "not_applicable",
+    "reject",
+    "improve_plugin"
+  ],
+  "improvementTriggers": [
+    "provider_surface_drift",
+    "repeated_identity_axis_confusion",
+    "repeated_overpowered_selection",
+    "provider_placement_treated_as_source_admission",
+    "co_location_treated_as_collision",
+    "recovery_failure",
+    "codex_consumer_surface_drift",
+    "privacy_boundary_failure"
+  ],
+  "prohibitedInferences": [
+    "provider_ready_means_authorized",
+    "orca_worktree_identity_grants_source_claim",
+    "same_worktree_requires_global_writer_lock",
+    "codex_sdk_or_app_server_means_plugin_management_api_is_stable",
+    "task_done_means_git_settled",
+    "agent_output_means_accepted",
+    "weighted_total_compensates_mandatory_failure"
+  ]
+}

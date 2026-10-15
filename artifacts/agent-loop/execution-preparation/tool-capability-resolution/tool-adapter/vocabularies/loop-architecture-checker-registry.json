@@ -1692,58 +1692,6 @@
           "package-lock.json"
         ]
       }
-    },
-    {
-      "checkerId": "checker:artifact-plugin:check",
-      "ownerPackageRef": "artifacts/plugins/spec",
-      "command": ["node", "artifacts/plugins/spec/scripts/check_artifact_plugins.cjs"],
-      "operationKind": "check",
-      "runtimeProfileRef": "runtime:repository-node",
-      "dependencyPolicy": "repository_dependency",
-      "expectedEffect": "no_write",
-      "readPaths": [
-        "artifacts/plugins",
-        "artifacts/agent-loop",
-        "artifacts/agents",
-        "package-lock.json"
-      ],
-      "writePaths": [],
-      "centralRequired": true,
-      "cache": {
-        "mode": "content_digest",
-        "inputRefs": [
-          "artifacts/plugins",
-          "artifacts/agent-loop",
-          "artifacts/agents",
-          "package-lock.json"
-        ]
-      }
-    },
-    {
-      "checkerId": "checker:artifact-plugin:test",
-      "ownerPackageRef": "artifacts/plugins/spec",
-      "command": ["node", "artifacts/plugins/spec/scripts/test_check_artifact_plugins.cjs"],
-      "operationKind": "test",
-      "runtimeProfileRef": "runtime:repository-node",
-      "dependencyPolicy": "repository_dependency",
-      "expectedEffect": "no_write",
-      "readPaths": [
-        "artifacts/plugins",
-        "artifacts/agent-loop",
-        "artifacts/agents",
-        "package-lock.json"
-      ],
-      "writePaths": [],
-      "centralRequired": true,
-      "cache": {
-        "mode": "content_digest",
-        "inputRefs": [
-          "artifacts/plugins",
-          "artifacts/agent-loop",
-          "artifacts/agents",
-          "package-lock.json"
-        ]
-      }
     }
   ]
 }

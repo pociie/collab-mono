@@ -116,6 +116,8 @@ def slug(value: str) -> str:
 
 def classify_member(
     path: str,
+    component_roots: list[str],
+    composition_roots: list[str],
     plugin_roots: list[str],
     skill_roots: list[str],
     loop_roots: list[str],
@@ -126,6 +128,24 @@ def classify_member(
     hook_roots: list[str],
     external_roots: list[str],
 ) -> tuple[str, str, str | None, str] | None:
+    for root in sorted(component_roots, key=len, reverse=True):
+        if is_within(path, root):
+            return (
+                f"loop-architecture-component:{slug(root.removeprefix('artifacts/loop-architecture/components/'))}",
+                "loop_architecture_component",
+                None,
+                root + "/component.json",
+            )
+
+    for root in sorted(composition_roots, key=len, reverse=True):
+        if is_within(path, root):
+            return (
+                f"loop-architecture-composition:{slug(root.removeprefix('artifacts/loop-architecture/compositions/'))}",
+                "loop_architecture_composition",
+                None,
+                root + "/composition.json",
+            )
+
     for root in sorted(plugin_roots, key=len, reverse=True):
         if is_within(path, root):
             return (
@@ -207,14 +227,6 @@ def classify_member(
             "contract_checker",
             None,
             "artifacts/agents/spec/README.md",
-        )
-
-    if path.startswith("artifacts/plugins/spec/"):
-        return (
-            "contract:reusable-artifact-plugin-spec",
-            "contract_checker",
-            None,
-            "artifacts/plugins/spec/README.md",
         )
 
     for prefix, identifier, evidence_ref in (
@@ -364,6 +376,16 @@ def referenced_paths(repo: Path, source_path: str, known_members: set[str]) -> s
 def build_inventory(repo: Path) -> dict[str, Any]:
     excluded_non_reusable = non_reusable_source_members(repo)
     members = source_files(repo, excluded_non_reusable)
+    component_roots = [
+        root
+        for root in directory_anchors(members, "component.json")
+        if root.startswith("artifacts/loop-architecture/components/")
+    ]
+    composition_roots = [
+        root
+        for root in directory_anchors(members, "composition.json")
+        if root.startswith("artifacts/loop-architecture/compositions/")
+    ]
     plugin_roots = directory_anchors(members, "artifact-plugin.json")
     skill_roots = directory_anchors(members, "SKILL.md")
     loop_roots = directory_anchors(members, "loop.yaml")
@@ -380,6 +402,8 @@ def build_inventory(repo: Path) -> dict[str, Any]:
     for path in members:
         classification = classify_member(
             path,
+            component_roots,
+            composition_roots,
             plugin_roots,
             skill_roots,
             loop_roots,

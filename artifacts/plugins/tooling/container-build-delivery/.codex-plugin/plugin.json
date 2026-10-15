@@ -1,0 +1,25 @@
+{
+  "name": "container-build-delivery",
+  "version": "0.2.0",
+  "description": "Discover and operate qualified Docker, BuildKit, Buildx, and Bake capabilities.",
+  "author": {
+    "name": "collab-mono"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Container Build Delivery",
+    "shortDescription": "Route container build and delivery safely.",
+    "longDescription": "Discovers Docker, BuildKit, Buildx, and Bake capabilities with separate build-plan, local-build, publication, and attestation effects.",
+    "developerName": "collab-mono",
+    "category": "Developer Tools",
+    "capabilities": [
+      "build-plan inspection",
+      "container build",
+      "image publication",
+      "attestation verification"
+    ],
+    "defaultPrompt": [
+      "Resolve the narrowest container capability and keep build, publication, credentials, and verification effects separate."
+    ]
+  }
+}

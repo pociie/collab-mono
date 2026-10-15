@@ -1,0 +1,159 @@
+{
+  "kind": "context-tool-memory-binding/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "bindingId": "ctm:claude-code-internals-study:framework-controller:r5",
+  "objective": {
+    "objectiveRef": "objective:claude-code-internals-study",
+    "revision": 1,
+    "mode": "orchestration",
+    "phaseRef": "phase:study-preparation:r5",
+    "targetRevision": "git:1bf67e8ca1b9806dce130796bc772c1d9a01a4e2"
+  },
+  "consumer": {
+    "sessionRef": "session:claude-code-internals-study:prepared-run-001",
+    "runRef": "run:claude-code-internals-study:prepared-run-001",
+    "assignmentRef": "assignment:framework-composition-controller",
+    "consumerRef": "consumer:study-composition-controller"
+  },
+  "context": {
+    "projectionRef": "projection:framework-composition-controller:5",
+    "projectionDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+    "executionContextRef": "execution-context:claude-code-internals-study:preparation:5",
+    "contextDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+    "claimInventoryRefs": [
+      "claim:context:study-preparation-projection",
+      "claim:memory:single-active-root",
+      "claim:tool:qualified-runtime-adapter",
+      "claim:context:report-production-successor",
+      "claim:capability:successor-only-evolution"
+    ],
+    "selectedClaimRefs": [
+      "claim:context:study-preparation-projection",
+      "claim:memory:single-active-root",
+      "claim:tool:qualified-runtime-adapter",
+      "claim:context:report-production-successor",
+      "claim:capability:successor-only-evolution"
+    ],
+    "omissions": [],
+    "conflictRefs": [],
+    "unknownRefs": [],
+    "declaredTokenBudget": 24000,
+    "measuredTokenUse": 0,
+    "freshnessPolicyRef": "policy:reassess-on-material-study-change",
+    "invalidationTriggers": [
+      "objective_or_requirement_revision_changed",
+      "target_revision_changed",
+      "memory_cursor_or_checkpoint_changed",
+      "runtime_adapter_or_capability_changed",
+      "report_production_profile_changed",
+      "capability_gap_or_successor_candidate_changed"
+    ]
+  },
+  "tools": {
+    "toolContextRef": "tool-context:provider-neutral-study-runtime:r1",
+    "adapterManifestRefs": ["adapter-manifest:codex-subagent:prepared"],
+    "operationBindingRefs": [
+      "operation-binding:bounded-agent-spawn-message-wait-settle:v1",
+      "operation-binding:reusable-skill-tool-candidate-successor-checkpoint:v1"
+    ],
+    "capabilityRefs": [
+      "capability:bounded-agent-control",
+      "capability:filesystem-read",
+      "capability:scoped-local-mutation",
+      "capability:reusable-artifact-discovery",
+      "capability:tool-capability-resolution"
+    ],
+    "authorityCeilingRef": "authority:user-request:study-preparation-scope",
+    "selectedTools": [
+      {
+        "toolRef": "tool:codex-subagent-control",
+        "effectClass": "session_mutation",
+        "exactTargetRequired": true,
+        "preReadRequired": true,
+        "postReadRequired": true,
+        "idempotencyRequired": true,
+        "approvalRequired": true,
+        "fallback": "fail_closed"
+      }
+    ]
+  },
+  "memory": {
+    "canonicalRoot": ".collab/memory",
+    "sessionRef": "session:claude-code-internals-study:prepared-run-001",
+    "eventCursor": 0,
+    "checkpointPolicyRef": "policy:runtime-work-session-checkpoint",
+    "handoffPolicyRef": "policy:session-handoff-resume",
+    "recoveryPolicyRef": "policy:work-history-recovery",
+    "memoryClasses": [
+      {
+        "class": "working",
+        "ownerRef": "owner:execution-context",
+        "destinationClass": "execution_context",
+        "writePolicy": "ephemeral_only"
+      },
+      {
+        "class": "session_episodic",
+        "ownerRef": "owner:runtime-work-session",
+        "destinationClass": "canonical_session_ledger",
+        "writePolicy": "append_fact"
+      },
+      {
+        "class": "semantic",
+        "ownerRef": "owner:artifact-knowledge",
+        "destinationClass": "reusable_knowledge_store",
+        "writePolicy": "proposal_then_review"
+      },
+      {
+        "class": "procedural",
+        "ownerRef": "owner:source-managed-instruction",
+        "destinationClass": "source_managed_instruction",
+        "writePolicy": "owner_publication"
+      },
+      {
+        "class": "recovery",
+        "ownerRef": "owner:runtime-work-session",
+        "destinationClass": "recovery_anchor",
+        "writePolicy": "checkpoint_only"
+      }
+    ],
+    "writeCandidates": []
+  },
+  "lifecycle": {
+    "entryBoundary": "before:study-session-dispatch",
+    "nextBoundary": "after:cold-start-admission",
+    "reassessmentTriggers": [
+      "objective_scope_or_requirement_changed",
+      "context_memory_or_checkpoint_invalidated",
+      "authority_capability_or_adapter_changed",
+      "handoff_recovery_or_settlement_requested",
+      "capability_gap_or_candidate_observed",
+      "report_render_or_validation_binding_changed"
+    ],
+    "stopConditions": [
+      "required_context_or_memory_binding_missing",
+      "authority_or_capability_unresolved",
+      "active_memory_namespace_conflicted",
+      "privacy_or_settlement_unresolved",
+      "live_self_mutation_requested",
+      "capability_candidate_not_independently_validated"
+    ]
+  },
+  "privacy": {
+    "classification": "internal_sanitized",
+    "prohibitedPortableContent": [
+      "credentials",
+      "private_reasoning",
+      "raw_prompt_or_transcript",
+      "runtime_handles",
+      "unredacted_tool_output"
+    ],
+    "retentionPolicyRef": "policy:workspace-memory-publication"
+  },
+  "authorityEffect": "none",
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "sorted-json-without-integrity-digest/v1",
+    "digest": "sha256:33dd49102f54b2f1851e62ab58d1cac8849fc953386a24aae01564cac7149bcb"
+  }
+}

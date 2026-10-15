@@ -1,0 +1,128 @@
+{
+  "schema": "repository-evidence-discovery/v1",
+  "id": "repository-discovery:child-agent-session-projection",
+  "revision": 1,
+  "lifecycleState": "planned",
+  "request": {
+    "objectiveRef": "objective:understand-child-agent-session-projection",
+    "objectiveRevision": "revision:v1",
+    "question": "How does the repository observe and present child-agent session state and preserve handoff summaries?",
+    "intent": "conceptual_discovery",
+    "knownPaths": [],
+    "knownSymbols": [],
+    "knownLiterals": [],
+    "scope": {
+      "rootRefs": ["artifacts/loop-architecture", "apps"],
+      "includeKinds": ["source", "documentation", "artifact"],
+      "excludeRefs": ["docs/plan", ".collab/memory"],
+      "maxCandidates": 12,
+      "maxFiles": 40,
+      "maxRounds": 2
+    },
+    "privacy": {
+      "classification": "internal",
+      "externalTransmission": "not_required",
+      "decisionRef": "privacy-decision:local-repository-retrieval"
+    }
+  },
+  "capabilities": [
+    {
+      "id": "capability:local-semantic-retrieval",
+      "class": "semantic_retrieval",
+      "status": "available",
+      "locality": "local",
+      "freshnessRef": "observation:semantic-index-current",
+      "toolBindingRef": "tool-binding:local-semantic-retrieval",
+      "limitations": ["Ranking proposes candidates and does not establish source truth."]
+    },
+    {
+      "id": "capability:local-structural-outline",
+      "class": "structural_outline",
+      "status": "available",
+      "locality": "local",
+      "freshnessRef": "observation:outline-tool-current",
+      "toolBindingRef": "tool-binding:local-structural-outline",
+      "limitations": ["Syntax-only outline does not resolve references or call graphs."]
+    },
+    {
+      "id": "capability:local-source-read",
+      "class": "source_range_read",
+      "status": "available",
+      "locality": "local",
+      "freshnessRef": "observation:workspace-current",
+      "toolBindingRef": "tool-binding:workspace-source-read",
+      "limitations": []
+    },
+    {
+      "id": "capability:fixed-literal-search",
+      "class": "exact_literal_search",
+      "status": "available",
+      "locality": "local",
+      "freshnessRef": "observation:literal-search-current",
+      "toolBindingRef": "tool-binding:fixed-literal-search",
+      "limitations": ["Allowed only for a declared exact literal, never synonym discovery."]
+    }
+  ],
+  "steps": [
+    {
+      "id": "step:semantic-question",
+      "sequence": 1,
+      "capabilityRef": "capability:local-semantic-retrieval",
+      "capabilityClass": "semantic_retrieval",
+      "queryForm": "objective_question",
+      "matchMode": "natural_language",
+      "query": "How does the repository observe and present child-agent session state and preserve handoff summaries?",
+      "targetRefs": ["artifacts/loop-architecture", "apps"],
+      "maxResults": 12,
+      "dependsOn": [],
+      "expectedOutput": "candidate_sources",
+      "onFailure": "continue_to_declared_fallback"
+    },
+    {
+      "id": "step:outline-candidate-modules",
+      "sequence": 2,
+      "capabilityRef": "capability:local-structural-outline",
+      "capabilityClass": "structural_outline",
+      "queryForm": "none",
+      "matchMode": "not_applicable",
+      "query": "",
+      "targetRefs": ["candidate-ref:semantic-question-modules"],
+      "maxResults": 12,
+      "dependsOn": ["step:semantic-question"],
+      "expectedOutput": "structural_outline",
+      "onFailure": "narrow_scope"
+    },
+    {
+      "id": "step:read-selected-ranges",
+      "sequence": 3,
+      "capabilityRef": "capability:local-source-read",
+      "capabilityClass": "source_range_read",
+      "queryForm": "none",
+      "matchMode": "not_applicable",
+      "query": "",
+      "targetRefs": ["candidate-ref:outline-selected-ranges"],
+      "maxResults": 12,
+      "dependsOn": ["step:outline-candidate-modules"],
+      "expectedOutput": "verified_source_range",
+      "onFailure": "require_context"
+    }
+  ],
+  "evidenceCandidates": [],
+  "fallbackDisposition": "bounded_filesystem_discovery",
+  "stopConditions": [
+    "scope_exhausted",
+    "result_budget_exhausted",
+    "round_budget_exhausted",
+    "unchanged_failure_fingerprint",
+    "required_capability_unavailable",
+    "index_freshness_unknown",
+    "privacy_unresolved",
+    "source_revision_unresolved"
+  ],
+  "limitations": [
+    "The plan records intended discovery and cannot prove that a runtime invoked the named capabilities.",
+    "Semantic and outline results must be verified against canonical source ranges."
+  ],
+  "authorityEffect": "none",
+  "digest": "sha256:83c237a6c0a1af930fb9a4425c2d621073088e032a48a8f16a2be8ce7a77d5bd"
+}

@@ -74,14 +74,14 @@
         "acceptedBaseRef",
         "allowCurrentWriter",
         "isolatedChildSlots",
-        "sourceWritersRequireIsolationWhenConcurrent"
+        "allowDisjointWriters"
       ],
       "properties": {
-        "taskRootState": { "enum": ["clean", "dirty", "unsettled"] },
+        "taskRootState": { "enum": ["clean", "scoped_dirty", "dirty", "unsettled"] },
         "acceptedBaseRef": { "type": "string", "minLength": 1 },
         "allowCurrentWriter": { "type": "boolean" },
         "isolatedChildSlots": { "type": "integer", "minimum": 0 },
-        "sourceWritersRequireIsolationWhenConcurrent": { "const": true }
+        "allowDisjointWriters": { "type": "boolean" }
       }
     },
     "completionCapability": {

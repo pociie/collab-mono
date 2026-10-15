@@ -1,0 +1,40 @@
+{
+  "kind": "cafe-study-visual-evaluation/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "taskRevision": "2026-09-04-naver-interior-images-only-resource-optimized",
+  "workEvolutionRef": "artifacts/agent-loop/work/cafe-study-visual-evidence/examples/cafe-study-work-evolution.example.json",
+  "rubricRef": "artifacts/agent-loop/work/cafe-study-visual-evidence/vocabularies/cafe-study-visual-rubric.profile.json",
+  "sourcePolicy": {
+    "providerSurface": "Naver Map place surface",
+    "imageSurface": "AI View interior images",
+    "reviewsUsed": false,
+    "externalRatingsUsed": false
+  },
+  "summary": {
+    "candidateCount": 14,
+    "inspectedImageCount": 107,
+    "admittedImageCount": 53,
+    "selectedVenueCount": 10,
+    "reviewCount": 0,
+    "observedDurationMinutes": null
+  },
+  "outcomeRefs": {
+    "manifest": ".collab/artifacts/cafe-study-report-naver-map-2026-09-04/naver-map-raw-image-manifest.json",
+    "evaluation": ".collab/artifacts/cafe-study-report-naver-map-2026-09-04/evaluation.json",
+    "report": ".collab/artifacts/cafe-study-report-naver-map-2026-09-04/naver-map-cafe-study-report.html",
+    "runtimeArchitecture": ".collab/artifacts/cafe-study-report-naver-map-2026-09-04/optimized-agent-architecture.json"
+  },
+  "validation": {
+    "deterministic": "passed",
+    "independentSemantic": "unavailable",
+    "fieldOutcomeJoin": "unavailable"
+  },
+  "limitations": [
+    "No elapsed duration measurement was retained, so the twenty-to-thirty-minute target is not verified.",
+    "Disjoint venue assignments do not establish same-image evaluator agreement.",
+    "No field visit outcome is joined to the visual ranking.",
+    "The task-specific ten-cafe details and remote image URLs remain runtime evidence rather than reusable source knowledge."
+  ]
+}

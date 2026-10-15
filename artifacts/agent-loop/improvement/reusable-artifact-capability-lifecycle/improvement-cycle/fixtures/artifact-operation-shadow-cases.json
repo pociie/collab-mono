@@ -55,6 +55,56 @@
       }
     },
     {
+      "caseId": "loop-architecture-component-improve-positive",
+      "componentClass": "loop_architecture_component",
+      "requestedOperation": "improve",
+      "groundTruthOperation": "improve",
+      "signals": {
+        "mandatoryComplete": true,
+        "qualifyingComplete": true,
+        "consumerClosure": true,
+        "independentValidation": true,
+        "reuseExhausted": false,
+        "stableGap": false,
+        "sameIdentity": true,
+        "mixedResponsibilities": false,
+        "disjointConsumers": false,
+        "semanticOverlap": false,
+        "repeatedComposition": false,
+        "compatibleLifecycle": true,
+        "superseded": false,
+        "alreadyRetired": false,
+        "zeroActiveConsumers": false,
+        "retentionReady": false,
+        "noChangePreferred": false
+      }
+    },
+    {
+      "caseId": "loop-architecture-composition-retain-positive",
+      "componentClass": "loop_architecture_composition",
+      "requestedOperation": "retain",
+      "groundTruthOperation": "retain",
+      "signals": {
+        "mandatoryComplete": true,
+        "qualifyingComplete": true,
+        "consumerClosure": true,
+        "independentValidation": true,
+        "reuseExhausted": false,
+        "stableGap": false,
+        "sameIdentity": true,
+        "mixedResponsibilities": false,
+        "disjointConsumers": false,
+        "semanticOverlap": false,
+        "repeatedComposition": false,
+        "compatibleLifecycle": true,
+        "superseded": false,
+        "alreadyRetired": false,
+        "zeroActiveConsumers": false,
+        "retentionReady": false,
+        "noChangePreferred": true
+      }
+    },
+    {
       "caseId": "agent-profile-merge-positive",
       "componentClass": "agent_profile",
       "requestedOperation": "merge",

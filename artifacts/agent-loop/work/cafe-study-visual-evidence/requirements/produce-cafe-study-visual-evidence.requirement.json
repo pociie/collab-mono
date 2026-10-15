@@ -1,0 +1,41 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:research-evidence:produce-cafe-study-visual-evidence",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml",
+  "statement": "Produce an image-only cafe study-environment comparison and report input from the latest chronological task constraints, with attributable source evidence, separate image admission and venue assessment, gate-first scoring, independent validation, and resource settlement.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:research-request",
+    "artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:work-evolution"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:cafe-study-research-outcome",
+    "artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:rubric-operation-record",
+    "artifacts/agent-loop/work/cafe-study-visual-evidence/loop.yaml#port:validation-report"
+  ],
+  "acceptanceCriteria": [
+    "the latest non-superseded source result evidence and time constraints are resolved from the chronological record",
+    "the exact managed rubric definition and context profile are frozen before a new assessment or the record explicitly states retrospective reconstruction",
+    "collection image admission venue assessment deterministic integration and independent validation have distinct responsibility owners",
+    "mandatory and qualifying criteria precede weighted comparison and cannot be compensated by score",
+    "evidence sufficiency evaluator agreement duration and field outcome remain observational rather than preference score",
+    "every reported claim traces to allowed visual evidence or is labeled inference limitation conflict or unavailable",
+    "every activated role and acquired resource is terminally settled"
+  ],
+  "failureDispositions": [
+    "hold_on_unresolved_or_conflicting_latest_constraint",
+    "exclude_prohibited_or_untraceable_evidence",
+    "hold_ineligible_or_under_evidenced_subject",
+    "emit_report_only_gap_for_unavailable_nonvisual_fact",
+    "stop_unchanged_failure_fingerprint_and_settle_resources"
+  ],
+  "invalidationTriggers": [
+    "task_or_user_preference_revision_change",
+    "source_policy_or_observation_window_change",
+    "rubric_definition_profile_weight_anchor_or_admission_vocabulary_change",
+    "evidence_manifest_assessment_or_report_change",
+    "role_independence_or_resource_settlement_change"
+  ]
+}

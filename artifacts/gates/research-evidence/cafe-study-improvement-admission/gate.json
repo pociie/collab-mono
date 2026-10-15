@@ -1,0 +1,31 @@
+{
+  "kind": "gate-definition/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "baseContractRef": "artifacts/gates/spec/README.md",
+  "id": "gate:research-evidence:cafe-study-improvement-admission",
+  "subjectClass": "cafe-study-artifact-improvement-candidate",
+  "evaluatorRef": "artifacts/agent-loop/improvement/cafe-study-artifact-improvement/scripts/check_cafe_study_rsi_observation.mjs",
+  "policyRef": "artifacts/agent-loop/improvement/cafe-study-artifact-improvement/policy/cafe-study-artifact-improvement.policy.json",
+  "normalizedStates": [
+    "unresolved",
+    "open",
+    "closed",
+    "held",
+    "routed_to_hitl",
+    "expired",
+    "unavailable",
+    "not_applicable"
+  ],
+  "lifetime": "exact work-evolution evidence fingerprint and target artifact revisions",
+  "failurePolicy": "hold",
+  "exceptionPolicyRef": "exception-policy:no-self-validation-automatic-promotion-or-unchanged-retry/v1",
+  "requiredAuthorityClass": "authority:artifact-owner",
+  "invalidationTriggers": [
+    "work_evolution_or_outcome_change",
+    "target_artifact_revision_change",
+    "artifact_rsi_profile_catalog_change",
+    "candidate_or_validator_identity_change"
+  ]
+}

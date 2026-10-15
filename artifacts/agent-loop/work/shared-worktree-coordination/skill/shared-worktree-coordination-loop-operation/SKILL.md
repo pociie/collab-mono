@@ -1,6 +1,6 @@
 ---
 name: shared-worktree-coordination-loop-operation
-description: Use when deciding whether repository work may continue in the current worktree, must move to an isolated child, or needs interruption, integration, or retirement settlement.
+description: Use when deciding whether repository work may share the current worktree through disjoint scoped claims, must serialize a shared effect, must move to an isolated child, or needs interruption, integration, or retirement settlement.
 ---
 
 # Shared Worktree Coordination Loop Operation
@@ -12,8 +12,9 @@ Run a bounded baseline, route, isolate, validate, integrate, and settle loop.
 - repository, parent worktree, branch, HEAD, porcelain status, integration
   target, and observed target HEAD;
 - active run consumer, tasks, dispatches, terminals, and lifecycle messages;
-- exact proposed read and write paths, semantic conflict domains, governing
-  contract digests, and integration predecessors;
+- exact proposed read and write paths, semantic conflict domains, mutable
+  resources, generated-output groups, Tool effect class, governing contract
+  digests, and integration predecessors;
 - integration owner, independent reviewer, validation, commit policy, and retry
   budget.
 - worktree checkpoint, dirty ownership, contribution reachability, external
@@ -24,26 +25,34 @@ authority cannot be resolved.
 
 ## Workflow
 
-1. Freeze new shared-worktree writers and capture one immutable baseline.
-2. Map existing dirty paths and workspace-wide path and semantic-domain claims
-   to owners across worktrees that share the integration target.
-3. Run Worktree Settlement to choose current writer, read-only inspection,
-   isolated child, ownership resolution, recovery, or retirement disposition.
-4. Run the shared-worktree preflight and select one collaboration mode across
-   every worktree with the same repository and integration target.
+1. Freeze new Git-ref, Git-index, workspace-global, and other shared-resource
+   mutations while capturing one immutable baseline. Existing disjoint scoped
+   writers may keep their claims until the classification settles.
+2. Map dirty paths and repository-wide read/write paths, semantic domains,
+   mutable resources, generated-output groups, and effect classes to owners
+   across worktrees that share the integration target.
+3. Run Worktree Settlement to choose scoped current-worktree writing,
+   read-only inspection, shared-resource serialization, isolated child,
+   ownership resolution, recovery, or retirement disposition.
+4. Run the shared-worktree preflight and select the collaboration mode for the
+   proposed claim. Do not turn one worktree into a single global lock.
 5. Persist preflight/settlement input under an assignment-and-HEAD-specific
    immutable filename, then atomically acquire the writer claim through the
    repository-shared Git claim registry. A report-only allow without a
-   successful claim receipt does not activate a writer.
-6. Route source writers affected by an isolation trigger to new child
-   worktrees. Verify the child's actual Git HEAD because worktree lineage alone
-   does not select its Git base. Keep reviewers read-only.
+   successful scoped-claim receipt does not activate a writer.
+6. Keep conflict-free path-scoped or generated-scoped writers in the verified
+   current worktree when capacity permits. Serialize Git index/ref,
+   workspace-global, integration, and explicitly shared-resource effects.
+   Route a writer to a child only for an actual collision, a different base,
+   broad/destructive tooling, recovery, or availability isolation. Verify a
+   child's actual Git HEAD because worktree lineage alone does not select its
+   Git base. Keep reviewers read-only for the subject scope.
 7. Dispatch one bounded assignment with exact paths and a structured handoff.
    Workers exclude fan-in-only catalogs and indexes from their write claims and
    report the desired index entry as integration intent.
-8. Independently validate the child commit against every declared contract
+8. Independently validate the contribution against every declared contract
    rejection reason and the recorded governing-contract digests.
-9. Settle and release the reviewed worker claim, then acquire a separate
+9. Settle and release the reviewed scope claim, then acquire a separate
    integration-owner claim in the target worktree. Integrate only the accepted
    commit with explicit paths and widened validation. Never use `cp` or another
    mutable-tree copy as source handoff.
@@ -55,16 +64,20 @@ authority cannot be resolved.
 
 ## Fail Closed
 
-- Do not add a source writer to an unrelated dirty checkout.
-- Do not add a second chat-session writer to the same checkout; route a known
-  disjoint writer to a child and stop for unresolved ownership.
-- Do not allow overlapping or unresolved write claims.
+- Do not add a writer when dirty ownership is unknown or the dirty paths
+  intersect its read/write scope.
+- Do not infer conflict from chat count or physical worktree identity. Admit a
+  second session only with an atomically acquired, conflict-free scoped claim.
+- Do not allow unresolved write/write, read/write, semantic-domain,
+  mutable-resource, or generated-output-group overlap.
+- Do not run Git index/ref, integration, workspace-global, or another declared
+  shared-resource mutation concurrently.
 - Do not treat a report-only preflight result as writer admission without an
   atomic claim receipt.
 - Do not reuse generic runtime filenames such as `preflight-input.json` across
   assignments or chats; bind filenames to assignment plus baseline HEAD or
   digest.
-- Do not let a child worker edit a fan-in-only catalog or index.
+- Do not let a non-integration writer edit a fan-in-only catalog or index.
 - Do not copy a dirty source tree between worktrees; use an immutable commit,
   independent review, and three-way integration.
 - Do not infer non-conflict from different worktree ids when repository,

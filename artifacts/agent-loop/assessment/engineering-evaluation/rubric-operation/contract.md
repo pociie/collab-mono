@@ -10,6 +10,13 @@ the existing Engineering Decision Rubric definition/profile/assessment family.
 The contract is provider-neutral and `report_only`. It cannot grant routing,
 phase, assignment, authority, acceptance, integration, promotion, or effect.
 
+This package remains the engineering specialization for Engineering Operating
+Model applicability, profile composition, and calibration. The
+[cross-domain Rubric Management Loop](../../rubric-management/loop.yaml)
+owns the generic definition/profile/operation/lineage shapes and lifecycle
+invariants. Neither contract imports cafe or other domain-specific criteria,
+and compatibility does not make one package the other's runtime authority.
+
 ## Package Layout
 
 ```text
@@ -128,6 +135,7 @@ acceptance. Each consuming rubric adopts separately.
 
 ## Related Contracts
 
+- [Cross-domain Rubric Management Governance](../../rubric-management/governance.md)
 - [Engineering Rubric Operation Governance](engineering-rubric-operation-governance.md)
 - [Engineering Decision Rubric Contract](../decision-rubric/contract.md)
 - [Algorithm Mechanism Assessment Contract](../algorithm-mechanism-assessment/contract.md)

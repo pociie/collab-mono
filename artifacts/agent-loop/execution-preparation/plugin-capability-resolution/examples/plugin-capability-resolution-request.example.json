@@ -1,0 +1,24 @@
+{
+  "kind": "plugin-capability-resolution-request/v1",
+  "schemaVersion": 1,
+  "requestId": "request:plugin-resolution:loop-component-validation-example",
+  "objectiveRevision": "objective:loop-component-validation:v1",
+  "selectionIntent": "capability_search",
+  "exactPlugin": null,
+  "workRequirement": {
+    "workKinds": ["loop-architecture-validation"],
+    "stage": "pre-execution",
+    "capabilityKinds": ["tool"],
+    "cues": ["Validate one Loop Architecture component descriptor before use."],
+    "packagingRequired": true,
+    "nativeCapabilityRef": null
+  },
+  "pluginsRootRef": "artifacts/plugins",
+  "constraints": {
+    "allowedHosts": ["codex"],
+    "maxFrontMatterReads": 8,
+    "maxDescriptorReads": 3
+  },
+  "workingMemoryBindingRef": ".collab/memory/plugin-resolution/loop-component-validation/working-memory-binding.json",
+  "requestDigest": "sha256:5c5fd6c28835f80d995a1c53a718ff380aed5c90fa7649b2ff6709db088b63d5"
+}

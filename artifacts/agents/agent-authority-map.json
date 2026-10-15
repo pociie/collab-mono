@@ -471,6 +471,20 @@
       "responsibilityClass": "governance_steward",
       "authorityMode": "bounded_risk_acceptance",
       "defaultOutputContract": "bounded-governance-decision/v1"
+    },
+    {
+      "agentId": "software-system-domain-evidence-contributor",
+      "profileRef": "artifacts/agents/research/agents/software-system-domain-evidence-contributor.yaml",
+      "responsibilityClass": "builder",
+      "authorityMode": "bounded_owner",
+      "defaultOutputContract": "software-system-domain-evidence/v1"
+    },
+    {
+      "agentId": "software-system-study-synthesizer",
+      "profileRef": "artifacts/agents/research/agents/software-system-study-synthesizer.yaml",
+      "responsibilityClass": "integration_owner",
+      "authorityMode": "subtree_integration",
+      "defaultOutputContract": "external-software-system-study-candidate/v1"
     }
   ],
   "runtimeRule": "loop_binding_then_explicit_session_assignment",

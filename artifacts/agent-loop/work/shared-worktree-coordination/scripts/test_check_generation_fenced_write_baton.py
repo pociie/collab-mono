@@ -288,7 +288,7 @@ class GenerationAndOwnershipTests(unittest.TestCase):
         data["physicalCheckout"]["dirtyOwnershipState"] = "unknown"
         self.assertEqual("require_owner_resolution", MODULE.evaluate(data).decision)
 
-    def test_multiple_physical_writers_are_fail_closed(self) -> None:
+    def test_duplicate_scope_writer_is_fail_closed(self) -> None:
         data = held_input()
         data["physicalCheckout"]["activeWriters"].append(
             {
@@ -297,21 +297,32 @@ class GenerationAndOwnershipTests(unittest.TestCase):
                 "scopeDigest": data["proposed"]["scope"]["digest"],
             }
         )
-        self.assertIn("multiple_physical_writers", finding_codes(MODULE.evaluate(data)))
+        self.assertIn("duplicate_scope_writer", finding_codes(MODULE.evaluate(data)))
 
-    def test_frozen_candidate_review_backlog_blocks_acquire_below_capacity(self) -> None:
+    def test_disjoint_scope_writer_does_not_block_current_baton(self) -> None:
+        data = held_input()
+        data["physicalCheckout"]["activeWriters"].append(
+            {
+                "assignmentRevision": "writer-2/rev-1",
+                "generation": 8,
+                "scopeDigest": "f" * 64,
+            }
+        )
+        self.assertEqual("write_candidate", MODULE.evaluate(data).decision)
+
+    def test_unrelated_review_backlog_allows_acquire_below_capacity(self) -> None:
         data = load_example()
         data["capacity"]["frozenCandidateDigestsAwaitingReview"] = ["a" * 64]
         report = MODULE.evaluate(data)
-        self.assertEqual("deny_backpressure", report.decision)
-        self.assertIn("frozen_candidate_awaiting_review", finding_codes(report))
+        self.assertEqual("write_candidate", report.decision)
+        self.assertIn("unrelated_candidate_backlog_observed", finding_codes(report))
 
-    def test_accepted_integration_backlog_blocks_acquire_below_capacity(self) -> None:
+    def test_unrelated_integration_backlog_allows_acquire_below_capacity(self) -> None:
         data = load_example()
         data["capacity"]["acceptedCandidateDigestsAwaitingIntegration"] = ["b" * 64]
         report = MODULE.evaluate(data)
-        self.assertEqual("deny_backpressure", report.decision)
-        self.assertIn("accepted_integration_backlog", finding_codes(report))
+        self.assertEqual("write_candidate", report.decision)
+        self.assertIn("unrelated_candidate_backlog_observed", finding_codes(report))
 
     def test_frozen_candidate_packet_cannot_report_write_candidate(self) -> None:
         data = freeze_input()
@@ -398,6 +409,17 @@ class ReviewAndPredecessorTests(unittest.TestCase):
         report = MODULE.evaluate(data)
         self.assertEqual("deny_review", report.decision)
         self.assertIn("physical_writer_still_active", finding_codes(report))
+
+    def test_exact_review_allows_unrelated_active_scope(self) -> None:
+        data = review_input()
+        data["physicalCheckout"]["activeWriters"] = [
+            {
+                "assignmentRevision": "writer-2/rev-1",
+                "generation": 8,
+                "scopeDigest": "f" * 64,
+            }
+        ]
+        self.assertEqual("review_matches_frozen_candidate", MODULE.evaluate(data).decision)
 
     def test_candidate_author_cannot_validate_own_candidate(self) -> None:
         data = review_input()

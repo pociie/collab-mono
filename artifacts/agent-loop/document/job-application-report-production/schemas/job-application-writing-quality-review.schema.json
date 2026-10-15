@@ -1,0 +1,549 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "job-application-writing-quality-review.schema.json",
+  "title": "Job Application Writing Quality Review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schema_version",
+    "request_ref",
+    "result_ref",
+    "research_review",
+    "expert_panel",
+    "swarm_review",
+    "question_reviews",
+    "cross_candidate_reviews",
+    "editorial_review",
+    "overall_status",
+    "limitations",
+    "authority_effect"
+  ],
+  "properties": {
+    "kind": { "const": "job-application-writing-quality-review/v1" },
+    "schema_version": { "const": 1 },
+    "request_ref": { "$ref": "#/$defs/subject_ref" },
+    "result_ref": { "$ref": "#/$defs/subject_ref" },
+    "research_review": { "$ref": "#/$defs/research_review" },
+    "expert_panel": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/expert_reviewer" }
+    },
+    "swarm_review": { "$ref": "#/$defs/swarm_review" },
+    "question_reviews": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/question_review" }
+    },
+    "cross_candidate_reviews": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/cross_candidate_review" }
+    },
+    "editorial_review": { "$ref": "#/$defs/editorial_review" },
+    "overall_status": { "$ref": "#/$defs/status" },
+    "limitations": { "$ref": "#/$defs/strings" },
+    "authority_effect": { "const": "none" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "nonempty": { "type": "string", "minLength": 1 },
+    "strings": { "type": "array", "items": { "$ref": "#/$defs/nonempty" } },
+    "ids": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+    "nonempty_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "status": { "enum": ["pass", "hold", "fail"] },
+    "relative_ref": {
+      "type": "string",
+      "pattern": "^(?!/)(?!~)(?!file:)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*\\\\).+$"
+    },
+    "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "subject_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "digest"],
+      "properties": {
+        "path": { "$ref": "#/$defs/relative_ref" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "semantic_finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category", "excerpt", "reader_risk", "disposition"],
+      "properties": {
+        "category": {
+          "enum": [
+            "internal-workflow-language",
+            "rubric-or-scoring-language",
+            "source-admission-language",
+            "generic-or-stock-phrase",
+            "unclear-abstraction",
+            "question-family-mismatch",
+            "unsupported-personal-voice",
+            "candidate-pattern-collapse",
+            "generator-disclaimer-in-answer",
+            "production-capability-copy",
+            "rhetorical-taxonomy-leak",
+            "heading-or-strategy-duplication",
+            "score-profile-omission",
+            "page-fragmentation",
+            "detached-or-redundant-visual",
+            "design-system-drift",
+            "list-like-evidence-inventory",
+            "company-background-without-writing-function",
+            "domain-context-without-applicant-connection",
+            "raw-visible-url",
+            "cover-content-overload",
+            "stylesheet-source-conflict",
+            "other"
+          ]
+        },
+        "excerpt": { "$ref": "#/$defs/nonempty" },
+        "reader_risk": { "$ref": "#/$defs/nonempty" },
+        "disposition": {
+          "enum": ["remove", "rewrite", "move-to-runtime", "request-evidence", "accept-with-reason"]
+        }
+      }
+    },
+    "question_review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_id",
+        "question_id",
+        "family_id",
+        "observed_move_ids",
+        "controlling_idea",
+        "reader_takeaway",
+        "realization",
+        "contextual_synthesis",
+        "family_fit_status",
+        "applicant_voice_status",
+        "synthesis_status",
+        "selective_evidence_status",
+        "applicant_authorship_status",
+        "company_domain_integration_status",
+        "answer_boundary_status",
+        "public_language_status",
+        "expression_status",
+        "observed_enumeration_chain_count",
+        "interpreted_enumeration_chain_count",
+        "enumeration_chain_excerpts",
+        "expert_observations",
+        "findings"
+      ],
+      "properties": {
+        "candidate_id": { "$ref": "#/$defs/id" },
+        "question_id": { "$ref": "#/$defs/id" },
+        "family_id": { "$ref": "#/$defs/id" },
+        "observed_move_ids": { "$ref": "#/$defs/ids" },
+        "controlling_idea": { "$ref": "#/$defs/nonempty" },
+        "reader_takeaway": { "$ref": "#/$defs/nonempty" },
+        "realization": { "$ref": "#/$defs/realization" },
+        "contextual_synthesis": { "$ref": "#/$defs/contextual_synthesis" },
+        "family_fit_status": { "$ref": "#/$defs/status" },
+        "applicant_voice_status": { "$ref": "#/$defs/status" },
+        "synthesis_status": { "$ref": "#/$defs/status" },
+        "selective_evidence_status": { "$ref": "#/$defs/status" },
+        "applicant_authorship_status": { "$ref": "#/$defs/status" },
+        "company_domain_integration_status": { "$ref": "#/$defs/status" },
+        "answer_boundary_status": { "$ref": "#/$defs/status" },
+        "public_language_status": { "$ref": "#/$defs/status" },
+        "expression_status": { "$ref": "#/$defs/status" },
+        "observed_enumeration_chain_count": { "type": "integer", "minimum": 0 },
+        "interpreted_enumeration_chain_count": { "type": "integer", "minimum": 0 },
+        "enumeration_chain_excerpts": { "$ref": "#/$defs/strings" },
+        "expert_observations": {
+          "type": "array",
+          "minItems": 3,
+          "items": { "$ref": "#/$defs/expert_observation" }
+        },
+        "findings": { "type": "array", "items": { "$ref": "#/$defs/semantic_finding" } }
+      }
+    },
+    "expert_reviewer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewer_id",
+        "runtime_specialization",
+        "source_ids",
+        "review_scope",
+        "status",
+        "limitation"
+      ],
+      "properties": {
+        "reviewer_id": {
+          "enum": [
+            "company-context-reviewer",
+            "domain-responsibility-reviewer",
+            "applicant-evidence-reviewer",
+            "question-expression-reviewer",
+            "interview-defensibility-reviewer"
+          ]
+        },
+        "runtime_specialization": { "$ref": "#/$defs/nonempty" },
+        "source_ids": { "$ref": "#/$defs/nonempty_ids" },
+        "review_scope": { "$ref": "#/$defs/nonempty" },
+        "status": { "$ref": "#/$defs/status" },
+        "limitation": { "$ref": "#/$defs/nonempty" }
+      }
+    },
+    "expert_observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "perspective",
+        "evidence_refs",
+        "assessment",
+        "why_it_matters",
+        "action",
+        "interview_probe"
+      ],
+      "properties": {
+        "perspective": {
+          "enum": [
+            "company_context",
+            "domain_responsibility",
+            "applicant_evidence",
+            "question_expression",
+            "interview_defensibility"
+          ]
+        },
+        "evidence_refs": { "$ref": "#/$defs/nonempty_ids" },
+        "assessment": { "$ref": "#/$defs/nonempty" },
+        "why_it_matters": { "$ref": "#/$defs/nonempty" },
+        "action": { "$ref": "#/$defs/nonempty" },
+        "interview_probe": { "$ref": "#/$defs/nonempty" }
+      }
+    },
+    "swarm_review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_ref",
+        "execution_mode",
+        "logical_reviewer_ids",
+        "proposal_rounds",
+        "challenge_rounds",
+        "proposals",
+        "challenges",
+        "reconciliations",
+        "unresolved_material_dissent",
+        "final_validator_status",
+        "status"
+      ],
+      "properties": {
+        "protocol_ref": { "$ref": "#/$defs/relative_ref" },
+        "execution_mode": { "const": "supervised_multi_agent" },
+        "logical_reviewer_ids": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "proposal_rounds": { "const": 1 },
+        "challenge_rounds": { "const": 1 },
+        "proposals": {
+          "type": "array",
+          "minItems": 5,
+          "items": { "$ref": "#/$defs/swarm_proposal" }
+        },
+        "challenges": {
+          "type": "array",
+          "minItems": 5,
+          "items": { "$ref": "#/$defs/swarm_challenge" }
+        },
+        "reconciliations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/swarm_reconciliation" }
+        },
+        "unresolved_material_dissent": { "$ref": "#/$defs/strings" },
+        "final_validator_status": { "$ref": "#/$defs/status" },
+        "status": { "$ref": "#/$defs/status" }
+      }
+    },
+    "swarm_proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reviewer_id", "scope", "finding", "evidence_refs", "proposed_disposition"],
+      "properties": {
+        "reviewer_id": { "$ref": "#/$defs/id" },
+        "scope": { "$ref": "#/$defs/nonempty" },
+        "finding": { "$ref": "#/$defs/nonempty" },
+        "evidence_refs": { "$ref": "#/$defs/nonempty_ids" },
+        "proposed_disposition": { "enum": ["preserve", "revise", "request-evidence", "hold"] }
+      }
+    },
+    "swarm_challenge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["challenger_id", "target_reviewer_id", "issue", "evidence_refs", "outcome"],
+      "properties": {
+        "challenger_id": { "$ref": "#/$defs/id" },
+        "target_reviewer_id": { "$ref": "#/$defs/id" },
+        "issue": { "$ref": "#/$defs/nonempty" },
+        "evidence_refs": { "$ref": "#/$defs/nonempty_ids" },
+        "outcome": { "enum": ["sustained", "resolved", "preserved-dissent"] }
+      }
+    },
+    "swarm_reconciliation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["issue", "evidence_precedence", "decision", "affected_question_ids"],
+      "properties": {
+        "issue": { "$ref": "#/$defs/nonempty" },
+        "evidence_precedence": { "$ref": "#/$defs/nonempty" },
+        "decision": { "$ref": "#/$defs/nonempty" },
+        "affected_question_ids": { "$ref": "#/$defs/nonempty_ids" }
+      }
+    },
+    "contextual_synthesis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "applicant_position",
+        "primary_evidence_refs",
+        "evidence_interpretation",
+        "company_or_domain_consequence",
+        "excluded_material"
+      ],
+      "properties": {
+        "applicant_position": { "$ref": "#/$defs/nonempty" },
+        "primary_evidence_refs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "evidence_interpretation": { "$ref": "#/$defs/nonempty" },
+        "company_or_domain_consequence": { "$ref": "#/$defs/nonempty" },
+        "excluded_material": { "$ref": "#/$defs/strings" }
+      }
+    },
+    "research_review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "company_identity_status",
+        "role_responsibility_status",
+        "domain_stakes_status",
+        "applicant_relevance_status",
+        "question_implication_status",
+        "source_ids",
+        "observations",
+        "limitations"
+      ],
+      "properties": {
+        "status": { "$ref": "#/$defs/status" },
+        "company_identity_status": { "$ref": "#/$defs/status" },
+        "role_responsibility_status": { "$ref": "#/$defs/status" },
+        "domain_stakes_status": { "$ref": "#/$defs/status" },
+        "applicant_relevance_status": { "$ref": "#/$defs/status" },
+        "question_implication_status": { "$ref": "#/$defs/status" },
+        "source_ids": { "$ref": "#/$defs/nonempty_ids" },
+        "observations": {
+          "type": "array",
+          "minItems": 5,
+          "items": { "$ref": "#/$defs/research_observation" }
+        },
+        "limitations": { "$ref": "#/$defs/strings" }
+      }
+    },
+    "research_observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dimension", "status", "evidence_refs", "evidence", "writing_effect"],
+      "properties": {
+        "dimension": {
+          "enum": [
+            "company_identity",
+            "role_responsibility",
+            "domain_stakes",
+            "applicant_relevance",
+            "question_implication"
+          ]
+        },
+        "status": { "$ref": "#/$defs/status" },
+        "evidence_refs": { "$ref": "#/$defs/nonempty_ids" },
+        "evidence": { "$ref": "#/$defs/nonempty" },
+        "writing_effect": { "$ref": "#/$defs/nonempty" }
+      }
+    },
+    "realization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opening_mode",
+        "move_sequence",
+        "evidence_emphasis",
+        "judgment_emphasis",
+        "closing_mode",
+        "uncertainty_disposition"
+      ],
+      "properties": {
+        "opening_mode": {
+          "enum": [
+            "direct-claim",
+            "scene",
+            "evidence-first",
+            "contrast",
+            "decision-point",
+            "future-state"
+          ]
+        },
+        "move_sequence": { "$ref": "#/$defs/ids" },
+        "evidence_emphasis": { "$ref": "#/$defs/nonempty" },
+        "judgment_emphasis": { "$ref": "#/$defs/nonempty" },
+        "closing_mode": {
+          "enum": [
+            "earned-learning",
+            "repeatable-practice",
+            "role-contribution",
+            "staged-growth",
+            "responsibility-boundary",
+            "result-emphasis"
+          ]
+        },
+        "uncertainty_disposition": {
+          "enum": [
+            "none-needed",
+            "omit-unsupported-claim",
+            "narrow-to-confirmed-scope",
+            "rhetorically-essential-boundary"
+          ]
+        }
+      }
+    },
+    "justified_repetition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text_hash", "reason", "evidence_refs"],
+      "properties": {
+        "text_hash": { "$ref": "#/$defs/digest" },
+        "reason": { "$ref": "#/$defs/nonempty" },
+        "evidence_refs": { "$ref": "#/$defs/ids" }
+      }
+    },
+    "cross_candidate_review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question_id",
+        "max_pairwise_ngram_jaccard",
+        "repeated_long_sentence_hashes",
+        "justified_repetitions",
+        "strategy_distinction",
+        "status"
+      ],
+      "properties": {
+        "question_id": { "$ref": "#/$defs/id" },
+        "max_pairwise_ngram_jaccard": { "type": "number", "minimum": 0, "maximum": 1 },
+        "repeated_long_sentence_hashes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/digest" }
+        },
+        "justified_repetitions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/justified_repetition" }
+        },
+        "strategy_distinction": { "$ref": "#/$defs/nonempty" },
+        "status": { "$ref": "#/$defs/status" }
+      }
+    },
+    "editorial_review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "audience_separation",
+        "information_hierarchy",
+        "comparison_structure",
+        "page_economy",
+        "public_labels",
+        "cover_purpose",
+        "cover_restraint",
+        "heading_nonredundancy",
+        "candidate_score_visibility",
+        "pagination_coherence",
+        "visual_integration",
+        "source_link_usability",
+        "single_stylesheet_integrity",
+        "design_consistency",
+        "reviewed_page_numbers",
+        "reviewed_candidate_ids",
+        "observations",
+        "findings"
+      ],
+      "properties": {
+        "status": { "$ref": "#/$defs/status" },
+        "audience_separation": { "$ref": "#/$defs/status" },
+        "information_hierarchy": { "$ref": "#/$defs/status" },
+        "comparison_structure": { "$ref": "#/$defs/status" },
+        "page_economy": { "$ref": "#/$defs/status" },
+        "public_labels": { "$ref": "#/$defs/status" },
+        "cover_purpose": { "$ref": "#/$defs/status" },
+        "cover_restraint": { "$ref": "#/$defs/status" },
+        "heading_nonredundancy": { "$ref": "#/$defs/status" },
+        "candidate_score_visibility": { "$ref": "#/$defs/status" },
+        "pagination_coherence": { "$ref": "#/$defs/status" },
+        "visual_integration": { "$ref": "#/$defs/status" },
+        "source_link_usability": { "$ref": "#/$defs/status" },
+        "single_stylesheet_integrity": { "$ref": "#/$defs/status" },
+        "design_consistency": { "$ref": "#/$defs/status" },
+        "reviewed_page_numbers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "integer", "minimum": 1 }
+        },
+        "reviewed_candidate_ids": { "$ref": "#/$defs/ids" },
+        "observations": {
+          "type": "array",
+          "minItems": 11,
+          "items": { "$ref": "#/$defs/editorial_observation" }
+        },
+        "findings": { "type": "array", "items": { "$ref": "#/$defs/semantic_finding" } }
+      }
+    },
+    "editorial_observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dimension", "status", "evidence"],
+      "properties": {
+        "dimension": {
+          "enum": [
+            "audience_separation",
+            "information_hierarchy",
+            "comparison_structure",
+            "page_economy",
+            "public_labels",
+            "cover_purpose",
+            "cover_restraint",
+            "heading_nonredundancy",
+            "candidate_score_visibility",
+            "pagination_coherence",
+            "visual_integration",
+            "source_link_usability",
+            "single_stylesheet_integrity",
+            "design_consistency"
+          ]
+        },
+        "status": { "$ref": "#/$defs/status" },
+        "evidence": { "$ref": "#/$defs/nonempty" }
+      }
+    }
+  }
+}

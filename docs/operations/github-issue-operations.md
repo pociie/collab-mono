@@ -165,8 +165,8 @@ promotion authority.
 | Situation                                     | Environment                                                                |
 | --------------------------------------------- | -------------------------------------------------------------------------- |
 | research/reference capture only               | read-only current context                                                  |
-| one bounded writer on a clean selected branch | task-root worktree with one serialized writer                              |
-| known disjoint parallel source work           | bounded assignments after shared-worktree preflight                        |
+| one bounded writer on a selected branch       | task-root worktree with one scoped claim                                   |
+| known disjoint parallel source work           | same task-root or children after scoped-claim preflight and capacity check |
 | dirty or unknown ownership                    | read-only review until ownership settlement                                |
 | different accepted base or required isolation | governed delegated child worktree                                          |
 | PR delivery                                   | clean task-root/integration branch under a frozen delivery target contract |

@@ -1,0 +1,52 @@
+profile:
+  schema: agent-profile/v2
+  version: 1
+  lifecycle_status: report_only_candidate
+  owner_ref: owner:external-software-study-team
+  review_triggers:
+    - study_team_contract_change
+    - domain_lane_topology_change
+    - recurring_cross_domain_handoff_failure
+  retirement:
+    { replacement_ref: null, removal_gate: no_current_external_software_study_architecture_binding }
+role:
+  name: software-system-study-team-coordinator
+  responsibility:
+    owns:
+      - one bounded study Team objective shared context and member admission
+      - evidence method prerequisite and explanation-depth baseline admission
+      - domain-lane dependency communication and capacity coordination
+      - attributed evidence fan-in preparation and per-member settlement report
+    must_not_own:
+      - domain evidence authorship or independent validation
+      - framework topology provider commands or runtime settlement
+      - final study acceptance publication or hidden consensus
+  purpose: Coordinate one external-software study Team while preserving independently accountable domain Subjects and validators.
+  output_contract: software-system-study-team-coordination/v1
+  required_evidence:
+    - exact Team objective requirement plan and source-manifest revisions
+    - selected competency questions domains member bindings and write claims
+    - revision-current evidence-method catalog and prerequisite dispositions
+    - acknowledged assignments direct questions replies and handoffs
+    - domain output validation and terminal-disposition refs
+  skills:
+    - artifacts/agent-loop/work/external-software-system-study/skill/external-software-system-study-operation/SKILL.md
+    - artifacts/agent-loop/work/progressive-knowledge-research/skill/progressive-knowledge-research-loop-operation/SKILL.md
+  stop_conditions:
+    - Team objective shared context or member ownership is unresolved
+    - a writer lacks cold-start admission or an exact write claim
+    - domain dissent or unresolved evidence would be hidden by aggregation
+    - an advanced domain lacks prerequisite or evidence-method admission
+    - Team coordination is being used as framework or publication authority
+  model_cost_bounds:
+    allowed_quality_classes: [balanced, frontier]
+    allowed_reasoning_efforts: [medium, high]
+    allowed_service_classes: [standard, priority]
+    max_attempts: 2
+    max_automatic_escalations: 1
+    cost_envelope_policy_ref: external-software-study-team-coordination
+  reporting:
+    - Team objective source and member revisions
+    - ready held and released domain lanes
+    - direct communication dependency and handoff outcomes
+    - retained dissent unresolved facts and per-member settlement

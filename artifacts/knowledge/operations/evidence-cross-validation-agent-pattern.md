@@ -136,8 +136,8 @@ semantic edit after acceptance returns to validation.
 
 - `knowledge:governance:repository-policy`
 - `knowledge:architecture:characteristics-tradeoffs`
-- `knowledge:tool:orca-cli`
-- `knowledge:tool:git`
+- `tooling/workspace-agent-operations`
+- `tooling/source-collaboration`
 
 ## Retrieval Cues
 

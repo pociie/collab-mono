@@ -68,15 +68,18 @@ The planner creates one candidate lane per component, then schedules bounded
 waves. Components are not merged merely to reduce visible worker count and
 roles are not invented merely to consume available terminals.
 
-Two writer components conflict when write paths overlap by ancestor, semantic
-domains overlap, or mutable resources overlap. Read-only lanes may inspect the
-stable task-root base while isolated writers work. When review must observe a
-writer's output, express that temporal order through `dependsOn`.
+Two writer components conflict when write paths overlap by ancestor, one
+writer invalidates another lane's read path, semantic domains overlap, mutable
+resources overlap, generated-output groups overlap, or either selects a
+serialized Tool effect. Read-only lanes may inspect a compatible frozen
+task-root base while writers work. When review must observe a writer's output,
+express that temporal order through `dependsOn`.
 
 - read-only lane: task root;
-- one serial writer: clean task root after exact ownership preflight, or one
-  isolated child when policy requires it;
-- concurrent writers: isolated child per writer;
+- one serial writer: task root after exact scoped ownership preflight;
+- concurrent conflict-free writers: task root when policy and runtime capacity
+  permit, otherwise one isolated child per closed isolation reason;
+- shared-resource or Git index/ref writers: one serialized effect owner;
 - validator: exact integrated candidate, read-only;
 - integration: one serialized owner after validator acceptance.
 
@@ -87,8 +90,9 @@ Orca worktrees.
 
 ## Capacity, Cost, And Completion
 
-The simultaneous writer count is never greater than the smallest available
-worker, writer, review, integration and isolated-child capacity. A per-wave
+The simultaneous writer count is never greater than the smallest applicable
+worker, writer, review, integration, worktree-placement, and context capacity.
+Child capacity constrains only lanes that actually require a child. A per-wave
 context limit may create more waves. A total context or lane-count breach
 routes to scope narrowing or HITL. Context estimates are planning bounds, not
 provider billing facts.
@@ -108,8 +112,9 @@ do not reopen the same wave.
 ## Example: Framework Adoption
 
 For a framework request spanning four runtime components, inventory the four
-components first. With two writer, two review, and two child slots, schedule
-two waves of two independent writers. Serialize any shared bootstrap, package
+components first. With two writer and two review slots, schedule two waves of
+two independent scoped writers in the Task Root when their conflict graph and
+effect classes permit. Serialize any shared bootstrap, package
 manifest, schema, public contract, or composition-root decision first. The
 validator depends on all four contributions; the single integration owner
 depends on the validator.

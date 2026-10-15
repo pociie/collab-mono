@@ -123,17 +123,21 @@ other disposition selects `recompose`, `ask_human` or `blocked`, never
 
 Keep safety ownership separate from physical topology:
 
-- `dedicated_task_root_required`: material mutation needs a settled Task Root
-  with one known writer; it does not by itself require a child worktree.
-- `task_root_single_writer`: the one serialized writer works in the verified
-  Task Root after shared-worktree preflight.
-- `delegated_child_required`: an isolated child is required for concurrent
-  writers, a different accepted base, broad/destructive tool isolation,
-  checkpoint recovery, availability isolation or serialized semantic conflict.
+- `dedicated_task_root_required`: material mutation needs a settled Task Root;
+  it does not by itself require a child worktree or a global writer lock.
+- `task_root_scoped_writers`: conflict-free writers work in the verified Task
+  Root after atomic path/domain/resource/output/effect claims.
+- `task_root_single_writer`: compatibility form for one serialized scoped
+  writer after shared-worktree preflight.
+- `delegated_child_required`: an isolated child is required for a collision
+  that physical isolation can remove, a different accepted base,
+  broad/destructive tool isolation, checkpoint recovery, or availability
+  isolation.
 
-The v2 placement mode records `dedicated_task_root`, `task_root_single_writer`
-or `delegated_child`. The runtime receipt must still prove the exact requested
-and observed worktree and HEAD for every mode.
+The placement mode records `dedicated_task_root`,
+`task_root_disjoint_writers`, `task_root_single_writer`, or `delegated_child`.
+The runtime receipt must still prove the exact requested and observed worktree,
+HEAD, and scoped claim for every writer mode.
 
 ## Admission Procedure
 

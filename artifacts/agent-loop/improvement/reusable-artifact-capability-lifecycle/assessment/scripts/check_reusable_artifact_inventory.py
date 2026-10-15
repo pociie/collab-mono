@@ -22,7 +22,8 @@ sys.modules[SPEC.name] = GENERATOR
 SPEC.loader.exec_module(GENERATOR)
 
 BASE_CLASSES = {
-    "workflow", "loop", "agent_profile", "agent_architecture", "agent_swarm", "skill", "plugin", "hook", "gate",
+    "workflow", "loop", "loop_architecture_component", "loop_architecture_composition",
+    "agent_profile", "agent_architecture", "agent_swarm", "skill", "plugin", "hook", "gate",
     "contract_checker", "knowledge_reference", "dynamic_blueprint",
 }
 EVIDENCE = {"exact", "derived", "inferred", "conflicting", "unavailable"}

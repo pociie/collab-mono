@@ -8,7 +8,7 @@
 - Scope: `Collab local Git/Orca worktrees and their GitHub delivery projections`
 - Owners: `worktree lifecycle, source-control, and integration owners`
 - Tags: `Git, GitHub, Orca, worktree, parallel-work, inventory, settlement, lifecycle`
-- Last reviewed: `2026-08-17`
+- Last reviewed: `2026-09-05`
 - Review cadence: `30 days or on Git, Orca, GitHub, branch-flow, or worktree-contract change`
 - Content revision: `Git 2.39.3 and Orca 1.4.183 observations composed with current repository contracts`
 - Projection profile ref: `projection:local-worktree-parallel-management/v1`
@@ -22,11 +22,13 @@ parallel work by joining those independent views through exact repository,
 worktree, branch, base, commit, and delivery identities. Never infer ownership
 or completion from one view alone.
 
-The project default is one physical writer in a Task Root Worktree, concurrent
-readers, read-only validation after the writer checkpoint, and integration
-after acceptance. Use a Delegated Child Worktree only for the closed isolation,
-recovery, base, tooling, availability, or serialized-conflict reasons defined
-by worktree lifecycle governance.
+The project default is one verified Task Root Worktree with concurrent readers
+and conflict-free scoped writers. Each writer owns exact read/write paths,
+semantic domains, mutable resources, generated-output groups, and a Tool effect
+class through an atomic claim. Git index/ref, integration, workspace-global,
+and other shared-resource effects remain serialized. Use a Delegated Child
+Worktree only for the closed collision, recovery, base, tooling, or availability
+reasons defined by worktree lifecycle governance.
 
 ## Scope And Applicability
 
@@ -56,8 +58,9 @@ provider decisions.
   and only the contract sections required by the current lifecycle boundary.
 - Work kind and phase: investigation and planning; execution requires a fresh
   operation-specific admission.
-- Required consumer capabilities: `knowledge:tool:git`,
-  `knowledge:tool:orca-cli`, and `knowledge:tool:github` when delivery state is
+- Required consumer capabilities: `tooling/source-collaboration`,
+  `tooling/workspace-agent-operations` when Orca state is involved, and the
+  source-collaboration hosted-operation capability when delivery state is
   involved.
 
 ## Projection Binding
@@ -84,7 +87,7 @@ provider decisions.
 | `claim:local-worktree:git-capability`    | Git              | fact               | operator                       | primary external                    | informative | observed 2026-08-17       | prohibited      | Git can add, list, lock, move, prune, remove, repair, and unlock linked worktrees; local option support depends on installed Git.                                 | high       | `source:git:worktree`                                                                     |
 | `claim:local-worktree:stable-inventory`  | Git              | fact               | operator, automation           | primary external                    | normative   | current                   | owner-only      | Automation should consume `git worktree list --porcelain -z`, not the human table or `.git/worktrees/**`.                                                         | high       | `source:git:worktree`, `source:local:git-profile`                                         |
 | `claim:local-worktree:lock-limit`        | composed         | inference          | operator                       | primary external plus project owner | normative   | current                   | owner-only      | Git worktree lock prevents pruning/move/removal; it is not a writer lease, task claim, or lifecycle settlement.                                                   | high       | `source:git:worktree`, `source:local:worktree-contract`                                   |
-| `claim:local-worktree:one-writer`        | project contract | procedure          | coordinator, writer            | owner document                      | normative   | current                   | prohibited      | The default Task Root has one physical writer; readers may be concurrent and children are exception-only.                                                         | high       | `source:local:worktree-contract`, `source:local:agent-workflow`                           |
+| `claim:local-worktree:scoped-writers`    | project contract | procedure          | coordinator, writer            | owner document                      | normative   | current                   | prohibited      | A verified Task Root may admit concurrent readers and writers with disjoint path, semantic-domain, mutable-resource, generated-output, and Tool-effect claims.    | high       | `source:local:worktree-contract`, `source:local:agent-workflow`                           |
 | `claim:local-worktree:semantic-conflict` | project contract | procedure          | coordinator, integration owner | owner document                      | normative   | current                   | prohibited      | Different paths and worktrees can still conflict through schemas, public contracts, manifests, generated resources, plans, or integration targets.                | high       | `source:local:worktree-contract`                                                          |
 | `claim:local-worktree:atomic-admission`  | Git and project  | fact and procedure | coordinator, writer            | primary external plus owner         | normative   | fresh claim required      | prohibited      | An allowed report-only preflight becomes write admission only after an expected-old Git ref update atomically acquires the repository-shared claim.               | high       | `source:git:update-ref`, `source:local:worktree-contract`                                 |
 | `claim:local-worktree:commit-handoff`    | Git and POSIX    | fact and inference | writer, integration owner      | primary external plus owner         | normative   | current                   | prohibited      | A bounded commit and three-way integration preserve parent/provenance/conflict evidence; `cp` or atomic rename is a filesystem update, not source integration.    | high       | `source:git:cherry-pick`, `source:git:merge`, `source:posix:rename`                       |
@@ -114,12 +117,11 @@ provider decisions.
 
 ## Reusable Knowledge Inputs
 
-- `knowledge:tool:git`, reviewed 2026-08-17: selected worktree, machine-state,
-  version-limit, integration, and non-authority claims.
-- `knowledge:tool:orca-cli`, reviewed 2026-08-17: selected worktree projection,
-  lineage, handle, and non-authority claims.
-- `knowledge:tool:github`, current repository revision: selected PR, check, and
-  provider-reread boundaries.
+- `tooling/source-collaboration`, current repository revision: Git/GitHub
+  discovery, effect classification, worktree, integration, and non-authority
+  boundaries.
+- `tooling/workspace-agent-operations`, current repository revision: Orca/Codex
+  workspace placement, lifecycle, and provider non-authority boundaries.
 - `knowledge:operation:git-branching-promotion-strategies`, current repository
   revision: selected integration/promotion separation.
 - Excluded: commercial agent-product comparisons and dynamic agent architecture;
@@ -170,13 +172,15 @@ not prove ownership release. The child commit was therefore preserved and
 fenced, the duplicate writer was stopped, and integration was rejected pending
 contract correction and independent re-review.
 
-The prevention rule is now explicit:
+The replacement rule is now explicit:
 
 ```text
-settlement -> immutable assignment/HEAD preflight -> isolated child
-           -> atomic common-directory claim -> bounded commit
-           -> independent review -> worker settlement/release
-           -> parent integration-owner claim -> three-way integration
+settlement -> immutable assignment/HEAD scoped preflight
+           -> atomic common-directory scope claim
+           -> direct disjoint write OR isolated child for a closed reason
+           -> serialized Git contribution -> independent review
+           -> scope settlement/release -> integration-owner claim
+           -> three-way integration when crossing worktrees
            -> widened validation -> integration settlement/release
 ```
 
@@ -211,18 +215,20 @@ mutable handles in tracked artifacts.
 
 ### 2. Classify The Requested Work
 
-| Condition                                                                                                                                      | Placement                                                                                        |
-| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| read-only investigation on a frozen baseline                                                                                                   | current Task Root, concurrent reader                                                             |
-| one small bounded writer with clean attributable state                                                                                         | current Task Root after settlement and preflight                                                 |
-| concurrent writer, different accepted base, broad/destructive tooling, checkpoint recovery, long availability, or serialized semantic conflict | Delegated Child Worktree with the exact closed reason                                            |
-| throwaway build/test at one commit and no source delivery                                                                                      | detached worktree only when installed Git supports the required flags and cleanup is predeclared |
-| new independent delivery                                                                                                                       | new top-level worktree from the accepted remote base                                             |
-| explicit stacked follow-up                                                                                                                     | child lineage plus separately recorded parent Git commit and delivery predecessor                |
+| Condition                                                                                                                                 | Placement                                                                                        |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| read-only investigation on a frozen baseline                                                                                              | current Task Root, concurrent reader                                                             |
+| one small bounded writer with attributable state                                                                                          | current Task Root after settlement and scoped preflight                                          |
+| concurrent conflict-free scoped writer                                                                                                    | current Task Root when claim and runtime capacity permit                                         |
+| path/domain/resource/output collision, different accepted base, broad/destructive tooling, checkpoint recovery, or availability isolation | Delegated Child Worktree with the exact closed reason, or serialize when isolation cannot help   |
+| throwaway build/test at one commit and no source delivery                                                                                 | detached worktree only when installed Git supports the required flags and cleanup is predeclared |
+| new independent delivery                                                                                                                  | new top-level worktree from the accepted remote base                                             |
+| explicit stacked follow-up                                                                                                                | child lineage plus separately recorded parent Git commit and delivery predecessor                |
 
-Different modules do not automatically justify different worktrees; overlapping
-plans, manifests, schemas, generated registries, or integration targets may
-still require serialization.
+Different modules do not automatically justify different worktrees, and
+different worktrees do not resolve overlapping plans, manifests, schemas,
+generated registries, or integration targets. Classify the conflict and
+serialize its shared resource when physical isolation cannot remove it.
 
 ### 3. Create Or Start Work
 

@@ -1,0 +1,144 @@
+{
+  "kind": "artifact-plugin-use-rubric/v1",
+  "pluginId": "architecture/loop-architecture-assurance",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "scoringPolicy": "non_compensatory_ordered",
+  "progressiveDisclosure": [
+    "plugin_frontmatter",
+    "plugin_descriptor",
+    "selected_capability",
+    "native_artifact",
+    "runtime_context"
+  ],
+  "discoveryCases": {
+    "direct": [
+      "Inspect this exact reusable Loop revision for conformance.",
+      "Build and validate the governance baseline for these Loops.",
+      "Validate a Loop Architecture Component, Composition, or algorithm."
+    ],
+    "indirect": [
+      "Diagnose why a declared Loop role or Gate reference fails its baseline.",
+      "Inspect an explicit .loopop document without advancing phase state.",
+      "Determine whether a validation finding belongs to a native owner or package drift."
+    ],
+    "negative": [
+      "Route an unclassified requirement to a semantic owner.",
+      "Repair every finding because the assurance package was selected.",
+      "Approve or promote a Loop from a clean Checker result."
+    ]
+  },
+  "mandatoryCriteria": [
+    {
+      "id": "assurance_need",
+      "question": "Does the request need cross-capability assurance discovery rather than one already selected native Checker?",
+      "failureDisposition": "not_applicable"
+    },
+    {
+      "id": "exact_subject_revision",
+      "question": "Is the exact Loop, Component, Composition, algorithm, or operation-document revision bound?",
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "required_membership_closure",
+      "question": "Are the conformance inspection and governance-baseline Skill and Tool members present and qualified?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "native_owner_closure",
+      "question": "Does every selected assurance capability retain one exact native semantic owner outside this Plugin?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "least_assurance_capability",
+      "question": "Is only the smallest matching Skill or Tool disclosed and selected?",
+      "failureDisposition": "require_context"
+    },
+    {
+      "id": "inspection_mutation_separation",
+      "question": "Are diagnosis and validation kept separate from repair, source mutation, and lifecycle transitions?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "authority_separation",
+      "question": "Are a passing report, approval, acceptance, promotion, integration, and settlement kept separate?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "codex_consumer_compatibility",
+      "question": "Does the package preserve exact Codex identity and version, repository-bound context, honest manifest exposure, consumer-owned configuration, and no dependency on experimental Plugin-management APIs?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "runtime_output_boundary",
+      "question": "Are mutable state, raw output, and generated evidence outside the Plugin package?",
+      "failureDisposition": "reject"
+    },
+    {
+      "id": "freshness_and_reproducibility",
+      "question": "Are target, baseline, native member, Checker, and package revisions current and reproducible?",
+      "failureDisposition": "require_context"
+    }
+  ],
+  "qualifyingCriteria": [
+    "direct_indirect_and_negative_discovery_cases",
+    "required_and_conditional_member_validation",
+    "native_owner_and_contract_validation",
+    "read_only_effect_validation",
+    "host_manifest_and_descriptor_version_alignment",
+    "codex_consumer_compatibility_validation",
+    "runtime_output_boundary_validation"
+  ],
+  "comparativeCriteria": [
+    "diagnostic_directness",
+    "selection_precision",
+    "context_load_cost",
+    "native_checker_coverage",
+    "cross_plugin_overlap",
+    "reproducibility",
+    "maintenance_cost"
+  ],
+  "observationalSignals": [
+    "selection_outcome",
+    "finding_class",
+    "native_validation_outcome",
+    "false_allow_or_block",
+    "fallback_outcome",
+    "descriptor_or_member_drift"
+  ],
+  "outcomes": [
+    "use_skill",
+    "use_tool",
+    "combine_skill_and_tool",
+    "use_native_capability_directly",
+    "discover_another_plugin",
+    "improve_plugin",
+    "require_context",
+    "not_applicable",
+    "reject"
+  ],
+  "improvementTriggers": [
+    "repeated_assurance_false_positive_or_false_negative",
+    "required_member_no_longer_indispensable",
+    "repeated_missing_assurance_capability",
+    "native_member_or_contract_drift",
+    "codex_consumer_surface_drift",
+    "cross_plugin_scope_overlap"
+  ],
+  "improvementPolicy": [
+    "Route semantic defects to the native owner and packaging defects to this Plugin owner.",
+    "Change one discovery or membership field at a time when evaluating selection behavior.",
+    "A validation result or scalar score cannot update, accept, or promote the Plugin.",
+    "Every accepted package change produces a new aligned version and complete requalification."
+  ],
+  "prohibitedInferences": [
+    "plugin_selected_means_all_checkers_loaded",
+    "checker_available_means_invocation_admitted",
+    "codex_sdk_or_app_server_means_plugin_management_api_is_stable",
+    "clean_report_means_target_accepted",
+    "finding_means_repair_authorized",
+    "required_member_means_native_dependency",
+    "runtime_observation_mutates_plugin_source",
+    "weighted_total_compensates_mandatory_failure"
+  ]
+}

@@ -31,7 +31,7 @@ CONTRACT_DIGEST = "a" * 64
 
 def input_for(head: str, **overrides: object) -> dict[str, object]:
     value: dict[str, object] = {
-        "schemaVersion": 4,
+        "schemaVersion": 5,
         "operation": "dispatch",
         "expectedHead": head,
         "repository": {
@@ -48,8 +48,12 @@ def input_for(head: str, **overrides: object) -> dict[str, object]:
             "collaborationMode": "shared_single_writer",
             "executionSurface": "current_worktree",
             "worktreeId": "worktree-main",
+            "readPaths": [],
             "writePaths": ["src/owned.ts"],
             "conflictDomains": ["source:owned"],
+            "mutableResources": [],
+            "generatedOutputGroups": [],
+            "toolEffectClass": "path_scoped_write",
             "expectedIntegrationTargetHead": head,
             "governingContracts": [
                 {"id": "worktree-coordination", "digest": CONTRACT_DIGEST},
@@ -262,7 +266,7 @@ class PreflightTests(unittest.TestCase):
                     "id": "writer-2",
                     "access": "writer",
                     "repositoryId": "repo-1",
-                    "integrationTargetRef": "refs/heads/integration",
+                    "integrationTargetRef": "refs/heads/other-target",
                     "worktreeId": "worktree-main",
                     "writePaths": ["src"],
                     "conflictDomains": ["source:owned"],
@@ -271,6 +275,83 @@ class PreflightTests(unittest.TestCase):
         )
         report = MODULE.evaluate(data, self.baseline)
         self.assertEqual("deny_overlap", report.decision)
+
+    def test_allows_disjoint_writers_in_same_worktree(self) -> None:
+        data = input_for(
+            self.baseline.head,
+            activeAssignments=[
+                {
+                    "id": "writer-2",
+                    "access": "writer",
+                    "repositoryId": "repo-1",
+                    "integrationTargetRef": "refs/heads/integration",
+                    "worktreeId": "worktree-main",
+                    "readPaths": [],
+                    "writePaths": ["docs/other.md"],
+                    "conflictDomains": ["docs:other"],
+                    "mutableResources": [],
+                    "generatedOutputGroups": [],
+                    "toolEffectClass": "path_scoped_write",
+                }
+            ],
+        )
+        data["proposedAssignment"]["collaborationMode"] = "shared_disjoint_writers"  # type: ignore[index]
+        report = MODULE.evaluate(data, self.baseline)
+        self.assertEqual("allow_disjoint_writer", report.decision)
+
+    def test_denies_disjoint_writer_with_read_write_overlap(self) -> None:
+        data = input_for(
+            self.baseline.head,
+            activeAssignments=[
+                {
+                    "id": "writer-2",
+                    "access": "writer",
+                    "repositoryId": "repo-1",
+                    "integrationTargetRef": "refs/heads/integration",
+                    "worktreeId": "worktree-main",
+                    "readPaths": ["src/owned.ts"],
+                    "writePaths": ["docs/other.md"],
+                    "conflictDomains": ["docs:other"],
+                    "mutableResources": [],
+                    "generatedOutputGroups": [],
+                    "toolEffectClass": "path_scoped_write",
+                }
+            ],
+        )
+        data["proposedAssignment"]["collaborationMode"] = "shared_disjoint_writers"  # type: ignore[index]
+        report = MODULE.evaluate(data, self.baseline)
+        self.assertEqual("deny_read_write_overlap", report.decision)
+
+    def test_serializes_git_ref_effect_in_shared_worktree(self) -> None:
+        data = input_for(self.baseline.head)
+        proposed = data["proposedAssignment"]  # type: ignore[assignment]
+        proposed["collaborationMode"] = "shared_disjoint_writers"  # type: ignore[index]
+        proposed["toolEffectClass"] = "git_ref_write"  # type: ignore[index]
+        report = MODULE.evaluate(data, self.baseline)
+        self.assertEqual("require_shared_resource_serialization", report.decision)
+
+    def test_serializes_new_writer_while_active_peer_holds_git_ref_effect(self) -> None:
+        data = input_for(
+            self.baseline.head,
+            activeAssignments=[
+                {
+                    "id": "writer-2",
+                    "access": "writer",
+                    "repositoryId": "repo-1",
+                    "integrationTargetRef": "refs/heads/other-target",
+                    "worktreeId": "worktree-main",
+                    "readPaths": [],
+                    "writePaths": ["docs/other.md"],
+                    "conflictDomains": ["docs:other"],
+                    "mutableResources": [],
+                    "generatedOutputGroups": [],
+                    "toolEffectClass": "git_ref_write",
+                }
+            ],
+        )
+        data["proposedAssignment"]["collaborationMode"] = "shared_disjoint_writers"  # type: ignore[index]
+        report = MODULE.evaluate(data, self.baseline)
+        self.assertEqual("require_shared_resource_serialization", report.decision)
 
     def test_denies_lifecycle_divergence(self) -> None:
         data = input_for(self.baseline.head)
@@ -322,6 +403,7 @@ class PreflightTests(unittest.TestCase):
         proposed["collaborationMode"] = "shared_read_only"  # type: ignore[index]
         proposed["writePaths"] = []  # type: ignore[index]
         proposed["conflictDomains"] = []  # type: ignore[index]
+        proposed["toolEffectClass"] = "read_only"  # type: ignore[index]
         report = MODULE.evaluate(data, MODULE.collect_baseline(self.repo))
         self.assertEqual("allow_read_only", report.decision)
 
@@ -361,7 +443,7 @@ class PreflightTests(unittest.TestCase):
         report = MODULE.evaluate(data, self.baseline)
         self.assertEqual("deny_semantic_overlap", report.decision)
 
-    def test_ignores_assignment_for_another_integration_target(self) -> None:
+    def test_denies_scope_overlap_across_integration_targets(self) -> None:
         data = input_for(
             self.baseline.head,
             activeAssignments=[
@@ -377,7 +459,7 @@ class PreflightTests(unittest.TestCase):
             ],
         )
         report = MODULE.evaluate(data, self.baseline)
-        self.assertEqual("allow_single_writer", report.decision)
+        self.assertEqual("deny_cross_worktree_overlap", report.decision)
 
     def test_requires_active_predecessor_to_settle(self) -> None:
         data = input_for(
@@ -504,6 +586,7 @@ class PreflightTests(unittest.TestCase):
         proposed["collaborationMode"] = "shared_read_only"  # type: ignore[index]
         proposed["writePaths"] = []  # type: ignore[index]
         proposed["conflictDomains"] = []  # type: ignore[index]
+        proposed["toolEffectClass"] = "read_only"  # type: ignore[index]
         proposed["contributionState"] = "integrated"  # type: ignore[index]
         proposed["contributionCommit"] = self.baseline.head  # type: ignore[index]
         proposed["retirement"] = {  # type: ignore[index]
@@ -522,6 +605,7 @@ class PreflightTests(unittest.TestCase):
         proposed["collaborationMode"] = "shared_read_only"  # type: ignore[index]
         proposed["writePaths"] = []  # type: ignore[index]
         proposed["conflictDomains"] = []  # type: ignore[index]
+        proposed["toolEffectClass"] = "read_only"  # type: ignore[index]
         proposed["contributionState"] = "superseded"  # type: ignore[index]
         proposed["contributionCommit"] = self.baseline.head  # type: ignore[index]
         proposed["retirement"] = {  # type: ignore[index]
@@ -575,6 +659,7 @@ class PreflightTests(unittest.TestCase):
         proposed["collaborationMode"] = "shared_read_only"  # type: ignore[index]
         proposed["writePaths"] = []  # type: ignore[index]
         proposed["conflictDomains"] = []  # type: ignore[index]
+        proposed["toolEffectClass"] = "read_only"  # type: ignore[index]
         proposed["contributionState"] = "superseded"  # type: ignore[index]
         proposed["contributionCommit"] = "f" * 40  # type: ignore[index]
         proposed["retirement"] = {  # type: ignore[index]

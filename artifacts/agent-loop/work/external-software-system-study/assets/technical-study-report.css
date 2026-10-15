@@ -1,0 +1,259 @@
+@page {
+  size: A4;
+  margin: 18mm 17mm 19mm;
+}
+
+:root {
+  color-scheme: light;
+  --ink: #17212b;
+  --muted: #4f5d6b;
+  --heading: #102d52;
+  --accent: #185fa7;
+  --line: #c9d4df;
+  --panel: #f4f7fa;
+  --warning: #7a3e00;
+  --body-font: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+  --mono-font: 'Noto Sans Mono CJK KR', 'SFMono-Regular', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--body-font);
+  font-size: 10.5pt;
+  line-height: 1.62;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+}
+
+main {
+  max-width: 176mm;
+  margin: 0 auto;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--heading);
+  font-weight: 760;
+  line-height: 1.28;
+  break-after: avoid-page;
+  page-break-after: avoid;
+}
+
+h1 {
+  margin: 0 0 8mm;
+  font-size: 26pt;
+  letter-spacing: -0.045em;
+}
+
+h2 {
+  margin: 12mm 0 4mm;
+  padding-bottom: 2mm;
+  border-bottom: 1.5px solid var(--heading);
+  font-size: 17pt;
+}
+
+h3 {
+  margin: 8mm 0 2.5mm;
+  font-size: 13pt;
+}
+
+h4 {
+  margin: 6mm 0 2mm;
+  font-size: 11pt;
+}
+
+p,
+li,
+dd,
+dt {
+  orphans: 3;
+  widows: 3;
+}
+
+p {
+  margin: 0 0 3.2mm;
+}
+
+a {
+  color: #0757a0;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.16em;
+  overflow-wrap: anywhere;
+}
+
+.report-cover {
+  min-height: 245mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  break-after: page;
+  page-break-after: always;
+}
+
+.report-purpose,
+.executive-summary {
+  max-width: 155mm;
+}
+
+.eyebrow,
+.claim-label,
+.source-status {
+  color: var(--accent);
+  font-size: 8.2pt;
+  font-weight: 720;
+  letter-spacing: 0.04em;
+}
+
+.evidence-note,
+.limitation,
+.unknown,
+.reader-contract {
+  margin: 4mm 0;
+  padding: 3.5mm 4mm;
+  border-left: 3px solid var(--accent);
+  background: var(--panel);
+  break-inside: avoid-page;
+}
+
+.limitation,
+.unknown {
+  border-left-color: var(--warning);
+}
+
+section {
+  scroll-margin-top: 10mm;
+}
+
+figure,
+table,
+pre,
+blockquote,
+.keep-together {
+  break-inside: avoid-page;
+  page-break-inside: avoid;
+}
+
+figure {
+  margin: 6mm 0;
+}
+
+figure img,
+figure svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+figcaption,
+caption {
+  color: var(--muted);
+  font-size: 8.8pt;
+  line-height: 1.45;
+}
+
+figcaption {
+  margin-top: 2mm;
+}
+
+table {
+  width: 100%;
+  margin: 5mm 0 7mm;
+  border-collapse: collapse;
+  font-size: 8.8pt;
+  line-height: 1.45;
+}
+
+caption {
+  margin-bottom: 2mm;
+  text-align: left;
+  font-weight: 650;
+}
+
+thead {
+  display: table-header-group;
+}
+
+tr {
+  break-inside: avoid-page;
+  page-break-inside: avoid;
+}
+
+th,
+td {
+  padding: 2.2mm 2.5mm;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+th {
+  color: var(--heading);
+  background: var(--panel);
+  font-weight: 700;
+}
+
+pre,
+code {
+  font-family: var(--mono-font);
+}
+
+pre {
+  max-width: 100%;
+  margin: 4mm 0 6mm;
+  padding: 3.5mm 4mm;
+  border: 1px solid var(--line);
+  background: #f8fafc;
+  font-size: 8.2pt;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+
+code {
+  overflow-wrap: anywhere;
+}
+
+nav[aria-label='목차'],
+nav[aria-label='Table of contents'] {
+  break-after: page;
+  page-break-after: always;
+}
+
+.long-description {
+  margin-top: 2.5mm;
+  color: var(--muted);
+  font-size: 9pt;
+}
+
+.page-break-before {
+  break-before: page;
+  page-break-before: always;
+}
+
+.source-list li {
+  margin-bottom: 2mm;
+}
+
+@media print {
+  .screen-only {
+    display: none !important;
+  }
+
+  a[href]::after {
+    content: none;
+  }
+}

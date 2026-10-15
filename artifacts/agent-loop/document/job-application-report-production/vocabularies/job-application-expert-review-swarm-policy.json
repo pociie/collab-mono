@@ -1,0 +1,98 @@
+{
+  "kind": "job-application-expert-review-swarm-policy/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "topology": "bounded_hub_and_spoke_with_cross_challenge",
+  "logicalReviewers": [
+    {
+      "id": "company-context-reviewer",
+      "owns": "company identity and the writing effect of organization-specific evidence",
+      "challenges": "generic company praise and company claims without current official support"
+    },
+    {
+      "id": "domain-responsibility-reviewer",
+      "owns": "the current domain's real-world result, affected parties, failure consequences, and supported quality properties",
+      "challenges": "industry assumptions carried across runs or domain principles presented as company policy"
+    },
+    {
+      "id": "applicant-evidence-reviewer",
+      "owns": "confirmed applicant choices, values, contribution, evidence limits, and authorship",
+      "challenges": "invented motivation, enlarged ownership, unsupported outcome, and resume inventory"
+    },
+    {
+      "id": "question-expression-reviewer",
+      "owns": "question intent, selective evidence, causal development, semantic clarity, and candidate differentiation",
+      "challenges": "one prose template, list-like coverage, removable context, and generic closings"
+    },
+    {
+      "id": "interview-defensibility-reviewer",
+      "owns": "claim defense, follow-up questions, and the smallest material confirmation request",
+      "challenges": "claims the applicant cannot explain without adding unrecorded facts"
+    }
+  ],
+  "rounds": [
+    {
+      "id": "independent-proposal",
+      "parallel": true,
+      "maximum": 1,
+      "output": "one evidence-bound finding set per logical reviewer"
+    },
+    {
+      "id": "cross-challenge",
+      "parallel": true,
+      "maximum": 1,
+      "output": "targeted challenges to applicability, attribution, relevance, or defensibility"
+    },
+    {
+      "id": "evidence-reconciliation",
+      "parallel": false,
+      "maximum": 1,
+      "output": "resolved findings plus preserved material dissent"
+    },
+    {
+      "id": "bounded-revision",
+      "parallel": false,
+      "maximum": 1,
+      "output": "builder revision against frozen accepted findings"
+    },
+    {
+      "id": "independent-verdict",
+      "parallel": false,
+      "maximum": 1,
+      "output": "pass, hold, or fail without builder self-acceptance"
+    }
+  ],
+  "consensus": {
+    "rule": "evidence_precedence_not_vote_or_score_average",
+    "precedence": [
+      "applicant-owned sources decide personal values, choices, contribution, and motivation",
+      "current official company and posting sources decide stated company and role facts",
+      "authoritative domain sources may establish applicable consequences or quality properties but not company policy",
+      "project observations decide visible project state while applicant confirmation decides personal ownership and meaning",
+      "question text and conditions decide answer scope and character boundaries"
+    ],
+    "materialDissent": "hold the affected answer or publication candidate until reconciled or narrowed",
+    "prohibited": [
+      "majority vote as factual authority",
+      "averaging a mandatory disagreement into a passing score",
+      "builder self-acceptance",
+      "silent removal of dissent",
+      "unbounded debate or repeated unchanged rounds"
+    ]
+  },
+  "runtime": {
+    "preferredCoordinator": "Orca supervised orchestration when available",
+    "workerMode": "independent read-only review unless a later bounded fix is explicitly dispatched",
+    "requiredLifecycle": [
+      "create one supervised run",
+      "start the full independent proposal wave before waiting",
+      "process and acknowledge every delivered message",
+      "run one cross-challenge wave or equivalent addressed challenge exchange",
+      "reconcile by evidence precedence and preserve unresolved material dissent",
+      "obtain an independent final verdict",
+      "settle and release or explicitly retain every worker"
+    ],
+    "publicProjection": "The PDF shows reader-facing perspectives, observations, actions, and interview probes only. Run IDs, dispatch IDs, terminal handles, messages, and lifecycle receipts remain runtime-private."
+  }
+}

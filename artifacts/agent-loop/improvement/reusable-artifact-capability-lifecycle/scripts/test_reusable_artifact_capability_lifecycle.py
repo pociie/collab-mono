@@ -66,6 +66,62 @@ def request(**changes) -> dict:
     return value
 
 
+def request_v2(**changes) -> dict:
+    value = request()
+    value.update({
+        "kind": "reusable-artifact-operation-request/v2",
+        "schemaVersion": 2,
+        "requestRevision": "revision:v1",
+        "requestRelation": "new_objective",
+        "routeBinding": {
+            "decisionRef": "route:test:v1",
+            "decisionDigest": "sha256:" + "1" * 64,
+            "effectiveMode": "loop",
+        },
+        "subject": {
+            "subjectRef": "agent-subject:test-builder",
+            "agencyRef": "agent-agency:test-builder",
+            "agencyDigest": "sha256:" + "2" * 64,
+            "responsibilityClass": "builder",
+            "outcomeContract": "outcome:bounded-component-change",
+            "outputContract": "output:component-change-evidence",
+            "decisionScopes": ["focused-source-change", "focused-validation"],
+            "nonAuthority": ["adjacent-change", "self-acceptance", "integration"],
+        },
+        "successEvidenceRefs": ["evidence:bounded-change"],
+        "protectedConstraintRefs": ["constraint:agency-preserved", "constraint:no-authority"],
+        "nonGoalRefs": ["non-goal:adjacent-cleanup"],
+        "lifecycleIntent": "improve_existing",
+        "scopeControl": {
+            "namedUnresolvedFacts": ["Whether the exact component has the requested boundary."],
+            "allowedRelationshipTypes": ["depends_on", "consumes", "validates"],
+            "expansionRule": "named_unresolved_fact_must_materially_change_routing_delivery_or_acceptance",
+            "adjacentFindingDisposition": "report_only_follow_up",
+            "onBudgetExhaustion": "narrow_and_continue",
+        },
+        "changeControl": {
+            "materialChangeTriggers": [
+                "objective", "native_owner", "artifact_revision", "public_contract",
+                "consumer", "effect", "route_or_topology", "lifecycle", "protected_constraint",
+            ],
+            "onMaterialChange": "signal_and_return_to_structural_owner",
+            "silentWideningAllowed": False,
+        },
+        "completion": {
+            "terminalEvidenceRefs": ["evidence:requested-output"],
+            "validationRefs": ["validation:focused-check"],
+            "stopWhenSatisfied": True,
+            "optionalImprovementDisposition": "report_only_follow_up",
+            "decisionBasisRequired": True,
+            "evidenceAndLimitationsRequired": True,
+        },
+        "lifecycleBudgetRef": "loop-budget:test:v1",
+    })
+    value.update(changes)
+    value["requestDigest"] = SELECTOR.canonical_digest(value, "requestDigest")
+    return value
+
+
 class ReusableArtifactCapabilityLifecycleTests(unittest.TestCase):
     def setUp(self) -> None:
         self.units = [
@@ -124,6 +180,40 @@ class ReusableArtifactCapabilityLifecycleTests(unittest.TestCase):
         report["score"] = 99
         findings = CHECKER.check_report(report)
         self.assertTrue(any(item.startswith("prohibited_scalar_ranking") for item in findings))
+
+    def test_v2_binds_agent_agency_scope_change_and_completion(self) -> None:
+        value = request_v2(
+            allowedBaseClasses=["loop_architecture_component"],
+            exactArtifactIds=["loop-architecture-component:execution-routing"],
+        )
+        self.assertEqual([], CHECKER.check_request(value))
+        units = [
+            unit(
+                "loop-architecture-component:execution-routing",
+                "loop_architecture_component",
+                "artifacts/loop-architecture/components/execution-routing/component.json",
+            )
+        ]
+        report = SELECTOR.select(value, inventory(units))
+        self.assertEqual(
+            ["loop-architecture-component:execution-routing"],
+            [candidate["artifactId"] for candidate in report["candidates"]],
+        )
+
+    def test_v2_rejects_silent_scope_widening_and_missing_stop(self) -> None:
+        value = request_v2()
+        value["changeControl"]["silentWideningAllowed"] = True
+        value["completion"]["stopWhenSatisfied"] = False
+        value["requestDigest"] = SELECTOR.canonical_digest(value, "requestDigest")
+        findings = CHECKER.check_request(value)
+        self.assertIn("silent_widening", findings)
+        self.assertIn("completion_stop", findings)
+
+    def test_v2_requires_core_material_change_signals(self) -> None:
+        value = request_v2()
+        value["changeControl"]["materialChangeTriggers"] = ["objective"]
+        value["requestDigest"] = SELECTOR.canonical_digest(value, "requestDigest")
+        self.assertIn("material_change_triggers", CHECKER.check_request(value))
 
 
 if __name__ == "__main__":

@@ -163,8 +163,9 @@ After approval, and only within the approved delta:
 1. request safe checkpoints from affected writers;
 2. fence dependent successor dispatches;
 3. preserve commits and dirty-resource digests;
-4. apply Worktree Settlement to choose current checkout, isolated child,
-   recovery, or preserved abandonment for each affected lane;
+4. apply Worktree Settlement to choose scoped current-checkout writing,
+   shared-effect serialization, an isolated child, recovery, or preserved
+   abandonment for each affected lane;
 5. release or transfer claims through the existing handoff protocol;
 6. increment plan generation and retain the previous plan digest;
 7. record invalidated validation and readiness refs;

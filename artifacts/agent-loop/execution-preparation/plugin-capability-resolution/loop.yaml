@@ -1,0 +1,138 @@
+schema: agent-loop/v2
+id: execution-preparation-plugin-capability-resolution
+revision: v1-report-only
+status: report_only
+authorityEffect: none
+domain: execution-preparation
+purposeClass: preparation
+purpose: Resolve whether one work requirement needs an exact Artifact Plugin, bounded Plugin discovery, or direct native capability use while preserving package-local rubrics and separate Tool and effect admission.
+governanceRef: artifacts/agent-loop/execution-preparation/plugin-capability-resolution/governance.md
+
+requirementRefs:
+  - artifacts/agent-loop/execution-preparation/plugin-capability-resolution/requirements/resolve-plugin-capability.requirement.json
+policyRefs:
+  - artifacts/agent-loop/execution-preparation/plugin-capability-resolution/policy/plugin-capability-resolution.policy.json
+skillRefs:
+  - artifacts/agent-loop/execution-preparation/plugin-capability-resolution/skill/resolve-artifact-plugin/SKILL.md
+
+agentArchitectureRef: artifacts/agents/execution-preparation/architectures/focused-preparation-generator-validator.json
+agentBindings:
+  - roleId: preparation-curator
+    profileRef: artifacts/agents/execution-preparation/agents/execution-preparation-curator.yaml
+    responsibility: Classify Plugin need, inspect front matter before descriptors, apply package-local rubrics, verify required members, and select the smallest conditional capability set.
+    nonAuthority:
+      [package_lifecycle, native_semantics, tool_invocation, effect, acceptance, settlement]
+    outputPortRefs:
+      - artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml#port:plugin-capability-resolution
+  - roleId: preparation-validator
+    profileRef: artifacts/agents/execution-preparation/agents/execution-preparation-validator.yaml
+    responsibility: Independently validate exact-package evidence, discovery budget, negative cues, membership closure, native-artifact or external-surface owners, and non-authority boundaries.
+    nonAuthority: [candidate_repair, package_update, tool_invocation, effect, acceptance]
+    outputPortRefs:
+      - artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml#port:plugin-capability-resolution
+
+ports:
+  inputs:
+    - id: plugin-resolution-request
+      payloadKind: plugin-capability-resolution-request/v1
+      requiredFields:
+        [
+          requestId,
+          objectiveRevision,
+          selectionIntent,
+          workRequirement,
+          pluginsRootRef,
+          constraints,
+          requestDigest,
+        ]
+      privacy: metadata_only
+    - id: working-memory-binding
+      payloadKind: working-memory-binding/v1
+      requiredFields:
+        [objective_revision, namespace_ref, session_cursor, retention, invalidation, digest]
+      privacy: metadata_only
+  outputs:
+    - id: plugin-capability-resolution
+      payloadKind: plugin-capability-resolution/v1
+      requiredFields:
+        [
+          requestId,
+          dependencyDisposition,
+          discovery,
+          selection,
+          assessment,
+          toolBoundary,
+          runtimeBoundary,
+          unresolved,
+          status,
+          authorityEffect,
+          digest,
+        ]
+      privacy: metadata_only
+
+localWorkflow:
+  entryStageId: classify-plugin-need
+  terminalStageIds: [settle-plugin-resolution]
+  stages:
+    - id: classify-plugin-need
+      responsibility: Freeze the work requirement, packaging need, exact package if any, host, native-capability evidence, discovery budget, and unresolved facts.
+      outputPortRefs: []
+      failurePolicy: hold
+    - id: discover-plugin-frontmatter
+      responsibility: Skip discovery for direct-native use; otherwise inspect bounded plugin.md front matter and disclose descriptors only for plausible candidates.
+      outputPortRefs: []
+      failurePolicy: typed_fallback
+    - id: apply-package-rubric
+      responsibility: Require passing package-local Checker evidence, apply each plausible package's local rubric non-compensatorily, verify required membership, and select only matching conditional members.
+      outputPortRefs:
+        - artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml#port:plugin-capability-resolution
+      failurePolicy: hold
+    - id: validate-plugin-resolution
+      responsibility: Independently validate exact identity, version, discovery budget, negative cues, ownership-class closure, Tool boundary, and runtime-output boundary.
+      outputPortRefs:
+        - artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml#port:plugin-capability-resolution
+      failurePolicy: hold
+    - id: settle-plugin-resolution
+      responsibility: Emit required-plugin, discoverable-plugin, native-capability-direct, not-required, require-context, or rejected evidence without binding or invoking a capability.
+      outputPortRefs:
+        - artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml#port:plugin-capability-resolution
+      failurePolicy: hold
+  edges:
+    - { from: classify-plugin-need, to: discover-plugin-frontmatter }
+    - { from: discover-plugin-frontmatter, to: apply-package-rubric }
+    - { from: apply-package-rubric, to: validate-plugin-resolution }
+    - { from: validate-plugin-resolution, to: settle-plugin-resolution }
+  checkpointStageIds: [discover-plugin-frontmatter, apply-package-rubric]
+  maxIterations: 2
+  recoveryPolicy: re_resolve_only_after_requirement_package_inventory_rubric_or_failure_fingerprint_change
+
+gateBindings:
+  - id: plugin-resolution-after-independent-review
+    gateRef: artifacts/gates/requirement-realization/independent-review/gate.json
+    stageId: validate-plugin-resolution
+    timing: after
+    subjectRef: artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml#port:plugin-capability-resolution
+
+checkerBindings:
+  - id: plugin-capability-resolution
+    checkerRef: artifacts/agent-loop/execution-preparation/plugin-capability-resolution/scripts/check_plugin_capability_resolution.py
+    stageId: validate-plugin-resolution
+    timing: after
+    subjectRef: artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml#port:plugin-capability-resolution
+    evidenceKind: plugin-capability-resolution-validation/v1
+    failurePolicy: hold
+
+completion:
+  requiredOutputPortRefs:
+    - artifacts/agent-loop/execution-preparation/plugin-capability-resolution/loop.yaml#port:plugin-capability-resolution
+  settlementPolicy: preserve_requirement_discovery_rejections_package_rubric_membership_native_owner_tool_boundary_runtime_boundary_and_unresolved_evidence
+  unresolvedPolicy: emit_report_only_gap
+
+guardrails:
+  - no_plugin_to_loop_binding_contract
+  - no_native_artifact_back_reference_to_plugin
+  - no_central_plugin_catalog_or_rubric
+  - no_plugin_selection_as_capability_or_effect_admission
+  - no_package_lifecycle_or_source_mutation
+  - no_plugin_local_generated_or_runtime_state
+  - no_weighted_compensation_for_mandatory_failure

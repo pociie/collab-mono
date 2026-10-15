@@ -239,8 +239,8 @@ def validate_structure(data: Any) -> dict[str, Any]:
     for field in ("activeWriterState", "dirtyOwnershipState"):
         if checkout[field] not in {"known", "unknown"}:
             raise InputError(f"physicalCheckout.{field} is invalid")
-    if not isinstance(checkout["activeWriters"], list) or len(checkout["activeWriters"]) > 2:
-        raise InputError("physicalCheckout.activeWriters must contain at most two writers")
+    if not isinstance(checkout["activeWriters"], list):
+        raise InputError("physicalCheckout.activeWriters must be an array")
     for index, writer_value in enumerate(checkout["activeWriters"]):
         writer = require_object(
             writer_value,
@@ -942,15 +942,6 @@ def evaluate(value: Any) -> Report:
             "active writer or dirty-path ownership is unknown",
             "resolve physical checkout ownership before mutation",
         )
-    if len(checkout["activeWriters"]) > 1:
-        return denied(
-            data,
-            "require_owner_resolution",
-            "multiple_physical_writers",
-            "more than one current physical writer is recorded",
-            "contain mutation and reconcile the current generation owner",
-        )
-
     proposed = data["proposed"]
     scope = proposed["scope"]
     baton = data["baton"]
@@ -962,6 +953,20 @@ def evaluate(value: Any) -> Report:
             "scope_digest_mismatch",
             "scope digest does not bind exact paths, domains, baseline, and preflight",
             "regenerate the assignment scope from current evidence",
+        )
+    conflicting_scope_writers = [
+        writer
+        for writer in checkout["activeWriters"]
+        if writer["assignmentRevision"] != proposed["assignmentRevision"]
+        and writer["scopeDigest"] == scope["digest"]
+    ]
+    if conflicting_scope_writers:
+        return denied(
+            data,
+            "require_owner_resolution",
+            "duplicate_scope_writer",
+            "another active writer presents the same scope digest",
+            "reconcile the overlapping claim; distinct writers require distinct preflight-bound scopes",
         )
     expected_predecessor_digest = digest_json(predecessor_material(data["semanticPredecessors"]))
     binding_pairs = (
@@ -1051,12 +1056,14 @@ def evaluate(value: Any) -> Report:
     if operation == "acquire":
         candidate = data["candidate"]
         review = data["review"]
-        frozen_review_backlog = bool(capacity["frozenCandidateDigestsAwaitingReview"]) or (
-            candidate is not None and (review is None or review["decision"] == "pending")
+        frozen_review_backlog = candidate is not None and (
+            review is None or review["decision"] == "pending"
         )
-        accepted_integration_backlog = bool(
-            capacity["acceptedCandidateDigestsAwaitingIntegration"]
-        ) or (candidate is not None and review is not None and review["decision"] == "accepted")
+        accepted_integration_backlog = (
+            candidate is not None
+            and review is not None
+            and review["decision"] == "accepted"
+        )
         if frozen_review_backlog:
             return denied(
                 data,
@@ -1073,6 +1080,25 @@ def evaluate(value: Any) -> Report:
                 "a same-checkout accepted candidate is awaiting integration",
                 "do not open another writer until the accepted candidate settles",
             )
+        if (
+            capacity["pendingReviews"] >= capacity["reviewCapacity"]
+            or capacity["pendingIntegrations"] >= capacity["integrationCapacity"]
+        ):
+            return denied(
+                data,
+                "deny_backpressure",
+                "review_or_integration_capacity_exhausted",
+                "review or integration capacity is exhausted",
+                "wait for capacity; unrelated backlog below capacity does not consume this scope baton",
+            )
+        if (
+            capacity["frozenCandidateDigestsAwaitingReview"]
+            or capacity["acceptedCandidateDigestsAwaitingIntegration"]
+        ):
+            informational.append(Finding(
+                "unrelated_candidate_backlog_observed",
+                "other immutable candidates are queued below declared review and integration capacity",
+            ))
     if operation == "acquire" and (
         capacity["pendingReviews"] >= capacity["reviewCapacity"]
         or capacity["pendingIntegrations"] >= capacity["integrationCapacity"]
@@ -1183,12 +1209,14 @@ def evaluate(value: Any) -> Report:
                 "use the current generation without transfer or supersession",
             )
         writers = checkout["activeWriters"]
-        exact_writer = (
-            len(writers) == 1
-            and writers[0]["assignmentRevision"] == proposed["assignmentRevision"]
-            and writers[0]["generation"] == current_generation
-            and writers[0]["scopeDigest"] == scope["digest"]
-        )
+        exact_writers = [
+            writer
+            for writer in writers
+            if writer["assignmentRevision"] == proposed["assignmentRevision"]
+            and writer["generation"] == current_generation
+            and writer["scopeDigest"] == scope["digest"]
+        ]
+        exact_writer = len(exact_writers) == 1
         if (
             baton["state"] != "held"
             or baton["holderAssignmentRevision"] != proposed["assignmentRevision"]
@@ -1224,13 +1252,19 @@ def evaluate(value: Any) -> Report:
         )
 
     if operation in {"review", "integrate"}:
-        if checkout["activeWriters"]:
+        subject_writers = [
+            writer
+            for writer in checkout["activeWriters"]
+            if writer["assignmentRevision"] == proposed["assignmentRevision"]
+            or writer["scopeDigest"] == scope["digest"]
+        ]
+        if subject_writers:
             return denied(
                 data,
                 "deny_review",
                 "physical_writer_still_active",
-                "exact review requires the physical writer to be fully released",
-                "settle the writer and freeze the immutable subject before review",
+                "exact review requires the subject writer and scope to be released",
+                "settle the subject writer and freeze the immutable subject; unrelated scoped writers may continue",
             )
         if requested_generation is not None:
             return denied(

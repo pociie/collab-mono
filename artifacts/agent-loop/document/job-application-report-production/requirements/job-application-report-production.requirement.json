@@ -1,0 +1,59 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:document:produce-evidence-grounded-job-application-report",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/document/job-application-report-production/loop.yaml",
+  "statement": "Produce exactly five complete, differentiated, evidence-grounded job-application answer sets and one final searchable PDF reader-facing report with non-compensatory quality assessment, one bounded revision, publication validation, and explicit user-confirmation boundaries.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-request"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-candidate-set",
+    "artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-result",
+    "artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-validation",
+    "artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-writing-quality-review",
+    "artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-run-bundle",
+    "artifacts/agent-loop/document/job-application-report-production/loop.yaml#port:job-application-report-settlement"
+  ],
+  "acceptanceCriteria": [
+    "all requested questions and required content elements are covered by every candidate within exact length constraints",
+    "every answer stays within its question-specific minimum and maximum without treating the maximum as a target, and its selected question-family moves are visible and evidence-grounded",
+    "company role applicant and project claims preserve source provenance uncertainty and attribution",
+    "every unknown is classified before drafting and a blocking applicant fact withholds the affected answer and qualification",
+    "question differentiation and universal domain language are visible in the answer text rather than only in internal analysis",
+    "candidate sets differ substantively in thesis evidence use judgment reader takeaway and closing function, with repeated long passages and n-gram overlap independently reviewed rather than repaired by shared padding",
+    "application answers and reader-facing sections pass an independent semantic review for internal workflow rubric source-admission and validation-language leakage",
+    "mandatory criteria are resolved before comparative scoring and no score compensates for a protected failure",
+    "one frozen assessment produces at most one evidence-bound revision with criterion-level change reasons",
+    "the visible report contains useful answer selection interview preparation and missing-material guidance without internal workflow exposition production-capability copy or runtime rhetorical taxonomy",
+    "any application-ready answer projection is separate from the review report and contains only allowed application metadata question text candidate labeling and answer bodies",
+    "the mandatory five-set PDF profile rejects missing-profile non-five-set and non-PDF requests before drafting",
+    "the complete request preflight also rejects reduced protected rubric coverage publication-policy gaps repository-only personal confirmation and missing applicant-owned voice evidence before drafting",
+    "completion exposes exactly one final review report as a searchable application/pdf file with a .pdf path while source HTML text extracts raster assets and typed projections remain runtime support",
+    "publication validation measures the configured artifact format profile-stylesheet binding page roles occupied height candidate continuity score visibility text accessibility raster integration source visibility and privacy boundary",
+    "the rendered report passes independent editorial review for audience separation cover purpose information hierarchy non-redundant headings aligned comparison pagination coherence page economy complete candidate score profiles visual integration design consistency and reader-facing labels",
+    "the actual HTML preserves frozen answer strategy score and comment content uses descriptive candidate titles and candidate-specific expert review and rejects repeated review filler or excessive candidate callouts",
+    "completion requires one passing aggregate settlement receipt that binds and re-evaluates every required runtime record actual HTML render evidence searchable text and the sole final PDF",
+    "outputs remain report-only and do not imply applicant confirmation acceptance submission or hiring probability"
+  ],
+  "failureDispositions": [
+    "hold_on_missing_question_constraint_source_or_personal_confirmation",
+    "reject_invented_outcome_scale_or_attribution",
+    "withhold_score_and_qualification_on_mandatory_gate_failure",
+    "stop_after_repeated_unchanged_revision_fingerprint",
+    "reject_workflow_metadata_or_review_commentary_in_application_answer_projection",
+    "hold_answer_on_blocking_applicant_unknown",
+    "reject_unbound_inline_or_incomplete_report_composition",
+    "hold_incomplete_or_failed_run_bundle_settlement",
+    "emit_exact_missing_material_request_or_validation_finding"
+  ],
+  "invalidationTriggers": [
+    "application_posting_question_or_length_rule_change",
+    "company_role_domain_applicant_or_project_evidence_change",
+    "quality_definition_profile_threshold_or_evaluator_change",
+    "answer_candidate_or_revision_change",
+    "report_design_renderer_format_or_publication_policy_change"
+  ]
+}
