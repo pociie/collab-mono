@@ -7,7 +7,7 @@
     "caseCorpusRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/fixtures/artifact-operation-shadow-cases.json",
     "caseCorpusDigest": "sha256:a1d9a2bb818d303e5700fcae41cf28d067cba52a625eaf5c8f9bc12bc5bedd76",
     "portfolioSnapshotRef": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/examples/artifact-portfolio.current.snapshot.json",
-    "portfolioSnapshotDigest": "sha256:455542652eb2fae713914b848bd81dc268cd16d4f4286b70e610c28274875713"
+    "portfolioSnapshotDigest": "sha256:485871da3cc9cdc0629a03f0e4e00c96e59ea155cc34b218931f87bc900df71f"
   },
   "syntheticEvaluation": {
     "caseCount": 20,
