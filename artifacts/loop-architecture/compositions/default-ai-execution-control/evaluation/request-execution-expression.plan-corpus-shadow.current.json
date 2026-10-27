@@ -1,0 +1,114 @@
+{
+  "kind": "request-execution-expression-plan-corpus-shadow-report/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "acceptedAsExecutionEvidence": false,
+  "corpus": {
+    "rootRef": "docs/plan",
+    "fileCount": 1271,
+    "byteCount": 53682058,
+    "tracking": {
+      "committed": 1259,
+      "working_tree_candidate": 12
+    },
+    "mediaClasses": {
+      "markdown": 1031,
+      "visual_evidence": 75,
+      "structured_data": 108,
+      "validation_code": 13,
+      "other": 2,
+      "prototype_surface": 42
+    },
+    "sourceSetDigest": "sha256:29c639fa052157dc57c51800308fb83349b0b94b3b22e93212728d64ec44eea7",
+    "committedSourceSetDigest": "sha256:08c7c6f31cc5f000b511e7655ac7774f917cd56de0c660e027560561c15e5faa"
+  },
+  "privacy": {
+    "rawBodiesRetained": false,
+    "rawMatchesRetained": false,
+    "sourcePathsRetainedInReport": false,
+    "privacySignals": {
+      "phone": 13,
+      "email": 1,
+      "absolutePath": 26,
+      "runtimeHandle": 129
+    },
+    "sanitizationDispositions": {
+      "eligible_structural_source": 1030,
+      "sanitize_then_derive": 162,
+      "generated_non_authoritative": 4,
+      "binary_metadata_only": 75
+    }
+  },
+  "structuralCoverage": {
+    "contractSignals": {
+      "entry": 339,
+      "ownership": 384,
+      "output": 175,
+      "completion": 504,
+      "validation": 669,
+      "retry": 273,
+      "stop": 380,
+      "successor": 238,
+      "settlement": 165,
+      "rollback": 298
+    },
+    "caseFamilyMemberships": {
+      "closed_positive": 146,
+      "phase_admission_and_transition": 458,
+      "semantic_synonym_false_hold": 81,
+      "stale_reference_and_digest": 345,
+      "contradictory_completion": 86,
+      "mode_and_contribution_mismatch": 506,
+      "topology_requirement_closure": 206,
+      "partition_mutation": 1271,
+      "privacy_and_minimization": 162,
+      "effect_authority_and_acceptance": 829,
+      "independence_retry_and_dissent": 656,
+      "recovery_settlement_supersession": 646
+    }
+  },
+  "expressionEvaluation": {
+    "derivedCaseCount": 18,
+    "validExpressionCount": 18,
+    "omissionDetectedCount": 18,
+    "staleDigestDetectedCount": 18,
+    "modeCoverage": {
+      "communication": 3,
+      "investigation": 3,
+      "single_task": 3,
+      "loop": 3,
+      "orchestration": 3,
+      "session_control": 3
+    },
+    "topologyCoverage": {
+      "none": 6,
+      "architecture_only": 6,
+      "architecture_and_swarm": 6
+    },
+    "mutationCoverage": {
+      "requirementCoverage": 3,
+      "stageCoverage": 3,
+      "concernCoverage": 3,
+      "outputCoverage": 3,
+      "artifactFamilyCoverage": 2,
+      "capabilityFallbackCoverage": 2,
+      "nativeBoundaryCoverage": 2
+    }
+  },
+  "recommendation": "continue_report_only_shadow",
+  "invalidationConditions": [
+    "docs_plan_membership_or_bytes_change",
+    "request_expression_contract_or_checker_change",
+    "composition_revision_change",
+    "privacy_detection_policy_change",
+    "case_family_semantics_change"
+  ],
+  "limitations": [
+    "structural signals do not decide whether a historical plan is semantically correct",
+    "synonym drift may create false holds until an independently accepted normalization policy exists",
+    "binary and prototype files contribute metadata only",
+    "external link freshness and accepted outcomes are not inferred",
+    "the report creates no runtime, effect, acceptance, promotion, or settlement authority"
+  ]
+}

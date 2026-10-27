@@ -23,6 +23,9 @@ signals, and improvement proposals.
   confidence, handoff evidence, and phase-level workflow architecture reports.
 - Discover bounded runtime-capability descriptors and decide progressive
   disclosure candidates without granting execution authority.
+- Preserve an optional request-execution-expression shadow in runtime
+  preparation and trace it as report-only compatibility evidence without using
+  it as instruction admission, execution, effect, or acceptance authority.
 - Provide composition bundles that wire runtime use cases to selected adapters.
 - Keep SDK-specific execution behind runtime orchestration and composition
   surfaces.
@@ -54,6 +57,8 @@ signals, and improvement proposals.
   filesystem sandbox, and context hydration.
 - Event Publisher or observer capability supplied by composition when execution
   observations must leave the module.
+- Optional `request-execution-expression/v1` shadow projection supplied by the
+  Default AI Execution Control adapter after its own deterministic validation.
 
 ## Public Surfaces
 
@@ -80,6 +85,43 @@ execution authority.
 The current slice plans descriptor and body disclosure but does not materialize
 selected bodies into a prompt. Sufficiency re-evaluation and effective context
 rollout remain later, explicitly gated work.
+
+### Bounded model-step execution
+
+`runtimeModeUseCases()` exposes the Agent Runtime-owned bounded model-step
+executor. It is a validated multi-turn controller, not a provider-native thread
+or Codex app-server session: one driver call produces one candidate, only a
+typed validator decision may request another step, and the deterministic bound
+is one to three iterations. Abort, unsettled effects, repeated fingerprints,
+and repeated candidate digests stop later steps. Public receipts retain only
+references, SHA-256 digests, counts, effect state, and terminal status; prompts,
+history, candidate text, model output, and reasoning remain runtime-private.
+
+Mastra `1.79.0` is the default replaceable one-step execution mechanism. Each
+application-authorized turn creates a metadata-only Mastra Workflow,
+RequestContext, and request-scoped Mastra Agent. The dynamic agent has no tools,
+is limited to one model step, and delegates exactly one call to the already
+selected runtime driver before returning its receipt to the application-owned
+loop. Prompt and response bodies stay in the delegated runtime closure rather
+than Mastra workflow state. Mastra storage, memory, scorers, external tracing,
+provider tools, and automatic fallback are not enabled.
+`COLLAB_MODEL_STEP_ENGINE=native` is the explicit one-step rollback; an unknown
+value fails closed.
+
+Agent configuration is resolved deterministically before that loop:
+
+1. `framework` establishes capability, effect, model, retention, and three-turn
+   upper bounds.
+2. `team` may only narrow those bounds and contributes instruction references,
+   never prompt bodies.
+3. `personal_template` is reusable and explicitly `identity_free`.
+4. `runtime_assignment` is the request-scoped individual configuration,
+   explicitly `private_runtime`, non-retained, and unable to append instructions.
+
+Every child must preserve the exact parent chain and may only narrow model,
+capability, effect, turn, retention, and instruction-append policy. This
+configuration does not grant route, tool, effect, approval, acceptance, or
+settlement authority.
 
 ## Structure Notes
 

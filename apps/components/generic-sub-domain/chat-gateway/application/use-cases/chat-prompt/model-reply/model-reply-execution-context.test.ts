@@ -30,6 +30,11 @@ const subAgentRun: SubAgentRun = {
   createdAt: 1,
 };
 
+const planDocumentInstruction = [
+  '문서 제목: 날씨 정보 조사 계획',
+  '계획 스킬 프로필: plan-document-generation/v1',
+].join('\n');
+
 describe('ModelReplyExecutionContext', () => {
   it('projects model reply inputs for each response collaborator', () => {
     const prepared = { manifest: {}, assemblyPlan: {} } as never;
@@ -38,7 +43,7 @@ describe('ModelReplyExecutionContext', () => {
       taskRef: { id: 'task-1', label: 'Task', status: 'running' },
       orchestratorRun,
       primaryFlowId: 'flow-1',
-      content: 'hello',
+      content: planDocumentInstruction,
       history: [{ role: 'user', content: 'previous' }],
       contextRefs: [{ kind: 'workspace_file', path: 'docs/plan', name: 'Plan' }],
       workspacePath: '/workspace',
@@ -46,6 +51,7 @@ describe('ModelReplyExecutionContext', () => {
       model: 'gpt-5',
       reasoningEffort: 'high',
       executionSurface: 'local_cli',
+      outputContractRef: 'contract:markdown-document-draft',
       toolPolicy: {
         executionProfile: 'guided',
         webSearch: 'disabled',
@@ -80,7 +86,7 @@ describe('ModelReplyExecutionContext', () => {
 
     expect(context.runOpeningInput()).toMatchObject({
       orchestratorRun,
-      content: 'hello',
+      content: planDocumentInstruction,
       providerId: 'openai',
       model: 'gpt-5',
       flowId: 'flow-1',
@@ -94,7 +100,7 @@ describe('ModelReplyExecutionContext', () => {
       subAgentRun,
       requestRefId: 'req-1',
       primaryFlowId: 'flow-1',
-      userRequest: 'hello',
+      userRequest: planDocumentInstruction,
       workspacePath: '/workspace',
     });
     expect(
@@ -104,15 +110,44 @@ describe('ModelReplyExecutionContext', () => {
       orchestratorRun,
       subAgentRun,
       interruption: { reason: 'approval' },
+      instructionContext: {
+        kind: 'plan_document_generation',
+        profile: 'plan-document-generation/v1',
+        sourceRefs: expect.arrayContaining([
+          'artifacts/agent-loop/document/plan-execution-readiness/skill/loop-plan-generation/SKILL.md',
+          'artifacts/agent-loop/document/plan-execution-readiness/skill/plan-execution-readiness-review/SKILL.md',
+        ]),
+        outputContractRefs: [
+          'contract:markdown-document-draft',
+          'contract:collab-mission-anchor/v1',
+        ],
+        retainedAcrossResume: true,
+      },
     });
     expect(context.answerGenerationInput(subAgentRun, prepared)).toMatchObject({
       requestRef,
       orchestratorRun,
       subAgentRun,
       prepared,
-      content: 'hello',
+      content: planDocumentInstruction,
       flowId: 'flow-1',
       workspacePath: '/workspace',
+      outputContractRef: 'contract:markdown-document-draft',
+    });
+
+    const resumed = context.withContextResponse({
+      contextRequestId: 'context-1',
+      response: { disposition: 'provided', content: '최근 30일을 조사 범위로 합니다.' },
+    });
+    expect(resumed.answerGenerationInput(subAgentRun, prepared)).toMatchObject({
+      content: planDocumentInstruction,
+      contextRefs: expect.arrayContaining([
+        expect.objectContaining({
+          id: 'context-1',
+          label: 'HITL 보완 요구사항',
+          content: '최근 30일을 조사 범위로 합니다.',
+        }),
+      ]),
     });
   });
 });

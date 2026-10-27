@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 import type { AuthSessionDto } from '@collab/app-admin/inbound';
@@ -94,6 +95,41 @@ export function fetchAuthSession(): Promise<AuthSessionDto> {
   });
 }
 
+export function fetchAuthUsers(): Promise<AuthUsersDto> {
+  return httpJson<AuthUsersDto>('/auth/users', {
+    cache: 'no-store',
+    errorMessage: '로그인 가능한 사용자를 불러오지 못했습니다.',
+  });
+}
+
+async function loginAs(userId: string): Promise<AuthSessionDto> {
+  return httpJson<AuthSessionDto>('/auth/login', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ userId }),
+    cache: 'no-store',
+    errorMessage: '저장소 사용자를 활성화하지 못했습니다.',
+  });
+}
+
+/**
+ * Creates an opaque local session for the first user actually discovered in
+ * the configured Team adapter. It never creates a user or supplies fallback
+ * team/project IDs.
+ */
+export async function establishDirectDashboardSession(
+  queryClient: QueryClient,
+): Promise<AuthSessionDto> {
+  const current = await fetchAuthSession();
+  if (current.authenticated) return applyAuthSessionTransition(queryClient, current);
+
+  const users = await fetchAuthUsers();
+  const firstUser = users.users[0];
+  if (!firstUser) return applyAuthSessionTransition(queryClient, current);
+
+  return applyAuthSessionTransition(queryClient, await loginAs(firstUser.userId));
+}
+
 export function sessionQueryOptions(queryClient: QueryClient) {
   return {
     queryKey: authSessionQueryKey,
@@ -112,14 +148,27 @@ export function useSessionQuery() {
   return useQuery(sessionQueryOptions(queryClient));
 }
 
+export function useDirectDashboardSession() {
+  const queryClient = useQueryClient();
+  const session = useSessionQuery();
+  const attempted = useRef(false);
+
+  useEffect(() => {
+    if (session.isLoading || session.data?.authenticated || attempted.current) return;
+    attempted.current = true;
+    void establishDirectDashboardSession(queryClient).catch(() => {
+      // The dashboard must remain available while no storage principal exists.
+      // Saving storage settings invokes the same operation again after reload.
+    });
+  }, [queryClient, session.data, session.isLoading]);
+
+  return session;
+}
+
 export function useAuthUsersQuery() {
   return useQuery({
     queryKey: authUsersQueryKey,
-    queryFn: () =>
-      httpJson<AuthUsersDto>('/auth/users', {
-        cache: 'no-store',
-        errorMessage: '로그인 가능한 사용자를 불러오지 못했습니다.',
-      }),
+    queryFn: fetchAuthUsers,
     staleTime: 5 * 60 * 1000,
   });
 }
@@ -127,14 +176,7 @@ export function useAuthUsersQuery() {
 export function useLoginMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (userId: string) =>
-      httpJson<AuthSessionDto>('/auth/login', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ userId }),
-        cache: 'no-store',
-        errorMessage: '로그인하지 못했습니다.',
-      }),
+    mutationFn: loginAs,
     onSuccess(session) {
       void applyAuthSessionTransition(queryClient, session);
     },

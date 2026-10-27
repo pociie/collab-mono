@@ -12,7 +12,14 @@ import { useTeamSessionAuthority } from '@/application/authorization/use-session
 import { LocalFileFinderModal } from '@/pages/workspace/components/chat/LocalFileFinderModal';
 import { resolveAbsolutePath } from '@/pages/workspace/components/chat/local-fs-store';
 import { MissionReportButton } from '../../../../../../../plugins/report-viewer/client/MissionReportButton';
-import type { GoalStatusDto, MissionStatusDto, WorkspaceGoalSnapshotDto } from '@collab/app-board';
+import type {
+  GoalStatusDto,
+  MissionStatusDto,
+  WorkspaceGoalSnapshotDto,
+  WorkspaceMissionDetailSnapshotDto,
+} from '@collab/app-board';
+import { missionDetailToDescription } from './mission-detail.js';
+import { MissionReportGoalDetails } from './mission-report-goal-details.js';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -151,14 +158,19 @@ function formatReportDate(value: string): string {
   return date.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
-function initSteps(goals: WorkspaceGoalSnapshotDto[]): StepDraft[] {
+function initSteps(
+  goals: WorkspaceGoalSnapshotDto[],
+  detail?: WorkspaceMissionDetailSnapshotDto,
+): StepDraft[] {
+  const extractedDescription = missionDetailToDescription(detail);
   return [...goals]
     .sort((a, b) => a.order - b.order)
-    .map(g => ({
+    .map((g, index) => ({
       id: g.id,
       goalId: g.id,
       goal: g.title,
-      description: '',
+      description:
+        missionDetailToDescription(g.detail) || (index === 0 ? extractedDescription : ''),
       category: '기타',
       agentKind: null,
       agentInstruction: '',
@@ -233,13 +245,18 @@ export function MissionEditorModal() {
       ? (workAreasById[mission.workAreaId]?.label ?? '')
       : '';
     const fallbackCategory = missionWorkAreaLabel || availableWorkAreas[0]?.label || '기타';
-    setSteps(initSteps(mission.goals).map(step => ({ ...step, category: fallbackCategory })));
+    setSteps(
+      initSteps(mission.goals, mission.detail).map(step => ({
+        ...step,
+        category: fallbackCategory,
+      })),
+    );
     setAssignee(mission.goals.find(g => g.assigneeId)?.assigneeId ?? null);
     setTeamName(missionWorkAreaLabel);
     setCollaborators([]);
     setReviewers([]);
     setApprovals({});
-    setDueDate('');
+    setDueDate(sourceDoc?.dueDate ?? '');
     setActiveStep(0);
     setAddingAttType(null);
     setAttStepIdx(null);
@@ -300,7 +317,6 @@ export function MissionEditorModal() {
       if (!user) return null;
       return { id, name: user.displayName, role, approved };
     };
-    const firstDescription = steps.find(step => step.description.trim())?.description.trim();
     return {
       reportId: deployedReportId,
       title: title.trim() || mission?.title || 'Untitled Mission',
@@ -320,8 +336,8 @@ export function MissionEditorModal() {
       approvedCount,
       steps: steps.map((step, idx) => ({
         id: step.id,
-        label: `Step ${idx + 1}`,
-        title: step.goal.trim() || `Step ${idx + 1}`,
+        label: `Goal ${idx + 1}`,
+        title: step.goal.trim() || `Goal ${idx + 1}`,
         description: step.description.trim() || '상세 설명이 아직 작성되지 않았습니다.',
         category: step.category,
         agentKind: step.agentKind,
@@ -330,9 +346,8 @@ export function MissionEditorModal() {
         goalStatus: step.goalStatus,
         goalProgress: step.goalProgress,
       })),
-      summary: firstDescription
-        ? firstDescription
-        : `${steps.length}개의 작업 단계로 구성된 미션 보고서입니다.`,
+      summary:
+        mission?.detail?.purpose?.trim() || `${steps.length}개의 Goal로 구성된 미션 보고서입니다.`,
     };
   }, [
     assignee,
@@ -342,6 +357,7 @@ export function MissionEditorModal() {
     deployedReportId,
     dueDate,
     lcPhase,
+    mission?.detail?.purpose,
     mission?.title,
     reportGeneratedAt,
     reviewers,
@@ -2966,7 +2982,7 @@ function MissionReportModal({
                   }}
                 />
                 <span style={{ fontSize: 13, fontWeight: 850, color: 'var(--fg)' }}>
-                  작업 단계 · 미션 목표
+                  Goals · 목표 상세
                 </span>
                 <span style={{ fontSize: 11.5, color: 'var(--fg-subtle)' }}>
                   {report.steps.length}개
@@ -3124,9 +3140,7 @@ function ReportStepBlock({ step }: { step: MissionReportStep }) {
         </div>
       </div>
       <div style={{ padding: '12px 14px 14px' }}>
-        <p style={{ margin: 0, color: 'var(--fg-muted)', fontSize: 12.8, lineHeight: 1.72 }}>
-          {step.description}
-        </p>
+        <MissionReportGoalDetails title={step.title} description={step.description} />
         {step.agentInstruction && (
           <div
             style={{

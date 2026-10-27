@@ -75,4 +75,42 @@ describe('Chat Gateway model connection projection', () => {
 
     expect(providers[0]?.models).toEqual(['static-fallback', 'gpt-account-model']);
   });
+
+  it('projects only allowlisted personal harness policy values', () => {
+    const [connection] = projectModelConnectionsForChat([
+      {
+        providerId: 'codex',
+        connectionMethod: 'cli',
+        credentialStatus: 'ready',
+        capabilities: ['text.generate'],
+        selectedModel: 'gpt-account-model',
+        availableModels: ['gpt-account-model'],
+        toolPolicy: {
+          executionProfile: 'loosePersonal',
+          webSearch: 'allowed',
+          browserFetch: 'allowed',
+          fileRead: 'workspaceOnly',
+          shellCommand: 'allowed',
+          workspaceEdit: 'allowed',
+          providerNativeTools: 'allowed',
+          approvedRoots: ['/workspace', '/workspace'],
+          blockedPatterns: ['**/.env'],
+          unexpected: 'must-not-cross',
+        },
+      },
+    ]);
+
+    expect(connection?.toolPolicy).toEqual({
+      executionProfile: 'loosePersonal',
+      webSearch: 'allowed',
+      browserFetch: 'allowed',
+      fileRead: 'workspaceOnly',
+      shellCommand: 'allowed',
+      workspaceEdit: 'allowed',
+      providerNativeTools: 'allowed',
+      approvedRoots: ['/workspace'],
+      blockedPatterns: ['**/.env'],
+    });
+    expect(connection?.toolPolicy).not.toHaveProperty('unexpected');
+  });
 });

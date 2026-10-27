@@ -9,6 +9,8 @@ import {
 } from './prompt-run-workflow-context.js';
 import type { PromptRunShadowModeReadinessInput } from './prompt-run-shadow-mode-readiness.js';
 import type { PromptRunShadowModeBindingSeedReceipt } from '../../../../ports/outbound/run/prompt-run-shadow-mode-binding-registry.js';
+import type { SelectOperatingShape } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
+import { PromptRunOperatingShapeReadiness } from './prompt-run-operating-shape-readiness.js';
 
 export interface PromptRunRequestIdProvider {
   (): string;
@@ -34,6 +36,7 @@ export interface PromptRunOpeningReadinessContext {
   readonly workspaceRootResolver: WorkspaceRootResolver;
   readonly workspaceWriteAccessResolver: WorkspaceWriteAccessResolver;
   readonly routeInstructionRequest: RouteInstructionRequest;
+  readonly operatingShapeReadiness: PromptRunOperatingShapeReadiness;
   readonly continuableRequests: ContinuablePromptRequests;
   readonly requestId: PromptRunRequestIdProvider;
   readonly now: PromptRunOpeningTimestampProvider;
@@ -46,6 +49,7 @@ export interface PromptRunOpeningReadinessContextInput {
   readonly workspaceRootResolver: WorkspaceRootResolver;
   readonly workspaceWriteAccessResolver: WorkspaceWriteAccessResolver;
   readonly routeInstructionRequest: RouteInstructionRequest;
+  readonly selectOperatingShape: SelectOperatingShape;
   readonly continuableRequests: ContinuablePromptRequests;
   readonly requestId?: PromptRunRequestIdProvider;
   readonly now?: PromptRunOpeningTimestampProvider;
@@ -62,6 +66,7 @@ export const createPromptRunOpeningReadinessContext = (
   workspaceRootResolver: input.workspaceRootResolver,
   workspaceWriteAccessResolver: input.workspaceWriteAccessResolver,
   routeInstructionRequest: input.routeInstructionRequest,
+  operatingShapeReadiness: new PromptRunOperatingShapeReadiness(input.selectOperatingShape),
   continuableRequests: input.continuableRequests,
   requestId: input.requestId ?? systemPromptRunRequestId,
   now: input.now ?? Date.now,

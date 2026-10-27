@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { AgentWorkflowRouteContract } from '@collab/feature-conversation/read-model';
 import { PromptRunAvailableModelExecution } from '../../../../../domain/prompt-run/index.js';
 import { PromptRunRouteCollaborationReadiness } from './prompt-run-route-collaboration-readiness.js';
 import type { WorkspaceWriteAccessEvidence } from '../../../../ports/outbound/workspace/workspace-write-access-resolver.js';
@@ -33,43 +32,6 @@ function workspaceWriteAccessEvidence(): WorkspaceWriteAccessEvidence {
     source: 'unavailable',
     evidenceRefs: Object.freeze([]),
   });
-}
-
-function routeContract(): AgentWorkflowRouteContract {
-  return {
-    id: 'structured-route',
-    requestRefId: 'req-1',
-    routeKind: 'workspace_edit_plan',
-    topology: 'orchestrator_worker',
-    selectedAgents: [
-      { agentId: 'agent-1', role: 'workspace_editor', reason: 'Structured edit route' },
-    ],
-    modelSelection: { tier: 'default' },
-    contextPlan: {
-      requiredKinds: ['workspace_file'],
-      optionalKinds: [],
-      missingKinds: [],
-    },
-    toolPolicy: {
-      workspaceEdit: 'approval_required',
-      webSearch: 'disabled',
-      localTools: 'guided',
-    },
-    approvalPolicy: {
-      required: true,
-    },
-    controlPlane: {
-      artifactExpectations: [],
-      surfaces: [],
-    },
-    trace: {
-      classifier: 'llm_structured',
-      confidence: 0.91,
-      reasoning: 'structured route selected an edit plan',
-      evidenceIds: ['ev-structured'],
-      policyRuleIds: ['policy-approval'],
-    },
-  };
 }
 
 function request() {
@@ -123,18 +85,11 @@ function readiness(
     generateStructuredOutput: { conduct: vi.fn() },
     evaluateContextSufficiency: { conduct: vi.fn() },
   };
-  const structuredPrompt = {
-    id: 'structured-prompt',
-    routeContract: vi.fn(() => routeContract()),
-  };
   const runtimeMaterialReadiness = {
     prepare: vi.fn(async () => runtimeMaterial),
   };
   const modelReadiness = {
     prepare: vi.fn(() => ({ ok: true })),
-  };
-  const structuredRouteReadiness = {
-    prepare: vi.fn(async () => structuredPrompt),
   };
   const resolveAvailableModelExecution =
     overrides?.resolveAvailableModelExecution ??
@@ -154,10 +109,8 @@ function readiness(
   return {
     runtimeMaterial,
     availableModelExecution,
-    structuredPrompt,
     runtimeMaterialReadiness,
     modelReadiness,
-    structuredRouteReadiness,
     resolveAvailableModelExecution,
     issuedSession: () => issuedSessions.at(-1),
     openRuntimeRouteSession,
@@ -172,19 +125,17 @@ function readiness(
       contextReviewerFactory: {} as never,
       runtimeModelInteractions: {} as never,
       clientPublisher: {} as never,
-      routeInstructionRequest: {} as never,
       openRuntimeRouteSession,
       closeRuntimeRouteSession,
       runtimeMaterialReadiness: runtimeMaterialReadiness as never,
       modelReadiness: modelReadiness as never,
-      structuredRouteReadiness: structuredRouteReadiness as never,
       resolveAvailableModelExecution: resolveAvailableModelExecution as never,
     }),
   };
 }
 
 describe('PromptRunRouteCollaborationReadiness', () => {
-  it('prepares runtime materials, available model execution, and a structured route', async () => {
+  it('prepares runtime materials and preserves the deterministic opening route', async () => {
     const workspaceWriteAccess = workspaceWriteAccessEvidence();
     const context = readiness(workspaceWriteAccess);
     const client = { emit: vi.fn() };
@@ -222,49 +173,14 @@ describe('PromptRunRouteCollaborationReadiness', () => {
       taskRef: { id: 'task-1', label: 'Task' },
       runtimeRouteSession: context.issuedSession(),
     });
-    expect(context.structuredRouteReadiness.prepare).toHaveBeenCalledWith({
-      routedPrompt,
-      generateStructuredOutput: context.availableModelExecution.generateStructuredOutput,
-      routingContext: context.runtimeMaterial.routingContext,
-      content: 'Write docs',
-      workspaceWriteAccess,
-      requestRef,
-      model: 'gpt-test',
-      providerId: 'openai',
-    });
     const routeCollaboration = result.routeCollaboration();
     expect(routeCollaboration).toMatchObject({
-      routedPrompt: context.structuredPrompt,
+      routedPrompt,
       runtimeArtifact: context.runtimeMaterial.runtimeArtifact,
       artifactReadinessSummary: context.runtimeMaterial.artifactReadinessSummary,
       teamSettings: context.runtimeMaterial.teamSettings,
       routingKnowledge: context.runtimeMaterial.routingKnowledge,
-      routeWorkflowExpectation: {
-        routeId: 'structured-route',
-        requestRefId: 'req-1',
-        routeKind: 'workspace_edit_plan',
-        topology: 'orchestrator_worker',
-        workflowRefs: ['loop:opening'],
-        routeLevelAgentRoles: ['workspace_editor'],
-        requiredEvidenceKinds: [
-          'route_contract',
-          'route_trace',
-          'governance:needs_approval',
-          'stop_condition:route_governance_needs_approval',
-          'trace:ev-structured',
-          'policy:policy-approval',
-          'required_action:settle_approval',
-        ],
-        outputContractKinds: [
-          'route_workflow_expectation',
-          'agent_role_expectation',
-          'approval_requirement',
-        ],
-        coordinationRequired: true,
-        coordinationKinds: ['approval_required', 'multi_agent_topology'],
-        findings: ['workflow context prepared'],
-        source: 'gateway_route_handoff_projection',
-      },
+      routeWorkflowExpectation,
       modelAuth: context.availableModelExecution.modelAuth,
       generateAgentReply: context.availableModelExecution.generateAgentReply,
       generateStructuredOutput: context.availableModelExecution.generateStructuredOutput,
@@ -276,12 +192,12 @@ describe('PromptRunRouteCollaborationReadiness', () => {
     expect(result.step()).toMatchObject({
       kind: 'ready',
       routeCollaboration: {
-        routedPrompt: context.structuredPrompt,
+        routedPrompt,
       },
     });
   });
 
-  it('stops before structured route preparation when model execution is unavailable', async () => {
+  it('stops before typed route transfer when model execution is unavailable', async () => {
     const workspaceWriteAccess = workspaceWriteAccessEvidence();
     const context = readiness(workspaceWriteAccess, {
       resolveAvailableModelExecution: vi.fn(() =>
@@ -303,13 +219,15 @@ describe('PromptRunRouteCollaborationReadiness', () => {
 
     expect(result.routeCollaboration()).toBeUndefined();
     expect(result.step()).toEqual({ kind: 'unavailable' });
-    expect(context.structuredRouteReadiness.prepare).not.toHaveBeenCalled();
     expect(context.closeRuntimeRouteSession.close).toHaveBeenCalledWith(context.issuedSession());
   });
 
-  it('closes the opened session when structured routing throws before snapshot transfer', async () => {
-    const context = readiness(workspaceWriteAccessEvidence());
-    context.structuredRouteReadiness.prepare.mockRejectedValueOnce(new Error('route failure'));
+  it('closes the opened session when model execution settlement throws before snapshot transfer', async () => {
+    const context = readiness(workspaceWriteAccessEvidence(), {
+      resolveAvailableModelExecution: vi.fn(() => {
+        throw new Error('model settlement failure');
+      }),
+    });
 
     await expect(
       context.collaboration.readiness({
@@ -320,7 +238,7 @@ describe('PromptRunRouteCollaborationReadiness', () => {
         routedPrompt: { id: 'routed-prompt' } as never,
         routeWorkflowExpectation,
       }),
-    ).rejects.toThrow('route failure');
+    ).rejects.toThrow('model settlement failure');
 
     expect(context.closeRuntimeRouteSession.close).toHaveBeenCalledTimes(1);
     expect(context.closeRuntimeRouteSession.close).toHaveBeenCalledWith(context.issuedSession());

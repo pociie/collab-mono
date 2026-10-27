@@ -141,8 +141,7 @@ export class AdminController {
     @Body() body: { adapter?: WorkspaceStorageAdapter },
     @Req() request?: BoardSecurityHttpRequest,
   ): Promise<StorageEndpointStatusDto> {
-    const authority = await this.mutationAuthority(request);
-    this.authorization.requireStorageManager(authority);
+    await this.storageMutationAuthority(request);
     const adapter = requireAdapter(body?.adapter);
     return this.commandBus.execute<SetWorkspaceStorageCommand, StorageEndpointStatusDto>(
       new SetWorkspaceStorageCommand(adapter),
@@ -155,8 +154,7 @@ export class AdminController {
     @Body() body: ConfigureStorageBody,
     @Req() request?: BoardSecurityHttpRequest,
   ): Promise<StorageEndpointStatusDto> {
-    const authority = await this.mutationAuthority(request);
-    this.authorization.requireStorageManager(authority);
+    await this.storageMutationAuthority(request);
     requireAdapter(body?.adapter);
     return this.commandBus.execute<ConfigureWorkspaceStorageCommand, StorageEndpointStatusDto>(
       new ConfigureWorkspaceStorageCommand(body),
@@ -169,8 +167,7 @@ export class AdminController {
     @Body() body: TestStorageBody,
     @Req() request?: BoardSecurityHttpRequest,
   ): Promise<StorageTestResultDto> {
-    const authority = await this.mutationAuthority(request);
-    this.authorization.requireStorageManager(authority);
+    await this.storageMutationAuthority(request);
     const adapter = requireAdapter(body?.adapter);
     const { notionToken, notionDocumentsDbId, obsidianApiUrl, obsidianApiKey, areaIds } =
       body ?? {};
@@ -193,8 +190,7 @@ export class AdminController {
       manifestSync?: { synced: number; skipped: number; errors: number };
     }
   > {
-    const authority = await this.mutationAuthority(request);
-    this.authorization.requireStorageManager(authority);
+    await this.storageMutationAuthority(request);
     return this.commandBus.execute(new ReloadWorkspaceStorageCommand());
   }
 
@@ -337,6 +333,8 @@ export class AdminController {
     return this.commandBus.execute(
       new ExtractMissionsCommand({
         documentId: body.documentId,
+        teamId: access.scope.teamId,
+        projectId: access.scope.projectId,
         sourceAnchorIds: body.sourceAnchorIds,
       }),
     );
@@ -427,5 +425,14 @@ export class AdminController {
   private async mutationAuthority(request?: BoardSecurityHttpRequest): Promise<RequestAuthority> {
     const securityRequest = request ?? { headers: {} };
     return this.authorization.resolveMutation(securityRequest);
+  }
+
+  private async storageMutationAuthority(
+    request?: BoardSecurityHttpRequest,
+  ): Promise<RequestAuthority> {
+    const securityRequest = request ?? { headers: {} };
+    const authority = await this.authorization.resolve(securityRequest);
+    this.authorization.requireStorageManager(authority, { mutationRequest: securityRequest });
+    return authority;
   }
 }

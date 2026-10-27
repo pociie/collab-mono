@@ -1,0 +1,572 @@
+{
+  "kind": "job-listing-research-report-run/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "acceptedAsEvidence": false,
+  "request": {
+    "kind": "job-listing-report-request/v1",
+    "schemaVersion": 1,
+    "status": "report_only",
+    "authorityEffect": "none",
+    "requestId": "request:synthetic-harbor-job-listings",
+    "requestRevision": "revision:v1",
+    "asOf": "2026-01-15T18:00:00+09:00",
+    "timezone": "Asia/Seoul",
+    "language": "ko-KR",
+    "platforms": [
+      { "id": "platform:local-board", "label": "Synthetic local board", "required": true }
+    ],
+    "locationTiers": [
+      {
+        "id": "location:harbor-district",
+        "label": "Synthetic harbor district",
+        "required": true,
+        "evidenceRule": "Use a public address or listing-body location; the title alone is not required."
+      }
+    ],
+    "scheduleBands": [
+      {
+        "id": "schedule:6-15",
+        "label": "6–15 hours",
+        "kind": "numeric",
+        "required": true,
+        "minHoursInclusive": 6,
+        "maxHoursExclusive": 16
+      },
+      {
+        "id": "schedule:16-24",
+        "label": "16–24 hours",
+        "kind": "numeric",
+        "required": true,
+        "minHoursInclusive": 16,
+        "maxHoursExclusive": 25
+      },
+      {
+        "id": "schedule:25-36",
+        "label": "25–36 hours",
+        "kind": "numeric",
+        "required": true,
+        "minHoursInclusive": 25,
+        "maxHoursExclusive": 37
+      },
+      {
+        "id": "schedule:other",
+        "label": "Other in-scope hours",
+        "kind": "other_in_scope",
+        "required": true,
+        "minHoursInclusive": null,
+        "maxHoursExclusive": null
+      },
+      {
+        "id": "schedule:unknown",
+        "label": "Hours unknown",
+        "kind": "unknown",
+        "required": true,
+        "minHoursInclusive": null,
+        "maxHoursExclusive": null
+      }
+    ],
+    "queryFamilies": [
+      { "id": "query:location-led", "label": "Location-led search", "required": true },
+      {
+        "id": "query:title-without-location",
+        "label": "Category-led search for titles without location",
+        "required": true
+      }
+    ],
+    "categoryFamilies": [
+      {
+        "id": "category:service",
+        "label": "Desk, cleaning, store and short-term service",
+        "required": true
+      }
+    ],
+    "seedCandidates": [
+      {
+        "id": "seed:learning-center-desk",
+        "url": "https://example.test/jobs/learning-center-desk",
+        "source": "user_supplied",
+        "reason": "Regression case for a title that omits the target location."
+      }
+    ],
+    "shortTermException": true,
+    "freshness": { "maxObservationAgeHours": 24, "directStatusRequired": true },
+    "completenessTarget": "selected_snapshot",
+    "output": {
+      "canonicalManuscript": "html",
+      "distributionFormat": "pdf",
+      "searchableTextRequired": true
+    },
+    "privacy": {
+      "personalContactRetention": "forbidden",
+      "credentialsAllowed": false,
+      "promptBodiesAllowed": false
+    }
+  },
+  "publicationProfile": {
+    "kind": "job-listing-report-publication-profile/v1",
+    "schemaVersion": 1,
+    "status": "report_only",
+    "authorityEffect": "none",
+    "profileId": "profile:public-job-listing-pdf:a4-v1",
+    "canonicalManuscript": {
+      "format": "html",
+      "semanticHtmlRequired": true,
+      "singleMutableSource": true
+    },
+    "pdf": {
+      "pageSize": "A4",
+      "searchableTextRequired": true,
+      "linksRequired": true,
+      "tagsRequired": true,
+      "outlineRequired": true,
+      "pdfUaRequired": false
+    },
+    "references": [
+      {
+        "id": "reference:wcag-text-contrast",
+        "role": "accessibility_standard",
+        "element": "normal text and table text",
+        "requirement": "Text contrast is at least 4.5 to 1 unless a separately qualified large-text rule applies.",
+        "measurement": "minimum computed foreground/background contrast across rendered text styles",
+        "metricId": "minimum_text_contrast",
+        "comparison": "at_least",
+        "expected": 4.5,
+        "required": true,
+        "allowedDeviation": 0,
+        "evidenceRef": "knowledge:accessibility:wcag-text-contrast"
+      },
+      {
+        "id": "reference:report-body-font",
+        "role": "principle",
+        "element": "body copy",
+        "requirement": "Body copy remains readable in the printed A4 distribution candidate.",
+        "measurement": "minimum actual body font size in points",
+        "metricId": "minimum_body_font_pt",
+        "comparison": "at_least",
+        "expected": 10.5,
+        "required": true,
+        "allowedDeviation": 0,
+        "evidenceRef": "profile:public-job-listing-pdf:a4-v1"
+      },
+      {
+        "id": "reference:report-table-font",
+        "role": "principle",
+        "element": "comparison tables",
+        "requirement": "Table text remains readable without relying on zoom.",
+        "measurement": "minimum actual table font size in points",
+        "metricId": "minimum_table_font_pt",
+        "comparison": "at_least",
+        "expected": 10,
+        "required": true,
+        "allowedDeviation": 0,
+        "evidenceRef": "profile:public-job-listing-pdf:a4-v1"
+      },
+      {
+        "id": "reference:numeric-column-alignment",
+        "role": "principle",
+        "element": "pay and weekly-hour columns",
+        "requirement": "Comparable numeric values use consistent end alignment.",
+        "measurement": "all declared numeric comparison columns pass alignment inspection",
+        "metricId": "numeric_columns_aligned",
+        "comparison": "equals",
+        "expected": true,
+        "required": true,
+        "allowedDeviation": 0,
+        "evidenceRef": "profile:public-job-listing-pdf:a4-v1"
+      },
+      {
+        "id": "reference:listing-freshness-visibility",
+        "role": "principle",
+        "element": "each listing row or card",
+        "requirement": "The observation date or time is visible at listing granularity.",
+        "measurement": "every included listing has visible freshness text in the actual PDF",
+        "metricId": "per_listing_observed_at_visible",
+        "comparison": "equals",
+        "expected": true,
+        "required": true,
+        "allowedDeviation": 0,
+        "evidenceRef": "artifacts/agent-loop/work/job-listing-research-report-production/contract.md"
+      }
+    ],
+    "validation": {
+      "minimumTextContrast": 4.5,
+      "minimumBodyFontPt": 10.5,
+      "minimumTableFontPt": 10,
+      "requiredChecks": [
+        "actual_pdf_bytes",
+        "pdf_syntax",
+        "all_pages_rendered",
+        "text_extraction",
+        "no_clipping",
+        "link_annotations",
+        "metadata",
+        "document_language",
+        "table_structure",
+        "text_contrast",
+        "minimum_font_size",
+        "numeric_column_alignment",
+        "per_listing_observation_time",
+        "dataset_fidelity"
+      ]
+    },
+    "claimLanguage": {
+      "boundedCompleteCountLabel": "bounded total",
+      "snapshotCountLabel": "confirmed listings",
+      "unknownCountLabel": "verification incomplete"
+    },
+    "privacy": {
+      "personalContactData": "forbidden",
+      "networkAssets": "blocked_during_render",
+      "runtimeHandles": "forbidden"
+    }
+  },
+  "coverage": {
+    "primaryDiscoveryFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+    "cells": [
+      {
+        "platformId": "platform:local-board",
+        "locationTierId": "location:harbor-district",
+        "scheduleBandId": "schedule:6-15",
+        "queryFamilyId": "query:location-led",
+        "categoryFamilyId": "category:service",
+        "state": "searched",
+        "observedAt": "2026-01-15T16:30:00+09:00",
+        "evidenceRef": "evidence:cell:01",
+        "reason": ""
+      },
+      {
+        "platformId": "platform:local-board",
+        "locationTierId": "location:harbor-district",
+        "scheduleBandId": "schedule:16-24",
+        "queryFamilyId": "query:location-led",
+        "categoryFamilyId": "category:service",
+        "state": "searched",
+        "observedAt": "2026-01-15T16:31:00+09:00",
+        "evidenceRef": "evidence:cell:02",
+        "reason": ""
+      },
+      {
+        "platformId": "platform:local-board",
+        "locationTierId": "location:harbor-district",
+        "scheduleBandId": "schedule:25-36",
+        "queryFamilyId": "query:location-led",
+        "categoryFamilyId": "category:service",
+        "state": "searched",
+        "observedAt": "2026-01-15T16:32:00+09:00",
+        "evidenceRef": "evidence:cell:03",
+        "reason": ""
+      },
+      {
+        "platformId": "platform:local-board",
+        "locationTierId": "location:harbor-district",
+        "scheduleBandId": "schedule:other",
+        "queryFamilyId": "query:location-led",
+        "categoryFamilyId": "category:service",
+        "state": "searched",
+        "observedAt": "2026-01-15T16:33:00+09:00",
+        "evidenceRef": "evidence:cell:04",
+        "reason": ""
+      },
+      {
+        "platformId": "platform:local-board",
+        "locationTierId": "location:harbor-district",
+        "scheduleBandId": "schedule:unknown",
+        "queryFamilyId": "query:location-led",
+        "categoryFamilyId": "category:service",
+        "state": "searched",
+        "observedAt": "2026-01-15T16:34:00+09:00",
+        "evidenceRef": "evidence:cell:05",
+        "reason": ""
+      },
+      {
+        "platformId": "platform:local-board",
+        "locationTierId": "location:harbor-district",
+        "scheduleBandId": "schedule:6-15",
+        "queryFamilyId": "query:title-without-location",
+        "categoryFamilyId": "category:service",
+        "state": "searched",
+        "observedAt": "2026-01-15T16:35:00+09:00",
+        "evidenceRef": "evidence:cell:06",
+        "reason": ""
+      },
+      {
+        "platformId": "platform:local-board",
+        "locationTierId": "location:harbor-district",
+        "scheduleBandId": "schedule:16-24",
+        "queryFamilyId": "query:title-without-location",
+        "categoryFamilyId": "category:service",
+        "state": "searched",
+        "observedAt": "2026-01-15T16:36:00+09:00",
+        "evidenceRef": "evidence:cell:07",
+        "reason": ""
+      },
+      {
+        "platformId": "platform:local-board",
+        "locationTierId": "location:harbor-district",
+        "scheduleBandId": "schedule:25-36",
+        "queryFamilyId": "query:title-without-location",
+        "categoryFamilyId": "category:service",
+        "state": "searched",
+        "observedAt": "2026-01-15T16:37:00+09:00",
+        "evidenceRef": "evidence:cell:08",
+        "reason": ""
+      },
+      {
+        "platformId": "platform:local-board",
+        "locationTierId": "location:harbor-district",
+        "scheduleBandId": "schedule:other",
+        "queryFamilyId": "query:title-without-location",
+        "categoryFamilyId": "category:service",
+        "state": "searched",
+        "observedAt": "2026-01-15T16:38:00+09:00",
+        "evidenceRef": "evidence:cell:09",
+        "reason": ""
+      },
+      {
+        "platformId": "platform:local-board",
+        "locationTierId": "location:harbor-district",
+        "scheduleBandId": "schedule:unknown",
+        "queryFamilyId": "query:title-without-location",
+        "categoryFamilyId": "category:service",
+        "state": "searched",
+        "observedAt": "2026-01-15T16:39:00+09:00",
+        "evidenceRef": "evidence:cell:10",
+        "reason": ""
+      }
+    ],
+    "seedDispositions": [
+      {
+        "seedId": "seed:learning-center-desk",
+        "url": "https://example.test/jobs/learning-center-desk",
+        "disposition": "included",
+        "listingId": "listing:learning-center-desk",
+        "reason": "The direct page was open and the address matched the exact location tier.",
+        "observedAt": "2026-01-15T16:00:00+09:00"
+      }
+    ],
+    "recallPasses": [
+      {
+        "id": "recall:category-latest-sort",
+        "method": "Category-led platform browse with latest ordering and title-independent location verification.",
+        "independentMethod": true,
+        "primaryMethodFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+        "methodFingerprint": "4444444444444444444444444444444444444444444444444444444444444444",
+        "differenceClass": "direct_platform_browse",
+        "newEligibleCount": 0,
+        "observedAt": "2026-01-15T17:00:00+09:00",
+        "evidenceRef": "evidence:recall:01",
+        "unresolvedCells": []
+      }
+    ],
+    "completenessClaim": "selected_snapshot"
+  },
+  "listings": [
+    {
+      "id": "listing:learning-center-desk",
+      "canonicalUrl": "https://example.test/jobs/learning-center-desk",
+      "sourcePlatformId": "platform:local-board",
+      "title": "Learning center desk and cleaning assistant",
+      "organization": "Example Learning Center",
+      "observedAt": "2026-01-15T16:00:00+09:00",
+      "sourceStatus": "open",
+      "statusEvidence": "direct_page",
+      "statusCue": "The public source displayed an active application action.",
+      "statusEvidenceRef": "evidence:listing-status:learning-center-desk",
+      "sourceSnapshotDigest": "5555555555555555555555555555555555555555555555555555555555555555",
+      "statusConflict": "none",
+      "location": {
+        "raw": "Synthetic Harbor District",
+        "tierId": "location:harbor-district",
+        "evidenceSource": "address"
+      },
+      "durationKind": "ongoing",
+      "schedule": {
+        "raw": "Three days per week, four hours per day",
+        "weeklyHoursStatus": "exact",
+        "weeklyHoursMin": 12,
+        "weeklyHoursMax": 12,
+        "bandId": "schedule:6-15",
+        "derivation": "3 days multiplied by 4 hours"
+      },
+      "pay": "Published hourly rate",
+      "inclusion": "included",
+      "exclusionReason": null,
+      "canonicalListingId": "listing:learning-center-desk",
+      "uncertainties": []
+    },
+    {
+      "id": "listing:weekend-event-helper",
+      "canonicalUrl": "https://example.test/jobs/weekend-event-helper",
+      "sourcePlatformId": "platform:local-board",
+      "title": "Weekend event helper",
+      "organization": "Example Event Hall",
+      "observedAt": "2026-01-15T16:10:00+09:00",
+      "sourceStatus": "open",
+      "statusEvidence": "direct_page",
+      "statusCue": "The public source displayed an active application action.",
+      "statusEvidenceRef": "evidence:listing-status:weekend-event-helper",
+      "sourceSnapshotDigest": "6666666666666666666666666666666666666666666666666666666666666666",
+      "statusConflict": "none",
+      "location": {
+        "raw": "Synthetic Harbor District",
+        "tierId": "location:harbor-district",
+        "evidenceSource": "body"
+      },
+      "durationKind": "short_term",
+      "schedule": {
+        "raw": "One four-hour shift",
+        "weeklyHoursStatus": "exact",
+        "weeklyHoursMin": 4,
+        "weeklyHoursMax": 4,
+        "bandId": "schedule:other",
+        "derivation": "one published four-hour shift"
+      },
+      "pay": "Published shift rate",
+      "inclusion": "included",
+      "exclusionReason": null,
+      "canonicalListingId": "listing:weekend-event-helper",
+      "uncertainties": ["Future repeat shifts were not stated."]
+    }
+  ],
+  "dataset": {
+    "includedListingIds": ["listing:learning-center-desk", "listing:weekend-event-helper"],
+    "uncertainListingIds": [],
+    "frozenAt": "2026-01-15T17:10:00+09:00",
+    "digest": "22adeffd92b3c95dfbe33a13be49ee17503254a3e63cad66ea1d5ee8c5811139"
+  },
+  "reportCandidate": {
+    "requestDigest": "41ee583fe6c3e348fb9033d3ce5fa1552ca6b6b9f77880375b7b2f39130c2fdd",
+    "profileDigest": "4acb7a0ec79b0c071e5919961c3d13ff2770d1b700728f9cead2a080d3db96be",
+    "datasetDigest": "22adeffd92b3c95dfbe33a13be49ee17503254a3e63cad66ea1d5ee8c5811139",
+    "canonicalHtmlRef": "runtime-artifact:synthetic-job-report:report.html",
+    "htmlDigest": "9999999999999999999999999999999999999999999999999999999999999999",
+    "pdfRef": "runtime-artifact:synthetic-job-report:report.pdf",
+    "pdfDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+    "pdfTextRef": "runtime-artifact:synthetic-job-report:report.pdf.txt",
+    "pdfTextDigest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "pdfValidationReceiptRef": "runtime-artifact:synthetic-job-report:pdf-validation-tool-receipt",
+    "pdfValidationReceiptDigest": "00d61cee505ec9291c6486323fd5685363b9e1a2bd7ab10bfc348df5ca883d80",
+    "semanticEditDuringRender": false
+  },
+  "researchBinding": {
+    "outputKind": "progressive-knowledge-acquisition/v1",
+    "objectiveRequirementRef": "requirement:work:produce-job-listing-research-report",
+    "objectiveConsumerRef": "consumer:job-listing-report-owner",
+    "requestDigest": "41ee583fe6c3e348fb9033d3ce5fa1552ca6b6b9f77880375b7b2f39130c2fdd",
+    "resultRef": "runtime-artifact:synthetic-job-report:research-result",
+    "resultDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "sourceReviewKind": "source-evidence-review-report/v1",
+    "sourceReviewRef": "runtime-artifact:synthetic-job-report:source-review",
+    "sourceReviewDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "sourceReviewSubjectDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "researchOwner": "owner:evidence-collector",
+    "sourceReviewerOwner": "owner:source-validator",
+    "sourceReviewIndependent": true,
+    "sourceReviewVerdict": "pass",
+    "terminalStatus": "sufficient",
+    "terminalRecommendation": "continue",
+    "status": "passed"
+  },
+  "reviewBinding": {
+    "architectureRef": "runtime-artifact:synthetic-job-report:review-architecture",
+    "architectureDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "mode": "single_independent_reviewer",
+    "subjectCandidateDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+    "subjectValidationDigest": "d625a5a221b6176ed58a13d74ec35d3f7555b8d764bf52c71bfc51e995cb2235",
+    "reviewResultKind": "job-listing-report-independent-review/v1",
+    "reviewResultRef": "runtime-artifact:synthetic-job-report:review-result",
+    "reviewResultDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "candidateOwner": "owner:report-candidate",
+    "reviewerOwner": "owner:independent-validator",
+    "independent": true,
+    "verdict": "pass"
+  },
+  "correction": {
+    "attempt": 0,
+    "predecessorCandidateDigest": null,
+    "predecessorFailureFingerprint": null,
+    "currentFailureFingerprint": null,
+    "changedInputs": []
+  },
+  "validation": {
+    "candidatePdfDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+    "auditDigest": "d625a5a221b6176ed58a13d74ec35d3f7555b8d764bf52c71bfc51e995cb2235",
+    "referenceResults": [
+      {
+        "ruleId": "reference:wcag-text-contrast",
+        "status": "pass",
+        "actual": 7.2,
+        "evidenceRef": "evidence:pdf:contrast",
+        "waiver": null
+      },
+      {
+        "ruleId": "reference:report-body-font",
+        "status": "pass",
+        "actual": 11,
+        "evidenceRef": "evidence:pdf:body-font",
+        "waiver": null
+      },
+      {
+        "ruleId": "reference:report-table-font",
+        "status": "pass",
+        "actual": 10,
+        "evidenceRef": "evidence:pdf:table-font",
+        "waiver": null
+      },
+      {
+        "ruleId": "reference:numeric-column-alignment",
+        "status": "pass",
+        "actual": true,
+        "evidenceRef": "evidence:pdf:numeric-alignment",
+        "waiver": null
+      },
+      {
+        "ruleId": "reference:listing-freshness-visibility",
+        "status": "pass",
+        "actual": true,
+        "evidenceRef": "evidence:pdf:freshness",
+        "waiver": null
+      }
+    ],
+    "actualPdfAudit": {
+      "actualBytesInspected": true,
+      "pdfSyntaxChecked": true,
+      "pageCount": 2,
+      "renderedPageCount": 2,
+      "pdfSyntaxEvidenceRef": "evidence:pdf:syntax",
+      "textExtractionEvidenceRef": "evidence:pdf:text-extraction",
+      "pageRenderEvidenceRef": "evidence:pdf:page-render",
+      "pdfValidationReceiptDigest": "00d61cee505ec9291c6486323fd5685363b9e1a2bd7ab10bfc348df5ca883d80",
+      "allPagesRendered": true,
+      "textExtractable": true,
+      "noClipping": true,
+      "linksChecked": true,
+      "metadataChecked": true,
+      "languageChecked": true,
+      "tableStructureChecked": true,
+      "minimumTextContrast": 7.2,
+      "minimumBodyFontPt": 11,
+      "minimumTableFontPt": 10,
+      "numericColumnsAligned": true,
+      "perListingObservedAtVisible": true,
+      "datasetFidelity": true,
+      "tagsPresent": true,
+      "pdfUaStatus": "partial"
+    },
+    "validatorIndependent": true,
+    "limitations": ["PDF tags were inspected, but full PDF/UA certification was not claimed."],
+    "verdict": "pass"
+  },
+  "settlement": {
+    "disposition": "complete",
+    "completenessClaim": "selected_snapshot",
+    "countLabel": "confirmed_listings",
+    "validationDisposition": "passed",
+    "limitations": ["The report is a bounded public-source snapshot, not a market-wide total."],
+    "resumeConditions": [
+      "Re-run source verification when the as-of date or any listing page changes."
+    ]
+  }
+}

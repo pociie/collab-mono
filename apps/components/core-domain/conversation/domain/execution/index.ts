@@ -5,6 +5,7 @@ export * from './coordination-adjustment-template.js';
 export * from './coordination-approval.js';
 export * from './coordination-control-plane.domain-policy.js';
 export * from './coordination-request.js';
+export * from './conversation-execution-scope-binding.js';
 export * from './execution.js';
 export * from './execution-event.js';
 export * from './execution-halt-settlement.js';

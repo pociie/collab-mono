@@ -53,6 +53,7 @@ describe('consumeUnifiedRuntimeTextStream', () => {
 
     expect(result).toMatchObject({
       cancelled: false,
+      effectStatus: 'settled',
       reply: 'hello world',
       subAgentRun: { reasoningStream: 'thinking' },
     });
@@ -100,6 +101,7 @@ describe('consumeUnifiedRuntimeTextStream', () => {
 
     expect(result).toMatchObject({
       cancelled: true,
+      effectStatus: 'unknown',
       reply: 'partial',
     });
   });
@@ -145,7 +147,7 @@ describe('consumeUnifiedRuntimeTextStream', () => {
       }),
     ]);
 
-    expect(result).toMatchObject({ cancelled: true, reply: '' });
+    expect(result).toMatchObject({ cancelled: true, effectStatus: 'unknown', reply: '' });
     expect(returnIterator).toHaveBeenCalledTimes(1);
     resolveNext?.({ done: false, value: { type: 'text_delta', text: 'late' } });
     await Promise.resolve();

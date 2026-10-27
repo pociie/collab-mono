@@ -39,6 +39,7 @@ export class PromptRunRouteAnswering {
           handoffReloadRequests: this.context.handoffReloadRequests,
           ...input.routeExecutionHandoff.statusReport(),
           cancellationSignal: input.cancellationSignal,
+          executeBoundedModelLoop: this.context.executeBoundedModelLoop,
         });
         return;
       case 'workspace_edit_approval':
@@ -77,6 +78,8 @@ export class PromptRunRouteAnswering {
       handoffReloadRequests: this.context.handoffReloadRequests,
       ...input.routeExecutionHandoff.modelReply(),
       cancellationSignal: input.cancellationSignal,
+      executeBoundedModelLoop: this.context.executeBoundedModelLoop,
+      contextRequiredWorkflow: this.context.contextRequiredWorkflow,
     });
   }
 }

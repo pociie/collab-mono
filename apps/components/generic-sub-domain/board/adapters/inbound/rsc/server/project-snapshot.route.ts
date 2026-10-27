@@ -57,6 +57,7 @@ export async function handleProjectSnapshotRoute(
       source: mission.source,
       fromDocId: mission.fromDocId,
       reportId: mission.reportId,
+      detail: mission.detail,
       goals: mission.goals.map(goal => ({
         id: goal.id,
         missionId: goal.missionId,
@@ -72,6 +73,7 @@ export async function handleProjectSnapshotRoute(
         suggestedAgentKinds: goal.suggestedAgentKinds,
         source: goal.source,
         fromDocId: goal.fromDocId,
+        detail: goal.detail,
       })),
     })),
     users: teamCtx.users,

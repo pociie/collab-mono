@@ -10,6 +10,7 @@ import type {
 import type {
   AgentRuntimeUserProfile,
   HandoffReloadPlan,
+  RuntimeFilesystemSandboxPolicy,
   RuntimeWorkflowKnowledgeEvidence,
   SessionContinuationState,
   WorkflowAIToolPolicy,
@@ -23,8 +24,10 @@ import type { RuntimeRouteSession } from '../../../ports/inbound/chat-runtime-us
 export interface RuntimePreparationRequest {
   readonly providerId?: string;
   readonly model?: string;
+  readonly outputContractRef?: string;
   readonly workspacePath?: string;
   readonly toolPolicy: WorkflowAIToolPolicy;
+  readonly runtimeSandbox?: RuntimeFilesystemSandboxPolicy;
   readonly agentRuntimeProfile?: AgentRuntimeUserProfile;
   readonly claimedAgent?: CollabAgentEntry;
   readonly agentCandidates?: readonly CollabAgentEntry[];
@@ -70,12 +73,22 @@ export function runtimeExecutionPreparationInput(
     primaryFlowId: request.primaryFlowId,
     providerId: request.providerId,
     model: request.model,
+    outputContractRef: request.outputContractRef,
     manifestInstructions: chatSystemPrompt(request.workspacePath),
     agent,
     agentSource: agentSourceFor(request.claimedAgent),
     agentCandidates: dynamicWorkflowAgentCandidates(request.agentCandidates),
     contextRefs: request.contextRefs,
     toolPolicy: request.toolPolicy,
+    runtimeAccess: request.runtimeSandbox
+      ? {
+          workspaceRoot: request.runtimeSandbox.workspaceRoot,
+          artifactRoot: request.runtimeSandbox.artifactRoot,
+          sessionRoot: request.runtimeSandbox.sessionRoot,
+          tempRoot: request.runtimeSandbox.tempRoot,
+          surface: request.runtimeSandbox.execution.surface,
+        }
+      : undefined,
     handoffFlow: request.handoffFlow,
     continuationState: request.continuationState,
     handoffReloadPlan: request.handoffReloadPlan,

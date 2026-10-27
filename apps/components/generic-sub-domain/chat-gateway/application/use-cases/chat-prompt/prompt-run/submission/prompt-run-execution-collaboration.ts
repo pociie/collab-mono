@@ -27,6 +27,8 @@ import {
   type PromptRunExecutionStart,
   PromptRunPreparedRouteExecution,
 } from '../prepared/prompt-run-prepared-route-execution.js';
+import type { ExecuteBoundedModelLoop } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
+import type { ContextRequiredWorkflow } from '../../../../ports/outbound/hitl/context-required-workflow.js';
 
 export interface PromptRunExecutionCollaborationInput {
   readonly approvals: PromptRunApprovals;
@@ -40,6 +42,8 @@ export interface PromptRunExecutionCollaborationInput {
   readonly prepareDynamicWorkflowExecution: PrepareDynamicWorkflowExecution;
   readonly mergeDynamicWorkflowConsensus: MergeDynamicWorkflowConsensus;
   readonly runNegotiationSession: RunNegotiationSession;
+  readonly executeBoundedModelLoop: ExecuteBoundedModelLoop;
+  readonly contextRequiredWorkflow: ContextRequiredWorkflow;
 }
 
 export class PromptRunExecutionCollaboration {
@@ -58,6 +62,8 @@ export class PromptRunExecutionCollaboration {
       mergeDynamicWorkflowConsensus: input.mergeDynamicWorkflowConsensus,
       runNegotiationSession: input.runNegotiationSession,
       handoffReloadRequests: input.handoffReloadRequests,
+      executeBoundedModelLoop: input.executeBoundedModelLoop,
+      contextRequiredWorkflow: input.contextRequiredWorkflow,
     }));
   }
 

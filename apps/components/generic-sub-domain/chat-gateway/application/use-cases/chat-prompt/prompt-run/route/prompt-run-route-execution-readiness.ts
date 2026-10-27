@@ -36,6 +36,7 @@ export interface PromptRunRouteExecutionReadinessInput {
   readonly handoffReloadPlan?: PromptRunRouteExecutionHandoffInput['handoffReloadPlan'];
   readonly runtimeKnowledgeEvidence?: PromptRunRouteExecutionHandoffInput['runtimeKnowledgeEvidence'];
   readonly routeWorkflowExpectation: PromptRunRouteExecutionHandoffInput['routeWorkflowExpectation'];
+  readonly executionScope: PromptRunRouteExecutionHandoffInput['executionScope'];
   readonly evaluateSufficiency: PromptRunRouteExecutionHandoffInput['evaluateSufficiency'];
   readonly generateAgentReply: PromptRunRouteExecutionHandoffInput['generateAgentReply'];
   readonly generateStructuredOutput: PromptRunRouteExecutionHandoffInput['generateStructuredOutput'];

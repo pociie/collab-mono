@@ -12,6 +12,9 @@ import type {
   ApprovalRequestDto,
   CoordinationRequestDto,
   ChatReasoningEffort,
+  ChatPromptExecutionShapeDto,
+  ContextRequiredDispositionDto,
+  ContextRequiredRequestDto,
   ChatRequestRefDto,
   ChatTaskRefDto,
   ChatRenderableComponentDescriptorDto,
@@ -27,16 +30,41 @@ import { useChatRuntimeStore } from './chat-runtime-store';
 import type { WorkflowModification } from '@/application/workflows/workflow-modification';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
+import { patchWorkspaceMissionGoal } from '@/stores/project-workspace-updates';
+import { projectMissionGoalRunResult } from '@/application/workflows/mission-goal-runtime-artifact';
 
 function generateId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
 function friendlyChatError(message: string): string {
+  if (/resource\.not-found/i.test(message)) {
+    return '요청한 팀·미션 실행 리소스를 찾을 수 없거나 현재 세션에서 접근할 수 없습니다. 선택된 팀과 미션을 다시 확인한 뒤 요청해 주세요.';
+  }
   if (/timed out|timeout/i.test(message)) {
     return '요청 처리 시간이 초과되었습니다. 모델 CLI가 응답을 완료하지 못했어요. 같은 요청을 다시 보내거나 모델 실행 상태를 확인해 주세요.';
   }
   return `요청 처리 중 문제가 발생했습니다.\n${message}`;
+}
+
+function applyMissionGoalRunResult(run: SubAgentRunDto): void {
+  const result = projectMissionGoalRunResult(run);
+  if (!result) return;
+  const state = useProjectWorkspaceStore.getState();
+  const mission = result.missionId
+    ? state.missionsById[result.missionId]
+    : Object.values(state.missionsById).find(candidate =>
+        candidate.goals.some(goal => goal.id === result.goalId),
+      );
+  const goal = mission?.goals.find(candidate => candidate.id === result.goalId);
+  if (!mission || !goal) return;
+  const artifactsById = new Map((goal.artifacts ?? []).map(artifact => [artifact.id, artifact]));
+  for (const artifact of result.artifacts) artifactsById.set(artifact.id, artifact);
+  patchWorkspaceMissionGoal(mission.id, goal.id, {
+    status: 'fulfilled',
+    progress: 100,
+    artifacts: [...artifactsById.values()],
+  });
 }
 
 export interface ChatSessionState {
@@ -53,6 +81,7 @@ export interface ChatSessionState {
   approvalRequests: Record<string, ApprovalRequestDto>;
   coordinationRequests: Record<string, CoordinationRequestDto>;
   negotiationSessions: Record<string, NegotiationSessionDto>;
+  contextRequests: Record<string, ContextRequiredRequestDto>;
   renderableComponents: Record<string, ChatRenderableComponentDescriptorDto>;
   sessionSearchHits: SessionSearchHitDto[];
 }
@@ -74,6 +103,12 @@ export interface ChatSessionActions {
     action?: CoordinationRequestDto['recommendedAction'],
   ): void;
   submitCoordinationResponse(coordinationId: string, response: unknown): void;
+  submitContextResponse(
+    contextRequestId: string,
+    requestRefId: string,
+    disposition: ContextRequiredDispositionDto,
+    content?: string,
+  ): void;
   cancelRun(runId: string): void;
   settleRoutingRecommendation(id: string, status: 'accepted' | 'dismissed'): void;
   searchSession(query: string, workspacePath?: string): void;
@@ -86,12 +121,14 @@ export interface ChatPromptOptions {
   attachments?: ChatAttachmentDto[];
   contextRefs?: ChatContextRefDto[];
   workspacePath?: string;
+  executionShape?: ChatPromptExecutionShapeDto;
   requestRef?: ChatRequestRefDto;
   taskRef?: ChatTaskRefDto;
 }
 
 export interface ChatSessionCallbacks {
   onWorkflowModificationProposed?: (modification: WorkflowModification | null) => void;
+  requestRunStatusOnConnect?: boolean;
 }
 
 export function useChatSession(
@@ -125,6 +162,9 @@ export function useChatSession(
   const [negotiationSessions, setNegotiationSessions] = useState<
     Record<string, NegotiationSessionDto>
   >({});
+  const [contextRequests, setContextRequests] = useState<Record<string, ContextRequiredRequestDto>>(
+    {},
+  );
   const [renderableComponents, setRenderableComponents] = useState<
     Record<string, ChatRenderableComponentDescriptorDto>
   >({});
@@ -249,6 +289,33 @@ export function useChatSession(
             label: '요청',
             excerpt: event.run.userInstruction.replace(/\s+/g, ' ').trim().slice(0, 96),
           };
+          setMessages(prev => {
+            const existingIndex = prev.findIndex(
+              message => message.role === 'user' && message.requestRef?.id === requestRef.id,
+            );
+            if (existingIndex >= 0) {
+              if (prev[existingIndex]?.contextRefs?.length || event.run.contextRefs.length === 0) {
+                return prev;
+              }
+              return prev.map((message, index) =>
+                index === existingIndex
+                  ? { ...message, contextRefs: event.run.contextRefs }
+                  : message,
+              );
+            }
+            return [
+              ...prev,
+              {
+                id: `request-${requestRef.id}`,
+                role: 'user',
+                content: event.run.userInstruction,
+                contextRefs: event.run.contextRefs,
+                requestRef,
+                taskRef: event.run.taskRef,
+                timestamp: event.run.createdAt,
+              },
+            ];
+          });
           ensureAssistantStream(
             requestRef,
             event.run.taskRef,
@@ -264,10 +331,12 @@ export function useChatSession(
           break;
 
         case 'sub_agent_run_started':
-        case 'sub_agent_run_updated':
+        case 'sub_agent_run_updated': {
           setSubAgentRuns(prev => ({ ...prev, [event.run.id]: event.run }));
           useChatRuntimeStore.getState().upsertSubAgentRun(event.run);
+          applyMissionGoalRunResult(event.run);
           break;
+        }
 
         case 'run_trace_event':
           setRunTraceEvents(prev => ({
@@ -284,6 +353,7 @@ export function useChatSession(
             ...snap.recentCompletedOrchestratorRuns,
           ];
           const subAgents = [...snap.activeSubAgentRuns, ...snap.recentCompletedSubAgentRuns];
+          for (const run of subAgents) applyMissionGoalRunResult(run);
           setOrchestratorRuns(prev => {
             const next = { ...prev };
             for (const run of orchestrators) next[run.id] = run;
@@ -364,6 +434,11 @@ export function useChatSession(
           useChatRuntimeStore.getState().upsertNegotiationSession(event.session);
           break;
 
+        case 'context_required':
+          setContextRequests(prev => ({ ...prev, [event.request.id]: event.request }));
+          clearReplyTimeout(event.request.requestRef.id);
+          break;
+
         case 'chat_reply':
           settleRequest(event.requestRef);
           setMessages(prev => {
@@ -425,6 +500,7 @@ export function useChatSession(
 
         case 'chat_reasoning_delta': {
           if (!event.requestRef) break;
+          if (event.source !== 'model' || event.format !== 'summary_delta') break;
           const streamId = `stream-${event.requestRef.id}`;
           setMessages(prev =>
             prev.map(message =>
@@ -533,8 +609,10 @@ export function useChatSession(
     const unsubStatus = client.onStatusChange((s, err) => {
       setStatus(s);
       setStatusError(err);
-      // 연결되면 현재 run registry 스냅샷을 요청해 동적 워크플로를 복원한다.
-      if (s === 'connected') client.send({ kind: 'request_run_status' });
+      // 필요한 화면에서만 run registry 스냅샷을 요청해 동적 워크플로를 복원한다.
+      if (s === 'connected' && callbacksRef.current.requestRunStatusOnConnect === true) {
+        client.send({ kind: 'request_run_status' });
+      }
     });
 
     if (channelId && currentUserId && authority.canWrite) {
@@ -601,6 +679,24 @@ export function useChatSession(
         label: '요청',
         excerpt: content.replace(/\s+/g, ' ').trim().slice(0, 48),
       };
+      setMessages(prev => {
+        if (
+          prev.some(message => message.role === 'user' && message.requestRef?.id === requestRef.id)
+        )
+          return prev;
+        return [
+          ...prev,
+          {
+            id: `request-${requestRef.id}`,
+            role: 'user',
+            content,
+            contextRefs: options?.contextRefs,
+            requestRef,
+            taskRef: options?.taskRef,
+            timestamp: Date.now(),
+          },
+        ];
+      });
       setPendingRequests(prev => ({ ...prev, [requestRef.id]: requestRef }));
       replyTimeoutRefs.current[requestRef.id] = window.setTimeout(() => {
         settleRequest(requestRef);
@@ -629,6 +725,7 @@ export function useChatSession(
         attachments: options?.attachments,
         contextRefs: options?.contextRefs,
         workspacePath: options?.workspacePath,
+        executionShape: options?.executionShape,
         requestRef,
         taskRef: options?.taskRef,
       });
@@ -700,6 +797,30 @@ export function useChatSession(
     [authority.canWrite, currentUserId],
   );
 
+  const submitContextResponse = useCallback(
+    (
+      contextRequestId: string,
+      requestRefId: string,
+      disposition: ContextRequiredDispositionDto,
+      content?: string,
+    ) => {
+      if (!authority.canWrite) return;
+      clientRef.current.send({
+        kind: 'submit_context_response',
+        contextRequestId,
+        requestRefId,
+        disposition,
+        content,
+      });
+      setContextRequests(prev => {
+        const next = { ...prev };
+        delete next[contextRequestId];
+        return next;
+      });
+    },
+    [authority.canWrite],
+  );
+
   const cancelRun = useCallback(
     (runId: string) => {
       if (!authority.canWrite) return;
@@ -765,6 +886,7 @@ export function useChatSession(
     approvalRequests,
     coordinationRequests,
     negotiationSessions,
+    contextRequests,
     renderableComponents,
     sessionSearchHits,
     sendInstruction,
@@ -775,6 +897,7 @@ export function useChatSession(
     resolveNegotiation,
     resolveCoordination,
     submitCoordinationResponse,
+    submitContextResponse,
     cancelRun,
     settleRoutingRecommendation,
     searchSession,

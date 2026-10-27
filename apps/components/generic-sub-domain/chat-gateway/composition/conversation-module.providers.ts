@@ -149,6 +149,7 @@ export const CONVERSATION_MODULE_PROVIDERS: Provider[] = [
           route: result.route.route,
           routeContract: result.routeGovernance.effectiveDecision.routeContract,
           requestRef: result.route.requestRef,
+          executionScope: result.route.executionScope,
         };
       },
     }),

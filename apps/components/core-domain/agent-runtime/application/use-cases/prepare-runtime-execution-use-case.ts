@@ -1078,6 +1078,7 @@ export class RuntimeExecutionPreparationResultMaterial {
       phaseRequirements: this.input.request.phaseRequirements,
       a2aReviewerLifecycle: this.input.request.a2aReviewerLifecycle,
       a2aReviewerWorkerSynthesis: this.input.request.a2aReviewerWorkerSynthesis,
+      requestExecutionExpressionShadow: this.input.request.requestExecutionExpressionShadow,
       runtimeAccess: this.input.runtimeAccess,
       traceProjection: { items: [] },
     };

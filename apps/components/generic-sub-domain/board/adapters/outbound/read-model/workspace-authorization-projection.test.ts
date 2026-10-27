@@ -48,6 +48,39 @@ describe('Workspace authorization projections', () => {
     expect(afterOwnTeam).not.toBe(before);
   });
 
+  it('resolves extracted Mission Pool entries through the same authorization scope', async () => {
+    const session = storageSession([document('team-1', 'project-1', 'document-1')]);
+    const extractedMission = {
+      id: 'mission-extracted-1',
+      title: 'Extracted mission',
+      teamId: 'team-1',
+      projectId: 'project-1',
+      status: 'pending',
+      source: 'doc',
+      fromDocId: 'document-1',
+      goals: [{ id: 'goal-extracted-1' }],
+    };
+    const scopes = new WorkspaceAuthorizationScopeProjection(
+      session as never,
+      { isReady: () => false } as never,
+      { getExtractedMissions: () => [extractedMission] } as never,
+    );
+
+    await expect(
+      scopes.resolve({ kind: 'mission', missionId: 'mission-extracted-1' }),
+    ).resolves.toEqual({ teamId: 'team-1', projectId: 'project-1' });
+    await expect(scopes.resolve({ kind: 'goal', goalId: 'goal-extracted-1' })).resolves.toEqual({
+      teamId: 'team-1',
+      projectId: 'project-1',
+    });
+    await expect(
+      scopes.goalBelongsToMission('goal-extracted-1', 'mission-extracted-1'),
+    ).resolves.toBe(true);
+    await expect(
+      scopes.missionBelongsToDocument('mission-extracted-1', 'document-1'),
+    ).resolves.toBe(true);
+  });
+
   it('fails authoritative scope closed through outage and replaces the projection on recovery', async () => {
     const providerCanary =
       'provider https://internal.example/notion/db-123 request req-secret token tok_secret /private/vault';

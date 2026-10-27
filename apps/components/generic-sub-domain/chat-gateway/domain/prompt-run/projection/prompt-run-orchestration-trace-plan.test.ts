@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  PromptRunOrchestrationTracePlan,
-} from './prompt-run-orchestration-trace-plan.js';
+import { PromptRunOrchestrationTracePlan } from './prompt-run-orchestration-trace-plan.js';
 
 describe('PromptRunOrchestrationTracePlan', () => {
   it('collects optional context assembly traces into a single plan', () => {
@@ -15,15 +13,17 @@ describe('PromptRunOrchestrationTracePlan', () => {
           missingKinds: ['workspace_file'],
         },
         refs: [{ kind: 'workspace_file', name: 'README.md', path: 'README.md' }],
-        decisions: [{
-          requirementKind: 'workspace_file',
-          sourceKind: 'workspace_setting',
-          label: 'README.md',
-          status: 'loaded',
-          reason: 'Loaded.',
-          contextRefKind: 'workspace_file',
-          path: 'README.md',
-        }],
+        decisions: [
+          {
+            requirementKind: 'workspace_file',
+            sourceKind: 'workspace_setting',
+            label: 'README.md',
+            status: 'loaded',
+            reason: 'Loaded.',
+            contextRefKind: 'workspace_file',
+            path: 'README.md',
+          },
+        ],
       },
       structuredRouteDecision: {
         kind: 'fallback',
@@ -52,11 +52,12 @@ describe('PromptRunOrchestrationTracePlan', () => {
     ]);
   });
 
-  it('plans runtime claim reasoning message and trace together', () => {
-    const plan = PromptRunOrchestrationTracePlan.runtimeClaimReasoning({
+  it('plans runtime claim progress and execution trace together', () => {
+    const plan = PromptRunOrchestrationTracePlan.runtimeClaimExecution({
       runId: 'orch-1',
       runKind: 'orchestrator',
       routeLabel: '모델 응답',
+      routingMode: 'communication',
       route: 'model_response',
       runtimeRoute: 'model_response',
       routeSnapshot: {
@@ -76,13 +77,23 @@ describe('PromptRunOrchestrationTracePlan', () => {
         flowIds: ['orchestrator-dynamic'],
         workAreaIds: [],
       },
-      agentRuntimeProfileSummary: '프로필을 로드했습니다.',
     });
 
-    expect(plan.message).toContain('담당 agent claim: Dynamic Agent가 처리합니다.');
+    expect(plan.progressMessages).toEqual([
+      '현재 요청은 communication 모드의 모델 응답 작업으로 라우팅했습니다.',
+      "에이전트 아키텍처는 'Orchestrator-Worker / run-private Dynamic Agent' 실행 구조로 구성했습니다.",
+      'Agent Swarm은 선택되지 않아 현재 실행에는 사용하지 않습니다.',
+      'Dynamic workflow에서 연결된 컨텍스트를 바탕으로 답변을 생성하고 있습니다.',
+    ]);
+    expect(plan.progressMessages.join('\n')).not.toContain('agent claim');
+    expect(plan.executionShape).toMatchObject({
+      routingMode: 'communication',
+      dynamicWorkflow: true,
+      agentSwarm: { status: 'not_selected' },
+    });
     expect(plan.trace).toMatchObject({
-      type: 'reasoning_delta',
-      status: 'running',
+      type: 'routing_decision',
+      status: 'success',
     });
   });
 });

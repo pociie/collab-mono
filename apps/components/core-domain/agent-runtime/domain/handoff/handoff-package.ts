@@ -24,18 +24,9 @@ export type HandoffPackageRoute =
   | 'workflow_management'
   | 'failure_recovery';
 
-export type HandoffPackageStatus =
-  | 'ready'
-  | 'blocked'
-  | 'needs_context'
-  | 'needs_approval';
+export type HandoffPackageStatus = 'ready' | 'blocked' | 'needs_context' | 'needs_approval';
 
-export type HandoffPackageLoadStatus =
-  | 'planned'
-  | 'loaded'
-  | 'compacted'
-  | 'skipped'
-  | 'failed';
+export type HandoffPackageLoadStatus = 'planned' | 'loaded' | 'compacted' | 'skipped' | 'failed';
 
 export type HandoffPackageLoadKind =
   | 'workspace_root'
@@ -159,11 +150,15 @@ export class HandoffPackagePlanningSummary {
         outputDecision,
       ].filter((item): item is string => Boolean(item)),
       blockers: [...input.blockers],
-      nextActions: input.nextActions ?? ['수신 agent는 handoff package와 selected context refs를 먼저 검토합니다.'],
+      nextActions: input.nextActions ?? [
+        '수신 agent는 handoff package와 selected context refs를 먼저 검토합니다.',
+      ],
     };
   }
 
-  private static changedFiles(refs: readonly HandoffPackagePlanningContextRef[]): readonly string[] {
+  private static changedFiles(
+    refs: readonly HandoffPackagePlanningContextRef[],
+  ): readonly string[] {
     return refs
       .filter(ref => ref.kind === 'workspace_file')
       .map(ref => ref.path)
@@ -225,9 +220,7 @@ export class HandoffPackagePlanReview {
   }
 
   static fromOptionalPlan(plan?: HandoffPackagePlanSnapshot): HandoffPackagePlanReview | undefined {
-    return plan
-      ? HandoffPackagePlanReview.from(plan)
-      : undefined;
+    return plan ? HandoffPackagePlanReview.from(plan) : undefined;
   }
 
   workflowDeclarationId(): string {
@@ -283,10 +276,10 @@ export class HandoffPackagePlanManifest {
     });
   }
 
-  static fromOptionalPlan(plan?: HandoffPackagePlanSnapshot): HandoffPackagePlanManifest | undefined {
-    return plan
-      ? HandoffPackagePlanManifest.from(plan)
-      : undefined;
+  static fromOptionalPlan(
+    plan?: HandoffPackagePlanSnapshot,
+  ): HandoffPackagePlanManifest | undefined {
+    return plan ? HandoffPackagePlanManifest.from(plan) : undefined;
   }
 
   handoffPackageId(): string {
@@ -444,9 +437,7 @@ export interface HandoffPackageTransferObservationSnapshot {
   readonly reloadPlan?: HandoffReloadPlan;
 }
 
-export type HandoffPackageStartReadinessDecision =
-  | 'allow'
-  | 'block';
+export type HandoffPackageStartReadinessDecision = 'allow' | 'block';
 
 export interface HandoffPackageStartReadinessResult {
   readonly decision: HandoffPackageStartReadinessDecision;
@@ -945,12 +936,14 @@ export interface CompanionHandoffPackageInput {
   readonly expectedOutput: string;
   readonly nodeSource: string;
   readonly allowedTools?: readonly string[];
+  readonly selectedSkills?: readonly string[];
   readonly contextStrategy: string;
   readonly initialContext: readonly HandoffPackageContextSeed[];
 }
 
 function artifactKindForContext(kind: HandoffPackageLoadKind): HandoffArtifactKind {
-  if (kind === 'workspace_file' || kind === 'workspace_directory' || kind === 'git_diff') return 'file_digest';
+  if (kind === 'workspace_file' || kind === 'workspace_directory' || kind === 'git_diff')
+    return 'file_digest';
   if (kind === 'mission_doc') return 'mission_doc';
   if (kind === 'session_recall') return 'session_recall';
   if (kind === 'tool_result') return 'tool_result';
@@ -959,7 +952,12 @@ function artifactKindForContext(kind: HandoffPackageLoadKind): HandoffArtifactKi
 }
 
 function handoffRefKindForLoad(kind: HandoffPackageLoadKind): HandoffContextRef['kind'] {
-  if (kind === 'workspace_file' || kind === 'workspace_directory' || kind === 'workspace_context_file') return 'workspace_file';
+  if (
+    kind === 'workspace_file' ||
+    kind === 'workspace_directory' ||
+    kind === 'workspace_context_file'
+  )
+    return 'workspace_file';
   if (kind === 'git_diff') return 'workspace_diff';
   if (kind === 'tool_result') return 'tool_result';
   if (kind === 'session_recall') return 'session_summary';
@@ -987,11 +985,14 @@ function artifactKindForSeed(
   if (seed.kind === 'mission_doc') return 'mission_doc';
   if (seed.kind === 'session_recall' || seed.kind === 'sub_agent_run') return 'session_recall';
   if (seed.kind === 'tool_result') return 'tool_result';
-  if (seed.kind === 'file' || seed.kind === 'folder' || seed.kind === 'workspace_context_file') return 'file_digest';
+  if (seed.kind === 'file' || seed.kind === 'folder' || seed.kind === 'workspace_context_file')
+    return 'file_digest';
   return 'agent_instruction';
 }
 
-function outputKindForCompanion(input: CompanionHandoffPackageInput): HandoffPackageTask['outputKind'] {
+function outputKindForCompanion(
+  input: CompanionHandoffPackageInput,
+): HandoffPackageTask['outputKind'] {
   return input.routeProducesWorkspaceEditPlan ? 'workspace_edit_plan' : 'text';
 }
 
@@ -1007,7 +1008,9 @@ function loadMatchesId(item: HandoffPackageLoadRef, id: string): boolean {
   return item.id === id || item.path === id || item.label === id;
 }
 
-function cloneContextBuckets(context: HandoffContextBuckets | undefined): HandoffContextBuckets | undefined {
+function cloneContextBuckets(
+  context: HandoffContextBuckets | undefined,
+): HandoffContextBuckets | undefined {
   if (!context) return undefined;
   return {
     initial: context.initial.map(ref => ({ ...ref })),
@@ -1018,7 +1021,9 @@ function cloneContextBuckets(context: HandoffContextBuckets | undefined): Handof
   };
 }
 
-function cloneRevision(revision: SessionContinuationState['revision'] | undefined): SessionContinuationState['revision'] | undefined {
+function cloneRevision(
+  revision: SessionContinuationState['revision'] | undefined,
+): SessionContinuationState['revision'] | undefined {
   if (!revision) return undefined;
   return {
     ...revision,
@@ -1114,7 +1119,9 @@ function clonePackageSnapshot(snapshot: HandoffPackageSnapshot): HandoffPackageS
       next: [...snapshot.summary.next],
     },
     budget: {
-      expectedUsage: snapshot.budget.expectedUsage ? { ...snapshot.budget.expectedUsage } : undefined,
+      expectedUsage: snapshot.budget.expectedUsage
+        ? { ...snapshot.budget.expectedUsage }
+        : undefined,
       compactAtRatio: snapshot.budget.compactAtRatio,
     },
     neverPropagate: [...snapshot.neverPropagate],
@@ -1147,11 +1154,16 @@ export class HandoffContextLoadItem {
       id: this.item.id,
       kind: handoffRefKindForLoad(this.item.kind),
       label: this.item.label,
-      source: this.item.source === 'session_store' ? 'session_store'
-        : this.item.source === 'tool_runtime' ? 'tool_runtime'
-        : this.item.source === 'artifact' ? 'artifact'
-        : this.item.source === 'user_mention' ? 'user'
-        : 'runtime_trace',
+      source:
+        this.item.source === 'session_store'
+          ? 'session_store'
+          : this.item.source === 'tool_runtime'
+            ? 'tool_runtime'
+            : this.item.source === 'artifact'
+              ? 'artifact'
+              : this.item.source === 'user_mention'
+                ? 'user'
+                : 'runtime_trace',
       path: this.item.path,
       digest: this.item.digest,
       freshness: this.item.status === 'failed' ? 'possibly_stale' : 'fresh',
@@ -1176,7 +1188,8 @@ export class HandoffContextLoadRole {
   static fromLoad(load: HandoffPackageLoadRef): HandoffContextLoadRole {
     return new HandoffContextLoadRole({
       kind: load.kind,
-      initialContext: load.kind === 'agent_instruction' ||
+      initialContext:
+        load.kind === 'agent_instruction' ||
         load.kind === 'workspace_file' ||
         load.kind === 'workspace_directory' ||
         load.kind === 'mission_doc' ||
@@ -1202,9 +1215,9 @@ export class HandoffContextLoadPresence {
   private constructor(private readonly value: HandoffContextLoadPresenceSnapshot) {}
 
   static from(items: readonly HandoffPackageLoadRef[]): HandoffContextLoadPresence {
-    const initialContextRefCount = items
-      .filter(item => HandoffContextLoadRole.fromLoad(item).isInitialContext())
-      .length;
+    const initialContextRefCount = items.filter(item =>
+      HandoffContextLoadRole.fromLoad(item).isInitialContext(),
+    ).length;
     return new HandoffContextLoadPresence({
       hasExplicitHandoffContext: initialContextRefCount > 0,
       initialContextRefCount,
@@ -1241,10 +1254,11 @@ export class HandoffContextLoadSet {
   initialLoadWithReloadIncludes(includeIds: readonly string[]): readonly HandoffPackageLoadRef[] {
     const initial = this.initialLoad();
     const existingIds = new Set(initial.map(item => item.id));
-    const included = this.items.filter(item => (
-      !existingIds.has(item.id) &&
-      includeIds.some(id => HandoffContextLoadItem.from(item).matches(id))
-    ));
+    const included = this.items.filter(
+      item =>
+        !existingIds.has(item.id) &&
+        includeIds.some(id => HandoffContextLoadItem.from(item).matches(id)),
+    );
     return [...initial, ...included.map(cloneLoad)];
   }
 
@@ -1301,10 +1315,7 @@ export class HandoffReloadPlanPolicy {
   }
 
   applyToRefs(refs: readonly HandoffContextRef[]): readonly HandoffContextRef[] {
-    return [
-      ...refs.map(ref => this.applyToRef(ref)),
-      ...this.syntheticRefs(refs),
-    ];
+    return [...refs.map(ref => this.applyToRef(ref)), ...this.syntheticRefs(refs)];
   }
 
   missingRequiredKinds(refs: readonly HandoffContextRef[]): readonly HandoffContextRef['kind'][] {
@@ -1324,7 +1335,12 @@ export class HandoffReloadPlanPolicy {
     if (this.includeIds().some(id => refMatchesId(ref, id))) {
       return {
         ...ref,
-        propagation: ref.propagation === 'never' ? 'reusable' : ref.propagation === 'private' ? 'reusable' : ref.propagation,
+        propagation:
+          ref.propagation === 'never'
+            ? 'reusable'
+            : ref.propagation === 'private'
+              ? 'reusable'
+              : ref.propagation,
         reason: `${ref.reason} · included by handoff reload plan`,
       };
     }
@@ -1332,27 +1348,35 @@ export class HandoffReloadPlanPolicy {
   }
 
   private syntheticRefs(existingRefs: readonly HandoffContextRef[]): readonly HandoffContextRef[] {
-    const missingInclude = this.includeIds().filter(id => !existingRefs.some(ref => refMatchesId(ref, id)));
-    const missingExclude = this.excludeIds().filter(id => !existingRefs.some(ref => refMatchesId(ref, id)));
+    const missingInclude = this.includeIds().filter(
+      id => !existingRefs.some(ref => refMatchesId(ref, id)),
+    );
+    const missingExclude = this.excludeIds().filter(
+      id => !existingRefs.some(ref => refMatchesId(ref, id)),
+    );
     return [
-      ...missingInclude.map((id): HandoffContextRef => ({
-        id: `reload-include-${id}`,
-        kind: 'runtime_trace',
-        label: id,
-        source: 'quality_observer',
-        freshness: 'possibly_stale',
-        propagation: 'reusable',
-        reason: 'Reload request asked to include this ref if available.',
-      })),
-      ...missingExclude.map((id): HandoffContextRef => ({
-        id: `reload-exclude-${id}`,
-        kind: 'handoff_document',
-        label: id,
-        source: 'quality_observer',
-        freshness: 'stale',
-        propagation: 'never',
-        reason: 'Reload request asked to exclude this stale ref.',
-      })),
+      ...missingInclude.map(
+        (id): HandoffContextRef => ({
+          id: `reload-include-${id}`,
+          kind: 'runtime_trace',
+          label: id,
+          source: 'quality_observer',
+          freshness: 'possibly_stale',
+          propagation: 'reusable',
+          reason: 'Reload request asked to include this ref if available.',
+        }),
+      ),
+      ...missingExclude.map(
+        (id): HandoffContextRef => ({
+          id: `reload-exclude-${id}`,
+          kind: 'handoff_document',
+          label: id,
+          source: 'quality_observer',
+          freshness: 'stale',
+          propagation: 'never',
+          reason: 'Reload request asked to exclude this stale ref.',
+        }),
+      ),
     ];
   }
 }
@@ -1387,7 +1411,8 @@ export class HandoffReloadRequirement {
       requestIds: [...input.requestIds],
       requiredContextKinds: [...input.requiredContextKinds],
       requiresOperatorReview: input.requiresOperatorReview,
-      hasReloadRequests: input.includeIds.length > 0 ||
+      hasReloadRequests:
+        input.includeIds.length > 0 ||
         input.excludeIds.length > 0 ||
         input.requestIds.length > 0 ||
         input.requiredContextKinds.length > 0 ||
@@ -1447,8 +1472,12 @@ export class HandoffPackageSufficiency {
     const blockers = [
       ...(status === 'ready' ? [] : ['handoff package에 전달할 명시 context가 부족합니다.']),
       ...(input.continuationReview?.blockers.map(blocker => blocker.summary) ?? []),
-      ...(input.missingReloadKinds.map(kind => `reload request에 필요한 context kind가 부족합니다: ${kind}`)),
-      ...(reloadRequirement.requiresOperatorReview() ? ['handoff reload request가 operator review를 요구합니다.'] : []),
+      ...input.missingReloadKinds.map(
+        kind => `reload request에 필요한 context kind가 부족합니다: ${kind}`,
+      ),
+      ...(reloadRequirement.requiresOperatorReview()
+        ? ['handoff reload request가 operator review를 요구합니다.']
+        : []),
     ];
     return new HandoffPackageSufficiency(status, blockers);
   }
@@ -1560,7 +1589,9 @@ export class HandoffPackagePlanningResult {
     });
   }
 
-  static fromSnapshot(snapshot: HandoffPackagePlanningResultSnapshot): HandoffPackagePlanningResult {
+  static fromSnapshot(
+    snapshot: HandoffPackagePlanningResultSnapshot,
+  ): HandoffPackagePlanningResult {
     return new HandoffPackagePlanningResult({
       continuationReview: cloneContinuationReviewForPlanning(snapshot.continuationReview),
       filteredRefs: cloneFilteredRefsForPlanning(snapshot.filteredRefs),
@@ -1672,10 +1703,12 @@ export class HandoffPlanningSession {
     }
 
     const plan = HandoffPackagePlan.open(input.flow);
-    return new HandoffPlanningSession(HandoffPlanningOutcome.from({
-      plan,
-      result: input.flow.material.planningResult(),
-    }));
+    return new HandoffPlanningSession(
+      HandoffPlanningOutcome.from({
+        plan,
+        result: input.flow.material.planningResult(),
+      }),
+    );
   }
 
   outcome(): HandoffPlanningOutcome {
@@ -1958,7 +1991,9 @@ export class HandoffPackagePlan {
   }
 
   selectedContext(): HandoffContextBuckets {
-    return cloneContextBuckets(this.snapshot.context) ?? HandoffContextRefCollection.from([]).bucket();
+    return (
+      cloneContextBuckets(this.snapshot.context) ?? HandoffContextRefCollection.from([]).bucket()
+    );
   }
 
   materializationRef(input: { readonly assemblyPlanId: string }): HandoffPackageRef {
@@ -2065,7 +2100,8 @@ export class HandoffPackage {
         route: input.route,
         instruction: input.instruction,
         outputKind: outputKindForCompanion(input),
-        schemaName: input.expectedOutput === 'workspace_edit_plan' ? 'WORKSPACE_EDIT_PLAN_SCHEMA' : undefined,
+        schemaName:
+          input.expectedOutput === 'workspace_edit_plan' ? 'WORKSPACE_EDIT_PLAN_SCHEMA' : undefined,
       },
       initialContextRefs: input.initialContext.map((seed, index) => ({
         id: `${input.packageId}:context:${index}`,
@@ -2082,7 +2118,7 @@ export class HandoffPackage {
         required: seed.required ?? false,
       })),
       selectedCapabilities: {
-        skills: [],
+        skills: [...(input.selectedSkills ?? [])],
         mcps: [],
         assistantHooks: [],
         runtimePolicyHooks: ['before_subagent_start', 'before_response_commit'],
@@ -2090,7 +2126,9 @@ export class HandoffPackage {
       },
       summary: {
         status,
-        files: input.initialContext.map(seed => seed.path).filter((path): path is string => Boolean(path)),
+        files: input.initialContext
+          .map(seed => seed.path)
+          .filter((path): path is string => Boolean(path)),
         decisions: [
           `expected_output:${input.expectedOutput}`,
           `context_strategy:${input.contextStrategy}`,

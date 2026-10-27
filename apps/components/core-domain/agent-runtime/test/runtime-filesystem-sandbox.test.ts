@@ -105,6 +105,29 @@ describe('runtime filesystem sandbox', () => {
     });
   });
 
+  it('does not invent a workspace root for workspaceless execution', () => {
+    const sandbox = resolveRuntimeFilesystemSandboxPolicy(
+      {
+        artifactRoot: '/runtime/artifacts',
+        tempRoot: '/runtime/tmp',
+        toolPolicy: { approvedRoots: ['/runtime/reference'] },
+        surface: 'local_cli',
+      },
+      resolver,
+    );
+
+    expect(sandbox.workspaceRoot).toBeUndefined();
+    expect(sandbox.execution.cwd).toBe('/runtime/tmp');
+    expect(sandbox.readRoots).toEqual([
+      '/runtime/reference',
+      '/runtime/artifacts',
+      '/runtime/tmp',
+    ]);
+    expect(sandbox.mounts).not.toEqual(
+      expect.arrayContaining([expect.objectContaining({ kind: 'workspace' })]),
+    );
+  });
+
   it('blocks sensitive patterns inside an otherwise approved root', () => {
     const sandbox = resolveRuntimeFilesystemSandboxPolicy(
       {

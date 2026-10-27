@@ -1,9 +1,9 @@
-import type {
-  GoalWorkspace,
-} from '../../read-model.js';
+import type { GoalWorkspace } from '../../read-model.js';
 import type { GoalAchievementStatus } from '../../domain/workflow/workflow-execution.js';
 import {
   MissionOverlayContext,
+  type ExtractedMissionCandidate,
+  type ExtractedMissionProjection,
   type GoalOverlay,
 } from '../../domain/mission/mission-overlay-context.js';
 import {
@@ -28,6 +28,9 @@ export interface WorkspaceMissionOverlayContext {
   updateGoal(goalId: string, patch: GoalOverlay): void;
   hasOverlay(goalId: string): boolean;
   recordExtraction(documentId: string, sourceAnchorIds: string[]): string[];
+  extractMissions(candidates: readonly ExtractedMissionCandidate[]): string[];
+  getExtractedMissions(): ExtractedMissionProjection[];
+  getExtractionVersion(): number;
   isExtracted(documentId: string, anchorId: string): boolean;
   applyToGoals<
     TGoal extends {
@@ -36,7 +39,9 @@ export interface WorkspaceMissionOverlayContext {
       status: GoalAchievementStatus;
       progress: number;
     },
-  >(goals: TGoal[]): TGoal[];
+  >(
+    goals: TGoal[],
+  ): TGoal[];
 }
 
 export interface WorkspacePreparedGraphStore {

@@ -6,6 +6,7 @@ import type {
   AgentRuntimeUserProfile,
   ChatRuntimeAgentClaim,
   HandoffReloadPlan,
+  RuntimeFilesystemSandboxPolicy,
   RuntimeWorkflowKnowledgeEvidence,
   SessionContinuationState,
   WorkflowAIToolPolicy,
@@ -33,8 +34,10 @@ export interface PromptRunRuntimePreparationInput {
   readonly subAgentRun: SubAgentRun;
   readonly providerId?: string;
   readonly model?: string;
+  readonly outputContractRef?: string;
   readonly workspacePath?: string;
   readonly toolPolicy: WorkflowAIToolPolicy;
+  readonly runtimeSandbox?: RuntimeFilesystemSandboxPolicy;
   readonly agentRuntimeProfile?: AgentRuntimeUserProfile;
   readonly runtimeClaim: ChatRuntimeAgentClaim<CollabAgentEntry>;
   readonly teamSettings: TeamModelSettings;
@@ -70,8 +73,10 @@ export class PromptRunRuntimePreparation {
       {
         providerId: input.providerId,
         model: input.model,
+        outputContractRef: input.outputContractRef,
         workspacePath: input.workspacePath,
         toolPolicy: input.toolPolicy,
+        runtimeSandbox: input.runtimeSandbox,
         agentRuntimeProfile: input.agentRuntimeProfile,
         claimedAgent: input.runtimeClaim.agent,
         agentCandidates: input.teamSettings.entries,

@@ -7,11 +7,20 @@ import type {
 
 export type RuntimeSectionKind = 'orchestrator' | 'sub_agent';
 
+export type RuntimeExecutionStep = {
+  id: string;
+  label: string;
+  detail: string;
+  status: string;
+  timestamp: number;
+};
+
 export type RuntimeActivitySection = {
   id: string;
   label: string;
   kind: RuntimeSectionKind;
   status: string;
+  executionSteps: RuntimeExecutionStep[];
   reasoning?: string;
   events: ChatTraceEventDto[];
   active: boolean;
@@ -214,8 +223,59 @@ export function runTraceToChatEvent(trace: RunTraceEventDto): ChatTraceEventDto 
   };
 }
 
+/**
+ * The chat transcript exposes model reasoning and material tool activity only.
+ * Routing, context assembly, confidence, guardrail and lifecycle traces remain
+ * available to the dedicated runtime observer instead of flooding the answer.
+ */
+export function isUserVisibleRuntimeTrace(trace: RunTraceEventDto): boolean {
+  return (
+    trace.type === 'tool_call' ||
+    trace.type === 'tool_result' ||
+    trace.type === 'web_fetch' ||
+    trace.type === 'file_plan' ||
+    trace.type === 'file_edit' ||
+    trace.type === 'verification'
+  );
+}
+
+export function isUserVisibleChatTrace(event: ChatTraceEventDto): boolean {
+  return event.type !== 'step';
+}
+
 export function isRuntimeActiveStatus(status: string): boolean {
-  return status === 'queued' || status === 'running' || status === 'waiting_approval';
+  return (
+    status === 'queued' ||
+    status === 'running' ||
+    status === 'waiting_context' ||
+    status === 'waiting_approval'
+  );
+}
+
+const REASONING_EXECUTION_TRACE_TYPES = new Set<RunTraceEventDto['type']>([
+  'routing_decision',
+  'context_resolved',
+  'model_started',
+  'dynamic_workflow_plan',
+  'handoff',
+  'file_plan',
+  'output_created',
+  'error',
+]);
+
+function executionSteps(traces: readonly RunTraceEventDto[]): RuntimeExecutionStep[] {
+  return traces.flatMap(trace => {
+    if (!REASONING_EXECUTION_TRACE_TYPES.has(trace.type)) return [];
+    return [
+      {
+        id: trace.id,
+        label: RUN_TRACE_LABEL[trace.type] ?? trace.type,
+        detail: trace.summary,
+        status: trace.status ?? 'success',
+        timestamp: trace.ts,
+      },
+    ];
+  });
 }
 
 export function runtimeSectionsForRequest(input: {
@@ -230,15 +290,14 @@ export function runtimeSectionsForRequest(input: {
 
   for (const orchestrator of sortedOrchestrators) {
     const sections = result[orchestrator.requestRefId] ?? [];
+    const orchestratorTraces = input.runTraceEvents[orchestrator.id] ?? [];
     sections.push({
       id: orchestrator.id,
       label: '요청 분석',
       kind: 'orchestrator',
       status: orchestrator.status,
-      reasoning: orchestrator.reasoningStream,
-      events: (input.runTraceEvents[orchestrator.id] ?? [])
-        .filter(trace => trace.type !== 'reasoning_delta')
-        .map(runTraceToChatEvent),
+      executionSteps: executionSteps(orchestratorTraces),
+      events: orchestratorTraces.filter(isUserVisibleRuntimeTrace).map(runTraceToChatEvent),
       active: isRuntimeActiveStatus(orchestrator.status),
     });
 
@@ -250,9 +309,10 @@ export function runtimeSectionsForRequest(input: {
         label: sub.label,
         kind: 'sub_agent',
         status: sub.status,
+        executionSteps: executionSteps(input.runTraceEvents[sub.id] ?? []),
         reasoning: sub.reasoningStream,
         events: (input.runTraceEvents[sub.id] ?? [])
-          .filter(trace => trace.type !== 'reasoning_delta')
+          .filter(isUserVisibleRuntimeTrace)
           .map(runTraceToChatEvent),
         active: isRuntimeActiveStatus(sub.status),
       });

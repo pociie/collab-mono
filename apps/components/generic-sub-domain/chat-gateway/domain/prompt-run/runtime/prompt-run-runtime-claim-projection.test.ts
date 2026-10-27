@@ -25,45 +25,63 @@ const runtimeClaim = {
 };
 
 describe('PromptRunRuntimeClaimProjection', () => {
-  it('projects runtime claim into orchestrator reasoning text', () => {
+  it('projects runtime claim into execution progress text', () => {
+    const executionShape = PromptRunRuntimeClaimProjection.executionShape({
+      routingMode: 'single_task',
+      routeLabel: '워크스페이스 편집',
+      runtimeRoute: 'workspace_edit_plan',
+      routeSnapshot,
+      runtimeClaim,
+    });
+
     expect(
-      PromptRunRuntimeClaimProjection.reasoningMessage({
-        routeLabel: '워크스페이스 편집',
-        boundFlowIds: ['orchestrator-dynamic', 'flow-1'],
-        runtimeClaim,
-        agentRuntimeProfileSummary: '프로필을 로드했습니다.',
+      PromptRunRuntimeClaimProjection.progressMessages({
+        executionShape,
       }),
-    ).toBe(
-      [
-        '요청을 분석했습니다. 처리 경로: 워크스페이스 편집.',
-        '묶을 협업 흐름: orchestrator-dynamic, flow-1.',
-        '담당 agent claim: Writer가 front 범주를 담당합니다.',
-        '프로필을 로드했습니다.',
-        '동적 sub-agent에게 작업을 위임합니다.',
-      ].join('\n'),
-    );
+    ).toEqual([
+      '현재 요청은 single_task 모드의 워크스페이스 편집 작업으로 라우팅했습니다.',
+      "에이전트 아키텍처는 'Orchestrator-Worker / 설정된 팀 Agent' 실행 구조로 구성했습니다.",
+      'Agent Swarm은 선택되지 않아 현재 실행에는 사용하지 않습니다.',
+      'Dynamic workflow에서 변경 범위와 검증 기준을 확인해 편집 계획을 준비하고 있습니다.',
+    ]);
+    expect(executionShape).toMatchObject({
+      routingMode: 'single_task',
+      dynamicWorkflow: true,
+      agentArchitecture: {
+        status: 'runtime_only',
+        topology: 'orchestrator_worker',
+      },
+      agentSwarm: { status: 'not_selected' },
+    });
   });
 
-  it('projects runtime claim into a reasoning trace', () => {
-    expect(
-      PromptRunRuntimeClaimProjection.reasoningTrace({
-        runId: 'orch-1',
-        runKind: 'orchestrator',
-        routeLabel: '워크스페이스 편집',
-        route: 'workspace_edit_plan',
-        runtimeRoute: 'workspace_edit_plan',
-        routeSnapshot,
-        routingContextSummary: { availableAgents: 1 },
-        contextEvidenceSettings: { workspace_file: [] },
-        boundFlowIds: ['orchestrator-dynamic', 'flow-1'],
-        runtimeClaim,
-      }),
-    ).toMatchObject({
+  it('projects runtime claim into an execution trace without synthetic display narration', () => {
+    const executionShape = PromptRunRuntimeClaimProjection.executionShape({
+      routingMode: 'single_task',
+      routeLabel: '워크스페이스 편집',
+      runtimeRoute: 'workspace_edit_plan',
+      routeSnapshot,
+      runtimeClaim,
+    });
+    const executionTrace = PromptRunRuntimeClaimProjection.executionTrace({
       runId: 'orch-1',
       runKind: 'orchestrator',
-      type: 'reasoning_delta',
-      status: 'running',
-      summary: '처리 경로 판단: 워크스페이스 편집 · 협업 흐름 2개 적용',
+      routeLabel: '워크스페이스 편집',
+      route: 'workspace_edit_plan',
+      runtimeRoute: 'workspace_edit_plan',
+      routeSnapshot,
+      routingContextSummary: { availableAgents: 1 },
+      contextEvidenceSettings: { workspace_file: [] },
+      boundFlowIds: ['orchestrator-dynamic', 'flow-1'],
+      runtimeClaim,
+      executionShape,
+    });
+    expect(executionTrace).toMatchObject({
+      runId: 'orch-1',
+      runKind: 'orchestrator',
+      type: 'routing_decision',
+      status: 'success',
+      summary: '라우팅 모드: single_task · 워크스페이스 편집',
       detail: {
         route: 'workspace_edit_plan',
         runtimeRoute: 'workspace_edit_plan',
@@ -73,8 +91,27 @@ describe('PromptRunRuntimeClaimProjection', () => {
         boundFlowIds: ['orchestrator-dynamic', 'flow-1'],
         claimedAgentId: 'writer',
         claimedWorkAreaIds: ['front'],
+        executionShape,
       },
     });
+    expect(executionTrace.detail).not.toHaveProperty('displayMessages');
+  });
+
+  it('does not expose private runtime profile or flow identifiers in progress text', () => {
+    const message = PromptRunRuntimeClaimProjection.progressMessages({
+      executionShape: PromptRunRuntimeClaimProjection.executionShape({
+        routingMode: 'communication',
+        routeLabel: '모델 응답 생성',
+        runtimeRoute: 'model_response',
+        routeSnapshot: { ...routeSnapshot, topology: 'direct' },
+        runtimeClaim: { ...runtimeClaim, agent: undefined },
+      }),
+    }).join('\n');
+
+    expect(message).toContain("'단일 Agent / run-private Dynamic Agent' 실행 구조");
+    expect(message).not.toContain('orchestrator-dynamic');
+    expect(message).not.toContain('agent claim');
+    expect(message).not.toContain('프로필');
   });
 });
 

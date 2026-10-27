@@ -24,7 +24,6 @@
   },
   "dependencies": {
     "@collab/engine": "*",
-    "@openai/agents": "*",
     "@collab/feature-workspace-model": "*"
   },
   "scripts": {

@@ -21,11 +21,13 @@ import {
   PREPARE_DYNAMIC_WORKFLOW_EXECUTION,
   PREPARE_RUNTIME_EXECUTION,
   RUN_NEGOTIATION_SESSION,
+  SELECT_OPERATING_SHAPE,
   type MergeDynamicWorkflowConsensus,
   type PrepareCompanionAgentTurn,
   type PrepareDynamicWorkflowExecution,
   type PrepareRuntimeExecution,
   type RunNegotiationSession,
+  type SelectOperatingShape,
   type OpenRuntimeRouteSession,
   type CloseRuntimeRouteSession,
 } from '../application/ports/inbound/chat-runtime-use-case-ports.js';
@@ -102,12 +104,16 @@ import { NegotiationRegistryService } from '../application/use-cases/negotiation
 import { RunRegistryService } from '../application/use-cases/chat-prompt/run/run-registry.service.js';
 import {
   CLOSE_RUNTIME_ROUTE_SESSION,
+  CONTEXT_REQUIRED_WORKFLOW,
   OPEN_RUNTIME_ROUTE_SESSION,
   PROMPT_RUN_CANCELLATION_SESSION_REGISTRY,
   PROMPT_RUN_SHADOW_MODE_OBSERVER,
   RUNTIME_CONTEXT_DISCLOSURE_SHADOW_OBSERVER,
+  RUNTIME_MODE_USE_CASES_COMPOSITION,
 } from './chat-gateway.tokens.js';
+import type { ContextRequiredWorkflow } from '../application/ports/outbound/hitl/context-required-workflow.js';
 import type { RuntimeContextDisclosureShadowObserver } from '../application/ports/outbound/runtime/runtime-context-disclosure-shadow-observer.js';
+import type { RuntimeModeUseCases } from '@collab/feature-agent-runtime/composition';
 import type { PromptRunCancellationSessionRegistry } from '../application/ports/outbound/run/prompt-run-cancellation-session-registry.js';
 import {
   PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER,
@@ -140,6 +146,8 @@ export const createPromptRunSubmissionWorkflows = (
   sessionPersistenceResolver: SessionPersistenceResolver,
   handoffReloadRequests: HandoffReloadRequestStore,
   routeInstructionRequest: RouteInstructionRequest,
+  selectOperatingShape: SelectOperatingShape,
+  runtimeModeUseCasesComposition: RuntimeModeUseCases,
   prepareRuntimeExecution: PrepareRuntimeExecution,
   prepareCompanionAgentTurn: PrepareCompanionAgentTurn,
   prepareDynamicWorkflowExecution: PrepareDynamicWorkflowExecution,
@@ -155,6 +163,7 @@ export const createPromptRunSubmissionWorkflows = (
   continuationReadiness: PromptRunShadowModeContinuationReadiness,
   runtimeContextDisclosureShadowObserver: RuntimeContextDisclosureShadowObserver,
   legacyAutoRouteObserver: PromptRunShadowLegacyAutoRouteObserver,
+  contextRequiredWorkflow: ContextRequiredWorkflow,
 ): PromptRunSubmissionWorkflows =>
   new PromptRunSubmissionWorkflows(
     PromptRunSubmissionCollaborations.from({
@@ -168,6 +177,7 @@ export const createPromptRunSubmissionWorkflows = (
         workspaceRootResolver,
         workspaceWriteAccessResolver,
         routeInstructionRequest,
+        selectOperatingShape,
         shadowModeObserver,
         shadowModeOpeningSeedStager: shadowBindingLifetime,
       }),
@@ -181,7 +191,6 @@ export const createPromptRunSubmissionWorkflows = (
         contextReviewerFactory,
         runtimeModelInteractions,
         clientPublisher,
-        routeInstructionRequest,
         openRuntimeRouteSession,
         closeRuntimeRouteSession,
       }),
@@ -208,6 +217,8 @@ export const createPromptRunSubmissionWorkflows = (
         prepareDynamicWorkflowExecution,
         mergeDynamicWorkflowConsensus,
         runNegotiationSession,
+        executeBoundedModelLoop: runtimeModeUseCasesComposition.executeBoundedModelLoop,
+        contextRequiredWorkflow,
       }),
       failure: promptRunFailureCollaboration({
         runs,
@@ -267,6 +278,8 @@ export const PROMPT_RUN_SUBMISSION_PROVIDERS: Provider[] = [
       RUN_SESSION_PERSISTENCE_RESOLVER,
       HANDOFF_RELOAD_REQUEST_STORE,
       ROUTE_INSTRUCTION_REQUEST,
+      SELECT_OPERATING_SHAPE,
+      RUNTIME_MODE_USE_CASES_COMPOSITION,
       PREPARE_RUNTIME_EXECUTION,
       PREPARE_COMPANION_AGENT_TURN,
       PREPARE_DYNAMIC_WORKFLOW_EXECUTION,
@@ -282,6 +295,7 @@ export const PROMPT_RUN_SUBMISSION_PROVIDERS: Provider[] = [
       PromptRunShadowModeContinuationReadiness,
       RUNTIME_CONTEXT_DISCLOSURE_SHADOW_OBSERVER,
       PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER,
+      CONTEXT_REQUIRED_WORKFLOW,
     ],
     useFactory: createPromptRunSubmissionWorkflows,
   },

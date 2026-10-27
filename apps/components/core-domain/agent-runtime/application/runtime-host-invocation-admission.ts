@@ -11,10 +11,7 @@ import type {
   RuntimeHostAdmissionEvidence,
   RuntimeHostInvocationProfile,
 } from '../domain/tooling/runtime-host-invocation-policy.js';
-import {
-  decideSandboxRead,
-  sandboxAllowsExecutable,
-} from './runtime-filesystem-sandbox.js';
+import { decideSandboxRead, sandboxAllowsExecutable } from './runtime-filesystem-sandbox.js';
 import type { RuntimeFilesystemSandboxPolicy } from './runtime-filesystem-sandbox.js';
 
 export interface RuntimeHostCommandAdmissionInput {
@@ -104,27 +101,17 @@ const PROFILE_ENVIRONMENT_KEYS: Record<RuntimeHostInvocationProfile, ReadonlySet
     'CLAUDE_CODE_USE_VERTEX',
   ]),
   claude_version_probe: new Set(),
-  codex_model: new Set([
-    'OPENAI_API_KEY',
-    'OPENAI_BASE_URL',
-  ]),
-  ollama_model: new Set([
-    'OLLAMA_HOST',
-    'OLLAMA_KEEP_ALIVE',
-    'OLLAMA_MODELS',
-    'OLLAMA_NOHISTORY',
-  ]),
+  codex_model: new Set(['OPENAI_API_KEY', 'OPENAI_BASE_URL']),
+  codex_version_probe: new Set(),
+  ollama_model: new Set(['OLLAMA_HOST', 'OLLAMA_KEEP_ALIVE', 'OLLAMA_MODELS', 'OLLAMA_NOHISTORY']),
   ollama_version_probe: new Set(),
-  curl_public_fetch: new Set([
-    'CURL_CA_BUNDLE',
-    'SSL_CERT_DIR',
-    'SSL_CERT_FILE',
-  ]),
+  curl_public_fetch: new Set(['CURL_CA_BUNDLE', 'SSL_CERT_DIR', 'SSL_CERT_FILE']),
 };
 const MAX_ENVIRONMENT_VALUE_LENGTH = 1_000_000;
 const MAX_DNS_ANSWERS = 16;
 const SINGLE_PATH_ENVIRONMENT_KEYS = new Set([
   'HOME',
+  'CODEX_HOME',
   'TMPDIR',
   'OLLAMA_MODELS',
   'CURL_CA_BUNDLE',
@@ -134,10 +121,12 @@ const SINGLE_PATH_ENVIRONMENT_KEYS = new Set([
 const PATH_LIST_ENVIRONMENT_KEYS = new Set(['PATH']);
 
 export function runtimeHostEnvironmentKeyNames(): readonly string[] {
-  return [...new Set([
-    ...COMMON_ENVIRONMENT_KEYS,
-    ...Object.values(PROFILE_ENVIRONMENT_KEYS).flatMap(keys => [...keys]),
-  ])].sort();
+  return [
+    ...new Set([
+      ...COMMON_ENVIRONMENT_KEYS,
+      ...Object.values(PROFILE_ENVIRONMENT_KEYS).flatMap(keys => [...keys]),
+    ]),
+  ].sort();
 }
 
 function evidence(
@@ -161,18 +150,18 @@ function fail(
 }
 
 function isKnownProfile(value: unknown): value is RuntimeHostInvocationProfile {
-  return value === 'claude_model'
-    || value === 'claude_version_probe'
-    || value === 'codex_model'
-    || value === 'ollama_model'
-    || value === 'ollama_version_probe'
-    || value === 'curl_public_fetch';
+  return (
+    value === 'claude_model' ||
+    value === 'claude_version_probe' ||
+    value === 'codex_model' ||
+    value === 'codex_version_probe' ||
+    value === 'ollama_model' ||
+    value === 'ollama_version_probe' ||
+    value === 'curl_public_fetch'
+  );
 }
 
-function ownDataValue(
-  input: object,
-  key: PropertyKey,
-): unknown {
+function ownDataValue(input: object, key: PropertyKey): unknown {
   let descriptor: PropertyDescriptor | undefined;
   try {
     descriptor = Object.getOwnPropertyDescriptor(input, key);
@@ -184,7 +173,9 @@ function ownDataValue(
   return descriptor.value;
 }
 
-function snapshotCommand(input: RuntimeHostCommandAdmissionInput): RuntimeHostCommandAdmissionInput {
+function snapshotCommand(
+  input: RuntimeHostCommandAdmissionInput,
+): RuntimeHostCommandAdmissionInput {
   if (!input || typeof input !== 'object') fail('profile', 'malformed_material');
   let ownKeys: readonly PropertyKey[];
   let prototype: object | null;
@@ -206,8 +197,8 @@ function snapshotCommand(input: RuntimeHostCommandAdmissionInput): RuntimeHostCo
     'proxyAuthority',
   ]);
   if (
-    (prototype !== Object.prototype && prototype !== null)
-    || ownKeys.some(key => typeof key !== 'string' || !allowedKeys.has(key))
+    (prototype !== Object.prototype && prototype !== null) ||
+    ownKeys.some(key => typeof key !== 'string' || !allowedKeys.has(key))
   ) {
     fail('profile', 'malformed_material');
   }
@@ -224,14 +215,14 @@ function snapshotCommand(input: RuntimeHostCommandAdmissionInput): RuntimeHostCo
   const safeArgs = snapshotStringArray(args);
   const safeSandbox = sandbox === undefined ? undefined : snapshotSandbox(sandbox);
   if (
-    !isKnownProfile(profile)
-    || policyVersion !== RUNTIME_HOST_INVOCATION_POLICY_VERSION
-    || typeof executable !== 'string'
-    || !safeArgs
-    || (env !== undefined && (!env || typeof env !== 'object' || Array.isArray(env)))
-    || (stdin !== undefined && typeof stdin !== 'string')
-    || (cwd !== undefined && typeof cwd !== 'string')
-    || (sandbox !== undefined && !safeSandbox)
+    !isKnownProfile(profile) ||
+    policyVersion !== RUNTIME_HOST_INVOCATION_POLICY_VERSION ||
+    typeof executable !== 'string' ||
+    !safeArgs ||
+    (env !== undefined && (!env || typeof env !== 'object' || Array.isArray(env))) ||
+    (stdin !== undefined && typeof stdin !== 'string') ||
+    (cwd !== undefined && typeof cwd !== 'string') ||
+    (sandbox !== undefined && !safeSandbox)
   ) {
     fail('profile', profile === undefined ? 'missing_material' : 'malformed_material');
   }
@@ -256,15 +247,14 @@ function snapshotStringArray(value: unknown): readonly string[] | undefined {
     const lengthDescriptor = descriptors['length'];
     const length = lengthDescriptor?.value;
     if (
-      !lengthDescriptor
-      || typeof length !== 'number'
-      || !Number.isInteger(length)
-      || length < 0
-      || length > 256
-      || Reflect.ownKeys(descriptors).some(key => (
-        typeof key !== 'string'
-        || (key !== 'length' && !/^(0|[1-9]\d*)$/.test(key))
-      ))
+      !lengthDescriptor ||
+      typeof length !== 'number' ||
+      !Number.isInteger(length) ||
+      length < 0 ||
+      length > 256 ||
+      Reflect.ownKeys(descriptors).some(
+        key => typeof key !== 'string' || (key !== 'length' && !/^(0|[1-9]\d*)$/.test(key)),
+      )
     ) {
       return undefined;
     }
@@ -289,16 +279,12 @@ function ownDataRecord(
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
   try {
     const prototype = Object.getPrototypeOf(value);
-    const descriptors = Object.getOwnPropertyDescriptors(
-      value,
-    ) as unknown as PropertyDescriptorMap;
+    const descriptors = Object.getOwnPropertyDescriptors(value) as unknown as PropertyDescriptorMap;
     if (
-      (prototype !== Object.prototype && prototype !== null)
-      || Reflect.ownKeys(descriptors).some(key => (
-        typeof key !== 'string'
-        || !allowedKeys.has(key)
-        || !('value' in descriptors[key]!)
-      ))
+      (prototype !== Object.prototype && prototype !== null) ||
+      Reflect.ownKeys(descriptors).some(
+        key => typeof key !== 'string' || !allowedKeys.has(key) || !('value' in descriptors[key]!),
+      )
     ) {
       return undefined;
     }
@@ -319,16 +305,16 @@ function snapshotMounts(value: unknown): RuntimeFilesystemSandboxPolicy['mounts'
   for (const entry of entries) {
     const record = ownDataRecord(entry, allowedKeys);
     if (
-      !record
-      || typeof record['id'] !== 'string'
-      || !['workspace', 'approved_root', 'artifact', 'session', 'temp'].includes(
+      !record ||
+      typeof record['id'] !== 'string' ||
+      !['workspace', 'approved_root', 'artifact', 'session', 'temp'].includes(
         String(record['kind']),
-      )
-      || typeof record['root'] !== 'string'
-      || !['read_only', 'agent_write', 'runtime_write', 'ephemeral_write'].includes(
+      ) ||
+      typeof record['root'] !== 'string' ||
+      !['read_only', 'agent_write', 'runtime_write', 'ephemeral_write'].includes(
         String(record['access']),
-      )
-      || typeof record['description'] !== 'string'
+      ) ||
+      typeof record['description'] !== 'string'
     ) {
       return undefined;
     }
@@ -347,19 +333,16 @@ function snapshotArrayValues(value: unknown): readonly unknown[] | undefined {
   if (!Array.isArray(value)) return undefined;
   try {
     if (Object.getPrototypeOf(value) !== Array.prototype) return undefined;
-    const descriptors = Object.getOwnPropertyDescriptors(
-      value,
-    ) as unknown as PropertyDescriptorMap;
+    const descriptors = Object.getOwnPropertyDescriptors(value) as unknown as PropertyDescriptorMap;
     const length = descriptors['length']?.value;
     if (
-      typeof length !== 'number'
-      || !Number.isInteger(length)
-      || length < 0
-      || length > 256
-      || Reflect.ownKeys(descriptors).some(key => (
-        typeof key !== 'string'
-        || (key !== 'length' && !/^(0|[1-9]\d*)$/.test(key))
-      ))
+      typeof length !== 'number' ||
+      !Number.isInteger(length) ||
+      length < 0 ||
+      length > 256 ||
+      Reflect.ownKeys(descriptors).some(
+        key => typeof key !== 'string' || (key !== 'length' && !/^(0|[1-9]\d*)$/.test(key)),
+      )
     ) {
       return undefined;
     }
@@ -376,65 +359,61 @@ function snapshotArrayValues(value: unknown): readonly unknown[] | undefined {
 }
 
 function snapshotSandbox(value: unknown): RuntimeFilesystemSandboxPolicy | undefined {
-  const record = ownDataRecord(value, new Set([
-    'kind',
-    'mode',
-    'workspaceRoot',
-    'artifactRoot',
-    'sessionRoot',
-    'tempRoot',
-    'readRoots',
-    'writeRoots',
-    'mounts',
-    'blockedPatterns',
-    'allowSymlink',
-    'maxReadBytes',
-    'maxWriteBytes',
-    'execution',
-  ]));
+  const record = ownDataRecord(
+    value,
+    new Set([
+      'kind',
+      'mode',
+      'workspaceRoot',
+      'artifactRoot',
+      'sessionRoot',
+      'tempRoot',
+      'readRoots',
+      'writeRoots',
+      'mounts',
+      'blockedPatterns',
+      'allowSymlink',
+      'maxReadBytes',
+      'maxWriteBytes',
+      'execution',
+    ]),
+  );
   if (!record) return undefined;
-  const execution = ownDataRecord(record['execution'], new Set([
-    'surface',
-    'cwd',
-    'allowedExecutables',
-    'inheritEnvironment',
-    'providerNativeTools',
-  ]));
+  const execution = ownDataRecord(
+    record['execution'],
+    new Set(['surface', 'cwd', 'allowedExecutables', 'inheritEnvironment', 'providerNativeTools']),
+  );
   const readRoots = snapshotStringArray(record['readRoots']);
   const writeRoots = snapshotStringArray(record['writeRoots']);
   const blockedPatterns = snapshotStringArray(record['blockedPatterns']);
   const allowedExecutables = snapshotStringArray(execution?.['allowedExecutables']);
   const mounts = snapshotMounts(record['mounts']);
-  const optionalString = (key: string) => (
-    record[key] === undefined || typeof record[key] === 'string'
-  );
+  const optionalString = (key: string) =>
+    record[key] === undefined || typeof record[key] === 'string';
   if (
-    record['kind'] !== 'runtime-filesystem-sandbox'
-    || !['read_only', 'proposal_only', 'workspace_write'].includes(String(record['mode']))
-    || !['workspaceRoot', 'artifactRoot', 'sessionRoot', 'tempRoot'].every(optionalString)
-    || !readRoots
-    || !writeRoots
-    || !mounts
-    || !blockedPatterns
-    || typeof record['allowSymlink'] !== 'boolean'
-    || typeof record['maxReadBytes'] !== 'number'
-    || !Number.isFinite(record['maxReadBytes'])
-    || record['maxReadBytes'] < 0
-    || typeof record['maxWriteBytes'] !== 'number'
-    || !Number.isFinite(record['maxWriteBytes'])
-    || record['maxWriteBytes'] < 0
-    || !execution
-    || (
-      execution['surface'] !== undefined
-      && !['local_cli', 'openai_agents_sdk', 'strands_agents_sdk', 'workflow_ai_client']
-        .includes(String(execution['surface']))
-    )
-    || (execution['cwd'] !== undefined && typeof execution['cwd'] !== 'string')
-    || !allowedExecutables
-    || typeof execution['inheritEnvironment'] !== 'boolean'
-    || !['disabled', 'restricted', 'allowed'].includes(
-      String(execution['providerNativeTools']),
-    )
+    record['kind'] !== 'runtime-filesystem-sandbox' ||
+    !['read_only', 'proposal_only', 'workspace_write'].includes(String(record['mode'])) ||
+    !['workspaceRoot', 'artifactRoot', 'sessionRoot', 'tempRoot'].every(optionalString) ||
+    !readRoots ||
+    !writeRoots ||
+    !mounts ||
+    !blockedPatterns ||
+    typeof record['allowSymlink'] !== 'boolean' ||
+    typeof record['maxReadBytes'] !== 'number' ||
+    !Number.isFinite(record['maxReadBytes']) ||
+    record['maxReadBytes'] < 0 ||
+    typeof record['maxWriteBytes'] !== 'number' ||
+    !Number.isFinite(record['maxWriteBytes']) ||
+    record['maxWriteBytes'] < 0 ||
+    !execution ||
+    (execution['surface'] !== undefined &&
+      !['local_cli', 'openai_agents_sdk', 'strands_agents_sdk', 'workflow_ai_client'].includes(
+        String(execution['surface']),
+      )) ||
+    (execution['cwd'] !== undefined && typeof execution['cwd'] !== 'string') ||
+    !allowedExecutables ||
+    typeof execution['inheritEnvironment'] !== 'boolean' ||
+    !['disabled', 'restricted', 'allowed'].includes(String(execution['providerNativeTools']))
   ) {
     return undefined;
   }
@@ -457,7 +436,9 @@ function snapshotSandbox(value: unknown): RuntimeFilesystemSandboxPolicy | undef
       cwd: execution['cwd'] as string | undefined,
       allowedExecutables,
       inheritEnvironment: execution['inheritEnvironment'],
-      providerNativeTools: execution['providerNativeTools'] as RuntimeFilesystemSandboxPolicy['execution']['providerNativeTools'],
+      providerNativeTools: execution[
+        'providerNativeTools'
+      ] as RuntimeFilesystemSandboxPolicy['execution']['providerNativeTools'],
     },
   };
 }
@@ -474,13 +455,13 @@ function isAbsoluteMaterialPath(value: string): boolean {
 function snapshotResolvedExecutable(value: unknown): RuntimeResolvedExecutable | undefined {
   const record = ownDataRecord(value, new Set(['entrypoint', 'canonicalTarget']));
   if (
-    !record
-    || typeof record['entrypoint'] !== 'string'
-    || typeof record['canonicalTarget'] !== 'string'
-    || !record['entrypoint']
-    || !record['canonicalTarget']
-    || !isAbsoluteMaterialPath(record['entrypoint'])
-    || !isAbsoluteMaterialPath(record['canonicalTarget'])
+    !record ||
+    typeof record['entrypoint'] !== 'string' ||
+    typeof record['canonicalTarget'] !== 'string' ||
+    !record['entrypoint'] ||
+    !record['canonicalTarget'] ||
+    !isAbsoluteMaterialPath(record['entrypoint']) ||
+    !isAbsoluteMaterialPath(record['canonicalTarget'])
   ) {
     return undefined;
   }
@@ -498,21 +479,21 @@ function snapshotAmbientEnvironment(
     const prototype = Object.getPrototypeOf(value);
     const descriptors = Object.getOwnPropertyDescriptors(value);
     if (
-      (prototype !== Object.prototype && prototype !== null)
-      || Reflect.ownKeys(descriptors).some(key => (
-        typeof key !== 'string'
-        || !('value' in descriptors[key]!)
-        || (
-          descriptors[key]!.value !== undefined
-          && typeof descriptors[key]!.value !== 'string'
-        )
-      ))
+      (prototype !== Object.prototype && prototype !== null) ||
+      Reflect.ownKeys(descriptors).some(
+        key =>
+          typeof key !== 'string' ||
+          !('value' in descriptors[key]!) ||
+          (descriptors[key]!.value !== undefined && typeof descriptors[key]!.value !== 'string'),
+      )
     ) {
       return undefined;
     }
-    return Object.freeze(Object.fromEntries(
-      Object.entries(descriptors).map(([key, descriptor]) => [key, descriptor.value]),
-    ));
+    return Object.freeze(
+      Object.fromEntries(
+        Object.entries(descriptors).map(([key, descriptor]) => [key, descriptor.value]),
+      ),
+    );
   } catch {
     return undefined;
   }
@@ -524,7 +505,7 @@ function clonedCanonicalSandbox(
   canonicalCwd: string,
 ): RuntimeFilesystemSandboxPolicy {
   const canonicalWorkspaceRoot = sandbox.workspaceRoot
-    ? canonicalRoots[sandbox.readRoots.indexOf(sandbox.workspaceRoot)] ?? canonicalCwd
+    ? (canonicalRoots[sandbox.readRoots.indexOf(sandbox.workspaceRoot)] ?? canonicalCwd)
     : undefined;
   return {
     ...sandbox,
@@ -542,10 +523,7 @@ function clonedCanonicalSandbox(
   };
 }
 
-function isAdmittedRead(
-  sandbox: RuntimeFilesystemSandboxPolicy,
-  path: string,
-): boolean {
+function isAdmittedRead(sandbox: RuntimeFilesystemSandboxPolicy, path: string): boolean {
   return decideSandboxRead(sandbox, path).decision === 'allow';
 }
 
@@ -564,16 +542,23 @@ async function curatedEnvironment(
   executable: RuntimeResolvedExecutable,
   pathDelimiter: string,
 ): Promise<Readonly<Record<string, string>>> {
-  const allowed = new Set([
-    ...COMMON_ENVIRONMENT_KEYS,
-    ...PROFILE_ENVIRONMENT_KEYS[profile],
-  ]);
+  const allowed = new Set([...COMMON_ENVIRONMENT_KEYS, ...PROFILE_ENVIRONMENT_KEYS[profile]]);
+  if (profile === 'codex_model' || profile === 'codex_version_probe') {
+    allowed.delete('HOME');
+  }
   const selected: Record<string, string> = {};
   for (const key of [...allowed].sort()) {
     const value = ambient[key];
     if (value === undefined) continue;
-    if (typeof value !== 'string' || value.includes('\0') || value.length > MAX_ENVIRONMENT_VALUE_LENGTH) {
+    if (
+      typeof value !== 'string' ||
+      value.includes('\0') ||
+      value.length > MAX_ENVIRONMENT_VALUE_LENGTH
+    ) {
       fail('environment', 'invalid_environment', profile);
+    }
+    if (value.length === 0 && PROFILE_ENVIRONMENT_KEYS[profile].has(key)) {
+      continue;
     }
     if (SINGLE_PATH_ENVIRONMENT_KEYS.has(key)) {
       try {
@@ -595,20 +580,14 @@ async function curatedEnvironment(
         if (!entry) continue;
         try {
           const canonical = await filesystem.canonicalize(entry);
-          if (
-            trustedDirectories.has(canonical)
-            || isAdmittedRead(sandbox, canonical)
-          ) {
+          if (trustedDirectories.has(canonical) || isAdmittedRead(sandbox, canonical)) {
             canonicalEntries.push(canonical);
           }
         } catch {
           // Uninspectable ambient search entries are never inherited.
         }
       }
-      const safeEntries = [...new Set([
-        ...canonicalEntries,
-        ...trustedDirectories,
-      ])];
+      const safeEntries = [...new Set([...canonicalEntries, ...trustedDirectories])];
       if (safeEntries.length > 0) selected[key] = safeEntries.join(pathDelimiter);
       continue;
     }
@@ -627,14 +606,27 @@ async function curatedEnvironment(
     }
     for (const [key, descriptor] of Object.entries(descriptors)) {
       if (
-        !('value' in descriptor)
-        || typeof descriptor.value !== 'string'
-        || descriptor.value.includes('\0')
-        || descriptor.value.length > MAX_ENVIRONMENT_VALUE_LENGTH
+        !('value' in descriptor) ||
+        typeof descriptor.value !== 'string' ||
+        descriptor.value.includes('\0') ||
+        descriptor.value.length > MAX_ENVIRONMENT_VALUE_LENGTH
       ) {
         fail('environment', 'invalid_environment', profile);
       }
-      selected[key] = descriptor.value;
+      if (SINGLE_PATH_ENVIRONMENT_KEYS.has(key)) {
+        let canonical: string;
+        try {
+          canonical = await filesystem.canonicalize(descriptor.value);
+        } catch {
+          fail('environment', 'invalid_environment', profile);
+        }
+        if (!isAdmittedRead(sandbox, canonical)) {
+          fail('environment', 'invalid_environment', profile);
+        }
+        selected[key] = canonical;
+      } else {
+        selected[key] = descriptor.value;
+      }
     }
   }
   return Object.freeze(selected);
@@ -685,6 +677,7 @@ export class RuntimeHostInvocationAdmission {
         explicitEnvironment: input.env,
         shell: false,
         sandboxPresent: true,
+        sandboxMode: input.sandbox.mode,
         sandboxProviderNativeTools: input.sandbox.execution.providerNativeTools,
         executableAdmitted: true,
         cwdAdmitted: true,
@@ -730,14 +723,13 @@ export class RuntimeHostInvocationAdmission {
     pathOperandIndexes.forEach((index, operandIndex) => {
       args[index] = canonicalPathOperands[operandIndex] ?? '';
     });
-    const executableAllowed = (
-      executableBasename(input.executable) === executableBasename(executable.entrypoint)
-      && sandboxAllowsExecutable(canonicalSandbox, executable.entrypoint)
-    );
+    const executableAllowed =
+      executableBasename(input.executable) === executableBasename(executable.entrypoint) &&
+      sandboxAllowsExecutable(canonicalSandbox, executable.entrypoint);
     const cwdAllowed = isAdmittedRead(canonicalSandbox, cwd);
-    const pathOperandsAllowed = canonicalPathOperands.every(path => (
-      isAdmittedRead(canonicalSandbox, path)
-    ));
+    const pathOperandsAllowed = canonicalPathOperands.every(path =>
+      isAdmittedRead(canonicalSandbox, path),
+    );
     const decision = inspectRuntimeHostCommandShape({
       profile,
       policyVersion: input.policyVersion,
@@ -747,6 +739,7 @@ export class RuntimeHostInvocationAdmission {
       explicitEnvironment: input.env,
       shell: false,
       sandboxPresent: true,
+      sandboxMode: canonicalSandbox.mode,
       sandboxProviderNativeTools: canonicalSandbox.execution.providerNativeTools,
       executableAdmitted: executableAllowed,
       cwdAdmitted: cwdAllowed,
@@ -756,9 +749,7 @@ export class RuntimeHostInvocationAdmission {
     if (decision.decision === 'block') {
       throw new RuntimeHostInvocationAdmissionError(decision.evidence);
     }
-    const ambientEnvironment = snapshotAmbientEnvironment(
-      this.environment.snapshot(),
-    );
+    const ambientEnvironment = snapshotAmbientEnvironment(this.environment.snapshot());
     if (!ambientEnvironment) {
       fail('environment', 'invalid_environment', profile);
     }
@@ -799,7 +790,9 @@ export class RuntimeHostInvocationAdmission {
     const target = parsed.target;
     const literalFamily = target.hostname.includes(':')
       ? 6
-      : /^\d+\.\d+\.\d+\.\d+$/.test(target.hostname) ? 4 : undefined;
+      : /^\d+\.\d+\.\d+\.\d+$/.test(target.hostname)
+        ? 4
+        : undefined;
 
     let answers: readonly RuntimeNetworkAddress[];
     try {
@@ -810,13 +803,14 @@ export class RuntimeHostInvocationAdmission {
       fail('dns', 'dns_resolution_failed', 'curl_public_fetch');
     }
     if (
-      answers.length === 0
-      || answers.some(answer => (
-        !answer
-        || (answer.family !== 4 && answer.family !== 6)
-        || typeof answer.address !== 'string'
-        || runtimeNetworkAddressIdentity(answer.address, answer.family) === undefined
-      ))
+      answers.length === 0 ||
+      answers.some(
+        answer =>
+          !answer ||
+          (answer.family !== 4 && answer.family !== 6) ||
+          typeof answer.address !== 'string' ||
+          runtimeNetworkAddressIdentity(answer.address, answer.family) === undefined,
+      )
     ) {
       fail('dns', 'dns_answer_set_denied', 'curl_public_fetch', answers.length || 1);
     }
@@ -839,9 +833,9 @@ export class RuntimeHostInvocationAdmission {
     }
     const normalized = [...unique.entries()]
       .map(([identity, answer]) => ({ ...answer, identity }))
-      .sort((left, right) => (
-        left.family - right.family || left.identity.localeCompare(right.identity)
-      ));
+      .sort(
+        (left, right) => left.family - right.family || left.identity.localeCompare(right.identity),
+      );
     const selected = normalized[0];
     if (!selected) fail('dns', 'dns_answer_set_denied', 'curl_public_fetch');
     return Object.freeze({

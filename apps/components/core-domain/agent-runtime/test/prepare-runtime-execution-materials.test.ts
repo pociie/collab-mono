@@ -179,6 +179,50 @@ describe('prepare runtime execution materials', () => {
     expect(preparation.phaseRequirements).toEqual([phaseRequirement]);
   });
 
+  it('preserves a report-only request expression shadow without granting execution evidence', () => {
+    const requestExecutionExpressionShadow = {
+      kind: 'runtime-request-execution-expression-shadow/v1',
+      status: 'ready',
+      reportOnly: true,
+      authorityEffect: 'none',
+      acceptedAsExecutionEvidence: false,
+      consumerRef: '@collab/feature-agent-runtime/composition#runtimeExecutionPreparationUseCases',
+      projectionId: 'projection:runtime-preparation-test',
+      expressionDigest: `sha256:${'1'.repeat(64)}`,
+      requestRevision: 'request:runtime-preparation-test:r1',
+      requestDigest: `sha256:${'2'.repeat(64)}`,
+      compositionRef: 'artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json',
+      compositionDigest: `sha256:${'3'.repeat(64)}`,
+      mode: 'loop',
+      topologyRequirement: 'none',
+      expressionDisposition: 'complete_expression',
+      missingFactCount: 0,
+      conflictCount: 0,
+      findingCodes: [],
+      rollbackDisposition: 'disable_request_execution_expression_shadow',
+    } as const;
+
+    const preparation = RuntimeExecutionPreparationResultMaterial.from({
+      request: {
+        ...request(),
+        requestExecutionExpressionShadow,
+      },
+      runtimeAccess: runtimeAccess(),
+      assembly: assemblyPreparation(),
+      manifest: manifest(),
+      guardrails: guardrailPreparation(),
+      inspection: inspection(),
+      confidence: confidencePreparation(),
+      dynamicWorkflow: dynamicWorkflowPreparation(),
+      runtimePreparation: runtimePreparation(),
+    }).preparation();
+
+    expect(preparation.requestExecutionExpressionShadow).toEqual(
+      requestExecutionExpressionShadow,
+    );
+    expect(preparation.requestExecutionExpressionShadow?.acceptedAsExecutionEvidence).toBe(false);
+  });
+
   it('assembles final runtime preparation with injected trace projection', () => {
     const assembler = new DefaultRuntimeExecutionPreparationResultAssembler({
       project(input) {

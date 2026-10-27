@@ -1,0 +1,492 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "job-listing-report-run-bundle.schema.json",
+  "title": "Job Listing Report Run Bundle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "acceptedAsEvidence",
+    "request",
+    "publicationProfile",
+    "coverage",
+    "listings",
+    "dataset",
+    "reportCandidate",
+    "researchBinding",
+    "reviewBinding",
+    "correction",
+    "validation",
+    "settlement"
+  ],
+  "properties": {
+    "kind": { "const": "job-listing-research-report-run/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "acceptedAsEvidence": { "const": false },
+    "request": { "$ref": "job-listing-report-request.schema.json" },
+    "publicationProfile": { "$ref": "job-listing-report-publication-profile.schema.json" },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primaryDiscoveryFingerprint",
+        "cells",
+        "seedDispositions",
+        "recallPasses",
+        "completenessClaim"
+      ],
+      "properties": {
+        "primaryDiscoveryFingerprint": { "$ref": "#/$defs/digest" },
+        "cells": { "type": "array", "items": { "$ref": "#/$defs/coverageCell" } },
+        "seedDispositions": { "type": "array", "items": { "$ref": "#/$defs/seedDisposition" } },
+        "recallPasses": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/recallPass" }
+        },
+        "completenessClaim": { "$ref": "#/$defs/completeness" }
+      }
+    },
+    "listings": { "type": "array", "items": { "$ref": "#/$defs/listing" } },
+    "dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["includedListingIds", "uncertainListingIds", "frozenAt", "digest"],
+      "properties": {
+        "includedListingIds": { "$ref": "#/$defs/ids" },
+        "uncertainListingIds": { "$ref": "#/$defs/ids" },
+        "frozenAt": { "type": "string", "format": "date-time" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "reportCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requestDigest",
+        "profileDigest",
+        "datasetDigest",
+        "canonicalHtmlRef",
+        "htmlDigest",
+        "pdfRef",
+        "pdfDigest",
+        "pdfTextRef",
+        "pdfTextDigest",
+        "pdfValidationReceiptRef",
+        "pdfValidationReceiptDigest",
+        "semanticEditDuringRender"
+      ],
+      "properties": {
+        "requestDigest": { "$ref": "#/$defs/digest" },
+        "profileDigest": { "$ref": "#/$defs/digest" },
+        "datasetDigest": { "$ref": "#/$defs/digest" },
+        "canonicalHtmlRef": { "type": "string", "minLength": 1 },
+        "htmlDigest": { "$ref": "#/$defs/digest" },
+        "pdfRef": { "type": "string", "minLength": 1 },
+        "pdfDigest": { "$ref": "#/$defs/digest" },
+        "pdfTextRef": { "type": "string", "minLength": 1 },
+        "pdfTextDigest": { "$ref": "#/$defs/digest" },
+        "pdfValidationReceiptRef": { "type": "string", "minLength": 1 },
+        "pdfValidationReceiptDigest": { "$ref": "#/$defs/digest" },
+        "semanticEditDuringRender": { "const": false }
+      }
+    },
+    "researchBinding": { "$ref": "#/$defs/researchBinding" },
+    "reviewBinding": { "$ref": "#/$defs/reviewBinding" },
+    "correction": { "$ref": "#/$defs/correction" },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidatePdfDigest",
+        "auditDigest",
+        "referenceResults",
+        "actualPdfAudit",
+        "validatorIndependent",
+        "limitations",
+        "verdict"
+      ],
+      "properties": {
+        "candidatePdfDigest": { "$ref": "#/$defs/digest" },
+        "auditDigest": { "$ref": "#/$defs/digest" },
+        "referenceResults": { "type": "array", "items": { "$ref": "#/$defs/referenceResult" } },
+        "actualPdfAudit": { "$ref": "#/$defs/actualPdfAudit" },
+        "validatorIndependent": { "type": "boolean" },
+        "limitations": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "verdict": { "enum": ["pass", "fail", "held"] }
+      }
+    },
+    "settlement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disposition",
+        "completenessClaim",
+        "countLabel",
+        "validationDisposition",
+        "limitations",
+        "resumeConditions"
+      ],
+      "properties": {
+        "disposition": { "enum": ["complete", "partial", "held", "rejected"] },
+        "completenessClaim": { "$ref": "#/$defs/completeness" },
+        "countLabel": {
+          "enum": ["absolute_total", "confirmed_listings", "selected_snapshot", "unknown"]
+        },
+        "validationDisposition": { "enum": ["passed", "failed", "held"] },
+        "limitations": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "resumeConditions": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "ids": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "completeness": { "enum": ["bounded_complete", "selected_snapshot", "unknown"] },
+    "coverageCell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platformId",
+        "locationTierId",
+        "scheduleBandId",
+        "queryFamilyId",
+        "categoryFamilyId",
+        "state",
+        "observedAt",
+        "evidenceRef",
+        "reason"
+      ],
+      "properties": {
+        "platformId": { "$ref": "#/$defs/id" },
+        "locationTierId": { "$ref": "#/$defs/id" },
+        "scheduleBandId": { "$ref": "#/$defs/id" },
+        "queryFamilyId": { "$ref": "#/$defs/id" },
+        "categoryFamilyId": { "$ref": "#/$defs/id" },
+        "state": { "enum": ["searched", "unsupported", "blocked", "not_applicable"] },
+        "observedAt": { "type": "string", "format": "date-time" },
+        "evidenceRef": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string" }
+      }
+    },
+    "seedDisposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seedId", "url", "disposition", "listingId", "reason", "observedAt"],
+      "properties": {
+        "seedId": { "$ref": "#/$defs/id" },
+        "url": { "type": "string", "format": "uri" },
+        "disposition": {
+          "enum": [
+            "included",
+            "closed",
+            "outside_location",
+            "outside_schedule",
+            "duplicate",
+            "source_unavailable",
+            "insufficient_evidence"
+          ]
+        },
+        "listingId": { "type": ["string", "null"] },
+        "reason": { "type": "string", "minLength": 1 },
+        "observedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "recallPass": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "method",
+        "independentMethod",
+        "primaryMethodFingerprint",
+        "methodFingerprint",
+        "differenceClass",
+        "newEligibleCount",
+        "observedAt",
+        "evidenceRef",
+        "unresolvedCells"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "method": { "type": "string", "minLength": 1 },
+        "independentMethod": { "type": "boolean" },
+        "primaryMethodFingerprint": { "$ref": "#/$defs/digest" },
+        "methodFingerprint": { "$ref": "#/$defs/digest" },
+        "differenceClass": {
+          "enum": [
+            "query_family",
+            "category",
+            "ordering",
+            "direct_platform_browse",
+            "other_documented"
+          ]
+        },
+        "newEligibleCount": { "type": "integer", "minimum": 0 },
+        "observedAt": { "type": "string", "format": "date-time" },
+        "evidenceRef": { "type": "string", "minLength": 1 },
+        "unresolvedCells": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "listing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "canonicalUrl",
+        "sourcePlatformId",
+        "title",
+        "organization",
+        "observedAt",
+        "sourceStatus",
+        "statusEvidence",
+        "statusCue",
+        "statusEvidenceRef",
+        "sourceSnapshotDigest",
+        "statusConflict",
+        "location",
+        "durationKind",
+        "schedule",
+        "pay",
+        "inclusion",
+        "exclusionReason",
+        "canonicalListingId",
+        "uncertainties"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "canonicalUrl": { "type": "string", "format": "uri" },
+        "sourcePlatformId": { "$ref": "#/$defs/id" },
+        "title": { "type": "string", "minLength": 1 },
+        "organization": { "type": "string", "minLength": 1 },
+        "observedAt": { "type": "string", "format": "date-time" },
+        "sourceStatus": { "enum": ["open", "closed", "uncertain", "unavailable"] },
+        "statusEvidence": {
+          "enum": ["direct_page", "platform_api", "search_snippet", "unavailable"]
+        },
+        "statusCue": { "type": "string", "minLength": 1 },
+        "statusEvidenceRef": { "type": "string", "minLength": 1 },
+        "sourceSnapshotDigest": { "$ref": "#/$defs/digest" },
+        "statusConflict": { "enum": ["none", "resolved", "unresolved"] },
+        "location": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["raw", "tierId", "evidenceSource"],
+          "properties": {
+            "raw": { "type": "string", "minLength": 1 },
+            "tierId": { "$ref": "#/$defs/id" },
+            "evidenceSource": { "enum": ["address", "body", "title", "map", "unknown"] }
+          }
+        },
+        "durationKind": { "enum": ["short_term", "ongoing", "fixed_term", "unknown"] },
+        "schedule": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "raw",
+            "weeklyHoursStatus",
+            "weeklyHoursMin",
+            "weeklyHoursMax",
+            "bandId",
+            "derivation"
+          ],
+          "properties": {
+            "raw": { "type": "string", "minLength": 1 },
+            "weeklyHoursStatus": { "enum": ["exact", "range", "unknown"] },
+            "weeklyHoursMin": { "type": ["number", "null"], "minimum": 0 },
+            "weeklyHoursMax": { "type": ["number", "null"], "minimum": 0 },
+            "bandId": { "$ref": "#/$defs/id" },
+            "derivation": { "type": "string", "minLength": 1 }
+          }
+        },
+        "pay": { "type": "string", "minLength": 1 },
+        "inclusion": { "enum": ["included", "excluded", "uncertain"] },
+        "exclusionReason": { "type": ["string", "null"] },
+        "canonicalListingId": { "$ref": "#/$defs/id" },
+        "uncertainties": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "referenceResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ruleId", "status", "actual", "evidenceRef", "waiver"],
+      "properties": {
+        "ruleId": { "$ref": "#/$defs/id" },
+        "status": { "enum": ["pass", "fail", "waived", "unavailable"] },
+        "actual": { "type": ["string", "number", "boolean", "null"] },
+        "evidenceRef": { "type": "string", "minLength": 1 },
+        "waiver": {
+          "type": ["object", "null"],
+          "properties": {
+            "owner": { "type": "string", "minLength": 1 },
+            "reason": { "type": "string", "minLength": 1 },
+            "userImpact": { "type": "string", "minLength": 1 },
+            "expiresAt": { "type": "string", "format": "date-time" }
+          },
+          "required": ["owner", "reason", "userImpact", "expiresAt"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "actualPdfAudit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actualBytesInspected",
+        "pdfSyntaxChecked",
+        "pageCount",
+        "renderedPageCount",
+        "pdfSyntaxEvidenceRef",
+        "textExtractionEvidenceRef",
+        "pageRenderEvidenceRef",
+        "pdfValidationReceiptDigest",
+        "allPagesRendered",
+        "textExtractable",
+        "noClipping",
+        "linksChecked",
+        "metadataChecked",
+        "languageChecked",
+        "tableStructureChecked",
+        "minimumTextContrast",
+        "minimumBodyFontPt",
+        "minimumTableFontPt",
+        "numericColumnsAligned",
+        "perListingObservedAtVisible",
+        "datasetFidelity",
+        "tagsPresent",
+        "pdfUaStatus"
+      ],
+      "properties": {
+        "actualBytesInspected": { "type": "boolean" },
+        "pdfSyntaxChecked": { "type": "boolean" },
+        "pageCount": { "type": "integer", "minimum": 1 },
+        "renderedPageCount": { "type": "integer", "minimum": 0 },
+        "pdfSyntaxEvidenceRef": { "type": "string", "minLength": 1 },
+        "textExtractionEvidenceRef": { "type": "string", "minLength": 1 },
+        "pageRenderEvidenceRef": { "type": "string", "minLength": 1 },
+        "pdfValidationReceiptDigest": { "$ref": "#/$defs/digest" },
+        "allPagesRendered": { "type": "boolean" },
+        "textExtractable": { "type": "boolean" },
+        "noClipping": { "type": "boolean" },
+        "linksChecked": { "type": "boolean" },
+        "metadataChecked": { "type": "boolean" },
+        "languageChecked": { "type": "boolean" },
+        "tableStructureChecked": { "type": "boolean" },
+        "minimumTextContrast": { "type": "number", "minimum": 1 },
+        "minimumBodyFontPt": { "type": "number", "minimum": 0 },
+        "minimumTableFontPt": { "type": "number", "minimum": 0 },
+        "numericColumnsAligned": { "type": "boolean" },
+        "perListingObservedAtVisible": { "type": "boolean" },
+        "datasetFidelity": { "type": "boolean" },
+        "tagsPresent": { "type": "boolean" },
+        "pdfUaStatus": { "enum": ["not_evaluated", "partial", "passed", "failed"] }
+      }
+    },
+    "researchBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outputKind",
+        "objectiveRequirementRef",
+        "objectiveConsumerRef",
+        "requestDigest",
+        "resultRef",
+        "resultDigest",
+        "sourceReviewKind",
+        "sourceReviewRef",
+        "sourceReviewDigest",
+        "sourceReviewSubjectDigest",
+        "researchOwner",
+        "sourceReviewerOwner",
+        "sourceReviewIndependent",
+        "sourceReviewVerdict",
+        "terminalStatus",
+        "terminalRecommendation",
+        "status"
+      ],
+      "properties": {
+        "outputKind": { "const": "progressive-knowledge-acquisition/v1" },
+        "objectiveRequirementRef": {
+          "const": "requirement:work:produce-job-listing-research-report"
+        },
+        "objectiveConsumerRef": { "const": "consumer:job-listing-report-owner" },
+        "requestDigest": { "$ref": "#/$defs/digest" },
+        "resultRef": { "type": "string", "minLength": 1 },
+        "resultDigest": { "$ref": "#/$defs/digest" },
+        "sourceReviewKind": { "const": "source-evidence-review-report/v1" },
+        "sourceReviewRef": { "type": "string", "minLength": 1 },
+        "sourceReviewDigest": { "$ref": "#/$defs/digest" },
+        "sourceReviewSubjectDigest": { "$ref": "#/$defs/digest" },
+        "researchOwner": { "$ref": "#/$defs/id" },
+        "sourceReviewerOwner": { "$ref": "#/$defs/id" },
+        "sourceReviewIndependent": { "const": true },
+        "sourceReviewVerdict": { "enum": ["pass", "fail", "held"] },
+        "terminalStatus": { "const": "sufficient" },
+        "terminalRecommendation": { "const": "continue" },
+        "status": { "enum": ["passed", "partial", "held"] }
+      }
+    },
+    "reviewBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "architectureRef",
+        "architectureDigest",
+        "mode",
+        "subjectCandidateDigest",
+        "subjectValidationDigest",
+        "reviewResultKind",
+        "reviewResultRef",
+        "reviewResultDigest",
+        "candidateOwner",
+        "reviewerOwner",
+        "independent",
+        "verdict"
+      ],
+      "properties": {
+        "architectureRef": { "type": "string", "minLength": 1 },
+        "architectureDigest": { "$ref": "#/$defs/digest" },
+        "mode": { "const": "single_independent_reviewer" },
+        "subjectCandidateDigest": { "$ref": "#/$defs/digest" },
+        "subjectValidationDigest": { "$ref": "#/$defs/digest" },
+        "reviewResultKind": { "const": "job-listing-report-independent-review/v1" },
+        "reviewResultRef": { "type": "string", "minLength": 1 },
+        "reviewResultDigest": { "$ref": "#/$defs/digest" },
+        "candidateOwner": { "$ref": "#/$defs/id" },
+        "reviewerOwner": { "$ref": "#/$defs/id" },
+        "independent": { "const": true },
+        "verdict": { "enum": ["pass", "fail", "held"] }
+      }
+    },
+    "correction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attempt",
+        "predecessorCandidateDigest",
+        "predecessorFailureFingerprint",
+        "currentFailureFingerprint",
+        "changedInputs"
+      ],
+      "properties": {
+        "attempt": { "type": "integer", "minimum": 0 },
+        "predecessorCandidateDigest": { "type": ["string", "null"] },
+        "predecessorFailureFingerprint": { "type": ["string", "null"] },
+        "currentFailureFingerprint": { "type": ["string", "null"] },
+        "changedInputs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["source", "request", "profile", "candidate", "criterion", "failure"]
+          }
+        }
+      }
+    }
+  }
+}

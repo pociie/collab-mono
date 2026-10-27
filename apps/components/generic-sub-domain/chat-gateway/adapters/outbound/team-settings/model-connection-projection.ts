@@ -40,6 +40,7 @@ export function projectModelConnectionsForChat(value: unknown): ModelAuthEntry[]
     const connectionRef = stringValue(source.connectionRef);
     const selectedModel = stringValue(source.selectedModel);
     const selectedReasoningEffort = reasoningEffort(source.reasoningEffort);
+    const projectedToolPolicy = toolPolicy(source.toolPolicy);
     const checkedAt = stringValue(source.checkedAt);
     const baseUrl = stringValue(source.baseUrl);
     const availableModels = stringArray(source.availableModels);
@@ -70,9 +71,7 @@ export function projectModelConnectionsForChat(value: unknown): ModelAuthEntry[]
         authenticated: readyForSelectedTextModel && localCredential,
         ...(connectionMethod === 'localHttp' && baseUrl ? { baseUrl } : {}),
         ...(checkedAt ? { checkedAt } : {}),
-        ...(isRecord(source.toolPolicy)
-          ? { toolPolicy: source.toolPolicy as NonNullable<ModelAuthEntry['toolPolicy']> }
-          : {}),
+        ...(projectedToolPolicy ? { toolPolicy: projectedToolPolicy } : {}),
       },
     ];
   });
@@ -126,6 +125,40 @@ function stringValue(value: unknown): string | undefined {
 function stringArray(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return [...new Set(value.map(stringValue).filter((item): item is string => Boolean(item)))];
+}
+
+function toolPolicy(value: unknown): ModelAuthEntry['toolPolicy'] | undefined {
+  if (!isRecord(value)) return undefined;
+  return {
+    executionProfile: enumValue(value.executionProfile, ['strict', 'guided', 'loosePersonal']),
+    webSearch: enumValue(value.webSearch, ['disabled', 'allowed']),
+    browserFetch: enumValue(value.browserFetch, ['disabled', 'allowed']),
+    fileRead: enumValue(value.fileRead, ['disabled', 'workspaceOnly', 'allowedRoots']),
+    shellCommand: enumValue(value.shellCommand, ['disabled', 'readOnly', 'allowed']),
+    workspaceEdit: enumValue(value.workspaceEdit, ['disabled', 'proposalOnly', 'allowed']),
+    providerNativeTools: enumValue(value.providerNativeTools, ['disabled', 'allowed']),
+    approvedRoots: boundedStringArray(value.approvedRoots),
+    blockedPatterns: boundedStringArray(value.blockedPatterns),
+  };
+}
+
+function enumValue<const TValue extends string>(
+  value: unknown,
+  allowed: readonly TValue[],
+): TValue | undefined {
+  return typeof value === 'string' && allowed.includes(value as TValue)
+    ? (value as TValue)
+    : undefined;
+}
+
+function boundedStringArray(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  return [...new Set(
+    value
+      .map(stringValue)
+      .filter((item): item is string => typeof item === 'string' && item.length <= 512)
+      .slice(0, 64),
+  )];
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {

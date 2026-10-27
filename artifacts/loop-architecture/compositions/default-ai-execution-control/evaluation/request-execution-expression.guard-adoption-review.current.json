@@ -1,0 +1,74 @@
+{
+  "kind": "request-execution-expression-guarded-adoption-review/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "acceptedAsExecutionEvidence": false,
+  "phase30Binding": {
+    "reportKind": "request-execution-expression-plan-corpus-shadow-report/v1",
+    "reportDigest": "sha256:c1e05b8e0fff98f2f2455a2a218e6eea2a4a20f4194e93e07d3cbeef9b32602b",
+    "sourceSetDigest": "sha256:29c639fa052157dc57c51800308fb83349b0b94b3b22e93212728d64ec44eea7",
+    "committedSourceSetDigest": "sha256:08c7c6f31cc5f000b511e7655ac7774f917cd56de0c660e027560561c15e5faa",
+    "recommendation": "continue_report_only_shadow"
+  },
+  "compatibilityEvidence": {
+    "adapterSourcePresent": true,
+    "adapterContractTestPresent": true,
+    "optionalRuntimeConsumerPresent": true,
+    "featureDisableRollbackDeclared": true,
+    "runtimeActivationReceiptPresent": false,
+    "effectReceiptPresent": false,
+    "acceptanceReceiptPresent": false,
+    "settlementReceiptPresent": false
+  },
+  "calibratedEvidence": {
+    "validExpressions": {
+      "numerator": 18,
+      "denominator": 18
+    },
+    "detectedOmissions": {
+      "numerator": 18,
+      "denominator": 18
+    },
+    "detectedStaleBindings": {
+      "numerator": 18,
+      "denominator": 18
+    },
+    "modeCoverageComplete": true,
+    "topologyCoverageComplete": true,
+    "mutationCoverageComplete": true,
+    "privacySignalFileMemberships": 169,
+    "possibleFalseHoldCasesAwaitingIndependentLabels": 81
+  },
+  "nonCompensatoryGates": {
+    "exactPartitionAndDigestIntegrity": true,
+    "nativeOwnerAndAuthoritySeparation": true,
+    "privacyAndRuntimeStateSeparation": true,
+    "requestCorrectionAndSuccessorInvalidation": "partially_evidenced",
+    "consumerCompatibilityAndRollback": "source_and_contract_test_present",
+    "recoveryAndTerminalSettlement": "not_evidenced",
+    "independentFalseCompleteLabels": "not_evidenced",
+    "independentFalseHoldLabels": "not_evidenced",
+    "independentArchitectureRuntimePrivacyAcceptance": "not_accepted"
+  },
+  "candidate": "continue_report_only_shadow",
+  "reasons": [
+    "the sanitized corpus contains privacy-risk signals even though their values are not retained",
+    "possible synonym-driven false holds do not have independent labels",
+    "runtime activation, effect, acceptance, and settlement receipts are absent",
+    "source presence and passing contract tests do not authorize runtime enforcement"
+  ],
+  "rollback": {
+    "method": "disable or omit the optional request-execution-expression shadow input",
+    "expectedEffect": "existing runtime preparation behavior remains unchanged"
+  },
+  "invalidationConditions": [
+    "phase30_report_or_source_set_digest_changes",
+    "adapter_or_runtime_consumer_contract_changes",
+    "independent_label_or_owner_acceptance_changes",
+    "runtime_effect_or_settlement_evidence_changes"
+  ],
+  "integrity": {
+    "digest": "sha256:99035ebf993ca94d1b15ebf2e4c97da63298fa30e6a3b8d346d2bec06ffd4a2b"
+  }
+}

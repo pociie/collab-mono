@@ -1,0 +1,297 @@
+schema: agent-loop/v2
+id: job-listing-research-report-production
+revision: v1-report-only-candidate
+status: report_only
+authorityEffect: none
+domain: work
+purposeClass: work
+purpose: Produce one bounded, source-grounded public job-listing comparison and searchable PDF candidate with explicit discovery and render-conformance limits.
+governanceRef: artifacts/agent-loop/work/job-listing-research-report-production/job-listing-research-report-production-governance-structure.md
+
+requirementRefs:
+  - artifacts/agent-loop/work/job-listing-research-report-production/requirements/job-listing-research-report-production.requirement.json
+policyRefs:
+  - artifacts/agent-loop/work/job-listing-research-report-production/policy/job-listing-research-report-production.policy.json
+skillRefs:
+  - artifacts/agent-loop/work/job-listing-research-report-production/skill/job-listing-research-report-loop-operation/SKILL.md
+
+composedLoopRefs:
+  - artifacts/agent-loop/work/progressive-knowledge-research/loop.yaml
+  - artifacts/agent-loop/assessment/agent-review/loop.yaml
+
+nativeCompositionBindings:
+  progressiveKnowledgeResearch:
+    ownerRef: artifacts/agent-loop/work/progressive-knowledge-research/loop.yaml
+    contractRef: artifacts/agent-loop/work/progressive-knowledge-research/contract.md
+    admittedOutputKind: progressive-knowledge-acquisition/v1
+    admittedOutputFields:
+      [
+        resultRef,
+        resultDigest,
+        objectiveRequirementRef,
+        objectiveConsumerRef,
+        requestDigest,
+        sourceReviewRef,
+        sourceReviewDigest,
+        sourceReviewSubjectDigest,
+        sourceReviewIndependent,
+        sourceReviewVerdict,
+        terminalStatus,
+        terminalRecommendation,
+        status,
+      ]
+    consumerField: researchBinding
+    unresolvedPolicy: hold
+  agentReview:
+    ownerRef: artifacts/agent-loop/assessment/agent-review/loop.yaml
+    contractRef: artifacts/agent-loop/assessment/agent-review/contract.md
+    architectureSchemaRef: artifacts/agent-loop/assessment/agent-review/schemas/agent-review-architecture.schema.json
+    investigationSchemaRef: artifacts/agent-loop/assessment/agent-review/schemas/review-investigation-resolution.schema.json
+    selectedMode: single_independent_reviewer
+    subjectDigestFields: [reportCandidate.pdfDigest, validation.auditDigest]
+    admittedOutputFields:
+      [
+        architectureRef,
+        architectureDigest,
+        subjectCandidateDigest,
+        subjectValidationDigest,
+        reviewResultKind,
+        reviewResultRef,
+        reviewResultDigest,
+        reviewerOwner,
+        independent,
+        verdict,
+      ]
+    consumerField: reviewBinding
+    reviewerEffect: recommendation_only
+    unresolvedPolicy: hold
+
+agentComposition:
+  coordinatorMode: local_owner
+  bindings:
+    - roleId: job-listing-report-owner
+      responsibilityClass: domain_lead
+      sourceLayer: loop_local
+      activation: required
+      authorityMode: coordination_only
+      outputContract: job-listing-report-run/v1
+      decisionScopes: [coverage_boundary, stage_order, retry, settlement]
+      nonAuthority: [source_truth, tool_grant, application, contact, publication, acceptance]
+    - roleId: report-author
+      responsibilityClass: specialist
+      sourceLayer: loop_local
+      activation: required
+      authorityMode: advisory
+      outputContract: canonical-job-listing-report-html/v1
+      nonAuthority: [listing_repair, rendering, validation, publication, acceptance]
+    - roleId: pdf-production-operator
+      responsibilityClass: specialist
+      sourceLayer: loop_local
+      activation: required
+      authorityMode: advisory
+      outputContract: job-listing-report-pdf-render-receipt/v1
+      nonAuthority: [semantic_edit, validation, publication, acceptance]
+
+ports:
+  inputs:
+    - id: report-request
+      payloadKind: job-listing-report-request/v1
+      requiredFields:
+        [
+          requestId,
+          requestRevision,
+          asOf,
+          timezone,
+          platforms,
+          locationTiers,
+          scheduleBands,
+          queryFamilies,
+          seedCandidates,
+          freshness,
+          output,
+        ]
+      privacy: runtime_private
+    - id: report-publication-profile
+      payloadKind: job-listing-report-publication-profile/v1
+      requiredFields: [profileId, canonicalManuscript, pdf, references, validation]
+      privacy: repository
+    - id: accepted-request-and-profile-digests
+      payloadKind: job-listing-report-accepted-input-binding/v1
+      requiredFields: [requestDigest, profileDigest]
+      privacy: runtime_artifact
+  outputs:
+    - id: coverage-receipt
+      payloadKind: job-listing-discovery-coverage/v1
+      requiredFields: [cells, seedDispositions, recallPasses, completenessClaim]
+      privacy: runtime_artifact
+    - id: research-binding
+      payloadKind: progressive-knowledge-acquisition-binding/v1
+      requiredFields:
+        [
+          resultRef,
+          resultDigest,
+          objectiveRequirementRef,
+          objectiveConsumerRef,
+          requestDigest,
+          sourceReviewRef,
+          sourceReviewDigest,
+          sourceReviewSubjectDigest,
+          researchOwner,
+          sourceReviewerOwner,
+          sourceReviewIndependent,
+          sourceReviewVerdict,
+          terminalStatus,
+          terminalRecommendation,
+          status,
+        ]
+      nativeOwnerRef: artifacts/agent-loop/work/progressive-knowledge-research/loop.yaml
+      privacy: runtime_artifact
+    - id: frozen-listing-dataset
+      payloadKind: job-listing-dataset/v1
+      requiredFields: [listings, includedListingIds, frozenAt, digest]
+      privacy: runtime_artifact
+    - id: report-candidate
+      payloadKind: job-listing-report-candidate/v1
+      requiredFields:
+        [
+          requestDigest,
+          datasetDigest,
+          profileDigest,
+          canonicalHtmlRef,
+          htmlDigest,
+          pdfRef,
+          pdfDigest,
+          pdfTextRef,
+          pdfTextDigest,
+          pdfValidationReceiptRef,
+          pdfValidationReceiptDigest,
+        ]
+      privacy: runtime_artifact
+    - id: report-validation
+      payloadKind: job-listing-report-validation/v1
+      requiredFields:
+        [candidatePdfDigest, auditDigest, referenceResults, actualPdfAudit, limitations, verdict]
+      privacy: runtime_artifact
+    - id: review-binding
+      payloadKind: agent-review-binding/v1
+      requiredFields:
+        [
+          architectureRef,
+          architectureDigest,
+          subjectCandidateDigest,
+          subjectValidationDigest,
+          reviewResultKind,
+          reviewResultRef,
+          reviewResultDigest,
+          candidateOwner,
+          reviewerOwner,
+          independent,
+          verdict,
+        ]
+      nativeOwnerRef: artifacts/agent-loop/assessment/agent-review/loop.yaml
+      privacy: runtime_artifact
+    - id: report-settlement
+      payloadKind: job-listing-report-settlement/v1
+      requiredFields:
+        [
+          disposition,
+          completenessClaim,
+          countLabel,
+          validationDisposition,
+          limitations,
+          resumeConditions,
+        ]
+      privacy: repository
+
+localWorkflow:
+  entryStageId: bind-request-and-profile
+  terminalStageIds: [settle-report]
+  stages:
+    - id: bind-request-and-profile
+      responsibility: Freeze the request, date, timezone, inclusion rules, privacy boundary, coverage dimensions and publication profile.
+      failurePolicy: hold
+    - id: construct-coverage
+      responsibility: Materialize every required platform, location, schedule-band and query-family cell before discovery.
+      outputPortRefs:
+        [
+          'artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:coverage-receipt',
+        ]
+      failurePolicy: hold
+    - id: discover-candidates
+      responsibility: Admit a progressive-knowledge-acquisition result, execute its bounded public discovery lanes and register every user-supplied seed candidate.
+      outputPortRefs:
+        [
+          'artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:research-binding',
+          'artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:coverage-receipt',
+        ]
+      failurePolicy: bounded_recovery
+    - id: audit-recall
+      responsibility: Use a materially independent discovery method and record new eligible yield and unresolved cells.
+      outputPortRefs:
+        [
+          'artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:coverage-receipt',
+        ]
+      failurePolicy: hold
+    - id: verify-normalize-freeze
+      responsibility: Verify direct-source status, normalize location schedule duration and pay, deduplicate, dispose seeds and freeze the dataset.
+      outputPortRefs:
+        [
+          'artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:frozen-listing-dataset',
+        ]
+      failurePolicy: bounded_recovery
+    - id: author-html
+      responsibility: Author canonical accessible HTML from only the frozen dataset and declared profile.
+      outputPortRefs:
+        [
+          'artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:report-candidate',
+        ]
+      failurePolicy: bounded_recovery
+    - id: render-pdf
+      responsibility: Derive PDF candidate bytes without semantic edits and capture a typed tool receipt that binds the PDF, extracted text and ordered rendered-page digests.
+      outputPortRefs:
+        [
+          'artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:report-candidate',
+        ]
+      failurePolicy: bounded_recovery
+    - id: validate-actual-pdf
+      responsibility: Bind a native single-independent-reviewer architecture to the exact PDF digest, then inspect exact dataset fidelity, actual PDF bytes, every rendered page and reference conformance without repair.
+      outputPortRefs:
+        [
+          'artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:report-validation',
+          'artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:review-binding',
+        ]
+      failurePolicy: hold
+    - id: settle-report
+      responsibility: Emit complete partial held or rejected with honest completeness language, limitations and resume conditions.
+      outputPortRefs:
+        [
+          'artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:report-settlement',
+        ]
+      failurePolicy: hold
+  maxIterations: 2
+  recoveryPolicy: revise_only_after_source_profile_candidate_or_failure_fingerprint_change
+
+completion:
+  requiredOutputPortRefs:
+    - artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:coverage-receipt
+    - artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:frozen-listing-dataset
+    - artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:report-validation
+    - artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:report-settlement
+  unresolvedPolicy: emit_partial_or_held_with_exact_resume_condition
+  settlementPolicy: preserve_coverage_source_validation_pdf_findings_dissent_and_limitations
+
+guardrails:
+  - no_market_wide_completeness_without_bounded_complete_evidence
+  - no_seed_candidate_without_disposition
+  - no_inferred_unknown_hours
+  - no_search_snippet_as_open_status_proof
+  - no_semantic_edit_during_render
+  - no_pdf_completion_without_actual_byte_and_page_inspection
+  - no_pdf_completion_without_digest_bound_tool_receipt
+  - no_pass_review_with_open_findings
+  - no_tagged_pdf_as_automatic_pdf_ua_claim
+  - no_personal_contact_data_in_reusable_source
+  - no_complete_without_accepted_request_and_profile_digest_binding
+  - no_complete_without_native_research_and_review_binding
+  - no_retry_without_changed_input_and_predecessor_fingerprint
+  - no_implicit_application_contact_publication_or_promotion

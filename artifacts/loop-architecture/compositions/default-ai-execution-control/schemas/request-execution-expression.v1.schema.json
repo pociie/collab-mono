@@ -1,0 +1,315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://collab.local/loop-architecture/compositions/default-ai-execution-control/request-execution-expression.v1.schema.json",
+  "title": "Request execution expression projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "acceptedAsEvidence",
+    "projectionId",
+    "requestBinding",
+    "compositionBinding",
+    "selection",
+    "requirementCoverage",
+    "stageCoverage",
+    "concernCoverage",
+    "outputCoverage",
+    "artifactFamilyCoverage",
+    "capabilityFallbackCoverage",
+    "nativeBoundaryCoverage",
+    "unresolved",
+    "overall",
+    "integrity"
+  ],
+  "properties": {
+    "kind": { "const": "request-execution-expression/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "acceptedAsEvidence": { "const": false },
+    "projectionId": { "$ref": "#/$defs/ref" },
+    "requestBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requestRef",
+        "requestDigest",
+        "requestKind",
+        "requestRevision",
+        "objectiveRevision"
+      ],
+      "properties": {
+        "requestRef": { "$ref": "#/$defs/ref" },
+        "requestDigest": { "$ref": "#/$defs/digest" },
+        "requestKind": { "const": "prompt-work-request/v2" },
+        "requestRevision": { "$ref": "#/$defs/ref" },
+        "objectiveRevision": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "compositionBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["compositionRef", "compositionDigest", "compositionId", "compositionKind"],
+      "properties": {
+        "compositionRef": { "$ref": "#/$defs/ref" },
+        "compositionDigest": { "$ref": "#/$defs/digest" },
+        "compositionId": { "$ref": "#/$defs/ref" },
+        "compositionKind": { "const": "loop-architecture-component-composition/v2" }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "topologyRequirement"],
+      "properties": {
+        "mode": {
+          "enum": [
+            "communication",
+            "investigation",
+            "single_task",
+            "loop",
+            "orchestration",
+            "session_control"
+          ]
+        },
+        "topologyRequirement": {
+          "enum": ["none", "architecture_only", "architecture_and_swarm"]
+        }
+      }
+    },
+    "requirementCoverage": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/requirementCoverage" }
+    },
+    "stageCoverage": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/stageCoverage" }
+    },
+    "concernCoverage": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/concernCoverage" }
+    },
+    "outputCoverage": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/outputCoverage" }
+    },
+    "artifactFamilyCoverage": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/familyCoverage" }
+    },
+    "capabilityFallbackCoverage": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/fallbackCoverage" }
+    },
+    "nativeBoundaryCoverage": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/nativeBoundaryCoverage" }
+    },
+    "unresolved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "missingFactRefs",
+        "conflictRefs",
+        "limitationRefs",
+        "invalidationConditionRefs"
+      ],
+      "properties": {
+        "missingFactRefs": { "$ref": "#/$defs/uniqueRefs" },
+        "conflictRefs": { "$ref": "#/$defs/uniqueRefs" },
+        "limitationRefs": { "$ref": "#/$defs/uniqueRefs" },
+        "invalidationConditionRefs": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "overall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["disposition", "reasonCodes"],
+      "properties": {
+        "disposition": { "enum": ["complete_expression", "hold", "superseded"] },
+        "reasonCodes": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "integrity": { "$ref": "#/$defs/integrity" }
+  },
+  "$defs": {
+    "ref": { "type": "string", "minLength": 3, "maxLength": 1024 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "uniqueRefs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "nonEmptyRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ref" }
+    },
+    "semanticRole": {
+      "enum": [
+        "objective",
+        "problem",
+        "expected_outcome",
+        "beneficiary",
+        "quality_scenario",
+        "project_boundary",
+        "module_boundary",
+        "tradeoff",
+        "non_goal",
+        "risk",
+        "compatibility",
+        "environment_snapshot",
+        "runtime_posture",
+        "capability",
+        "permission",
+        "sandbox",
+        "data_constraint",
+        "acceptance_criterion",
+        "validation_obligation",
+        "required_evidence",
+        "acceptance_owner",
+        "decision_authority",
+        "rollback",
+        "accepted_outcome",
+        "functional_concern",
+        "accepted_artifact_kind",
+        "functional_capability",
+        "artifact_reuse_policy",
+        "agent_responsibility",
+        "agent_signal",
+        "agent_constraint",
+        "routing_facts",
+        "output_disposition",
+        "privacy_policy"
+      ]
+    },
+    "requirementCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourcePath",
+        "semanticRole",
+        "disposition",
+        "consumerBindings",
+        "evidenceRefs",
+        "reasonCodes"
+      ],
+      "properties": {
+        "sourcePath": { "type": "string", "pattern": "^/" },
+        "semanticRole": { "$ref": "#/$defs/semanticRole" },
+        "sourceRef": { "$ref": "#/$defs/ref" },
+        "disposition": { "enum": ["mapped", "hold", "superseded"] },
+        "consumerBindings": { "$ref": "#/$defs/nonEmptyRefs" },
+        "evidenceRefs": { "$ref": "#/$defs/uniqueRefs" },
+        "reasonCodes": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "stageCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stageId", "componentId", "disposition", "evidenceRefs", "reasonCodes"],
+      "properties": {
+        "stageId": { "$ref": "#/$defs/ref" },
+        "componentId": { "$ref": "#/$defs/ref" },
+        "disposition": { "enum": ["activated", "not_required", "hold", "superseded"] },
+        "evidenceRefs": { "$ref": "#/$defs/uniqueRefs" },
+        "reasonCodes": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "concernCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["concernId", "stageIds", "disposition", "evidenceRefs", "reasonCodes"],
+      "properties": {
+        "concernId": { "$ref": "#/$defs/ref" },
+        "stageIds": { "$ref": "#/$defs/nonEmptyRefs" },
+        "disposition": { "enum": ["represented", "hold", "superseded"] },
+        "evidenceRefs": { "$ref": "#/$defs/uniqueRefs" },
+        "reasonCodes": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "outputCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outputId", "componentId", "disposition", "evidenceRefs", "reasonCodes"],
+      "properties": {
+        "outputId": { "$ref": "#/$defs/ref" },
+        "componentId": { "$ref": "#/$defs/ref" },
+        "disposition": { "enum": ["expected", "not_required", "hold", "superseded"] },
+        "evidenceRefs": { "$ref": "#/$defs/uniqueRefs" },
+        "reasonCodes": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "familyCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["familyId", "disposition", "evidenceRefs", "reasonCodes"],
+      "properties": {
+        "familyId": { "$ref": "#/$defs/ref" },
+        "disposition": { "enum": ["considered", "not_required", "hold", "superseded"] },
+        "evidenceRefs": { "$ref": "#/$defs/uniqueRefs" },
+        "reasonCodes": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "fallbackCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "disposition", "evidenceRefs", "reasonCodes"],
+      "properties": {
+        "kind": { "enum": ["skill", "tool", "mcp"] },
+        "disposition": { "enum": ["considered", "not_required", "hold", "superseded"] },
+        "evidenceRefs": { "$ref": "#/$defs/uniqueRefs" },
+        "reasonCodes": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "nativeBoundaryCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "boundaryId",
+        "ownerRef",
+        "contractRef",
+        "disposition",
+        "evidenceRefs",
+        "reasonCodes"
+      ],
+      "properties": {
+        "boundaryId": {
+          "enum": [
+            "ownership",
+            "plan_phase",
+            "capability",
+            "instruction_admission",
+            "target",
+            "effect",
+            "privacy",
+            "validation",
+            "acceptance",
+            "recovery",
+            "settlement"
+          ]
+        },
+        "ownerRef": { "$ref": "#/$defs/ref" },
+        "contractRef": { "$ref": "#/$defs/ref" },
+        "disposition": { "enum": ["required", "not_required", "hold", "superseded"] },
+        "evidenceRefs": { "$ref": "#/$defs/uniqueRefs" },
+        "reasonCodes": { "$ref": "#/$defs/nonEmptyRefs" }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "canonicalization", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "canonicalization": { "const": "sorted-json-without-integrity-digest/v1" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}

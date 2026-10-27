@@ -21,6 +21,7 @@ import type {
   ReceiveInstruction,
   ResolveCoordinationApproval,
   RouteInstructionRequest,
+  RouteInstructionRequestOutput,
   SubmitAdjustment,
 } from '@collab/feature-conversation/inbound';
 import type {
@@ -81,6 +82,7 @@ export type {
   CoordinationRequest,
   CoordinationApprovalDecision,
   RouteInstructionRequest,
+  RouteInstructionRequestOutput,
   WorkflowDefinition,
   WorkflowArtifactExpectation,
   WorkflowControlSurface,

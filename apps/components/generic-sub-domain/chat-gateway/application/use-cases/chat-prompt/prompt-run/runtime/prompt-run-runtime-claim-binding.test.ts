@@ -19,13 +19,9 @@ describe('PromptRunRuntimeClaimBinding', () => {
       ...orchestratorRun,
       boundFlowIds: ['flow-1'],
     };
-    const persistedRun = {
-      ...updatedRun,
-      reasoning: ['Responder claimed this run.'],
-    };
     const runs = {
       updateOrchestratorRun: vi.fn(() => updatedRun),
-      appendOrchestratorReasoning: vi.fn(() => persistedRun),
+      appendOrchestratorReasoning: vi.fn(),
       emitRunTrace: vi.fn(),
     };
     const readiness = {
@@ -38,12 +34,12 @@ describe('PromptRunRuntimeClaimBinding', () => {
       },
       primaryFlowId: 'flow-1',
       boundFlowIds: ['flow-1'],
-      reasoning: {
-        message: 'Responder claimed this run.',
+      execution: {
+        progressMessages: ['First step.', 'Second step.'],
         trace: {
           runId: 'orch-1',
           runKind: 'orchestrator',
-          type: 'reasoning_delta',
+          type: 'routing_decision',
           summary: 'runtime claim',
         },
       },
@@ -58,18 +54,14 @@ describe('PromptRunRuntimeClaimBinding', () => {
     });
 
     expect(result).toEqual({
-      orchestratorRun: persistedRun,
+      orchestratorRun: updatedRun,
       readiness,
     });
-    expect(result.orchestratorRun).toBe(persistedRun);
+    expect(result.orchestratorRun).toBe(updatedRun);
     expect(runs.updateOrchestratorRun).toHaveBeenCalledWith(client, orchestratorRun, {
       boundFlowIds: ['flow-1'],
     });
-    expect(runs.appendOrchestratorReasoning).toHaveBeenCalledWith(
-      client,
-      updatedRun,
-      'Responder claimed this run.',
-    );
-    expect(runs.emitRunTrace).toHaveBeenCalledWith(client, readiness.reasoning.trace);
+    expect(runs.appendOrchestratorReasoning).not.toHaveBeenCalled();
+    expect(runs.emitRunTrace).toHaveBeenCalledWith(client, readiness.execution.trace);
   });
 });

@@ -22,6 +22,7 @@ import type { StatusReportPreExecutionInterruptionInput } from './status-report-
 import type { StatusReportAnswerGenerationInput } from './status-report-answer-generation.js';
 import type { ManifestPreparationResult } from '../runtime-manifest/runtime-manifest-preparation.js';
 import type { RuntimeRouteSession } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
+import type { ConversationExecutionScopeBinding } from '../../../../domain/prompt-run/snapshot/prompt-run-conversation-snapshots.js';
 
 type StatusReportPreExecutionInterruption =
   StatusReportPreExecutionInterruptionInput['interruption'];
@@ -31,6 +32,7 @@ export interface StatusReportExecutionContextInput {
   readonly taskRef?: PromptRunTaskRef;
   readonly orchestratorRun: OrchestratorRun;
   readonly primaryFlowId: string;
+  readonly executionScope: ConversationExecutionScopeBinding;
   readonly content: string;
   readonly contextRefs: readonly PromptRunContextRef[];
   readonly providerId?: string;
@@ -75,6 +77,7 @@ export class StatusReportExecutionContext {
       model: this.input.model,
       workspacePath: this.input.workspacePath,
       toolPolicy: this.input.toolPolicy,
+      runtimeSandbox: this.input.runtimeSandbox,
       agentRuntimeProfile: this.input.agentRuntimeProfile,
       runtimeClaim: this.input.runtimeClaim,
       teamSettings: this.input.teamSettings,
@@ -113,6 +116,7 @@ export class StatusReportExecutionContext {
       requestRef: this.input.requestRef,
       taskRef: this.input.taskRef,
       teamSettings: this.input.teamSettings,
+      runtimeClaim: this.input.runtimeClaim,
       prepared,
       workspacePath: this.input.workspacePath,
       providerId: this.input.providerId,
@@ -125,6 +129,7 @@ export class StatusReportExecutionContext {
       continuationState: this.input.continuationState,
       runtimeRouteSession: this.input.runtimeRouteSession,
       cancellationSignal: this.input.cancellationSignal,
+      executionScope: this.input.executionScope,
     };
   }
 }

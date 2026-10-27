@@ -21,7 +21,11 @@ export class BoardSecurityModule {
       providers: [
         {
           provide: BoardTrustedOriginPolicy,
-          useFactory: () => new BoardTrustedOriginPolicy(options.trustedOrigins),
+          useFactory: () =>
+            new BoardTrustedOriginPolicy(
+              options.trustedOrigins,
+              options.directDashboardStorageAccess,
+            ),
         },
         {
           provide: AdminSessionAuthorityReader,

@@ -5,5 +5,6 @@ export * from './preparation-policies.js';
 export * from './preparation-ref.js';
 export * from './preparation-state.js';
 export * from './runtime-package-readiness.js';
+export * from './request-execution-expression-shadow.js';
 export * from './runtime-preparation.js';
 export * from './runtime-preparation-factory.js';

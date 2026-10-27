@@ -13,6 +13,7 @@ export type {
   HandoffReloadRequest,
   PhaseArchitecturePattern,
   PhasePatternSelectionConfidence,
+  RuntimeFilesystemSandboxPolicy,
   SessionContinuationState,
   WorkflowAIToolPolicy,
 } from '@collab/feature-agent-runtime/read-model';

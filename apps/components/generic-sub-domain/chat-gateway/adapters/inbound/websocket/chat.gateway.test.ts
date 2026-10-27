@@ -53,6 +53,23 @@ function gatewayWithPorts(resolutions = [authenticated(), authenticated()]) {
     }),
   };
   const workflowModifications = { proposeForClient: vi.fn(async () => undefined) };
+  const submitContextResponse = {
+    conduct: vi.fn(async () => undefined),
+  };
+  const missionWorkflowPlanning = {
+    conduct: vi.fn(async request => ({
+      status: 'rejected' as const,
+      requestId: request.requestId,
+      missionId: request.missionId,
+      qualification: {
+        status: 'unqualified' as const,
+        observedEvidence: [],
+        missingEvidence: ['test'],
+        findings: ['test'],
+        aggregationOwnerAgentId: 'mission-orchestrator',
+      },
+    })),
+  };
   const sessionAuthority = {
     resolve: vi.fn(),
   };
@@ -81,6 +98,8 @@ function gatewayWithPorts(resolutions = [authenticated(), authenticated()]) {
         board: { serviceId: 'chat-board', audience: 'board', token: 'b'.repeat(48) },
       },
     },
+    submitContextResponse as never,
+    missionWorkflowPlanning as never,
   );
   return {
     gateway,
@@ -94,6 +113,8 @@ function gatewayWithPorts(resolutions = [authenticated(), authenticated()]) {
       sockets,
       promptSubmission,
       workflowModifications,
+      submitContextResponse,
+      missionWorkflowPlanning,
       sessionAuthority,
     },
   };
@@ -233,6 +254,11 @@ describe('ChatGateway locked authorization boundary', () => {
       content: 'write docs',
       history: [],
       contextRefs: [{ kind: 'mission_doc', id: 'doc-1', label: 'Mission' }],
+      executionShape: {
+        kind: 'bounded_task',
+        primaryTaskBoundaryRef: 'request:draft-document',
+        outputContractRef: 'output:document-draft',
+      },
     });
     await gateway.handleParseWorkflowModification(client as never, {
       teamId: 'team-1',
@@ -246,11 +272,61 @@ describe('ChatGateway locked authorization boundary', () => {
       expect.objectContaining({
         teamId: 'team-1',
         userId: 'principal-1',
+        executionShape: {
+          kind: 'bounded_task',
+          primaryTaskBoundaryRef: 'request:draft-document',
+          outputContractRef: 'output:document-draft',
+        },
       }),
     );
     expect(ports.workflowModifications.proposeForClient).toHaveBeenCalledWith(
       client,
       expect.objectContaining({ userId: 'principal-1' }),
+    );
+  });
+
+  it('correlates a mission workflow planning request through the authenticated /chat path', async () => {
+    const { gateway, ports, client } = await connectedGateway();
+
+    const result = await gateway.handleRequestMissionWorkflowPlan(client as never, {
+      requestId: 'request-1',
+      teamId: 'team-1',
+      missionId: 'mission-1',
+      mission: {
+        title: 'Mission',
+        purpose: 'Purpose',
+        deliverable: 'Deliverable',
+        completionCriteria: 'Done',
+        validation: 'Review',
+        stopConditions: 'Stop on missing authority',
+      },
+      goals: [
+        {
+          goalId: 'goal-1',
+          title: 'Goal',
+          category: 'engineering',
+          suggestedAgentKinds: ['back'],
+          purpose: 'Goal purpose',
+          deliverable: 'Goal deliverable',
+          completionCriteria: 'Goal done',
+          validation: 'Goal review',
+          effectClaims: [{ resource: 'source:goal-1', mode: 'write' }],
+        },
+      ],
+    });
+
+    expect(result).toMatchObject({
+      status: 'rejected',
+      requestId: 'request-1',
+      missionId: 'mission-1',
+    });
+    expect(ports.missionWorkflowPlanning.conduct).toHaveBeenCalledWith(
+      expect.objectContaining({
+        requestId: 'request-1',
+        missionId: 'mission-1',
+        userId: 'principal-1',
+        mission: expect.objectContaining({ purpose: 'Purpose' }),
+      }),
     );
   });
 
@@ -328,6 +404,26 @@ describe('ChatGateway locked authorization boundary', () => {
         )
       ).code,
     ).toBe('resource.not-found');
+    expect(
+      (
+        await socketFailure(
+          gateway.handleSendChatPrompt(client as never, {
+            teamId: 'team-1',
+            userId: 'principal-1',
+            content: 'run mission',
+            history: [],
+            contextRefs: [
+              {
+                kind: 'mission_doc',
+                id: 'mission-1',
+                label: 'Mission',
+                body: 'x'.repeat(256 * 1024 + 1),
+              },
+            ],
+          }),
+        )
+      ).code,
+    ).toBe('resource.not-found');
     const globalEvents = [
       () => gateway.handleRequestRunStatus(client as never),
       () => gateway.handleRoutingRecommendationDecision(client as never),
@@ -344,7 +440,40 @@ describe('ChatGateway locked authorization boundary', () => {
       expect((await socketFailure(event())).code).toBe('resource.not-found');
     }
     expect(ports.promptSubmission.send).not.toHaveBeenCalled();
-    expect(ports.sessionAuthority.resolve).toHaveBeenCalledTimes(13);
+    expect(ports.sessionAuthority.resolve).toHaveBeenCalledTimes(14);
+  });
+
+  it.each([
+    { kind: 'orchestration' },
+    { kind: 'sourced_inspection', mutationIntent: 'requested' },
+    { kind: 'direct_response', unexpected: true },
+    {
+      kind: 'bounded_task',
+      primaryTaskBoundaryRef: 'unsafe ref with spaces',
+      outputContractRef: 'output:draft',
+    },
+    {
+      kind: 'bounded_task',
+      primaryTaskBoundaryRef: 'request:draft',
+    },
+  ])('rejects an unknown or malformed browser execution shape: %j', async executionShape => {
+    const { gateway, ports, client } = await connectedGateway();
+
+    const failure = await socketFailure(
+      gateway.handleSendChatPrompt(
+        client as never,
+        {
+          teamId: 'team-1',
+          userId: 'principal-1',
+          content: 'draft a document',
+          history: [],
+          executionShape,
+        } as never,
+      ),
+    );
+
+    expect(failure.code).toBe('resource.not-found');
+    expect(ports.promptSubmission.send).not.toHaveBeenCalled();
   });
 
   it('disconnects a socket whose session is revoked before its next event', async () => {
@@ -364,6 +493,41 @@ describe('ChatGateway locked authorization boundary', () => {
     expect(failure.code).toBe('auth.unauthenticated');
     expect(client.disconnect).toHaveBeenCalledWith(true);
     expect(ports.openSession.conduct).not.toHaveBeenCalled();
+  });
+
+  it('forwards only a bounded context response with the live socket identity', async () => {
+    const { gateway, ports, client } = await connectedGateway();
+
+    await gateway.handleSubmitContextResponse(client as never, {
+      contextRequestId: 'context-1',
+      requestRefId: 'request-1',
+      disposition: 'provided',
+      content: '최근 30일과 기상청 자료를 기준으로 합니다.',
+    });
+
+    expect(ports.submitContextResponse.conduct).toHaveBeenCalledWith({
+      connectionId: 'socket-1',
+      contextRequestId: 'context-1',
+      requestRefId: 'request-1',
+      disposition: 'provided',
+      content: '최근 30일과 기상청 자료를 기준으로 합니다.',
+    });
+  });
+
+  it('rejects empty provided context before attempting a workflow resume', async () => {
+    const { gateway, ports, client } = await connectedGateway();
+
+    const failure = await socketFailure(
+      gateway.handleSubmitContextResponse(client as never, {
+        contextRequestId: 'context-1',
+        requestRefId: 'request-1',
+        disposition: 'provided',
+        content: '   ',
+      }),
+    );
+
+    expect(failure.code).toBe('resource.not-found');
+    expect(ports.submitContextResponse.conduct).not.toHaveBeenCalled();
   });
 
   it('normalizes adapter failures without exposing upstream tokens, paths, or stacks', async () => {

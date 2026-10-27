@@ -54,21 +54,45 @@ capabilities through WebSocket, CLI, RSC, and local NestJS composition.
 This package has no public `exports` map. Treat it as a runtime app entrypoint,
 not as a reusable library contract.
 
-### Private execution-mode shadow
+### Model reasoning summary stream
 
-Prompt opening also runs a composition-private, report-only comparison between the
-Conversation-owned purpose decision and the Agent Runtime-owned mode profile. Trusted mode,
-workstream, and capability inputs are empty by default. The shadow projects workspace as
+`/chat` publishes `chat_reasoning_delta` only for a provider-originated
+`reasoning_summary_delta`. Every payload identifies `source: "model"` and
+`format: "summary_delta"`; browser clients reject untagged or non-model values.
+The stream is a provider-safe reasoning summary, not raw private chain-of-thought.
+
+Runtime routing, planning, tool, validation, and output progress remain typed
+`run_trace_event` evidence. The web client may place those observed events under
+the same reasoning UI as an execution path, but the Gateway does not convert
+static progress narration or deterministic lifecycle text into model reasoning.
+
+### Effective operating-shape gate and private shadow
+
+Prompt opening first converts either the closed browser `executionShape` contract or the
+Conversation-owned typed route contract into Agent Runtime's deterministic operating-shape
+input. Resolved `communication`, `investigation`, and `single_task` selections may continue to
+the existing workspace, model, capability, approval, and effect gates. An unresolved selection
+stops before runtime/model preparation. The selection has authority effect `none`; Conversation
+topology and prompt wording do not promote it to `loop`, `orchestration`, or `session_control`.
+
+The existing composition-private shadow remains a separate report-only comparison. Trusted
+mode, workstream, and capability inputs are empty by default. The shadow projects workspace as
 `not_requested`, `unavailable`, or `present_untrusted` without resolving positive authority,
-and its bounded value-free records have no Socket, CLI, RSC, trace, status, or React
-publisher. Legacy routing, provider/model selection, tools, workspace behavior, and public
-payloads remain the sole effective path.
+and its bounded value-free records have no Socket, CLI, RSC, trace, status, or React publisher.
+It does not replace or supply evidence to the effective operating-shape gate.
 
 The composition-private `COLLAB_PROMPT_RUN_SHADOW_MODE` process setting is the one-step
 rollback switch. An absent setting or the exact value `enabled` selects the real private
 observer (the rollout default). The exact value `disabled` selects a frozen no-op observer;
 any other value also fails closed to that no-op. This setting is not a public prompt, CLI,
 Socket, or RSC field and changes no effective route or public payload.
+
+Runtime confidence is observation data, not a model-execution admission gate. A score below its
+configured threshold, including a confidence policy suggestion to request approval, does not
+suppress a reply-only model call. `context_required` is opened only when preparation identifies
+a concrete user-owned requirement gap; technical discovery gaps remain with the runtime owner.
+Tool use and workspace or external effects still pass through their independent capability,
+guardrail, approval, and effect gates.
 
 ### Private runtime-context disclosure shadow
 
@@ -163,6 +187,58 @@ The smoke supplies this deterministic process contract:
 | `COLLAB_AGENT_EXECUTION_SURFACE`    | `local_cli`, the deterministic local surface.                                                           |
 | `CHAT_GATEWAY_TEST_RUNTIME`         | `1`, enabling the credential-free deterministic model only for this smoke.                              |
 | `NODE_ENV`                          | `test`, required by the production guard.                                                               |
+
+`npm run live-codex-chat-canary` is the explicit provider-backed check. It
+requires `COLLAB_LIVE_CODEX_CANARY=1` plus two runtime-only direct prompts in
+`COLLAB_LIVE_CODEX_CANARY_DIRECT_PROMPT_1/2`, and a runtime-only Markdown
+prompt/title in `COLLAB_LIVE_CODEX_CANARY_DOCUMENT_PROMPT` and
+`COLLAB_LIVE_CODEX_CANARY_DOCUMENT_TITLE`. Prompt and reply bodies are neither
+printed nor written by the canary. Its output contains only assertion flags,
+counts, durations, provider/model identifiers, and cleanup status.
+The first direct request also carries a blocked Mission/Goal execution context
+and verifies that non-executable companion work does not suppress the primary
+model reply.
+
+### Local Codex CLI runtime
+
+`npm run start` and `npm run serve` both ask Node to load the repository-root
+`.env` when it exists. Values already supplied by the operator environment
+remain authoritative. This makes the root `serve:chat` and Dapr `start:chat`
+paths consume one explicit local configuration path instead of depending on
+ambient shell state.
+
+The unified runtime driver is the default. Set `COLLAB_AGENT_EXECUTION_DRIVER=legacy` only for
+an explicit legacy run; a selected unified driver never falls back to the legacy
+`generateAgentReply` path after driver creation or attestation failure.
+
+Codex CLI is disabled unless `COLLAB_CODEX_CLI_ENABLED=1`. The runtime attests the exact
+`codex-cli 0.164.0` output before use. The Gateway uses an explicitly configured `CODEX_HOME`,
+or the standard user `.codex` directory when the variable is absent, only when the selected
+path already exists as a directory. It adds that directory only as a read-only sandbox root
+and mount; it is never selected as the process working directory. Workspaceless runs use the
+server-owned `<COLLAB_ROOT>/.collab/runtime/tmp` directory, and the Gateway creates the required
+artifact, session, runtime, and temporary directories before launch.
+
+The browser `contract:markdown-document-draft` route uses Agent Runtime's
+validated bounded model-step executor with at most three candidates. Gateway
+code validates a non-empty Markdown body, rejects fences, YAML frontmatter,
+conversational wrappers, and follow-up questions, and requires the requested
+title. Rejected candidates and findings are supplied only to the next private
+model input; only an accepted candidate is published to the chat client. Other
+text response contracts remain single-step. This is not a provider-native
+thread or Codex app-server session, and it grants no workspace mutation,
+browser fetch, or web-search authority.
+
+Before handoff, the Gateway projects the authenticated request into the scoped
+agent hierarchy: a fixed framework reference, a SHA-256-derived opaque team
+reference, an identity-free personal-template reference, and a private
+request-scoped individual assignment. Only selected-model policy, bounded
+capability/effect identifiers, instruction references, retention, and turn
+limits cross into Agent Runtime. User IDs, raw prompt bodies, private profile
+instructions, model output, and reasoning do not enter Mastra Workflow input or
+RequestContext. Conversation remains the route/scope owner, Agent Runtime owns
+the validated `while` loop and configuration invariants, and Mastra delegates
+one already-authorized driver step at a time.
 
 When `CHAT_GATEWAY_TEST_RUNTIME` is omitted, server and CLI behavior is
 unchanged. `CHAT_GATEWAY_TEST_RUNTIME=1` is rejected when

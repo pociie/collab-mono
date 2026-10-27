@@ -21,8 +21,12 @@ import { teamNavigationResource } from '../resources/team-navigation-resource.js
 import { workAreaCatalogResource } from '../resources/work-area-catalog-resource.js';
 import { storageStatusResource } from '../resources/storage-status-resource.js';
 import { httpVoid } from '@/application/http/http-client.js';
-import { refreshAuthSessionContext } from '@/application/queries/use-session-query.js';
+import {
+  establishDirectDashboardSession,
+  refreshAuthSessionContext,
+} from '@/application/queries/use-session-query.js';
 import { personalSettingsResource } from '../resources/personal-settings-resource.js';
+import { DIRECT_DASHBOARD_ENABLED } from '@/application/runtime/direct-dashboard.js';
 
 // ── 공유 이펙트 ────────────────────────────────────────────────────────────────
 
@@ -39,7 +43,11 @@ function invalidateStorageState<I, O>(): MutationEffect<I, O> {
     async run({ runtime, input }) {
       const scopedInput = input as { scope?: ProjectWorkspaceScope };
       const scope = scopedInput.scope;
-      await refreshAuthSessionContext(runtime.queryClient);
+      if (DIRECT_DASHBOARD_ENABLED) {
+        await establishDirectDashboardSession(runtime.queryClient);
+      } else {
+        await refreshAuthSessionContext(runtime.queryClient);
+      }
       if (scope?.userId) {
         await runtime.queryClient.invalidateQueries({
           queryKey: personalSettingsResource.queryKey({ userId: scope.userId }),
@@ -50,6 +58,18 @@ function invalidateStorageState<I, O>(): MutationEffect<I, O> {
       await runtime.queryClient.invalidateQueries({
         queryKey: storageStatusResource.queryKey({ scope: 'global' }),
       });
+    },
+  };
+}
+
+function whenWorkspaceScopeExists<I extends { scope: ProjectWorkspaceScope }, O>(
+  effect: MutationEffect<I, O>,
+): MutationEffect<I, O> {
+  return {
+    async run(context) {
+      const { teamId, projectId, userId } = context.input.scope;
+      if (!teamId || !projectId || !userId) return;
+      await effect.run(context);
     },
   };
 }
@@ -112,10 +132,14 @@ export const saveObsidianSettingsWorkflow = defineMutation<SaveObsidianInput, vo
     synchronize('team', () => ({})),
     synchronize('workspace', () => ({})),
     refresh(storageStatusResource, () => ({ scope: 'global' })),
-    refresh(teamNavigationResource, ({ input }) => ({ activeTeamId: input.scope.teamId })),
-    refresh(workAreaCatalogResource, ({ input }) => ({ teamId: input.scope.teamId ?? '' })),
-    refresh(projectWorkspaceResource, ({ input }) => input.scope),
-    revalidateRsc(projectWorkspaceResource, ({ input }) => input.scope),
+    whenWorkspaceScopeExists(
+      refresh(teamNavigationResource, ({ input }) => ({ activeTeamId: input.scope.teamId })),
+    ),
+    whenWorkspaceScopeExists(
+      refresh(workAreaCatalogResource, ({ input }) => ({ teamId: input.scope.teamId })),
+    ),
+    whenWorkspaceScopeExists(refresh(projectWorkspaceResource, ({ input }) => input.scope)),
+    whenWorkspaceScopeExists(revalidateRsc(projectWorkspaceResource, ({ input }) => input.scope)),
     invalidateStorageState(),
   ],
 });
@@ -176,10 +200,14 @@ export const saveNotionSettingsWorkflow = defineMutation<SaveNotionInput, void>(
     synchronize('team', () => ({})),
     synchronize('workspace', () => ({})),
     refresh(storageStatusResource, () => ({ scope: 'global' })),
-    refresh(teamNavigationResource, ({ input }) => ({ activeTeamId: input.scope.teamId })),
-    refresh(workAreaCatalogResource, ({ input }) => ({ teamId: input.scope.teamId ?? '' })),
-    refresh(projectWorkspaceResource, ({ input }) => input.scope),
-    revalidateRsc(projectWorkspaceResource, ({ input }) => input.scope),
+    whenWorkspaceScopeExists(
+      refresh(teamNavigationResource, ({ input }) => ({ activeTeamId: input.scope.teamId })),
+    ),
+    whenWorkspaceScopeExists(
+      refresh(workAreaCatalogResource, ({ input }) => ({ teamId: input.scope.teamId })),
+    ),
+    whenWorkspaceScopeExists(refresh(projectWorkspaceResource, ({ input }) => input.scope)),
+    whenWorkspaceScopeExists(revalidateRsc(projectWorkspaceResource, ({ input }) => input.scope)),
     invalidateStorageState(),
   ],
 });

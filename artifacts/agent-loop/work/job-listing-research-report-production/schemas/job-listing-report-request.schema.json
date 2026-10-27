@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "job-listing-report-request.schema.json",
+  "title": "Job Listing Report Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "status",
+    "authorityEffect",
+    "requestId",
+    "requestRevision",
+    "asOf",
+    "timezone",
+    "language",
+    "platforms",
+    "locationTiers",
+    "scheduleBands",
+    "queryFamilies",
+    "categoryFamilies",
+    "seedCandidates",
+    "shortTermException",
+    "freshness",
+    "completenessTarget",
+    "output",
+    "privacy"
+  ],
+  "properties": {
+    "kind": { "const": "job-listing-report-request/v1" },
+    "schemaVersion": { "const": 1 },
+    "status": { "const": "report_only" },
+    "authorityEffect": { "const": "none" },
+    "requestId": { "$ref": "#/$defs/id" },
+    "requestRevision": { "$ref": "#/$defs/id" },
+    "asOf": { "type": "string", "format": "date-time" },
+    "timezone": { "type": "string", "minLength": 1 },
+    "language": { "type": "string", "pattern": "^[a-z]{2}(?:-[A-Z]{2})?$" },
+    "platforms": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/dimension" }
+    },
+    "locationTiers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "required", "evidenceRule"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "label": { "type": "string", "minLength": 1 },
+          "required": { "type": "boolean" },
+          "evidenceRule": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "scheduleBands": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "kind", "required", "minHoursInclusive", "maxHoursExclusive"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "label": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["numeric", "other_in_scope", "unknown"] },
+          "required": { "type": "boolean" },
+          "minHoursInclusive": { "type": ["number", "null"], "minimum": 0 },
+          "maxHoursExclusive": { "type": ["number", "null"], "exclusiveMinimum": 0 }
+        }
+      }
+    },
+    "queryFamilies": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/dimension" }
+    },
+    "categoryFamilies": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/dimension" }
+    },
+    "seedCandidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "url", "source", "reason"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "url": { "type": "string", "format": "uri" },
+          "source": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "shortTermException": { "type": "boolean", "default": false },
+    "freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxObservationAgeHours", "directStatusRequired"],
+      "properties": {
+        "maxObservationAgeHours": { "type": "number", "exclusiveMinimum": 0 },
+        "directStatusRequired": { "const": true }
+      }
+    },
+    "completenessTarget": { "enum": ["bounded_complete", "selected_snapshot"] },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["canonicalManuscript", "distributionFormat", "searchableTextRequired"],
+      "properties": {
+        "canonicalManuscript": { "const": "html" },
+        "distributionFormat": { "const": "pdf" },
+        "searchableTextRequired": { "const": true }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["personalContactRetention", "credentialsAllowed", "promptBodiesAllowed"],
+      "properties": {
+        "personalContactRetention": { "const": "forbidden" },
+        "credentialsAllowed": { "const": false },
+        "promptBodiesAllowed": { "const": false }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "dimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "required"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "type": "string", "minLength": 1 },
+        "required": { "type": "boolean" }
+      }
+    }
+  }
+}

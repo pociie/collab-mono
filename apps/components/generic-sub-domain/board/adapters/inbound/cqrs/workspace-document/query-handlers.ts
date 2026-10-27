@@ -41,9 +41,42 @@ export class ReadWorkspaceDataHandler implements IQueryHandler<ReadWorkspaceData
         allowedProjectIds: query.allowedProjectIds,
       }),
     );
+    const extractedMissions = this.missionOverlay
+      .getExtractedMissions()
+      .filter(
+        mission =>
+          mission.teamId === query.teamId &&
+          (query.projectId === undefined || mission.projectId === query.projectId) &&
+          (query.allowedProjectIds === undefined ||
+            query.allowedProjectIds.includes(mission.projectId)),
+      );
+    const sourceMissionKeys = new Set(
+      data.missions.flatMap(mission =>
+        mission.goals.map(goal => `${mission.fromDocId ?? ''}\u0000${goal.title.trim()}`),
+      ),
+    );
+    const novelExtractedMissions = extractedMissions.filter(
+      mission =>
+        !mission.goals.some(goal =>
+          sourceMissionKeys.has(`${mission.fromDocId ?? ''}\u0000${goal.title.trim()}`),
+        ),
+    );
+    const extractionVersion = this.missionOverlay.getExtractionVersion();
     return {
       ...data,
-      missions: data.missions.map(mission => ({
+      revision:
+        extractionVersion > 0 ? `${data.revision}:extraction-${extractionVersion}` : data.revision,
+      documents: data.documents.map(document => {
+        const candidateAnchorIds = document.candidateAnchorIds.filter(
+          anchorId => !this.missionOverlay.isExtracted(document.id, anchorId),
+        );
+        return {
+          ...document,
+          candidateCount: candidateAnchorIds.length,
+          candidateAnchorIds,
+        };
+      }),
+      missions: [...data.missions, ...novelExtractedMissions].map(mission => ({
         ...mission,
         reportId: this.missionOverlay.getReportId(mission.id),
         goals: this.missionOverlay.applyToGoals(mission.goals),
@@ -69,14 +102,19 @@ export class ReadDashboardOverviewHandler implements IQueryHandler<ReadDashboard
       }),
     );
     const docId = overview.activeDocument.id;
+    const blocks = overview.activeDocument.blocks?.map(block => ({
+      ...block,
+      extracted: block.candidate ? this.missionOverlay.isExtracted(docId, block.id) : undefined,
+    }));
+    const candidateAnchorIds =
+      blocks?.filter(block => block.candidate && !block.extracted).map(block => block.id) ?? [];
     return {
       ...overview,
       activeDocument: {
         ...overview.activeDocument,
-        blocks: overview.activeDocument.blocks?.map(block => ({
-          ...block,
-          extracted: block.candidate ? this.missionOverlay.isExtracted(docId, block.id) : undefined,
-        })),
+        candidateCount: candidateAnchorIds.length,
+        candidateAnchorIds,
+        blocks,
       },
     };
   }

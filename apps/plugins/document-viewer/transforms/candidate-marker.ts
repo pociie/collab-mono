@@ -1,6 +1,4 @@
-import type {
-  WorkspaceDashboardOverviewView,
-} from '@collab/app-board';
+import type { WorkspaceDashboardOverviewView } from '@collab/app-board';
 import type { PluginContext } from '@collab/app-board';
 
 export async function candidateMarkerTransform(
@@ -10,7 +8,7 @@ export async function candidateMarkerTransform(
   const blocks = overview.activeDocument.blocks;
   if (!blocks) return overview;
 
-  const candidates = blocks.filter(b => b.candidate);
+  const candidates = blocks.filter(b => b.candidate && !b.extracted);
   const candidateCount = candidates.length;
   const candidateAnchorIds = candidates.map(b => b.id);
 
@@ -18,8 +16,8 @@ export async function candidateMarkerTransform(
     ...overview,
     activeDocument: {
       ...overview.activeDocument,
-      candidateCount: candidateCount > 0 ? candidateCount : overview.activeDocument.candidateCount,
-      candidateAnchorIds: candidateAnchorIds.length > 0 ? candidateAnchorIds : overview.activeDocument.candidateAnchorIds,
+      candidateCount,
+      candidateAnchorIds,
     },
   };
 }

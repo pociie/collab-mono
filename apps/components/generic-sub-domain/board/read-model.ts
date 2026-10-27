@@ -10,8 +10,11 @@ export type {
   UserSnapshotDto,
   WorkAreaSnapshotDto,
   WorkspaceDocumentSnapshotDto,
+  WorkspaceGoalArtifactKindDto,
+  WorkspaceGoalArtifactSnapshotDto,
   WorkspaceGoalSnapshotDto,
   WorkspaceMissionSnapshotDto,
+  WorkspaceMissionDetailSnapshotDto,
   WorkspaceSyncDiagnosticCode,
   WorkspaceSyncDiagnosticDto,
 } from './domain/project-workspace/index.js';
@@ -41,6 +44,7 @@ export type {
   WorkspaceDataDto,
   WorkspaceDataGoalDto,
   WorkspaceDataMissionDto,
+  WorkspaceMissionDetailDto,
 } from './domain/workspace-dashboard/index.js';
 export {
   parseWorkspaceDashboardDeadlines,

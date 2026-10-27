@@ -29,7 +29,10 @@ export interface CompanionAgentTurnProfileReviewSnapshot extends CompanionAgentT
   readonly completionSummary: string;
 }
 
-export interface PrepareCompanionAgentTurnPlanInput<TToolPolicy = unknown, TRuntimeSandbox = unknown> {
+export interface PrepareCompanionAgentTurnPlanInput<
+  TToolPolicy = unknown,
+  TRuntimeSandbox = unknown,
+> {
   readonly systemPreamble?: string;
   readonly companion: CompanionAgentTurnProfileSnapshot;
   readonly context: readonly CompanionAgentTurnContextItem[];
@@ -53,7 +56,10 @@ export interface CompanionAgentTurnChatInput<TToolPolicy = unknown, TRuntimeSand
   readonly runtimeSandbox?: TRuntimeSandbox;
 }
 
-export interface CompanionAgentTurnPreparationSnapshot<TToolPolicy = unknown, TRuntimeSandbox = unknown> {
+export interface CompanionAgentTurnPreparationSnapshot<
+  TToolPolicy = unknown,
+  TRuntimeSandbox = unknown,
+> {
   readonly chatInput: CompanionAgentTurnChatInput<TToolPolicy, TRuntimeSandbox>;
   readonly traceSummary: string;
   readonly outputSummary: string;
@@ -134,7 +140,9 @@ export class CompanionAgentContextBlock {
       this.context.path ? `path: ${this.context.path}` : undefined,
       this.context.excerpt ? `excerpt: ${this.context.excerpt}` : undefined,
       this.context.content ? `content:\n${this.context.content}` : undefined,
-    ].filter(Boolean).join('\n');
+    ]
+      .filter(Boolean)
+      .join('\n');
   }
 }
 
@@ -182,9 +190,24 @@ export class CompanionDynamicAgentInstruction {
       '[Dynamic Agent]',
       `role: ${this.dynamicAgent.role}`,
       `purpose: ${this.dynamicAgent.purpose}`,
+      `runtimeSkills: ${this.runtimeSkillsLabel()}`,
+      `knowledgeRefs: ${this.knowledgeRefsLabel()}`,
       `allowedTools: ${this.allowedToolsLabel()}`,
       `deniedCapabilities: ${this.deniedCapabilitiesLabel()}`,
     ].join('\n');
+  }
+
+  private runtimeSkillsLabel(): string {
+    return this.dynamicAgent?.runtimeSkills?.map(skill => skill.name).join(', ') || 'none';
+  }
+
+  private knowledgeRefsLabel(): string {
+    return (
+      this.dynamicAgent?.runtimeSkills
+        ?.flatMap(skill => skill.knowledgeRefs ?? [])
+        .filter((reference, index, references) => references.indexOf(reference) === index)
+        .join(', ') || 'none'
+    );
   }
 
   private allowedToolsLabel(): string {
@@ -262,7 +285,9 @@ export class CompanionAgentTurnPreparationPlan<TToolPolicy = unknown, TRuntimeSa
       '다른 agent의 숨은 추론을 가정하지 말고, 불확실한 부분은 명시하세요.',
       dynamicWorkflowExpectedOutputOf(companion.expectedOutput()).companionInstruction(),
       companion.dynamicAgentInstruction(),
-    ].filter(Boolean).join('\n\n');
+    ]
+      .filter(Boolean)
+      .join('\n\n');
 
     const user = [
       `[Companion Run]\nlabel: ${companion.label()}\npurpose: ${companion.purpose()}`,
@@ -314,13 +339,18 @@ const cloneCompanion = (
   dynamicAgent: companion.dynamicAgent ? cloneDynamicAgent(companion.dynamicAgent) : undefined,
 });
 
-const cloneDynamicAgent = (
-  dynamicAgent: DynamicAgentDescriptor,
-): DynamicAgentDescriptor => ({
+const cloneDynamicAgent = (dynamicAgent: DynamicAgentDescriptor): DynamicAgentDescriptor => ({
   ...dynamicAgent,
   allowedContextKinds: [...dynamicAgent.allowedContextKinds],
   allowedTools: [...dynamicAgent.allowedTools],
   deniedCapabilities: [...dynamicAgent.deniedCapabilities],
+  runtimeSkills: dynamicAgent.runtimeSkills?.map(skill => ({
+    ...skill,
+    knowledgeRefs: [...(skill.knowledgeRefs ?? [])],
+    successEvidence: [...skill.successEvidence],
+    stopConditions: [...skill.stopConditions],
+    effectClaims: skill.effectClaims.map(claim => ({ ...claim })),
+  })),
 });
 
 const cloneContextItem = (

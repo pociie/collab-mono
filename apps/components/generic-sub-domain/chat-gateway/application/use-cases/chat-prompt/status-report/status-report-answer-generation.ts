@@ -3,11 +3,13 @@ import type { PromptRunRequestRef, PromptRunTaskRef } from '../../../../domain/p
 import type { OrchestratorRun, SubAgentRun } from '../../../../domain/prompt-run/index.js';
 import type {
   AgentRuntimeUserProfile,
+  ChatRuntimeAgentClaim,
   RuntimeFilesystemSandboxPolicy,
   SessionContinuationState,
   WorkflowAIReasoningEffort,
   WorkflowAIToolPolicy,
 } from '../../../ports/outbound/runtime/index.js';
+import type { CollabAgentEntry } from '../../../../domain/prompt-run/index.js';
 import type { ExecutionSurface } from '../../../ports/outbound/runtime/agent-runtime-driver.js';
 import {
   PromptRunRouteExecutionProjection,
@@ -24,6 +26,8 @@ import {
   type StatusReportAnswerGenerationContextInput,
 } from './status-report-answer-generation-collaborators.js';
 import type { RuntimeRouteSession } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
+import { UnifiedRuntimeExecutionUnavailableError } from '../runtime-text/unified-runtime-execution-error.js';
+import type { ConversationExecutionScopeBinding } from '../../../../domain/prompt-run/snapshot/prompt-run-conversation-snapshots.js';
 
 export type {
   LegacyModelReplyStreamConsumer,
@@ -40,6 +44,7 @@ export interface StatusReportAnswerGenerationInput {
   readonly orchestratorRun: OrchestratorRun;
   readonly subAgentRun: SubAgentRun;
   readonly teamSettings: TeamModelSettings;
+  readonly runtimeClaim: ChatRuntimeAgentClaim<CollabAgentEntry>;
   readonly prepared: ManifestPreparationResult;
   readonly workspacePath?: string;
   readonly providerId?: string;
@@ -51,6 +56,7 @@ export interface StatusReportAnswerGenerationInput {
   readonly agentRuntimeProfile?: AgentRuntimeUserProfile;
   readonly continuationState?: SessionContinuationState;
   readonly runtimeRouteSession: RuntimeRouteSession;
+  readonly executionScope: ConversationExecutionScopeBinding;
   readonly cancellationSignal?: AbortSignal;
 }
 
@@ -91,6 +97,7 @@ export class StatusReportAnswerGeneration {
         orchestratorRun: input.orchestratorRun,
         subAgentRun: input.subAgentRun,
         teamSettings: input.teamSettings,
+        runtimeClaim: input.runtimeClaim,
         prepared: input.prepared,
         route: 'status_query',
         instruction: chatInput.instruction,
@@ -107,7 +114,9 @@ export class StatusReportAnswerGeneration {
         outputSummary: completion.outputSummary,
         completedTraceSummary: completion.traceSummary,
         runtimeRouteSession: input.runtimeRouteSession,
+        executionScope: input.executionScope,
         cancellationSignal: input.cancellationSignal,
+        executeBoundedModelLoop: this.context.executeBoundedModelLoop,
       });
       if (input.cancellationSignal?.aborted) return;
       const generationOutcome = PromptRunRuntimeTextGenerationOutcome.from(unified);
@@ -131,6 +140,7 @@ export class StatusReportAnswerGeneration {
           detail: fallbackGeneration.detail,
         }),
       );
+      throw new UnifiedRuntimeExecutionUnavailableError();
     }
 
     const legacyRequest = {

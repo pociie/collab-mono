@@ -450,6 +450,7 @@ export function MissionDocumentDrawer() {
   const [selId, setSelId] = useState<string | undefined>(defaultSelId);
 
   const selGoal = sortedGoals.find(g => g.id === selId) ?? sortedGoals[0];
+  const selGoalArtifacts = selGoal?.artifacts ?? [];
   const selIdx = sortedGoals.findIndex(g => g.id === selId);
   const selAgent = agentForGoal(selIdx >= 0 ? selIdx : 0);
   const agentMeta = AGENT_META[selAgent];
@@ -975,8 +976,8 @@ export function MissionDocumentDrawer() {
                     )}
                   </div>
 
-                  {/* Outputs section (fulfilled goals) */}
-                  {selGoal.status === 'fulfilled' && (
+                  {/* Outputs section */}
+                  {(selGoalArtifacts.length > 0 || selGoal.status === 'fulfilled') && (
                     <div style={{ marginBottom: 18 }}>
                       <div style={{ ...SECTION_LABEL, marginBottom: 8 }}>산출물</div>
                       <div
@@ -987,59 +988,152 @@ export function MissionDocumentDrawer() {
                           overflow: 'hidden',
                         }}
                       >
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 10,
-                            padding: '10px 12px',
-                          }}
-                        >
-                          <span
-                            style={{
-                              width: 28,
-                              height: 28,
-                              borderRadius: 6,
-                              background: 'var(--bg-inset)',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              flexShrink: 0,
-                              fontSize: 14,
-                            }}
-                          >
-                            📄
-                          </span>
-                          <div style={{ flex: 1, minWidth: 0 }}>
+                        {selGoalArtifacts.length > 0 ? (
+                          selGoalArtifacts.map((artifact, artifactIndex) => (
                             <div
+                              key={artifact.id}
                               style={{
-                                fontSize: 12.5,
-                                fontWeight: 500,
-                                color: 'var(--fg)',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap',
+                                display: 'flex',
+                                alignItems: 'flex-start',
+                                gap: 10,
+                                padding: '10px 12px',
+                                borderTop:
+                                  artifactIndex > 0 ? '1px solid var(--border)' : undefined,
                               }}
                             >
-                              {selGoal.title}
+                              <span
+                                style={{
+                                  width: 28,
+                                  height: 28,
+                                  borderRadius: 6,
+                                  background: 'var(--bg-inset)',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  flexShrink: 0,
+                                  fontSize: 14,
+                                }}
+                              >
+                                {artifact.kind === 'code' || artifact.kind === 'diff'
+                                  ? '💻'
+                                  : artifact.kind === 'image'
+                                    ? '🖼️'
+                                    : artifact.kind === 'link'
+                                      ? '🔗'
+                                      : '📄'}
+                              </span>
+                              <div style={{ flex: 1, minWidth: 0 }}>
+                                <div
+                                  style={{
+                                    fontSize: 12.5,
+                                    fontWeight: 600,
+                                    color: 'var(--fg)',
+                                  }}
+                                >
+                                  {artifact.label}
+                                </div>
+                                {artifact.preview && (
+                                  <div
+                                    style={{
+                                      fontSize: 11.5,
+                                      color: 'var(--fg-muted)',
+                                      marginTop: 3,
+                                      lineHeight: 1.5,
+                                    }}
+                                  >
+                                    {artifact.preview}
+                                  </div>
+                                )}
+                                {artifact.content && (
+                                  <details style={{ marginTop: 7 }}>
+                                    <summary
+                                      style={{
+                                        cursor: 'pointer',
+                                        fontSize: 11,
+                                        color: 'var(--primary)',
+                                      }}
+                                    >
+                                      실제 산출물 보기
+                                    </summary>
+                                    <pre
+                                      style={{
+                                        margin: '7px 0 0',
+                                        padding: 9,
+                                        maxHeight: 280,
+                                        overflow: 'auto',
+                                        whiteSpace: 'pre-wrap',
+                                        overflowWrap: 'anywhere',
+                                        borderRadius: 6,
+                                        background: 'var(--bg-inset)',
+                                        color: 'var(--fg-muted)',
+                                        fontSize: 11,
+                                        lineHeight: 1.55,
+                                      }}
+                                    >
+                                      {artifact.content}
+                                    </pre>
+                                  </details>
+                                )}
+                                {artifact.ref && /^https?:\/\//i.test(artifact.ref) ? (
+                                  <a
+                                    href={artifact.ref}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    style={{ fontSize: 11, color: 'var(--primary)' }}
+                                  >
+                                    원본 열기
+                                  </a>
+                                ) : artifact.ref ? (
+                                  <div
+                                    style={{
+                                      marginTop: 5,
+                                      fontSize: 10.5,
+                                      color: 'var(--fg-subtle)',
+                                      fontFamily: 'monospace',
+                                      overflowWrap: 'anywhere',
+                                    }}
+                                  >
+                                    {artifact.ref}
+                                  </div>
+                                ) : null}
+                                {artifact.evidence.length > 0 && (
+                                  <div
+                                    style={{
+                                      marginTop: 6,
+                                      fontSize: 10.5,
+                                      color: 'var(--fg-subtle)',
+                                    }}
+                                  >
+                                    검증 · {artifact.evidence.join(' · ')}
+                                  </div>
+                                )}
+                              </div>
+                              <span
+                                style={{
+                                  fontSize: 10,
+                                  padding: '2px 7px',
+                                  borderRadius: 999,
+                                  fontWeight: 600,
+                                  background: 'rgba(59,179,113,0.15)',
+                                  color: 'var(--success)',
+                                  flexShrink: 0,
+                                }}
+                              >
+                                {artifact.kind}
+                              </span>
                             </div>
-                            <div style={{ fontSize: 11, color: 'var(--fg-subtle)', marginTop: 1 }}>
-                              완료된 목표
-                            </div>
-                          </div>
-                          <span
+                          ))
+                        ) : (
+                          <div
                             style={{
-                              fontSize: 10,
-                              padding: '2px 7px',
-                              borderRadius: 999,
-                              fontWeight: 600,
-                              background: 'rgba(59,179,113,0.15)',
-                              color: 'var(--success)',
+                              padding: '10px 12px',
+                              fontSize: 11.5,
+                              color: 'var(--fg-subtle)',
                             }}
                           >
-                            완료
-                          </span>
-                        </div>
+                            Goal은 완료되었지만 연결된 런타임 산출물이 없습니다.
+                          </div>
+                        )}
                       </div>
                     </div>
                   )}

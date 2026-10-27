@@ -1,6 +1,7 @@
 import type {
   GoalStatusDto,
   WorkspaceDocumentSnapshotDto,
+  WorkspaceGoalArtifactSnapshotDto,
   WorkspaceGoalSnapshotDto,
   WorkspaceMissionSnapshotDto,
 } from '@collab/app-board';
@@ -16,6 +17,7 @@ export type WorkspaceGoalPatch = Partial<{
   assigneeId: string | undefined;
   status: GoalStatusDto;
   progress: number;
+  artifacts: WorkspaceGoalArtifactSnapshotDto[];
 }>;
 
 export function getWorkspaceScopeSnapshot(): WorkspaceScopeSnapshot {

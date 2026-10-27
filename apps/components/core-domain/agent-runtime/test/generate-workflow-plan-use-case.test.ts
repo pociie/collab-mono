@@ -3,9 +3,7 @@ import type {
   GeneratedWorkflowPlanBody,
   GenerateWorkflowPlanInput,
 } from '../domain/workflow-declaration/index.js';
-import {
-  WorkflowPlanGenerationRetrySchedule,
-} from '../domain/workflow-declaration/index.js';
+import { WorkflowPlanGenerationRetrySchedule } from '../domain/workflow-declaration/index.js';
 import type {
   WorkflowAIClient,
   WorkflowAIClientInput,
@@ -44,6 +42,7 @@ describe('createGenerateWorkflowPlanUseCase', () => {
         provider: 'openai',
         schema: expect.objectContaining({
           type: 'object',
+          required: expect.arrayContaining(['workflowPatternDecision', 'agentTopologyProposal']),
         }),
       }),
     ]);
@@ -73,10 +72,12 @@ describe('createGenerateWorkflowPlanUseCase', () => {
     }).execute(input());
 
     expect(plan.missionId).toBe('mission-1');
-    expect(received).toEqual([{
-      missionId: 'mission-1',
-      goalCount: 1,
-    }]);
+    expect(received).toEqual([
+      {
+        missionId: 'mission-1',
+        goalCount: 1,
+      },
+    ]);
   });
 
   it('raises workflow generation errors after the configured retry schedule is exhausted', async () => {
@@ -87,11 +88,13 @@ describe('createGenerateWorkflowPlanUseCase', () => {
       },
     });
 
-    await expect(createGenerateWorkflowPlanUseCase(client, {
-      retrySchedule: WorkflowPlanGenerationRetrySchedule.fromDelays([0, 0]),
-    }).execute(input(), {
-      onAttempt: attempt => attempts.push(attempt),
-    })).rejects.toBeInstanceOf(WorkflowGenerationError);
+    await expect(
+      createGenerateWorkflowPlanUseCase(client, {
+        retrySchedule: WorkflowPlanGenerationRetrySchedule.fromDelays([0, 0]),
+      }).execute(input(), {
+        onAttempt: attempt => attempts.push(attempt),
+      }),
+    ).rejects.toBeInstanceOf(WorkflowGenerationError);
     expect(attempts).toEqual([1, 2]);
   });
 
@@ -159,27 +162,31 @@ function input(): GenerateWorkflowPlanInput {
     missionId: 'mission-1',
     model: 'gpt-test',
     provider: 'openai',
-    goals: [{
-      goalId: 'goal-1',
-      title: 'Implement API',
-      category: 'backend',
-      suggestedAgentKinds: ['back'],
-    }],
-    teamAgentEntries: [{
-      agent: {
-        id: 'agent-backend',
-        scope: ['api'],
-        instructions: 'Implement backend work.',
-        skills: [],
+    goals: [
+      {
+        goalId: 'goal-1',
+        title: 'Implement API',
+        category: 'backend',
+        suggestedAgentKinds: ['back'],
       },
-      policy: {
-        requiresApproval: true,
-        allowModelOverride: false,
-        allowInstructionAppend: true,
-        preferredModel: 'gpt-test',
-        preferredProvider: 'openai',
+    ],
+    teamAgentEntries: [
+      {
+        agent: {
+          id: 'agent-backend',
+          scope: ['api'],
+          instructions: 'Implement backend work.',
+          skills: [],
+        },
+        policy: {
+          requiresApproval: true,
+          allowModelOverride: false,
+          allowInstructionAppend: true,
+          preferredModel: 'gpt-test',
+          preferredProvider: 'openai',
+        },
       },
-    }],
+    ],
     harnessContext: {
       harnessFlows: [],
       harnessSettings: {},
@@ -192,15 +199,17 @@ function planBody(): GeneratedWorkflowPlanBody {
   return {
     reasoning: 'Use a backend agent and reviewer.',
     confidence: 0.82,
-    steps: [{
-      goalId: 'goal-1',
-      agentId: 'agent-backend',
-      agentRole: 'back',
-      parallelWith: [],
-      trigger: 'always',
-      decisionGate: 'confirm',
-      reasoning: 'Backend agent owns API work.',
-    }],
+    steps: [
+      {
+        goalId: 'goal-1',
+        agentId: 'agent-backend',
+        agentRole: 'back',
+        parallelWith: [],
+        trigger: 'always',
+        decisionGate: 'confirm',
+        reasoning: 'Backend agent owns API work.',
+      },
+    ],
     risks: ['review required'],
     warnings: [],
   };

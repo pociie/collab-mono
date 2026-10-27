@@ -1,23 +1,25 @@
 import { useEffect, useMemo, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkBreaks from 'remark-breaks';
+import remarkGfm from 'remark-gfm';
 import { useMutationExecutor } from '@/application/mutations/use-mutation-executor.js';
 import { useChatSession } from '@/lib/chat-client/use-chat-session.js';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore.js';
 import { useTeamSessionAuthority } from '@/application/authorization/use-session-authority.js';
 import { useWorkspaceDocumentUiStore } from '@/stores/workspace-document-ui-store';
 import { createDocumentWorkflow } from '@/application/workflows/create-document.js';
+import { buildDocumentDraftPrompt } from './document-draft-prompt.js';
+import { projectDocumentMissionPresentation } from './document-mission-draft.js';
+import {
+  usePersonalAgentSettings,
+  useTeamAgentSettings,
+} from '@/application/queries/use-agent-settings.js';
 import styles from '@/pages/dashboard/dashboard.module.css';
 
 interface DocumentEditorDialogProps {
   open: boolean;
   onClose: () => void;
 }
-
-type PreviewBlock =
-  | { kind: 'heading'; depth: 1 | 2 | 3; text: string }
-  | { kind: 'bullet'; text: string }
-  | { kind: 'quote'; text: string }
-  | { kind: 'code'; text: string }
-  | { kind: 'paragraph'; text: string };
 
 function today(): string {
   return new Date().toISOString().slice(0, 10);
@@ -29,104 +31,76 @@ function cleanGeneratedMarkdown(value: string): string {
   return (match?.[1] ?? trimmed).trim();
 }
 
-function parsePreview(markdown: string): PreviewBlock[] {
-  const blocks: PreviewBlock[] = [];
-  const lines = markdown.split('\n');
-  let code: string[] | null = null;
-  let paragraph: string[] = [];
-
-  function flushParagraph() {
-    if (paragraph.length === 0) return;
-    blocks.push({ kind: 'paragraph', text: paragraph.join(' ') });
-    paragraph = [];
-  }
-
-  for (const line of lines) {
-    if (line.trim().startsWith('```')) {
-      if (code) {
-        blocks.push({ kind: 'code', text: code.join('\n') });
-        code = null;
-      } else {
-        flushParagraph();
-        code = [];
-      }
-      continue;
-    }
-    if (code) {
-      code.push(line);
-      continue;
-    }
-
-    const trimmed = line.trim();
-    if (!trimmed) {
-      flushParagraph();
-      continue;
-    }
-
-    const heading = trimmed.match(/^(#{1,3})\s+(.+)$/);
-    if (heading) {
-      flushParagraph();
-      blocks.push({
-        kind: 'heading',
-        depth: heading[1].length as 1 | 2 | 3,
-        text: heading[2],
-      });
-      continue;
-    }
-
-    const bullet = trimmed.match(/^[-*]\s+(.+)$/);
-    if (bullet) {
-      flushParagraph();
-      blocks.push({ kind: 'bullet', text: bullet[1] });
-      continue;
-    }
-
-    const quote = trimmed.match(/^>\s?(.+)$/);
-    if (quote) {
-      flushParagraph();
-      blocks.push({ kind: 'quote', text: quote[1] });
-      continue;
-    }
-
-    paragraph.push(trimmed);
-  }
-
-  flushParagraph();
-  if (code) blocks.push({ kind: 'code', text: code.join('\n') });
-  return blocks;
+function cleanStreamingMarkdown(value: string): string {
+  const withoutOpeningFence = value.replace(/^\s*```(?:markdown|md)?\s*/i, '');
+  if (withoutOpeningFence === value) return value.trimStart();
+  return withoutOpeningFence.replace(/\s*```\s*$/i, '').trimStart();
 }
 
 function MarkdownPreview({ markdown }: { markdown: string }) {
-  const blocks = useMemo(() => parsePreview(markdown), [markdown]);
-  if (blocks.length === 0) {
+  if (!markdown.trim()) {
     return (
       <div className={styles.docEditorPreviewEmpty}>Markdown을 작성하면 미리보기가 표시됩니다.</div>
     );
   }
 
+  const missionPresentation = projectDocumentMissionPresentation(markdown);
+
   return (
     <div className={styles.docEditorPreviewDoc}>
-      {blocks.map((block, index) => {
-        if (block.kind === 'heading') {
-          const Heading = block.depth === 1 ? 'h1' : block.depth === 2 ? 'h2' : 'h3';
-          return <Heading key={index}>{block.text}</Heading>;
-        }
-        if (block.kind === 'bullet') {
-          return (
-            <div key={index} className={styles.docEditorPreviewBullet}>
-              <span>•</span>
-              <p>{block.text}</p>
-            </div>
-          );
-        }
-        if (block.kind === 'quote') {
-          return <blockquote key={index}>{block.text}</blockquote>;
-        }
-        if (block.kind === 'code') {
-          return <pre key={index}>{block.text}</pre>;
-        }
-        return <p key={index}>{block.text}</p>;
-      })}
+      <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>
+        {missionPresentation.leadingMarkdown}
+      </ReactMarkdown>
+      {missionPresentation.missions.length > 0 && (
+        <section className={styles.docEditorMissionList} aria-label="문서 Mission 후보">
+          {missionPresentation.missions.map(mission => (
+            <article
+              key={mission.anchorId}
+              className={styles.docEditorMissionCard}
+              data-mission-anchor-id={mission.anchorId}
+            >
+              <header>
+                <span>Mission</span>
+                <strong>{mission.title}</strong>
+              </header>
+              <dl>
+                {mission.fields.map(field => (
+                  <div key={field.label}>
+                    <dt>{field.label}</dt>
+                    <dd>{field.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {mission.goals.length > 0 && (
+                <section
+                  className={styles.docEditorGoalList}
+                  aria-label={`${mission.title} Goal 목록`}
+                >
+                  <h4>Goals</h4>
+                  {mission.goals.map((goal, index) => (
+                    <article key={`${mission.anchorId}:goal:${index}`}>
+                      <strong>{goal.title}</strong>
+                      <dl>
+                        {goal.fields.map(field => (
+                          <div key={field.label}>
+                            <dt>{field.label}</dt>
+                            <dd>{field.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </article>
+                  ))}
+                </section>
+              )}
+            </article>
+          ))}
+        </section>
+      )}
+      {missionPresentation.trailingMarkdown && (
+        <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>
+          {missionPresentation.trailingMarkdown}
+        </ReactMarkdown>
+      )}
     </div>
   );
 }
@@ -141,6 +115,8 @@ export function DocumentEditorDialog({ open, onClose }: DocumentEditorDialogProp
   const workAreasById = useProjectWorkspaceStore(s => s.workAreasById);
   const assignedWorkAreaIds = useProjectWorkspaceStore(s => s.assignedWorkAreaIds);
   const setActiveDocument = useWorkspaceDocumentUiStore(s => s.setActiveDocument);
+  const { data: teamAgentSettings } = useTeamAgentSettings(activeTeamId || undefined);
+  const { data: personalAgentSettings } = usePersonalAgentSettings(currentUserId || undefined);
 
   const [title, setTitle] = useState('새 문서');
   const [workAreaId, setWorkAreaId] = useState('');
@@ -149,8 +125,10 @@ export function DocumentEditorDialog({ open, onClose }: DocumentEditorDialogProp
   const [markdown, setMarkdown] = useState('# 새 문서\n\n문서 내용을 작성하세요.\n');
   const [draftRequestId, setDraftRequestId] = useState<string | undefined>();
   const [lastAppliedMessageId, setLastAppliedMessageId] = useState<string | undefined>();
+  const [isDrafting, setIsDrafting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | undefined>();
+  const [contextResponse, setContextResponse] = useState('');
 
   const workAreaOptions = useMemo(() => {
     const activeWorkAreaIds = projectsById[activeProjectId]?.activeWorkAreaIds ?? [];
@@ -170,10 +148,44 @@ export function DocumentEditorDialog({ open, onClose }: DocumentEditorDialogProp
       ? `document-editor:${activeTeamId}:${activeProjectId}`
       : undefined,
     '/chat',
+    { requestRunStatusOnConnect: false },
   );
 
   const selectedWorkArea = workAreasById[workAreaId];
+  const modelSelection = useMemo(() => {
+    const configuredProviders = new Set(
+      (teamAgentSettings?.modelProviders ?? []).map(provider => provider.id),
+    );
+    const auth = (personalAgentSettings?.modelAuth ?? []).find(
+      entry =>
+        Boolean(entry.authenticated || entry.credentialStatus === 'ready') &&
+        Boolean(entry.selectedModel) &&
+        (configuredProviders.size === 0 || configuredProviders.has(entry.providerId)),
+    );
+    return auth
+      ? {
+          providerId: auth.providerId,
+          model: auth.selectedModel,
+          reasoningEffort: auth.reasoningEffort,
+        }
+      : undefined;
+  }, [personalAgentSettings?.modelAuth, teamAgentSettings?.modelProviders]);
+  const activeContextRequest = useMemo(
+    () =>
+      Object.values(chat.contextRequests).find(request => request.requestRef.id === draftRequestId),
+    [chat.contextRequests, draftRequestId],
+  );
+  const canGenerateDraft = chat.status === 'connected' && !isDrafting && Boolean(title.trim());
+  const draftConnectionMessage =
+    chat.status === 'connected'
+      ? 'Chat Gateway /chat → 활성 AI CLI로 전달합니다.'
+      : chat.status === 'connecting'
+        ? 'Chat Gateway /chat에 연결 중입니다…'
+        : chat.status === 'processor_unconfigured'
+          ? 'AI 실행기가 구성되지 않았습니다.'
+          : chat.statusError || 'Chat Gateway /chat 연결을 기다리고 있습니다.';
   const canSave = Boolean(
+    !isDrafting &&
     authority.canWrite &&
     activeTeamId &&
     activeProjectId &&
@@ -183,8 +195,6 @@ export function DocumentEditorDialog({ open, onClose }: DocumentEditorDialogProp
     dueDate &&
     markdown.trim(),
   );
-  const isDrafting = draftRequestId ? Boolean(chat.pendingRequests[draftRequestId]) : false;
-
   useEffect(() => {
     if (!open) return;
     const first = workAreaOptions[0]?.workAreaId ?? '';
@@ -195,40 +205,82 @@ export function DocumentEditorDialog({ open, onClose }: DocumentEditorDialogProp
     if (!draftRequestId) return;
     const message = [...chat.messages]
       .reverse()
-      .find(
-        m =>
-          m.role === 'assistant' &&
-          m.requestRef?.id === draftRequestId &&
-          m.streamState === 'completed',
-      );
-    if (!message || message.id === lastAppliedMessageId) return;
-    setMarkdown(cleanGeneratedMarkdown(message.content));
+      .find(m => m.role === 'assistant' && m.requestRef?.id === draftRequestId);
+    if (!message) return;
+
+    if (message.streamState === 'running') {
+      if (message.content) setMarkdown(cleanStreamingMarkdown(message.content));
+      return;
+    }
+
+    if (message.streamState === 'failed') {
+      setIsDrafting(false);
+      setError(message.content || 'AI 문서 초안을 생성하지 못했습니다.');
+      setLastAppliedMessageId(message.id);
+      return;
+    }
+
+    if (message.streamState !== 'completed' || message.id === lastAppliedMessageId) return;
+    const generatedMarkdown = cleanGeneratedMarkdown(message.content);
+    setIsDrafting(false);
+    if (generatedMarkdown) {
+      setMarkdown(generatedMarkdown);
+      setError(undefined);
+    } else {
+      setError('AI가 빈 문서 초안을 반환했습니다. 요청 내용을 보완한 뒤 다시 시도해 주세요.');
+    }
     setLastAppliedMessageId(message.id);
   }, [chat.messages, draftRequestId, lastAppliedMessageId]);
+
+  useEffect(() => {
+    if (!draftRequestId || !isDrafting) return;
+    if (chat.pendingRequests[draftRequestId]) return;
+
+    const hasTerminalMessage = chat.messages.some(
+      message =>
+        message.role === 'assistant' &&
+        message.requestRef?.id === draftRequestId &&
+        (message.streamState === 'completed' || message.streamState === 'failed'),
+    );
+    if (hasTerminalMessage) return;
+
+    setIsDrafting(false);
+    setError('AI 초안 요청이 응답 없이 종료되었습니다. 모델 CLI 연결 상태를 확인해 주세요.');
+  }, [chat.messages, chat.pendingRequests, draftRequestId, isDrafting]);
 
   if (!open || !authority.canWrite) return null;
 
   function handleGenerateDraft() {
+    if (chat.status !== 'connected') {
+      setError(chat.statusError || 'Chat Gateway /chat 연결 후 다시 시도해 주세요.');
+      return;
+    }
     const requestId = `doc-draft-${Date.now()}`;
     const areaLabel = selectedWorkArea?.label ?? workAreaId;
     const userPrompt = prompt.trim() || '현재 팀이 바로 사용할 수 있는 프로젝트 문서를 작성해줘.';
     setDraftRequestId(requestId);
     setLastAppliedMessageId(undefined);
+    setIsDrafting(true);
+    setContextResponse('');
     setError(undefined);
 
     chat.sendChatPrompt(
-      [
-        '대시보드 문서 에디터에서 사용할 Markdown 문서 초안을 작성해 주세요.',
-        '응답은 Markdown 원문만 제공하고, YAML frontmatter나 .collab.yaml 내용은 작성하지 마세요.',
-        `문서 제목: ${title}`,
-        `작업 범주: ${areaLabel}`,
-        `마감일: ${dueDate}`,
-        '',
-        '사용자 요청:',
+      buildDocumentDraftPrompt({
+        title,
+        areaLabel,
+        dueDate,
         userPrompt,
-      ].join('\n'),
+      }),
       [],
       {
+        providerId: modelSelection?.providerId,
+        model: modelSelection?.model,
+        reasoningEffort: modelSelection?.reasoningEffort,
+        executionShape: {
+          kind: 'bounded_task',
+          primaryTaskBoundaryRef: 'request:dashboard-document-draft',
+          outputContractRef: 'contract:markdown-document-draft',
+        },
         requestRef: {
           id: requestId,
           label: '문서 초안',
@@ -241,6 +293,19 @@ export function DocumentEditorDialog({ open, onClose }: DocumentEditorDialogProp
         },
       },
     );
+  }
+
+  function handleContextResponse(
+    disposition: 'provided' | 'insufficient_information' | 'defer' | 'decline',
+  ) {
+    if (!activeContextRequest) return;
+    chat.submitContextResponse(
+      activeContextRequest.id,
+      activeContextRequest.requestRef.id,
+      disposition,
+      disposition === 'provided' ? contextResponse : undefined,
+    );
+    setContextResponse('');
   }
 
   async function handleSave() {
@@ -322,12 +387,76 @@ export function DocumentEditorDialog({ open, onClose }: DocumentEditorDialogProp
                 type="button"
                 className={styles.docEditorGenerate}
                 onClick={handleGenerateDraft}
-                disabled={isDrafting || !title.trim()}
+                disabled={!canGenerateDraft}
+                aria-busy={isDrafting}
               >
-                {isDrafting ? '초안 생성 중…' : 'Orchestrator로 초안 만들기'}
+                {isDrafting ? 'AI 초안 생성 중…' : 'Orchestrator로 초안 만들기'}
               </button>
-              <p>워크스페이스 Orchestrator와 같은 채팅 경로를 사용합니다.</p>
+              <p aria-live="polite">{draftConnectionMessage}</p>
             </div>
+
+            {activeContextRequest && (
+              <section className={styles.docEditorContextRequest} aria-live="polite">
+                <div className={styles.docEditorPromptTitle}>추가 요구사항이 필요합니다</div>
+                <p>{activeContextRequest.explanation}</p>
+                <ol>
+                  {activeContextRequest.questions.map(question => (
+                    <li key={question.id}>
+                      <strong>{question.question}</strong>
+                      <span>{question.whyNeeded}</span>
+                    </li>
+                  ))}
+                </ol>
+                {activeContextRequest.instructionContext && (
+                  <div>
+                    <strong>HITL 재개 시 유지되는 계획 컨텍스트</strong>
+                    <p>{activeContextRequest.instructionContext.profile}</p>
+                    <ul>
+                      {activeContextRequest.instructionContext.sourceRefs.map(sourceRef => (
+                        <li key={sourceRef}>{sourceRef}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                <textarea
+                  value={contextResponse}
+                  onChange={event => setContextResponse(event.target.value)}
+                  placeholder="부족한 요구사항을 구체적으로 입력해 주세요."
+                />
+                <p>{activeContextRequest.expectedImpact}</p>
+                <div className={styles.docEditorContextActions}>
+                  <button
+                    type="button"
+                    className={styles.docEditorGenerate}
+                    disabled={!contextResponse.trim()}
+                    onClick={() => handleContextResponse('provided')}
+                  >
+                    답변하고 계속
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.docEditorSecondary}
+                    onClick={() => handleContextResponse('insufficient_information')}
+                  >
+                    정보가 부족함
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.docEditorSecondary}
+                    onClick={() => handleContextResponse('defer')}
+                  >
+                    나중에 답변
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.docEditorSecondary}
+                    onClick={() => handleContextResponse('decline')}
+                  >
+                    요청 취소
+                  </button>
+                </div>
+              </section>
+            )}
 
             {error && <div className={styles.docEditorError}>{error}</div>}
           </aside>
@@ -335,13 +464,16 @@ export function DocumentEditorDialog({ open, onClose }: DocumentEditorDialogProp
           <section className={styles.docEditorMain}>
             <div className={styles.docEditorPaneHeader}>
               <span>Markdown</span>
-              <span>{markdown.length.toLocaleString()} chars</span>
+              <span>
+                {isDrafting ? 'AI 출력 작성 중…' : `${markdown.length.toLocaleString()} chars`}
+              </span>
             </div>
             <textarea
               className={styles.docEditorTextarea}
               value={markdown}
               onChange={event => setMarkdown(event.target.value)}
               spellCheck={false}
+              aria-busy={isDrafting}
             />
           </section>
 

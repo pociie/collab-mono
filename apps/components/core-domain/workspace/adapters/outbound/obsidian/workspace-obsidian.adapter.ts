@@ -1,8 +1,14 @@
 import { parse, stringify } from 'yaml';
 import { compileDocumentPair } from '@collab/engine';
 import { ObsidianApiClient, type ObsidianPingResult } from './obsidian-api-client.js';
-import type { ColabDoc, ColabMission, ColabGoal } from '../storage/collab-doc.js';
-import type { Doc, Mission, Goal, MissionStatus } from '@collab/engine';
+import type {
+  ColabDoc,
+  ColabMission,
+  ColabGoal,
+  ColabWorkflow,
+  ColabWorkflowStatus,
+} from '../storage/collab-doc.js';
+import type { AgentWorkflow, Doc, Mission, Goal, MissionStatus } from '@collab/engine';
 import type { MarkdownBlock } from '@collab/engine';
 import {
   projectWorkspaceDocs,
@@ -246,7 +252,11 @@ export class WorkspaceObsidianAdapter {
 
     let updated = false;
     for (const item of missions) {
-      if (item && typeof item === 'object' && (item as Record<string, unknown>)['id'] === missionId) {
+      if (
+        item &&
+        typeof item === 'object' &&
+        (item as Record<string, unknown>)['id'] === missionId
+      ) {
         (item as Record<string, unknown>)['status'] = status;
         updated = true;
       }
@@ -350,7 +360,13 @@ export class WorkspaceObsidianAdapter {
           : undefined;
 
       return {
-        doc: astToColabDoc(compiled.doc, compiled.blocks, projectId, workAreaId, this.defaultTeamId),
+        doc: astToColabDoc(
+          compiled.doc,
+          compiled.blocks,
+          projectId,
+          workAreaId,
+          this.defaultTeamId,
+        ),
         diagnostic: dueDateDiagnostic,
       };
     } catch {
@@ -381,18 +397,77 @@ function normalizeMarkdown(title: string, markdown: string): string {
 type ColabBlock = NonNullable<ColabDoc['blocks']>[number];
 type BlockType = ColabBlock['type'];
 
-function mapBlockType(b: MarkdownBlock): { type: BlockType; text: string } | null {
+function headingBlockType(depth: number | undefined): BlockType {
+  const normalized = Math.min(6, Math.max(1, depth ?? 2));
+  return `h${normalized}` as BlockType;
+}
+
+function isMissionCandidateAnchor(anchorId: string | undefined): anchorId is string {
+  return Boolean(anchorId && /^mission-[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(anchorId));
+}
+
+function missionTitle(blocks: readonly MarkdownBlock[]): string {
+  const source = blocks.map(block => block.raw ?? block.text).join('\n\n');
+  return (
+    source.match(/^\s*(?:#{1,6}\s+)?Mission\s*:\s*(.+?)\s*$/imu)?.[1]?.trim() ??
+    blocks[0]?.text.replace(/^Mission\s*:\s*/iu, '').trim() ??
+    'Mission 후보'
+  );
+}
+
+function missionSectionEnd(blocks: readonly MarkdownBlock[], start: number): number {
+  const root = blocks[start];
+  const rootDepth = root?.type === 'heading' ? (root.depth ?? 3) : 3;
+  let index = start + 1;
+  while (index < blocks.length) {
+    const block = blocks[index];
+    if (isMissionCandidateAnchor(block?.anchorId)) break;
+    if (block?.type === 'heading' && (block.depth ?? 6) <= rootDepth) {
+      break;
+    }
+    index += 1;
+  }
+  return index;
+}
+
+function mapMissionSection(blocks: readonly MarkdownBlock[]): ColabBlock {
+  const anchorId = blocks[0]?.anchorId;
+  if (!isMissionCandidateAnchor(anchorId)) {
+    throw new Error('Mission section requires a mission candidate anchor.');
+  }
+  return {
+    id: anchorId,
+    type: 'mission',
+    text: missionTitle(blocks),
+    markdown: blocks.map(block => block.raw ?? block.text).join('\n\n'),
+    candidate: true,
+  };
+}
+
+function mapBlockType(b: MarkdownBlock): ColabBlock | null {
+  const shared = {
+    id: b.anchorId ?? b.id,
+    text: b.text,
+    markdown: b.raw,
+    ...(isMissionCandidateAnchor(b.anchorId) ? { candidate: true } : {}),
+  };
   switch (b.type) {
     case 'heading':
-      return { type: b.depth === 1 ? 'h1' : 'h2', text: b.text };
+      return { ...shared, type: headingBlockType(b.depth) };
     case 'paragraph':
-      return { type: 'paragraph', text: b.text };
+      return { ...shared, type: 'paragraph' };
     case 'list':
-      return { type: 'bullet', text: b.items?.[0] ?? b.text };
+      return { ...shared, type: 'list', ordered: b.ordered, items: b.items };
     case 'code':
-      return { type: 'code', text: b.text };
+      return { ...shared, type: 'code', language: b.language };
     case 'blockquote':
-      return { type: 'callout', text: b.text };
+      return { ...shared, type: 'callout' };
+    case 'table':
+      return { ...shared, type: 'table' };
+    case 'thematic_break':
+      return { ...shared, type: 'divider' };
+    case 'html':
+      return { ...shared, type: 'raw', language: 'html' };
     default:
       return null;
   }
@@ -417,8 +492,11 @@ function mapGoal(g: Goal): ColabGoal {
     id: g.id,
     title: g.title ?? g.id,
     category: g.category ?? '',
+    dod: g.dod,
     order: g.order ?? 0,
+    agentWorkflow: g.agentWorkflow ? { workflowId: g.agentWorkflow.workflowId } : undefined,
     due: g.due,
+    assignee: g.owner ? { name: g.owner } : undefined,
   };
 }
 
@@ -433,6 +511,27 @@ function mapMission(m: Mission): ColabMission {
   };
 }
 
+function mapWorkflowStatus(status: string): ColabWorkflowStatus {
+  if (status === 'done') return 'done';
+  if (status === 'running' || status === 'waiting_feedback') return 'active';
+  return 'pending';
+}
+
+function mapWorkflow(workflow: AgentWorkflow): ColabWorkflow {
+  return {
+    id: workflow.id,
+    goalId: workflow.goalId,
+    missionId: workflow.missionId,
+    status: mapWorkflowStatus(workflow.status),
+    primaryAgent: workflow.primaryAgent,
+    steps: workflow.steps.map(step => ({
+      id: step.id,
+      agent: step.agent,
+      status: mapWorkflowStatus(step.status),
+    })),
+  };
+}
+
 function astToColabDoc(
   doc: Doc,
   blocks: MarkdownBlock[],
@@ -441,13 +540,23 @@ function astToColabDoc(
   defaultTeamId: string,
 ): ColabDoc {
   let n = 0;
-  const docBlocks = blocks
-    .map(b => {
-      const mapped = mapBlockType(b);
-      if (!mapped) return null;
-      return { id: `${doc.id}:block:${n++}`, ...mapped };
-    })
-    .filter((b): b is NonNullable<typeof b> => b !== null);
+  const docBlocks: ColabBlock[] = [];
+  for (let index = 0; index < blocks.length; ) {
+    const block = blocks[index];
+    if (!block) break;
+    if (isMissionCandidateAnchor(block.anchorId)) {
+      const end = missionSectionEnd(blocks, index);
+      docBlocks.push(mapMissionSection(blocks.slice(index, end)));
+      index = end;
+      continue;
+    }
+    const mapped = mapBlockType(block);
+    if (mapped) {
+      const generatedId = `${doc.id}:block:${n++}`;
+      docBlocks.push({ ...mapped, id: block.anchorId ?? generatedId });
+    }
+    index += 1;
+  }
 
   return {
     version: 1,
@@ -463,6 +572,7 @@ function astToColabDoc(
       syncedAt: doc.syncedAt,
     },
     missions: doc.missions.map(mapMission),
+    workflows: doc.workflows.map(mapWorkflow),
     blocks: docBlocks,
   };
 }

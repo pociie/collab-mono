@@ -96,7 +96,17 @@ export class BoardAuthorizationService {
     return { ...this.requireScope(authority, scope, action), scope };
   }
 
-  requireStorageManager(authority: RequestAuthority): void {
+  requireStorageManager(
+    authority: RequestAuthority,
+    options?: { readonly mutationRequest?: BoardSecurityHttpRequest },
+  ): void {
+    if (
+      this.originPolicy.directDashboardStorageAccess &&
+      (authority.kind === 'public' || authority.kind === 'browser')
+    ) {
+      if (options?.mutationRequest) this.requireTrustedOrigin(options.mutationRequest);
+      return;
+    }
     if (!canManageBoardStorage(authority)) {
       this.throwCoarseDenial(authority);
     }

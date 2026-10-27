@@ -42,41 +42,48 @@ describe('ToolCapabilitySet', () => {
       planId: 'assembly-capability',
       agentId: 'agent-runtime',
       loads: {
-        skillLoads: [{
-          id: 'skill-design-review',
-          name: 'design-review',
-          source: 'compiled-artifact',
-          reason: 'agent skill',
-          status: 'selected',
-          loadMode: 'descriptor',
-          descriptorPath: 'artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md',
-        }],
-        mcpLoads: [{
-          id: 'mcp-filesystem',
-          name: 'filesystem',
-          source: 'compiled-artifact',
-          reason: 'descriptor pin changed',
-          status: 'requires_approval',
-          transport: 'stdio',
-          command: 'filesystem-mcp',
-          serverName: 'filesystem-tools',
-          requiresApproval: true,
-          capabilitySnapshot: {
-            tools: ['read_file', 'write_file'],
-            resources: [],
-            prompts: [],
-            descriptorHash: 'hash-new',
-            approvedDescriptorHash: 'hash-old',
+        skillLoads: [
+          {
+            id: 'skill-design-review',
+            name: 'design-review',
+            source: 'compiled-artifact',
+            reason: 'agent skill',
+            status: 'selected',
+            loadMode: 'descriptor',
+            descriptorPath:
+              'artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md',
           },
-        }],
-        toolLoads: [{
-          id: 'tool-workspace-edit',
-          name: 'workspace.edit',
-          source: 'runtime-builtin',
-          reason: 'workspace edit needs approval',
-          status: 'requires_approval',
-          capability: 'workspace.edit',
-        }],
+        ],
+        mcpLoads: [
+          {
+            id: 'mcp-filesystem',
+            name: 'filesystem',
+            source: 'compiled-artifact',
+            reason: 'descriptor pin changed',
+            status: 'requires_approval',
+            transport: 'stdio',
+            command: 'filesystem-mcp',
+            serverName: 'filesystem-tools',
+            requiresApproval: true,
+            capabilitySnapshot: {
+              tools: ['read_file', 'write_file'],
+              resources: [],
+              prompts: [],
+              descriptorHash: 'hash-new',
+              approvedDescriptorHash: 'hash-old',
+            },
+          },
+        ],
+        toolLoads: [
+          {
+            id: 'tool-workspace-edit',
+            name: 'workspace.edit',
+            source: 'runtime-builtin',
+            reason: 'workspace edit needs approval',
+            status: 'requires_approval',
+            capability: 'workspace.edit',
+          },
+        ],
         assistantHookLoads: [],
         runtimePolicyHookLoads: [],
       },
@@ -92,34 +99,36 @@ describe('ToolCapabilitySet', () => {
     expect(snapshot).toMatchObject({
       planId: 'assembly-capability',
       agentId: 'agent-runtime',
-      skills: [{
-        name: 'design-review',
-        status: 'enabled',
-        loadMode: 'descriptor',
-      }],
-      mcps: [{
-        name: 'filesystem',
-        serverName: 'filesystem-tools',
-        status: 'requires_approval',
-        allowedTools: [],
-        blockedTools: ['read_file', 'write_file'],
-        requiresApproval: true,
-        approvalDescriptor: {
-          serverName: 'filesystem-tools',
-          descriptorHash: 'hash-new',
-          approvedDescriptorHash: 'hash-old',
+      skills: [
+        {
+          name: 'design-review',
+          status: 'enabled',
+          loadMode: 'descriptor',
         },
-      }],
-      nativeTools: [{
-        capability: 'workspace.edit',
-        name: 'workspace.edit',
-        status: 'requires_approval',
-      }],
-      requiredApprovals: [
-        'workspace.edit',
-        'mcp:filesystem-tools',
-        'handoff',
       ],
+      mcps: [
+        {
+          name: 'filesystem',
+          serverName: 'filesystem-tools',
+          status: 'requires_approval',
+          allowedTools: [],
+          blockedTools: ['read_file', 'write_file'],
+          requiresApproval: true,
+          approvalDescriptor: {
+            serverName: 'filesystem-tools',
+            descriptorHash: 'hash-new',
+            approvedDescriptorHash: 'hash-old',
+          },
+        },
+      ],
+      nativeTools: [
+        {
+          capability: 'workspace.edit',
+          name: 'workspace.edit',
+          status: 'requires_approval',
+        },
+      ],
+      requiredApprovals: ['workspace.edit', 'mcp:filesystem-tools', 'handoff'],
     });
     expect(material.planId()).toBe('assembly-capability');
     expect(material.agentId()).toBe('agent-runtime');
@@ -150,28 +159,32 @@ describe('ToolCapabilitySet', () => {
       planId: 'assembly-material',
       agentId: 'agent-tooling',
       loads: {
-        skillLoads: [{
-          id: 'skill-test',
-          name: 'test-skill',
-          source: 'compiled-artifact',
-          reason: 'agent skill',
-          status: 'selected',
-          loadMode: 'descriptor',
-        }],
-        mcpLoads: [{
-          id: 'mcp-audit',
-          name: 'audit',
-          source: 'compiled-artifact',
-          reason: 'approval required',
-          status: 'requires_approval',
-          serverName: 'audit-tools',
-          requiresApproval: true,
-          capabilitySnapshot: {
-            tools: ['inspect'],
-            resources: [],
-            prompts: [],
+        skillLoads: [
+          {
+            id: 'skill-test',
+            name: 'test-skill',
+            source: 'compiled-artifact',
+            reason: 'agent skill',
+            status: 'selected',
+            loadMode: 'descriptor',
           },
-        }],
+        ],
+        mcpLoads: [
+          {
+            id: 'mcp-audit',
+            name: 'audit',
+            source: 'compiled-artifact',
+            reason: 'approval required',
+            status: 'requires_approval',
+            serverName: 'audit-tools',
+            requiresApproval: true,
+            capabilitySnapshot: {
+              tools: ['inspect'],
+              resources: [],
+              prompts: [],
+            },
+          },
+        ],
         toolLoads: [],
         assistantHookLoads: [],
         runtimePolicyHookLoads: [],
@@ -182,68 +195,79 @@ describe('ToolCapabilitySet', () => {
 
     expect(material.planId()).toBe('assembly-material');
     expect(material.agentId()).toBe('agent-tooling');
-    expect(material.skills()).toEqual([{
-      name: 'test-skill',
-      status: 'enabled',
-      loadMode: 'descriptor',
-    }]);
-    expect(material.mcps()).toEqual([expect.objectContaining({
-      name: 'audit',
-      serverName: 'audit-tools',
-      status: 'requires_approval',
-      blockedTools: ['inspect'],
-      requiresApproval: true,
-    })]);
-    expect(material.requiredApprovals()).toEqual([
-      'mcp:audit-tools',
-      'handoff',
+    expect(material.skills()).toEqual([
+      {
+        name: 'test-skill',
+        status: 'enabled',
+        loadMode: 'descriptor',
+      },
     ]);
+    expect(material.mcps()).toEqual([
+      expect.objectContaining({
+        name: 'audit',
+        serverName: 'audit-tools',
+        status: 'requires_approval',
+        blockedTools: ['inspect'],
+        requiresApproval: true,
+      }),
+    ]);
+    expect(material.requiredApprovals()).toEqual(['mcp:audit-tools', 'handoff']);
   });
 
   it('provides handoff selection material through tooling domain', () => {
     const source = ToolCapabilityLoadMaterial.fromLoads({
-      toolLoads: [{
-        id: 'tool-workspace-edit',
-        name: 'workspace.edit',
-        source: 'runtime-builtin',
-        reason: 'workspace edit',
-        status: 'requires_approval',
-        capability: 'workspace.edit',
-      }],
-      skillLoads: [{
-        id: 'skill-react',
-        name: 'react',
-        source: 'compiled-artifact',
-        reason: 'agent skill',
-        status: 'selected',
-        loadMode: 'descriptor',
-      }],
-      mcpLoads: [{
-        id: 'mcp-figma',
-        name: 'figma',
-        source: 'compiled-artifact',
-        reason: 'agent mcp',
-        status: 'selected',
-        serverName: 'figma',
-        requiresApproval: false,
-      }],
-      assistantHookLoads: [{
-        id: 'hook-review',
-        name: 'review-helper',
-        source: 'compiled-artifact',
-        reason: 'assistant hook',
-        status: 'selected',
-        trigger: 'tool_assist',
-        loadMode: 'descriptor',
-      }],
-      runtimePolicyHookLoads: [{
-        id: 'runtime-hook-tool-guard',
-        name: 'validateToolInput',
-        source: 'runtime-builtin',
-        reason: 'runtime guard',
-        status: 'selected',
-        event: 'before_tool_use',
-      }],
+      toolLoads: [
+        {
+          id: 'tool-workspace-edit',
+          name: 'workspace.edit',
+          source: 'runtime-builtin',
+          reason: 'workspace edit',
+          status: 'requires_approval',
+          capability: 'workspace.edit',
+        },
+      ],
+      skillLoads: [
+        {
+          id: 'skill-react',
+          name: 'react',
+          source: 'compiled-artifact',
+          reason: 'agent skill',
+          status: 'selected',
+          loadMode: 'descriptor',
+        },
+      ],
+      mcpLoads: [
+        {
+          id: 'mcp-figma',
+          name: 'figma',
+          source: 'compiled-artifact',
+          reason: 'agent mcp',
+          status: 'selected',
+          serverName: 'figma',
+          requiresApproval: false,
+        },
+      ],
+      assistantHookLoads: [
+        {
+          id: 'hook-review',
+          name: 'review-helper',
+          source: 'compiled-artifact',
+          reason: 'assistant hook',
+          status: 'selected',
+          trigger: 'tool_assist',
+          loadMode: 'descriptor',
+        },
+      ],
+      runtimePolicyHookLoads: [
+        {
+          id: 'runtime-hook-tool-guard',
+          name: 'validateToolInput',
+          source: 'runtime-builtin',
+          reason: 'runtime guard',
+          status: 'selected',
+          event: 'before_tool_use',
+        },
+      ],
     });
 
     const selection = ToolCapabilityHandoffSelection.from(source);
@@ -270,18 +294,34 @@ describe('ToolCapabilitySet', () => {
       providerNativeTools: 'disabled',
     });
 
-    expect(RuntimeAgentToolPolicyResolution.from({
-      executionProfile: 'loosePersonal',
-    }).policy()).toMatchObject({
+    expect(
+      RuntimeAgentToolPolicyResolution.from({
+        executionProfile: 'loosePersonal',
+      }).policy(),
+    ).toMatchObject({
       executionProfile: 'loosePersonal',
       shellCommand: 'readOnly',
       providerNativeTools: 'allowed',
     });
 
-    expect(RuntimeAgentToolPolicyResolution.from({
-      executionProfile: 'guided',
-      browserFetch: 'disabled',
-    }).policy().browserFetch).toBe('allowed');
+    expect(
+      RuntimeAgentToolPolicyResolution.from({
+        executionProfile: 'guided',
+        browserFetch: 'disabled',
+      }).policy().browserFetch,
+    ).toBe('disabled');
+
+    expect(
+      RuntimeAgentToolPolicyResolution.from({
+        executionProfile: 'strict',
+        approvedRoots: undefined,
+        blockedPatterns: undefined,
+      }).policy(),
+    ).toMatchObject({
+      executionProfile: 'strict',
+      approvedRoots: [],
+      blockedPatterns: expect.arrayContaining(['**/.env', '**/secrets/**']),
+    });
   });
 
   it('renders runtime agent tool policy instructions as tooling material', () => {
@@ -295,10 +335,18 @@ describe('ToolCapabilitySet', () => {
 
     expect(instructions).toContain('Collab Agent Runtime tool policy:');
     expect(instructions).toContain('- Execution profile: loosePersonal');
-    expect(instructions).toContain('- Local file context: Collab Runtime may read explicitly approved local context roots only');
-    expect(instructions).toContain('- Shell inspection: local shell tools are available through Collab Runtime policy gates when implemented for the selected request');
-    expect(instructions).toContain('- Workspace edits: workspace edits may be performed only through Collab Runtime edit tools when implemented');
-    expect(instructions).toContain('- Provider native tools: allowed only when the selected provider adapter has explicit permission configuration for this workspace');
+    expect(instructions).toContain(
+      '- Local file context: Collab Runtime may read explicitly approved local context roots only',
+    );
+    expect(instructions).toContain(
+      '- Shell inspection: local shell tools are available through Collab Runtime policy gates when implemented for the selected request',
+    );
+    expect(instructions).toContain(
+      '- Workspace edits: workspace edits may be performed only through Collab Runtime edit tools when implemented',
+    );
+    expect(instructions).toContain(
+      '- Provider native tools: allowed only when the selected provider adapter has explicit permission configuration for this workspace',
+    );
   });
 
   it('selects tool recommendation evidence through a tooling domain value object', () => {
@@ -388,25 +436,33 @@ describe('ToolCapabilitySet', () => {
 
   it('normalizes missing tool recommendation evidence as an empty set', () => {
     const set = ToolCapabilityRecommendationSet.from()
-      .withEvidence([{
+      .withEvidence([
+        {
+          capability: 'web.fetch',
+          target: 'https://example.com',
+          source: 'message_url',
+          confidence: 0.72,
+          reason: 'public URL',
+        },
+      ])
+      .withEvidence();
+
+    expect(set.evidence()).toEqual([
+      {
         capability: 'web.fetch',
         target: 'https://example.com',
         source: 'message_url',
         confidence: 0.72,
         reason: 'public URL',
-      }])
-      .withEvidence();
-
-    expect(set.evidence()).toEqual([{
-      capability: 'web.fetch',
-      target: 'https://example.com',
-      source: 'message_url',
-      confidence: 0.72,
-      reason: 'public URL',
-    }]);
-    expect(ToolCapabilityRecommendationSet.from().select({
-      allowedCapabilities: ['web.fetch'],
-    }).isEmpty()).toBe(true);
+      },
+    ]);
+    expect(
+      ToolCapabilityRecommendationSet.from()
+        .select({
+          allowedCapabilities: ['web.fetch'],
+        })
+        .isEmpty(),
+    ).toBe(true);
   });
 
   it('derives allowed recommendation capabilities from tool policy material', () => {
@@ -421,24 +477,30 @@ describe('ToolCapabilitySet', () => {
     (firstRead as string[]).push('mutated');
 
     expect(allowance.allowedCapabilities()).toEqual(['web.fetch', 'browser.fetch']);
-    expect(ToolRecommendationPolicyAllowance.from({
-      webSearch: 'disabled',
-      browserFetch: 'allowed',
-    }).allowedCapabilities()).toEqual(['browser.fetch']);
-    expect(ToolRecommendationPolicyAllowance.from({
-      webSearch: 'disabled',
-      browserFetch: 'disabled',
-    }).allowedCapabilities()).toEqual([]);
+    expect(
+      ToolRecommendationPolicyAllowance.from({
+        webSearch: 'disabled',
+        browserFetch: 'allowed',
+      }).allowedCapabilities(),
+    ).toEqual(['browser.fetch']);
+    expect(
+      ToolRecommendationPolicyAllowance.from({
+        webSearch: 'disabled',
+        browserFetch: 'disabled',
+      }).allowedCapabilities(),
+    ).toEqual([]);
   });
 
   it('extracts public URL recommendation targets from request text', () => {
-    const text = ToolRecommendationRequestText.from([
-      '참고: https://example.com/docs,',
-      '다시 https://example.com/docs',
-      '내부 링크 file:///private',
-      '렌더 확인 https://docs.example.com/page.',
-      '깨진 값 https://',
-    ].join(' '));
+    const text = ToolRecommendationRequestText.from(
+      [
+        '참고: https://example.com/docs,',
+        '다시 https://example.com/docs',
+        '내부 링크 file:///private',
+        '렌더 확인 https://docs.example.com/page.',
+        '깨진 값 https://',
+      ].join(' '),
+    );
 
     expect(text.publicUrlTargets()).toEqual([
       'https://example.com/docs',
@@ -461,33 +523,41 @@ describe('ToolCapabilitySet', () => {
       },
     ]);
     expect(ToolRecommendationRequestText.from('URL 없음').publicUrlTargets()).toEqual([]);
-    expect(ToolRecommendationRequestText.from('URL 없음').publicUrlRecommendationEvidence()).toEqual([]);
+    expect(
+      ToolRecommendationRequestText.from('URL 없음').publicUrlRecommendationEvidence(),
+    ).toEqual([]);
   });
 
   it('represents public tool targets as a domain value object', () => {
-    expect(PublicToolTarget.from('https://example.com/docs,')?.value()).toBe('https://example.com/docs');
+    expect(PublicToolTarget.from('https://example.com/docs,')?.value()).toBe(
+      'https://example.com/docs',
+    );
     expect(PublicToolTarget.from('http://example.com')?.value()).toBe('http://example.com');
     expect(PublicToolTarget.from('file:///private')).toBeUndefined();
     expect(PublicToolTarget.from('not-a-url')).toBeUndefined();
   });
 
   it('materializes local tool result and inventory context blocks', () => {
-    expect(ToolResultContextBlock.from({
-      toolName: 'web.fetch',
-      capability: 'web.fetch',
-      status: 'partial',
-      target: 'https://example.com',
-      summary: 'Fetched partial page.',
-      content: 'body',
-      error: 'truncated',
-    }).text()).toContain('[Collab Local Tool Result: web.fetch]');
+    expect(
+      ToolResultContextBlock.from({
+        toolName: 'web.fetch',
+        capability: 'web.fetch',
+        status: 'partial',
+        target: 'https://example.com',
+        summary: 'Fetched partial page.',
+        content: 'body',
+        error: 'truncated',
+      }).text(),
+    ).toContain('[Collab Local Tool Result: web.fetch]');
 
-    expect(ToolInventoryContextBlock.from({
-      tools: [
-        { name: 'curl', capabilities: ['web.fetch'] },
-        { name: 'node', capabilities: ['local.command'] },
-      ],
-    }).text({ visibleLimit: 1 })).toContain('...외 1개 도구가 PATH에서 발견되었습니다.');
+    expect(
+      ToolInventoryContextBlock.from({
+        tools: [
+          { name: 'curl', capabilities: ['web.fetch'] },
+          { name: 'node', capabilities: ['local.command'] },
+        ],
+      }).text({ visibleLimit: 1 }),
+    ).toContain('...외 1개 도구가 PATH에서 발견되었습니다.');
 
     expect(ToolInventoryContextBlock.from({ tools: [] }).text()).toBe('');
   });
@@ -512,9 +582,7 @@ describe('ToolCapabilitySet', () => {
     expect(emptyMaterial.blocks()).toEqual([]);
 
     const material = ToolRuntimeContextMaterial.from({
-      tools: [
-        { name: 'curl', capabilities: ['web.fetch'] },
-      ],
+      tools: [{ name: 'curl', capabilities: ['web.fetch'] }],
       results: [
         {
           toolName: 'web.fetch',
@@ -528,30 +596,40 @@ describe('ToolCapabilitySet', () => {
 
     expect(material.hasMaterial()).toBe(true);
     expect(material.blocks()).toHaveLength(2);
-    expect(material.text()).toContain('Collab Agent Runtime이 로컬 설치 도구와 정책 게이트를 기준으로 수집한 컨텍스트');
+    expect(material.text()).toContain(
+      'Collab Agent Runtime이 로컬 설치 도구와 정책 게이트를 기준으로 수집한 컨텍스트',
+    );
     expect(material.text()).toContain('[Collab Local Tool Inventory]');
     expect(material.text()).toContain('[Collab Local Tool Result: web.fetch]');
-    expect(emptyMaterial.select({
-      empty: () => 'empty',
-      material: text => `material:${text}`,
-    })).toBe('empty');
-    expect(material.select({
-      empty: () => 'empty',
-      material: text => `material:${text.includes('[Collab Local Tool Result: web.fetch]')}`,
-    })).toBe('material:true');
+    expect(
+      emptyMaterial.select({
+        empty: () => 'empty',
+        material: text => `material:${text}`,
+      }),
+    ).toBe('empty');
+    expect(
+      material.select({
+        empty: () => 'empty',
+        material: text => `material:${text.includes('[Collab Local Tool Result: web.fetch]')}`,
+      }),
+    ).toBe('material:true');
   });
 
   it('guards runtime tool input and results through a tooling policy', () => {
     const policy = new DefaultToolGuardPolicy();
 
-    expect(policy.validateInput({
-      capability: 'web.fetch',
-      target: 'https://example.com/docs',
-    }).labels).toEqual(['tool_input:public_url', 'host:example.com']);
-    expect(policy.validateInput({
-      capability: 'web.fetch',
-      target: 'http://127.0.0.1/admin',
-    })).toMatchObject({
+    expect(
+      policy.validateInput({
+        capability: 'web.fetch',
+        target: 'https://example.com/docs',
+      }).labels,
+    ).toEqual(['tool_input:public_url', 'host:example.com']);
+    expect(
+      policy.validateInput({
+        capability: 'web.fetch',
+        target: 'http://127.0.0.1/admin',
+      }),
+    ).toMatchObject({
       decision: 'block',
       labels: ['tool_input:private_network', 'host:127.0.0.1'],
     });
@@ -573,14 +651,17 @@ describe('ToolCapabilitySet', () => {
       },
     });
 
-    const blocked = policy.blockedResult({
-      capability: 'web.fetch',
-      target: 'http://127.0.0.1/admin',
-    }, {
-      decision: 'block',
-      labels: ['tool_input:private_network'],
-      reason: 'private network',
-    });
+    const blocked = policy.blockedResult(
+      {
+        capability: 'web.fetch',
+        target: 'http://127.0.0.1/admin',
+      },
+      {
+        decision: 'block',
+        labels: ['tool_input:private_network'],
+        reason: 'private network',
+      },
+    );
 
     expect(blocked).toMatchObject({
       toolName: 'web.fetch',
@@ -636,28 +717,38 @@ describe('ToolCapabilitySet', () => {
     expect(blocked.blocksToolUse()).toBe(true);
     expect(blocked.allowsToolUse()).toBe(false);
     expect(blocked.traceLabels()).toEqual(['tool_input:private_network']);
-    expect(blocked.selectToolUse({
-      blocked: () => 'blocked-result',
-      allowed: () => 'allowed-result',
-    })).toBe('blocked-result');
+    expect(
+      blocked.selectToolUse({
+        blocked: () => 'blocked-result',
+        allowed: () => 'allowed-result',
+      }),
+    ).toBe('blocked-result');
 
     const allowed = ToolGuardDecisionPosture.from({
       decision: 'allow',
       labels: ['tool_input:public_url'],
     });
     expect(allowed.allowsToolUse()).toBe(true);
-    expect(allowed.selectToolUse({
-      blocked: () => 'blocked-result',
-      allowed: () => 'allowed-result',
-    })).toBe('allowed-result');
+    expect(
+      allowed.selectToolUse({
+        blocked: () => 'blocked-result',
+        allowed: () => 'allowed-result',
+      }),
+    ).toBe('allowed-result');
   });
 
   it('expresses runtime projection status as a tooling value object', () => {
     expect(RuntimeCapabilityProjectionStatus.fromDecision('loaded').toSnapshot()).toBe('enabled');
     expect(RuntimeCapabilityProjectionStatus.fromDecision('selected').isEnabled()).toBe(true);
-    expect(RuntimeCapabilityProjectionStatus.fromDecision('requires_approval').requiresApproval()).toBe(true);
-    expect(RuntimeCapabilityProjectionStatus.fromDecision('loaded', true).toSnapshot()).toBe('requires_approval');
-    expect(RuntimeCapabilityProjectionStatus.fromDecision('blocked_by_policy').isBlocked()).toBe(true);
+    expect(
+      RuntimeCapabilityProjectionStatus.fromDecision('requires_approval').requiresApproval(),
+    ).toBe(true);
+    expect(RuntimeCapabilityProjectionStatus.fromDecision('loaded', true).toSnapshot()).toBe(
+      'requires_approval',
+    );
+    expect(RuntimeCapabilityProjectionStatus.fromDecision('blocked_by_policy').isBlocked()).toBe(
+      true,
+    );
     expect(RuntimeCapabilityProjectionStatus.fromDecision('failed').toString()).toBe('blocked');
   });
 
@@ -679,11 +770,15 @@ describe('ToolCapabilitySet', () => {
       prompts: ['summarize'],
     });
 
-    expect(RuntimeCapabilityProjectionStatus.fromDecision('requires_approval').accessFor({
-      tools: ['read_file'],
-      resources: ['workspace://src'],
-      prompts: ['summarize'],
-    }).snapshot()).toEqual({
+    expect(
+      RuntimeCapabilityProjectionStatus.fromDecision('requires_approval')
+        .accessFor({
+          tools: ['read_file'],
+          resources: ['workspace://src'],
+          prompts: ['summarize'],
+        })
+        .snapshot(),
+    ).toEqual({
       allowedTools: [],
       blockedTools: ['read_file'],
       resources: [],
@@ -692,13 +787,14 @@ describe('ToolCapabilitySet', () => {
   });
 
   it('projects approval descriptor material only when projection status requires approval', () => {
-    const descriptor = RuntimeCapabilityProjectionStatus.fromDecision('requires_approval')
-      .approvalDescriptorFor({
-        serverName: 'filesystem',
-        reason: 'descriptor pin changed',
-        descriptorHash: 'hash-new',
-        approvedDescriptorHash: 'hash-old',
-      });
+    const descriptor = RuntimeCapabilityProjectionStatus.fromDecision(
+      'requires_approval',
+    ).approvalDescriptorFor({
+      serverName: 'filesystem',
+      reason: 'descriptor pin changed',
+      descriptorHash: 'hash-new',
+      approvedDescriptorHash: 'hash-old',
+    });
 
     expect(descriptor).toEqual({
       serverName: 'filesystem',
@@ -709,23 +805,25 @@ describe('ToolCapabilitySet', () => {
     if (descriptor) {
       (descriptor as { descriptorHash?: string }).descriptorHash = 'mutated';
     }
-    expect(RuntimeCapabilityProjectionStatus.fromDecision('requires_approval')
-      .approvalDescriptorFor({
+    expect(
+      RuntimeCapabilityProjectionStatus.fromDecision('requires_approval').approvalDescriptorFor({
         serverName: 'filesystem',
         reason: 'descriptor pin changed',
         descriptorHash: 'hash-new',
         approvedDescriptorHash: 'hash-old',
-      })).toEqual({
-        serverName: 'filesystem',
-        reason: 'descriptor pin changed',
-        descriptorHash: 'hash-new',
-        approvedDescriptorHash: 'hash-old',
-      });
-    expect(RuntimeCapabilityProjectionStatus.fromDecision('loaded')
-      .approvalDescriptorFor({
+      }),
+    ).toEqual({
+      serverName: 'filesystem',
+      reason: 'descriptor pin changed',
+      descriptorHash: 'hash-new',
+      approvedDescriptorHash: 'hash-old',
+    });
+    expect(
+      RuntimeCapabilityProjectionStatus.fromDecision('loaded').approvalDescriptorFor({
         serverName: 'docs',
         reason: 'stable descriptor',
-      })).toBeUndefined();
+      }),
+    ).toBeUndefined();
   });
 
   it('expresses MCP projection identity with server name fallback and matching', () => {
@@ -763,17 +861,21 @@ describe('ToolCapabilitySet', () => {
     expect(instruction.line()).toBe(
       '- filesystem: requires_approval tools=[read_file, write_file] approval=hash-new',
     );
-    expect(RuntimeMcpProjectionInstruction.from({
-      serverName: 'docs',
-      status: 'enabled',
-      allowedTools: [],
-      requiresApproval: false,
-    }).line()).toBe('- docs: enabled');
-    expect(RuntimeMcpProjectionInstruction.from({
-      serverName: 'private-files',
-      status: 'requires_approval',
-      requiresApproval: true,
-    }).line()).toBe('- private-files: requires_approval approval=required');
+    expect(
+      RuntimeMcpProjectionInstruction.from({
+        serverName: 'docs',
+        status: 'enabled',
+        allowedTools: [],
+        requiresApproval: false,
+      }).line(),
+    ).toBe('- docs: enabled');
+    expect(
+      RuntimeMcpProjectionInstruction.from({
+        serverName: 'private-files',
+        status: 'requires_approval',
+        requiresApproval: true,
+      }).line(),
+    ).toBe('- private-files: requires_approval approval=required');
   });
 
   it('describes skill and native tool projection instruction lines as tooling capability material', () => {
@@ -781,7 +883,8 @@ describe('ToolCapabilitySet', () => {
       name: 'design-review',
       status: 'enabled',
       loadMode: 'descriptor',
-      descriptorPath: 'artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md',
+      descriptorPath:
+        'artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md',
     };
     const skill = RuntimeSkillProjectionInstruction.from(skillSource);
     skillSource.status = 'mutated';
@@ -790,10 +893,12 @@ describe('ToolCapabilitySet', () => {
     expect(skill.line()).toBe(
       '- design-review: enabled, descriptor, artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md',
     );
-    expect(RuntimeSkillProjectionInstruction.from({
-      name: 'typescript',
-      status: 'enabled',
-    }).line()).toBe('- typescript: enabled');
+    expect(
+      RuntimeSkillProjectionInstruction.from({
+        name: 'typescript',
+        status: 'enabled',
+      }).line(),
+    ).toBe('- typescript: enabled');
 
     const nativeToolSource = {
       capability: 'workspace.edit',
@@ -809,24 +914,30 @@ describe('ToolCapabilitySet', () => {
     const source = {
       surface: 'openai_agents_sdk',
       agentId: 'agent-review',
-      skills: [{
-        name: 'review',
-        status: 'enabled',
-        loadMode: 'descriptor',
-      }],
-      mcps: [{
-        serverName: 'filesystem',
-        status: 'requires_approval',
-        allowedTools: ['read_file'],
-        requiresApproval: true,
-        approvalDescriptor: {
-          descriptorHash: 'hash-new',
+      skills: [
+        {
+          name: 'review',
+          status: 'enabled',
+          loadMode: 'descriptor',
         },
-      }],
-      nativeTools: [{
-        capability: 'workspace.edit',
-        status: 'requires_approval',
-      }],
+      ],
+      mcps: [
+        {
+          serverName: 'filesystem',
+          status: 'requires_approval',
+          allowedTools: ['read_file'],
+          requiresApproval: true,
+          approvalDescriptor: {
+            descriptorHash: 'hash-new',
+          },
+        },
+      ],
+      nativeTools: [
+        {
+          capability: 'workspace.edit',
+          status: 'requires_approval',
+        },
+      ],
       requiredApprovals: ['mcp:filesystem'],
     };
 
@@ -835,24 +946,28 @@ describe('ToolCapabilitySet', () => {
     source.mcps[0]?.allowedTools?.push('mutated_tool');
     source.requiredApprovals.push('mutated-approval');
 
-    expect(manifest.text()).toBe([
-      'Collab Runtime tool projection:',
-      '- Surface: openai_agents_sdk',
-      '- Agent: agent-review',
-      'Skills selected for this agent/handoff:',
-      '- review: enabled, descriptor',
-      'MCP servers selected for this agent/handoff:',
-      '- filesystem: requires_approval tools=[read_file] approval=hash-new',
-      'Provider/CLI native tools selected by policy:',
-      '- workspace.edit: requires_approval',
-      'Required approvals: mcp:filesystem',
-      '- Use only enabled skills/MCP/native tools for this turn.',
-      '- MCP entries marked requires_approval are descriptor-pinned but must not be called until the approval flow resolves.',
-    ].join('\n'));
+    expect(manifest.text()).toBe(
+      [
+        'Collab Runtime tool projection:',
+        '- Surface: openai_agents_sdk',
+        '- Agent: agent-review',
+        'Skills selected for this agent/handoff:',
+        '- review: enabled, descriptor',
+        'MCP servers selected for this agent/handoff:',
+        '- filesystem: requires_approval tools=[read_file] approval=hash-new',
+        'Provider/CLI native tools selected by policy:',
+        '- workspace.edit: requires_approval',
+        'Required approvals: mcp:filesystem',
+        '- Use only enabled skills/MCP/native tools for this turn.',
+        '- MCP entries marked requires_approval are descriptor-pinned but must not be called until the approval flow resolves.',
+      ].join('\n'),
+    );
 
-    expect(RuntimeToolProjectionInstructionManifest.from({
-      surface: 'workflow_ai_client',
-    }).text()).toContain('Skills selected for this agent/handoff:\n- (none)');
+    expect(
+      RuntimeToolProjectionInstructionManifest.from({
+        surface: 'workflow_ai_client',
+      }).text(),
+    ).toContain('Skills selected for this agent/handoff:\n- (none)');
   });
 
   it('expresses capability decision semantics as a reusable value object', () => {
@@ -892,15 +1007,9 @@ describe('ToolCapabilitySet', () => {
         { name: 'react', status: 'selected' },
         { name: 'legacy', status: 'blocked_by_policy' },
       ],
-      mcps: [
-        { name: 'filesystem', status: 'requires_approval' },
-      ],
-      assistantHooks: [
-        { name: 'front-script-helper', status: 'requires_approval' },
-      ],
-      runtimePolicyHooks: [
-        { name: 'validateToolInput', status: 'selected' },
-      ],
+      mcps: [{ name: 'filesystem', status: 'requires_approval' }],
+      assistantHooks: [{ name: 'front-script-helper', status: 'requires_approval' }],
+      runtimePolicyHooks: [{ name: 'validateToolInput', status: 'selected' }],
     });
 
     expect(set.selectedCapabilities()).toEqual({
@@ -916,11 +1025,13 @@ describe('ToolCapabilitySet', () => {
       'assistant_hook:front-script-helper',
       'handoff',
     ]);
-    expect(set.requiredApprovals({
-      handoffApproval: {
-        requiresApproval: () => true,
-      },
-    })).toEqual([
+    expect(
+      set.requiredApprovals({
+        handoffApproval: {
+          requiresApproval: () => true,
+        },
+      }),
+    ).toEqual([
       'workspace.edit',
       'mcp:filesystem',
       'assistant_hook:front-script-helper',
@@ -952,9 +1063,7 @@ describe('ToolCapabilitySet', () => {
       assistantHooks: RuntimeWritable<ToolCapabilitySetSnapshot['assistantHooks']>;
       runtimePolicyHooks: RuntimeWritable<ToolCapabilitySetSnapshot['runtimePolicyHooks']>;
     } = {
-      tools: [
-        { name: 'shell', capability: 'shell.command', status: 'blocked' },
-      ],
+      tools: [{ name: 'shell', capability: 'shell.command', status: 'blocked' }],
       skills: [],
       mcps: [],
       assistantHooks: [],
@@ -964,7 +1073,11 @@ describe('ToolCapabilitySet', () => {
 
     source.tools.push({ name: 'web', capability: 'web.fetch', status: 'selected' });
     const snapshot = set.toSnapshot();
-    (snapshot.tools as typeof source.tools).push({ name: 'browser', capability: 'browser.fetch', status: 'selected' });
+    (snapshot.tools as typeof source.tools).push({
+      name: 'browser',
+      capability: 'browser.fetch',
+      status: 'selected',
+    });
 
     expect(set.blockedToolCapabilities()).toEqual(['shell.command']);
     expect(set.toSnapshot().tools).toEqual([
@@ -1012,11 +1125,7 @@ describe('ToolCapabilitySet', () => {
       tools: ['web.fetch', 'workspace.edit'],
     });
     expect(manifest.blockedToolCapabilities()).toEqual(['shell.command']);
-    expect(manifest.requiredApprovals()).toEqual([
-      'workspace.edit',
-      'mcp:filesystem',
-      'handoff',
-    ]);
+    expect(manifest.requiredApprovals()).toEqual(['workspace.edit', 'mcp:filesystem', 'handoff']);
     expect(manifest.capabilitySetSnapshot().tools).toEqual([
       { name: 'web.fetch', capability: 'web.fetch', status: 'selected' },
       { name: 'shell', capability: 'shell.command', status: 'blocked_by_policy' },
@@ -1067,21 +1176,27 @@ describe('ToolCapabilityProvisioning', () => {
     });
 
     const firstRead = request.provisioningInput();
-    (firstRead.agent?.skillRefs as RuntimeWritable<NonNullable<typeof firstRead.agent>['skillRefs']>).push({
+    (
+      firstRead.agent?.skillRefs as RuntimeWritable<
+        NonNullable<typeof firstRead.agent>['skillRefs']
+      >
+    ).push({
       name: 'read-mutated',
     });
 
-    expect(request.provisioningInput().agent?.skillRefs).toEqual([
-      { name: 'typescript' },
-    ]);
+    expect(request.provisioningInput().agent?.skillRefs).toEqual([{ name: 'typescript' }]);
   });
 
   it('expresses handoff runtime policy hook provisioning as a tooling value object', () => {
     expect(ToolCapabilityHandoffProvision.fromRuntimeHandoff({}).required()).toBe(false);
-    expect(ToolCapabilityHandoffProvision.fromRuntimeHandoff({}).provisioningInput()).toBeUndefined();
-    expect(ToolCapabilityHandoffProvision.fromRuntimeHandoff({
-      handoff: { flowId: 'front-review' },
-    }).provisioningInput()).toEqual({ required: true });
+    expect(
+      ToolCapabilityHandoffProvision.fromRuntimeHandoff({}).provisioningInput(),
+    ).toBeUndefined();
+    expect(
+      ToolCapabilityHandoffProvision.fromRuntimeHandoff({
+        handoff: { flowId: 'front-review' },
+      }).provisioningInput(),
+    ).toEqual({ required: true });
   });
 
   it('expresses runtime policy hook requirements as tooling capability material', () => {
@@ -1111,10 +1226,12 @@ describe('ToolCapabilityProvisioning', () => {
     expect(requirement.requiresToolGuard()).toBe(true);
     expect(requirement.requiresWorkspaceEditApproval()).toBe(true);
     expect(requirement.requiresOutputContractValidation()).toBe(true);
-    expect(ToolCapabilityRuntimePolicyHookRequirement.from({
-      toolPolicy: {},
-      routePolicy: { requiresWorkspaceEditApprovalHook: false },
-    }).snapshot()).toEqual({
+    expect(
+      ToolCapabilityRuntimePolicyHookRequirement.from({
+        toolPolicy: {},
+        routePolicy: { requiresWorkspaceEditApprovalHook: false },
+      }).snapshot(),
+    ).toEqual({
       requiresWorkspaceRootValidation: true,
       requiresHandoffPackageValidation: false,
       requiresToolGuard: false,
@@ -1136,15 +1253,17 @@ describe('ToolCapabilityProvisioning', () => {
       agentSource: 'compiled-artifact',
       agent: {
         skillRefs: [{ name: 'react', packageRef: '@skills/react' }],
-        mcpRefs: [{
-          name: 'filesystem',
-          capabilitySnapshot: {
-            tools: ['read_file'],
-            resources: [],
-            prompts: [],
-            requiresConsent: true,
+        mcpRefs: [
+          {
+            name: 'filesystem',
+            capabilitySnapshot: {
+              tools: ['read_file'],
+              resources: [],
+              prompts: [],
+              requiresConsent: true,
+            },
           },
-        }],
+        ],
         assistantHookRefs: [{ name: 'front-helper', loadMode: 'script', path: 'hooks/front.ts' }],
       },
     });
@@ -1265,10 +1384,7 @@ describe('ToolCapabilityProvisioning', () => {
         tools: ['web.fetch', 'workspace.edit'],
       },
       blockedToolCapabilities: [],
-      requiredApprovals: [
-        'workspace.edit',
-        'handoff',
-      ],
+      requiredApprovals: ['workspace.edit', 'handoff'],
     });
     expect(outcome.requiredApprovals({ handoffNeedsApproval: true })).toEqual([
       'workspace.edit',
@@ -1278,17 +1394,20 @@ describe('ToolCapabilityProvisioning', () => {
       'web.fetch',
       'workspace.edit',
     ]);
-    const manifestSnapshot = outcome.capabilityManifest({
-      handoffNeedsApproval: true,
-    }).snapshot();
+    const manifestSnapshot = outcome
+      .capabilityManifest({
+        handoffNeedsApproval: true,
+      })
+      .snapshot();
     (manifestSnapshot.access.requiredApprovals as string[]).push('mutated');
 
-    expect(outcome.capabilityManifest({
-      handoffNeedsApproval: true,
-    }).requiredApprovals()).toEqual([
-      'workspace.edit',
-      'handoff',
-    ]);
+    expect(
+      outcome
+        .capabilityManifest({
+          handoffNeedsApproval: true,
+        })
+        .requiredApprovals(),
+    ).toEqual(['workspace.edit', 'handoff']);
   });
 
   it('expresses native tool loads from tool policy material', () => {
@@ -1366,31 +1485,40 @@ describe('ToolCapabilityProvisioning', () => {
       skills: ['fallback-skill'],
       mcps: ['fallback-mcp'],
       assistantHooks: ['fallback-hook'],
-      skillRefs: [{
-        name: 'design-review',
-        descriptorPath: 'artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md',
-        policyOverlay: { mode: 'review' },
-      }],
-      mcpRefs: [{
-        name: 'filesystem',
-        serverName: 'filesystem-tools',
-        capabilitySnapshot: {
-          tools: ['read_file'],
-          resources: [],
-          prompts: [],
+      skillRefs: [
+        {
+          name: 'design-review',
+          descriptorPath:
+            'artifacts/agent-loop/design/visual-parity-remediation/skill/visual-parity-loop-operation/SKILL.md',
+          policyOverlay: { mode: 'review' },
         },
-      }],
-      assistantHookRefs: [{
-        name: 'approval-helper',
-        loadMode: 'descriptor',
-        trigger: 'tool_assist',
-        policyOverlay: { approval: true },
-      }],
+      ],
+      mcpRefs: [
+        {
+          name: 'filesystem',
+          serverName: 'filesystem-tools',
+          capabilitySnapshot: {
+            tools: ['read_file'],
+            resources: [],
+            prompts: [],
+          },
+        },
+      ],
+      assistantHookRefs: [
+        {
+          name: 'approval-helper',
+          loadMode: 'descriptor',
+          trigger: 'tool_assist',
+          policyOverlay: { approval: true },
+        },
+      ],
     });
 
     expect(explicitReferences.skillRefs().map(ref => ref.name)).toEqual(['design-review']);
     expect(explicitReferences.mcpRefs().map(ref => ref.name)).toEqual(['filesystem']);
-    expect(explicitReferences.assistantHookRefs().map(ref => ref.name)).toEqual(['approval-helper']);
+    expect(explicitReferences.assistantHookRefs().map(ref => ref.name)).toEqual([
+      'approval-helper',
+    ]);
 
     const skillRefs = explicitReferences.skillRefs();
     const mcpRefs = explicitReferences.mcpRefs();
@@ -1402,7 +1530,9 @@ describe('ToolCapabilityProvisioning', () => {
 
     expect(explicitReferences.skillRefs().map(ref => ref.name)).toEqual(['design-review']);
     expect(explicitReferences.mcpRefs()[0]!.capabilitySnapshot!.tools).toEqual(['read_file']);
-    expect(explicitReferences.assistantHookRefs().map(ref => ref.name)).toEqual(['approval-helper']);
+    expect(explicitReferences.assistantHookRefs().map(ref => ref.name)).toEqual([
+      'approval-helper',
+    ]);
   });
 
   it('expresses agent artifact name fallback references', () => {
@@ -1437,23 +1567,27 @@ describe('ToolCapabilityProvisioning', () => {
           status: 'blocked_by_policy',
         },
       ],
-      skillLoads: [{
-        id: 'skill-ts',
-        name: 'typescript',
-        source: 'team-settings',
-        reason: 'Agent skill.',
-        status: 'selected',
-        loadMode: 'descriptor',
-      }],
-      mcpLoads: [{
-        id: 'mcp-docs',
-        name: 'docs',
-        serverName: 'docs-server',
-        source: 'team-settings',
-        reason: 'Needs approval.',
-        status: 'candidate',
-        requiresApproval: true,
-      }],
+      skillLoads: [
+        {
+          id: 'skill-ts',
+          name: 'typescript',
+          source: 'team-settings',
+          reason: 'Agent skill.',
+          status: 'selected',
+          loadMode: 'descriptor',
+        },
+      ],
+      mcpLoads: [
+        {
+          id: 'mcp-docs',
+          name: 'docs',
+          serverName: 'docs-server',
+          source: 'team-settings',
+          reason: 'Needs approval.',
+          status: 'candidate',
+          requiresApproval: true,
+        },
+      ],
       assistantHookLoads: [],
       runtimePolicyHookLoads: [],
     });
@@ -1474,10 +1608,14 @@ describe('ToolCapabilityProvisioning', () => {
       runtimePolicyHooks: [],
       tools: ['web.fetch'],
     });
-    expect(material.capabilityAccess({
-      handoffNeedsApproval: true,
-      mcpApprovalName: 'serverName',
-    }).snapshot()).toEqual({
+    expect(
+      material
+        .capabilityAccess({
+          handoffNeedsApproval: true,
+          mcpApprovalName: 'serverName',
+        })
+        .snapshot(),
+    ).toEqual({
       selectedCapabilities: {
         skills: ['typescript'],
         mcps: ['docs-server'],
@@ -1500,15 +1638,17 @@ describe('ToolCapabilityProvisioning', () => {
       },
       routePolicy: { requiresWorkspaceEditApprovalHook: true },
       agent: {
-        mcpRefs: [{
-          name: 'filesystem-descriptor',
-          serverName: 'filesystem-tools',
-          capabilitySnapshot: {
-            tools: ['read_file'],
-            resources: [],
-            prompts: [],
+        mcpRefs: [
+          {
+            name: 'filesystem-descriptor',
+            serverName: 'filesystem-tools',
+            capabilitySnapshot: {
+              tools: ['read_file'],
+              resources: [],
+              prompts: [],
+            },
           },
-        }],
+        ],
       },
     });
     const capabilitySnapshot = outcome.capabilitySetSnapshot({
@@ -1518,18 +1658,13 @@ describe('ToolCapabilityProvisioning', () => {
     expect(capabilitySnapshot.mcps).toEqual([
       { name: 'filesystem-tools', status: 'requires_approval' },
     ]);
-    expect(outcome.requiredApprovals({
-      mcpApprovalName: 'serverName',
-      handoffNeedsApproval: true,
-    })).toEqual([
-      'workspace.edit',
-      'mcp:filesystem-tools',
-      'handoff',
-    ]);
-    expect(outcome.requiredApprovals()).toEqual([
-      'workspace.edit',
-      'mcp:filesystem-descriptor',
-    ]);
+    expect(
+      outcome.requiredApprovals({
+        mcpApprovalName: 'serverName',
+        handoffNeedsApproval: true,
+      }),
+    ).toEqual(['workspace.edit', 'mcp:filesystem-tools', 'handoff']);
+    expect(outcome.requiredApprovals()).toEqual(['workspace.edit', 'mcp:filesystem-descriptor']);
   });
 
   it('uses legacy shorthand agent refs without requiring approval when pins are stable', () => {
@@ -1545,7 +1680,9 @@ describe('ToolCapabilityProvisioning', () => {
 
     expect(plan.toolLoads).toEqual([]);
     expect(plan.skillLoads).toMatchObject([{ name: 'typescript', source: 'team-settings' }]);
-    expect(plan.mcpLoads).toMatchObject([{ name: 'docs', status: 'selected', requiresApproval: false }]);
+    expect(plan.mcpLoads).toMatchObject([
+      { name: 'docs', status: 'selected', requiresApproval: false },
+    ]);
     expect(plan.assistantHookLoads).toMatchObject([{ name: 'note-helper', status: 'selected' }]);
     expect(plan.runtimePolicyHookLoads.map(hook => hook.event)).toEqual([
       'before_context_assembly',
@@ -1565,12 +1702,14 @@ describe('ToolCapabilityProvisioning', () => {
       },
     });
 
-    expect(plan.mcpLoads).toMatchObject([{
-      name: 'filesystem',
-      status: 'requires_approval',
-      reason: expect.stringContaining('descriptor pin'),
-      requiresApproval: true,
-    }]);
+    expect(plan.mcpLoads).toMatchObject([
+      {
+        name: 'filesystem',
+        status: 'requires_approval',
+        reason: expect.stringContaining('descriptor pin'),
+        requiresApproval: true,
+      },
+    ]);
   });
 
   it('keeps provisioning plan material isolated from mutable source refs', () => {
@@ -1593,18 +1732,24 @@ describe('ToolCapabilityProvisioning', () => {
       toolPolicy: { workspaceEdit: 'disabled' },
       routePolicy: { requiresWorkspaceEditApprovalHook: false },
       agent: {
-        skillRefs: [{
-          name: 'typescript',
-          policyOverlay: skillPolicyOverlay,
-        }],
-        mcpRefs: [{
-          name: 'filesystem',
-          capabilitySnapshot,
-        }],
-        assistantHookRefs: [{
-          name: 'workspace-helper',
-          policyOverlay: hookPolicyOverlay,
-        }],
+        skillRefs: [
+          {
+            name: 'typescript',
+            policyOverlay: skillPolicyOverlay,
+          },
+        ],
+        mcpRefs: [
+          {
+            name: 'filesystem',
+            capabilitySnapshot,
+          },
+        ],
+        assistantHookRefs: [
+          {
+            name: 'workspace-helper',
+            policyOverlay: hookPolicyOverlay,
+          },
+        ],
       },
     });
 
@@ -1686,7 +1831,8 @@ describe('McpDescriptorPinPolicy', () => {
     expect(decision.snapshot()).toEqual({
       changedPins: ['descriptorHash', 'source', 'version'],
       requiresApproval: true,
-      reason: '선택된 MCP descriptor pin이 변경되어 재승인이 필요합니다: descriptorHash, source, version',
+      reason:
+        '선택된 MCP descriptor pin이 변경되어 재승인이 필요합니다: descriptorHash, source, version',
     });
     expect(policy.changedPins(mcp)).toEqual(['descriptorHash', 'source', 'version']);
     expect(policy.requiresApproval(mcp)).toBe(true);
@@ -1695,18 +1841,22 @@ describe('McpDescriptorPinPolicy', () => {
   it('accepts unchanged descriptor pins without approval', () => {
     const policy = new McpDescriptorPinPolicy();
 
-    expect(policy.changedPins({
-      capabilitySnapshot: {
-        descriptorHash: 'hash-current',
-        approvedDescriptorHash: 'hash-current',
-      },
-    })).toEqual([]);
-    expect(policy.requiresApproval({
-      capabilitySnapshot: {
-        descriptorHash: 'hash-current',
-        approvedDescriptorHash: 'hash-current',
-      },
-    })).toBe(false);
+    expect(
+      policy.changedPins({
+        capabilitySnapshot: {
+          descriptorHash: 'hash-current',
+          approvedDescriptorHash: 'hash-current',
+        },
+      }),
+    ).toEqual([]);
+    expect(
+      policy.requiresApproval({
+        capabilitySnapshot: {
+          descriptorHash: 'hash-current',
+          approvedDescriptorHash: 'hash-current',
+        },
+      }),
+    ).toBe(false);
   });
 });
 

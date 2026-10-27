@@ -61,6 +61,11 @@ no mode name or baseline pattern forces one of the six Workflow patterns.
 | author a prompt-derived engineering request and inspect reference-only positive/negative examples                      | [Prompt Authoring Guide](../../docs/architecture/loop-architecture-prompt-authoring-guide.md) and the [Default AI Execution Control Composition](./compositions/default-ai-execution-control/README.md) |
 | assess prompt-to-engineering-context, runtime-adapter, settlement, and migration realizability                         | [Loop Architecture Realizability Assessment](../../docs/architecture/loop-architecture-realizability-assessment.md) and its Engineering Evaluation profile                                              |
 
+To prove that one request revision explicitly represents every request semantic
+unit and closed Composition surface, use the
+[Request Execution Expression Contract](./compositions/default-ai-execution-control/request-execution-expression-contract.md).
+It is a report-only exact-partition projection, not a semantic or runtime owner.
+
 The former `package/**` and `core/**` compatibility roots are removed.
 Cross-family invariants live under [Framework Specifications](./spec/README.md),
 reusable claims and decision context live under `artifacts/knowledge/**`, and

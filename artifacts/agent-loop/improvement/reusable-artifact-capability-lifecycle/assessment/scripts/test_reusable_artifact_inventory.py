@@ -148,6 +148,44 @@ class ReusableArtifactInventoryTests(unittest.TestCase):
             )
         )
 
+    def test_owner_discovery_uses_only_top_level_json_declarations(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            repo = Path(temporary)
+            descriptor = repo / "artifacts/example/descriptor.json"
+            nested = repo / "artifacts/example/nested.json"
+            descriptor.parent.mkdir(parents=True)
+            descriptor.write_text(
+                json.dumps({
+                    "ownerRef": "owner:outer",
+                    "boundary": {"ownerRef": "owner:nested"},
+                }),
+                encoding="utf-8",
+            )
+            nested.write_text(
+                json.dumps({"boundary": {"ownerRef": "owner:nested"}}),
+                encoding="utf-8",
+            )
+            members = [
+                "artifacts/example/descriptor.json",
+                "artifacts/example/nested.json",
+            ]
+            self.assertEqual(
+                {
+                    "value": "owner:outer",
+                    "evidenceClassification": "exact",
+                    "evidenceRefs": ["artifacts/example/descriptor.json"],
+                },
+                GENERATOR.owner_for(repo, members),
+            )
+            self.assertEqual(
+                {
+                    "value": None,
+                    "evidenceClassification": "unavailable",
+                    "evidenceRefs": [],
+                },
+                GENERATOR.owner_for(repo, ["artifacts/example/nested.json"]),
+            )
+
     def test_gate_hooks_have_native_descriptors_and_protocol_companions(self) -> None:
         inventory = GENERATOR.build_inventory(REPO)
         units = {unit["id"]: unit for unit in inventory["units"]}

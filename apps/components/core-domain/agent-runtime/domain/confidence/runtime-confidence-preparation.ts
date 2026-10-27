@@ -61,6 +61,7 @@ export interface RuntimeConfidencePreparationInput {
   readonly agent?: RuntimeConfidencePreparationAgent;
   readonly handoffFlow?: RuntimeConfidencePreparationHandoff;
   readonly contextRefs?: readonly unknown[];
+  readonly outputContractRef?: string;
 }
 
 export interface RuntimeConfidenceAgentCandidate {
@@ -199,6 +200,9 @@ export class RuntimeConfidencePreparationRequest {
   }
 
   taskClass(): ExecutionTaskClass {
+    if (this.input.outputContractRef === 'contract:markdown-document-draft') {
+      return 'document_draft';
+    }
     return ExecutionTaskClassInference.from({
       intent: this.input.intent,
       agentScope: this.agentScope(),
@@ -225,6 +229,9 @@ export class RuntimeConfidencePreparationRequest {
   }
 
   verificationSignals(): RuntimeConfidenceVerificationSignals | undefined {
+    if (this.input.outputContractRef === 'contract:markdown-document-draft') {
+      return { hasOutputContract: true, hasReviewCriteria: true };
+    }
     return this.input.intent === 'workspace_edit'
       ? { hasDiff: true, hasReviewCriteria: true }
       : undefined;
@@ -241,6 +248,7 @@ function clonePreparationInput(
       scope: cloneOptionalStringArray(agent.scope),
     })),
     contextRefs: input.contextRefs ? [...input.contextRefs] : undefined,
+    outputContractRef: input.outputContractRef,
     agent: input.agent
       ? {
           id: input.agent.id,

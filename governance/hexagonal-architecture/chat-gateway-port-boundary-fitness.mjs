@@ -1865,6 +1865,10 @@ function assertApplicationPortsUseFeatureImportsOnlyAtBoundary() {
       new Set(['@collab/feature-agent-runtime/inbound']),
     ],
     [
+      'apps/components/generic-sub-domain/chat-gateway/application/ports/inbound/mission-workflow-planning-use-case-ports.ts',
+      new Set(['@collab/feature-agent-runtime/read-model']),
+    ],
+    [
       'apps/components/generic-sub-domain/chat-gateway/application/ports/outbound/runtime/runtime-read-model.ts',
       new Set(['@collab/feature-agent-runtime/read-model']),
     ],

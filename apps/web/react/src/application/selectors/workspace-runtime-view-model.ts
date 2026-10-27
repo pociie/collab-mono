@@ -7,7 +7,10 @@ import type {
 } from '../../lib/chat-client/chat-session-contract.js';
 
 function isRuntimeActiveStatus(status: RunStatusDto): boolean {
-  return status === 'queued' || status === 'running' || status === 'waiting_approval';
+  return status === 'queued'
+    || status === 'running'
+    || status === 'waiting_context'
+    || status === 'waiting_approval';
 }
 
 export interface WorkspaceRuntimeSummaryInput {

@@ -12,6 +12,7 @@ import {
   projectPromptRunRouteWorkflowExpectation,
   type PromptRunRouteWorkflowExpectation,
 } from './prompt-run-route-workflow-expectation.js';
+import type { PromptRunOperatingShapeReadinessDecision } from './prompt-run-operating-shape-readiness.js';
 
 export type {
   PromptRunOpeningReadinessContext,
@@ -33,6 +34,7 @@ export interface PromptRunOpeningSnapshot {
   readonly requestRef: ConversationRequestRef;
   readonly workflowContext: PromptRunWorkflowContext;
   readonly routeWorkflowExpectation: PromptRunRouteWorkflowExpectation;
+  readonly operatingShapeDecision: PromptRunOperatingShapeReadinessDecision;
 }
 
 export class PromptRunOpeningReadiness {
@@ -76,8 +78,24 @@ export class PromptRunOpeningReadiness {
       requestRefId,
       requestRef: request.requestRef,
       contextRefKinds,
+      executionScopeRefs: {
+        frameworkRef: 'framework:collab',
+        teamRef: await opaqueExecutionScopeRef('team', request.teamId),
+        personalTemplateRef: 'personal-template:active',
+        runtimeAssignmentRef: `runtime-assignment:${safeExecutionScopeSegment(requestRefId)}`,
+      },
+      ...(request.executionShape?.kind === 'bounded_task'
+        ? {
+            purposeHint: 'compose_bounded_content' as const,
+            effectHint: 'reply_only' as const,
+          }
+        : {}),
     });
     const routedPrompt = RoutedPromptRequest.from(routeOutput);
+    const operatingShapeDecision = this.context.operatingShapeReadiness.assess({
+      executionShape: request.executionShape,
+      routeOutput,
+    });
     const routeWorkflowExpectation = projectPromptRunRouteWorkflowExpectation({
       contract: routeOutput.routeContract,
       workflowRefs: workflowContext.workflowRefs,
@@ -113,6 +131,20 @@ export class PromptRunOpeningReadiness {
       requestRef,
       workflowContext,
       routeWorkflowExpectation,
+      operatingShapeDecision,
     };
   }
+}
+
+async function opaqueExecutionScopeRef(kind: 'team', value: string): Promise<string> {
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  const shortDigest = Array.from(new Uint8Array(digest).slice(0, 12), byte =>
+    byte.toString(16).padStart(2, '0'),
+  ).join('');
+  return `${kind}:${shortDigest}`;
+}
+
+function safeExecutionScopeSegment(value: string): string {
+  const normalized = value.replace(/[^A-Za-z0-9._:@+-]/g, '_').slice(0, 96);
+  return normalized || 'unknown-request';
 }

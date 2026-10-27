@@ -1,0 +1,15 @@
+{
+  "kind": "job-listing-report-independent-review/v1",
+  "schemaVersion": 1,
+  "authorityEffect": "none",
+  "acceptedAsEvidence": false,
+  "subjectCandidateDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+  "subjectValidationDigest": "d625a5a221b6176ed58a13d74ec35d3f7555b8d764bf52c71bfc51e995cb2235",
+  "candidateOwner": "owner:report-candidate",
+  "reviewerOwner": "owner:independent-validator",
+  "independent": true,
+  "inspectedAt": "2026-01-15T17:30:00+09:00",
+  "findings": [],
+  "limitations": ["Synthetic fixture; it is not runtime evidence."],
+  "verdict": "pass"
+}

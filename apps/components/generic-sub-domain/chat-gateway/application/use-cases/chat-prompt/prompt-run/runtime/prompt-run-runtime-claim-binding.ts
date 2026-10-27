@@ -48,14 +48,9 @@ export class PromptRunRuntimeClaimBinding {
       input.orchestratorRun,
       impact.orchestratorPatch,
     );
-    const persistedOrchestratorRun = this.context.runs.appendOrchestratorReasoning(
-      this.context.client,
-      orchestratorRun,
-      impact.reasoningMessage,
-    );
-    this.context.runs.emitRunTrace(this.context.client, impact.reasoningTrace);
+    this.context.runs.emitRunTrace(this.context.client, impact.executionTrace);
     return {
-      orchestratorRun: persistedOrchestratorRun,
+      orchestratorRun,
       readiness: input.readiness,
     };
   }

@@ -8,6 +8,9 @@ import type {
 import type {
   ClientSocketEvent,
 } from './client-socket-event.js';
+import type {
+  ContextRequiredRequest,
+} from '../../../application/ports/outbound/hitl/context-required-workflow.js';
 
 export class ChatCoordinationSocketEvents {
   static approvalRequested(approval: WorkspaceEditApprovalRequest): ClientSocketEvent {
@@ -56,6 +59,13 @@ export class ChatCoordinationSocketEvents {
     return {
       event: 'coordination_resolved',
       payload: { coordination },
+    };
+  }
+
+  static contextRequired(request: ContextRequiredRequest): ClientSocketEvent {
+    return {
+      event: 'context_required',
+      payload: { request },
     };
   }
 }

@@ -18,17 +18,20 @@ import { WORKSPACE_PROVIDERS } from './workspace.providers.js';
 import { PROMPT_RUN_WORKFLOW_PROVIDERS } from './prompt-run-workflow.providers.js';
 import {
   CLOSE_RUNTIME_ROUTE_SESSION,
+  CONTEXT_REQUIRED_WORKFLOW,
   PROMPT_RUN_CANCELLATION_SESSION_REGISTRY,
   PROMPT_RUN_SHADOW_MODE_OBSERVER,
   RUNTIME_CONTEXT_DISCLOSURE_SHADOW_OBSERVER,
 } from './chat-gateway.tokens.js';
 import { RunCancellationWorkflowService } from '../application/use-cases/chat-prompt/run/run-cancellation-workflow.service.js';
+import { SELECT_OPERATING_SHAPE } from '../application/ports/inbound/chat-runtime-use-case-ports.js';
 
 describe('prompt run providers', () => {
   it('creates the prompt run submission workflow collection from composition dependencies', () => {
     const dependency = {} as never;
 
     const workflows = createPromptRunSubmissionWorkflows(
+      dependency,
       dependency,
       dependency,
       dependency,
@@ -84,6 +87,7 @@ describe('prompt run providers', () => {
       createPromptRunSubmissionWorkflows.length,
     );
     expect('inject' in provider! ? provider.inject : []).toContain(WORKSPACE_WRITE_ACCESS_RESOLVER);
+    expect('inject' in provider! ? provider.inject : []).toContain(SELECT_OPERATING_SHAPE);
     expect('inject' in provider! ? provider.inject : []).toContain(
       PROMPT_RUN_CANCELLATION_SESSION_REGISTRY,
     );
@@ -97,11 +101,12 @@ describe('prompt run providers', () => {
     expect('inject' in provider! ? provider.inject : []).toContain(
       PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER,
     );
-    expect('inject' in provider! ? provider.inject.slice(-4) : []).toEqual([
+    expect('inject' in provider! ? provider.inject.slice(-5) : []).toEqual([
       PromptRunShadowModeContinuationTransferCoordinator,
       PromptRunShadowModeContinuationReadiness,
       RUNTIME_CONTEXT_DISCLOSURE_SHADOW_OBSERVER,
       PROMPT_RUN_SHADOW_LEGACY_AUTO_ROUTE_OBSERVER,
+      CONTEXT_REQUIRED_WORKFLOW,
     ]);
   });
 

@@ -2,10 +2,13 @@ import {
   PromptRunPreExecutionInterruptionResponse,
   type PromptRunPreExecutionInterruptionResponseDependencies,
   type PublishPromptRunPreExecutionInterruptionInput,
+  type PreExecutionInterruptionResolutionResult,
 } from '../pre-execution/prompt-run-pre-execution-interruption-response.js';
 
 export interface ModelReplyPreExecutionInterruptionPublisher {
-  publish(input: PublishPromptRunPreExecutionInterruptionInput): void;
+  publish(
+    input: PublishPromptRunPreExecutionInterruptionInput,
+  ): Promise<PreExecutionInterruptionResolutionResult>;
 }
 
 export interface ModelReplyPreExecutionInterruptionResponseContext {

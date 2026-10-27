@@ -23,6 +23,12 @@ export interface AdminSecurityRuntimeOptions {
   readonly authMode: AdminAuthMode;
   readonly trustedOrigins: readonly string[];
   readonly secureCookies: boolean;
+  /**
+   * Allows the local direct-dashboard UI to configure storage before a
+   * storage-backed principal exists. This is deliberately unavailable in
+   * production and storage mutations still require an exact trusted Origin.
+   */
+  readonly directDashboardStorageAccess?: boolean;
   readonly setupSessionTtlMs: number;
   readonly normalSessionTtlMs: number;
   readonly bootstrapToken?: string;
@@ -46,6 +52,11 @@ export function resolveAdminSecurityRuntimeOptions(
 ): AdminSecurityRuntimeOptions {
   const environmentName = environment['NODE_ENV'] ?? 'development';
   const production = environmentName === 'production';
+  const directDashboardStorageAccess =
+    environment['COLLAB_DIRECT_DASHBOARD_STORAGE_ACCESS'] === 'true';
+  if (production && directDashboardStorageAccess) {
+    throw new AdminSecurityRuntimeConfigurationError();
+  }
   const authMode = resolveAdminAuthMode(environment['COLLAB_AUTH_MODE']);
   if (
     authMode === 'dev-picker' &&
@@ -103,6 +114,7 @@ export function resolveAdminSecurityRuntimeOptions(
     authMode,
     trustedOrigins,
     secureCookies: production || environment['COLLAB_SECURE_COOKIES'] === 'true',
+    directDashboardStorageAccess,
     setupSessionTtlMs: positiveInteger(
       environment['COLLAB_SETUP_SESSION_TTL_MS'],
       DEFAULT_SETUP_SESSION_TTL_MS,

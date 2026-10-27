@@ -34,6 +34,7 @@ function collaboratorsInput(input?: {
       workspaceRootResolver: {} as never,
       workspaceWriteAccessResolver: {} as never,
       routeInstructionRequest: {} as never,
+      selectOperatingShape: {} as never,
       shadowModeObserver: {} as never,
     },
     route: {
@@ -139,6 +140,7 @@ describe('PromptRunSubmissionCollaborations', () => {
     const workspaceRootResolver = Object.freeze({ resolve: vi.fn() });
     const workspaceWriteAccessResolver = Object.freeze({ resolve: vi.fn() });
     const routeInstructionRequest = Object.freeze({ conduct: vi.fn() });
+    const selectOperatingShape = Object.freeze({ conduct: vi.fn() });
     const shadowModeObserver = Object.freeze({ observe: vi.fn() });
     const stageOpeningSeed = vi.fn();
     const shadowModeOpeningSeedStager = Object.freeze({ stageOpeningSeed });
@@ -154,6 +156,7 @@ describe('PromptRunSubmissionCollaborations', () => {
         workspaceRootResolver,
         workspaceWriteAccessResolver,
         routeInstructionRequest,
+        selectOperatingShape,
         shadowModeObserver,
         shadowModeOpeningSeedStager,
       } as never,

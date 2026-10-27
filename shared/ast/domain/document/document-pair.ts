@@ -18,7 +18,9 @@ export type MarkdownBlockType =
   | 'list'
   | 'code'
   | 'blockquote'
-  | 'thematic_break';
+  | 'thematic_break'
+  | 'table'
+  | 'html';
 
 export type MarkdownBlock = {
   id: string;
@@ -29,6 +31,8 @@ export type MarkdownBlock = {
   ordered?: boolean;
   items?: string[];
   language?: string;
+  /** Exact source slice for lossless downstream projections. */
+  raw?: string;
 };
 
 export type MarkdownParseResult = {

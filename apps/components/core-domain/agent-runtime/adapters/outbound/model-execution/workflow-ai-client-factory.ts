@@ -12,9 +12,7 @@ import { resolveExecutableModel } from '../../../application/model-execution/mod
 import { CliWorkflowAIClient, type CliModelTool } from './cli-workflow-ai-client.js';
 import { NodeCliCommandRunner, type CliCommandRunner } from './cli-command-runner.js';
 import { OpenAIAgentsWorkflowAIClient } from './openai-agents-workflow-ai-client.js';
-import type {
-  RuntimeRouteSession,
-} from '../../../domain/execution-configuration/runtime-route-session.js';
+import type { RuntimeRouteSession } from '../../../domain/execution-configuration/runtime-route-session.js';
 
 export interface CreateWorkflowAIClientInput {
   readonly providers: readonly ModelExecutionProvider[];
@@ -37,9 +35,7 @@ function unsupportedResolution(resolution: ModelSettingsResolution): WorkflowAIC
   return {
     ok: false,
     reason: resolution.ok ? 'unsupported_model_connection' : resolution.reason,
-    message: resolution.ok
-      ? '지원하지 않는 AI 모델 연결 방식입니다.'
-      : resolution.message,
+    message: resolution.ok ? '지원하지 않는 AI 모델 연결 방식입니다.' : resolution.message,
   };
 }
 
@@ -48,6 +44,10 @@ function cliToolFor(config: ExecutableModelConfig): CliModelTool | undefined {
   if (config.providerKind === 'openai') return 'codex';
   if (config.providerKind === 'ollama') return 'ollama';
   return undefined;
+}
+
+function codexCliEnabled(): boolean {
+  return process.env['COLLAB_CODEX_CLI_ENABLED'] === '1';
 }
 
 function createClientFromConfig(
@@ -81,10 +81,9 @@ export function createWorkflowAIClientForModel(
   if (!resolution.ok) return unsupportedResolution(resolution);
   if (
     resolution.config.providerKind === 'openai' &&
-    (
-      resolution.config.connection.method === 'cli' ||
-      resolution.config.connection.method === 'cloudSignin'
-    )
+    (resolution.config.connection.method === 'cli' ||
+      resolution.config.connection.method === 'cloudSignin') &&
+    !codexCliEnabled()
   ) {
     return {
       ok: false,
@@ -93,10 +92,12 @@ export function createWorkflowAIClientForModel(
     };
   }
 
-  const runner = input.runner ?? new NodeCliCommandRunner({
-    timeoutMs: input.cliTimeoutMs,
-    maxBuffer: input.cliMaxBufferBytes,
-  });
+  const runner =
+    input.runner ??
+    new NodeCliCommandRunner({
+      timeoutMs: input.cliTimeoutMs,
+      maxBuffer: input.cliMaxBufferBytes,
+    });
   const client = createClientFromConfig(resolution.config, runner);
 
   if (!client) {

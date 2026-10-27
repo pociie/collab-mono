@@ -35,6 +35,7 @@ import {
   type StatusReportResponseDependencies,
 } from './status-report-response-collaborators.js';
 import type { RuntimeRouteSession } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
+import type { ConversationExecutionScopeBinding } from '../../../../domain/prompt-run/snapshot/prompt-run-conversation-snapshots.js';
 
 export type {
   StatusReportAnswerGenerator,
@@ -55,6 +56,7 @@ export interface AnswerStatusReportInput extends StatusReportResponseDependencie
   readonly taskRef?: PromptRunTaskRef;
   readonly orchestratorRun: OrchestratorRun;
   readonly primaryFlowId: string;
+  readonly executionScope: ConversationExecutionScopeBinding;
   readonly content: string;
   readonly contextRefs: readonly PromptRunContextRef[];
   readonly workspacePath?: string;
@@ -120,6 +122,7 @@ export async function answerStatusReport(input: AnswerStatusReportInput): Promis
     mergeDynamicWorkflowConsensus: input.mergeDynamicWorkflowConsensus,
     runNegotiationSession: input.runNegotiationSession,
     useUnifiedRuntimeDriver: input.useUnifiedRuntimeDriver,
+    executeBoundedModelLoop: input.executeBoundedModelLoop,
     handoffReloadRequests: input.handoffReloadRequests,
     evaluateSufficiency: input.evaluateSufficiency,
     generateAgentReply: input.generateAgentReply,
@@ -147,5 +150,6 @@ export async function answerStatusReport(input: AnswerStatusReportInput): Promis
     runtimeKnowledgeEvidence: input.runtimeKnowledgeEvidence,
     runtimeRouteSession: input.runtimeRouteSession,
     cancellationSignal: input.cancellationSignal,
+    executionScope: input.executionScope,
   });
 }
