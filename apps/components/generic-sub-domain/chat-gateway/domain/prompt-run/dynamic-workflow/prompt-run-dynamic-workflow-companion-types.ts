@@ -87,22 +87,29 @@ export interface PromptRunDynamicWorkflowHandoffPackage {
 }
 
 export interface PromptRunDynamicWorkflowHandoff<
-  THandoffPackage extends PromptRunDynamicWorkflowHandoffPackage = PromptRunDynamicWorkflowHandoffPackage,
+  THandoffPackage extends PromptRunDynamicWorkflowHandoffPackage =
+    PromptRunDynamicWorkflowHandoffPackage,
 > {
   readonly incomingEdges: readonly {
+    readonly fromNodeId?: string;
+    readonly toNodeId?: string;
     readonly handoffStrategy?: string;
   }[];
   readonly package: THandoffPackage;
 }
 
 export interface PromptRunDynamicWorkflowCompanionRunPlan<
-  THandoffPackage extends PromptRunDynamicWorkflowHandoffPackage = PromptRunDynamicWorkflowHandoffPackage,
+  THandoffPackage extends PromptRunDynamicWorkflowHandoffPackage =
+    PromptRunDynamicWorkflowHandoffPackage,
 > {
   readonly nodeId: string;
+  readonly agentId?: string;
   readonly label: string;
   readonly purpose: string;
   readonly instruction: string;
   readonly expectedOutput: string;
+  readonly providerId?: string;
+  readonly model?: string;
   readonly dynamicAgent?: unknown;
   readonly handoff: PromptRunDynamicWorkflowHandoff<THandoffPackage>;
   readonly contextAssembly: {
@@ -117,7 +124,8 @@ export interface PromptRunDynamicWorkflowCompanionRunPlan<
 }
 
 export interface PromptRunDynamicWorkflowPreparation<
-  THandoffPackage extends PromptRunDynamicWorkflowHandoffPackage = PromptRunDynamicWorkflowHandoffPackage,
+  THandoffPackage extends PromptRunDynamicWorkflowHandoffPackage =
+    PromptRunDynamicWorkflowHandoffPackage,
 > {
   readonly id: string;
   readonly workflowPlanId: string;
@@ -128,7 +136,8 @@ export interface PromptRunDynamicWorkflowPreparation<
 export type PromptRunDynamicWorkflowPreparationStatus = 'prepared' | 'skipped' | string;
 
 export interface PromptRunDynamicWorkflowPreparationAttempt<
-  THandoffPackage extends PromptRunDynamicWorkflowHandoffPackage = PromptRunDynamicWorkflowHandoffPackage,
+  THandoffPackage extends PromptRunDynamicWorkflowHandoffPackage =
+    PromptRunDynamicWorkflowHandoffPackage,
 > extends PromptRunDynamicWorkflowPreparation<THandoffPackage> {
   readonly status: PromptRunDynamicWorkflowPreparationStatus;
 }
@@ -142,7 +151,8 @@ export interface PromptRunDynamicWorkflowRunTrace {
 }
 
 export interface PromptRunDynamicWorkflowManifest<
-  THandoffPackage extends PromptRunDynamicWorkflowHandoffPackage = PromptRunDynamicWorkflowHandoffPackage,
+  THandoffPackage extends PromptRunDynamicWorkflowHandoffPackage =
+    PromptRunDynamicWorkflowHandoffPackage,
 > {
   readonly providerId?: string;
   readonly model?: string;
@@ -197,7 +207,8 @@ export interface PromptRunDynamicWorkflowManifest<
 }
 
 export interface PromptRunDynamicWorkflowCompanionContractSnapshot<
-  THandoffPackage extends PromptRunDynamicWorkflowHandoffPackage = PromptRunDynamicWorkflowHandoffPackage,
+  THandoffPackage extends PromptRunDynamicWorkflowHandoffPackage =
+    PromptRunDynamicWorkflowHandoffPackage,
 > {
   readonly label: string;
   readonly purpose: string;
@@ -226,14 +237,16 @@ export interface PromptRunDynamicWorkflowCompanionRunDraft {
 }
 
 export interface PromptRunDynamicWorkflowCompanionManifestSnapshot<
-  THandoffPackage extends PromptRunDynamicWorkflowHandoffPackage = PromptRunDynamicWorkflowHandoffPackage,
+  THandoffPackage extends PromptRunDynamicWorkflowHandoffPackage =
+    PromptRunDynamicWorkflowHandoffPackage,
 > extends PromptRunDynamicWorkflowManifest<THandoffPackage> {
   readonly id: string;
   readonly runId: string;
 }
 
 export type PromptRunDynamicWorkflowCompanionOutputPatch<
-  THandoffPackage extends PromptRunDynamicWorkflowHandoffPackage = PromptRunDynamicWorkflowHandoffPackage,
+  THandoffPackage extends PromptRunDynamicWorkflowHandoffPackage =
+    PromptRunDynamicWorkflowHandoffPackage,
 > = PromptRunDynamicWorkflowCompanionContractSnapshot<THandoffPackage>['outputPatch'] & {
   readonly completedAt: number;
   readonly manifestSnapshotId: string;

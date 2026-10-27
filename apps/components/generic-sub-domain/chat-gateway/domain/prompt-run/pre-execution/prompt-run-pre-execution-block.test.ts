@@ -6,12 +6,12 @@ describe('PromptRunPreExecutionBlock', () => {
     score: 0.42,
     threshold: 0.8,
     decision: 'request_context',
-    missingContext: ['src/app.ts'],
-    risks: ['대상 파일 미확인'],
+    missingContext: ['완료 기준'],
+    risks: ['완료 기준 미확인'],
   };
 
-  it('requests more context when confidence policy requires context', () => {
-    const step = PromptRunPreExecutionBlock.lowConfidenceStep({
+  it('requests user-owned context without presenting confidence as the blocker', () => {
+    const step = PromptRunPreExecutionBlock.userContextStep({
       confidence: lowConfidence,
       lowConfidenceAction: 'request_context',
     });
@@ -20,23 +20,45 @@ describe('PromptRunPreExecutionBlock', () => {
       kind: 'block',
       block: {
         kind: 'request_context',
-        summary: 'low confidence 정책이 추가 컨텍스트 요청으로 실행을 중단했습니다.',
+        summary: '사용자 소유 요구사항이 필요해 실행을 일시 중단했습니다.',
         detail: {
           enforcedAction: 'request_context',
         },
       },
     });
-    expect(step.kind === 'block' ? step.block.response : '').toContain('현재 실행 신뢰도 42%');
-    expect(step.kind === 'block' ? step.block.response : '').toContain('src/app.ts');
+    expect(step.kind === 'block' ? step.block.response : '').not.toContain('실행 신뢰도');
+    expect(step.kind === 'block' ? step.block.response : '').toContain('완료 기준');
   });
 
-  it('does not block when low confidence policy adds a review agent', () => {
-    expect(PromptRunPreExecutionBlock.lowConfidenceStep({
-      confidence: lowConfidence,
-      lowConfidenceAction: 'add_review_agent',
-    })).toEqual({
+  it('does not ask the user to rediscover technical context evidence', () => {
+    const step = PromptRunPreExecutionBlock.userContextStep({
+      confidence: {
+        ...lowConfidence,
+        missingContext: ['src/app.ts 파일 경로'],
+      },
+      lowConfidenceAction: 'request_context',
+    });
+
+    expect(step).toMatchObject({
       kind: 'none',
-      reason: 'review_agent_added',
+      reason: 'no_user_context_gap',
+    });
+  });
+
+  it('does not use low confidence or a requested approval as a model-execution gate', () => {
+    expect(
+      PromptRunPreExecutionBlock.userContextStep({
+        confidence: {
+          ...lowConfidence,
+          score: 0.7,
+          threshold: 0.75,
+          decision: 'request_approval',
+        },
+        lowConfidenceAction: 'request_approval',
+      }),
+    ).toEqual({
+      kind: 'none',
+      reason: 'confidence_not_an_execution_gate',
     });
   });
 
@@ -63,12 +85,14 @@ describe('PromptRunPreExecutionBlock', () => {
   });
 
   it('creates a guardrail block for other runtime policy hooks', () => {
-    expect(PromptRunPreExecutionBlock.guardrailStep({
-      guardrail: {
-        hookName: 'validateToolInput',
-        reason: 'unsafe tool input',
-      },
-    })).toMatchObject({
+    expect(
+      PromptRunPreExecutionBlock.guardrailStep({
+        guardrail: {
+          hookName: 'validateToolInput',
+          reason: 'unsafe tool input',
+        },
+      }),
+    ).toMatchObject({
       kind: 'block',
       block: {
         kind: 'guardrail',

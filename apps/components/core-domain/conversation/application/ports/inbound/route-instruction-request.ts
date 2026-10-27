@@ -4,14 +4,23 @@ import type {
   LlmRouteJudgement,
   ConversationInstructionRoute,
   ConversationRequestRef,
+  ConversationExecutionScopeBinding,
+  ConversationExecutionScopeRefs,
 } from '../../../domain/execution/index.js';
 import type {
+  ConversationInstructionRoutingHints,
   ContinuationSignal,
   InstructionSignalProfile,
   InstructionIntent,
 } from '../../../domain/input/index.js';
 
-export interface RouteInstructionRequestInput {
+export type {
+  ConversationInstructionEffectHint,
+  ConversationInstructionPurposeHint,
+  ConversationInstructionRoutingHints,
+} from '../../../domain/input/index.js';
+
+export interface RouteInstructionRequestInput extends ConversationInstructionRoutingHints {
   readonly content: string;
   readonly workspacePath?: string;
   readonly requestRefId: string;
@@ -22,6 +31,7 @@ export interface RouteInstructionRequestInput {
   readonly providerId?: string;
   readonly modelId?: string;
   readonly structuredJudgement?: LlmRouteJudgement;
+  readonly executionScopeRefs?: ConversationExecutionScopeRefs;
 }
 
 export interface RouteInstructionRequestOutput {
@@ -31,6 +41,7 @@ export interface RouteInstructionRequestOutput {
   readonly route: ConversationInstructionRoute;
   readonly routeContract: AgentWorkflowRouteContract;
   readonly requestRef: ConversationRequestRef;
+  readonly executionScope: ConversationExecutionScopeBinding;
 }
 
 export interface RouteInstructionRequest {

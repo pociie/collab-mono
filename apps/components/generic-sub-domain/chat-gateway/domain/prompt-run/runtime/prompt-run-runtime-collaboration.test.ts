@@ -10,16 +10,20 @@ describe('PromptRunRuntimeAccessPolicy', () => {
       providerId: 'codex',
       workspacePath: '/workspace/project',
       attachments: [{ path: '/tmp/a.md', name: 'a.md' }],
-      modelAuth: [{
-        providerId: 'openai',
-        authenticated: true,
-        toolPolicy: {
-          fileRead: 'workspaceOnly',
-          workspaceEdit: 'allowed',
-          approvedRoots: ['/approved'],
-          providerNativeTools: 'allowed',
+      modelAuth: [
+        {
+          providerId: 'openai',
+          authenticated: true,
+          toolPolicy: {
+            fileRead: 'workspaceOnly',
+            workspaceEdit: 'allowed',
+            webSearch: 'allowed',
+            browserFetch: 'allowed',
+            approvedRoots: ['/approved'],
+            providerNativeTools: 'allowed',
+          },
         },
-      }],
+      ],
     });
 
     expect(access.selectedAuth()?.providerId).toBe('openai');
@@ -35,7 +39,7 @@ describe('PromptRunRuntimeAccessPolicy', () => {
       workspaceEdit: 'allowed',
       webSearch: 'allowed',
       browserFetch: 'allowed',
-      providerNativeTools: 'disabled',
+      providerNativeTools: 'allowed',
     });
     expect(access.toolPolicy().approvedRoots).toEqual(['/approved', '/workspace/project']);
     expect(access.effectiveAttachments()).toEqual([{ path: '/tmp/a.md', name: 'a.md' }]);
@@ -49,13 +53,30 @@ describe('PromptRunRuntimeAccessPolicy', () => {
     const access = PromptRunRuntimeAccessPolicy.from({
       providerId: 'claude',
       attachments: [{ path: '/tmp/a.md', name: 'a.md' }],
-      modelAuth: [{
-        providerId: 'anthropic',
-        toolPolicy: { fileRead: 'disabled' },
-      }],
+      modelAuth: [
+        {
+          providerId: 'anthropic',
+          toolPolicy: {
+            webSearch: 'disabled',
+            browserFetch: 'disabled',
+            fileRead: 'disabled',
+            shellCommand: 'disabled',
+            workspaceEdit: 'disabled',
+            providerNativeTools: 'disabled',
+          },
+        },
+      ],
     });
 
     expect(access.effectiveAttachments()).toEqual([]);
+    expect(access.toolPolicy()).toMatchObject({
+      webSearch: 'disabled',
+      browserFetch: 'disabled',
+      fileRead: 'disabled',
+      shellCommand: 'disabled',
+      workspaceEdit: 'disabled',
+      providerNativeTools: 'disabled',
+    });
     expect(access.effectiveAttachmentStep()).toEqual({
       kind: 'removed',
       reason: 'file_read_disabled',
@@ -71,28 +92,41 @@ describe('PromptRunRuntimeAccessPolicy', () => {
 
     expect(access.selectedAuth()).toBeUndefined();
     expect(access.selectedAuthStep()).toEqual({ kind: 'unavailable' });
+    expect(access.toolPolicy()).toMatchObject({
+      executionProfile: 'loosePersonal',
+      webSearch: 'allowed',
+      browserFetch: 'allowed',
+      fileRead: 'workspaceOnly',
+      shellCommand: 'allowed',
+      workspaceEdit: 'allowed',
+      providerNativeTools: 'allowed',
+    });
     expect(access.effectiveAttachments()).toBeUndefined();
     expect(access.effectiveAttachmentStep()).toEqual({ kind: 'not_provided' });
   });
 });
 
 describe('PromptRunRuntimeCollaborationContext', () => {
-  it('selects an agent claim and summarizes the runtime profile', () => {
+  it('selects an agent claim from the runtime profile', () => {
     const collaboration = PromptRunRuntimeCollaborationContext.from({
       route: 'workspace_edit_plan',
-      entries: [{
-        agent: {
-          id: 'front-agent',
-          name: 'Front Agent',
-          scope: ['front'],
+      entries: [
+        {
+          agent: {
+            id: 'front-agent',
+            name: 'Front Agent',
+            scope: ['front'],
+          },
         },
-      }],
-      declarations: [{
-        id: 'flow-front',
-        fromAgentId: 'front-agent',
-        toAgentId: 'review-agent',
-        spec: { autoRoute: true },
-      }],
+      ],
+      declarations: [
+        {
+          id: 'flow-front',
+          fromAgentId: 'front-agent',
+          toAgentId: 'review-agent',
+          spec: { autoRoute: true },
+        },
+      ],
       profile: {
         activeTeamId: 'team-1',
         activeProjectId: 'project-1',
@@ -107,6 +141,5 @@ describe('PromptRunRuntimeCollaborationContext', () => {
       workAreaIds: ['front'],
       agent: { agent: { id: 'front-agent' } },
     });
-    expect(collaboration.profileSummary()).toContain('team-1 / project-1');
   });
 });

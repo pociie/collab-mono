@@ -16,6 +16,7 @@ import type {
   PromptRunRuntimeInspectionResult,
   PromptRunSessionSearchResults,
 } from '../../../../domain/prompt-run/index.js';
+import type { ContextRequiredRequest } from '../hitl/context-required-workflow.js';
 
 export const CHAT_PROMPT_CLIENT_PUBLISHER = Symbol('CHAT_PROMPT_CLIENT_PUBLISHER');
 
@@ -52,11 +53,13 @@ export interface ReplyDeltaPublisher {
   ): void;
 }
 
-export interface ReasoningDeltaPublisher {
+export interface ModelReasoningSummaryDeltaPublisher {
   reasoningDelta(
     client: ChatPromptClientPort,
     input: {
       delta: string;
+      source: 'model';
+      format: 'summary_delta';
       requestRef: PromptRunRequestRef;
       taskRef?: PromptRunTaskRef;
     },
@@ -119,6 +122,14 @@ export interface CoordinationResolutionPublisher {
   coordinationResolved(client: ChatPromptClientPort, coordination: CoordinationRequest): void;
 }
 
+export interface ContextRequiredPublicationCapability {
+  contextRequired?(client: ChatPromptClientPort, request: ContextRequiredRequest): void;
+}
+
+export interface ContextRequiredPublisher extends ContextRequiredPublicationCapability {
+  contextRequired(client: ChatPromptClientPort, request: ContextRequiredRequest): void;
+}
+
 export interface RunStatusSnapshotPublisher {
   runStatusSnapshot(client: ChatPromptClientPort, snapshot: RunStatusSnapshot): void;
 }
@@ -174,8 +185,7 @@ export interface RuntimeTextStreamPublisher extends StreamEventPublisher, ReplyD
 export interface RuntimeAnswerPublisher
   extends RuntimeTextStreamPublisher, ReplyCompletionPublisher {}
 
-export interface WorkspaceEditPlanningPublisher
-  extends TraceEventPublisher, ReasoningDeltaPublisher {}
+export interface WorkspaceEditPlanningPublisher extends TraceEventPublisher {}
 
 export interface NegotiationCoordinationPublisher
   extends NegotiationSessionStartPublisher, CoordinationRequestPublisher {}
@@ -191,7 +201,11 @@ export interface WorkspaceEditApprovalPublisher
     ApprovalRequestTracePublisher {}
 
 export interface RouteAnswerPublisher
-  extends ReplyStartedPublisher, RuntimeAnswerPublisher, WorkspaceEditApprovalPublisher {}
+  extends
+    ReplyStartedPublisher,
+    RuntimeAnswerPublisher,
+    WorkspaceEditApprovalPublisher,
+    ContextRequiredPublisher {}
 
 export interface RunCancellationPublisher extends ApprovalUpdatePublisher, ReplyErrorPublisher {}
 
@@ -224,7 +238,7 @@ export interface ChatPromptClientPublisher
     ReplyStartedPublisher,
     ReplyErrorPublisher,
     ReplyDeltaPublisher,
-    ReasoningDeltaPublisher,
+    ModelReasoningSummaryDeltaPublisher,
     TraceEventPublisher,
     StreamEventPublisher,
     ApprovalRequestPublisher,
@@ -234,6 +248,7 @@ export interface ChatPromptClientPublisher
     CoordinationRequestPublisher,
     CoordinationUpdatePublisher,
     CoordinationResolutionPublisher,
+    ContextRequiredPublisher,
     RunStatusSnapshotPublisher,
     ChatComponentDescriptorPublisher,
     ReplyCompletionPublisher {}

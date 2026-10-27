@@ -1,12 +1,12 @@
 import { ActiveAgentPanel } from '@/pages/workspace/components/agents/ActiveAgentPanel';
-import { WorkflowAgentPanel } from '@/pages/workspace/components/workflow/WorkflowAgentPanel';
+import { MissionWorkflowNavigator } from '@/pages/workspace/components/workflow/MissionWorkflowNavigator';
 import { useWorkspaceSessionStore } from '@/pages/workspace/workspace-session';
 import styles from '@/pages/workspace/workspace.module.css';
 
 type SideView = 'workflow-agent' | 'active-agents';
 
 const SIDE_TABS: { id: SideView; label: string; icon: string }[] = [
-  { id: 'workflow-agent', label: 'Flow', icon: '⎇' },
+  { id: 'workflow-agent', label: 'AI 미션 워크플로우', icon: '⎇' },
   { id: 'active-agents', label: 'Agents', icon: '👥' },
 ];
 
@@ -30,7 +30,7 @@ export function WorkspaceSidePanelWithTabs() {
         ))}
       </div>
       <div className={styles.sidePanelContent}>
-        {sideView === 'active-agents' ? <ActiveAgentPanel /> : <WorkflowAgentPanel />}
+        {sideView === 'active-agents' ? <ActiveAgentPanel /> : <MissionWorkflowNavigator />}
       </div>
     </div>
   );

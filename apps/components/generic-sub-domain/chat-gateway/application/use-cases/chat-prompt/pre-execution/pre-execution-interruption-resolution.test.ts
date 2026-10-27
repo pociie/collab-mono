@@ -60,7 +60,7 @@ function negotiatedSession(input: RunNegotiationSessionInput): NegotiationSessio
 
 function resolutionDoubles() {
   return {
-    client: { emit: vi.fn() },
+    client: { id: 'socket-1', emit: vi.fn() },
     runNegotiationSession: { conduct: vi.fn(negotiatedSession) },
     negotiations: { open: vi.fn(session => session) },
     runs: {
@@ -74,6 +74,11 @@ function resolutionDoubles() {
       coordinationRequested: vi.fn(),
       replyDelta: vi.fn(),
       replyCompleted: vi.fn(),
+      contextRequired: vi.fn(),
+    },
+    contextRequiredWorkflow: {
+      open: vi.fn(),
+      resume: vi.fn(),
     },
   };
 }
@@ -281,6 +286,104 @@ describe('resolvePreExecutionInterruption', () => {
           data: { negotiationSessionId: 'nego-1' },
         }),
       }),
+    );
+  });
+
+  it('publishes a bounded context request and resumes through owner re-evaluation', async () => {
+    const doubles = resolutionDoubles();
+    const instructionContext = {
+      kind: 'plan_document_generation' as const,
+      profile: 'plan-document-generation/v1' as const,
+      sourceRefs: ['skill:loop-plan-generation'],
+      outputContractRefs: ['contract:collab-mission-anchor/v1'],
+      retainedAcrossResume: true as const,
+    };
+    let answer!: (value: { disposition: 'provided'; content: string }) => void;
+    const response = new Promise<{ disposition: 'provided'; content: string }>(resolve => {
+      answer = resolve;
+    });
+    const contextRequest = {
+      id: 'context-1',
+      workflowRunId: 'hitl-1',
+      requestRef,
+      status: 'presented' as const,
+      purpose: 'clarification' as const,
+      informationClass: 'acceptance_criteria' as const,
+      question: '1. 어떤 상태가 완료인가요?',
+      questions: [
+        {
+          id: 'context-gap-1',
+          informationClass: 'acceptance_criteria' as const,
+          sourceGap: '완료 기준',
+          question: '어떤 상태가 완료인가요?',
+          whyNeeded: '완료 기준을 추측할 수 없습니다.',
+          answerShape: 'free_text' as const,
+        },
+      ],
+      explanation: '실행 신뢰도가 기준보다 낮습니다.',
+      expectedImpact: '원 실행 소유자가 재평가합니다.',
+      noAnswerDisposition: 'defer' as const,
+      resumeTarget: 'prompt_run_pre_execution_re_evaluation' as const,
+      gapFingerprint: 'a'.repeat(64),
+      authorityEffect: 'none' as const,
+      feedbackUse: 'request_re_evaluation_only' as const,
+      retention: 'runtime_private' as const,
+      missingContext: ['완료 기준'],
+      allowedDispositions: ['provided', 'insufficient_information', 'defer', 'decline'] as const,
+      createdAt: 1,
+      expiresAt: 2,
+    };
+    doubles.contextRequiredWorkflow.open.mockResolvedValue({ request: contextRequest, response });
+
+    const resolution = resolvePreExecutionInterruption({
+      ...doubles,
+      requestRef,
+      orchestratorRun,
+      subAgentRun,
+      instructionContext,
+      interruption: {
+        kind: 'request_context',
+        summary: '완료 기준이 필요합니다.',
+        response: '완료 기준을 알려 주세요.',
+        detail: {
+          confidence: {
+            score: 0.6,
+            threshold: 0.75,
+            missingContext: ['완료 기준'],
+            risks: [],
+          },
+        },
+      },
+    });
+    await vi.waitFor(() => {
+      expect(doubles.contextRequiredWorkflow.open).toHaveBeenCalledWith(
+        expect.objectContaining({ instructionContext }),
+      );
+      expect(doubles.clientPublisher.contextRequired).toHaveBeenCalledWith(
+        doubles.client,
+        contextRequest,
+      );
+    });
+    expect(doubles.clientPublisher.replyCompleted).not.toHaveBeenCalled();
+    expect(doubles.runs.updateSubAgentRun).toHaveBeenCalledWith(
+      doubles.client,
+      subAgentRun,
+      expect.objectContaining({ status: 'waiting_context' }),
+    );
+
+    answer({ disposition: 'provided', content: '출처와 조사 기간을 포함하면 완료입니다.' });
+    await expect(resolution).resolves.toEqual({
+      kind: 'context_provided',
+      contextRequestId: 'context-1',
+      response: {
+        disposition: 'provided',
+        content: '출처와 조사 기간을 포함하면 완료입니다.',
+      },
+    });
+    expect(doubles.runs.updateOrchestratorRun).toHaveBeenLastCalledWith(
+      doubles.client,
+      orchestratorRun,
+      expect.objectContaining({ status: 'running' }),
     );
   });
 });

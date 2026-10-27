@@ -2095,18 +2095,25 @@ describe('agent runtime driver', () => {
   });
 
   it('rejects unavailable Codex CLI before constructing a local runtime driver', () => {
-    const cliCreation = createAgentRuntimeDriverForModel({
-      providers: [{ id: 'openai', kind: 'openai', models: ['gpt-test'] }],
-      credentials: [{ providerId: 'openai', connectionMethod: 'cli', authenticated: true }],
-    });
-    expect(cliCreation).toMatchObject({
-      ok: false,
-      reason: 'provider_host_mechanism_unavailable',
-      message: 'provider host enforcement blocked',
-      selection: {
-        surface: 'local_cli',
-      },
-    });
+    const previousGate = process.env['COLLAB_CODEX_CLI_ENABLED'];
+    process.env['COLLAB_CODEX_CLI_ENABLED'] = 'true';
+    try {
+      const cliCreation = createAgentRuntimeDriverForModel({
+        providers: [{ id: 'openai', kind: 'openai', models: ['gpt-test'] }],
+        credentials: [{ providerId: 'openai', connectionMethod: 'cli', authenticated: true }],
+      });
+      expect(cliCreation).toMatchObject({
+        ok: false,
+        reason: 'provider_host_mechanism_unavailable',
+        message: 'provider host enforcement blocked',
+        selection: {
+          surface: 'local_cli',
+        },
+      });
+    } finally {
+      if (previousGate === undefined) delete process.env['COLLAB_CODEX_CLI_ENABLED'];
+      else process.env['COLLAB_CODEX_CLI_ENABLED'] = previousGate;
+    }
 
     const apiCreation = createWorkflowAIClientForModel({
       providers: [{ id: 'openai', kind: 'openai', models: ['gpt-test'] }],
@@ -2119,6 +2126,31 @@ describe('agent runtime driver', () => {
         model: 'gpt-test',
       },
     });
+  });
+
+  it('constructs the Codex CLI runtime only when the exact feature gate is enabled', () => {
+    const previousGate = process.env['COLLAB_CODEX_CLI_ENABLED'];
+    process.env['COLLAB_CODEX_CLI_ENABLED'] = '1';
+    try {
+      expect(createAgentRuntimeDriverForModel({
+        providers: [{ id: 'openai', kind: 'openai', models: ['gpt-test'] }],
+        credentials: [{ providerId: 'openai', connectionMethod: 'cli', authenticated: true }],
+      })).toMatchObject({
+        ok: true,
+        selection: { surface: 'local_cli' },
+        config: { providerKind: 'openai', model: 'gpt-test' },
+      });
+      expect(createWorkflowAIClientForModel({
+        providers: [{ id: 'openai', kind: 'openai', models: ['gpt-test'] }],
+        credentials: [{ providerId: 'openai', connectionMethod: 'cloudSignin', authenticated: true }],
+      })).toMatchObject({
+        ok: true,
+        config: { providerKind: 'openai', model: 'gpt-test' },
+      });
+    } finally {
+      if (previousGate === undefined) delete process.env['COLLAB_CODEX_CLI_ENABLED'];
+      else process.env['COLLAB_CODEX_CLI_ENABLED'] = previousGate;
+    }
   });
 
   it('selects SDK runtime drivers for non-CLI execution surfaces', () => {

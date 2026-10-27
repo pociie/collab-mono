@@ -1,6 +1,5 @@
-import type {
-  PreExecutionInterruptionSnapshot,
-} from './pre-execution-interruption.js';
+import type { PreExecutionInterruptionSnapshot } from './pre-execution-interruption.js';
+import { userOwnedContextGaps } from './user-owned-context-gap.js';
 
 export type PromptRunLowConfidenceAction =
   | 'request_context'
@@ -28,93 +27,51 @@ export type PromptRunPreExecutionBlockStep =
     }
   | {
       readonly kind: 'none';
-      readonly reason: 'confidence_sufficient' | 'review_agent_added' | 'no_enforced_action' | 'no_guardrail';
+      readonly reason: 'confidence_not_an_execution_gate' | 'no_user_context_gap' | 'no_guardrail';
     };
 
 export class PromptRunPreExecutionBlock {
-  static lowConfidenceStep(input: {
+  static userContextStep(input: {
     readonly confidence: PromptRunConfidenceGateReport;
     readonly lowConfidenceAction?: PromptRunLowConfidenceAction;
   }): PromptRunPreExecutionBlockStep {
     const { confidence } = input;
-    if (confidence.score >= confidence.threshold) {
-      return {
-        kind: 'none',
-        reason: 'confidence_sufficient',
-      };
-    }
-    const enforcedAction = input.lowConfidenceAction
-      ?? (confidence.decision === 'request_context'
-        || confidence.decision === 'request_approval'
-        || confidence.decision === 'stop'
+    const requestedAction =
+      input.lowConfidenceAction ??
+      (confidence.decision === 'request_context' ||
+      confidence.decision === 'request_approval' ||
+      confidence.decision === 'stop'
         ? confidence.decision
         : undefined);
-    if (enforcedAction === 'add_review_agent') {
+    if (requestedAction !== 'request_context') {
       return {
         kind: 'none',
-        reason: 'review_agent_added',
+        reason: 'confidence_not_an_execution_gate',
       };
     }
-    if (enforcedAction === undefined) {
+    const userOwnedGaps = userOwnedContextGaps(confidence.missingContext);
+    if (userOwnedGaps.length === 0) {
       return {
         kind: 'none',
-        reason: 'no_enforced_action',
+        reason: 'no_user_context_gap',
       };
     }
-
-    const percent = Math.round(confidence.score * 100);
-    const threshold = Math.round(confidence.threshold * 100);
-    const missing = confidence.missingContext.length
-      ? `\n필요한 컨텍스트 후보: ${confidence.missingContext.join(', ')}`
-      : '';
-    const risks = confidence.risks.length
-      ? `\n확인된 리스크: ${confidence.risks.join(', ')}`
-      : '';
-
-    if (enforcedAction === 'request_context') {
-      return {
-        kind: 'block',
-        block: {
-          kind: 'request_context',
-          summary: 'low confidence 정책이 추가 컨텍스트 요청으로 실행을 중단했습니다.',
-          response: [
-            `현재 실행 신뢰도 ${percent}%가 기준 ${threshold}%보다 낮아 추가 컨텍스트가 필요합니다.`,
-            missing || '작업 대상 파일, 폴더, mission 문서, 또는 이전 실행 결과를 @ 컨텍스트로 추가해 주세요.',
-            risks,
-          ].filter(Boolean).join('\n'),
-          detail: { confidence, enforcedAction },
-        },
-      };
-    }
-
-    if (enforcedAction === 'request_approval') {
-      return {
-        kind: 'block',
-        block: {
-          kind: 'request_approval',
-          summary: 'low confidence 정책이 승인 필요 상태로 실행을 보류했습니다.',
-          response: [
-            `현재 실행 신뢰도 ${percent}%가 기준 ${threshold}%보다 낮아 사용자 승인 또는 지시 보완이 필요합니다.`,
-            '위험한 도구 사용, 파일 수정, 또는 불충분한 컨텍스트가 포함될 수 있어 모델/도구 실행을 시작하지 않았습니다.',
-            missing,
-            risks,
-          ].filter(Boolean).join('\n'),
-          detail: { confidence, enforcedAction },
-        },
-      };
-    }
-
+    const missing = userOwnedGaps.map((gap, index) => `${index + 1}. ${gap}`).join('\n');
+    const risks = confidence.risks.length ? `확인된 리스크: ${confidence.risks.join(', ')}` : '';
     return {
       kind: 'block',
       block: {
-        kind: 'stop',
-        summary: 'low confidence 정책이 실행을 중단했습니다.',
+        kind: 'request_context',
+        summary: '사용자 소유 요구사항이 필요해 실행을 일시 중단했습니다.',
         response: [
-          `현재 실행 신뢰도 ${percent}%가 기준 ${threshold}%보다 낮고 완화 정책이 없어 실행을 중단했습니다.`,
+          '작업을 계속하려면 다음 사용자 소유 정보를 확인해야 합니다.',
           missing,
+          '답변을 받으면 같은 요청을 다시 평가한 뒤 모델 실행을 이어갑니다.',
           risks,
-        ].filter(Boolean).join('\n'),
-        detail: { confidence, enforcedAction },
+        ]
+          .filter(Boolean)
+          .join('\n'),
+        detail: { confidence, enforcedAction: 'request_context' },
       },
     };
   }

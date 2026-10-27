@@ -28,6 +28,10 @@ EXCLUDED_GENERATED_MEMBERS = (
     "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/examples/engineering-operation-binding.phase-55.candidate.json",
     "artifacts/agent-loop/execution-preparation/tool-capability-resolution/tool-adapter/examples/phase-60-readiness.phase-55.example.json",
     "artifacts/agent-loop/meta/loop-architecture-requirement-realization/architecture-domain-research/examples/artifact-governance-final-evaluation.phase-70.example.json",
+    "artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/"
+    "request-execution-expression.plan-corpus-shadow.current.json",
+    "artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/"
+    "request-execution-expression.guard-adoption-review.current.json",
     "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/"
     "examples/artifact-operation-historical-corpus.current.json",
     "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/"
@@ -66,7 +70,6 @@ FRAMEWORK_SCOPE_REF = (
 )
 ARTIFACT_REF = re.compile(r"artifacts/[A-Za-z0-9_.@/+:-]+")
 OWNER_REF = re.compile(r"(?m)^\s*owner_ref:\s*['\"]?([^'\"\n#]+)")
-JSON_OWNER_REF = re.compile(r'"ownerRef"\s*:\s*"([^"]+)"')
 
 
 def sha256_bytes(value: bytes) -> str:
@@ -332,6 +335,21 @@ def read_text(repo: Path, path: str) -> str:
         return ""
 
 
+def declared_owner_ref(repo: Path, path: str) -> str | None:
+    content = read_text(repo, path)
+    if PurePosixPath(path).suffix == ".json":
+        try:
+            document = json.loads(content)
+        except (json.JSONDecodeError, TypeError):
+            return None
+        if not isinstance(document, dict):
+            return None
+        value = document.get("ownerRef")
+        return value.strip() if isinstance(value, str) and value.strip() else None
+    match = OWNER_REF.search(content)
+    return match.group(1).strip() if match else None
+
+
 def scope_for(unit_members: list[str]) -> dict[str, Any]:
     if all(path.startswith("artifacts/loop-architecture/") for path in unit_members):
         return {
@@ -345,10 +363,9 @@ def scope_for(unit_members: list[str]) -> dict[str, Any]:
 def owner_for(repo: Path, members: list[str]) -> dict[str, Any]:
     owner_values: dict[str, list[str]] = defaultdict(list)
     for path in members:
-        content = read_text(repo, path)
-        match = OWNER_REF.search(content) or JSON_OWNER_REF.search(content)
-        if match:
-            owner_values[match.group(1).strip()].append(path)
+        owner = declared_owner_ref(repo, path)
+        if owner:
+            owner_values[owner].append(path)
     if len(owner_values) == 1:
         value = next(iter(owner_values))
         return {"value": value, "evidenceClassification": "exact", "evidenceRefs": sorted(owner_values[value])}

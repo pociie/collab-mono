@@ -10,3 +10,6 @@ export * from './dynamic-workflow-materialization.js';
 export * from './dynamic-workflow-execution-preparation.js';
 export * from './dynamic-workflow-output-contract.js';
 export * from './mission-workflow-plan.js';
+export * from './mission-workflow-plan-qualification.js';
+export * from './mission-goal-execution.js';
+export * from './dynamic-workflow-agent-execution.js';

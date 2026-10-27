@@ -1,0 +1,14 @@
+{
+  "kind": "source-evidence-review-report/v1",
+  "schemaVersion": 1,
+  "authorityEffect": "none",
+  "acceptedAsEvidence": false,
+  "subjectResearchDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "researchOwner": "owner:evidence-collector",
+  "reviewerOwner": "owner:source-validator",
+  "independent": true,
+  "inspectedAt": "2026-01-15T17:15:00+09:00",
+  "conflicts": [],
+  "limitations": ["Synthetic fixture; it is not runtime evidence."],
+  "verdict": "pass"
+}

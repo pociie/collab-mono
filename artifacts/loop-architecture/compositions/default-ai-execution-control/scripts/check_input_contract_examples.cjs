@@ -4,6 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const Ajv2020 = require('ajv/dist/2020').default;
+const { validateExpression } = require('./check_request_execution_expression.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 const PROMPT_WORK_REQUEST_EXAMPLES = fs
@@ -20,6 +21,10 @@ const PAIRS = [
   {
     schema: 'schemas/artifact-candidate-projection.v2.schema.json',
     example: 'examples/artifact-candidate-projection.v2.example.json',
+  },
+  {
+    schema: 'schemas/request-execution-expression.v1.schema.json',
+    example: 'examples/request-execution-expression.v1.example.json',
   },
   {
     schema: 'schemas/prompt-authoring-evaluation-suite.v1.schema.json',
@@ -553,6 +558,23 @@ function validateInputContractExamples() {
 
     findings.push(...semanticFindings(example, pair.example));
   }
+
+  const requestRef = path.resolve(ROOT, 'examples/prompt-work-request.v2.minimal.example.json');
+  const compositionRef = path.resolve(ROOT, 'composition.json');
+  const projectionRef = path.resolve(ROOT, 'examples/request-execution-expression.v1.example.json');
+  const requestBytes = fs.readFileSync(requestRef);
+  const compositionBytes = fs.readFileSync(compositionRef);
+  findings.push(
+    ...validateExpression({
+      request: JSON.parse(requestBytes),
+      composition: JSON.parse(compositionBytes),
+      projection: JSON.parse(fs.readFileSync(projectionRef)),
+      requestRef,
+      compositionRef,
+      requestBytes,
+      compositionBytes,
+    }).map(finding => `examples/request-execution-expression.v1.example.json: ${finding}`),
+  );
 
   return findings;
 }

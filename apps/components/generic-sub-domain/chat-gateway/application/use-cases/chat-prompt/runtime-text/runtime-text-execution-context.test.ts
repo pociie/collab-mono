@@ -163,4 +163,150 @@ describe('RuntimeTextExecutionContext', () => {
       traceSummary: '모델 응답을 생성했습니다.',
     });
   });
+
+  it('reconciles only the gateway-approved read-only Codex credential mount', () => {
+    const preparedSandbox = {
+      kind: 'runtime-filesystem-sandbox' as const,
+      mode: 'read_only' as const,
+      workspaceRoot: '/workspace/project',
+      readRoots: ['/workspace/project'],
+      writeRoots: ['/workspace/project/.collab/runtime'],
+      mounts: [
+        {
+          id: 'workspace',
+          kind: 'workspace' as const,
+          root: '/workspace/project',
+          access: 'read_only' as const,
+          description: 'Prepared workspace.',
+        },
+      ],
+      blockedPatterns: ['**/.env'],
+      allowSymlink: false,
+      maxReadBytes: 123,
+      maxWriteBytes: 456,
+      execution: {
+        surface: 'local_cli' as const,
+        cwd: '/workspace/project',
+        allowedExecutables: ['codex'],
+        inheritEnvironment: false,
+        providerNativeTools: 'disabled' as const,
+      },
+    };
+    const gatewaySandbox = {
+      ...preparedSandbox,
+      mode: 'workspace_write' as const,
+      workspaceRoot: '/gateway/workspace',
+      readRoots: ['/gateway/workspace', '/runtime/codex-home'],
+      writeRoots: ['/gateway/workspace'],
+      mounts: [
+        {
+          id: 'workspace',
+          kind: 'workspace' as const,
+          root: '/gateway/workspace',
+          access: 'agent_write' as const,
+          description: 'Must not be reconciled.',
+        },
+        {
+          id: 'codex-home',
+          kind: 'approved_root' as const,
+          root: '/runtime/codex-home',
+          access: 'read_only' as const,
+          description: 'Codex CLI home mounted read-only.',
+        },
+      ],
+      execution: {
+        ...preparedSandbox.execution,
+        cwd: '/gateway/workspace',
+        inheritEnvironment: true,
+      },
+    };
+    const context = RuntimeTextExecutionContext.from({
+      requestRef,
+      orchestratorRun,
+      subAgentRun,
+      route: 'model_response',
+      instruction: 'Answer me',
+      history: [],
+      prepared: {
+        manifest: {},
+        assemblyPlan: {},
+        runtimeAccess: {
+          effectiveToolPolicy: { workspaceEdit: 'disabled' },
+          sandbox: preparedSandbox,
+        },
+      },
+      runtimeSandbox: gatewaySandbox,
+      outputSummary: 'done',
+      teamSettings: {
+        modelProviders: [
+          { id: 'codex', kind: 'openai', models: ['gpt-test'] },
+          { id: 'enterprise-codex', kind: 'openai', models: ['gpt-test'] },
+          { id: 'claude-local', kind: 'anthropic', models: ['claude-test'] },
+        ],
+        modelAuth: [],
+        entries: [],
+        declarations: [],
+      },
+    } as never);
+
+    const executionInput = context.driverExecutionInput({
+      surface: 'local_cli',
+      modelProviderId: 'codex',
+      model: 'gpt-test',
+      fallbackSurfaces: [],
+      reason: 'configured',
+    });
+
+    expect(executionInput.runtimeSandbox).toMatchObject({
+      mode: 'read_only',
+      workspaceRoot: '/workspace/project',
+      writeRoots: ['/workspace/project/.collab/runtime'],
+      blockedPatterns: ['**/.env'],
+      allowSymlink: false,
+      maxReadBytes: 123,
+      maxWriteBytes: 456,
+      execution: {
+        cwd: '/workspace/project',
+        inheritEnvironment: false,
+      },
+    });
+    expect(executionInput.runtimeSandbox?.readRoots).toEqual([
+      '/workspace/project',
+      '/runtime/codex-home',
+    ]);
+    expect(executionInput.runtimeSandbox?.mounts).toEqual([
+      preparedSandbox.mounts[0],
+      gatewaySandbox.mounts[1],
+    ]);
+
+    const arbitraryOpenAIProviderInput = context.driverExecutionInput({
+      surface: 'local_cli',
+      modelProviderId: 'enterprise-codex',
+      model: 'gpt-test',
+      fallbackSurfaces: [],
+      reason: 'configured',
+    });
+    expect(arbitraryOpenAIProviderInput.runtimeSandbox?.readRoots).toEqual([
+      '/workspace/project',
+      '/runtime/codex-home',
+    ]);
+
+    const anthropicInput = context.driverExecutionInput({
+      surface: 'local_cli',
+      modelProviderId: 'claude-local',
+      model: 'claude-test',
+      fallbackSurfaces: [],
+      reason: 'configured',
+    });
+    expect(anthropicInput.runtimeSandbox).toBe(preparedSandbox);
+
+    const unconfiguredOpenAIAliasInput = context.driverExecutionInput({
+      surface: 'local_cli',
+      modelProviderId: 'openai',
+      model: 'gpt-test',
+      fallbackSurfaces: [],
+      reason: 'configured',
+    });
+    expect(unconfiguredOpenAIAliasInput.runtimeSandbox).toBe(preparedSandbox);
+  });
 });

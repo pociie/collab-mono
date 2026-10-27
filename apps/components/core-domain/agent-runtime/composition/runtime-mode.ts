@@ -4,6 +4,8 @@ import { EvaluateExecutionModeTransitionReadinessUseCase } from '../application/
 import { EvaluateRuntimeModeTransitionUseCase } from '../application/evaluate-runtime-mode-transition.js';
 import { NormalizeRuntimeWorkstreamCapabilityUseCase } from '../application/normalize-runtime-workstream-capability.js';
 import { ResolveInitialExecutionEnvelopeUseCase } from '../application/resolve-initial-execution-envelope.js';
+import { SelectOperatingShapeUseCase } from '../application/select-operating-shape.js';
+import { ExecuteBoundedModelLoopUseCase } from '../application/use-cases/execute-bounded-model-loop-use-case.js';
 import type {
   AssessInitialRuntimeMode,
   AssessInitialRuntimeModeInput,
@@ -28,6 +30,12 @@ import type {
   ResolveInitialExecutionEnvelope,
   ResolveInitialExecutionEnvelopeInput,
 } from '../application/ports/inbound/resolve-initial-execution-envelope.js';
+import type {
+  SelectOperatingShape,
+  SelectOperatingShapeInput,
+} from '../application/ports/inbound/select-operating-shape.js';
+import type { ExecuteBoundedModelLoop } from '../application/ports/inbound/execute-bounded-model-loop.js';
+import { configuredModelStepExecutionEngine } from './model-step-execution-engine.js';
 
 export interface RuntimeModeUseCases {
   readonly assessInitialRuntimeMode: AssessInitialRuntimeMode;
@@ -36,6 +44,8 @@ export interface RuntimeModeUseCases {
   readonly evaluateRuntimeModeTransition: EvaluateRuntimeModeTransition;
   readonly normalizeRuntimeWorkstreamCapability: NormalizeRuntimeWorkstreamCapability;
   readonly resolveInitialExecutionEnvelope: ResolveInitialExecutionEnvelope;
+  readonly selectOperatingShape: SelectOperatingShape;
+  readonly executeBoundedModelLoop: ExecuteBoundedModelLoop;
 }
 
 export function runtimeModeUseCases(): RuntimeModeUseCases {
@@ -46,6 +56,10 @@ export function runtimeModeUseCases(): RuntimeModeUseCases {
   const evaluateRuntimeModeTransition = new EvaluateRuntimeModeTransitionUseCase();
   const normalizeRuntimeWorkstreamCapability = new NormalizeRuntimeWorkstreamCapabilityUseCase();
   const resolveInitialExecutionEnvelope = new ResolveInitialExecutionEnvelopeUseCase();
+  const selectOperatingShape = new SelectOperatingShapeUseCase();
+  const executeBoundedModelLoop = new ExecuteBoundedModelLoopUseCase(
+    configuredModelStepExecutionEngine(),
+  );
 
   return Object.freeze({
     assessInitialRuntimeMode: Object.freeze({
@@ -70,6 +84,12 @@ export function runtimeModeUseCases(): RuntimeModeUseCases {
     resolveInitialExecutionEnvelope: Object.freeze({
       conduct: (input: ResolveInitialExecutionEnvelopeInput) =>
         resolveInitialExecutionEnvelope.conduct(input),
+    }),
+    selectOperatingShape: Object.freeze({
+      conduct: (input: SelectOperatingShapeInput) => selectOperatingShape.conduct(input),
+    }),
+    executeBoundedModelLoop: Object.freeze({
+      conduct: executeBoundedModelLoop.conduct.bind(executeBoundedModelLoop),
     }),
   });
 }

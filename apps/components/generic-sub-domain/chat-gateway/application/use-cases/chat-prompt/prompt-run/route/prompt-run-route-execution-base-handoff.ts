@@ -1,21 +1,12 @@
-import type {
-  TeamModelSettings,
-} from '../../../../../domain/prompt-run/index.js';
-import type {
-  CollabAgentEntry,
-} from '../../../../../domain/prompt-run/index.js';
-import type {
-  LocalWorkflowDeclaration,
-} from '../../../../../domain/prompt-run/index.js';
-import type {
-  } from '../../../../../domain/prompt-run/index.js';
-import type {
-  ChatPromptClientConnectionPort,
-  } from '../../../../ports/client/chat-client-port.js';
+import type { TeamModelSettings } from '../../../../../domain/prompt-run/index.js';
+import type { CollabAgentEntry } from '../../../../../domain/prompt-run/index.js';
+import type { LocalWorkflowDeclaration } from '../../../../../domain/prompt-run/index.js';
+import type {} from '../../../../../domain/prompt-run/index.js';
+import type { ChatPromptClientConnectionPort } from '../../../../ports/client/chat-client-port.js';
 import type {
   PromptRunRequestRef,
   PromptRunTaskRef,
-  } from '../../../../../domain/prompt-run/index.js';
+} from '../../../../../domain/prompt-run/index.js';
 import type {
   AgentRuntimeUserProfile,
   ChatRuntimeAgentClaim,
@@ -25,31 +16,20 @@ import type {
   SessionContinuationState,
   WorkflowAIToolPolicy,
   WorkflowAIReasoningEffort,
-  } from '../../../../ports/outbound/runtime/index.js';
-import type {
-  PromptRunContextRef,
-} from '../../../../../domain/prompt-run/index.js';
-import type {
-  PromptRunRouteWorkflowExpectation,
-} from '../readiness/prompt-run-route-workflow-expectation.js';
-import type {
-  OrchestratorRun,
-} from '../../../../../domain/prompt-run/index.js';
-import type {
-  EvaluateContextSufficiency,
-} from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
-import type {
-  ExecutionSurface,
-} from '../../../../ports/outbound/runtime/agent-runtime-driver.js';
+} from '../../../../ports/outbound/runtime/index.js';
+import type { PromptRunContextRef } from '../../../../../domain/prompt-run/index.js';
+import type { PromptRunRouteWorkflowExpectation } from '../readiness/prompt-run-route-workflow-expectation.js';
+import type { OrchestratorRun } from '../../../../../domain/prompt-run/index.js';
+import type { EvaluateContextSufficiency } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
+import type { ExecutionSurface } from '../../../../ports/outbound/runtime/agent-runtime-driver.js';
 
-import type {
-  PromptRunRouteExecutionHandoffInput,
-} from './prompt-run-route-execution-handoff-types.js';
+import type { PromptRunRouteExecutionHandoffInput } from './prompt-run-route-execution-handoff-types.js';
 import {
   projectPromptRunInterruptionProjection,
   type PromptRunInterruptionProjection,
 } from './prompt-run-interruption-projection.js';
 import type { RuntimeRouteSession } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
+import type { ConversationExecutionScopeBinding } from '../../../../../domain/prompt-run/snapshot/prompt-run-conversation-snapshots.js';
 
 export interface PromptRunRouteExecutionBaseHandoffSnapshot {
   readonly client: ChatPromptClientConnectionPort;
@@ -63,6 +43,7 @@ export interface PromptRunRouteExecutionBaseHandoffSnapshot {
   readonly model?: string;
   readonly reasoningEffort?: WorkflowAIReasoningEffort;
   readonly executionSurface?: ExecutionSurface;
+  readonly outputContractRef?: string;
   readonly useUnifiedRuntimeDriver: boolean;
   readonly toolPolicy: WorkflowAIToolPolicy;
   readonly runtimeSandbox: RuntimeFilesystemSandboxPolicy;
@@ -74,6 +55,7 @@ export interface PromptRunRouteExecutionBaseHandoffSnapshot {
   readonly handoffReloadPlan?: HandoffReloadPlan;
   readonly runtimeKnowledgeEvidence?: readonly RuntimeWorkflowKnowledgeEvidence[];
   readonly routeWorkflowExpectation: PromptRunRouteWorkflowExpectation;
+  readonly executionScope: ConversationExecutionScopeBinding;
   readonly interruptionProjection: PromptRunInterruptionProjection;
   readonly evaluateSufficiency: EvaluateContextSufficiency;
   readonly runtimeRouteSession: RuntimeRouteSession;
@@ -99,6 +81,9 @@ export class PromptRunRouteExecutionBaseHandoff {
       model: this.input.request.model,
       reasoningEffort: this.input.request.reasoningEffort as WorkflowAIReasoningEffort | undefined,
       executionSurface: this.input.executionSurface,
+      ...(this.input.request.executionShape?.kind === 'bounded_task'
+        ? { outputContractRef: this.input.request.executionShape.outputContractRef }
+        : {}),
       useUnifiedRuntimeDriver: this.input.useUnifiedRuntimeDriver,
       toolPolicy: this.input.toolPolicy,
       runtimeSandbox: this.input.runtimeSandbox,
@@ -110,6 +95,7 @@ export class PromptRunRouteExecutionBaseHandoff {
       handoffReloadPlan: this.input.handoffReloadPlan,
       runtimeKnowledgeEvidence: this.input.runtimeKnowledgeEvidence,
       routeWorkflowExpectation: this.input.routeWorkflowExpectation,
+      executionScope: this.input.executionScope,
       interruptionProjection: projectPromptRunInterruptionProjection({
         requestRefId: this.input.requestRef.id,
         routeWorkflowExpectation: this.input.routeWorkflowExpectation,

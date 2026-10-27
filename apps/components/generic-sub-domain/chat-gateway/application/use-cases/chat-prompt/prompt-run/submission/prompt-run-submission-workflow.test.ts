@@ -171,6 +171,16 @@ function openingSnapshot(workspaceWriteAccess: WorkspaceWriteAccessEvidence) {
     requestRef: requestRef(),
     routedPrompt: routedPrompt(),
     routeWorkflowExpectation: routeWorkflowExpectation(),
+    operatingShapeDecision: {
+      status: 'ready' as const,
+      selection: {
+        status: 'resolved' as const,
+        recommendedCandidate: 'communication' as const,
+        alternatives: [],
+        candidates: [],
+        authorityEffect: 'none' as const,
+      },
+    },
   };
 }
 
@@ -302,6 +312,32 @@ function terminalCollaborators(input: {
 }
 
 describe('PromptRunSubmissionWorkflow', () => {
+  it('publishes a correlated chat failure when mission context registration fails during opening', async () => {
+    const openingFailure = new Error('mission context registration failed');
+    const failureResponse = { publish: vi.fn() };
+    const routeCollaborationReadiness = { readiness: vi.fn() };
+    const collaborators = {
+      openingReadiness: {
+        prepare: vi.fn(async () => Promise.reject(openingFailure)),
+      },
+      routeCollaborationReadiness,
+      failureResponse,
+    } as unknown as PromptRunSubmissionWorkflowCollaborators;
+    const correlatedRequest = { ...request(), requestRef: requestRef() };
+
+    await expect(
+      PromptRunSubmissionWorkflow.compose(collaborators).send(client(), correlatedRequest),
+    ).resolves.toBeUndefined();
+
+    expect(failureResponse.publish).toHaveBeenCalledWith({
+      client: expect.objectContaining({ id: 'socket-1' }),
+      error: openingFailure,
+      requestRef: requestRef(),
+      taskRef: correlatedRequest.taskRef,
+    });
+    expect(routeCollaborationReadiness.readiness).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['model', 'model_reply', 'answerModel'],
     ['status', 'status_report', 'answerStatus'],
@@ -455,6 +491,53 @@ describe('PromptRunSubmissionWorkflow', () => {
     expect(routeExecutionPreparation).not.toHaveBeenCalled();
     expect(preparedRouteExecution.start).not.toHaveBeenCalled();
     expect(collaborators.failureResponse.publish).not.toHaveBeenCalled();
+  });
+
+  it('publishes a stable failure before route or model preparation when operating shape is unresolved', async () => {
+    const workspaceWriteAccess = workspaceWriteAccessEvidence();
+    const routeCollaborationReadiness = { readiness: vi.fn() };
+    const routeExecutionPreparation = vi.fn();
+    const preparedRouteExecution = { start: vi.fn() };
+    const failureResponse = { publish: vi.fn() };
+    const collaborators = {
+      tracePublisher: tracePublisher(),
+      openingReadiness: {
+        prepare: vi.fn(async () => ({
+          ...openingSnapshot(workspaceWriteAccess),
+          operatingShapeDecision: {
+            status: 'require_context' as const,
+            reason: 'operating_shape_unresolved' as const,
+            selection: {
+              status: 'unresolved' as const,
+              unresolvedOutcome: 'require_context' as const,
+              missingContextKinds: ['output_contract'],
+              candidates: [],
+              authorityEffect: 'none' as const,
+            },
+          },
+        })),
+      },
+      routeCollaborationReadiness,
+      routeExecutionPreparation,
+      preparedRouteExecution,
+      failureResponse,
+      qualitySnapshot: vi.fn(() => undefined),
+    } as unknown as PromptRunSubmissionWorkflowCollaborators;
+
+    await PromptRunSubmissionWorkflow.compose(collaborators).send(client(), request());
+
+    expect(failureResponse.publish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        error: expect.objectContaining({
+          name: 'PromptRunOperatingShapeReadinessError',
+          reason: 'operating_shape_unresolved',
+        }),
+        requestRef: requestRef(),
+      }),
+    );
+    expect(routeCollaborationReadiness.readiness).not.toHaveBeenCalled();
+    expect(routeExecutionPreparation).not.toHaveBeenCalled();
+    expect(preparedRouteExecution.start).not.toHaveBeenCalled();
   });
 
   it('publishes route workflow trace from the final structured route when collaboration is available', async () => {

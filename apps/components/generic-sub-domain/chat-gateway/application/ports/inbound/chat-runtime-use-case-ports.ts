@@ -6,6 +6,7 @@ import type {
   EvaluateHandoffEvidenceGate,
   EvaluateContextSufficiency,
   EvaluateContextSufficiencyInput,
+  ExecuteBoundedModelLoop,
   DynamicWorkflowConsensusMergeDecision,
   DynamicWorkflowExpectedOutput,
   DeriveRuntimeExecutionProfile,
@@ -36,6 +37,10 @@ import type {
   RuntimeWorkstreamCapability,
   HarnessExecutionMode,
   RunNegotiationSession,
+  SelectOperatingShape,
+  SelectOperatingShapeInput,
+  SelectedOperatingShape,
+  ScopedAgentConfigurationChain,
   ValidateAgentConsensus,
 } from '@collab/feature-agent-runtime/inbound';
 export const PREPARE_RUNTIME_EXECUTION = Symbol('PREPARE_RUNTIME_EXECUTION');
@@ -48,6 +53,7 @@ export const EVALUATE_RUNTIME_MODE_TRANSITION = Symbol('EVALUATE_RUNTIME_MODE_TR
 export const NORMALIZE_RUNTIME_WORKSTREAM_CAPABILITY = Symbol(
   'NORMALIZE_RUNTIME_WORKSTREAM_CAPABILITY',
 );
+export const SELECT_OPERATING_SHAPE = Symbol('SELECT_OPERATING_SHAPE');
 
 export type {
   ContextRequestIntent,
@@ -57,6 +63,7 @@ export type {
   EvaluateHandoffEvidenceGate,
   EvaluateContextSufficiency,
   EvaluateContextSufficiencyInput,
+  ExecuteBoundedModelLoop,
   DynamicWorkflowConsensusMergeDecision,
   DynamicWorkflowExpectedOutput,
   DeriveRuntimeExecutionProfile,
@@ -87,5 +94,9 @@ export type {
   RuntimeWorkstreamCapability,
   HarnessExecutionMode,
   RunNegotiationSession,
+  SelectOperatingShape,
+  SelectOperatingShapeInput,
+  SelectedOperatingShape,
+  ScopedAgentConfigurationChain,
   ValidateAgentConsensus,
 };

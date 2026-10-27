@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  PromptRunRuntimeClaimBindingSettlement,
-} from './prompt-run-runtime-claim-binding-settlement.js';
+import { PromptRunRuntimeClaimBindingSettlement } from './prompt-run-runtime-claim-binding-settlement.js';
 
 describe('PromptRunRuntimeClaimBindingSettlement', () => {
   it('projects orchestrator patch and reasoning payload from runtime claim readiness', () => {
@@ -15,12 +13,12 @@ describe('PromptRunRuntimeClaimBindingSettlement', () => {
       },
       primaryFlowId: 'flow-1',
       boundFlowIds: ['flow-1'],
-      reasoning: {
-        message: 'Responder claimed this run.',
+      execution: {
+        progressMessages: ['The runtime route is ready.'],
         trace: {
           runId: 'orch-1',
           runKind: 'orchestrator',
-          type: 'reasoning_delta',
+          type: 'routing_decision',
           summary: 'runtime claim',
         },
       },
@@ -31,14 +29,12 @@ describe('PromptRunRuntimeClaimBindingSettlement', () => {
     expect(settlement.orchestratorPatch()).toEqual({
       boundFlowIds: ['flow-1'],
     });
-    expect(settlement.reasoningMessage()).toBe('Responder claimed this run.');
-    expect(settlement.reasoningTrace()).toBe(readiness.reasoning.trace);
+    expect(settlement.executionTrace()).toBe(readiness.execution.trace);
     expect(settlement.bindingImpact()).toEqual({
       orchestratorPatch: {
         boundFlowIds: ['flow-1'],
       },
-      reasoningMessage: 'Responder claimed this run.',
-      reasoningTrace: readiness.reasoning.trace,
+      executionTrace: readiness.execution.trace,
     });
   });
 });

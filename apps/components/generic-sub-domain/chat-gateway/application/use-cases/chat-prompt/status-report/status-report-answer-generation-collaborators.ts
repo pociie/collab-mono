@@ -38,6 +38,7 @@ import {
   type RuntimeTextResponseGenerationInput,
   type RuntimeTextResponseGenerationResult,
 } from '../runtime-text/runtime-text-response-generation.js';
+import type { ExecuteBoundedModelLoop } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
 import {
   StatusReportResponseCompletion,
 } from './status-report-response-completion.js';
@@ -83,6 +84,7 @@ export interface StatusReportAnswerGenerationContext {
   readonly mergeDynamicWorkflowConsensus: MergeDynamicWorkflowConsensus;
   readonly generateAgentReply: GenerateAgentReply;
   readonly useUnifiedRuntimeDriver: boolean;
+  readonly executeBoundedModelLoop: ExecuteBoundedModelLoop;
   readonly generateRuntimeText: RuntimeTextResponseGenerator;
   readonly consumeLegacyStream: LegacyModelReplyStreamConsumer;
   readonly completeResponse: StatusReportResponseCompleter;
@@ -98,6 +100,7 @@ export interface StatusReportAnswerGenerationContextInput {
   readonly mergeDynamicWorkflowConsensus: MergeDynamicWorkflowConsensus;
   readonly generateAgentReply: GenerateAgentReply;
   readonly useUnifiedRuntimeDriver: boolean;
+  readonly executeBoundedModelLoop: ExecuteBoundedModelLoop;
   readonly generateRuntimeText?: RuntimeTextResponseGenerator;
   readonly consumeLegacyStream?: LegacyModelReplyStreamConsumer;
   readonly completeResponse?: StatusReportResponseCompleter;
@@ -115,6 +118,7 @@ export const createStatusReportAnswerGenerationContext = (
   mergeDynamicWorkflowConsensus: input.mergeDynamicWorkflowConsensus,
   generateAgentReply: input.generateAgentReply,
   useUnifiedRuntimeDriver: input.useUnifiedRuntimeDriver,
+  executeBoundedModelLoop: input.executeBoundedModelLoop,
   generateRuntimeText: input.generateRuntimeText ?? generateRuntimeTextResponse,
   consumeLegacyStream: input.consumeLegacyStream ?? consumeLegacyModelReplyStream,
   completeResponse: input.completeResponse ?? StatusReportResponseCompletion.from({

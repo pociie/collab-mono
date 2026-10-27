@@ -90,16 +90,16 @@
     "immutableBaseEvaluationRef": "artifacts/agent-loop/assessment/engineering-evaluation/six-mode-offline-evaluation/examples/six-mode-offline-evaluation.example.json",
     "immutableBaseEvaluationDigest": "sha256:aa2ed1fe62e1f80d5a1a66060f5d6b73da7306e6dd4b96e9fc4e71979a90c1a9",
     "sevenFamilyEvidenceRef": "artifacts/agent-loop/assessment/engineering-evaluation/six-mode-offline-evaluation/examples/phase-40-seven-family-evidence.example.json",
-    "sevenFamilyEvidenceDigest": "sha256:66dcc6f83b22690e306372c16150c468764cd593efd08b3b50496c65b0e07d4c",
+    "sevenFamilyEvidenceDigest": "sha256:803f75a69b1e89be1b7191baec158731ba1cc6bbb2c2a52e75042c07fc202fb8",
     "rubricBindings": {
       "definitionRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/vocabularies/engineering-rubric-definition.json",
       "definitionDigest": "sha256:f2194fe2b631339c7261dd4f1156f50cbe719fc6162169dff461db99a798d2cf",
       "profileRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/profiles/six-mode-follow-up.profile.json",
-      "profileDigest": "sha256:62f7aa81c59e436a9f4268554a6391a72be52d2c2a62658dcb99764cbd6fc08c",
+      "profileDigest": "sha256:412cdd54e9d4b5b21e92ce71c2750201db5f660ba43c346d8ed754b1bc555860",
       "assessmentRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/examples/engineering-rubric-assessment.example.json",
-      "assessmentDigest": "sha256:1b3cc48707aefaaab91baaff65e5b09f94104ef2b0a6d5ee5d06b12fcb967676",
+      "assessmentDigest": "sha256:3c2143967f48d8917b3033cc2926642591f6bcd065e0b03f24a2e6ddfe450638",
       "promptContractRef": "artifacts/agent-loop/assessment/engineering-evaluation/decision-rubric/examples/engineering-rubric-assessor-prompt-contract.example.json",
-      "promptContractDigest": "sha256:c452340acae32aaad3a98516ff1f33f855d6e0458864f732d3985de4defa45d2"
+      "promptContractDigest": "sha256:c8b7a94f8bc08708ccaa16067aa0f91529d541c44651b5912c1be1976c8abf76"
     },
     "candidateAcceptance": "separate_phase_50_decision_required",
     "componentPromotion": "not_authorized_or_implied"
@@ -137,6 +137,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "digest": "sha256:000b133c8d17f22b5e7947dbff1b255af877a27e680c21658ea9056f9044e44d"
+    "digest": "sha256:896f831742918a083f6d4f5dab20cd3553d81eaf5ba44fe3b3ba3b7bb2da3722"
   }
 }

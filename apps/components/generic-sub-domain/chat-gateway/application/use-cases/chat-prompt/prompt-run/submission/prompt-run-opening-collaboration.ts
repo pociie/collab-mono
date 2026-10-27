@@ -1,6 +1,7 @@
 import type { WorkspaceRootResolver } from '../../../../ports/outbound/workspace/workspace-root-resolver.js';
 import type { WorkspaceWriteAccessResolver } from '../../../../ports/outbound/workspace/workspace-write-access-resolver.js';
 import type { RouteInstructionRequest } from '../../../../ports/inbound/chat-conversation-use-case-ports.js';
+import type { SelectOperatingShape } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
 import type { ContinuablePromptRequests } from '../context/context-evidence-continuation.js';
 import type { SubmitPromptRequest } from '../../../../ports/inbound/prompt-submission-use-case-ports.js';
 import {
@@ -14,6 +15,7 @@ export interface PromptRunOpeningCollaborationInput {
   readonly workspaceRootResolver: WorkspaceRootResolver;
   readonly workspaceWriteAccessResolver: WorkspaceWriteAccessResolver;
   readonly routeInstructionRequest: RouteInstructionRequest;
+  readonly selectOperatingShape: SelectOperatingShape;
   readonly continuableRequests: ContinuablePromptRequests;
   readonly shadowModeObserver: PromptRunShadowModeObserver;
   readonly shadowModeOpeningSeedStager?: PromptRunShadowModeOpeningSeedStager;
@@ -23,6 +25,7 @@ export interface PromptRunOpeningCollaborationFactoryInput {
   readonly workspaceRootResolver: WorkspaceRootResolver;
   readonly workspaceWriteAccessResolver: WorkspaceWriteAccessResolver;
   readonly routeInstructionRequest: RouteInstructionRequest;
+  readonly selectOperatingShape: SelectOperatingShape;
   readonly shadowModeObserver: PromptRunShadowModeObserver;
   readonly shadowModeOpeningSeedStager?: PromptRunShadowModeOpeningSeedStager;
 }
@@ -36,6 +39,7 @@ export class PromptRunOpeningCollaboration {
         workspaceRootResolver: input.workspaceRootResolver,
         workspaceWriteAccessResolver: input.workspaceWriteAccessResolver,
         routeInstructionRequest: input.routeInstructionRequest,
+        selectOperatingShape: input.selectOperatingShape,
         continuableRequests: input.continuableRequests,
         shadowModeObserver: input.shadowModeObserver,
         ...(input.shadowModeOpeningSeedStager === undefined
@@ -83,6 +87,7 @@ export class PromptRunOpeningCollaborationFactory {
       workspaceRootResolver: this.input.workspaceRootResolver,
       workspaceWriteAccessResolver: this.input.workspaceWriteAccessResolver,
       routeInstructionRequest: this.input.routeInstructionRequest,
+      selectOperatingShape: this.input.selectOperatingShape,
       continuableRequests,
       shadowModeObserver: this.input.shadowModeObserver,
       ...(shadowModeOpeningSeedStager === undefined ? {} : { shadowModeOpeningSeedStager }),

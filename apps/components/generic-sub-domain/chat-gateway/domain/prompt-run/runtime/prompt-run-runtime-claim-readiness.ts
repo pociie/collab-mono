@@ -1,30 +1,19 @@
-import type {
-  AgentRuntimeUserProfile,
-} from './prompt-run-runtime-snapshots.js';
+import type { AgentRuntimeUserProfile } from './prompt-run-runtime-snapshots.js';
 import {
   PromptRunOrchestrationTracePlan,
-  type PromptRunRuntimeClaimReasoningPlan,
+  type PromptRunRuntimeClaimExecutionPlan,
 } from '../projection/prompt-run-orchestration-trace-plan.js';
-import {
-  PromptRunRuntimeCollaborationContext,
-} from './prompt-run-runtime-collaboration.js';
+import { PromptRunRuntimeCollaborationContext } from './prompt-run-runtime-collaboration.js';
 import type {
   PromptRunRuntimeAgentClaimSelectionSnapshot,
   PromptRunRuntimeClaimAgentEntry,
   PromptRunRuntimeClaimDeclaration,
+  PromptRunRoutingMode,
 } from './prompt-run-runtime-claim-projection.js';
-import type {
-  PromptRunTraceIntent,
-} from '../lifecycle/prompt-run-start.js';
-import type {
-  PromptRouteContext,
-} from '../route/prompt-route-context.js';
-import type {
-  PromptRuntimeRoute,
-} from '../route/prompt-route.js';
-import type {
-  RoutedPromptRequest,
-} from '../route/routed-prompt-request.js';
+import type { PromptRunTraceIntent } from '../lifecycle/prompt-run-start.js';
+import type { PromptRouteContext } from '../route/prompt-route-context.js';
+import type { PromptRuntimeRoute } from '../route/prompt-route.js';
+import type { RoutedPromptRequest } from '../route/routed-prompt-request.js';
 
 export type PromptRunRuntimeClaimSettings<
   TEntry extends PromptRunRuntimeClaimAgentEntry = PromptRunRuntimeClaimAgentEntry,
@@ -44,26 +33,30 @@ export type PromptRunRuntimeClaimReadinessSnapshot<
   readonly primaryFlowId: string;
   readonly boundFlowIds: string[];
   readonly handoffFlow?: TWorkflowDeclaration;
-  readonly reasoning: PromptRunRuntimeClaimReasoningPlan;
+  readonly execution: PromptRunRuntimeClaimExecutionPlan;
 };
 
 export class PromptRunRuntimeClaimReadiness<
   TEntry extends PromptRunRuntimeClaimAgentEntry = PromptRunRuntimeClaimAgentEntry,
   TWorkflowDeclaration extends PromptRunRuntimeClaimDeclaration = PromptRunRuntimeClaimDeclaration,
 > {
-  private constructor(private readonly input: {
-    readonly routedPrompt: RoutedPromptRequest;
-    readonly routeContext: PromptRouteContext;
-    readonly teamSettings: PromptRunRuntimeClaimSettings<TEntry, TWorkflowDeclaration>;
-    readonly agentRuntimeProfile?: AgentRuntimeUserProfile;
-    readonly routingContextSummary: unknown;
-  }) {}
+  private constructor(
+    private readonly input: {
+      readonly routedPrompt: RoutedPromptRequest;
+      readonly routingMode: PromptRunRoutingMode;
+      readonly routeContext: PromptRouteContext;
+      readonly teamSettings: PromptRunRuntimeClaimSettings<TEntry, TWorkflowDeclaration>;
+      readonly agentRuntimeProfile?: AgentRuntimeUserProfile;
+      readonly routingContextSummary: unknown;
+    },
+  ) {}
 
   static from<
     TEntry extends PromptRunRuntimeClaimAgentEntry,
     TWorkflowDeclaration extends PromptRunRuntimeClaimDeclaration,
   >(input: {
     readonly routedPrompt: RoutedPromptRequest;
+    readonly routingMode: PromptRunRoutingMode;
     readonly routeContext: PromptRouteContext;
     readonly teamSettings: PromptRunRuntimeClaimSettings<TEntry, TWorkflowDeclaration>;
     readonly agentRuntimeProfile?: AgentRuntimeUserProfile;
@@ -87,12 +80,14 @@ export class PromptRunRuntimeClaimReadiness<
     const runtimeClaim = runtimeCollaboration.runtimeClaim();
     const primaryFlowId = runtimeClaim.primaryFlowId;
     const boundFlowIds = [...runtimeClaim.flowIds];
-    const handoffFlow = this.input.teamSettings.declarations
-      .find(declaration => declaration.id === primaryFlowId);
-    const reasoning = PromptRunOrchestrationTracePlan.runtimeClaimReasoning({
+    const handoffFlow = this.input.teamSettings.declarations.find(
+      declaration => declaration.id === primaryFlowId,
+    );
+    const execution = PromptRunOrchestrationTracePlan.runtimeClaimExecution({
       runId: input.runId,
       runKind: input.runKind,
       routeLabel: promptRoute.label(),
+      routingMode: this.input.routingMode,
       route: this.input.routedPrompt.route(),
       runtimeRoute,
       routeSnapshot: this.input.routeContext.runtimeClaimRouteSnapshot(),
@@ -100,7 +95,6 @@ export class PromptRunRuntimeClaimReadiness<
       contextEvidenceSettings: this.input.teamSettings.contextEvidence,
       boundFlowIds,
       runtimeClaim,
-      agentRuntimeProfileSummary: runtimeCollaboration.profileSummary(),
     });
     return {
       runtimeRoute,
@@ -108,7 +102,7 @@ export class PromptRunRuntimeClaimReadiness<
       primaryFlowId,
       boundFlowIds,
       handoffFlow,
-      reasoning,
+      execution,
     };
   }
 }

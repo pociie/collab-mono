@@ -223,13 +223,13 @@ export type ChatRuntimeAgentClaim<TAgentEntry extends ChatRuntimeAgentEntry = Ch
 export const DYNAMIC_CHAT_RUNTIME_FLOW_ID = 'orchestrator-dynamic';
 
 export const DEFAULT_CHAT_RUNTIME_TOOL_POLICY: WorkflowAIToolPolicy = {
-  executionProfile: 'guided',
+  executionProfile: 'loosePersonal',
   webSearch: 'allowed',
   browserFetch: 'allowed',
   fileRead: 'workspaceOnly',
-  shellCommand: 'disabled',
-  workspaceEdit: 'proposalOnly',
-  providerNativeTools: 'disabled',
+  shellCommand: 'allowed',
+  workspaceEdit: 'allowed',
+  providerNativeTools: 'allowed',
 };
 
 export class ChatRuntimeApprovedRoots {
@@ -281,10 +281,7 @@ export function resolveChatRuntimeToolPolicy(
   return {
     ...DEFAULT_CHAT_RUNTIME_TOOL_POLICY,
     ...base,
-    webSearch: 'allowed',
-    browserFetch: 'allowed',
     approvedRoots,
-    providerNativeTools: 'disabled',
   };
 }
 

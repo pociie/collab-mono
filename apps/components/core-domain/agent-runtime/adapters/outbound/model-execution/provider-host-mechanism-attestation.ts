@@ -9,6 +9,7 @@ import {
 import type { RuntimeFilesystemSandboxPolicy } from '../../../application/runtime-filesystem-sandbox.js';
 import { throwIfRuntimeDriverCancelled } from '../../../application/runtime-driver-event-admission.js';
 import type { CliCommandRunner } from './cli-command-runner.js';
+import { codexHomeEnvironment } from './cli/codex-cli-environment.js';
 import type { CliModelTool } from './cli/cli-model-adapter.js';
 
 export interface ProviderHostCliAttestationInput {
@@ -92,28 +93,51 @@ export class StrictProviderHostMechanismAttestation implements ProviderHostMecha
   constructor(private readonly versions: ProviderHostSdkVersionSource = defaultSdkVersionSource) {}
 
   async attestCli(input: ProviderHostCliAttestationInput): Promise<ProviderHostReadinessDecision> {
-    if (input.tool === 'codex') {
+    if (input.tool === 'codex' && process.env['COLLAB_CODEX_CLI_ENABLED'] !== '1') {
       return providerHostRejected('codex_cli', 'provider_host_mechanism_unavailable');
     }
     const isClaude = input.tool === 'claude';
-    const mechanism = isClaude ? 'claude_cli' : 'ollama_cli';
+    const isCodex = input.tool === 'codex';
+    const mechanism = isClaude ? 'claude_cli' : isCodex ? 'codex_cli' : 'ollama_cli';
+    const probeSandbox: RuntimeFilesystemSandboxPolicy = {
+      ...input.sandbox,
+      execution: {
+        ...input.sandbox.execution,
+        providerNativeTools: 'disabled',
+      },
+    };
     try {
       const result = await input.runner.run(
         {
-          profile: isClaude ? 'claude_version_probe' : 'ollama_version_probe',
+          profile: isClaude
+            ? 'claude_version_probe'
+            : isCodex
+              ? 'codex_version_probe'
+              : 'ollama_version_probe',
           policyVersion: 'g2-a1-v1',
           executable: input.executable,
           args: ['--version'],
-          cwd: input.sandbox.workspaceRoot,
-          sandbox: input.sandbox,
+          ...(isCodex ? { env: codexHomeEnvironment(probeSandbox) } : {}),
+          cwd: probeSandbox.execution.cwd ?? probeSandbox.workspaceRoot,
+          sandbox: probeSandbox,
         },
         input.cancellationSignal,
       );
-      const expected = isClaude ? '2.1.178 (Claude Code)' : 'ollama version is 0.31.1';
+      const expected = isClaude
+        ? '2.1.178 (Claude Code)'
+        : isCodex
+          ? 'codex-cli 0.164.0'
+          : 'ollama version is 0.31.1';
       if (!result.stdout.trim()) {
         return providerHostRejected(mechanism, 'provider_host_version_missing');
       }
-      if (result.stdout.trim() !== expected || result.stderr.trim()) {
+      const stdoutMatches = isCodex
+        ? result.stdout === expected
+          || result.stdout === `${expected}\n`
+          || result.stdout === `${expected}\r\n`
+        : result.stdout.trim() === expected;
+      const stderrPresent = isCodex ? result.stderr !== '' : Boolean(result.stderr.trim());
+      if (!stdoutMatches || stderrPresent) {
         return providerHostRejected(mechanism, 'provider_host_version_unknown');
       }
       return providerHostReady(mechanism);

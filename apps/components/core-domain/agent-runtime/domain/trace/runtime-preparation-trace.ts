@@ -32,6 +32,9 @@ import type {
   A2AReviewerLifecyclePlanSnapshot,
   A2AReviewerWorkerSynthesisSnapshot,
 } from '../runtime-collaboration/index.js';
+import type {
+  RuntimeRequestExecutionExpressionShadowSnapshot,
+} from '../runtime-preparation/index.js';
 
 export type RuntimePreparationTraceStatus = 'running' | 'success' | 'failed';
 
@@ -49,6 +52,7 @@ export type RuntimePreparationTraceKind =
   | 'context_inspection'
   | 'confidence'
   | 'dynamic_workflow_plan'
+  | 'request_execution_expression_shadow'
   | 'phase_requirement'
   | 'a2a_reviewer_lifecycle'
   | 'a2a_reviewer_worker_synthesis';
@@ -190,6 +194,8 @@ export interface RuntimePreparationPhaseRequirementMaterial {
 
 export type RuntimePreparationA2AReviewerLifecycleMaterial = A2AReviewerLifecyclePlanSnapshot;
 export type RuntimePreparationA2AReviewerWorkerSynthesisMaterial = A2AReviewerWorkerSynthesisSnapshot;
+export type RuntimePreparationRequestExecutionExpressionShadowMaterial =
+  RuntimeRequestExecutionExpressionShadowSnapshot;
 
 export interface RuntimePreparationDynamicWorkflowTraceStatusSnapshot {
   readonly status: RuntimePreparationTraceStatus;
@@ -985,6 +991,28 @@ export class RuntimePreparationTrace {
         `findings=${requirement.findingCount}`,
       ].join(' · '),
       detail: cloneTraceDetail(requirement),
+    };
+  }
+
+  static requestExecutionExpressionShadow(input: {
+    readonly shadow: RuntimePreparationRequestExecutionExpressionShadowMaterial;
+  }): RuntimePreparationTraceItem {
+    const { shadow } = input;
+    const status = shadow.status === 'invalid'
+      ? 'failed'
+      : ['hold', 'superseded'].includes(shadow.status)
+        ? 'running'
+        : 'success';
+    return {
+      kind: 'request_execution_expression_shadow',
+      status,
+      summary: [
+        `status=${shadow.status}`,
+        `mode=${shadow.mode ?? 'not_selected'}`,
+        `topology=${shadow.topologyRequirement ?? 'not_selected'}`,
+        `findings=${shadow.findingCodes.length}`,
+      ].join(' · '),
+      detail: cloneTraceDetail(shadow),
     };
   }
 

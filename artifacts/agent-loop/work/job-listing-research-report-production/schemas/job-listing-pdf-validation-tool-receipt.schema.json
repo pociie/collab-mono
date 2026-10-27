@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "job-listing-pdf-validation-tool-receipt.schema.json",
+  "title": "Job Listing PDF Validation Tool Receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "authorityEffect",
+    "acceptedAsEvidence",
+    "sourcePdfRef",
+    "sourcePdfDigest",
+    "extractedTextRef",
+    "extractedTextDigest",
+    "tool",
+    "syntaxValid",
+    "textExtractionSucceeded",
+    "allPagesRendered",
+    "pageCount",
+    "renderedPages",
+    "observedAt",
+    "limitations"
+  ],
+  "properties": {
+    "kind": { "const": "job-listing-pdf-validation-tool-receipt/v1" },
+    "schemaVersion": { "const": 1 },
+    "authorityEffect": { "const": "none" },
+    "acceptedAsEvidence": { "const": false },
+    "sourcePdfRef": { "type": "string", "minLength": 1 },
+    "sourcePdfDigest": { "$ref": "#/$defs/digest" },
+    "extractedTextRef": { "type": "string", "minLength": 1 },
+    "extractedTextDigest": { "$ref": "#/$defs/digest" },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "invocationEvidenceRef", "invocationEvidenceDigest"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "version": { "type": "string", "minLength": 1 },
+        "invocationEvidenceRef": { "type": "string", "minLength": 1 },
+        "invocationEvidenceDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "syntaxValid": { "const": true },
+    "textExtractionSucceeded": { "const": true },
+    "allPagesRendered": { "const": true },
+    "pageCount": { "type": "integer", "minimum": 1 },
+    "renderedPages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["pageNumber", "imageRef", "imageDigest"],
+        "properties": {
+          "pageNumber": { "type": "integer", "minimum": 1 },
+          "imageRef": { "type": "string", "minLength": 1 },
+          "imageDigest": { "$ref": "#/$defs/digest" }
+        }
+      }
+    },
+    "observedAt": { "type": "string", "format": "date-time" },
+    "limitations": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

@@ -43,6 +43,11 @@ prompt-work-request/v2 engineering context + artifact-candidate-projection/v2
        -> capability-evidenced expert roles, non-responsibilities, and one aggregation owner
   -> topology-requirement decision
        -> none | Architecture-only | Architecture-plus-Swarm
+  -> request-execution-expression/v1
+       -> every request semantic unit mapped or held
+       -> every stage, domain concern, exposed output, Artifact family,
+          fallback, and native execution boundary explicitly disposed
+       -> absence never interpreted as not-required
   -> conditional Agentic Architecture decision
        -> selected Workflow-pattern policy and coordination policy
   -> qualified reusable Agent Swarm candidate projection when required
@@ -129,6 +134,27 @@ qualified Agent Architecture, matching Agent Swarm, and a ready actual-
 operation receipt. A selected pattern, Architecture, Swarm descriptor, or
 coordination plan is pre-operation evidence only and cannot satisfy that
 receipt.
+
+## Request Execution Expression Closure
+
+The
+[Request Execution Expression Contract](./request-execution-expression-contract.md)
+joins one exact `prompt-work-request/v2` and this exact Composition revision
+without copying their native meaning. Its checker derives the request semantic-
+unit inventory and the Composition stage, domain-concern, exposed-output,
+Artifact-family, capability-fallback, and native-boundary inventories, then
+requires each member to appear exactly once with an explicit disposition.
+
+An inactive stage or output is represented as `not_required`; it is never
+omitted. A missing or conflicting fact is represented as a `hold`; it cannot
+be erased by an aggregate status. `complete_expression` proves only that the
+request-scoped expression is closed. It is not execution, capability,
+instruction admission, effect authority, validation, acceptance, delivery, or
+settlement evidence.
+
+The projection is a Composition-owned view, not a central functional-
+requirement owner. Native Components, Loops, Workflows, Gates, Agent profiles,
+Agent Swarms, and runtime contracts remain authoritative for their meanings.
 
 ## Domain Concern Model
 
@@ -312,6 +338,14 @@ Run:
 
 ```sh
 node artifacts/loop-architecture/compositions/default-ai-execution-control/scripts/check_input_contract_examples.cjs
+node artifacts/loop-architecture/compositions/default-ai-execution-control/scripts/check_request_execution_expression.cjs \
+  --request artifacts/loop-architecture/compositions/default-ai-execution-control/examples/prompt-work-request.v2.minimal.example.json \
+  --composition artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json \
+  --projection artifacts/loop-architecture/compositions/default-ai-execution-control/examples/request-execution-expression.v1.example.json
+node --test artifacts/loop-architecture/compositions/default-ai-execution-control/scripts/test_request_execution_expression.cjs
+node --test artifacts/loop-architecture/compositions/default-ai-execution-control/scripts/test_request_execution_expression_shadow_adapter.cjs
+node --test artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/test_evaluate_plan_corpus_request_expression.cjs
+node --test artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/test_review_request_execution_expression_adoption.cjs
 node --test artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/prompt-authoring-evaluation.test.cjs
 node --test artifacts/loop-architecture/compositions/default-ai-execution-control/evaluation/multi-agent-prompting-evaluation.test.cjs
 python3 artifacts/loop-architecture/compositions/default-ai-execution-control/scripts/check_multi_agent_candidate_coverage.py
@@ -323,6 +357,13 @@ conflicting facts, correction continuity, compound non-blending, and the rule
 that delegation does not imply orchestration. It deliberately does not
 reimplement route selection or grant runtime readiness.
 
+The shadow adapter is disabled unless explicitly enabled. Its optional Agent
+Runtime handoff remains report-only. The plan-corpus evaluator inventories
+every current `docs/plan/**` file but stores only aggregate counts and digests;
+it retains no bodies, matched values, or source-path list. The guarded-adoption
+review keeps missing independent labels and runtime receipts visible and
+currently returns `continue_report_only_shadow`.
+
 Topology-selection output makes the result observable without copying native
 descriptors: `selectedAgentArchitecturePatternMatch` is `primary` or `nested`,
 and `selectedAgentSwarmBindingPatternId` is non-null only for an exact selected
@@ -332,7 +373,13 @@ missing discriminator instead of selecting by lexical id or Artifact path.
 ## Runtime Adapter Boundary
 
 Before invoking a component algorithm, a runtime adapter must materialize its
-complete normalized input:
+complete normalized input. After mode and topology resolution and before a
+consumer claims complete request representation, it must also construct and
+validate `request-execution-expression/v1`. A projection hold or stale binding
+stops downstream adoption; a complete expression still supplies no runtime
+permission or operation evidence.
+
+The runtime adapter must:
 
 1. retain the raw message only in runtime memory, invoke the Requirement
    Context Handoff Meta Loop, and bind its exact resolved decision digest and

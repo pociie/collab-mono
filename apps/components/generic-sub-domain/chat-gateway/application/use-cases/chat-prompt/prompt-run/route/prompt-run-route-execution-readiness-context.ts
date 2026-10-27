@@ -1,37 +1,25 @@
-import type {
-  ChatPromptClientConnectionPort,
-} from '../../../../ports/client/chat-client-port.js';
-import type {
-  PromptRunRequestRef,
-} from '../../../../../domain/prompt-run/index.js';
+import type { ChatPromptClientConnectionPort } from '../../../../ports/client/chat-client-port.js';
+import type { PromptRunRequestRef } from '../../../../../domain/prompt-run/index.js';
 
-import type {
-  SubmitPromptRequest,
-} from '../../../../ports/inbound/prompt-submission-use-case-ports.js';
-import type {
-  PromptRunExecutionContextOpeningSnapshot,
-} from '../context/prompt-run-execution-context-opening.js';
-import type {
-  PromptRouteCollaborationSnapshot,
-} from './prompt-run-route-collaboration-readiness.js';
-import type {
-  PromptRunRouteExecutionReadinessInput,
-} from './prompt-run-route-execution-readiness.js';
-import type {
-  PromptRunRuntimeClaimBindingResult,
-} from '../runtime/prompt-run-runtime-claim-binding.js';
+import type { SubmitPromptRequest } from '../../../../ports/inbound/prompt-submission-use-case-ports.js';
+import type { PromptRunExecutionContextOpeningSnapshot } from '../context/prompt-run-execution-context-opening.js';
+import type { PromptRouteCollaborationSnapshot } from './prompt-run-route-collaboration-readiness.js';
+import type { PromptRunRouteExecutionReadinessInput } from './prompt-run-route-execution-readiness.js';
+import type { PromptRunRuntimeClaimBindingResult } from '../runtime/prompt-run-runtime-claim-binding.js';
 
 export class PromptRunRouteExecutionReadinessContext {
-  private constructor(private readonly input: {
-    readonly client: ChatPromptClientConnectionPort;
-    readonly request: SubmitPromptRequest;
-    readonly workspacePath?: string;
-    readonly requestRef: PromptRunRequestRef;
-    readonly routeCollaboration: PromptRouteCollaborationSnapshot;
-    readonly executionContextOpening: PromptRunExecutionContextOpeningSnapshot;
-    readonly runtimeClaimBinding: PromptRunRuntimeClaimBindingResult;
-    readonly promptRunLookup: PromptRunRouteExecutionReadinessInput['promptRunLookup'];
-  }) {}
+  private constructor(
+    private readonly input: {
+      readonly client: ChatPromptClientConnectionPort;
+      readonly request: SubmitPromptRequest;
+      readonly workspacePath?: string;
+      readonly requestRef: PromptRunRequestRef;
+      readonly routeCollaboration: PromptRouteCollaborationSnapshot;
+      readonly executionContextOpening: PromptRunExecutionContextOpeningSnapshot;
+      readonly runtimeClaimBinding: PromptRunRuntimeClaimBindingResult;
+      readonly promptRunLookup: PromptRunRouteExecutionReadinessInput['promptRunLookup'];
+    },
+  ) {}
 
   static from(input: {
     readonly client: ChatPromptClientConnectionPort;
@@ -48,11 +36,7 @@ export class PromptRunRouteExecutionReadinessContext {
 
   handoffReadiness(): PromptRunRouteExecutionReadinessInput {
     const routedPrompt = this.input.routeCollaboration.routedPrompt;
-    const {
-      runtimeClaim,
-      primaryFlowId,
-      handoffFlow,
-    } = this.input.runtimeClaimBinding.readiness;
+    const { runtimeClaim, primaryFlowId, handoffFlow } = this.input.runtimeClaimBinding.readiness;
 
     return {
       client: this.input.client,
@@ -71,6 +55,7 @@ export class PromptRunRouteExecutionReadinessContext {
       handoffReloadPlan: this.input.executionContextOpening.handoffReloadPlan,
       runtimeKnowledgeEvidence: this.input.routeCollaboration.runtimeKnowledgeEvidence,
       routeWorkflowExpectation: this.input.routeCollaboration.routeWorkflowExpectation,
+      executionScope: routedPrompt.executionScope(),
       evaluateSufficiency: this.input.routeCollaboration.evaluateSufficiency,
       generateAgentReply: this.input.routeCollaboration.generateAgentReply,
       generateStructuredOutput: this.input.routeCollaboration.generateStructuredOutput,

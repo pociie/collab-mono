@@ -1860,6 +1860,12 @@ button.workflowItem:hover:not(.workflowItemActive) {
   padding: 14px;
 }
 
+/* Timeline entries keep their natural height so earlier chat content remains
+   reachable by scrolling instead of being compressed when messages accumulate. */
+.chatScrollMessages > * {
+  flex-shrink: 0;
+}
+
 .chatFade {
   position: absolute;
   left: 0;
@@ -1997,8 +2003,8 @@ button.workflowItem:hover:not(.workflowItemActive) {
 .chatTraceWrap {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-bottom: 2px;
+  gap: 7px;
+  margin: 1px 0 3px;
 }
 
 .chatTraceToggle {
@@ -2006,19 +2012,44 @@ button.workflowItem:hover:not(.workflowItemActive) {
   width: fit-content;
   max-width: 100%;
   align-items: center;
-  gap: 7px;
-  padding: 3px 0;
-  border: none;
-  background: transparent;
-  color: var(--fg-subtle);
+  gap: 6px;
+  padding: 4px 8px 4px 5px;
+  border: 1px solid color-mix(in srgb, var(--border) 76%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 78%, var(--bg-elev-1));
+  color: var(--fg-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 11.5px;
-  font-weight: 650;
+  font-size: 10.5px;
+  font-weight: 700;
+  transition:
+    border-color 120ms,
+    background 120ms,
+    color 120ms;
 }
 
 .chatTraceToggle:hover {
+  border-color: color-mix(in srgb, var(--primary) 34%, var(--border));
+  background: color-mix(in srgb, var(--primary) 7%, var(--bg-elev-1));
   color: var(--fg);
+}
+
+.chatTraceToggle:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--primary) 45%, transparent);
+  outline-offset: 2px;
+}
+
+.chatTraceToggleIcon {
+  display: inline-flex;
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-soft-fg);
+  font-size: 9px;
 }
 
 .chatTraceLive {
@@ -2063,21 +2094,23 @@ button.workflowItem:hover:not(.workflowItemActive) {
 }
 
 .chatTraceChevron {
-  font-size: 13px;
+  margin-left: 1px;
+  font-size: 11px;
   line-height: 1;
-  opacity: 0.7;
+  opacity: 0.72;
 }
 
 .chatTracePanel {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 7px;
   max-height: 340px;
-  padding: 0;
+  padding: 7px;
   overflow-y: auto;
-  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--bg-elev-1) 60%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--border) 82%, transparent);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--bg) 86%, var(--bg-elev-1));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fg) 3%, transparent);
   scroll-behavior: smooth;
 }
 
@@ -2100,48 +2133,298 @@ button.workflowItem:hover:not(.workflowItemActive) {
 }
 
 .chatTraceReasoningItem {
-  margin: 3px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--bg-inset) 82%, #000);
+  margin: 0;
+  border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--bg-elev-2) 82%, var(--bg));
   overflow: hidden;
 }
 
 .chatTraceReasoningItemActive {
-  border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
-  background: color-mix(in srgb, var(--primary) 8%, var(--bg-inset));
+  border-color: color-mix(in srgb, var(--primary) 46%, var(--border));
+  background: color-mix(in srgb, var(--primary) 6%, var(--bg-elev-2));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 6%, transparent);
 }
 
 .chatTraceReasoningHeader {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 9px;
+  gap: 6px;
+  padding: 7px 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 62%, transparent);
   color: var(--fg);
-  font-size: 11px;
-  font-weight: 750;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.chatTraceReasoningIcon {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: var(--primary-soft);
+  color: var(--primary-soft-fg);
+  font-size: 9px;
+}
+
+.chatTraceReasoningItem[data-kind='route'] .chatTraceReasoningIcon {
+  background: color-mix(in srgb, var(--info) 12%, var(--bg-elev-1));
+  color: var(--info);
+}
+
+.chatTraceReasoningHeader > em {
+  margin-left: auto;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--success) 11%, transparent);
+  color: var(--success);
+  font-size: 8.5px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.chatTraceReasoningItem[data-state='active'] .chatTraceReasoningHeader > em {
+  background: color-mix(in srgb, var(--primary) 11%, transparent);
+  color: var(--primary);
 }
 
 .chatTraceReasoningText {
+  display: grid;
+  gap: 6px;
   margin: 0;
-  padding: 0 9px 9px 9px;
+  padding: 8px;
   color: var(--fg-muted);
-  font-size: 11px;
-  line-height: 1.6;
-  white-space: pre-wrap;
+  font-size: 10.5px;
+  line-height: 1.5;
   word-break: break-word;
+}
+
+.chatTraceReasoningText > :first-child {
+  margin-top: 0;
+}
+
+.chatTraceReasoningText > :last-child {
+  margin-bottom: 0;
+}
+
+.chatTraceReasoningText p,
+.chatTraceReasoningText ol,
+.chatTraceReasoningText ul {
+  margin: 0;
+}
+
+.chatTraceReasoningText p {
+  position: relative;
+  min-height: 28px;
+  padding: 6px 8px 6px 27px;
+  border: 1px solid color-mix(in srgb, var(--border) 62%, transparent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+}
+
+.chatTraceReasoningText p::before {
+  position: absolute;
+  top: 10px;
+  left: 11px;
+  width: 6px;
+  height: 6px;
+  border: 2px solid color-mix(in srgb, var(--primary) 55%, var(--border));
+  border-radius: 999px;
+  background: var(--bg-elev-1);
+  content: '';
+}
+
+.chatTraceReasoningText p:not(:last-child)::after {
+  position: absolute;
+  top: 18px;
+  bottom: -9px;
+  left: 14px;
+  width: 1px;
+  background: color-mix(in srgb, var(--primary) 22%, var(--border));
+  content: '';
+}
+
+.chatTraceReasoningText ol,
+.chatTraceReasoningText ul {
+  padding-left: 20px;
+}
+
+.chatTraceReasoningText code {
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: var(--bg-inset);
+  color: var(--fg);
+  font-size: 0.95em;
+}
+
+.chatTraceReasoningSteps {
+  counter-reset: reasoning-step;
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 8px;
+  color: var(--fg-muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+  list-style: none;
+}
+
+.chatTraceReasoningSteps li {
+  position: relative;
+  min-height: 30px;
+  padding: 6px 8px 6px 31px;
+  border: 1px solid color-mix(in srgb, var(--border) 62%, transparent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  counter-increment: reasoning-step;
+}
+
+.chatTraceReasoningSteps li::before {
+  position: absolute;
+  top: 6px;
+  left: 7px;
+  display: inline-flex;
+  width: 17px;
+  height: 17px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--info) 12%, var(--bg-elev-1));
+  color: var(--info);
+  content: counter(reasoning-step);
+  font-size: 8px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+
+.chatTraceExecutionPath {
+  padding: 0 8px 8px;
+  border-top: 1px solid color-mix(in srgb, var(--border) 52%, transparent);
+}
+
+.chatTraceExecutionPath > header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 1px 6px;
+  color: var(--fg-muted);
+  font-size: 9.5px;
+}
+
+.chatTraceExecutionPath > header > span {
+  display: inline-flex;
+  width: 17px;
+  height: 17px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--info) 12%, var(--bg-elev-1));
+  color: var(--info);
+  font-size: 9px;
+}
+
+.chatTraceExecutionPath > header strong {
+  color: var(--fg);
+  font-size: 10px;
+}
+
+.chatTraceExecutionPath > header small {
+  margin-left: auto;
+  color: var(--fg-subtle);
+  font-family: var(--font-mono, monospace);
+  font-size: 8px;
+}
+
+.chatTraceExecutionPath ol {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chatTraceExecutionPath li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 17px minmax(0, 1fr);
+  gap: 6px;
+  padding: 5px 6px;
+  border-radius: 6px;
+}
+
+.chatTraceExecutionPath li:not(:last-child)::after {
+  position: absolute;
+  top: 16px;
+  bottom: -5px;
+  left: 14px;
+  width: 1px;
+  background: color-mix(in srgb, var(--info) 24%, var(--border));
+  content: '';
+}
+
+.chatTraceExecutionDot {
+  position: relative;
+  z-index: 1;
+  width: 7px;
+  height: 7px;
+  margin: 4px 0 0 5px;
+  border: 2px solid color-mix(in srgb, var(--info) 62%, var(--border));
+  border-radius: 999px;
+  background: var(--bg-elev-1);
+}
+
+.chatTraceExecutionPath li[data-state='running'] .chatTraceExecutionDot {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 10%, transparent);
+  animation: tracePulseRing 1.4s ease-in-out infinite;
+}
+
+.chatTraceExecutionPath li[data-state='failed'] .chatTraceExecutionDot {
+  border-color: var(--danger);
+}
+
+.chatTraceExecutionPath li > span:last-child,
+.chatTraceExecutionPath li strong,
+.chatTraceExecutionPath li small {
+  display: block;
+  min-width: 0;
+}
+
+.chatTraceExecutionPath li strong {
+  color: var(--fg);
+  font-size: 9.5px;
+}
+
+.chatTraceExecutionPath li small {
+  margin-top: 1px;
+  overflow: hidden;
+  color: var(--fg-muted);
+  font-size: 9px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .chatTraceRuntimeSection {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 4px 0 5px;
+  gap: 7px;
+  padding: 7px 0 0;
   border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
 }
 
 .chatTraceRuntimeSection:first-child {
   border-top: none;
+  padding-top: 0;
+}
+
+.chatTracePanel .execStepCard {
+  margin: 0;
+  background: color-mix(in srgb, var(--bg-elev-2) 82%, var(--bg));
 }
 
 .chatTraceRuntimeHeader {
@@ -3967,4 +4250,1310 @@ button.workflowItem:hover:not(.workflowItemActive) {
   background: var(--bg-elev-1);
   color: var(--fg-subtle);
   font-size: 12px;
+}
+
+/* ── Mission orchestration context ───────────────────────────────────────── */
+
+.missionWorkflowTab {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: auto;
+}
+
+.missionWorkflowGraph {
+  width: 100%;
+  min-width: 0;
+  background:
+    radial-gradient(
+      circle at 8% 50%,
+      color-mix(in srgb, var(--primary) 10%, transparent),
+      transparent 25%
+    ),
+    linear-gradient(180deg, var(--bg-elev-1), color-mix(in srgb, var(--bg-inset) 82%, transparent));
+}
+
+.missionWorkflowGraphHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.missionWorkflowGraphHeader > div {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.missionWorkflowGraphHeader strong {
+  color: var(--fg-strong);
+  font-size: 12px;
+}
+
+.missionWorkflowGraphHeader span {
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-elev-2);
+  color: var(--fg-muted);
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.missionWorkflowGraphHeader span[data-state='ai_qualified_candidate'],
+.missionWorkflowGraphHeader span[data-state='qualified_candidate'] {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  background: var(--primary-soft);
+  color: var(--primary-soft-fg);
+}
+
+.missionWorkflowGraphHeader span[data-state='preview'] {
+  border-color: color-mix(in srgb, var(--warn) 48%, var(--border));
+  background: color-mix(in srgb, var(--warn) 10%, var(--bg-elev-2));
+  color: var(--warn);
+}
+
+.missionWorkflowGraphHeader span[data-state='routing'] {
+  border-color: color-mix(in srgb, var(--primary) 48%, var(--border));
+  background: color-mix(in srgb, var(--primary) 10%, var(--bg-elev-2));
+  color: var(--primary-soft-fg);
+}
+
+.missionTopologyDecisionRail {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(150px, 1fr));
+  gap: 8px;
+  padding: 10px 14px 12px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-inset) 62%, transparent);
+  overflow-x: auto;
+}
+
+.missionTopologyDecisionRail article {
+  position: relative;
+  min-width: 0;
+  padding: 9px 10px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elev-1);
+  box-shadow: var(--shadow-sm);
+}
+
+.missionTopologyDecisionRail article:not(:last-child)::after {
+  position: absolute;
+  z-index: 1;
+  top: 22px;
+  right: -9px;
+  width: 9px;
+  border-top: 1px solid color-mix(in srgb, var(--primary) 55%, var(--border));
+  content: '';
+}
+
+.missionTopologyDecisionRail article[data-decision='architecture'] {
+  border-color: color-mix(in srgb, var(--info) 46%, var(--border));
+}
+
+.missionTopologyDecisionRail article[data-decision='swarm'][data-active='true'] {
+  border-color: color-mix(in srgb, var(--warn) 52%, var(--border));
+  background: color-mix(in srgb, var(--warn) 5%, var(--bg-elev-1));
+}
+
+.missionTopologyDecisionRail article[data-decision='framework'] {
+  border-color: color-mix(in srgb, var(--success) 42%, var(--border));
+}
+
+.missionTopologyDecisionRail header {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 7px;
+}
+
+.missionTopologyDecisionRail header > span {
+  color: var(--primary-soft-fg);
+  font-size: 8px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.missionTopologyDecisionRail header > small {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--fg-muted);
+  font-size: 8.5px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.missionTopologyDecisionRail header > em {
+  padding: 2px 4px;
+  border-radius: 999px;
+  background: var(--bg-inset);
+  color: var(--fg-subtle);
+  font-size: 7px;
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.missionTopologyDecisionRail article > strong,
+.missionTopologyDecisionRail article > p,
+.missionTopologyDecisionRail article > code {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.missionTopologyDecisionRail article > strong {
+  color: var(--fg-strong);
+  font-size: 10.5px;
+}
+
+.missionTopologyDecisionRail article > p {
+  margin: 4px 0 0;
+  color: var(--fg-subtle);
+  font-size: 8px;
+}
+
+.missionTopologyDecisionRail article > code {
+  margin-top: 4px;
+  color: var(--fg-muted);
+  font-size: 7.5px;
+}
+
+.missionWorkflowCanvas {
+  position: relative;
+  min-height: 238px;
+  overflow: auto hidden;
+}
+
+.missionWorkflowCanvas::before {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--border) 40%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--border) 40%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  content: '';
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+.missionWorkflowCanvas > svg {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.missionGraphArchitectureBoundary,
+.missionGraphSwarmBoundary {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.missionGraphArchitectureBoundary {
+  inset: 26px 30px;
+  border: 1px solid color-mix(in srgb, var(--info) 55%, var(--border));
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--info) 3%, transparent);
+  box-shadow: inset 0 0 28px color-mix(in srgb, var(--info) 7%, transparent);
+}
+
+.missionWorkflowCanvas[data-pattern='pipeline'] .missionGraphArchitectureBoundary {
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--info) 8%, transparent),
+    transparent 28%,
+    transparent 72%,
+    color-mix(in srgb, var(--primary) 8%, transparent)
+  );
+}
+
+.missionWorkflowCanvas[data-pattern='fan_out_fan_in'] .missionGraphArchitectureBoundary {
+  border-radius: 28px 56px;
+  background: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in srgb, var(--info) 9%, transparent),
+    transparent 62%
+  );
+}
+
+.missionWorkflowCanvas[data-pattern='expert_pool'] .missionGraphArchitectureBoundary {
+  border-style: dotted;
+  border-width: 1.5px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 50%,
+    color-mix(in srgb, var(--info) 12%, transparent),
+    transparent 58%
+  );
+}
+
+.missionWorkflowCanvas[data-pattern='generator_validator'] .missionGraphArchitectureBoundary {
+  border-radius: 18px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--primary) 7%, transparent) 0 49.7%,
+    color-mix(in srgb, var(--success) 7%, transparent) 50.3% 100%
+  );
+}
+
+.missionWorkflowCanvas[data-pattern='generator_validator']
+  .missionGraphArchitectureBoundary::after {
+  position: absolute;
+  top: 12%;
+  bottom: 12%;
+  left: 50%;
+  border-left: 1px dashed color-mix(in srgb, var(--success) 42%, var(--border));
+  content: '';
+}
+
+.missionWorkflowCanvas[data-pattern='supervisor'] .missionGraphArchitectureBoundary {
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 50% 18%,
+      color-mix(in srgb, var(--primary) 15%, transparent),
+      transparent 25%
+    ),
+    radial-gradient(
+      circle at 50% 66%,
+      transparent 38%,
+      color-mix(in srgb, var(--info) 8%, transparent) 39% 40%,
+      transparent 41%
+    );
+}
+
+.missionWorkflowCanvas[data-pattern='hierarchical_delegation'] .missionGraphArchitectureBoundary {
+  border-radius: 12px 12px 34px 34px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--primary) 10%, transparent),
+    transparent 28%,
+    color-mix(in srgb, var(--info) 6%, transparent)
+  );
+  box-shadow:
+    inset 0 -34px 0 color-mix(in srgb, var(--info) 3%, transparent),
+    inset 0 0 28px color-mix(in srgb, var(--info) 7%, transparent);
+}
+
+.missionGraphSwarmBoundary {
+  inset: 17px 19px;
+  border: 1.5px dashed color-mix(in srgb, var(--warn) 58%, var(--border));
+  border-radius: 29px;
+  box-shadow: 0 0 22px color-mix(in srgb, var(--warn) 8%, transparent);
+}
+
+.missionWorkflowCanvas[data-swarm-selection='static'] .missionGraphSwarmBoundary {
+  border-style: double;
+  border-width: 3px;
+  border-color: color-mix(in srgb, var(--warn) 48%, var(--border));
+}
+
+.missionGraphArchitectureBoundary > span,
+.missionGraphSwarmBoundary > span {
+  position: absolute;
+  top: -9px;
+  left: 22px;
+  padding: 2px 7px;
+  background: var(--bg-elev-1);
+  color: var(--fg-subtle);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.missionGraphSwarmBoundary > span {
+  right: 22px;
+  left: auto;
+  color: color-mix(in srgb, var(--warn) 72%, var(--fg-muted));
+}
+
+.missionWorkflowEdge {
+  fill: none;
+  marker-end: url('#mission-workflow-arrow');
+  opacity: 0.68;
+  stroke: var(--primary);
+  stroke-width: 0.52;
+}
+
+.missionWorkflowHandoffEdge {
+  stroke-dasharray: 3 2;
+  stroke-width: 0.42;
+}
+
+.missionWorkflowEdge[data-kind='advice'] {
+  opacity: 0.52;
+  stroke-dasharray: 1 2;
+}
+
+.missionWorkflowEdge[data-kind='validation'] {
+  stroke: var(--success);
+  stroke-dasharray: 4 2;
+}
+
+.missionWorkflowEdge[data-kind='dispatch'] {
+  opacity: 0.8;
+  stroke-dasharray: none;
+}
+
+.missionWorkflowEdge[data-kind='delegation'] {
+  stroke-width: 0.62;
+}
+
+.missionGraphAgentNode {
+  position: absolute;
+  z-index: 3;
+  box-sizing: border-box;
+  width: 166px;
+  min-height: 88px;
+  padding: 10px 11px;
+  transform: translate(-50%, -50%);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--bg-elev-1);
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+}
+
+.missionGraphAgentNode > span {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--fg-subtle);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.missionGraphAgentNode strong,
+.missionGraphAgentNode small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.missionGraphAgentNode strong {
+  color: var(--fg);
+  font-size: 11px;
+}
+
+.missionGraphAgentNode small {
+  margin-top: 4px;
+  color: var(--fg-subtle);
+  font-size: 8.5px;
+}
+
+.missionGraphAgentNode {
+  appearance: none;
+  color: inherit;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.missionGraphAgentNode[data-source='runtime'] {
+  border-color: color-mix(in srgb, var(--primary) 48%, var(--border));
+  box-shadow:
+    var(--shadow-sm),
+    0 0 18px color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+.missionGraphAgentNode[data-origin='dynamic_blueprint'] {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--warn) 62%, var(--border));
+  background: color-mix(in srgb, var(--warn) 7%, var(--bg-elev-1));
+}
+
+.missionGraphAgentNode[data-topology-role='fan-in-owner'],
+.missionGraphAgentNode[data-topology-role='decision-owner'],
+.missionGraphAgentNode[data-topology-role='aggregation-owner'],
+.missionGraphAgentNode[data-topology-role='revision-owner'],
+.missionGraphAgentNode[data-topology-role='supervisor'],
+.missionGraphAgentNode[data-topology-role='root-owner'] {
+  border-color: color-mix(in srgb, var(--primary) 66%, var(--border));
+  background: color-mix(in srgb, var(--primary) 11%, var(--bg-elev-1));
+}
+
+.missionGraphAgentNode[data-topology-role='validator'] {
+  border-color: color-mix(in srgb, var(--success) 62%, var(--border));
+  background: color-mix(in srgb, var(--success) 8%, var(--bg-elev-1));
+}
+
+.missionGraphAgentMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.missionGraphAgentMeta > span {
+  overflow: hidden;
+  color: var(--fg-subtle);
+  font-size: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.missionGraphAgentMeta em {
+  flex: 0 0 auto;
+  display: inline-flex;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: var(--bg-inset);
+  color: var(--fg-muted);
+  font-size: 8px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.missionGraphAgentNode[data-selected='true'],
+.missionGraphAgentNode[data-state='running'],
+.missionGraphAgentNode[data-state='queued'] {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 9%, var(--bg-elev-1));
+}
+
+.missionGraphAgentNode[data-state='running'] .missionGraphAgentMeta em,
+.missionGraphAgentNode[data-state='queued'] .missionGraphAgentMeta em {
+  background: var(--primary-soft);
+  color: var(--primary-soft-fg);
+}
+
+.missionGraphAgentNode[data-state='completed'],
+.missionGraphAgentNode[data-state='fulfilled'] {
+  border-color: color-mix(in srgb, var(--success) 55%, var(--border));
+}
+
+.missionGraphAgentNode[data-state='failed'],
+.missionGraphAgentNode[data-state='rejected'] {
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--border));
+}
+
+.missionGraphAgentInspector {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.7fr) minmax(220px, 1.3fr);
+  gap: 14px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--primary) 4%, var(--bg-elev-1));
+}
+
+.missionGraphAgentInspector header,
+.missionGraphAgentInspector > div {
+  min-width: 0;
+}
+
+.missionGraphAgentInspector header > span,
+.missionGraphAgentInspector header > strong,
+.missionGraphAgentInspector header > small {
+  display: block;
+}
+
+.missionGraphAgentInspector header > span {
+  margin-bottom: 3px;
+  color: var(--primary-soft-fg);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.missionGraphAgentInspector header > strong {
+  overflow: hidden;
+  color: var(--fg-strong);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.missionGraphAgentInspector header > small {
+  margin-top: 3px;
+  overflow: hidden;
+  color: var(--fg-subtle);
+  font-size: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.missionGraphAgentInspector p {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+.missionGraphAgentInspector p + p {
+  margin-top: 5px;
+}
+
+.missionGraphAgentInspector p b {
+  margin-right: 4px;
+  color: var(--fg);
+}
+
+.missionWorkflowGraphLegend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 34px;
+  padding: 7px 14px;
+  border-top: 1px solid var(--border);
+  color: var(--fg-subtle);
+  font-size: 8.5px;
+}
+
+.missionWorkflowGraphLegend strong {
+  margin-left: auto;
+  color: var(--fg-muted);
+  font-size: 9px;
+}
+
+.missionGraphLegendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.missionGraphLegendItem i {
+  display: block;
+  width: 18px;
+  border-top: 1.5px dashed var(--primary);
+}
+
+.missionGraphLegendItem i[data-kind='advice'] {
+  border-top-style: dotted;
+  opacity: 0.65;
+}
+
+.missionGraphLegendItem i[data-kind='validation'] {
+  border-color: var(--success);
+}
+
+.missionGraphLegendItem i[data-kind='dispatch'] {
+  border-top-style: solid;
+}
+
+@media (max-width: 760px) {
+  .missionTopologyDecisionRail {
+    grid-template-columns: repeat(4, minmax(180px, 1fr));
+  }
+
+  .missionGraphAgentInspector {
+    grid-template-columns: 1fr;
+  }
+}
+
+.chatMissionCard {
+  flex: 0 0 auto;
+  margin: 14px 18px 18px;
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--border));
+  border-radius: 13px;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--primary) 7%, transparent), transparent 42%),
+    var(--bg-elev-1);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.chatMissionCard > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 14px 11px;
+  border-bottom: 1px solid var(--border);
+}
+
+.chatMissionCard > header span,
+.chatMissionDeliverable > span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--primary);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+.chatMissionCard > header strong {
+  display: block;
+  color: var(--fg-strong);
+  font-size: 14px;
+}
+
+.chatMissionCard > header p,
+.chatMissionDeliverable p {
+  margin: 4px 0 0;
+  color: var(--fg-muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.chatMissionCard > header > em {
+  flex-shrink: 0;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--bg-inset);
+  color: var(--fg-muted);
+  font-size: 8.5px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.chatMissionCard > header > em[data-state='active'],
+.chatMissionCard > header > em[data-state='running'] {
+  background: var(--primary-soft);
+  color: var(--primary-soft-fg);
+}
+
+.chatMissionCard > header > em[data-state='failed'] {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.chatMissionDeliverable {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-inset) 62%, transparent);
+}
+
+.chatMissionGoals {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+}
+
+.chatMissionGoals article {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elev-2);
+}
+
+.chatMissionGoals article > b {
+  display: inline-flex;
+  width: 19px;
+  height: 19px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: var(--primary-soft);
+  color: var(--primary-soft-fg);
+  font-size: 9px;
+}
+
+.chatMissionGoals article strong,
+.chatMissionGoals article p,
+.chatMissionGoals article small {
+  display: block;
+  margin: 0;
+}
+
+.chatMissionGoals article strong {
+  color: var(--fg);
+  font-size: 10.5px;
+}
+
+.chatMissionGoals article p {
+  margin-top: 3px;
+  color: var(--fg-muted);
+  font-size: 9.5px;
+  line-height: 1.4;
+}
+
+.chatMissionGoals article small {
+  margin-top: 4px;
+  color: var(--fg-subtle);
+  font-size: 8.5px;
+}
+
+.chatMissionGoals article > em {
+  color: var(--fg-subtle);
+  font-size: 8.5px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.chatMissionGoals article[data-state='running'],
+.chatMissionGoals article[data-state='queued'] {
+  border-color: color-mix(in srgb, var(--primary) 48%, var(--border));
+}
+
+.chatMissionBlockers {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0 12px 10px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 9px;
+}
+
+.chatMissionBlockers[data-state='loading'] {
+  background: var(--primary-soft);
+  color: var(--primary-soft-fg);
+}
+
+.chatMissionCard > footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.chatMissionCard > footer > span {
+  color: var(--fg-subtle);
+  font-size: 8.5px;
+  line-height: 1.4;
+}
+
+.chatMissionCard > footer button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--primary);
+  color: var(--fg-on-accent);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.chatMissionCard > footer button:disabled {
+  background: var(--bg-inset);
+  color: var(--fg-subtle);
+  cursor: not-allowed;
+}
+
+.missionOrchestrationPanel {
+  margin: 14px 18px 18px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--primary) 32%, var(--border));
+  border-radius: 14px;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--primary) 8%, transparent), transparent 42%),
+    var(--bg-elev-1);
+  box-shadow: var(--shadow-sm);
+}
+
+.missionOrchestrationHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.missionOrchestrationEyebrow {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--primary);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.missionOrchestrationHeader h2 {
+  margin: 0;
+  color: var(--fg-strong);
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.missionOrchestrationHeader p {
+  margin: 5px 0 0;
+  color: var(--fg-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.missionOrchestrationState {
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--bg-elev-2);
+  color: var(--fg-muted);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.missionOrchestrationState[data-state='active'],
+.missionOrchestrationState[data-state='running'],
+.missionOrchestrationState[data-state='queued'] {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  background: var(--primary-soft);
+  color: var(--primary-soft-fg);
+}
+
+.missionOrchestrationState[data-state='completed'] {
+  border-color: color-mix(in srgb, var(--success) 45%, var(--border));
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.missionOrchestrationState[data-state='blocked'],
+.missionOrchestrationState[data-state='failed'] {
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.missionOrchestrationState[data-state='preparing'] {
+  border-color: color-mix(in srgb, var(--info) 45%, var(--border));
+  background: var(--info-soft);
+  color: var(--info);
+}
+
+.missionWorkflowMap {
+  margin-top: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg-inset) 78%, transparent);
+  overflow: hidden;
+}
+
+.missionWorkflowMapHeader {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--primary) 6%, var(--bg-elev-2));
+}
+
+.missionWorkflowMapHeader strong {
+  color: var(--fg);
+  font-size: 11px;
+}
+
+.missionWorkflowMapHeader span,
+.missionWorkflowMapHeader small {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-soft-fg);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.missionWorkflowMapHeader small {
+  margin-left: auto;
+  background: var(--bg-elev-1);
+  color: var(--fg-subtle);
+}
+
+.missionWorkflowStages {
+  display: grid;
+  grid-template-columns:
+    minmax(118px, 0.9fr) auto minmax(128px, 1fr) auto minmax(128px, 1fr)
+    auto minmax(210px, 1.6fr);
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  overflow-x: auto;
+}
+
+.missionWorkflowStage {
+  min-width: 0;
+}
+
+.missionWorkflowStage > span {
+  display: block;
+  margin: 0 0 5px 2px;
+  color: var(--fg-subtle);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.missionWorkflowNode {
+  min-height: 50px;
+  padding: 9px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--bg-elev-1);
+  box-shadow: var(--shadow-sm);
+}
+
+.missionWorkflowNode[data-kind='orchestrator'] {
+  border-color: color-mix(in srgb, var(--primary) 52%, var(--border));
+  background: color-mix(in srgb, var(--primary) 9%, var(--bg-elev-1));
+}
+
+.missionWorkflowNode[data-kind='architecture'] {
+  border-color: color-mix(in srgb, var(--info) 48%, var(--border));
+  background: color-mix(in srgb, var(--info) 7%, var(--bg-elev-1));
+}
+
+.missionWorkflowNode[data-kind='swarm'] {
+  border-color: color-mix(in srgb, var(--warn) 42%, var(--border));
+  background: color-mix(in srgb, var(--warn) 7%, var(--bg-elev-1));
+}
+
+.missionWorkflowNode strong,
+.missionWorkflowNode small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.missionWorkflowNode strong {
+  color: var(--fg);
+  font-size: 10.5px;
+}
+
+.missionWorkflowNode small {
+  margin-top: 5px;
+  color: var(--fg-subtle);
+  font-size: 9px;
+}
+
+.missionWorkflowArrow {
+  align-self: center;
+  margin-top: 14px;
+  color: var(--primary);
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.missionWorkflowGoalNodes {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-left: 10px;
+  border-left: 1px dashed color-mix(in srgb, var(--primary) 55%, var(--border));
+}
+
+.missionWorkflowGoalNode {
+  position: relative;
+  display: flex;
+  min-width: 190px;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elev-1);
+}
+
+.missionWorkflowGoalNode::before {
+  position: absolute;
+  top: 50%;
+  left: -11px;
+  width: 10px;
+  border-top: 1px dashed color-mix(in srgb, var(--primary) 55%, var(--border));
+  content: '';
+}
+
+.missionWorkflowGoalNode > b {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  background: var(--primary-soft);
+  color: var(--primary-soft-fg);
+  font-size: 9px;
+}
+
+.missionWorkflowGoalNode > span {
+  min-width: 0;
+}
+
+.missionWorkflowGoalNode strong,
+.missionWorkflowGoalNode small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.missionWorkflowGoalNode strong {
+  color: var(--fg);
+  font-size: 9.5px;
+}
+
+.missionWorkflowGoalNode small {
+  margin-top: 2px;
+  color: var(--fg-subtle);
+  font-size: 8.5px;
+}
+
+.missionWorkflowGoalNode[data-state='running'],
+.missionWorkflowGoalNode[data-state='queued'] {
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  background: color-mix(in srgb, var(--primary) 8%, var(--bg-elev-1));
+}
+
+.missionWorkflowGoalNode[data-state='completed'],
+.missionWorkflowGoalNode[data-state='fulfilled'] {
+  border-color: color-mix(in srgb, var(--success) 45%, var(--border));
+  background: var(--success-soft);
+}
+
+.missionWorkflowGoalNode[data-state='failed'],
+.missionWorkflowGoalNode[data-state='rejected'] {
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
+  background: var(--danger-soft);
+}
+
+.missionGoalPlanBody span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--fg-subtle);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.missionTopologyBinding {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 9px 0 0;
+  overflow-x: auto;
+  color: var(--fg-subtle);
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.missionTopologyBinding > span:first-child {
+  color: var(--fg-muted);
+  font-weight: 800;
+}
+
+.missionTopologyBinding code {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--bg-inset);
+  color: var(--fg-muted);
+  font-size: 9px;
+}
+
+.missionGoalPlanList {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.missionGoalPlan {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elev-2);
+  overflow: hidden;
+}
+
+.missionGoalPlan summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.missionGoalPlan summary::-webkit-details-marker {
+  display: none;
+}
+
+.missionGoalPlanIndex {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: var(--primary-soft);
+  color: var(--primary-soft-fg);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.missionGoalPlanTitle {
+  min-width: 0;
+}
+
+.missionGoalPlanTitle strong,
+.missionGoalPlanTitle small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.missionGoalPlanTitle strong {
+  color: var(--fg);
+  font-size: 11px;
+}
+
+.missionGoalPlanTitle small {
+  margin-top: 2px;
+  color: var(--fg-subtle);
+  font-size: 9.5px;
+}
+
+.missionGoalAgentBadge,
+.missionGoalStatus {
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: var(--bg-inset);
+  color: var(--fg-muted);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.missionGoalStatus[data-state='running'],
+.missionGoalStatus[data-state='queued'] {
+  background: var(--primary-soft);
+  color: var(--primary-soft-fg);
+}
+
+.missionGoalStatus[data-state='completed'],
+.missionGoalStatus[data-state='fulfilled'] {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.missionGoalStatus[data-state='failed'],
+.missionGoalStatus[data-state='rejected'] {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.missionGoalStatus[data-state='waiting_approval'],
+.missionGoalStatus[data-state='decision_pending'] {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.missionGoalPlanBody {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  padding: 10px 12px 12px 40px;
+  border-top: 1px solid var(--border);
+}
+
+.missionGoalPlanBody p {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.missionOrchestrationBlockers {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 10px;
+}
+
+.missionOrchestrationActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 13px;
+}
+
+.missionOrchestrationActions p {
+  margin: 0;
+  color: var(--fg-subtle);
+  font-size: 9.5px;
+  line-height: 1.45;
+}
+
+.missionOrchestrationActions button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--fg-on-accent);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.missionOrchestrationActions button:disabled {
+  background: var(--bg-inset);
+  color: var(--fg-subtle);
+  cursor: not-allowed;
+}
+
+@media (max-width: 860px) {
+  .missionGoalPlan summary {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .missionGoalAgentBadge {
+    display: none;
+  }
+
+  .missionGoalPlanBody {
+    grid-template-columns: 1fr;
+    padding-left: 40px;
+  }
+
+  .missionOrchestrationActions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .missionOrchestrationActions button {
+    justify-content: center;
+  }
 }

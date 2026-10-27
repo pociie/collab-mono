@@ -21,6 +21,8 @@ export type * from './application/ports/inbound/evaluate-execution-confidence.js
 export type * from './application/ports/inbound/evaluate-execution-mode-transition-readiness.js';
 export type * from './application/ports/inbound/evaluate-handoff-evidence-gate.js';
 export type * from './application/ports/inbound/evaluate-runtime-mode-transition.js';
+export type * from './application/ports/inbound/execute-bounded-model-loop.js';
+export type * from './application/ports/inbound/execute-dynamic-workflow-agents.js';
 export type * from './application/ports/inbound/execute-workflow.js';
 export type * from './application/ports/inbound/generate-agent-reply.js';
 export type * from './application/ports/inbound/generate-structured-output.js';
@@ -46,5 +48,7 @@ export type * from './application/ports/inbound/retrieve-execution-trace.js';
 export type * from './application/ports/inbound/resolve-initial-execution-envelope.js';
 export type * from './application/ports/inbound/rollback-improvement.js';
 export type * from './application/ports/inbound/run-negotiation-session.js';
+export type * from './application/ports/inbound/select-operating-shape.js';
 export type * from './application/ports/inbound/sync-agent-configuration.js';
+export type * from './domain/agent-configuration/index.js';
 export type * from './application/ports/inbound/validate-agent-consensus.js';

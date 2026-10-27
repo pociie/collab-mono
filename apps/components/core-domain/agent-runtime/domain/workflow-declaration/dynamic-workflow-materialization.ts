@@ -128,9 +128,7 @@ function cloneArtifactMcpCapabilitySnapshot(
   };
 }
 
-function cloneArtifactMcpRef(
-  ref: DynamicWorkflowArtifactMcpRef,
-): DynamicWorkflowArtifactMcpRef {
+function cloneArtifactMcpRef(ref: DynamicWorkflowArtifactMcpRef): DynamicWorkflowArtifactMcpRef {
   return {
     ...ref,
     args: ref.args ? [...ref.args] : undefined,
@@ -145,7 +143,9 @@ function cloneArtifactAssistantHookRef(
 }
 
 export class DynamicWorkflowAgentCandidateRoster {
-  private constructor(private readonly candidatesValue: readonly DynamicWorkflowMaterializationAgentCandidate[]) {}
+  private constructor(
+    private readonly candidatesValue: readonly DynamicWorkflowMaterializationAgentCandidate[],
+  ) {}
 
   static fromCandidates(
     candidates?: readonly DynamicWorkflowMaterializationAgentCandidate[],
@@ -197,7 +197,12 @@ export interface DynamicWorkflowMaterializationNode {
 export interface DynamicWorkflowMaterializationEdge {
   readonly fromNodeId: string;
   readonly toNodeId: string;
-  readonly handoffStrategy: 'selected_context' | 'output_summary' | 'diff_summary' | 'review_gate' | 'context_request';
+  readonly handoffStrategy:
+    | 'selected_context'
+    | 'output_summary'
+    | 'diff_summary'
+    | 'review_gate'
+    | 'context_request';
   readonly reason: string;
 }
 
@@ -340,6 +345,25 @@ export interface DynamicAgentDescriptor {
   readonly allowedTools: readonly string[];
   readonly deniedCapabilities: readonly string[];
   readonly ttl: 'run' | 'session';
+  readonly runtimeSkills?: readonly DynamicAgentRuntimeSkillDescriptor[];
+}
+
+export interface DynamicAgentRuntimeSkillDescriptor {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  readonly instructions: string;
+  readonly source: 'mission_goal_runtime';
+  readonly lifetime: 'run';
+  readonly missionId?: string;
+  readonly goalId: string;
+  readonly knowledgeRefs: readonly string[];
+  readonly successEvidence: readonly string[];
+  readonly stopConditions: readonly string[];
+  readonly effectClaims: readonly {
+    readonly resource: string;
+    readonly mode: 'read' | 'write' | 'exclusive';
+  }[];
 }
 
 export interface MaterializedDynamicWorkflowNode {
@@ -353,6 +377,8 @@ export interface MaterializedDynamicWorkflowNode {
   readonly expectedOutput: DynamicWorkflowMaterializationExpectedOutput;
   readonly requiredContextKinds: readonly string[];
   readonly source: DynamicWorkflowMaterializationNodeSource;
+  readonly providerId?: string;
+  readonly model?: string;
   readonly dynamicAgent?: DynamicAgentDescriptor;
 }
 
@@ -408,14 +434,19 @@ function cloneValidationReport(
   };
 }
 
-function cloneDynamicAgent(
-  agent: DynamicAgentDescriptor,
-): DynamicAgentDescriptor {
+function cloneDynamicAgent(agent: DynamicAgentDescriptor): DynamicAgentDescriptor {
   return {
     ...agent,
     allowedContextKinds: [...agent.allowedContextKinds],
     allowedTools: [...agent.allowedTools],
     deniedCapabilities: [...agent.deniedCapabilities],
+    runtimeSkills: agent.runtimeSkills?.map(skill => ({
+      ...skill,
+      knowledgeRefs: [...(skill.knowledgeRefs ?? [])],
+      successEvidence: [...skill.successEvidence],
+      stopConditions: [...skill.stopConditions],
+      effectClaims: skill.effectClaims.map(claim => ({ ...claim })),
+    })),
   };
 }
 
@@ -468,7 +499,9 @@ function outputKindsFor(scope: readonly string[]): readonly string[] {
   return kinds.size > 0 ? [...kinds] : ['final_answer'];
 }
 
-function validationStatus(findings: readonly DynamicWorkflowValidationFinding[]): DynamicWorkflowValidationReport['status'] {
+function validationStatus(
+  findings: readonly DynamicWorkflowValidationFinding[],
+): DynamicWorkflowValidationReport['status'] {
   if (findings.some(finding => finding.severity === 'block')) return 'blocked';
   if (findings.length > 0) return 'warning';
   return 'valid';
@@ -636,7 +669,9 @@ export class DynamicWorkflowPlanValidationOutcome {
   }
 }
 
-function selectedToolCapabilities(toolLoads: readonly DynamicWorkflowMaterializationToolLoad[]): readonly string[] {
+function selectedToolCapabilities(
+  toolLoads: readonly DynamicWorkflowMaterializationToolLoad[],
+): readonly string[] {
   return toolLoads
     .filter(tool => SELECTED_TOOL_STATUSES.has(tool.status))
     .map(tool => tool.capability)
@@ -664,9 +699,10 @@ export class DynamicAgentToolAllowance {
     return new DynamicAgentToolAllowance({
       expectedOutput: input.expectedOutput,
       selectedTools,
-      allowedTools: input.expectedOutput === 'workspace_edit_plan'
-        ? [...new Set([...selectedTools, 'workspace.edit.proposal'])]
-        : [...new Set(selectedTools)],
+      allowedTools:
+        input.expectedOutput === 'workspace_edit_plan'
+          ? [...new Set([...selectedTools, 'workspace.edit.proposal'])]
+          : [...new Set(selectedTools)],
       deniedCapabilities: [...DENIED_DYNAMIC_CAPABILITIES],
     });
   }
@@ -716,7 +752,10 @@ function labelFor(
   agent?: DynamicWorkflowAgentCapabilityCard,
 ): string {
   if (agent) return agent.name;
-  return node.role.split('_').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
+  return node.role
+    .split('_')
+    .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
 }
 
 export class DynamicWorkflowAgentCapabilityCatalog {
@@ -765,7 +804,11 @@ export class DynamicWorkflowPlanValidation {
     const availableAgentIds = new Set(input.availableAgents.map(agent => agent.id));
     const blockedNodeIds = new Set<string>();
 
-    if (input.plan.nodes.length === 0 && input.plan.decision !== 'stop' && input.plan.decision !== 'request_context') {
+    if (
+      input.plan.nodes.length === 0 &&
+      input.plan.decision !== 'stop' &&
+      input.plan.decision !== 'request_context'
+    ) {
       findings.push({
         code: 'empty_plan',
         severity: 'block',
@@ -882,19 +925,23 @@ export class DynamicWorkflowPlanMaterialization {
     const acceptedNodeIds = new Set(readiness.acceptedNodeIds());
     const nodes = input.plan.nodes
       .filter(node => acceptedNodeIds.has(node.nodeId))
-      .map(node => DynamicWorkflowPlanMaterialization.materializedNodeFor({
-        userInstruction: input.userInstruction,
-        toolLoads: input.toolLoads,
-        node,
-        agent: node.agentId ? agentsById.get(node.agentId) : undefined,
-        planId: input.plan.id,
-      }));
+      .map(node =>
+        DynamicWorkflowPlanMaterialization.materializedNodeFor({
+          userInstruction: input.userInstruction,
+          toolLoads: input.toolLoads,
+          node,
+          agent: node.agentId ? agentsById.get(node.agentId) : undefined,
+          planId: input.plan.id,
+        }),
+      );
     return {
       id: input.id,
       workflowPlanId: input.plan.id,
       status: readiness.materializedStatus(),
       nodes,
-      edges: input.plan.edges.filter(edge => acceptedNodeIds.has(edge.fromNodeId) && acceptedNodeIds.has(edge.toNodeId)),
+      edges: input.plan.edges.filter(
+        edge => acceptedNodeIds.has(edge.fromNodeId) && acceptedNodeIds.has(edge.toNodeId),
+      ),
       validation: input.validation,
     };
   }
@@ -921,14 +968,15 @@ export class DynamicWorkflowPlanMaterialization {
       expectedOutput: input.node.expectedOutput,
       requiredContextKinds: input.node.requiredContextKinds,
       source: input.node.source,
-      dynamicAgent: input.node.tier === 'dynamic'
-        ? DynamicWorkflowPlanMaterialization.dynamicAgentDescriptor({
-          planId: input.planId,
-          node: input.node,
-          instruction,
-          toolLoads: input.toolLoads,
-        })
-        : undefined,
+      dynamicAgent:
+        input.node.tier === 'dynamic'
+          ? DynamicWorkflowPlanMaterialization.dynamicAgentDescriptor({
+              planId: input.planId,
+              node: input.node,
+              instruction,
+              toolLoads: input.toolLoads,
+            })
+          : undefined,
     };
   }
 

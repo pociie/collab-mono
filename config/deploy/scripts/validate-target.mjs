@@ -234,6 +234,30 @@ for (const [profileName, profileServices] of Object.entries(target.profiles)) {
   }
 }
 
+if (target.restartGroups !== undefined) {
+  assert(Array.isArray(target.restartGroups), 'restartGroups must be an array when provided.');
+  const restartGroupIds = new Set();
+  for (const group of target.restartGroups) {
+    assert(
+      group && typeof group === 'object' && !Array.isArray(group),
+      'restartGroups entries must be objects.',
+    );
+    assert(isString(group.id), 'restartGroups entries must declare a non-empty id.');
+    assert(!restartGroupIds.has(group.id), `Duplicate restart group id: ${group.id}`);
+    restartGroupIds.add(group.id);
+    assert(
+      Array.isArray(group.services) && group.services.length > 1,
+      `Restart group ${group.id} must contain at least two services.`,
+    );
+    for (const serviceId of group.services) {
+      assert(
+        serviceIds.has(serviceId),
+        `Restart group ${group.id} references unknown service: ${serviceId}`,
+      );
+    }
+  }
+}
+
 if (target.profileEnvFiles !== undefined) {
   assert(
     target.profileEnvFiles &&

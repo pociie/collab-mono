@@ -50,6 +50,9 @@ import {
 import type {
   ManifestPreparationResult,
 } from '../runtime-manifest/runtime-manifest-preparation.js';
+import type { ExecuteBoundedModelLoop } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
+import type { ContextRequiredWorkflow } from '../../../ports/outbound/hitl/context-required-workflow.js';
+import type { PreExecutionInterruptionResolutionResult } from '../pre-execution/prompt-run-pre-execution-interruption-response.js';
 
 export interface ModelReplyResponseDependencies {
   readonly negotiations: NegotiationSessions;
@@ -61,7 +64,9 @@ export interface ModelReplyResponseDependencies {
   readonly prepareCompanionAgentTurn: PrepareCompanionAgentTurn;
   readonly runNegotiationSession: RunNegotiationSession;
   readonly useUnifiedRuntimeDriver: boolean;
+  readonly executeBoundedModelLoop: ExecuteBoundedModelLoop;
   readonly handoffReloadRequests?: HandoffReloadRequestStore;
+  readonly contextRequiredWorkflow: ContextRequiredWorkflow;
 }
 
 export interface ModelReplyRunOpener {
@@ -77,7 +82,9 @@ export interface ModelReplyRuntimePreparer {
 }
 
 export interface ModelReplyPreExecutionInterruptionPublisher {
-  publish(input: ModelReplyPreExecutionInterruptionInput): void;
+  publish(
+    input: ModelReplyPreExecutionInterruptionInput,
+  ): Promise<PreExecutionInterruptionResolutionResult>;
 }
 
 export interface ModelReplyAnswerGenerator {
@@ -133,6 +140,7 @@ export const createModelReplyResponseContext = (
       runs: input.runs,
       clientPublisher: input.clientPublisher,
       client: input.client,
+      contextRequiredWorkflow: input.contextRequiredWorkflow,
     }),
   answerGeneration: input.answerGeneration ?? ModelReplyAnswerGeneration.from({
     client: input.client,
@@ -143,5 +151,6 @@ export const createModelReplyResponseContext = (
     prepareCompanionAgentTurn: input.prepareCompanionAgentTurn,
     generateAgentReply: input.generateAgentReply,
     useUnifiedRuntimeDriver: input.useUnifiedRuntimeDriver,
+    executeBoundedModelLoop: input.executeBoundedModelLoop,
   }),
 });

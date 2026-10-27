@@ -48,6 +48,7 @@ import {
 import type {
   ManifestPreparationResult,
 } from '../runtime-manifest/runtime-manifest-preparation.js';
+import type { ExecuteBoundedModelLoop } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
 
 export interface StatusReportResponseDependencies {
   readonly approvals: ApprovalQueue;
@@ -59,6 +60,7 @@ export interface StatusReportResponseDependencies {
   readonly mergeDynamicWorkflowConsensus: MergeDynamicWorkflowConsensus;
   readonly runNegotiationSession: RunNegotiationSession;
   readonly useUnifiedRuntimeDriver: boolean;
+  readonly executeBoundedModelLoop: ExecuteBoundedModelLoop;
   readonly handoffReloadRequests?: HandoffReloadRequestStore;
 }
 
@@ -128,5 +130,6 @@ export const createStatusReportResponseContext = (
     mergeDynamicWorkflowConsensus: input.mergeDynamicWorkflowConsensus,
     generateAgentReply: input.generateAgentReply,
     useUnifiedRuntimeDriver: input.useUnifiedRuntimeDriver,
+    executeBoundedModelLoop: input.executeBoundedModelLoop,
   }),
 });

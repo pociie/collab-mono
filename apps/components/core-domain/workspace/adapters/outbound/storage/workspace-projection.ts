@@ -145,7 +145,14 @@ export function projectWorkspaceDocs(
   const deadlines: WorkspaceDashboardDeadlinesDto[] = [];
 
   for (const [teamId, teamDocs] of byTeam) {
-    const overview = projectWorkspaceOverview(teamDocs, source, revision, syncedAt, undefined, catalog);
+    const overview = projectWorkspaceOverview(
+      teamDocs,
+      source,
+      revision,
+      syncedAt,
+      undefined,
+      catalog,
+    );
     if (overview) overviews.push(overview);
 
     const allMissions = teamDocs.flatMap(doc => doc.missions.map(mission => ({ mission, doc })));
@@ -247,6 +254,12 @@ export function projectWorkspaceOverview(
     allMissions.find(({ mission }) => mission.status === 'active')?.mission ??
     allMissions[0]?.mission;
   const activeGoals = activeDoc.missions.flatMap(mission => mission.goals ?? []);
+  const activeBlocks = activeDoc.blocks?.length
+    ? activeDoc.blocks
+    : defaultBlocks(activeDoc, activeGoals);
+  const activeCandidateAnchorIds = activeBlocks
+    .filter(block => block.candidate)
+    .map(block => block.id);
   const teamId = activeDoc.doc.teamId ?? 'default';
   const categoryMap = new Map<string, DashboardDocumentCategoryDto>();
 
@@ -308,7 +321,9 @@ export function projectWorkspaceOverview(
       dueDate: safeDueDate(doc.doc.dueDate),
       source: doc.doc.source ?? `${source}:${doc.doc.workAreaId}`,
       icon: doc.doc.icon ?? '📄',
-      candidateCount: doc.missions.flatMap(mission => mission.goals ?? []).length,
+      candidateCount:
+        doc.blocks?.filter(block => block.candidate).length ||
+        doc.missions.flatMap(mission => mission.goals ?? []).length,
     })),
     activeDocument: {
       id: activeDoc.doc.id,
@@ -320,9 +335,10 @@ export function projectWorkspaceOverview(
       icon: activeDoc.doc.icon ?? '📄',
       meta: `${teamId} · ${source} 동기화`,
       updatedLabel: activeDoc.doc.syncedAt ?? syncedAt,
-      candidateCount: activeGoals.length,
+      candidateCount: activeCandidateAnchorIds.length,
+      candidateAnchorIds: activeCandidateAnchorIds,
       lines: activeGoals.slice(0, 5).map(goal => goal.dod ?? goal.title),
-      blocks: activeDoc.blocks?.length ? activeDoc.blocks : defaultBlocks(activeDoc, activeGoals),
+      blocks: activeBlocks,
     },
   };
 }
@@ -344,7 +360,9 @@ export function projectWorkspaceData(
     dueDate: safeDueDate(doc.doc.dueDate),
     source,
     icon: doc.doc.icon,
-    candidateCount: doc.missions.flatMap(m => m.goals).length,
+    candidateCount:
+      doc.blocks?.filter(block => block.candidate).length ||
+      doc.missions.flatMap(mission => mission.goals).length,
     candidateAnchorIds: doc.blocks?.some(b => b.candidate)
       ? doc.blocks.filter(b => b.candidate).map(b => b.id)
       : doc.missions

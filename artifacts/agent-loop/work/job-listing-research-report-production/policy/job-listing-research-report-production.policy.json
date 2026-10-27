@@ -1,0 +1,75 @@
+{
+  "kind": "agent-loop-functional-policy/v1",
+  "schemaVersion": 1,
+  "id": "policy:work:job-listing-research-report-production",
+  "ownerLoopRef": "artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "appliesTo": [
+    "job_listing_discovery",
+    "job_listing_verification",
+    "job_listing_report_authorship",
+    "job_listing_pdf_validation"
+  ],
+  "rules": [
+    {
+      "id": "coverage-before-count",
+      "requirement": "Materialize and settle all required coverage cells before selecting completeness language or an absolute count label.",
+      "failureDisposition": "downgrade_to_selected_snapshot"
+    },
+    {
+      "id": "seed-disposition",
+      "requirement": "Every user-supplied listing URL has an included or typed exclusion disposition in the final evidence.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "direct-open-status",
+      "requirement": "Only a direct source receipt with open cue, evidence reference, source-snapshot digest and conflict state observed within the freshness window may establish current open status for an included listing.",
+      "failureDisposition": "exclude_or_mark_uncertain"
+    },
+    {
+      "id": "total-schedule-classification",
+      "requirement": "Known weekly hours map to exactly one numeric band or other-in-scope fallback and unknown hours map to unknown without inference.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "independent-recall",
+      "requirement": "Recall auditing uses a materially different discovery method and preserves new-item yield and unresolved coverage.",
+      "failureDisposition": "downgrade_to_selected_snapshot"
+    },
+    {
+      "id": "frozen-source-render",
+      "requirement": "HTML and PDF candidates derive from the same frozen dataset and publication profile without semantic edits during rendering.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "measured-reference-conformance",
+      "requirement": "Every required design or accessibility reference is mapped to an observable measurement, result and evidence or typed waiver.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "actual-pdf-validation",
+      "requirement": "Validation binds actual PDF bytes, extracted text and every rendered-page digest in a typed tool receipt, then independently corroborates semantic, visual, link, metadata, structure and privacy evidence.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "native-research-and-review-binding",
+      "requirement": "Complete results bind a sufficient, request-applicable progressive-knowledge-acquisition result and a native single-independent-reviewer Agent Review result with no open findings to the exact report candidate and validation digests.",
+      "failureDisposition": "hold"
+    },
+    {
+      "id": "privacy-and-non-authority",
+      "requirement": "Reusable source excludes personal contact data and runtime secrets, and the result grants no application, contact, publication, acceptance or promotion effect.",
+      "failureDisposition": "closed"
+    }
+  ],
+  "invalidationTriggers": [
+    "request_change",
+    "source_change",
+    "coverage_change",
+    "dataset_change",
+    "profile_change",
+    "pdf_change",
+    "validator_change"
+  ]
+}

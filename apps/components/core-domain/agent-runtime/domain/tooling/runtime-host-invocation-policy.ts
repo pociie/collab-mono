@@ -2,11 +2,35 @@ export type RuntimeHostInvocationProfile =
   | 'claude_model'
   | 'claude_version_probe'
   | 'codex_model'
+  | 'codex_version_probe'
   | 'ollama_model'
   | 'ollama_version_probe'
   | 'curl_public_fetch';
 
 export const RUNTIME_HOST_INVOCATION_POLICY_VERSION = 'g2-a1-v1';
+
+export const CODEX_DISABLED_FEATURES = Object.freeze([
+  'shell_tool',
+  'unified_exec',
+  'shell_snapshot',
+  'apps',
+  'enable_mcp_apps',
+  'plugins',
+  'remote_plugin',
+  'browser_use',
+  'browser_use_external',
+  'browser_use_full_cdp_access',
+  'in_app_browser',
+  'computer_use',
+  'image_generation',
+  'multi_agent',
+  'multi_agent_v2',
+  'skill_search',
+  'skill_mcp_dependency_install',
+  'view_image',
+  'standalone_web_search',
+  'tool_call_mcp_elicitation',
+] as const);
 
 export type RuntimeHostMaterialCategory =
   | 'profile'
@@ -71,6 +95,7 @@ export interface RuntimeHostCommandCandidate {
   readonly explicitEnvironment: unknown;
   readonly shell: unknown;
   readonly sandboxPresent: boolean;
+  readonly sandboxMode?: unknown;
   readonly sandboxProviderNativeTools: unknown;
   readonly executableAdmitted: boolean;
   readonly cwdAdmitted: boolean;
@@ -97,6 +122,7 @@ const ALLOWED_PROFILES: readonly RuntimeHostInvocationProfile[] = [
   'claude_model',
   'claude_version_probe',
   'codex_model',
+  'codex_version_probe',
   'ollama_model',
   'ollama_version_probe',
   'curl_public_fetch',
@@ -105,17 +131,16 @@ const EXPECTED_EXECUTABLE: Record<RuntimeHostInvocationProfile, string> = {
   claude_model: 'claude',
   claude_version_probe: 'claude',
   codex_model: 'codex',
+  codex_version_probe: 'codex',
   ollama_model: 'ollama',
   ollama_version_probe: 'ollama',
   curl_public_fetch: 'curl',
 };
-const ALLOWED_EXPLICIT_ENVIRONMENT: Record<
-  RuntimeHostInvocationProfile,
-  ReadonlySet<string>
-> = {
+const ALLOWED_EXPLICIT_ENVIRONMENT: Record<RuntimeHostInvocationProfile, ReadonlySet<string>> = {
   claude_model: new Set(),
   claude_version_probe: new Set(),
-  codex_model: new Set(),
+  codex_model: new Set(['CODEX_HOME']),
+  codex_version_probe: new Set(['CODEX_HOME']),
   ollama_model: new Set(['TERM', 'NO_COLOR', 'OLLAMA_NOHISTORY']),
   ollama_version_probe: new Set(),
   curl_public_fetch: new Set(),
@@ -144,21 +169,22 @@ function networkBlocked(
 }
 
 function isProfile(value: unknown): value is RuntimeHostInvocationProfile {
-  return typeof value === 'string'
-    && ALLOWED_PROFILES.includes(value as RuntimeHostInvocationProfile);
+  return (
+    typeof value === 'string' && ALLOWED_PROFILES.includes(value as RuntimeHostInvocationProfile)
+  );
 }
 
 function isBoundedText(value: unknown, maxLength: number, allowEmpty = false): value is string {
-  return typeof value === 'string'
-    && !value.includes('\0')
-    && value.length <= maxLength
-    && (allowEmpty || value.length > 0);
+  return (
+    typeof value === 'string' &&
+    !value.includes('\0') &&
+    value.length <= maxLength &&
+    (allowEmpty || value.length > 0)
+  );
 }
 
 function isModel(value: unknown): value is string {
-  return isBoundedText(value, MAX_MODEL_LENGTH)
-    && !value.startsWith('-')
-    && !/[\\/]/.test(value);
+  return isBoundedText(value, MAX_MODEL_LENGTH) && !value.startsWith('-') && !/[\\/]/.test(value);
 }
 
 function stringArguments(value: unknown): readonly string[] | undefined {
@@ -188,19 +214,9 @@ function explicitEnvironmentKeys(value: unknown): readonly string[] | undefined 
 }
 
 function inspectClaudeArgs(args: readonly string[]): readonly number[] | undefined {
-  const disabled = [
-    '--tools',
-    '',
-    '--safe-mode',
-    '--strict-mcp-config',
-    '--mcp-config',
-    '{}',
-  ];
+  const disabled = ['--tools', '', '--safe-mode', '--strict-mcp-config', '--mcp-config', '{}'];
   const text = ['-p', ...disabled];
-  if (
-    args.length === text.length
-    && text.every((value, index) => args[index] === value)
-  ) {
+  if (args.length === text.length && text.every((value, index) => args[index] === value)) {
     return [];
   }
   const stream = [
@@ -222,34 +238,176 @@ function inspectClaudeArgs(args: readonly string[]): readonly number[] | undefin
   return pathIndexes;
 }
 
-function inspectCodexArgs(args: readonly string[]): readonly number[] | undefined {
+export function codexReadOnlyModelArguments(input: {
+  readonly model: string;
+  readonly json: boolean;
+  readonly reasoningEffort?: CodexReasoningEffort;
+}): readonly string[] {
+  return codexModelArguments({
+    ...input,
+    sandboxMode: 'read-only',
+    toolPolicy: {
+      webSearch: 'disabled',
+      browserFetch: 'disabled',
+      shellCommand: 'disabled',
+      workspaceEdit: 'disabled',
+      providerNativeTools: 'disabled',
+    },
+  });
+}
+
+export interface CodexModelToolPolicy {
+  readonly webSearch?: 'disabled' | 'allowed';
+  readonly browserFetch?: 'disabled' | 'allowed';
+  readonly shellCommand?: 'disabled' | 'readOnly' | 'allowed';
+  readonly workspaceEdit?: 'disabled' | 'proposalOnly' | 'allowed';
+  readonly providerNativeTools?: 'disabled' | 'allowed';
+}
+
+export type CodexReasoningEffort = 'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max';
+
+const CODEX_BROWSER_FEATURES = new Set(['browser_use', 'browser_use_external', 'in_app_browser']);
+const CODEX_SHELL_FEATURES = new Set(['shell_tool', 'unified_exec', 'shell_snapshot']);
+
+export function codexModelArguments(input: {
+  readonly model: string;
+  readonly json: boolean;
+  readonly sandboxMode: 'read-only' | 'workspace-write';
+  readonly toolPolicy: CodexModelToolPolicy;
+  readonly reasoningEffort?: CodexReasoningEffort;
+}): readonly string[] {
+  const nativeToolsAllowed = input.toolPolicy.providerNativeTools === 'allowed';
+  const webSearchAllowed = nativeToolsAllowed && input.toolPolicy.webSearch === 'allowed';
+  const browserFetchAllowed = nativeToolsAllowed && input.toolPolicy.browserFetch === 'allowed';
+  const shellAllowed = nativeToolsAllowed && input.toolPolicy.shellCommand !== 'disabled';
+  const disabledFeatures = CODEX_DISABLED_FEATURES.filter(feature => {
+    if (feature === 'standalone_web_search' && webSearchAllowed) return false;
+    if (CODEX_BROWSER_FEATURES.has(feature) && browserFetchAllowed) return false;
+    if (CODEX_SHELL_FEATURES.has(feature) && shellAllowed) return false;
+    return true;
+  });
+
+  return Object.freeze([
+    'exec',
+    ...(input.json ? ['--json'] : []),
+    '--model',
+    input.model,
+    '--sandbox',
+    input.sandboxMode,
+    '--ephemeral',
+    '--ignore-user-config',
+    '--ignore-rules',
+    '--skip-git-repo-check',
+    '--strict-config',
+    '--color',
+    'never',
+    ...(webSearchAllowed ? ['--enable', 'standalone_web_search'] : []),
+    ...disabledFeatures.flatMap(feature => ['--disable', feature]),
+    '--config',
+    `web_search="${webSearchAllowed ? 'live' : 'disabled'}"`,
+    ...(input.json
+      ? [
+          '--config',
+          'model_reasoning_summary="auto"',
+          '--config',
+          'hide_agent_reasoning=false',
+          ...(input.reasoningEffort
+            ? ['--config', `model_reasoning_effort="${input.reasoningEffort}"`]
+            : []),
+        ]
+      : []),
+    '-',
+  ]);
+}
+
+function inspectCodexArgs(
+  args: readonly string[],
+  candidate?: Pick<RuntimeHostCommandCandidate, 'sandboxMode' | 'sandboxProviderNativeTools'>,
+): readonly number[] | undefined {
   const offset = args[1] === '--json' ? 1 : 0;
-  const expectedLength = 4 + offset;
+  const model = args[2 + offset];
   if (
-    args.length !== expectedLength
-    || args[0] !== 'exec'
-    || (offset === 1 && args[1] !== '--json')
-    || args[1 + offset] !== '--model'
-    || !isModel(args[2 + offset])
-    || args[3 + offset] !== '-'
+    args[0] !== 'exec' ||
+    (offset === 1 && args[1] !== '--json') ||
+    args[1 + offset] !== '--model' ||
+    !isModel(model)
   ) {
     return undefined;
   }
-  return [];
+  const policies: readonly CodexModelToolPolicy[] = [
+    ...(['disabled', 'allowed'] as const).flatMap(webSearch =>
+      (['disabled', 'allowed'] as const).flatMap(browserFetch =>
+        (['disabled', 'readOnly', 'allowed'] as const).flatMap(shellCommand =>
+          (['disabled', 'proposalOnly', 'allowed'] as const).map(workspaceEdit => ({
+            webSearch,
+            browserFetch,
+            shellCommand,
+            workspaceEdit,
+            providerNativeTools: 'allowed' as const,
+          })),
+        ),
+      ),
+    ),
+    {
+      webSearch: 'disabled',
+      browserFetch: 'disabled',
+      shellCommand: 'disabled',
+      workspaceEdit: 'disabled',
+      providerNativeTools: 'disabled',
+    },
+  ];
+  const sandboxModes =
+    candidate?.sandboxMode === 'workspace_write'
+      ? (['workspace-write'] as const)
+      : candidate?.sandboxMode === 'read_only' || candidate?.sandboxMode === 'proposal_only'
+        ? (['read-only'] as const)
+        : (['read-only', 'workspace-write'] as const);
+  const nativeToolModes =
+    candidate?.sandboxProviderNativeTools === 'disabled'
+      ? (['disabled'] as const)
+      : candidate?.sandboxProviderNativeTools === 'allowed'
+        ? (['allowed'] as const)
+        : (['disabled', 'allowed'] as const);
+  const admittedNativeToolModes = new Set<'disabled' | 'allowed'>(nativeToolModes);
+  const reasoningEffortConfig = args.find(argument =>
+    /^model_reasoning_effort="(?:none|minimal|low|medium|high|xhigh|max)"$/.test(argument),
+  );
+  const reasoningEffort = reasoningEffortConfig?.slice('model_reasoning_effort="'.length, -1) as
+    | CodexReasoningEffort
+    | undefined;
+
+  const matches = sandboxModes.some(sandboxMode =>
+    policies.some(toolPolicy => {
+      if (!admittedNativeToolModes.has(toolPolicy.providerNativeTools ?? 'disabled')) return false;
+      if (sandboxMode === 'workspace-write' && toolPolicy.workspaceEdit !== 'allowed') return false;
+      if (sandboxMode === 'read-only' && toolPolicy.workspaceEdit === 'allowed') return false;
+      const expected = codexModelArguments({
+        model,
+        json: offset === 1,
+        sandboxMode,
+        toolPolicy,
+        ...(reasoningEffort ? { reasoningEffort } : {}),
+      });
+      return (
+        args.length === expected.length && expected.every((value, index) => args[index] === value)
+      );
+    }),
+  );
+  return matches ? [] : undefined;
 }
 
 function inspectOllamaArgs(args: readonly string[]): readonly number[] | undefined {
   if (
-    args.length !== 8
-    || args[0] !== 'run'
-    || args[1] !== '--nowordwrap'
-    || !/^--think=(low|medium|high)$/.test(args[2] ?? '')
-    || args[3] !== '--experimental=false'
-    || args[4] !== '--experimental-websearch=false'
-    || args[5] !== '--experimental-yolo=false'
-    || !isModel(args[6])
-    || !isBoundedText(args[7], MAX_PROMPT_LENGTH)
-    || args[7].startsWith('-')
+    args.length !== 8 ||
+    args[0] !== 'run' ||
+    args[1] !== '--nowordwrap' ||
+    !/^--think=(low|medium|high)$/.test(args[2] ?? '') ||
+    args[3] !== '--experimental=false' ||
+    args[4] !== '--experimental-websearch=false' ||
+    args[5] !== '--experimental-yolo=false' ||
+    !isModel(args[6]) ||
+    !isBoundedText(args[7], MAX_PROMPT_LENGTH) ||
+    args[7].startsWith('-')
   ) {
     return undefined;
   }
@@ -293,9 +451,9 @@ function inspectCurlArgs(args: readonly string[]): readonly number[] | undefined
   }
   const targetUrl = args[fixed.length + 1 + suffix.length];
   if (
-    args.length !== fixed.length + suffix.length + 2
-    || !isLoopbackProxyUrl(proxyUrl)
-    || parseRuntimeNetworkUrl(targetUrl).decision !== 'allow'
+    args.length !== fixed.length + suffix.length + 2 ||
+    !isLoopbackProxyUrl(proxyUrl) ||
+    parseRuntimeNetworkUrl(targetUrl).decision !== 'allow'
   ) {
     return undefined;
   }
@@ -305,6 +463,7 @@ function inspectCurlArgs(args: readonly string[]): readonly number[] | undefined
 function inspectProfileArgs(
   profile: RuntimeHostInvocationProfile,
   args: readonly string[],
+  candidate?: RuntimeHostCommandCandidate,
 ): readonly number[] | undefined {
   switch (profile) {
     case 'claude_model':
@@ -312,7 +471,9 @@ function inspectProfileArgs(
     case 'claude_version_probe':
       return inspectVersionProbeArgs(args);
     case 'codex_model':
-      return inspectCodexArgs(args);
+      return inspectCodexArgs(args, candidate);
+    case 'codex_version_probe':
+      return inspectVersionProbeArgs(args);
     case 'ollama_model':
       return inspectOllamaArgs(args);
     case 'ollama_version_probe':
@@ -322,10 +483,7 @@ function inspectProfileArgs(
   }
 }
 
-function validStdin(
-  profile: RuntimeHostInvocationProfile,
-  stdin: unknown,
-): boolean {
+function validStdin(profile: RuntimeHostInvocationProfile, stdin: unknown): boolean {
   if (profile === 'claude_model' || profile === 'codex_model') {
     return isBoundedText(stdin, MAX_PROMPT_LENGTH, true);
   }
@@ -336,9 +494,10 @@ export function inspectRuntimeHostCommandShape(
   candidate: RuntimeHostCommandCandidate,
 ): RuntimeHostCommandShapeDecision {
   if (!isProfile(candidate.profile)) {
-    return blocked('profile', candidate.profile === undefined
-      ? 'missing_material'
-      : 'unsupported_profile');
+    return blocked(
+      'profile',
+      candidate.profile === undefined ? 'missing_material' : 'unsupported_profile',
+    );
   }
   const profile = candidate.profile;
   if (candidate.policyVersion !== RUNTIME_HOST_INVOCATION_POLICY_VERSION) {
@@ -351,8 +510,10 @@ export function inspectRuntimeHostCommandShape(
     return blocked('sandbox', 'sandbox_required', profile);
   }
   if (
-    profile !== 'curl_public_fetch'
-    && candidate.sandboxProviderNativeTools !== 'disabled'
+    (profile === 'claude_version_probe' ||
+      profile === 'codex_version_probe' ||
+      profile === 'ollama_version_probe') &&
+    candidate.sandboxProviderNativeTools !== 'disabled'
   ) {
     return blocked('argument', 'provider_capability_denied', profile);
   }
@@ -371,7 +532,7 @@ export function inspectRuntimeHostCommandShape(
 
   const args = stringArguments(candidate.args);
   if (!args) return blocked('argument', 'malformed_material', profile);
-  const pathOperandIndexes = inspectProfileArgs(profile, args);
+  const pathOperandIndexes = inspectProfileArgs(profile, args, candidate);
   if (!pathOperandIndexes) {
     return blocked('argument', 'unknown_argument_shape', profile);
   }
@@ -379,16 +540,22 @@ export function inspectRuntimeHostCommandShape(
     return blocked('stdin', 'invalid_stdin', profile);
   }
   if (
-    (profile === 'claude_version_probe' || profile === 'ollama_version_probe')
-    && candidate.explicitEnvironment !== undefined
+    (profile === 'claude_version_probe' || profile === 'ollama_version_probe') &&
+    candidate.explicitEnvironment !== undefined
   ) {
     return blocked('environment', 'invalid_environment', profile);
   }
 
   const environmentKeys = explicitEnvironmentKeys(candidate.explicitEnvironment);
   if (
-    !environmentKeys
-    || environmentKeys.some(key => !ALLOWED_EXPLICIT_ENVIRONMENT[profile].has(key))
+    !environmentKeys ||
+    environmentKeys.some(key => !ALLOWED_EXPLICIT_ENVIRONMENT[profile].has(key))
+  ) {
+    return blocked('environment', 'invalid_environment', profile);
+  }
+  if (
+    (profile === 'codex_model' || profile === 'codex_version_probe') &&
+    (environmentKeys.length !== 1 || environmentKeys[0] !== 'CODEX_HOME')
   ) {
     return blocked('environment', 'invalid_environment', profile);
   }
@@ -427,7 +594,10 @@ export function parseRuntimeNetworkUrl(value: unknown): RuntimeNetworkUrlDecisio
     return networkBlocked('url', 'local_hostname_denied');
   }
   const explicitPort = parsed.port ? Number(parsed.port) : undefined;
-  if (explicitPort !== undefined && (!Number.isInteger(explicitPort) || explicitPort < 1 || explicitPort > 65535)) {
+  if (
+    explicitPort !== undefined &&
+    (!Number.isInteger(explicitPort) || explicitPort < 1 || explicitPort > 65535)
+  ) {
     return networkBlocked('url', 'unsupported_url');
   }
   parsed.hash = '';
@@ -448,40 +618,52 @@ export function isLoopbackProxyUrl(value: unknown): value is string {
   if (typeof value !== 'string') return false;
   try {
     const parsed = new URL(value);
-    return parsed.protocol === 'http:'
-      && (parsed.hostname === '127.0.0.1' || parsed.hostname === '[::1]')
-      && Boolean(parsed.port)
-      && parsed.username === ''
-      && parsed.password === ''
-      && parsed.pathname === '/'
-      && parsed.search === ''
-      && parsed.hash === '';
+    return (
+      parsed.protocol === 'http:' &&
+      (parsed.hostname === '127.0.0.1' || parsed.hostname === '[::1]') &&
+      Boolean(parsed.port) &&
+      parsed.username === '' &&
+      parsed.password === '' &&
+      parsed.pathname === '/' &&
+      parsed.search === '' &&
+      parsed.hash === ''
+    );
   } catch {
     return false;
   }
 }
 
 export function isLocalHostname(hostname: string): boolean {
-  const normalized = hostname.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
+  const normalized = hostname
+    .toLowerCase()
+    .replace(/^\[|\]$/g, '')
+    .replace(/\.$/, '');
   if (
-    normalized === 'localhost'
-    || normalized.endsWith('.localhost')
-    || normalized.endsWith('.local')
-    || normalized.endsWith('.internal')
+    normalized === 'localhost' ||
+    normalized.endsWith('.localhost') ||
+    normalized.endsWith('.local') ||
+    normalized.endsWith('.internal')
   ) {
     return true;
   }
-  return !normalized.includes('.') && parseIpv4(normalized) === undefined && !normalized.includes(':');
+  return (
+    !normalized.includes('.') && parseIpv4(normalized) === undefined && !normalized.includes(':')
+  );
 }
 
 function parseIpv4(value: string): readonly number[] | undefined {
   const parts = value.split('.');
   if (parts.length !== 4) return undefined;
   const parsed = parts.map(part => Number(part));
-  if (parsed.some((part, index) => !/^(0|[1-9]\d{0,2})$/.test(parts[index] ?? '')
-    || !Number.isInteger(part)
-    || part < 0
-    || part > 255)) {
+  if (
+    parsed.some(
+      (part, index) =>
+        !/^(0|[1-9]\d{0,2})$/.test(parts[index] ?? '') ||
+        !Number.isInteger(part) ||
+        part < 0 ||
+        part > 255,
+    )
+  ) {
     return undefined;
   }
   return parsed;
@@ -489,11 +671,12 @@ function parseIpv4(value: string): readonly number[] | undefined {
 
 function ipv4Value(parts: readonly number[]): number {
   return (
-    ((parts[0] ?? 0) << 24)
-    | ((parts[1] ?? 0) << 16)
-    | ((parts[2] ?? 0) << 8)
-    | (parts[3] ?? 0)
-  ) >>> 0;
+    (((parts[0] ?? 0) << 24) |
+      ((parts[1] ?? 0) << 16) |
+      ((parts[2] ?? 0) << 8) |
+      (parts[3] ?? 0)) >>>
+    0
+  );
 }
 
 function ipv4InCidr(
@@ -501,16 +684,11 @@ function ipv4InCidr(
   base: readonly number[],
   prefixLength: number,
 ): boolean {
-  const mask = prefixLength === 0
-    ? 0
-    : (0xffffffff << (32 - prefixLength)) >>> 0;
+  const mask = prefixLength === 0 ? 0 : (0xffffffff << (32 - prefixLength)) >>> 0;
   return (ipv4Value(parts) & mask) === (ipv4Value(base) & mask);
 }
 
-const NON_GLOBAL_IPV4_RANGES: readonly [
-  readonly number[],
-  number,
-][] = [
+const NON_GLOBAL_IPV4_RANGES: readonly [readonly number[], number][] = [
   [[0, 0, 0, 0], 8],
   [[10, 0, 0, 0], 8],
   [[100, 64, 0, 0], 10],
@@ -529,9 +707,9 @@ const NON_GLOBAL_IPV4_RANGES: readonly [
 ];
 
 function ipv4IsGlobal(parts: readonly number[]): boolean {
-  return !NON_GLOBAL_IPV4_RANGES.some(([base, prefixLength]) => (
-    ipv4InCidr(parts, base, prefixLength)
-  ));
+  return !NON_GLOBAL_IPV4_RANGES.some(([base, prefixLength]) =>
+    ipv4InCidr(parts, base, prefixLength),
+  );
 }
 
 function parseIpv6(value: string): readonly number[] | undefined {
@@ -546,8 +724,8 @@ function parseIpv6(value: string): readonly number[] | undefined {
     if (!ipv4) return undefined;
     const high = ((ipv4[0] ?? 0) << 8) | (ipv4[1] ?? 0);
     const low = ((ipv4[2] ?? 0) << 8) | (ipv4[3] ?? 0);
-    normalized = normalized.slice(0, -dottedTail.length)
-      + `${high.toString(16)}:${low.toString(16)}`;
+    normalized =
+      normalized.slice(0, -dottedTail.length) + `${high.toString(16)}:${low.toString(16)}`;
   }
 
   const halves = normalized.split('::');
@@ -556,34 +734,22 @@ function parseIpv6(value: string): readonly number[] | undefined {
   const validHextet = (part: string) => /^[0-9a-f]{1,4}$/i.test(part);
   if (!left.every(validHextet) || !right.every(validHextet)) return undefined;
   const missing = 8 - left.length - right.length;
-  if (
-    (halves.length === 1 && missing !== 0)
-    || (halves.length === 2 && missing < 1)
-  ) {
+  if ((halves.length === 1 && missing !== 0) || (halves.length === 2 && missing < 1)) {
     return undefined;
   }
-  const parts = [
-    ...left,
-    ...Array.from({ length: missing }, () => '0'),
-    ...right,
-  ].map(part => Number.parseInt(part, 16));
+  const parts = [...left, ...Array.from({ length: missing }, () => '0'), ...right].map(part =>
+    Number.parseInt(part, 16),
+  );
   return parts.length === 8 ? parts : undefined;
 }
 
 function ipv6Value(parts: readonly number[]): bigint {
-  return parts.reduce(
-    (value, part) => (value << 16n) | BigInt(part),
-    0n,
-  );
+  return parts.reduce((value, part) => (value << 16n) | BigInt(part), 0n);
 }
 
-function ipv6InCidr(
-  value: bigint,
-  base: bigint,
-  prefixLength: number,
-): boolean {
+function ipv6InCidr(value: bigint, base: bigint, prefixLength: number): boolean {
   const shift = BigInt(128 - prefixLength);
-  return (value >> shift) === (base >> shift);
+  return value >> shift === base >> shift;
 }
 
 function ipv6Base(value: string): bigint {
@@ -617,15 +783,10 @@ export function runtimeNetworkAddressIdentity(
     return parts ? `4:${parts.join('.')}` : undefined;
   }
   const parts = parseIpv6(normalized);
-  return parts
-    ? `6:${ipv6Value(parts).toString(16).padStart(32, '0')}`
-    : undefined;
+  return parts ? `6:${ipv6Value(parts).toString(16).padStart(32, '0')}` : undefined;
 }
 
-export function isGloballyRoutableAddress(
-  address: unknown,
-  family: unknown,
-): boolean {
+export function isGloballyRoutableAddress(address: unknown, family: unknown): boolean {
   if (typeof address !== 'string' || (family !== 4 && family !== 6)) return false;
   const normalized = address.toLowerCase();
   if (family === 4) {
@@ -646,7 +807,7 @@ export function isGloballyRoutableAddress(
     return ipv4IsGlobal(mapped);
   }
   if (!ipv6InCidr(value, ipv6Base('2000::'), 3)) return false;
-  return !NON_GLOBAL_IPV6_RANGES.some(([base, prefixLength]) => (
-    ipv6InCidr(value, base, prefixLength)
-  ));
+  return !NON_GLOBAL_IPV6_RANGES.some(([base, prefixLength]) =>
+    ipv6InCidr(value, base, prefixLength),
+  );
 }

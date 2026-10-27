@@ -42,6 +42,7 @@ describe('Conversation purpose use cases', () => {
       'route',
       'routeContract',
       'requestRef',
+      'executionScope',
     ]);
     expect(observed.purposeDecision).toMatchObject({
       purpose: 'task',

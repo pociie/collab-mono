@@ -12,6 +12,7 @@ import type {
   NormalizeRuntimeWorkstreamCapability,
   ResolvedInitialExecutionEnvelope,
   ResolveInitialExecutionEnvelope,
+  SelectOperatingShape,
 } from '../inbound.js';
 import { runtimeModeUseCases, type RuntimeModeUseCases } from '../composition/index.js';
 import * as runtimeComposition from '../composition/index.js';
@@ -21,6 +22,7 @@ import { EvaluateExecutionModeTransitionReadinessUseCase } from '../application/
 import { EvaluateRuntimeModeTransitionUseCase } from '../application/evaluate-runtime-mode-transition.js';
 import { NormalizeRuntimeWorkstreamCapabilityUseCase } from '../application/normalize-runtime-workstream-capability.js';
 import { ResolveInitialExecutionEnvelopeUseCase } from '../application/resolve-initial-execution-envelope.js';
+import { SelectOperatingShapeUseCase } from '../application/select-operating-shape.js';
 import { decideCapabilityOwnerHardSafety } from '../domain/execution-routing/index.js';
 import { runtimeOpaqueReferenceFrom } from '../domain/reference/runtime-opaque-reference.js';
 
@@ -34,6 +36,8 @@ describe('runtime mode composition collaboration surface', () => {
       bundle.evaluateRuntimeModeTransition,
       bundle.normalizeRuntimeWorkstreamCapability,
       bundle.resolveInitialExecutionEnvelope,
+      bundle.selectOperatingShape,
+      bundle.executeBoundedModelLoop,
     ];
 
     expect(runtimeModeUseCases.length).toBe(0);
@@ -46,6 +50,8 @@ describe('runtime mode composition collaboration surface', () => {
       'evaluateRuntimeModeTransition',
       'normalizeRuntimeWorkstreamCapability',
       'resolveInitialExecutionEnvelope',
+      'selectOperatingShape',
+      'executeBoundedModelLoop',
     ]);
 
     for (const port of ports) {
@@ -76,6 +82,7 @@ describe('runtime mode composition collaboration surface', () => {
     expect(bundle.resolveInitialExecutionEnvelope).not.toBeInstanceOf(
       ResolveInitialExecutionEnvelopeUseCase,
     );
+    expect(bundle.selectOperatingShape).not.toBeInstanceOf(SelectOperatingShapeUseCase);
   });
 
   it('publishes only the bundle value and keeps implementations and policy private', () => {
@@ -88,11 +95,48 @@ describe('runtime mode composition collaboration surface', () => {
     expect(runtimeComposition).not.toHaveProperty('EvaluateRuntimeModeTransitionUseCase');
     expect(runtimeComposition).not.toHaveProperty('NormalizeRuntimeWorkstreamCapabilityUseCase');
     expect(runtimeComposition).not.toHaveProperty('ResolveInitialExecutionEnvelopeUseCase');
+    expect(runtimeComposition).not.toHaveProperty('SelectOperatingShapeUseCase');
     expect(runtimeComposition).not.toHaveProperty('EffectiveExecutionEnvelopePolicy');
     expect(runtimeComposition).not.toHaveProperty('ExecutionModeTransitionReadinessPolicy');
     expect(runtimeComposition).not.toHaveProperty('RuntimeInitialModeAssessmentPolicy');
     expect(runtimeComposition).not.toHaveProperty('RuntimeModePolicyCatalog');
     expect(runtimeComposition).not.toHaveProperty('RuntimeModeTransitionPolicy');
+  });
+
+  it('exposes deterministic operating-shape selection through the inbound conduct port', () => {
+    const select: SelectOperatingShape = runtimeModeUseCases().selectOperatingShape;
+
+    expect(select.conduct({
+      sessionControl: { requestedActions: [], evidenceRefs: [] },
+      collaboration: {
+        assignmentCount: 0,
+        specialistCount: 0,
+        independentValidatorCount: 0,
+        branchCount: 0,
+        leadCount: 0,
+        aggregationRequirement: 'not_required',
+        evidenceRefs: [],
+      },
+      iteration: {
+        checkpointed: false,
+        iterative: false,
+        multiPhase: false,
+        stopConditionRefs: [],
+        evidenceRefs: [],
+      },
+      boundedTask: { evidenceRefs: [] },
+      inspection: { evidenceBacked: true, mutationIntent: 'none', evidenceRefs: ['evidence:chat'] },
+      directResponse: {
+        eligible: false,
+        requiresExecutionState: false,
+        requiresEffect: false,
+        evidenceRefs: [],
+      },
+    })).toMatchObject({
+      status: 'resolved',
+      recommendedCandidate: 'investigation',
+      authorityEffect: 'none',
+    });
   });
 
   it('sequences deterministic initial assessment, effective envelope, and safe readiness', () => {

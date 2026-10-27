@@ -120,6 +120,7 @@ describe('PromptRunRuntimeClaimReadiness', () => {
 
     const readiness = PromptRunRuntimeClaimReadiness.from({
       routedPrompt,
+      routingMode: 'single_task',
       routeContext: routedPrompt.routeContext(),
       teamSettings: {
         entries: [
@@ -156,15 +157,25 @@ describe('PromptRunRuntimeClaimReadiness', () => {
     expect(readiness.primaryFlowId).toBe('flow-front');
     expect(readiness.boundFlowIds).toEqual(['orchestrator-dynamic', 'flow-front']);
     expect(readiness.handoffFlow).toBe(flow);
-    expect(readiness.reasoning.message).toContain('Writer');
-    expect(readiness.reasoning.trace).toMatchObject({
+    expect(readiness.execution.progressMessages).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining('현재 요청은 single_task 모드'),
+        expect.stringContaining('설정된 팀 Agent'),
+        expect.stringContaining('Agent Swarm은 선택되지 않아'),
+      ]),
+    );
+    expect(readiness.execution.trace).toMatchObject({
       runId: 'run-1',
       runKind: 'orchestrator',
-      type: 'reasoning_delta',
+      type: 'routing_decision',
       detail: {
         runtimeRoute: 'workspace_edit_plan',
         boundFlowIds: ['orchestrator-dynamic', 'flow-front'],
         claimedAgentId: 'writer',
+        executionShape: {
+          routingMode: 'single_task',
+          dynamicWorkflow: true,
+        },
       },
     });
   });

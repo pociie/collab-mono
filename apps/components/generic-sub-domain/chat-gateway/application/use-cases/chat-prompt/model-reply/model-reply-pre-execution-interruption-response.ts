@@ -4,6 +4,7 @@ import {
   type ModelReplyPreExecutionInterruptionResponseContext,
   type ModelReplyPreExecutionInterruptionResponseContextInput,
 } from './model-reply-pre-execution-interruption-response-collaborators.js';
+import type { PreExecutionInterruptionResolutionResult } from '../pre-execution/prompt-run-pre-execution-interruption-response.js';
 
 export type {
   ModelReplyPreExecutionInterruptionPublisher,
@@ -26,7 +27,9 @@ export class ModelReplyPreExecutionInterruptionResponse {
     );
   }
 
-  publish(input: ModelReplyPreExecutionInterruptionInput): void {
-    this.context.response.publish(input);
+  publish(
+    input: ModelReplyPreExecutionInterruptionInput,
+  ): Promise<PreExecutionInterruptionResolutionResult> {
+    return this.context.response.publish(input);
   }
 }

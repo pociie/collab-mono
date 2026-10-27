@@ -323,6 +323,11 @@ describe('RuntimePreparationTrace', () => {
           calls.push(`phase:${input.phaseRequirements.length}`);
         },
       },
+      requestExecutionExpressionShadow: {
+        record(input) {
+          calls.push(`expression:${input.shadow?.status ?? 'absent'}`);
+        },
+      },
       a2aReviewerLifecycle: {
         record(input) {
           calls.push(`a2a:${input.lifecycle?.decision ?? 'absent'}`);
@@ -398,6 +403,7 @@ describe('RuntimePreparationTrace', () => {
       'confidence:0.95',
       'dynamic:0',
       'phase:1',
+      'expression:absent',
       'a2a:stopped_repeated_fingerprint',
       'a2a-synthesis:stopped_disagreement',
     ]);
@@ -506,6 +512,41 @@ describe('RuntimePreparationTrace', () => {
         source: 'report_only',
       }),
     }));
+  });
+
+  it('projects request expression closure without turning it into execution evidence', () => {
+    expect(RuntimePreparationTrace.requestExecutionExpressionShadow({
+      shadow: {
+        kind: 'runtime-request-execution-expression-shadow/v1',
+        status: 'ready',
+        reportOnly: true,
+        authorityEffect: 'none',
+        acceptedAsExecutionEvidence: false,
+        consumerRef: '@collab/feature-agent-runtime/composition#runtimeExecutionPreparationUseCases',
+        projectionId: 'projection:test',
+        expressionDigest: `sha256:${'1'.repeat(64)}`,
+        requestRevision: 'request:test:r1',
+        requestDigest: `sha256:${'2'.repeat(64)}`,
+        compositionRef: 'artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json',
+        compositionDigest: `sha256:${'3'.repeat(64)}`,
+        mode: 'loop',
+        topologyRequirement: 'none',
+        expressionDisposition: 'complete_expression',
+        missingFactCount: 0,
+        conflictCount: 0,
+        findingCodes: [],
+        rollbackDisposition: 'disable_request_execution_expression_shadow',
+      },
+    })).toMatchObject({
+      kind: 'request_execution_expression_shadow',
+      status: 'success',
+      summary: 'status=ready · mode=loop · topology=none · findings=0',
+      detail: {
+        reportOnly: true,
+        authorityEffect: 'none',
+        acceptedAsExecutionEvidence: false,
+      },
+    });
   });
 
   it('summarizes context assembly material through a trace value object', () => {

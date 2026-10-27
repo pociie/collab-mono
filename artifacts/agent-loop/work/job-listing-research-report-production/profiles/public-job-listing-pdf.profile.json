@@ -1,0 +1,118 @@
+{
+  "kind": "job-listing-report-publication-profile/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "profileId": "profile:public-job-listing-pdf:a4-v1",
+  "canonicalManuscript": {
+    "format": "html",
+    "semanticHtmlRequired": true,
+    "singleMutableSource": true
+  },
+  "pdf": {
+    "pageSize": "A4",
+    "searchableTextRequired": true,
+    "linksRequired": true,
+    "tagsRequired": true,
+    "outlineRequired": true,
+    "pdfUaRequired": false
+  },
+  "references": [
+    {
+      "id": "reference:wcag-text-contrast",
+      "role": "accessibility_standard",
+      "element": "normal text and table text",
+      "requirement": "Text contrast is at least 4.5 to 1 unless a separately qualified large-text rule applies.",
+      "measurement": "minimum computed foreground/background contrast across rendered text styles",
+      "metricId": "minimum_text_contrast",
+      "comparison": "at_least",
+      "expected": 4.5,
+      "required": true,
+      "allowedDeviation": 0,
+      "evidenceRef": "knowledge:accessibility:wcag-text-contrast"
+    },
+    {
+      "id": "reference:report-body-font",
+      "role": "principle",
+      "element": "body copy",
+      "requirement": "Body copy remains readable in the printed A4 distribution candidate.",
+      "measurement": "minimum actual body font size in points",
+      "metricId": "minimum_body_font_pt",
+      "comparison": "at_least",
+      "expected": 10.5,
+      "required": true,
+      "allowedDeviation": 0,
+      "evidenceRef": "profile:public-job-listing-pdf:a4-v1"
+    },
+    {
+      "id": "reference:report-table-font",
+      "role": "principle",
+      "element": "comparison tables",
+      "requirement": "Table text remains readable without relying on zoom.",
+      "measurement": "minimum actual table font size in points",
+      "metricId": "minimum_table_font_pt",
+      "comparison": "at_least",
+      "expected": 10,
+      "required": true,
+      "allowedDeviation": 0,
+      "evidenceRef": "profile:public-job-listing-pdf:a4-v1"
+    },
+    {
+      "id": "reference:numeric-column-alignment",
+      "role": "principle",
+      "element": "pay and weekly-hour columns",
+      "requirement": "Comparable numeric values use consistent end alignment.",
+      "measurement": "all declared numeric comparison columns pass alignment inspection",
+      "metricId": "numeric_columns_aligned",
+      "comparison": "equals",
+      "expected": true,
+      "required": true,
+      "allowedDeviation": 0,
+      "evidenceRef": "profile:public-job-listing-pdf:a4-v1"
+    },
+    {
+      "id": "reference:listing-freshness-visibility",
+      "role": "principle",
+      "element": "each listing row or card",
+      "requirement": "The observation date or time is visible at listing granularity.",
+      "measurement": "every included listing has visible freshness text in the actual PDF",
+      "metricId": "per_listing_observed_at_visible",
+      "comparison": "equals",
+      "expected": true,
+      "required": true,
+      "allowedDeviation": 0,
+      "evidenceRef": "artifacts/agent-loop/work/job-listing-research-report-production/contract.md"
+    }
+  ],
+  "validation": {
+    "minimumTextContrast": 4.5,
+    "minimumBodyFontPt": 10.5,
+    "minimumTableFontPt": 10,
+    "requiredChecks": [
+      "actual_pdf_bytes",
+      "pdf_syntax",
+      "all_pages_rendered",
+      "text_extraction",
+      "no_clipping",
+      "link_annotations",
+      "metadata",
+      "document_language",
+      "table_structure",
+      "text_contrast",
+      "minimum_font_size",
+      "numeric_column_alignment",
+      "per_listing_observation_time",
+      "dataset_fidelity"
+    ]
+  },
+  "claimLanguage": {
+    "boundedCompleteCountLabel": "bounded total",
+    "snapshotCountLabel": "confirmed listings",
+    "unknownCountLabel": "verification incomplete"
+  },
+  "privacy": {
+    "personalContactData": "forbidden",
+    "networkAssets": "blocked_during_render",
+    "runtimeHandles": "forbidden"
+  }
+}

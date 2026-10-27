@@ -62,4 +62,42 @@ describe('model connection projection', () => {
     expect(persisted?.authenticated).toBeUndefined();
     expect(persisted?.checkedAt).toBeUndefined();
   });
+
+  it('persists only allowlisted personal harness policy values', () => {
+    const [persisted] = normalizePersistedModelAuthUpdate({
+      userId: 'user-1',
+      existing: [],
+      incoming: [
+        {
+          providerId: 'codex',
+          connectionMethod: 'cli',
+          toolPolicy: {
+            executionProfile: 'loosePersonal',
+            webSearch: 'allowed',
+            browserFetch: 'allowed',
+            fileRead: 'workspaceOnly',
+            shellCommand: 'allowed',
+            workspaceEdit: 'allowed',
+            providerNativeTools: 'allowed',
+            approvedRoots: ['/workspace', '/workspace'],
+            blockedPatterns: ['**/.env'],
+            unexpected: 'must-not-persist',
+          } as never,
+        },
+      ],
+    });
+
+    expect(persisted?.toolPolicy).toEqual({
+      executionProfile: 'loosePersonal',
+      webSearch: 'allowed',
+      browserFetch: 'allowed',
+      fileRead: 'workspaceOnly',
+      shellCommand: 'allowed',
+      workspaceEdit: 'allowed',
+      providerNativeTools: 'allowed',
+      approvedRoots: ['/workspace'],
+      blockedPatterns: ['**/.env'],
+    });
+    expect(persisted?.toolPolicy).not.toHaveProperty('unexpected');
+  });
 });

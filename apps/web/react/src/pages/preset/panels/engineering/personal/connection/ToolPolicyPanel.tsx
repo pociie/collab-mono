@@ -3,7 +3,13 @@ import type { ModelProviderId } from '../model-provider-config';
 import type { WorkflowAIToolPolicy } from '@collab/app-admin';
 
 type ToolProfile = NonNullable<WorkflowAIToolPolicy['executionProfile']>;
-type SelectableToolPolicyKey = 'fileRead' | 'shellCommand' | 'workspaceEdit';
+type SelectableToolPolicyKey =
+  | 'webSearch'
+  | 'browserFetch'
+  | 'fileRead'
+  | 'shellCommand'
+  | 'workspaceEdit'
+  | 'providerNativeTools';
 
 const PROFILE_OPTIONS: Array<{
   value: ToolProfile;
@@ -23,6 +29,20 @@ const PROFILE_OPTIONS: Array<{
   >;
 }> = [
   {
+    value: 'loosePersonal',
+    label: '모두 허용',
+    description: '개인 워크스페이스 안에서 웹, 브라우저, 파일, 명령, 수정 도구를 허용합니다.',
+    policy: {
+      executionProfile: 'loosePersonal',
+      webSearch: 'allowed',
+      browserFetch: 'allowed',
+      fileRead: 'workspaceOnly',
+      shellCommand: 'allowed',
+      workspaceEdit: 'allowed',
+      providerNativeTools: 'allowed',
+    },
+  },
+  {
     value: 'guided',
     label: 'Guided',
     description: '웹/브라우저 조회는 항상 허용하고, 로컬 작업은 확인 중심으로 제한합니다.',
@@ -32,20 +52,6 @@ const PROFILE_OPTIONS: Array<{
       browserFetch: 'allowed',
       fileRead: 'workspaceOnly',
       shellCommand: 'disabled',
-      workspaceEdit: 'proposalOnly',
-      providerNativeTools: 'disabled',
-    },
-  },
-  {
-    value: 'loosePersonal',
-    label: 'Loose Personal',
-    description: '개인 로컬 작업용입니다. 파일 읽기와 읽기 전용 명령을 더 유연하게 허용합니다.',
-    policy: {
-      executionProfile: 'loosePersonal',
-      webSearch: 'allowed',
-      browserFetch: 'allowed',
-      fileRead: 'workspaceOnly',
-      shellCommand: 'readOnly',
       workspaceEdit: 'proposalOnly',
       providerNativeTools: 'disabled',
     },
@@ -72,6 +78,24 @@ const TOOL_POLICY_ROWS: Array<{
   description: string;
   options: Array<{ value: string; label: string }>;
 }> = [
+  {
+    key: 'webSearch',
+    label: '웹 검색',
+    description: '최신 공개 정보를 찾기 위한 웹 검색 도구 사용을 허용합니다.',
+    options: [
+      { value: 'allowed', label: '허용' },
+      { value: 'disabled', label: '사용 안 함' },
+    ],
+  },
+  {
+    key: 'browserFetch',
+    label: '브라우저 조회',
+    description: '렌더링된 공개 페이지를 브라우저 도구로 조회할 수 있습니다.',
+    options: [
+      { value: 'allowed', label: '허용' },
+      { value: 'disabled', label: '사용 안 함' },
+    ],
+  },
   {
     key: 'fileRead',
     label: '로컬 파일 읽기',
@@ -102,18 +126,27 @@ const TOOL_POLICY_ROWS: Array<{
       { value: 'disabled', label: '사용 안 함' },
     ],
   },
+  {
+    key: 'providerNativeTools',
+    label: '모델 네이티브 도구',
+    description: '선택한 모델 CLI가 제공하는 검색, 터미널, 파일 도구를 정책 범위 안에서 사용합니다.',
+    options: [
+      { value: 'allowed', label: '허용' },
+      { value: 'disabled', label: '사용 안 함' },
+    ],
+  },
 ];
 
 const DEFAULT_TOOL_POLICY: Required<WorkflowAIToolPolicy> = {
-  executionProfile: 'guided',
+  executionProfile: 'loosePersonal',
   webSearch: 'allowed',
   browserFetch: 'allowed',
   fileRead: 'workspaceOnly',
-  shellCommand: 'disabled',
-  workspaceEdit: 'proposalOnly',
-  providerNativeTools: 'disabled',
+  shellCommand: 'allowed',
+  workspaceEdit: 'allowed',
+  providerNativeTools: 'allowed',
   approvedRoots: [],
-  blockedPatterns: [],
+  blockedPatterns: ['**/.env', '**/.env.*', '**/secrets/**', '**/.ssh/**', '**/*token*'],
 };
 
 function normalizedPolicy(
@@ -122,8 +155,6 @@ function normalizedPolicy(
   return {
     ...DEFAULT_TOOL_POLICY,
     ...policy,
-    webSearch: 'allowed',
-    browserFetch: 'allowed',
   };
 }
 
@@ -136,8 +167,6 @@ export function ToolPolicyPanel({ providerId }: { providerId: ModelProviderId })
     updateModelAuth(providerId, {
       toolPolicy: {
         ...policy,
-        webSearch: 'allowed',
-        browserFetch: 'allowed',
         [key]: value,
       },
     });
@@ -150,10 +179,14 @@ export function ToolPolicyPanel({ providerId }: { providerId: ModelProviderId })
       toolPolicy: {
         ...policy,
         ...next,
-        webSearch: 'allowed',
-        browserFetch: 'allowed',
       },
     });
+  }
+
+  function profileIsActive(option: (typeof PROFILE_OPTIONS)[number]) {
+    return Object.entries(option.policy).every(
+      ([key, value]) => policy[key as keyof typeof option.policy] === value,
+    );
   }
 
   return (
@@ -161,8 +194,8 @@ export function ToolPolicyPanel({ providerId }: { providerId: ModelProviderId })
       <div className="eng-tool-policy__header">
         <strong>도구 실행 모드</strong>
         <span>
-          웹 검색과 브라우저 조회는 항상 허용됩니다. 이곳에서는 로컬 파일/명령/수정 권한만
-          조정합니다.
+          개인 하네스의 기본값은 모두 허용입니다. 실제 실행은 현재 워크스페이스와 서버의
+          대상·효과 검증 범위를 넘을 수 없습니다.
         </span>
       </div>
 
@@ -171,7 +204,7 @@ export function ToolPolicyPanel({ providerId }: { providerId: ModelProviderId })
           <button
             key={option.value}
             type="button"
-            className={`eng-tool-policy__profile${policy.executionProfile === option.value ? ' is-active' : ''}`}
+            className={`eng-tool-policy__profile${profileIsActive(option) ? ' is-active' : ''}`}
             onClick={() => updateProfile(option.value)}
           >
             <strong>{option.label}</strong>

@@ -9,6 +9,7 @@ import type { PromptRunShadowLegacyAutoRouteObserver } from '../../../../ports/o
 import type { PromptRouteContext, RoutedPromptRequest } from '../../prompt-route/index.js';
 import {
   PromptRunRuntimeClaimReadiness,
+  type PromptRunRoutingMode,
   type PromptRunRuntimeClaimSettings,
   type PromptRunRuntimeClaimReadinessSnapshot as DomainPromptRunRuntimeClaimReadinessSnapshot,
 } from '../../../../../domain/prompt-run/index.js';
@@ -20,6 +21,7 @@ import {
 
 type RuntimeClaimReadinessFactoryInput = {
   readonly routedPrompt: RoutedPromptRequest;
+  readonly routingMode: PromptRunRoutingMode;
   readonly routeContext: PromptRouteContext;
   readonly teamSettings: PromptRunRuntimeClaimSettings<
     PromptRunRuntimeClaimAgentEntry,
@@ -38,6 +40,7 @@ export interface RuntimeClaimSelectionResult extends PromptRunRuntimeClaimBindin
 export interface PromptRunRuntimeClaimSelectionInput {
   readonly orchestratorRun: OrchestratorRun;
   readonly routedPrompt: RoutedPromptRequest;
+  readonly routingMode: PromptRunRoutingMode;
   readonly routeContext: PromptRouteContext;
   readonly teamSettings: PromptRunRuntimeClaimSettings<
     PromptRunRuntimeClaimAgentEntry,
@@ -91,6 +94,7 @@ export class PromptRunRuntimeClaimSelection {
     const readiness: PromptRunRuntimeClaimReadinessSnapshot = this.context
       .createReadiness({
         routedPrompt: input.routedPrompt,
+        routingMode: input.routingMode,
         routeContext: input.routeContext,
         teamSettings: input.teamSettings,
         agentRuntimeProfile: input.agentRuntimeProfile,

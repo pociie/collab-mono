@@ -55,6 +55,11 @@ export interface PhaseRequirementTraceSectionInput {
   readonly phaseRequirements: readonly Parameters<typeof RuntimePreparationTrace.phaseRequirement>[0]['requirement'][];
 }
 
+export interface RequestExecutionExpressionShadowTraceSectionInput {
+  readonly timeline: RuntimePreparationTraceTimeline;
+  readonly shadow?: Parameters<typeof RuntimePreparationTrace.requestExecutionExpressionShadow>[0]['shadow'];
+}
+
 export interface A2AReviewerLifecycleTraceSectionInput {
   readonly timeline: RuntimePreparationTraceTimeline;
   readonly lifecycle?: Parameters<typeof RuntimePreparationTrace.a2aReviewerLifecycle>[0]['lifecycle'];
@@ -163,6 +168,16 @@ export class PhaseRequirementTraceSection implements PreparationTraceSection<Pha
     for (const requirement of input.phaseRequirements) {
       input.timeline.record(RuntimePreparationTrace.phaseRequirement({ requirement }));
     }
+  }
+}
+
+export class RequestExecutionExpressionShadowTraceSection
+implements PreparationTraceSection<RequestExecutionExpressionShadowTraceSectionInput> {
+  record(input: RequestExecutionExpressionShadowTraceSectionInput): void {
+    if (!input.shadow) return;
+    input.timeline.record(RuntimePreparationTrace.requestExecutionExpressionShadow({
+      shadow: input.shadow,
+    }));
   }
 }
 

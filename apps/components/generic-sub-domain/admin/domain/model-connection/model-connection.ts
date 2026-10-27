@@ -1,4 +1,7 @@
-import type { ModelAuthEntry } from '../agent-settings/agent-settings.js';
+import type {
+  ModelAuthEntry,
+  WorkflowAIToolPolicy,
+} from '../agent-settings/agent-settings.js';
 
 export type ModelConnectionCapability = NonNullable<ModelAuthEntry['capabilities']>[number];
 
@@ -21,7 +24,7 @@ export function normalizePersistedModelAuthUpdate(input: {
         modelConnectionRef(input.userId, incoming.providerId, connectionMethod),
       selectedModel: incoming.selectedModel ?? previous?.selectedModel,
       reasoningEffort: incoming.reasoningEffort ?? previous?.reasoningEffort,
-      toolPolicy: incoming.toolPolicy ?? previous?.toolPolicy,
+      toolPolicy: normalizeWorkflowAIToolPolicy(incoming.toolPolicy ?? previous?.toolPolicy),
       connectionMethod,
       baseUrl: incoming.baseUrl ?? previous?.baseUrl,
       organization: incoming.organization ?? previous?.organization,
@@ -29,6 +32,22 @@ export function normalizePersistedModelAuthUpdate(input: {
   });
   const updatedKeys = new Set(updated.map(connectionKey));
   return [...updated, ...input.existing.filter(entry => !updatedKeys.has(connectionKey(entry)))];
+}
+
+export function normalizeWorkflowAIToolPolicy(value: unknown): WorkflowAIToolPolicy | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const source = value as Record<string, unknown>;
+  return {
+    executionProfile: enumValue(source.executionProfile, ['strict', 'guided', 'loosePersonal']),
+    webSearch: enumValue(source.webSearch, ['disabled', 'allowed']),
+    browserFetch: enumValue(source.browserFetch, ['disabled', 'allowed']),
+    fileRead: enumValue(source.fileRead, ['disabled', 'workspaceOnly', 'allowedRoots']),
+    shellCommand: enumValue(source.shellCommand, ['disabled', 'readOnly', 'allowed']),
+    workspaceEdit: enumValue(source.workspaceEdit, ['disabled', 'proposalOnly', 'allowed']),
+    providerNativeTools: enumValue(source.providerNativeTools, ['disabled', 'allowed']),
+    approvedRoots: boundedStringArray(source.approvedRoots),
+    blockedPatterns: boundedStringArray(source.blockedPatterns),
+  };
 }
 
 export function redactModelAuthEntries(
@@ -100,4 +119,24 @@ function stableIdentifier(value: string): string {
     hash = Math.imul(hash, 0x01000193);
   }
   return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
+function enumValue<const TValue extends string>(
+  value: unknown,
+  allowed: readonly TValue[],
+): TValue | undefined {
+  return typeof value === 'string' && allowed.includes(value as TValue)
+    ? (value as TValue)
+    : undefined;
+}
+
+function boundedStringArray(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  return [...new Set(
+    value
+      .filter((entry): entry is string => typeof entry === 'string')
+      .map(entry => entry.trim())
+      .filter(entry => entry.length > 0 && entry.length <= 512)
+      .slice(0, 64),
+  )];
 }

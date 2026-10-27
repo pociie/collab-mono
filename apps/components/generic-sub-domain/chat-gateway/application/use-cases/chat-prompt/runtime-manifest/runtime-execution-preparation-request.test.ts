@@ -1,6 +1,9 @@
 import type { CollabAgentEntry } from '../../../../domain/prompt-run/index.js';
 import { describe, expect, it } from 'vitest';
-import type { WorkflowAIToolPolicy } from '@collab/feature-agent-runtime/read-model';
+import type {
+  RuntimeFilesystemSandboxPolicy,
+  WorkflowAIToolPolicy,
+} from '@collab/feature-agent-runtime/read-model';
 import { projectAgentRuntimePhaseRequirementSnapshot } from '@collab/feature-agent-runtime/read-model';
 import type { PromptRunContextRef } from '../../../../domain/prompt-run/index.js';
 import type { SubAgentRun } from '../../../../domain/prompt-run/index.js';
@@ -15,6 +18,29 @@ const toolPolicy: WorkflowAIToolPolicy = {
   shellCommand: 'disabled',
   workspaceEdit: 'proposalOnly',
   providerNativeTools: 'disabled',
+};
+
+const runtimeSandbox: RuntimeFilesystemSandboxPolicy = {
+  kind: 'runtime-filesystem-sandbox',
+  mode: 'workspace_write',
+  workspaceRoot: '/workspace',
+  artifactRoot: '/runtime/artifacts',
+  sessionRoot: '/runtime/memory',
+  tempRoot: '/runtime/tmp',
+  readRoots: ['/workspace', '/runtime/artifacts', '/runtime/memory', '/runtime/tmp'],
+  writeRoots: ['/workspace', '/runtime/memory', '/runtime/tmp'],
+  mounts: [],
+  blockedPatterns: ['**/.env'],
+  allowSymlink: false,
+  maxReadBytes: 200_000,
+  maxWriteBytes: 1_000_000,
+  execution: {
+    surface: 'local_cli',
+    cwd: '/workspace',
+    allowedExecutables: ['codex'],
+    inheritEnvironment: true,
+    providerNativeTools: 'allowed',
+  },
 };
 
 const subAgentRun: SubAgentRun = {
@@ -98,6 +124,7 @@ describe('runtimeExecutionPreparationInput', () => {
         model: 'gpt-test',
         workspacePath: '/workspace',
         toolPolicy,
+        runtimeSandbox,
         claimedAgent: personalAgent,
         agentCandidates: [personalAgent, teamAgent, agentEntry({ id: '', tier: 'team' })],
         contextRefs: [contextRef],
@@ -129,6 +156,13 @@ describe('runtimeExecutionPreparationInput', () => {
       agentSource: 'compiled-artifact',
       contextRefs: [contextRef],
       toolPolicy,
+      runtimeAccess: {
+        workspaceRoot: '/workspace',
+        artifactRoot: '/runtime/artifacts',
+        sessionRoot: '/runtime/memory',
+        tempRoot: '/runtime/tmp',
+        surface: 'local_cli',
+      },
       runtimeRouteSession,
     });
     expect(input.manifestInstructions).toContain('/workspace');

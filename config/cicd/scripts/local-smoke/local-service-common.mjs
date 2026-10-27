@@ -82,20 +82,29 @@ export async function readEnvFile(envFilePath) {
   return env;
 }
 
-export async function targetProcessEnv(target, baseEnv = process.env, profileName = undefined) {
+export async function targetProcessEnv(
+  target,
+  baseEnv = process.env,
+  profileName = undefined,
+  serviceIdsOverride = undefined,
+) {
   const targetEnv = await readEnvFile(target.envFile);
   const profileEnv = await readEnvFile(
     profileName ? target.profileEnvFiles?.[profileName] : undefined,
   );
-  const serviceIds = profileName ? (target.profiles?.[profileName] ?? []) : [];
+  const serviceIds =
+    serviceIdsOverride ?? (profileName ? (target.profiles?.[profileName] ?? []) : []);
   const env = withLocalSmokeReportingAuthority(
-    withLocalSmokeServiceIdentities(
-      {
-        ...targetEnv,
-        ...profileEnv,
-        ...baseEnv,
-        CI: baseEnv.CI ?? '1',
-      },
+    withLocalSmokeInternalServiceIdentity(
+      withLocalSmokeServiceIdentities(
+        {
+          ...targetEnv,
+          ...profileEnv,
+          ...baseEnv,
+          CI: baseEnv.CI ?? '1',
+        },
+        serviceIds,
+      ),
       serviceIds,
     ),
     serviceIds,
@@ -105,6 +114,21 @@ export async function targetProcessEnv(target, baseEnv = process.env, profileNam
     COLLAB_ROOT: env.COLLAB_ROOT ?? target.workspaceRoot,
     PATH: pathWithNode22(env.PATH),
   };
+}
+
+export function withLocalSmokeInternalServiceIdentity(
+  env,
+  serviceIds,
+  tokenFactory = () => randomBytes(32).toString('base64url'),
+) {
+  if (!serviceIds.includes('team') || !serviceIds.includes('workspace')) return env;
+  if (
+    typeof env.COLLAB_INTERNAL_SERVICE_TOKEN === 'string' &&
+    env.COLLAB_INTERNAL_SERVICE_TOKEN.length > 0
+  ) {
+    return env;
+  }
+  return { ...env, COLLAB_INTERNAL_SERVICE_TOKEN: tokenFactory() };
 }
 
 export function withLocalSmokeServiceIdentities(
@@ -194,6 +218,47 @@ export function isPidRunning(pid) {
   }
 }
 
+export function processStartedAt(pid) {
+  const result = spawnSync('ps', ['-p', String(pid), '-o', 'lstart='], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  return result.status === 0 ? result.stdout.trim() : '';
+}
+
+export function isOwnedServiceProcess(target, service) {
+  if (!isPidRunning(service?.pid)) return false;
+  const cwdResult = spawnSync('lsof', ['-a', '-p', String(service.pid), '-d', 'cwd', '-Fn'], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  const cwd =
+    cwdResult.status === 0
+      ? cwdResult.stdout
+          .split('\n')
+          .find(line => line.startsWith('n'))
+          ?.slice(1)
+      : undefined;
+  if (!cwd || path.resolve(cwd) !== path.resolve(target.workspaceRoot)) return false;
+
+  const commandResult = spawnSync('ps', ['-p', String(service.pid), '-o', 'command='], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  if (commandResult.status !== 0) return false;
+  const expectedExecutable = Array.isArray(service.command)
+    ? path.basename(service.command[0] ?? '')
+    : '';
+  const actualExecutable = path.basename(commandResult.stdout.trim().split(/\s+/, 1)[0] ?? '');
+  if (expectedExecutable.length === 0 || actualExecutable !== expectedExecutable) return false;
+
+  const currentStartedAt = processStartedAt(service.pid);
+  return (
+    currentStartedAt.length > 0 &&
+    (!service.processStartedAt || service.processStartedAt === currentStartedAt)
+  );
+}
+
 export function killPid(pid, signal = 'SIGTERM') {
   try {
     process.kill(-pid, signal);
@@ -243,12 +308,45 @@ export function servicePorts(service) {
   return [...new Set(ports)];
 }
 
-export function serviceProcessEnv(runtimeEnv, service) {
-  if (typeof service.portEnv !== 'string' || service.portEnv.length === 0) return runtimeEnv;
+export function serviceProcessEnv(runtimeEnv, service, target = undefined) {
+  let env = runtimeEnv;
+  if (typeof service.portEnv === 'string' && service.portEnv.length > 0) {
+    env = {
+      ...env,
+      [service.portEnv]: String(service.port),
+    };
+  }
+
+  if (service.id !== 'web') return env;
+
   return {
-    ...runtimeEnv,
-    [service.portEnv]: String(service.port),
+    ...env,
+    COLLAB_CHAT_HTTP_ORIGIN: targetHttpServiceOrigin(target, 'chat'),
+    COLLAB_REPORT_HTTP_ORIGIN: targetHttpServiceOrigin(target, 'report'),
+    COLLAB_REPORT_RSC_ORIGIN: targetHttpServiceOrigin(target, 'report-rsc'),
   };
+}
+
+function targetHttpServiceOrigin(target, serviceId) {
+  const targetService = target?.services?.find(candidate => candidate.id === serviceId);
+  if (!targetService || typeof targetService.url !== 'string') {
+    throw new Error(
+      `Deployment target must define a ${serviceId} service URL before starting web.`,
+    );
+  }
+
+  let serviceUrl;
+  try {
+    serviceUrl = new URL(targetService.url);
+  } catch {
+    throw new Error(`Deployment target ${serviceId} service URL is invalid: ${targetService.url}`);
+  }
+  if (serviceUrl.protocol !== 'http:' && serviceUrl.protocol !== 'https:') {
+    throw new Error(
+      `Deployment target ${serviceId} service URL must use HTTP(S): ${targetService.url}`,
+    );
+  }
+  return serviceUrl.origin;
 }
 
 export function portOwners(port) {
@@ -329,4 +427,33 @@ export function describePortOwner(port) {
 
 export function serviceById(target) {
   return new Map(target.services.map(service => [service.id, service]));
+}
+
+export function parseServiceSelection(value) {
+  if (typeof value !== 'string') return [];
+  return [
+    ...new Set(
+      value
+        .split(',')
+        .map(item => item.trim())
+        .filter(Boolean),
+    ),
+  ];
+}
+
+export function expandServiceSelection(target, serviceIds) {
+  const selected = new Set(serviceIds);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const group of target.restartGroups ?? []) {
+      if (!group.services.some(serviceId => selected.has(serviceId))) continue;
+      for (const serviceId of group.services) {
+        if (selected.has(serviceId)) continue;
+        selected.add(serviceId);
+        changed = true;
+      }
+    }
+  }
+  return target.services.map(service => service.id).filter(serviceId => selected.has(serviceId));
 }

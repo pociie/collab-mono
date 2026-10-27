@@ -21,6 +21,16 @@ export interface WorkspaceDataGoalDto {
   suggestedAgentKinds: string[];
   source?: 'doc' | 'manual';
   fromDocId?: string;
+  detail?: WorkspaceMissionDetailDto;
+}
+
+export interface WorkspaceMissionDetailDto {
+  purpose?: string;
+  deliverable?: string;
+  dependencies?: string;
+  completionCriteria?: string;
+  validation?: string;
+  stopConditions?: string;
 }
 
 export interface WorkspaceDataMissionDto {
@@ -33,6 +43,7 @@ export interface WorkspaceDataMissionDto {
   source: 'doc' | 'manual';
   fromDocId?: string;
   reportId?: string;
+  detail?: WorkspaceMissionDetailDto;
   goals: WorkspaceDataGoalDto[];
 }
 

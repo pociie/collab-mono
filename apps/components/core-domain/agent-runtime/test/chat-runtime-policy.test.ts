@@ -94,7 +94,7 @@ describe('chat runtime policy', () => {
     expect(aliases.includes('anthropic')).toBe(false);
   });
 
-  it('normalizes interactive tool policy without enabling native provider tools', () => {
+  it('preserves personal harness choices while binding approved runtime roots', () => {
     expect(resolveChatRuntimeToolPolicy({
       executionProfile: 'loosePersonal',
       webSearch: 'disabled',
@@ -106,11 +106,11 @@ describe('chat runtime policy', () => {
       approvedRoots: ['/workspace'],
     }, '/workspace/app')).toMatchObject({
       executionProfile: 'loosePersonal',
-      webSearch: 'allowed',
-      browserFetch: 'allowed',
+      webSearch: 'disabled',
+      browserFetch: 'disabled',
       fileRead: 'disabled',
       workspaceEdit: 'disabled',
-      providerNativeTools: 'disabled',
+      providerNativeTools: 'allowed',
       approvedRoots: ['/workspace', '/workspace/app'],
     });
   });

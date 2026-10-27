@@ -15,6 +15,7 @@ export interface BoardSecurityRuntimeOptions {
   readonly trustedOrigins: readonly string[];
   readonly adminServiceUrl: string;
   readonly serviceIdentities: readonly BoardServiceIdentity[];
+  readonly directDashboardStorageAccess: boolean;
 }
 
 export class BoardSecurityRuntimeConfigurationError extends Error {
@@ -27,8 +28,14 @@ export class BoardSecurityRuntimeConfigurationError extends Error {
 export function resolveBoardSecurityRuntimeOptions(
   environment: Readonly<Record<string, string | undefined>> = process.env,
 ): BoardSecurityRuntimeOptions {
+  const production = environment['NODE_ENV'] === 'production';
+  const directDashboardStorageAccess =
+    environment['COLLAB_DIRECT_DASHBOARD_STORAGE_ACCESS'] === 'true';
+  if (production && directDashboardStorageAccess) {
+    throw new BoardSecurityRuntimeConfigurationError();
+  }
   const configuredOrigins = commaSeparated(environment['COLLAB_TRUSTED_ORIGINS']);
-  if (environment['NODE_ENV'] === 'production' && configuredOrigins.length === 0) {
+  if (production && configuredOrigins.length === 0) {
     throw new BoardSecurityRuntimeConfigurationError();
   }
   const trustedOrigins = normalizeBoardTrustedOrigins(
@@ -41,6 +48,7 @@ export function resolveBoardSecurityRuntimeOptions(
     trustedOrigins,
     adminServiceUrl,
     serviceIdentities: parseServiceIdentities(environment['COLLAB_BOARD_SERVICE_IDENTITIES_JSON']),
+    directDashboardStorageAccess,
   };
 }
 

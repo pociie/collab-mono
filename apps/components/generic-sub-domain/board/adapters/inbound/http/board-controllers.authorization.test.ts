@@ -90,6 +90,39 @@ describe('Board HTTP route authorization', () => {
     expect(queryBus.execute).not.toHaveBeenCalled();
   });
 
+  it('limits anonymous direct-dashboard access to trusted-origin storage mutations', async () => {
+    const commandBus = { execute: vi.fn(async () => ({ configured: {}, available: [] })) };
+    const queryBus = { execute: vi.fn(async () => ({ configured: {}, available: [] })) };
+    const controller = new AdminController(
+      commandBus as never,
+      queryBus as never,
+      security(undefined, true),
+    );
+
+    await expect(controller.getStorage(request())).resolves.toBeDefined();
+    await expect(
+      controller.reloadStorage(request({ origin: 'https://collab.test' })),
+    ).resolves.toBeDefined();
+    await expect(
+      controller.reloadStorage(request({ origin: 'https://collab.test.evil' })),
+    ).rejects.toMatchObject({ status: HttpStatus.FORBIDDEN });
+  });
+
+  it('retains direct-dashboard storage access for a storage-backed browser session', async () => {
+    const commandBus = { execute: vi.fn(async () => ({ configured: {}, available: [] })) };
+    const controller = new AdminController(
+      commandBus as never,
+      { execute: vi.fn() } as never,
+      security(browser('member'), true),
+    );
+
+    await expect(
+      controller.reloadStorage(
+        request({ cookie: 'collab_session=session-1', origin: 'https://collab.test' }),
+      ),
+    ).resolves.toBeDefined();
+  });
+
   it('allows an in-scope member graph mutation and rejects an observer on the same scope', async () => {
     const graph = { doc: { team: 'team-1', projectId: 'project-1' } };
     const commandBus = { execute: vi.fn(async () => ({ ok: true })) };
@@ -119,7 +152,10 @@ describe('Board HTTP route authorization', () => {
   });
 });
 
-function security(authority: RequestAuthority | undefined): BoardAuthorizationService {
+function security(
+  authority: RequestAuthority | undefined,
+  directDashboardStorageAccess = false,
+): BoardAuthorizationService {
   const resolver = new BoardHttpAuthorityResolver(
     { read: vi.fn(async () => authority as never) },
     new BoardServiceIdentityVerifier([]),
@@ -127,7 +163,7 @@ function security(authority: RequestAuthority | undefined): BoardAuthorizationSe
   return new BoardAuthorizationService(
     resolver,
     scopes(),
-    new BoardTrustedOriginPolicy(['https://collab.test']),
+    new BoardTrustedOriginPolicy(['https://collab.test'], directDashboardStorageAccess),
   );
 }
 

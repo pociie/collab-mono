@@ -12,6 +12,33 @@ interface GoalWorkspaceSummaryDto {
   title: string;
 }
 
+function runtimeConnection(
+  team: TeamAgentSettingsDto,
+  personal: PersonalAgentSettingsDto,
+): PersonalAgentSettingsDto['modelAuth'][number] | undefined {
+  return personal.modelAuth.find(auth => {
+    if (!team.modelProviders.some(provider => provider.id === auth.providerId)) return false;
+    return Boolean(
+      auth.authenticated ||
+      auth.credentialStatus === 'ready' ||
+      auth.apiKey ||
+      (auth.connectionMethod === 'localHttp' && auth.baseUrl),
+    );
+  });
+}
+
+function providerForModel(team: TeamAgentSettingsDto, model: string): string | undefined {
+  return team.modelProviders.find(provider => provider.models.includes(model))?.id;
+}
+
+function runPrivateInstruction(goal: GoalWorkspaceSummaryDto, role: string): string {
+  return [
+    `Run-private dynamic ${role} agent for goal: ${goal.title} (${goal.id}).`,
+    'Use the attached mission goal context as the bounded outcome, task, validation, and stop-condition contract.',
+    'Do not widen capabilities or effects. Return the result with validation evidence, or report the blocking condition.',
+  ].join('\n');
+}
+
 export function mergeWorkflow(
   plan: WorkflowPlan,
   goals: GoalWorkspaceSummaryDto[],
@@ -19,6 +46,7 @@ export function mergeWorkflow(
   personal: PersonalAgentSettingsDto,
 ): MergedWorkflowStep[] {
   const goalMap = new Map(goals.map(g => [g.id, g]));
+  const connectedRuntime = runtimeConnection(team, personal);
 
   return plan.steps.map(planStep => {
     const goal = goalMap.get(planStep.goalId);
@@ -27,7 +55,7 @@ export function mergeWorkflow(
     const agent = entry?.agent;
     const override = personal.overrides.find(o => o.agentRole === planStep.agentRole);
 
-    const systemPrompt = [
+    const configuredPrompt = [
       agent?.instructions ?? '',
       ...(policy?.allowInstructionAppend && override?.additionalInstructions
         ? [override.additionalInstructions]
@@ -36,8 +64,15 @@ export function mergeWorkflow(
       .filter(Boolean)
       .join('\n');
 
-    const baseModel = policy?.preferredModel ?? team.defaultModel;
-    const baseProvider = policy?.preferredProvider ?? team.modelProviders[0]?.id ?? 'openai';
+    const fallbackModel = connectedRuntime?.selectedModel ?? team.defaultModel;
+    const baseModel = policy?.preferredModel ?? fallbackModel;
+    const baseProvider =
+      policy?.preferredProvider ??
+      (policy?.preferredModel ? providerForModel(team, policy.preferredModel) : undefined) ??
+      connectedRuntime?.providerId ??
+      providerForModel(team, baseModel) ??
+      team.modelProviders[0]?.id ??
+      'openai';
     const model =
       policy?.allowModelOverride && override?.preferredModel ? override.preferredModel : baseModel;
     const provider =
@@ -46,6 +81,17 @@ export function mergeWorkflow(
         : baseProvider;
 
     const requiresApproval = policy?.requiresApproval ?? planStep.decisionGate === 'confirm';
+    const isAdmittedDynamicAgent =
+      !entry &&
+      (planStep.agentId.startsWith('dynamic-') || planStep.agentId.startsWith('mission-'));
+    const systemPrompt =
+      configuredPrompt ||
+      (plan.source === 'fallback' || isAdmittedDynamicAgent
+        ? runPrivateInstruction(
+            goal ?? { id: planStep.goalId, title: planStep.goalId },
+            planStep.agentRole,
+          )
+        : '');
 
     const candidate = {
       goalId: planStep.goalId,

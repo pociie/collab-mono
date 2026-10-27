@@ -7,6 +7,7 @@ import type {
   AgentRuntimeUserProfile,
   ChatRuntimeAgentClaim,
   HandoffReloadPlan,
+  RuntimeFilesystemSandboxPolicy,
   RuntimeWorkflowKnowledgeEvidence,
   SessionContinuationState,
   WorkflowAIToolPolicy,
@@ -31,6 +32,7 @@ export interface WorkspaceEditRuntimePreparationInput {
   readonly model?: string;
   readonly workspacePath: string;
   readonly toolPolicy: WorkflowAIToolPolicy;
+  readonly runtimeSandbox?: RuntimeFilesystemSandboxPolicy;
   readonly agentRuntimeProfile?: AgentRuntimeUserProfile;
   readonly runtimeClaim: ChatRuntimeAgentClaim<CollabAgentEntry>;
   readonly teamSettings: TeamModelSettings;

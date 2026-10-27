@@ -84,13 +84,15 @@ function preparationAttempt(
 
 describe('PromptRunDynamicWorkflowContextReference', () => {
   it('converts chat context refs into dynamic workflow context seeds', () => {
-    expect(PromptRunDynamicWorkflowContextReference.from({
-      kind: 'mission_doc',
-      id: 'mission-1',
-      label: 'Mission',
-      excerpt: 'Build safely',
-      body: 'Detailed mission',
-    }).contextSeed()).toEqual({
+    expect(
+      PromptRunDynamicWorkflowContextReference.from({
+        kind: 'mission_doc',
+        id: 'mission-1',
+        label: 'Mission',
+        excerpt: 'Build safely',
+        body: 'Detailed mission',
+      }).contextSeed(),
+    ).toEqual({
       kind: 'mission_doc',
       label: 'Mission',
       path: undefined,
@@ -125,49 +127,86 @@ describe('PromptRunDynamicWorkflowPrimaryOutput', () => {
 
 describe('PromptRunDynamicWorkflowCompanionContract', () => {
   it('exposes prepared dynamic workflow execution material only when preparation is ready', () => {
-    expect(PromptRunDynamicWorkflowPreparationReadiness
-      .from(preparationAttempt('prepared'))
-      .preparationStep())
-      .toEqual({
-        kind: 'prepared',
-        preparation: preparation(),
-      });
-    expect(PromptRunDynamicWorkflowPreparationReadiness
-      .from(preparationAttempt('prepared'))
-      .preparedWorkflow())
-      .toEqual(preparation());
+    expect(
+      PromptRunDynamicWorkflowPreparationReadiness.from(
+        preparationAttempt('prepared'),
+      ).preparationStep(),
+    ).toEqual({
+      kind: 'prepared',
+      preparation: preparation(),
+    });
+    expect(
+      PromptRunDynamicWorkflowPreparationReadiness.from(
+        preparationAttempt('prepared'),
+      ).preparedWorkflow(),
+    ).toEqual(preparation());
 
-    expect(PromptRunDynamicWorkflowPreparationReadiness
-      .from(preparationAttempt('skipped'))
-      .preparationStep())
-      .toEqual({
-        kind: 'skipped',
-        status: 'skipped',
-      });
-    expect(PromptRunDynamicWorkflowPreparationReadiness
-      .from(preparationAttempt('skipped'))
-      .preparedWorkflow())
-      .toBeUndefined();
+    expect(
+      PromptRunDynamicWorkflowPreparationReadiness.from(
+        preparationAttempt('skipped'),
+      ).preparationStep(),
+    ).toEqual({
+      kind: 'skipped',
+      status: 'skipped',
+    });
+    expect(
+      PromptRunDynamicWorkflowPreparationReadiness.from(
+        preparationAttempt('skipped'),
+      ).preparedWorkflow(),
+    ).toBeUndefined();
   });
 
   it('builds companion run contract, manifest, traces, and output patch from the run plan', () => {
+    const plan = runPlan();
     const contract = PromptRunDynamicWorkflowCompanionContract.from({
       preparation: preparation(),
       primaryRun: primaryRun(),
-      contextRefs: [{
-        kind: 'workspace_file',
-        path: 'src/app.ts',
-        name: 'app.ts',
-        content: 'export {}',
-      }],
+      contextRefs: [
+        {
+          kind: 'workspace_file',
+          path: 'src/app.ts',
+          name: 'app.ts',
+          content: 'export {}',
+        },
+      ],
       providerId: 'codex',
       model: 'gpt-5.5',
-    }).companionRunContract(runPlan());
+    }).companionRunContract({
+      ...plan,
+      providerId: 'goal-provider',
+      model: 'goal-model',
+      dynamicAgent: {
+        runtimeSkills: [
+          {
+            id: 'goal-skill-1',
+            name: 'mission-goal-1',
+            source: 'mission_goal_runtime',
+            description: 'Complete goal 1',
+            knowledgeRefs: [
+              'artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md',
+            ],
+          },
+        ],
+      },
+    });
 
-    expect(contract.contextRefs).toHaveLength(2);
+    expect(contract.contextRefs).toHaveLength(3);
+    expect(contract.contextRefs).toContainEqual({
+      kind: 'workspace_file',
+      path: 'artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md',
+      name: 'pre-route-workflow-resolution.md',
+    });
     expect(contract.manifest).toMatchObject({
-      providerId: 'codex',
-      model: 'gpt-5.5',
+      providerId: 'goal-provider',
+      model: 'goal-model',
+      skills: [
+        {
+          name: 'mission-goal-1',
+          source: 'mission_goal_runtime',
+          packageRef: 'goal-skill-1',
+          loadMode: 'run_private',
+        },
+      ],
       handoffPackage: { id: 'handoff-1', status: 'needs_approval' },
       assembly: {
         planId: 'dynexec-1',

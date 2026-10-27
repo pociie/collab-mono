@@ -121,6 +121,19 @@ describe('Admin security-control composition', () => {
     ).toThrow(AdminSecurityRuntimeConfigurationError);
     expect(() =>
       resolveAdminSecurityRuntimeOptions({
+        NODE_ENV: 'production',
+        COLLAB_TRUSTED_ORIGINS: 'https://admin.example',
+        COLLAB_DIRECT_DASHBOARD_STORAGE_ACCESS: 'true',
+      }),
+    ).toThrow(AdminSecurityRuntimeConfigurationError);
+    expect(
+      resolveAdminSecurityRuntimeOptions({
+        NODE_ENV: 'development',
+        COLLAB_DIRECT_DASHBOARD_STORAGE_ACCESS: 'true',
+      }).directDashboardStorageAccess,
+    ).toBe(true);
+    expect(() =>
+      resolveAdminSecurityRuntimeOptions({
         NODE_ENV: 'development',
         COLLAB_AUTH_MODE: 'dev-picker',
       }),

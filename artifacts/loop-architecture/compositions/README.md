@@ -9,6 +9,13 @@ bounded material-change reassessment plus successor-topology disposition.
 It does not inline any prompt body, reusable artifact semantics, pattern,
 algorithm, Agent role, Swarm member, or runtime state.
 
+A request-scoped consumer uses the default Composition's
+`request-execution-expression/v1` projection to account explicitly for every
+request semantic unit and every closed Composition surface. The projection is
+an exact-partition view only: it records `not_required`, `hold`, and
+`superseded` rather than treating absence as a decision, and it creates no new
+semantic owner or runtime effect.
+
 Consumers use the composition through domain concerns rather than treating
 each decision stage as a separate top-level capability. A domain concern is a
 composition-local grouping only: every selected stage belongs to exactly one

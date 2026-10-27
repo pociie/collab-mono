@@ -12,6 +12,20 @@ export interface ChatHistoryMessageDto {
 
 export type ChatReasoningEffort = 'low' | 'medium' | 'high';
 
+export type ChatPromptExecutionShapeDto =
+  | {
+      kind: 'direct_response';
+    }
+  | {
+      kind: 'sourced_inspection';
+      mutationIntent: 'none';
+    }
+  | {
+      kind: 'bounded_task';
+      primaryTaskBoundaryRef: string;
+      outputContractRef: string;
+    };
+
 export type ConversationInstructionRoute =
   | 'status_query'
   | 'workspace_edit_plan'
@@ -63,6 +77,7 @@ export type ChatContextRefDto =
       id: string;
       label: string;
       excerpt?: string;
+      body?: string;
     }
   | {
       kind: 'git_diff';
@@ -291,6 +306,7 @@ export type ChatTraceEventDto =
 export type RunStatusDto =
   | 'queued'
   | 'running'
+  | 'waiting_context'
   | 'waiting_approval'
   | 'completed'
   | 'failed'
@@ -802,6 +818,59 @@ export interface ApprovalRequestDto {
   };
 }
 
+export type ContextRequiredDispositionDto =
+  | 'provided'
+  | 'insufficient_information'
+  | 'defer'
+  | 'decline';
+
+export interface ContextRequiredQuestionDto {
+  id: string;
+  informationClass:
+    | 'intended_outcome'
+    | 'acceptance_criteria'
+    | 'effect_boundary'
+    | 'risk_tolerance'
+    | 'missing_higher_mode_fact';
+  sourceGap: string;
+  question: string;
+  whyNeeded: string;
+  answerShape: 'free_text';
+}
+
+export interface ContextRequiredInstructionContextDto {
+  kind: 'plan_document_generation';
+  profile: 'plan-document-generation/v1';
+  sourceRefs: readonly string[];
+  outputContractRefs: readonly string[];
+  retainedAcrossResume: true;
+}
+
+export interface ContextRequiredRequestDto {
+  id: string;
+  workflowRunId: string;
+  requestRef: ChatRequestRefDto;
+  taskRef?: ChatTaskRefDto;
+  status: 'presented';
+  purpose: 'clarification';
+  informationClass: ContextRequiredQuestionDto['informationClass'];
+  question: string;
+  questions: readonly ContextRequiredQuestionDto[];
+  explanation: string;
+  expectedImpact: string;
+  noAnswerDisposition: 'defer';
+  resumeTarget: 'prompt_run_pre_execution_re_evaluation';
+  gapFingerprint: string;
+  authorityEffect: 'none';
+  feedbackUse: 'request_re_evaluation_only';
+  retention: 'runtime_private';
+  missingContext: readonly string[];
+  instructionContext?: ContextRequiredInstructionContextDto;
+  allowedDispositions: readonly ContextRequiredDispositionDto[];
+  createdAt: number;
+  expiresAt: number;
+}
+
 export interface SessionSearchHitDto {
   kind: 'message' | 'run_output' | 'trace' | 'manifest_context';
   refId: string;
@@ -852,6 +921,13 @@ export type ChatInboundCommand =
     }
   | { kind: 'resolve_approval'; approvalId: string; approved: boolean }
   | { kind: 'resolve_negotiation'; sessionId: string; approved: boolean }
+  | {
+      kind: 'submit_context_response';
+      contextRequestId: string;
+      requestRefId: string;
+      disposition: ContextRequiredDispositionDto;
+      content?: string;
+    }
   | { kind: 'cancel_run'; runId: string }
   | { kind: 'request_run_status' }
   | { kind: 'settle_routing_recommendation'; id: string; status: 'accepted' | 'dismissed' }
@@ -867,6 +943,7 @@ export type ChatInboundCommand =
       attachments?: ChatAttachmentDto[];
       contextRefs?: ChatContextRefDto[];
       workspacePath?: string;
+      executionShape?: ChatPromptExecutionShapeDto;
       requestRef?: ChatRequestRefDto;
       taskRef?: ChatTaskRefDto;
     };
@@ -902,6 +979,7 @@ export type ChatOutboundEvent =
   | { kind: 'coordination_resolved'; coordination: CoordinationRequestDto }
   | { kind: 'negotiation_session_started'; session: NegotiationSessionDto }
   | { kind: 'negotiation_session_updated'; session: NegotiationSessionDto }
+  | { kind: 'context_required'; request: ContextRequiredRequestDto }
   | {
       kind: 'chat_reply_started';
       requestRef?: ChatRequestRefDto;
@@ -911,6 +989,8 @@ export type ChatOutboundEvent =
   | {
       kind: 'chat_reasoning_delta';
       delta: string;
+      source: 'model';
+      format: 'summary_delta';
       requestRef?: ChatRequestRefDto;
       taskRef?: ChatTaskRefDto;
     }
@@ -960,6 +1040,7 @@ export interface ChatMessage {
   role: ChatMessageRole;
   content: string;
   agentId?: string;
+  contextRefs?: readonly ChatContextRefDto[];
   requestRef?: ChatRequestRefDto;
   taskRef?: ChatTaskRefDto;
   streamState?: 'running' | 'completed' | 'failed';

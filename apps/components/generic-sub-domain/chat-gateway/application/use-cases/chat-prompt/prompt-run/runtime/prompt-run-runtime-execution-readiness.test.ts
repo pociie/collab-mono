@@ -50,6 +50,8 @@ describe('PromptRunRuntimeExecutionReadiness', () => {
         toolPolicy: {
           fileRead: 'workspaceOnly',
           workspaceEdit: 'proposalOnly',
+          webSearch: 'allowed',
+          browserFetch: 'allowed',
           approvedRoots: ['/approved'],
         },
       }],
@@ -61,7 +63,7 @@ describe('PromptRunRuntimeExecutionReadiness', () => {
       browserFetch: 'allowed',
       fileRead: 'workspaceOnly',
       workspaceEdit: 'proposalOnly',
-      providerNativeTools: 'disabled',
+      providerNativeTools: 'allowed',
     });
     expect(readiness.toolPolicy.approvedRoots).toEqual(['/approved', '/workspace/project']);
     expect(filesystemSandboxFor).toHaveBeenCalledWith({

@@ -5,6 +5,23 @@ import type { WorkspaceWriteAccessEvidence } from '../../../../ports/outbound/wo
 import { ContinuablePromptRequests } from '../context/context-evidence-continuation.js';
 import { PromptRunOpeningReadiness } from './prompt-run-opening-readiness.js';
 
+function resolvedOperatingShape(mode: 'communication' | 'single_task' = 'communication') {
+  return {
+    status: 'resolved' as const,
+    recommendedCandidate: mode,
+    alternatives: [],
+    candidates: [
+      {
+        mode,
+        status: 'complete' as const,
+        selectionEvidenceRefs: ['decision:route-1'],
+        missingContextKinds: [],
+      },
+    ],
+    authorityEffect: 'none' as const,
+  };
+}
+
 function routeContract(): AgentWorkflowRouteContract {
   return {
     id: 'route-1',
@@ -130,6 +147,12 @@ describe('PromptRunOpeningReadiness', () => {
         callOrder.push('shadow-stage');
       }),
     };
+    const selectOperatingShape = {
+      conduct: vi.fn(() => {
+        callOrder.push('operating-shape');
+        return resolvedOperatingShape();
+      }),
+    };
 
     const readiness = await PromptRunOpeningReadiness.from({
       workspaceRootResolver: {
@@ -140,6 +163,7 @@ describe('PromptRunOpeningReadiness', () => {
       },
       workspaceWriteAccessResolver,
       routeInstructionRequest,
+      selectOperatingShape,
       continuableRequests,
       requestId: () => {
         callOrder.push('request-ref');
@@ -172,6 +196,7 @@ describe('PromptRunOpeningReadiness', () => {
       'request-ref',
       'workspace-write-access',
       'deterministic-route',
+      'operating-shape',
       'shadow-observe',
     ]);
     expect(shadowModeOpeningSeedStager.stageOpeningSeed).not.toHaveBeenCalled();
@@ -182,8 +207,19 @@ describe('PromptRunOpeningReadiness', () => {
         hasWriteAccess: false,
         requestRefId: 'req-fixed',
         contextRefKinds: ['workspace_file'],
+        executionScopeRefs: {
+          frameworkRef: 'framework:collab',
+          teamRef: expect.stringMatching(/^team:[0-9a-f]{24}$/),
+          personalTemplateRef: 'personal-template:active',
+          runtimeAssignmentRef: 'runtime-assignment:req-fixed',
+        },
       }),
     );
+    expect(
+      routeInstructionRequest.conduct.mock.calls[0]?.[0].executionScopeRefs?.teamRef,
+    ).not.toContain('team-1');
+    expect(routeInstructionRequest.conduct.mock.calls[0]?.[0]).not.toHaveProperty('purposeHint');
+    expect(routeInstructionRequest.conduct.mock.calls[0]?.[0]).not.toHaveProperty('effectHint');
     expect(readiness.workspacePath).toBe('/workspace/project');
     expect(readiness.workspaceWriteAccess).toBe(workspaceWriteAccess);
     expect(Object.isFrozen(readiness.workspaceWriteAccess)).toBe(true);
@@ -204,7 +240,17 @@ describe('PromptRunOpeningReadiness', () => {
       coordinationRequired: false,
       source: 'gateway_route_handoff_projection',
     });
+    expect(readiness.operatingShapeDecision).toEqual({
+      status: 'ready',
+      selection: resolvedOperatingShape(),
+    });
+    expect(selectOperatingShape.conduct).toHaveBeenCalledWith(
+      expect.objectContaining({
+        directResponse: expect.objectContaining({ eligible: true }),
+      }),
+    );
     expect(Object.keys(readiness).sort()).toEqual([
+      'operatingShapeDecision',
       'requestRef',
       'routeWorkflowExpectation',
       'routedPrompt',
@@ -233,6 +279,60 @@ describe('PromptRunOpeningReadiness', () => {
     expect(continuableRequests.taskRefByRequestId(readiness.requestRef.id)).toEqual({
       id: 'task-1',
       label: 'Task',
+    });
+  });
+
+  it('routes an explicit bounded document composition as a reply-only direct model response', async () => {
+    const routeInstructionRequest = {
+      conduct: vi.fn(
+        (input): RouteInstructionRequestOutput => ({
+          intent: {} as RouteInstructionRequestOutput['intent'],
+          signalProfile: {} as RouteInstructionRequestOutput['signalProfile'],
+          continuationSignal: {} as RouteInstructionRequestOutput['continuationSignal'],
+          route: 'model_response',
+          routeContract: { ...routeContract(), requestRefId: input.requestRefId },
+          requestRef: {
+            id: input.requestRefId,
+            label: 'Request',
+            excerpt: input.content,
+          },
+        }),
+      ),
+    };
+
+    const snapshot = await PromptRunOpeningReadiness.from({
+      workspaceRootResolver: { resolve: vi.fn(() => undefined) },
+      workspaceWriteAccessResolver: {
+        resolve: vi.fn(async () => unavailableWorkspaceWriteAccess(undefined)),
+      },
+      routeInstructionRequest,
+      selectOperatingShape: {
+        conduct: vi.fn(() => resolvedOperatingShape('single_task')),
+      },
+      continuableRequests: new ContinuablePromptRequests(),
+      requestId: () => 'req-bounded-document',
+    }).prepare({
+      teamId: 'team-1',
+      userId: 'user-1',
+      content: '이 내용을 바탕으로 문서 초안을 작성해줘.',
+      history: [],
+      executionShape: {
+        kind: 'bounded_task',
+        primaryTaskBoundaryRef: 'request:document-draft',
+        outputContractRef: 'output:document-draft',
+      },
+    });
+
+    expect(routeInstructionRequest.conduct).toHaveBeenCalledWith(
+      expect.objectContaining({
+        purposeHint: 'compose_bounded_content',
+        effectHint: 'reply_only',
+      }),
+    );
+    expect(snapshot.routedPrompt.runtimeRoute()).toBe('model_response');
+    expect(snapshot.operatingShapeDecision).toMatchObject({
+      status: 'ready',
+      selection: { recommendedCandidate: 'single_task' },
     });
   });
 
@@ -309,6 +409,7 @@ describe('PromptRunOpeningReadiness', () => {
         resolve: vi.fn(async () => workspaceWriteAccess),
       },
       routeInstructionRequest,
+      selectOperatingShape: { conduct: vi.fn(() => resolvedOperatingShape()) },
       continuableRequests,
       requestId: () => 'req-fixed',
       now: () => 1234,
@@ -399,6 +500,12 @@ describe('PromptRunOpeningReadiness', () => {
             };
           }),
         },
+        selectOperatingShape: {
+          conduct: vi.fn(() => {
+            callOrder.push('operating-shape');
+            return resolvedOperatingShape();
+          }),
+        },
         continuableRequests,
         requestId: () => {
           callOrder.push('request-ref');
@@ -438,9 +545,11 @@ describe('PromptRunOpeningReadiness', () => {
         'request-ref',
         'workspace-write-access',
         'deterministic-route',
+        'operating-shape',
         'remember',
       ]);
       expect(Object.keys(result.snapshot).sort()).toEqual([
+        'operatingShapeDecision',
         'requestRef',
         'routeWorkflowExpectation',
         'routedPrompt',

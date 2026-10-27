@@ -1,7 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  PromptRunRouteExecutionReadinessContext,
-} from './prompt-run-route-execution-readiness-context.js';
+import { PromptRunRouteExecutionReadinessContext } from './prompt-run-route-execution-readiness-context.js';
 
 const requestRef = {
   id: 'req-1',
@@ -20,9 +18,11 @@ describe('PromptRunRouteExecutionReadinessContext', () => {
   it('carries route collaboration, execution context, and runtime claim into handoff readiness', () => {
     const routeControl = { coordination: 'required' };
     const routeExecutionAuthority = { mode: 'runtime' };
+    const executionScope = { frameworkRef: 'framework:collab' };
     const routedPrompt = {
       routeControl: vi.fn(() => routeControl),
       routeExecutionAuthority: vi.fn(() => routeExecutionAuthority),
+      executionScope: vi.fn(() => executionScope),
     };
     const routeCollaboration = {
       routedPrompt,
@@ -67,30 +67,34 @@ describe('PromptRunRouteExecutionReadinessContext', () => {
       promptRunLookup: promptRunLookup as never,
     }).handoffReadiness();
 
-    expect(handoffReadiness).toEqual(expect.objectContaining({
-      client,
-      request,
-      modelAuth: routeCollaboration.modelAuth,
-      requestRef,
-      orchestratorRun: runtimeClaimBinding.orchestratorRun,
-      primaryFlowId: 'flow-1',
-      contextRefs: executionContextOpening.contextRefs,
-      workspacePath: '/workspace/project',
-      agentRuntimeProfile: routeCollaboration.agentRuntimeProfile,
-      runtimeClaim: runtimeClaimBinding.readiness.runtimeClaim,
-      teamSettings: routeCollaboration.teamSettings,
-      handoffFlow: runtimeClaimBinding.readiness.handoffFlow,
-      continuationState: executionContextOpening.continuationState,
-      handoffReloadPlan: executionContextOpening.handoffReloadPlan,
-      runtimeKnowledgeEvidence: routeCollaboration.runtimeKnowledgeEvidence,
-      evaluateSufficiency: routeCollaboration.evaluateSufficiency,
-      generateAgentReply: routeCollaboration.generateAgentReply,
-      generateStructuredOutput: routeCollaboration.generateStructuredOutput,
-      promptRunLookup,
-      routeControl,
-      routeExecutionAuthority,
-    }));
+    expect(handoffReadiness).toEqual(
+      expect.objectContaining({
+        client,
+        request,
+        modelAuth: routeCollaboration.modelAuth,
+        requestRef,
+        orchestratorRun: runtimeClaimBinding.orchestratorRun,
+        primaryFlowId: 'flow-1',
+        contextRefs: executionContextOpening.contextRefs,
+        workspacePath: '/workspace/project',
+        agentRuntimeProfile: routeCollaboration.agentRuntimeProfile,
+        runtimeClaim: runtimeClaimBinding.readiness.runtimeClaim,
+        teamSettings: routeCollaboration.teamSettings,
+        handoffFlow: runtimeClaimBinding.readiness.handoffFlow,
+        continuationState: executionContextOpening.continuationState,
+        handoffReloadPlan: executionContextOpening.handoffReloadPlan,
+        runtimeKnowledgeEvidence: routeCollaboration.runtimeKnowledgeEvidence,
+        evaluateSufficiency: routeCollaboration.evaluateSufficiency,
+        generateAgentReply: routeCollaboration.generateAgentReply,
+        generateStructuredOutput: routeCollaboration.generateStructuredOutput,
+        promptRunLookup,
+        routeControl,
+        routeExecutionAuthority,
+        executionScope,
+      }),
+    );
     expect(routedPrompt.routeControl).toHaveBeenCalledTimes(1);
     expect(routedPrompt.routeExecutionAuthority).toHaveBeenCalledTimes(1);
+    expect(routedPrompt.executionScope).toHaveBeenCalledTimes(1);
   });
 });

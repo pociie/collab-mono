@@ -23,13 +23,7 @@ export const DEFAULT_RUNTIME_AGENT_TOOL_POLICY: ResolvedRuntimeAgentToolPolicy =
   workspaceEdit: 'proposalOnly',
   providerNativeTools: 'disabled',
   approvedRoots: [],
-  blockedPatterns: [
-    '**/.env',
-    '**/.env.*',
-    '**/secrets/**',
-    '**/.ssh/**',
-    '**/*token*',
-  ],
+  blockedPatterns: ['**/.env', '**/.env.*', '**/secrets/**', '**/.ssh/**', '**/*token*'],
 };
 
 const PROFILE_DEFAULTS: Record<RuntimeAgentToolExecutionProfile, ResolvedRuntimeAgentToolPolicy> = {
@@ -62,19 +56,19 @@ export class RuntimeAgentToolPolicyResolution {
   static from(policy: RuntimeAgentToolPolicy | undefined): RuntimeAgentToolPolicyResolution {
     const profile = policy?.executionProfile ?? DEFAULT_RUNTIME_AGENT_TOOL_POLICY.executionProfile;
     const base = RuntimeAgentToolPolicyResolution.profileDefaultsFor(profile);
-    const resolved = {
-      ...base,
-      ...policy,
+    const resolved: ResolvedRuntimeAgentToolPolicy = {
       executionProfile: profile,
+      webSearch: policy?.webSearch ?? base.webSearch,
+      browserFetch: policy?.browserFetch ?? base.browserFetch,
+      fileRead: policy?.fileRead ?? base.fileRead,
+      shellCommand: policy?.shellCommand ?? base.shellCommand,
+      workspaceEdit: policy?.workspaceEdit ?? base.workspaceEdit,
+      providerNativeTools: policy?.providerNativeTools ?? base.providerNativeTools,
+      approvedRoots: [...(policy?.approvedRoots ?? base.approvedRoots)],
+      blockedPatterns: [...(policy?.blockedPatterns ?? base.blockedPatterns)],
     };
 
-    return new RuntimeAgentToolPolicyResolution(
-      RuntimeAgentToolPolicyResolution.normalizeGuidedBrowserFetch({
-        policy,
-        profile,
-        resolved,
-      }),
-    );
+    return new RuntimeAgentToolPolicyResolution(resolved);
   }
 
   policy(): ResolvedRuntimeAgentToolPolicy {
@@ -85,32 +79,10 @@ export class RuntimeAgentToolPolicyResolution {
     };
   }
 
-  private static normalizeGuidedBrowserFetch(input: {
-    readonly policy: RuntimeAgentToolPolicy | undefined;
-    readonly profile: RuntimeAgentToolExecutionProfile;
-    readonly resolved: ResolvedRuntimeAgentToolPolicy;
-  }): ResolvedRuntimeAgentToolPolicy {
-    if (!RuntimeAgentToolPolicyResolution.shouldKeepGuidedBrowserFetchEnabled(input)) {
-      return input.resolved;
-    }
-
-    return {
-      ...input.resolved,
-      browserFetch: 'allowed',
-    };
-  }
-
   private static profileDefaultsFor(
     profile: RuntimeAgentToolExecutionProfile,
   ): ResolvedRuntimeAgentToolPolicy {
     return PROFILE_DEFAULTS[profile] ?? DEFAULT_RUNTIME_AGENT_TOOL_POLICY;
-  }
-
-  private static shouldKeepGuidedBrowserFetchEnabled(input: {
-    readonly policy: RuntimeAgentToolPolicy | undefined;
-    readonly profile: RuntimeAgentToolExecutionProfile;
-  }): boolean {
-    return input.profile === 'guided' && input.policy?.browserFetch === 'disabled';
   }
 }
 

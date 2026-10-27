@@ -1,5 +1,34 @@
 import type { WorkspacePreparedGraph as WorkspacePreparedGraphSnapshot } from '@collab/feature-workspace-model/composition';
 import type { GoalStatusDto } from '../../read-model.js';
+import type { WorkspaceDataMissionDto } from '../../read-model.js';
+
+export interface WorkspaceExtractedMissionCandidate {
+  readonly documentId: string;
+  readonly anchorId: string;
+  readonly title: string;
+  readonly teamId: string;
+  readonly projectId: string;
+  readonly workAreaId?: string;
+  readonly detail?: {
+    readonly purpose?: string;
+    readonly deliverable?: string;
+    readonly dependencies?: string;
+    readonly completionCriteria?: string;
+    readonly validation?: string;
+    readonly stopConditions?: string;
+  };
+  readonly goals?: readonly {
+    readonly title: string;
+    readonly detail?: {
+      readonly purpose?: string;
+      readonly deliverable?: string;
+      readonly dependencies?: string;
+      readonly completionCriteria?: string;
+      readonly validation?: string;
+      readonly stopConditions?: string;
+    };
+  }[];
+}
 
 export const WORKSPACE_CACHE = Symbol('WORKSPACE_CACHE');
 export const WORKSPACE_JOURNAL = Symbol('WORKSPACE_JOURNAL');
@@ -18,6 +47,9 @@ export interface WorkspaceMissionOverlay {
   updateGoal(goalId: string, patch: { status?: GoalStatusDto; progress?: number }): void;
   hasOverlay(goalId: string): boolean;
   recordExtraction(documentId: string, sourceAnchorIds: string[]): string[];
+  extractMissions(candidates: readonly WorkspaceExtractedMissionCandidate[]): string[];
+  getExtractedMissions(): WorkspaceDataMissionDto[];
+  getExtractionVersion(): number;
   isExtracted(documentId: string, anchorId: string): boolean;
   applyToGoals<
     TGoal extends {

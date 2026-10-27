@@ -27,9 +27,11 @@
     }
   },
   "dependencies": {
+    "@mastra/core": "1.79.0",
     "@modelcontextprotocol/sdk": "*",
     "@openai/agents": "*",
-    "@strands-agents/sdk": "*"
+    "@strands-agents/sdk": "*",
+    "zod": "4.4.3"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

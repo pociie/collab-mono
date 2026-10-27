@@ -1,9 +1,10 @@
-import type { TeamModelSettings } from '../../../../domain/prompt-run/index.js';
+import type { CollabAgentEntry, TeamModelSettings } from '../../../../domain/prompt-run/index.js';
 import type { ChatPromptClientPort } from '../../../ports/client/chat-client-port.js';
 import type { PromptRunRequestRef, PromptRunTaskRef } from '../../../../domain/prompt-run/index.js';
 import type { OrchestratorRun, SubAgentRun } from '../../../../domain/prompt-run/index.js';
 import type {
   AgentRuntimeUserProfile,
+  ChatRuntimeAgentClaim,
   RuntimeFilesystemSandboxPolicy,
   SessionContinuationState,
   WorkflowAIReasoningEffort,
@@ -29,6 +30,9 @@ import {
   type PromptRuntimeRoute,
 } from '../../../../domain/prompt-run/index.js';
 import type { RuntimeRouteSession } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
+import type { ExecuteBoundedModelLoop } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
+import { CodexCredentialSandboxReconciliation } from '../../../../domain/prompt-run/runtime/codex-credential-sandbox-reconciliation.js';
+import type { ConversationExecutionScopeBinding } from '../../../../domain/prompt-run/snapshot/prompt-run-conversation-snapshots.js';
 
 export interface RuntimeTextResponseGenerationInput {
   readonly client: ChatPromptClientPort;
@@ -49,14 +53,18 @@ export interface RuntimeTextResponseGenerationInput {
   readonly model?: string;
   readonly reasoningEffort?: WorkflowAIReasoningEffort;
   readonly executionSurface?: ExecutionSurface;
+  readonly outputContractRef?: string;
   readonly toolPolicy: WorkflowAIToolPolicy;
   readonly runtimeSandbox: RuntimeFilesystemSandboxPolicy;
   readonly agentRuntimeProfile?: AgentRuntimeUserProfile;
+  readonly runtimeClaim: ChatRuntimeAgentClaim<CollabAgentEntry>;
   readonly continuationState?: SessionContinuationState;
   readonly outputSummary: string;
   readonly completedTraceSummary: string;
   readonly runtimeRouteSession: RuntimeRouteSession;
+  readonly executionScope: ConversationExecutionScopeBinding;
   readonly cancellationSignal?: AbortSignal;
+  readonly executeBoundedModelLoop: ExecuteBoundedModelLoop;
 }
 
 export class RuntimeTextExecutionContext {
@@ -82,6 +90,19 @@ export class RuntimeTextExecutionContext {
   }
 
   driverExecutionInput(selection: AgentExecutionSelection): AgentRuntimeDriverExecutionInput {
+    const preparedSandbox = this.input.prepared.runtimeAccess.sandbox;
+    const selectedProviders = this.input.teamSettings.modelProviders.filter(
+      provider => provider.id === selection.modelProviderId,
+    );
+    const selectedProviderIsOpenAI =
+      selectedProviders.length === 1 && selectedProviders[0]?.kind === 'openai';
+    const runtimeSandbox =
+      selection.surface === 'local_cli' && selectedProviderIsOpenAI
+        ? CodexCredentialSandboxReconciliation.reconcile({
+            prepared: preparedSandbox,
+            gateway: this.input.runtimeSandbox,
+          })
+        : preparedSandbox;
     return {
       runId: this.input.subAgentRun.id,
       requestRefId: this.input.requestRef.id,
@@ -97,7 +118,7 @@ export class RuntimeTextExecutionContext {
       dynamicWorkflow: this.input.prepared.dynamicWorkflow,
       dynamicWorkflowCapabilityCards: this.input.prepared.capabilityCards,
       toolPolicy: this.input.prepared.runtimeAccess.effectiveToolPolicy,
-      runtimeSandbox: this.input.prepared.runtimeAccess.sandbox,
+      runtimeSandbox,
       outputContract: { kind: 'text', summary: this.input.outputSummary },
       agentProfile: this.input.agentRuntimeProfile,
       selection,

@@ -180,6 +180,7 @@ export function createWorkspaceRscComponents({
     const plugins = activePluginIds
       .map((id: string) => viewerPluginRegistry.get(id))
       .filter((p): p is DocumentViewerPlugin => p !== undefined);
+    const documentViewerActive = plugins.some(plugin => plugin.id === 'document-viewer');
 
     try {
       const pipeline = createPluginPipeline(plugins);
@@ -189,7 +190,7 @@ export function createWorkspaceRscComponents({
         <DashboardDocumentViewer
           overview={enriched}
           renderers={renderers}
-          pluginActive={plugins.length > 0}
+          pluginActive={documentViewerActive}
         />
       );
       node = pipeline.applyWrappers(node, enriched) as typeof node;

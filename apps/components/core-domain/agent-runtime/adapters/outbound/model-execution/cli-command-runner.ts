@@ -124,13 +124,13 @@ function executableSearchPaths(): readonly string[] {
   return [
     ...new Set(
       [
+        ...(process.env['PATH'] ?? '').split(delimiter),
         '/opt/homebrew/bin',
         '/usr/local/bin',
         '/usr/bin',
         '/bin',
         process.env['HOME'] ? `${process.env['HOME']}/.local/bin` : undefined,
         process.env['HOME'] ? `${process.env['HOME']}/.npm-global/bin` : undefined,
-        ...(process.env['PATH'] ?? '').split(delimiter),
       ].filter((entry): entry is string => Boolean(entry)),
     ),
   ];

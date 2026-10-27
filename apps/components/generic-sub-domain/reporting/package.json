@@ -66,6 +66,7 @@
     "prisma:migrate:dev": "prisma migrate dev --config prisma.config.ts",
     "prisma:migrate:deploy": "prisma migrate deploy --config prisma.config.ts",
     "dev": "nest start --watch --config nest-cli.json",
+    "dev:rsc": "vite dev --config rsc/vite.config.ts",
     "lint": "eslint .",
     "format:check": "prettier --check ."
   }

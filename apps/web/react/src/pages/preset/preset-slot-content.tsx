@@ -13,15 +13,19 @@ import { ToolsPanel } from './panels/tools/ToolsPanel';
 import type { PresetSlotProps } from './preset-slots';
 import { CATEGORIES } from './preset-view-model';
 import { usePresetStore } from './store/preset-store';
-import { useTeamSessionAuthority } from '@/application/authorization/use-session-authority';
+import {
+  useCanManageStorage,
+  useTeamSessionAuthority,
+} from '@/application/authorization/use-session-authority';
 import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 
 function categoryIsAllowed(
   categoryId: (typeof CATEGORIES)[number]['id'],
   authority: ReturnType<typeof useTeamSessionAuthority>,
+  canManageStorage: boolean,
 ): boolean {
   if (categoryId === 'team') return authority.canManageInvitations || authority.canManageMembers;
-  if (categoryId === 'storage') return authority.canManageStorage;
+  if (categoryId === 'storage') return canManageStorage;
   return true;
 }
 
@@ -29,7 +33,10 @@ export function PresetCategoryNavigation() {
   const { activeCategory, setActiveCategory } = usePresetStore();
   const activeTeamId = useProjectWorkspaceStore(state => state.activeTeamId);
   const authority = useTeamSessionAuthority(activeTeamId || undefined);
-  const categories = CATEGORIES.filter(category => categoryIsAllowed(category.id, authority));
+  const canManageStorage = useCanManageStorage();
+  const categories = CATEGORIES.filter(category =>
+    categoryIsAllowed(category.id, authority, canManageStorage),
+  );
 
   return (
     <nav className="stm-nav" aria-label="설정 카테고리">
@@ -53,8 +60,9 @@ export function PresetCategoryWorkspace({ prefs, onPrefChange, titleId }: Preset
   const activeCategory = usePresetStore(state => state.activeCategory);
   const activeTeamId = useProjectWorkspaceStore(state => state.activeTeamId);
   const authority = useTeamSessionAuthority(activeTeamId || undefined);
+  const canManageStorage = useCanManageStorage();
   const category = CATEGORIES.find(item => item.id === activeCategory) ?? CATEGORIES[0];
-  const allowed = categoryIsAllowed(activeCategory, authority);
+  const allowed = categoryIsAllowed(activeCategory, authority, canManageStorage);
 
   return (
     <div className="stm-content" data-category={activeCategory}>

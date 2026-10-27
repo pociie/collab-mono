@@ -104,7 +104,11 @@ fi
 if [ -f .env ]; then
   set -a
   # shellcheck disable=SC1091
-  source <(grep -v '^\s*#' .env | grep -v '^\s*$')
+  source <(
+    grep -v '^\s*#' .env |
+      grep -v '^\s*$' |
+      grep -vE '^\s*[A-Za-z_][A-Za-z0-9_]*=\s*$'
+  )
   set +a
   log_info "Loaded .env"
 fi
@@ -113,9 +117,53 @@ fi
 if [ "${STORAGE_ADAPTER:-}" = "notion" ] && [ -f .env.notion ]; then
   set -a
   # shellcheck disable=SC1091
-  source <(grep -v '^\s*#' .env.notion | grep -v '^\s*$')
+  source <(
+    grep -v '^\s*#' .env.notion |
+      grep -v '^\s*$' |
+      grep -vE '^\s*[A-Za-z_][A-Za-z0-9_]*=\s*$'
+  )
   set +a
   log_info "Loaded .env.notion"
+fi
+
+# 로컬 개발 서비스 간 자격 증명은 프로세스 수명 동안만 생성한다. 값은
+# 로그나 추적 파일에 기록하지 않으며, 명시적으로 설정된 값은 그대로 쓴다.
+if [ "${NODE_ENV:-development}" != "production" ]; then
+  generate_local_token() {
+    node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('base64url'))"
+  }
+
+  if [ -z "${COLLAB_INTERNAL_SERVICE_TOKEN:-}" ]; then
+    export COLLAB_INTERNAL_SERVICE_TOKEN="$(generate_local_token)"
+  fi
+
+  configured_chat_identities=0
+  for identity_key in \
+    COLLAB_CHAT_SERVICE_IDENTITIES_JSON \
+    COLLAB_ADMIN_SERVICE_IDENTITIES_JSON \
+    COLLAB_BOARD_SERVICE_IDENTITIES_JSON; do
+    if [ -n "${!identity_key:-}" ]; then
+      configured_chat_identities=$((configured_chat_identities + 1))
+    fi
+  done
+  if [ "$configured_chat_identities" -ne 0 ] && [ "$configured_chat_identities" -ne 3 ]; then
+    log_error "Chat, Admin, and Board service identities must be configured together."
+    exit 1
+  fi
+  if [ "$configured_chat_identities" -eq 0 ]; then
+    admin_chat_token="$(generate_local_token)"
+    board_chat_token="$(generate_local_token)"
+    export COLLAB_ADMIN_SERVICE_IDENTITIES_JSON="[{\"serviceId\":\"local-dev-chat-admin\",\"token\":\"${admin_chat_token}\",\"capabilities\":[\"team:read\"]}]"
+    export COLLAB_BOARD_SERVICE_IDENTITIES_JSON="[{\"serviceId\":\"local-dev-chat-board\",\"token\":\"${board_chat_token}\",\"capabilities\":[\"workspace:read\"]}]"
+    export COLLAB_CHAT_SERVICE_IDENTITIES_JSON="[{\"serviceId\":\"local-dev-chat-admin\",\"audience\":\"admin\",\"token\":\"${admin_chat_token}\",\"capabilities\":[\"team:read\"]},{\"serviceId\":\"local-dev-chat-board\",\"audience\":\"board\",\"token\":\"${board_chat_token}\",\"capabilities\":[\"workspace:read\"]}]"
+    unset admin_chat_token board_chat_token
+  fi
+
+  if [ -z "${COLLAB_REPORTING_SERVICE_IDENTITIES_JSON:-}" ]; then
+    report_reader_token="$(generate_local_token)"
+    export COLLAB_REPORTING_SERVICE_IDENTITIES_JSON="[{\"serviceId\":\"local-dev-report-reader\",\"token\":\"${report_reader_token}\",\"capabilities\":[\"report:read\"]}]"
+    unset report_reader_token
+  fi
 fi
 
 case "${STORAGE_ADAPTER:-obsidian}" in

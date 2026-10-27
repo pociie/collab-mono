@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  PromptRunRuntimeDriverSelection,
-} from './prompt-run-runtime-driver-selection.js';
+import { PromptRunRuntimeDriverSelection } from './prompt-run-runtime-driver-selection.js';
 
 describe('PromptRunRuntimeDriverSelection', () => {
   it('describes unavailable driver resolutions with the provided error', () => {
@@ -22,7 +20,7 @@ describe('PromptRunRuntimeDriverSelection', () => {
   it('describes unavailable driver resolutions with a fallback reason', () => {
     expect(PromptRunRuntimeDriverSelection.from({}).step()).toEqual({
       kind: 'unavailable',
-      reason: 'unified runtime driver를 생성하지 못해 legacy model client 경로로 전환합니다.',
+      reason: 'unified runtime driver를 생성하지 못해 실행을 중단합니다.',
       detail: {},
     });
   });
@@ -41,6 +39,8 @@ describe('PromptRunRuntimeDriverSelection', () => {
       driver,
       selection,
     });
-    expect(PromptRunRuntimeDriverSelection.from({ driver, selection }).unavailableReason()).toBeUndefined();
+    expect(
+      PromptRunRuntimeDriverSelection.from({ driver, selection }).unavailableReason(),
+    ).toBeUndefined();
   });
 });

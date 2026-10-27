@@ -7,12 +7,11 @@ import type {
   PromptRunDynamicWorkflowPreparation,
   PromptRunDynamicWorkflowPrimaryRun,
 } from './prompt-run-dynamic-workflow-companion-types.js';
-import {
-  PromptRunDynamicWorkflowPrimaryOutput,
-} from './prompt-run-dynamic-workflow-primary-output.js';
+import { PromptRunDynamicWorkflowPrimaryOutput } from './prompt-run-dynamic-workflow-primary-output.js';
 
 export class PromptRunDynamicWorkflowCompanionContract<
-  THandoffPackage extends PromptRunDynamicWorkflowHandoffPackage = PromptRunDynamicWorkflowHandoffPackage,
+  THandoffPackage extends PromptRunDynamicWorkflowHandoffPackage =
+    PromptRunDynamicWorkflowHandoffPackage,
 > {
   private constructor(
     private readonly preparation: PromptRunDynamicWorkflowPreparation<THandoffPackage>,
@@ -43,15 +42,26 @@ export class PromptRunDynamicWorkflowCompanionContract<
     runPlan: PromptRunDynamicWorkflowCompanionRunPlan<THandoffPackage>,
   ): PromptRunDynamicWorkflowCompanionContractSnapshot<THandoffPackage> {
     const handoffPackage = runPlan.handoff.package;
+    const runtimeSkills = runtimeSkillsFrom(runPlan.dynamicAgent);
+    const contextRefs = mergeContextRefs(
+      this.contextRefs,
+      knowledgeContextRefsFrom(runPlan.dynamicAgent),
+    );
     return {
       label: runPlan.label,
       purpose: runPlan.purpose,
       instruction: runPlan.instruction,
-      contextRefs: this.contextRefs,
+      contextRefs,
       manifest: {
-        providerId: this.providerId,
-        model: this.model,
-        skills: [],
+        providerId: runPlan.providerId ?? this.providerId,
+        model: runPlan.model ?? this.model,
+        skills: runtimeSkills.map(skill => ({
+          name: skill.name,
+          source: skill.source,
+          packageRef: skill.id,
+          description: skill.description,
+          loadMode: 'run_private',
+        })),
         mcps: [],
         assistantHooks: [],
         initScripts: [],
@@ -129,9 +139,73 @@ export class PromptRunDynamicWorkflowCompanionContract<
           materializedWorkflowId: this.preparation.materializedWorkflowId,
           companionRunIds: input.companionRunIds,
           scaffoldOnly: true,
-          handoffPackageIds: this.preparation.companionRunPlans.map(runPlan => runPlan.handoff.package.id),
+          handoffPackageIds: this.preparation.companionRunPlans.map(
+            runPlan => runPlan.handoff.package.id,
+          ),
         },
       },
     };
   }
+}
+
+function runtimeSkillsFrom(value: unknown): readonly {
+  readonly id: string;
+  readonly name: string;
+  readonly source: string;
+  readonly description: string;
+}[] {
+  if (!value || typeof value !== 'object' || !('runtimeSkills' in value)) return [];
+  const skills = (value as { runtimeSkills?: unknown }).runtimeSkills;
+  if (!Array.isArray(skills)) return [];
+  return skills.filter(
+    (
+      skill,
+    ): skill is {
+      id: string;
+      name: string;
+      source: string;
+      description: string;
+    } =>
+      Boolean(
+        skill &&
+        typeof skill === 'object' &&
+        typeof (skill as Record<string, unknown>).id === 'string' &&
+        typeof (skill as Record<string, unknown>).name === 'string' &&
+        typeof (skill as Record<string, unknown>).source === 'string' &&
+        typeof (skill as Record<string, unknown>).description === 'string',
+      ),
+  );
+}
+
+function knowledgeContextRefsFrom(value: unknown): readonly PromptRunDynamicWorkflowContextRef[] {
+  if (!value || typeof value !== 'object' || !('runtimeSkills' in value)) return [];
+  const skills = (value as { runtimeSkills?: unknown }).runtimeSkills;
+  if (!Array.isArray(skills)) return [];
+  const references = skills.flatMap(skill => {
+    if (!skill || typeof skill !== 'object' || !('knowledgeRefs' in skill)) return [];
+    const refs = (skill as { knowledgeRefs?: unknown }).knowledgeRefs;
+    if (!Array.isArray(refs)) return [];
+    return refs.filter(
+      (reference): reference is string =>
+        typeof reference === 'string' && reference.trim().length > 0,
+    );
+  });
+  return [...new Set(references)].map(path => ({
+    kind: 'workspace_file' as const,
+    path,
+    name: path.split('/').at(-1) ?? path,
+  }));
+}
+
+function mergeContextRefs(
+  existing: readonly PromptRunDynamicWorkflowContextRef[],
+  additions: readonly PromptRunDynamicWorkflowContextRef[],
+): readonly PromptRunDynamicWorkflowContextRef[] {
+  const workspacePaths = new Set(
+    existing.flatMap(ref => (ref.kind === 'workspace_file' ? [ref.path] : [])),
+  );
+  return [
+    ...existing,
+    ...additions.filter(ref => ref.kind !== 'workspace_file' || !workspacePaths.has(ref.path)),
+  ];
 }

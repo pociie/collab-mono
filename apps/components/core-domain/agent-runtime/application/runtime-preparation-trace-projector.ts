@@ -31,6 +31,8 @@ import {
   HookDispatchTraceSection,
   type PhaseRequirementTraceSectionInput,
   PhaseRequirementTraceSection,
+  type RequestExecutionExpressionShadowTraceSectionInput,
+  RequestExecutionExpressionShadowTraceSection,
   type PreparationTraceSection,
 } from './runtime-preparation-trace-section.js';
 
@@ -48,6 +50,7 @@ export interface RuntimePreparationTraceSections {
   readonly confidence: PreparationTraceSection<ConfidenceTraceSectionInput>;
   readonly dynamicWorkflow: PreparationTraceSection<DynamicWorkflowTraceSectionInput>;
   readonly phaseRequirement: PreparationTraceSection<PhaseRequirementTraceSectionInput>;
+  readonly requestExecutionExpressionShadow: PreparationTraceSection<RequestExecutionExpressionShadowTraceSectionInput>;
   readonly a2aReviewerLifecycle: PreparationTraceSection<A2AReviewerLifecycleTraceSectionInput>;
   readonly a2aReviewerWorkerSynthesis: PreparationTraceSection<A2AReviewerWorkerSynthesisTraceSectionInput>;
 }
@@ -65,6 +68,7 @@ export function createDefaultRuntimePreparationTraceSections(
     confidence: new ConfidenceTraceSection(),
     dynamicWorkflow: new DynamicWorkflowTraceSection(),
     phaseRequirement: new PhaseRequirementTraceSection(),
+    requestExecutionExpressionShadow: new RequestExecutionExpressionShadowTraceSection(),
     a2aReviewerLifecycle: new A2AReviewerLifecycleTraceSection(),
     a2aReviewerWorkerSynthesis: new A2AReviewerWorkerSynthesisTraceSection(),
   };
@@ -119,6 +123,10 @@ export class DefaultRuntimePreparationTraceProjector {
     this.sections.phaseRequirement.record({
       timeline,
       phaseRequirements: input.phaseRequirements ?? [],
+    });
+    this.sections.requestExecutionExpressionShadow.record({
+      timeline,
+      shadow: input.requestExecutionExpressionShadow,
     });
     this.sections.a2aReviewerLifecycle.record({
       timeline,

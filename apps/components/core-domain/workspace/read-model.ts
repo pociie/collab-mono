@@ -62,8 +62,28 @@ export interface ColabDoc {
   workflows?: ColabWorkflow[];
   blocks?: {
     id: string;
-    type: 'h1' | 'h2' | 'paragraph' | 'bullet' | 'callout' | 'todo' | 'code';
+    type:
+      | 'h1'
+      | 'h2'
+      | 'h3'
+      | 'h4'
+      | 'h5'
+      | 'h6'
+      | 'paragraph'
+      | 'bullet'
+      | 'list'
+      | 'callout'
+      | 'todo'
+      | 'code'
+      | 'table'
+      | 'divider'
+      | 'mission'
+      | 'raw';
     text: string;
+    markdown?: string;
+    ordered?: boolean;
+    items?: string[];
+    language?: string;
     icon?: string;
     tone?: 'default' | 'primary' | 'warn';
     checked?: boolean;
@@ -102,15 +122,7 @@ export type WorkAreaCatalog = Record<string, WorkAreaCatalogEntry>;
 export type WorkflowOutput = {
   readonly id: string;
   readonly label: string;
-  readonly kind:
-    | 'document'
-    | 'design'
-    | 'image'
-    | 'code'
-    | 'diff'
-    | 'test_case'
-    | 'text'
-    | 'link';
+  readonly kind: 'document' | 'design' | 'image' | 'code' | 'diff' | 'test_case' | 'text' | 'link';
   readonly preview?: string;
   readonly ref?: string;
   readonly source: 'workflow_step' | 'adjustment_artifact';
@@ -151,12 +163,7 @@ export type AdjustmentInteraction =
   | { kind: 'qa_review'; items: AdjustmentReviewItem[] }
   | { kind: 'form'; fields: AdjustmentField[] };
 
-export type AdjustmentStatus =
-  | 'draft'
-  | 'shared'
-  | 'waiting_feedback'
-  | 'resolved'
-  | 'rejected';
+export type AdjustmentStatus = 'draft' | 'shared' | 'waiting_feedback' | 'resolved' | 'rejected';
 
 export type AdjustmentFeedback = {
   readonly id: string;
@@ -338,12 +345,7 @@ export interface WorkspaceDocumentSnapshotDto {
 
 export type MissionStatusDto = 'deployed' | 'active' | 'pending';
 
-export type GoalStatusDto =
-  | 'planned'
-  | 'executing'
-  | 'decision_pending'
-  | 'fulfilled'
-  | 'rejected';
+export type GoalStatusDto = 'planned' | 'executing' | 'decision_pending' | 'fulfilled' | 'rejected';
 
 export interface WorkspaceGoalSnapshotDto {
   id: string;
@@ -433,17 +435,30 @@ export interface DashboardDocumentCategoryDto {
 export type DashboardDocumentBlockType =
   | 'h1'
   | 'h2'
+  | 'h3'
+  | 'h4'
+  | 'h5'
+  | 'h6'
   | 'paragraph'
   | 'bullet'
+  | 'list'
   | 'callout'
   | 'todo'
   | 'code'
+  | 'table'
+  | 'divider'
+  | 'mission'
+  | 'raw'
   | 'meta';
 
 export interface DashboardDocumentBlockDto {
   id: string;
   type: DashboardDocumentBlockType;
   text: string;
+  markdown?: string;
+  ordered?: boolean;
+  items?: string[];
+  language?: string;
   icon?: string;
   tone?: 'default' | 'primary' | 'warn';
   checked?: boolean;
@@ -460,6 +475,7 @@ export interface DashboardActiveDocumentDto {
   source: string;
   meta: string;
   candidateCount: number;
+  candidateAnchorIds?: string[];
   lines: string[];
   icon?: string;
   updatedLabel?: string;
@@ -557,6 +573,16 @@ export interface WorkspaceDataGoalDto {
   suggestedAgentKinds: string[];
   source?: 'doc' | 'manual';
   fromDocId?: string;
+  detail?: WorkspaceMissionDetailDto;
+}
+
+export interface WorkspaceMissionDetailDto {
+  purpose?: string;
+  deliverable?: string;
+  dependencies?: string;
+  completionCriteria?: string;
+  validation?: string;
+  stopConditions?: string;
 }
 
 export interface WorkspaceDataMissionDto {
@@ -569,6 +595,7 @@ export interface WorkspaceDataMissionDto {
   source: 'doc' | 'manual';
   fromDocId?: string;
   reportId?: string;
+  detail?: WorkspaceMissionDetailDto;
   goals: WorkspaceDataGoalDto[];
 }
 
@@ -684,7 +711,14 @@ export function projectWorkspaceDocs(
   const deadlines: WorkspaceDashboardDeadlinesDto[] = [];
 
   for (const [teamId, teamDocs] of byTeam) {
-    const overview = projectWorkspaceOverview(teamDocs, source, revision, syncedAt, undefined, catalog);
+    const overview = projectWorkspaceOverview(
+      teamDocs,
+      source,
+      revision,
+      syncedAt,
+      undefined,
+      catalog,
+    );
     if (overview) overviews.push(overview);
 
     const allMissions = teamDocs.flatMap(doc => doc.missions.map(mission => ({ mission, doc })));
@@ -776,6 +810,12 @@ export function projectWorkspaceOverview(
     allMissions.find(({ mission }) => mission.status === 'active')?.mission ??
     allMissions[0]?.mission;
   const activeGoals = activeDoc.missions.flatMap(mission => mission.goals ?? []);
+  const activeBlocks = activeDoc.blocks?.length
+    ? activeDoc.blocks
+    : defaultBlocks(activeDoc, activeGoals);
+  const activeCandidateAnchorIds = activeBlocks
+    .filter(block => block.candidate)
+    .map(block => block.id);
   const teamId = activeDoc.doc.teamId ?? 'default';
   const categoryMap = new Map<string, DashboardDocumentCategoryDto>();
 
@@ -837,7 +877,9 @@ export function projectWorkspaceOverview(
       dueDate: safeDueDate(doc.doc.dueDate),
       source: doc.doc.source ?? `${source}:${doc.doc.workAreaId}`,
       icon: doc.doc.icon ?? '📄',
-      candidateCount: doc.missions.flatMap(mission => mission.goals ?? []).length,
+      candidateCount:
+        doc.blocks?.filter(block => block.candidate).length ||
+        doc.missions.flatMap(mission => mission.goals ?? []).length,
     })),
     activeDocument: {
       id: activeDoc.doc.id,
@@ -849,9 +891,10 @@ export function projectWorkspaceOverview(
       icon: activeDoc.doc.icon ?? '📄',
       meta: `${teamId} · ${source} 동기화`,
       updatedLabel: activeDoc.doc.syncedAt ?? syncedAt,
-      candidateCount: activeGoals.length,
+      candidateCount: activeCandidateAnchorIds.length,
+      candidateAnchorIds: activeCandidateAnchorIds,
       lines: activeGoals.slice(0, 5).map(goal => goal.dod ?? goal.title),
-      blocks: activeDoc.blocks?.length ? activeDoc.blocks : defaultBlocks(activeDoc, activeGoals),
+      blocks: activeBlocks,
     },
   };
 }
@@ -871,7 +914,9 @@ export function projectWorkspaceData(
     dueDate: safeDueDate(doc.doc.dueDate),
     source,
     icon: doc.doc.icon,
-    candidateCount: doc.missions.flatMap(mission => mission.goals).length,
+    candidateCount:
+      doc.blocks?.filter(block => block.candidate).length ||
+      doc.missions.flatMap(mission => mission.goals).length,
     candidateAnchorIds: doc.blocks?.some(block => block.candidate)
       ? doc.blocks.filter(block => block.candidate).map(block => block.id)
       : doc.missions

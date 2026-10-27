@@ -1,0 +1,52 @@
+{
+  "kind": "agent-loop-functional-requirement/v2",
+  "schemaVersion": 2,
+  "id": "requirement:work:produce-job-listing-research-report",
+  "status": "report_only",
+  "authorityEffect": "none",
+  "ownerLoopRef": "artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml",
+  "statement": "Produce one source-grounded public job-listing comparison and searchable PDF candidate with explicit discovery coverage, seed disposition, independent recall audit, current-status verification, schedule normalization, reference conformance and actual-PDF validation.",
+  "inputPortRefs": [
+    "artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:report-request",
+    "artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:report-publication-profile",
+    "artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:accepted-request-and-profile-digests"
+  ],
+  "outputPortRefs": [
+    "artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:coverage-receipt",
+    "artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:research-binding",
+    "artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:frozen-listing-dataset",
+    "artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:report-candidate",
+    "artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:report-validation",
+    "artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:review-binding",
+    "artifacts/agent-loop/work/job-listing-research-report-production/loop.yaml#port:report-settlement"
+  ],
+  "acceptanceCriteria": [
+    "every declared required coverage cell has a typed state and evidence or limitation",
+    "every seed candidate has an included or typed exclusion disposition",
+    "every included listing has a direct open-status cue, evidence reference, source-snapshot digest and conflict state observed within the freshness window",
+    "known weekly hours map to exactly one band and unknown hours remain unknown",
+    "an independent recall pass is preserved and completeness language matches its evidence",
+    "the report is authored from request, profile and dataset content whose recomputed digests match separately accepted inputs",
+    "a native progressive research result and source review are admitted",
+    "the actual HTML and PDF files are materialized and content-bound, and every PDF page is inspected against required reference rules",
+    "a native single-independent-reviewer result binds the exact PDF candidate digest",
+    "the result grants no application, contact, publication, acceptance or promotion authority"
+  ],
+  "failureDispositions": [
+    "emit_selected_snapshot_when_bounded_completeness_is_unproven",
+    "hold_on_missing_mandatory_source_or_profile_evidence",
+    "exclude_or_mark_uncertain_when_current_open_status_is_unproven",
+    "stop_on_unchanged_access_or_validation_fingerprint",
+    "reject_on_privacy_or_authority_violation"
+  ],
+  "invalidationTriggers": [
+    "request_revision_change",
+    "as_of_or_timezone_change",
+    "coverage_dimension_change",
+    "listing_source_change",
+    "dataset_digest_change",
+    "publication_profile_change",
+    "pdf_candidate_digest_change",
+    "validation_criteria_change"
+  ]
+}

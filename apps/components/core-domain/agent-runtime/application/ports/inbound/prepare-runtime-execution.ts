@@ -66,6 +66,9 @@ import type {
 import type {
   RuntimeRouteSession,
 } from '../../../domain/execution-configuration/runtime-route-session.js';
+import type {
+  RuntimeRequestExecutionExpressionShadowSnapshot,
+} from '../../../domain/runtime-preparation/index.js';
 
 export type {
   RuntimeDeploymentEnvironment,
@@ -165,6 +168,7 @@ export interface RuntimeExecutionPreparationInput {
   readonly primaryFlowId: string;
   readonly providerId?: string;
   readonly model?: string;
+  readonly outputContractRef?: string;
   readonly manifestInstructions?: string;
   readonly agent?: ContextAssemblyAgentInput & ChatRuntimeManifestAgent;
   readonly agentSource: 'compiled-artifact' | 'team-settings' | 'dynamic-fallback';
@@ -181,6 +185,8 @@ export interface RuntimeExecutionPreparationInput {
   readonly agentRuntimeProfile?: AgentRuntimeUserProfile;
   readonly intent?: ContextRequestIntent;
   readonly runtimeAccess?: RuntimeAccessPreparationInput;
+  /** Report-only closure evidence; never interpreted as execution admission. */
+  readonly requestExecutionExpressionShadow?: RuntimeRequestExecutionExpressionShadowSnapshot;
   /** Private request-lifetime carrier; never projected into transport/trace. */
   readonly runtimeRouteSession?: RuntimeRouteSession;
 }
@@ -208,6 +214,7 @@ export interface RuntimeExecutionPreparation {
   readonly capabilityCards: readonly AgentCapabilityCard[];
   readonly traceProjection: RuntimePreparationTraceProjection;
   readonly runtimeAccess: RuntimeAccessPreparationSnapshot;
+  readonly requestExecutionExpressionShadow?: RuntimeRequestExecutionExpressionShadowSnapshot;
 }
 
 export interface PrepareRuntimeExecution {

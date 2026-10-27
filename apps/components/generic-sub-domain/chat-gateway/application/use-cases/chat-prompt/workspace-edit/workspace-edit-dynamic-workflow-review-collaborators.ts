@@ -12,22 +12,20 @@ import type {
 } from '../../../ports/outbound/run/workspace-edit-run-collaboration.js';
 import {
   materializeDynamicWorkflowCompanionRuns,
+  type DynamicWorkflowCompanionExecutionBatch,
   type DynamicWorkflowCompanionMaterializationInput,
 } from '../dynamic-workflow/dynamic-workflow-run-materializer.js';
 import {
   runDynamicWorkflowCompanions,
+  type DynamicWorkflowCompanionExecutionReport,
   type DynamicWorkflowCompanionExecutionInput,
 } from '../dynamic-workflow/dynamic-workflow-companion-executor.js';
-import type {
-  SubAgentRun,
-} from '../../../../domain/prompt-run/index.js';
-
 export interface DynamicWorkflowCompanionMaterializer {
-  (input: DynamicWorkflowCompanionMaterializationInput): readonly SubAgentRun[];
+  (input: DynamicWorkflowCompanionMaterializationInput): DynamicWorkflowCompanionExecutionBatch;
 }
 
 export interface DynamicWorkflowCompanionRunner {
-  (input: DynamicWorkflowCompanionExecutionInput): Promise<readonly SubAgentRun[]>;
+  (input: DynamicWorkflowCompanionExecutionInput): Promise<DynamicWorkflowCompanionExecutionReport>;
 }
 
 export interface WorkspaceEditDynamicWorkflowReviewContext {

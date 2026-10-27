@@ -34,6 +34,44 @@ function DocumentViewerRscInner({
 
   function handleClick(event: MouseEvent<HTMLDivElement>) {
     const target = event.target as Element;
+    const extractAllButton = target.closest('[data-extract-all-anchor-ids]') as HTMLElement | null;
+    if (extractAllButton) {
+      if (!authority.canWrite) return;
+      const documentId = activeDocId ?? activeDocumentId;
+      if (!documentId || !activeProjectId || extractAllButton.dataset.running === 'true') return;
+
+      let anchorIds: string[] = [];
+      try {
+        const parsed = JSON.parse(extractAllButton.dataset.extractAllAnchorIds ?? '[]');
+        if (Array.isArray(parsed)) {
+          anchorIds = parsed.filter((value): value is string => typeof value === 'string');
+        }
+      } catch {
+        return;
+      }
+      if (anchorIds.length === 0) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      const defaultLabel = extractAllButton.dataset.defaultLabel ?? '모든 미션 추출하기';
+      extractAllButton.dataset.running = 'true';
+      extractAllButton.setAttribute('disabled', 'true');
+      extractAllButton.textContent = '추출 중…';
+
+      void executor
+        .runSettled(extractDocumentMissionsWorkflow, {
+          documentId,
+          projectId: activeProjectId,
+          sourceAnchorIds: anchorIds,
+        })
+        .finally(() => {
+          extractAllButton.dataset.running = 'false';
+          extractAllButton.removeAttribute('disabled');
+          extractAllButton.textContent = defaultLabel;
+        });
+      return;
+    }
+
     const extractButton = target.closest('[data-inline-extract-anchor-id]') as HTMLElement | null;
     const anchorId = extractButton?.dataset.inlineExtractAnchorId;
     if (anchorId) {
@@ -44,6 +82,7 @@ function DocumentViewerRscInner({
       event.preventDefault();
       event.stopPropagation();
 
+      const defaultLabel = extractButton.dataset.defaultLabel ?? '미션 추출하기';
       extractButton.dataset.running = 'true';
       extractButton.setAttribute('disabled', 'true');
       extractButton.textContent = '추출 중…';
@@ -57,7 +96,7 @@ function DocumentViewerRscInner({
         .finally(() => {
           extractButton.dataset.running = 'false';
           extractButton.removeAttribute('disabled');
-          extractButton.textContent = '미션 추출';
+          extractButton.textContent = defaultLabel;
         });
       return;
     }

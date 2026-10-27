@@ -28,6 +28,22 @@ import type { ModelReplyAnswerGenerationInput } from './model-reply-answer-gener
 import type { ManifestPreparationResult } from '../runtime-manifest/runtime-manifest-preparation.js';
 import type { PromptRunLookup } from '../../../ports/outbound/run/prompt-run-lookup.js';
 import type { RuntimeRouteSession } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
+import type { ConversationExecutionScopeBinding } from '../../../../domain/prompt-run/snapshot/prompt-run-conversation-snapshots.js';
+import type { ContextRequiredResponse } from '../../../ports/outbound/hitl/context-required-workflow.js';
+import type { ContextRequiredInstructionContext } from '../../../ports/outbound/hitl/context-required-workflow.js';
+
+const PLAN_DOCUMENT_PROFILE_MARKER = '계획 스킬 프로필: plan-document-generation/v1';
+const PLAN_DOCUMENT_SKILL_REFS = Object.freeze([
+  'artifacts/loop-architecture/components/execution-routing/pre-route-workflow-resolution.md',
+  'artifacts/agent-loop/document/plan-execution-readiness/skill/loop-plan-generation/SKILL.md',
+  'artifacts/agent-loop/document/plan-execution-readiness/skill/loop-plan-generation/references/plan-document-template.md',
+  'artifacts/agent-loop/document/plan-execution-readiness/skill/plan-execution-readiness-review/SKILL.md',
+  'artifacts/agent-loop/document/plan-execution-readiness/skill/plan-execution-readiness-review/references/readiness-review-protocol.md',
+  'artifacts/agents/agent-operation/skill/planning-and-task-breakdown/SKILL.md',
+  'artifacts/agents/agent-operation/skill/planning-and-task-breakdown/references/plan-writing-protocol.md',
+  'artifacts/agent-loop/execution-preparation/prompt-assistance/skill/prepare-instruction-envelope/SKILL.md',
+  'artifacts/knowledge/ai/prompt-design-and-quality-engineering.md',
+]);
 
 type ModelReplyPreExecutionInterruption = ModelReplyPreExecutionInterruptionInput['interruption'];
 export interface ModelReplyEffectiveAttachment extends PromptRunPromptFileAttachment {}
@@ -37,6 +53,7 @@ export interface ModelReplyExecutionContextInput {
   readonly taskRef?: PromptRunTaskRef;
   readonly orchestratorRun: OrchestratorRun;
   readonly primaryFlowId: string;
+  readonly executionScope: ConversationExecutionScopeBinding;
   readonly content: string;
   readonly history: readonly PromptRunPromptHistoryEntry[];
   readonly contextRefs: readonly PromptRunContextRef[];
@@ -46,6 +63,7 @@ export interface ModelReplyExecutionContextInput {
   readonly model?: string;
   readonly reasoningEffort?: WorkflowAIReasoningEffort;
   readonly executionSurface?: ExecutionSurface;
+  readonly outputContractRef?: string;
   readonly workspacePath?: string;
   readonly toolPolicy: WorkflowAIToolPolicy;
   readonly runtimeSandbox: RuntimeFilesystemSandboxPolicy;
@@ -66,6 +84,27 @@ export class ModelReplyExecutionContext {
 
   static from(input: ModelReplyExecutionContextInput): ModelReplyExecutionContext {
     return new ModelReplyExecutionContext(input);
+  }
+
+  withContextResponse(input: {
+    readonly contextRequestId: string;
+    readonly response: ContextRequiredResponse;
+  }): ModelReplyExecutionContext {
+    const content = input.response.content?.trim();
+    if (input.response.disposition !== 'provided' || !content) return this;
+    return ModelReplyExecutionContext.from({
+      ...this.input,
+      contextRefs: [
+        ...this.input.contextRefs,
+        {
+          kind: 'chat_message',
+          id: input.contextRequestId,
+          label: 'HITL 보완 요구사항',
+          excerpt: content.slice(0, 240),
+          content,
+        },
+      ],
+    });
   }
 
   runOpeningInput(): ModelReplyRunOpeningInput {
@@ -95,8 +134,10 @@ export class ModelReplyExecutionContext {
       subAgentRun,
       providerId: this.input.providerId,
       model: this.input.model,
+      outputContractRef: this.input.outputContractRef,
       workspacePath: this.input.workspacePath,
-      toolPolicy: this.input.toolPolicy,
+      toolPolicy: this.effectiveToolPolicy(),
+      runtimeSandbox: this.input.runtimeSandbox,
       agentRuntimeProfile: this.input.agentRuntimeProfile,
       runtimeClaim: this.input.runtimeClaim,
       teamSettings: this.input.teamSettings,
@@ -122,6 +163,7 @@ export class ModelReplyExecutionContext {
       orchestratorRun: this.input.orchestratorRun,
       subAgentRun,
       interruption,
+      instructionContext: this.contextRequiredInstructionContext(),
     };
   }
 
@@ -146,14 +188,44 @@ export class ModelReplyExecutionContext {
       model: this.input.model,
       reasoningEffort: this.input.reasoningEffort,
       executionSurface: this.input.executionSurface,
+      outputContractRef: this.input.outputContractRef,
       workspacePath: this.input.workspacePath,
-      toolPolicy: this.input.toolPolicy,
+      toolPolicy: this.effectiveToolPolicy(),
       runtimeSandbox: this.input.runtimeSandbox,
       agentRuntimeProfile: this.input.agentRuntimeProfile,
       continuationState: this.input.continuationState,
       flowId: this.input.primaryFlowId,
       runtimeRouteSession: this.input.runtimeRouteSession,
       cancellationSignal: this.input.cancellationSignal,
+      executionScope: this.input.executionScope,
+    };
+  }
+
+  private effectiveToolPolicy(): WorkflowAIToolPolicy {
+    if (this.input.outputContractRef !== 'contract:markdown-document-draft') {
+      return this.input.toolPolicy;
+    }
+    return {
+      ...this.input.toolPolicy,
+      shellCommand: 'disabled',
+      workspaceEdit: 'disabled',
+      providerNativeTools: 'disabled',
+    };
+  }
+
+  private contextRequiredInstructionContext(): ContextRequiredInstructionContext | undefined {
+    if (
+      this.input.outputContractRef !== 'contract:markdown-document-draft' ||
+      !this.input.content.includes(PLAN_DOCUMENT_PROFILE_MARKER)
+    ) {
+      return undefined;
+    }
+    return {
+      kind: 'plan_document_generation',
+      profile: 'plan-document-generation/v1',
+      sourceRefs: PLAN_DOCUMENT_SKILL_REFS,
+      outputContractRefs: ['contract:markdown-document-draft', 'contract:collab-mission-anchor/v1'],
+      retainedAcrossResume: true,
     };
   }
 }

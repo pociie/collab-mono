@@ -35,7 +35,8 @@ export interface PreExecutionSubAgentOutput {
   readonly summary: string;
   readonly content: string;
   readonly data?: {
-    readonly negotiationSessionId: string;
+    readonly negotiationSessionId?: string;
+    readonly contextRequestId?: string;
   };
 }
 
@@ -47,13 +48,13 @@ export interface PreExecutionTrace {
 }
 
 export interface PreExecutionSubAgentPatch {
-  readonly status: 'waiting_approval' | 'completed';
+  readonly status: 'waiting_context' | 'waiting_approval' | 'completed';
   readonly completedAt: number;
   readonly output: PreExecutionSubAgentOutput;
 }
 
 export interface PreExecutionOrchestratorPatch {
-  readonly status: 'waiting_approval' | 'completed';
+  readonly status: 'waiting_context' | 'waiting_approval' | 'completed';
   readonly completedAt?: number;
   readonly finalAnswer: string;
 }
@@ -72,10 +73,12 @@ export class PreExecutionWaitingState {
     return new PreExecutionWaitingState(kind);
   }
 
-  runStatus(): 'waiting_approval' | 'completed' {
-    return this.kind === 'request_approval' || this.kind === 'handoff_review'
-      ? 'waiting_approval'
-      : 'completed';
+  runStatus(): 'waiting_context' | 'waiting_approval' | 'completed' {
+    if (this.kind === 'request_context') return 'waiting_context';
+    if (this.kind === 'request_approval' || this.kind === 'handoff_review') {
+      return 'waiting_approval';
+    }
+    return 'completed';
   }
 
   orchestratorCompletedAt(completedAt: number): number | undefined {
@@ -112,26 +115,37 @@ export class PromptRunPreExecutionInterruption {
     };
   }
 
-  subAgentOutput(input?: { readonly negotiationSessionId?: string }): PreExecutionSubAgentOutput {
+  subAgentOutput(input?: {
+    readonly negotiationSessionId?: string;
+    readonly contextRequestId?: string;
+  }): PreExecutionSubAgentOutput {
+    const data = input?.negotiationSessionId || input?.contextRequestId
+      ? {
+          ...(input.negotiationSessionId
+            ? { negotiationSessionId: input.negotiationSessionId }
+            : {}),
+          ...(input.contextRequestId ? { contextRequestId: input.contextRequestId } : {}),
+        }
+      : undefined;
     return {
       kind: 'text',
       summary: this.snapshot.summary,
       content: this.snapshot.response,
-      ...(input?.negotiationSessionId
-        ? { data: { negotiationSessionId: input.negotiationSessionId } }
-        : {}),
+      ...(data ? { data } : {}),
     };
   }
 
   subAgentPatch(input: {
     readonly completedAt: number;
     readonly negotiationSessionId?: string;
+    readonly contextRequestId?: string;
   }): PreExecutionSubAgentPatch {
     return {
       status: this.waitingState().runStatus(),
       completedAt: input.completedAt,
       output: this.subAgentOutput({
         negotiationSessionId: input.negotiationSessionId,
+        contextRequestId: input.contextRequestId,
       }),
     };
   }
@@ -175,11 +189,13 @@ export class PromptRunPreExecutionInterruption {
     readonly subAgentRunId: string;
     readonly completedAt: number;
     readonly negotiationSessionId?: string;
+    readonly contextRequestId?: string;
   }): PreExecutionRunImpact {
     return {
       subAgentPatch: this.subAgentPatch({
         completedAt: input.completedAt,
         negotiationSessionId: input.negotiationSessionId,
+        contextRequestId: input.contextRequestId,
       }),
       orchestratorPatch: this.orchestratorPatch({
         completedAt: input.completedAt,

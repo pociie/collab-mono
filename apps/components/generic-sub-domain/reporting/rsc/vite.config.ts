@@ -46,6 +46,11 @@ function reportRscEndpoint(): Plugin {
   return {
     name: 'report-rsc-endpoint',
     configureServer(server) {
+      server.middlewares.use('/health', (_req, res) => {
+        res.statusCode = 200;
+        res.setHeader('content-type', 'application/json; charset=utf-8');
+        res.end(JSON.stringify({ status: 'ok', service: 'report-rsc' }));
+      });
       server.middlewares.use('/report.rsc', async (req, res, next) => {
         try {
           const env = server.environments.rsc;

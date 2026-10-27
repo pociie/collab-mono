@@ -2,15 +2,19 @@ import { useEffect } from 'react';
 import { useWorkspaceSessionStore } from '@/pages/workspace/workspace-session';
 import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
 import { useWorkflowStore } from '@/stores/useWorkflowStore';
+import { useWorkflowContext } from '@/application/workflows/use-workflow-context';
 import { WorkspaceExecutionSection } from '@/pages/workspace/sections';
 import { useWorkspaceSlots } from '@/pages/workspace/workspace-slots';
 import { MissionStatusStrip } from '@/pages/workspace/components/status/MissionStatusStrip';
-import { MissionWorkflowNavigator } from '@/pages/workspace/components/workflow/MissionWorkflowNavigator';
 import { MissionDocumentDrawer } from '@/pages/workspace/components/document/MissionDocumentDrawer';
 import { SubmitWorkspaceModal } from '@/pages/workspace/components/submission/SubmitWorkspaceModal';
 import styles from '@/pages/workspace/workspace.module.css';
 
 export function WorkspaceBoard() {
+  // Own the mission → goal/agent workflow generation lifecycle at page scope.
+  // MissionWorkflowNavigator reads the store; page scope starts and retains generation.
+  useWorkflowContext();
+
   const docDrawerOpen = useWorkspaceSessionStore(s => s.docDrawerOpen);
   const submitModalOpen = useWorkspaceSessionStore(s => s.submitModalOpen);
   const openDocDrawer = useWorkspaceSessionStore(s => s.openDocDrawer);
@@ -44,17 +48,22 @@ export function WorkspaceBoard() {
   // Reset workflow to idle so useWorkflowContext triggers generation on entry
   useEffect(() => {
     if (launchOrchestratorOnEnter && selectedMissionId) {
-      resetWorkflow();
+      if (generationStatus !== 'idle') resetWorkflow();
       setLaunchOrchestratorOnEnter(false);
     }
-  }, [launchOrchestratorOnEnter, selectedMissionId, resetWorkflow, setLaunchOrchestratorOnEnter]);
+  }, [
+    generationStatus,
+    launchOrchestratorOnEnter,
+    selectedMissionId,
+    resetWorkflow,
+    setLaunchOrchestratorOnEnter,
+  ]);
 
   const slots = useWorkspaceSlots();
 
   return (
     <div className={styles.page}>
       <MissionStatusStrip />
-      <MissionWorkflowNavigator />
       <div className={styles.content}>
         <WorkspaceExecutionSection slots={slots} />
       </div>

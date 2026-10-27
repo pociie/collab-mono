@@ -39,11 +39,13 @@ describe('PromptRunRouteExecutionPreparation', () => {
     };
     const routeControl = { control: true };
     const routeExecutionAuthority = { authority: true };
+    const executionScope = { frameworkRef: 'framework:collab' };
     const routedPrompt = {
       routeContext: vi.fn(() => routeContext),
       promptRoute: vi.fn(() => promptRoute),
       routeControl: vi.fn(() => routeControl),
       routeExecutionAuthority: vi.fn(() => routeExecutionAuthority),
+      executionScope: vi.fn(() => executionScope),
     };
     const openedRun = {
       id: 'orch-1',
@@ -170,6 +172,7 @@ describe('PromptRunRouteExecutionPreparation', () => {
         routeWorkflowExpectation,
         routeControl,
         routeExecutionAuthority,
+        executionScope,
       }),
     );
     expect(preparation).toEqual({

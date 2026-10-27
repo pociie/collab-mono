@@ -335,7 +335,7 @@ export class RuntimeFilesystemSandboxPolicyResolver {
     const writeRoots = allowsWorkspaceWrite(input.toolPolicy)
       ? compactRoots(resolvedWorkspaceRoot)
       : [];
-    const workspaceRoot = resolvedWorkspaceRoot ?? readRoots[0];
+    const workspaceRoot = resolvedWorkspaceRoot;
     const mounts = this.runtimeMounts({
       resolvedWorkspaceRoot,
       approvedRoots,
@@ -362,7 +362,7 @@ export class RuntimeFilesystemSandboxPolicyResolver {
       maxWriteBytes: DEFAULT_MAX_WRITE_BYTES,
       execution: {
         surface: input.surface,
-        cwd: workspaceRoot,
+        cwd: resolvedWorkspaceRoot ?? tempRoot,
         allowedExecutables: DEFAULT_ALLOWED_EXECUTABLES,
         inheritEnvironment: true,
         providerNativeTools: providerNativeToolsMode(input.toolPolicy),

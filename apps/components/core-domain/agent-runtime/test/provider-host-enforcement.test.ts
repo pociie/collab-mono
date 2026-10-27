@@ -19,7 +19,15 @@ const sandbox: RuntimeFilesystemSandboxPolicy = {
   workspaceRoot: '/workspace',
   readRoots: ['/workspace'],
   writeRoots: [],
-  mounts: [],
+  mounts: [
+    {
+      id: 'codex-home',
+      kind: 'approved_root',
+      root: '/workspace/.codex',
+      access: 'read_only',
+      description: 'Pinned Codex authentication root.',
+    },
+  ],
   blockedPatterns: ['**/.env', '**/secrets/**'],
   allowSymlink: false,
   maxReadBytes: 200_000,
@@ -247,46 +255,65 @@ describe('provider host empty allowlist enforcement', () => {
 
   it.each([
     ['claude', '2.1.178 (Claude Code)', 'claude_version_probe', 'claude_cli'],
+    ['codex', 'codex-cli 0.164.0', 'codex_version_probe', 'codex_cli'],
     ['ollama', 'ollama version is 0.31.1', 'ollama_version_probe', 'ollama_cli'],
   ] as const)(
     'attests exact %s output only through the admitted version profile',
     async (tool, stdout, profile, mechanism) => {
+      const previousGate = process.env['COLLAB_CODEX_CLI_ENABLED'];
+      if (tool === 'codex') process.env['COLLAB_CODEX_CLI_ENABLED'] = '1';
       const runner = new ProbeRunner(stdout);
       const attestation = new StrictProviderHostMechanismAttestation();
-      const decision = await attestation.attestCli({
-        tool,
-        executable: `/installed/${tool}`,
-        runner,
-        sandbox,
-      });
-
-      expect(decision).toEqual(providerHostReady(mechanism));
-      expect(runner.commands).toEqual([
-        {
-          profile,
-          policyVersion: 'g2-a1-v1',
+      try {
+        const decision = await attestation.attestCli({
+          tool,
           executable: `/installed/${tool}`,
-          args: ['--version'],
-          cwd: '/workspace',
+          runner,
           sandbox,
-        },
-      ]);
+        });
+
+        expect(decision).toEqual(providerHostReady(mechanism));
+        expect(runner.commands).toEqual([
+          {
+            profile,
+            policyVersion: 'g2-a1-v1',
+            executable: `/installed/${tool}`,
+            args: ['--version'],
+            ...(tool === 'codex' ? { env: { CODEX_HOME: '/workspace/.codex' } } : {}),
+            cwd: '/workspace',
+            sandbox,
+          },
+        ]);
+      } finally {
+        if (previousGate === undefined) delete process.env['COLLAB_CODEX_CLI_ENABLED'];
+        else process.env['COLLAB_CODEX_CLI_ENABLED'] = previousGate;
+      }
     },
   );
 
-  it('rejects Codex before runner use and rejects drift with value-free evidence', async () => {
+  it('rejects Codex before runner use while the explicit feature gate is closed', async () => {
+    const previousGate = process.env['COLLAB_CODEX_CLI_ENABLED'];
+    delete process.env['COLLAB_CODEX_CLI_ENABLED'];
     const codexRunner = new ProbeRunner('codex-cli 0.145.0');
     const attestation = new StrictProviderHostMechanismAttestation();
-    expect(
-      await attestation.attestCli({
-        tool: 'codex',
-        executable: '/installed/codex',
-        runner: codexRunner,
-        sandbox,
-      }),
-    ).toEqual(providerHostRejected('codex_cli', 'provider_host_mechanism_unavailable'));
-    expect(codexRunner.commands).toHaveLength(0);
+    try {
+      expect(
+        await attestation.attestCli({
+          tool: 'codex',
+          executable: '/installed/codex',
+          runner: codexRunner,
+          sandbox,
+        }),
+      ).toEqual(providerHostRejected('codex_cli', 'provider_host_mechanism_unavailable'));
+      expect(codexRunner.commands).toHaveLength(0);
+    } finally {
+      if (previousGate === undefined) delete process.env['COLLAB_CODEX_CLI_ENABLED'];
+      else process.env['COLLAB_CODEX_CLI_ENABLED'] = previousGate;
+    }
+  });
 
+  it('rejects CLI version drift with value-free evidence', async () => {
+    const attestation = new StrictProviderHostMechanismAttestation();
     const driftRunner = new ProbeRunner('synthetic-drift-value');
     const drift = await attestation.attestCli({
       tool: 'claude',
@@ -297,6 +324,102 @@ describe('provider host empty allowlist enforcement', () => {
     expect(drift).toEqual(providerHostRejected('claude_cli', 'provider_host_version_unknown'));
     expect(drift).toMatchObject({ wouldBlock: true });
     expect(JSON.stringify(drift)).not.toContain('synthetic-drift-value');
+  });
+
+  it('requires Codex stderr to be exactly empty', async () => {
+    const previousGate = process.env['COLLAB_CODEX_CLI_ENABLED'];
+    process.env['COLLAB_CODEX_CLI_ENABLED'] = '1';
+    try {
+      const attestation = new StrictProviderHostMechanismAttestation();
+      const decision = await attestation.attestCli({
+        tool: 'codex',
+        executable: '/installed/codex',
+        runner: new ProbeRunner('codex-cli 0.164.0\n', ' \n'),
+        sandbox,
+      });
+
+      expect(decision).toEqual(
+        providerHostRejected('codex_cli', 'provider_host_version_unknown'),
+      );
+    } finally {
+      if (previousGate === undefined) delete process.env['COLLAB_CODEX_CLI_ENABLED'];
+      else process.env['COLLAB_CODEX_CLI_ENABLED'] = previousGate;
+    }
+  });
+
+  it('rejects extra Codex stdout material around the exact version line', async () => {
+    const previousGate = process.env['COLLAB_CODEX_CLI_ENABLED'];
+    process.env['COLLAB_CODEX_CLI_ENABLED'] = '1';
+    try {
+      const decision = await new StrictProviderHostMechanismAttestation().attestCli({
+        tool: 'codex',
+        executable: '/installed/codex',
+        runner: new ProbeRunner(' codex-cli 0.164.0\n'),
+        sandbox,
+      });
+
+      expect(decision).toEqual(
+        providerHostRejected('codex_cli', 'provider_host_version_unknown'),
+      );
+    } finally {
+      if (previousGate === undefined) delete process.env['COLLAB_CODEX_CLI_ENABLED'];
+      else process.env['COLLAB_CODEX_CLI_ENABLED'] = previousGate;
+    }
+  });
+
+  it('uses the explicit execution cwd for a workspaceless Codex probe', async () => {
+    const previousGate = process.env['COLLAB_CODEX_CLI_ENABLED'];
+    process.env['COLLAB_CODEX_CLI_ENABLED'] = '1';
+    const workspacelessSandbox: RuntimeFilesystemSandboxPolicy = {
+      ...sandbox,
+      workspaceRoot: undefined,
+      readRoots: ['/runtime'],
+      mounts: sandbox.mounts.map(mount => ({ ...mount, root: '/runtime/.codex' })),
+      execution: { ...sandbox.execution, cwd: '/runtime' },
+    };
+    const runner = new ProbeRunner('codex-cli 0.164.0\n');
+    try {
+      const decision = await new StrictProviderHostMechanismAttestation().attestCli({
+        tool: 'codex',
+        executable: '/installed/codex',
+        runner,
+        sandbox: workspacelessSandbox,
+      });
+
+      expect(decision).toEqual(providerHostReady('codex_cli'));
+      expect(runner.commands[0]).toMatchObject({
+        cwd: '/runtime',
+        env: { CODEX_HOME: '/runtime/.codex' },
+      });
+    } finally {
+      if (previousGate === undefined) delete process.env['COLLAB_CODEX_CLI_ENABLED'];
+      else process.env['COLLAB_CODEX_CLI_ENABLED'] = previousGate;
+    }
+  });
+
+  it('attenuates provider-native tools for the Codex version probe only', async () => {
+    const previousGate = process.env['COLLAB_CODEX_CLI_ENABLED'];
+    process.env['COLLAB_CODEX_CLI_ENABLED'] = '1';
+    const toolEnabledSandbox: RuntimeFilesystemSandboxPolicy = {
+      ...sandbox,
+      execution: { ...sandbox.execution, providerNativeTools: 'allowed' },
+    };
+    const runner = new ProbeRunner('codex-cli 0.164.0\n');
+    try {
+      const decision = await new StrictProviderHostMechanismAttestation().attestCli({
+        tool: 'codex',
+        executable: '/installed/codex',
+        runner,
+        sandbox: toolEnabledSandbox,
+      });
+
+      expect(decision).toEqual(providerHostReady('codex_cli'));
+      expect(runner.commands[0]?.sandbox?.execution.providerNativeTools).toBe('disabled');
+      expect(toolEnabledSandbox.execution.providerNativeTools).toBe('allowed');
+    } finally {
+      if (previousGate === undefined) delete process.env['COLLAB_CODEX_CLI_ENABLED'];
+      else process.env['COLLAB_CODEX_CLI_ENABLED'] = previousGate;
+    }
   });
 
   it('preserves cancellation through the CLI version attestation probe', async () => {

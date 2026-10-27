@@ -1,24 +1,14 @@
-import type {
-  PreExecutionInterruptionSnapshot,
-} from '../pre-execution/pre-execution-interruption.js';
-import type {
-  PromptRunTraceIntent,
-} from '../lifecycle/prompt-run-start.js';
+import type { PreExecutionInterruptionSnapshot } from '../pre-execution/pre-execution-interruption.js';
+import type { PromptRunTraceIntent } from '../lifecycle/prompt-run-start.js';
 import type {
   PromptRunConfidenceGateReport,
   PromptRunGuardrailBlock,
   PromptRunLowConfidenceAction,
   PromptRunPreExecutionBlockStep,
 } from '../pre-execution/prompt-run-pre-execution-block.js';
-import {
-  PromptRunPreExecutionBlock,
-} from '../pre-execution/prompt-run-pre-execution-block.js';
-import type {
-  PromptRunRuntimePreparationTraceItem,
-} from '../projection/prompt-run-manifest-projection.js';
-import {
-  PromptRunManifestProjection,
-} from '../projection/prompt-run-manifest-projection.js';
+import { PromptRunPreExecutionBlock } from '../pre-execution/prompt-run-pre-execution-block.js';
+import type { PromptRunRuntimePreparationTraceItem } from '../projection/prompt-run-manifest-projection.js';
+import { PromptRunManifestProjection } from '../projection/prompt-run-manifest-projection.js';
 
 export interface PromptRunRuntimePreparationManifest {
   readonly id: string;
@@ -62,12 +52,12 @@ export class PromptRunRuntimePreparationProjection {
     input: PromptRunRuntimePreparationInput,
   ): PromptRunRuntimePreparationProjectionSnapshot {
     if (!input.blockingGuardrail) {
-      const confidenceBlockStep = PromptRunPreExecutionBlock.lowConfidenceStep({
+      const contextBlockStep = PromptRunPreExecutionBlock.userContextStep({
         confidence: input.confidence,
         lowConfidenceAction: input.lowConfidenceAction,
       });
-      if (confidenceBlockStep.kind === 'block') {
-        const { block } = confidenceBlockStep;
+      if (contextBlockStep.kind === 'block') {
+        const { block } = contextBlockStep;
         return {
           manifestId: input.manifest.id,
           runtimePreparationTraces: runtimePreparationTraces(input),
@@ -92,10 +82,12 @@ export class PromptRunRuntimePreparationProjection {
       runtimePreparationTraces: runtimePreparationTraces(input),
       loadedHandoffReloadRequestIds: loadedHandoffReloadRequestIds(input),
       resultingHandoffPackageId: input.handoffPackage?.id,
-      preExecutionBlock: blockFromStep(PromptRunPreExecutionBlock.guardrailStep({
-        guardrail: input.blockingGuardrail,
-        handoffPackage: input.manifest.handoffPackage,
-      })),
+      preExecutionBlock: blockFromStep(
+        PromptRunPreExecutionBlock.guardrailStep({
+          guardrail: input.blockingGuardrail,
+          handoffPackage: input.manifest.handoffPackage,
+        }),
+      ),
       interruptsBeforeContextSufficiencyReview: false,
       requiresContextSufficiencyReview: input.inspection.status !== 'sufficient',
     };
@@ -118,8 +110,6 @@ function runtimePreparationTraces(
   });
 }
 
-function loadedHandoffReloadRequestIds(
-  input: PromptRunRuntimePreparationInput,
-): readonly string[] {
+function loadedHandoffReloadRequestIds(input: PromptRunRuntimePreparationInput): readonly string[] {
   return input.handoffPackage?.reloadPlan?.requestIds ?? [];
 }

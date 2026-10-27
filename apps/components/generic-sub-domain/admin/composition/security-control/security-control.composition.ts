@@ -121,6 +121,7 @@ export function createAdminSecurityControlComposition(
       authMode: options.authMode,
       trustedOrigins: options.trustedOrigins,
       secureCookies: options.secureCookies,
+      directDashboardStorageAccess: options.directDashboardStorageAccess,
     });
     const invitationSecurity = options.invitationSecurity
       ? (() => {

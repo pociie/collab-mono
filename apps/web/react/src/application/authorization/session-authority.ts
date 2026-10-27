@@ -89,3 +89,10 @@ export function projectTeamSessionAuthority(
 export function hasStorageManagementCapability(session: AuthSessionDto | undefined): boolean {
   return Boolean(session?.authenticated && session.capabilities.system.includes('storage:manage'));
 }
+
+export function hasRuntimeStorageManagementAccess(
+  session: AuthSessionDto | undefined,
+  directDashboardEnabled: boolean,
+): boolean {
+  return directDashboardEnabled || hasStorageManagementCapability(session);
+}

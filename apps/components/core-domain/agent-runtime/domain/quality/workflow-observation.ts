@@ -72,5 +72,5 @@ export type WorkflowObservation = {
     readonly durationMs: number;
     readonly reasoningSteps: number;
   };
-  readonly outcome: 'completed' | 'policy_exceeded' | 'approval_required' | 'error';
+  readonly outcome: 'completed' | 'policy_exceeded' | 'context_required' | 'approval_required' | 'error';
 };

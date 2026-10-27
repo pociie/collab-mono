@@ -50,11 +50,37 @@ describe('AdminController authorization', () => {
     expect(denied.getStatus()).toBe(401);
     expect(denied.getResponse()).toMatchObject({ code: 'internal-service.unauthorized' });
   });
+
+  it('allows only trusted-origin storage setup in direct-dashboard mode', async () => {
+    const harness = createController({ kind: 'public' }, 'available', true);
+    harness.queryBus.execute.mockResolvedValue({ configured: {}, available: [] });
+    harness.commandBus.execute.mockResolvedValue({ configured: {}, available: [] });
+
+    await expect(harness.controller.getStorage(request())).resolves.toBeDefined();
+    await expect(
+      harness.controller.reloadStorage(request({ origin: 'http://localhost:5173' })),
+    ).resolves.toBeDefined();
+
+    const denied = await rejection(
+      harness.controller.reloadStorage(request({ origin: 'http://localhost:5173.evil' })),
+    );
+    expect(denied.getStatus()).toBe(403);
+  });
+
+  it('retains direct-dashboard storage access after a storage user session is established', async () => {
+    const harness = createController(browser([]), 'available', true);
+    harness.commandBus.execute.mockResolvedValue({ configured: {}, available: [] });
+
+    await expect(
+      harness.controller.reloadStorage(request({ origin: 'http://localhost:5173' })),
+    ).resolves.toBeDefined();
+  });
 });
 
 function createController(
   authority: RequestAuthority,
   outcome: 'available' | 'invalid-service' = 'available',
+  directDashboardStorageAccess = false,
 ) {
   const commandBus = { execute: vi.fn() };
   const queryBus = { execute: vi.fn() };
@@ -76,6 +102,7 @@ function createController(
         authMode: 'session',
         trustedOrigins: ['http://localhost:5173'],
         secureCookies: false,
+        directDashboardStorageAccess,
       }),
     ),
   };

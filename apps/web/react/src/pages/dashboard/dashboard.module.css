@@ -267,6 +267,63 @@
   line-height: 1.45;
 }
 
+.docEditorContextRequest {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--warn) 48%, var(--border));
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--warn) 8%, var(--bg));
+}
+
+.docEditorContextRequest p,
+.docEditorContextRequest ol {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.docEditorContextRequest ol {
+  display: grid;
+  gap: 8px;
+  padding-left: 20px;
+}
+
+.docEditorContextRequest li {
+  padding-left: 2px;
+}
+
+.docEditorContextRequest li strong,
+.docEditorContextRequest li span {
+  display: block;
+}
+
+.docEditorContextRequest li strong {
+  color: var(--fg);
+}
+
+.docEditorContextRequest textarea {
+  min-height: 96px;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+
+.docEditorContextActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.docEditorContextActions button {
+  padding: 0 12px;
+}
+
 .docEditorPaneHeader {
   height: 44px;
   display: flex;
@@ -334,19 +391,52 @@
   line-height: 1.72;
 }
 
-.docEditorPreviewBullet {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 10px;
+.docEditorPreviewDoc ul,
+.docEditorPreviewDoc ol {
+  margin: 0 0 14px;
+  padding-left: 24px;
+  color: var(--fg);
 }
 
-.docEditorPreviewBullet span {
+.docEditorPreviewDoc li {
+  margin-bottom: 6px;
+  line-height: 1.72;
+}
+
+.docEditorPreviewDoc li::marker {
   color: var(--primary);
-  font-weight: var(--fw-bold);
 }
 
-.docEditorPreviewBullet p {
-  margin: 0;
+.docEditorPreviewDoc table {
+  width: 100%;
+  margin: 16px 0;
+  border-spacing: 0;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.docEditorPreviewDoc th,
+.docEditorPreviewDoc td {
+  min-width: 96px;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.docEditorPreviewDoc th {
+  background: var(--bg-subtle);
+  color: var(--fg-strong);
+  font-weight: var(--fw-semibold);
+}
+
+.docEditorPreviewDoc td {
+  color: var(--fg);
+}
+
+.docEditorPreviewDoc tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--bg-subtle) 52%, transparent);
 }
 
 .docEditorPreviewDoc blockquote {
@@ -368,6 +458,92 @@
   font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.55;
+}
+
+.docEditorMissionList {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0 22px;
+}
+
+.docEditorMissionCard {
+  padding: 15px 16px;
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--border));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--primary) 6%, var(--bg-elev-2));
+}
+
+.docEditorMissionCard > header {
+  display: grid;
+  gap: 3px;
+}
+
+.docEditorMissionCard > header span {
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.docEditorMissionCard > header strong {
+  color: var(--fg-strong);
+  font-size: 15px;
+}
+
+.docEditorMissionCard dl {
+  display: grid;
+  gap: 8px;
+  margin: 13px 0 0;
+}
+
+.docEditorMissionCard dl > div {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.docEditorMissionCard dt {
+  color: var(--fg-muted);
+  font-size: 11px;
+  font-weight: var(--fw-semibold);
+}
+
+.docEditorMissionCard dd {
+  margin: 0;
+  color: var(--fg);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.docEditorGoalList {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.docEditorGoalList > h4 {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.docEditorGoalList > article {
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elev-1);
+}
+
+.docEditorGoalList > article > strong {
+  color: var(--fg-strong);
+  font-size: 13px;
 }
 
 .docEditorPreviewEmpty {
