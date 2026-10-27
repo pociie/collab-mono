@@ -5,8 +5,8 @@
   "authorityEffect": "none",
   "snapshotId": "artifact-portfolio:current-working-tree",
   "observedRevision": {
-    "headCommit": "e275132e141090c987e49428dc4086b2f943f068",
-    "artifactTreeDigest": "sha256:ade1b6d8e52bb5e135b1031f7c7f368d39d51160e0281aee043806ecf12c024f",
+    "headCommit": "62baa5f62183b074e55a5395565aa996257dfee6",
+    "artifactTreeDigest": "sha256:16f5b7dbd939e0cb1bd2e722a6b0c6a92291746f59e3dd1d235814248503d3ad",
     "includesVisibleUntrackedArtifacts": true
   },
   "profileCatalog": {
@@ -1581,15 +1581,15 @@
         "artifact:loop_architecture_component:loop-architecture-components-execution-routing-component"
       ],
       "history": {
-        "commitCount": 6,
+        "commitCount": 5,
         "added": 0,
-        "modified": 6,
+        "modified": 5,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
             "artifactId": "artifact:knowledge_reference:knowledge-operations-event-driven-orchestration-supervision",
-            "count": 4
+            "count": 3
           },
           {
             "artifactId": "artifact:agent_profile:agents-agent-operation-agents-execution-bottleneck-inspector",
@@ -6119,22 +6119,22 @@
         "artifact:workflow:workflows-requirement-realization-functional-requirement-realization-workflow"
       ],
       "history": {
-        "commitCount": 120,
+        "commitCount": 122,
         "added": 49,
-        "modified": 34,
+        "modified": 36,
         "deleted": 1,
         "renamed": 36,
         "topCoChangeArtifactIds": [
           {
             "artifactId": "artifact:contract_checker:agent-loop-improvement-reusable-artifact-capability-lifecycle-improvement-cycle-scripts-check-artifact-evolution-candidate",
-            "count": 6
+            "count": 7
           },
           {
             "artifactId": "artifact:contract_checker:loop-architecture-compositions-default-ai-execution-control-scripts-check-input-contract-examples",
-            "count": 4
+            "count": 5
           },
           {
-            "artifactId": "artifact:loop_architecture_component:loop-architecture-components-agent-architecture-coordination-component",
+            "artifactId": "artifact:contract_checker:agent-loop-improvement-reusable-artifact-capability-lifecycle-assessment-scripts-check-loop-registry",
             "count": 4
           }
         ]
@@ -9015,6 +9015,7 @@
         "artifact:skill:agents-agent-operation-skill-external-tool-surface-management",
         "artifact:workflow:workflows-execution-preparation-default-ai-execution-preparation-workflow",
         "artifacts/agents/agent-operation/agent-operation-governance-structure.md",
+        "artifacts/agents/agent-operation/references/personal-codex-operating-contract.template.md",
         "artifacts/agents/evidence-governance/evidence-governance-structure.md",
         "artifacts/agents/successor-governance/successor-governance-structure.md",
         "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
@@ -10331,22 +10332,22 @@
         "artifact:plugin:plugins-engineering-harbor-artifact-improvement-artifact-plugin"
       ],
       "history": {
-        "commitCount": 44,
+        "commitCount": 46,
         "added": 2,
-        "modified": 16,
+        "modified": 18,
         "deleted": 0,
         "renamed": 26,
         "topCoChangeArtifactIds": [
           {
-            "artifactId": "artifact:contract_checker:agent-loop-assessment-engineering-evaluation-decision-rubric-scripts-check-engineering-decision-rubric",
-            "count": 3
-          },
-          {
-            "artifactId": "artifact:contract_checker:agent-loop-assessment-engineering-evaluation-rubric-operation-scripts-check-engineering-rubric-operation",
-            "count": 3
-          },
-          {
             "artifactId": "artifact:contract_checker:agent-loop-assessment-engineering-evaluation-scripts-check-engineering-evaluation",
+            "count": 4
+          },
+          {
+            "artifactId": "artifact:contract_checker:agent-loop-improvement-reusable-artifact-capability-lifecycle-improvement-cycle-scripts-check-artifact-evolution-candidate",
+            "count": 4
+          },
+          {
+            "artifactId": "artifact:contract_checker:agent-loop-assessment-engineering-evaluation-decision-rubric-scripts-check-engineering-decision-rubric",
             "count": 3
           }
         ]
@@ -10581,22 +10582,22 @@
         "artifact:dynamic_blueprint:agents-spec-dynamic-agent-composition-examples-dynamic-agent-blueprint-example"
       ],
       "history": {
-        "commitCount": 70,
+        "commitCount": 76,
         "added": 2,
-        "modified": 39,
+        "modified": 45,
         "deleted": 0,
         "renamed": 29,
         "topCoChangeArtifactIds": [
           {
             "artifactId": "artifact:contract_checker:agent-loop-assessment-engineering-evaluation-scripts-check-engineering-evaluation",
-            "count": 6
+            "count": 7
           },
           {
             "artifactId": "artifact:contract_checker:loop-architecture-compositions-default-ai-execution-control-scripts-check-input-contract-examples",
-            "count": 4
+            "count": 5
           },
           {
-            "artifactId": "artifact:loop_architecture_component:loop-architecture-components-agent-architecture-coordination-component",
+            "artifactId": "artifact:contract_checker:agent-loop-improvement-reusable-artifact-capability-lifecycle-assessment-scripts-check-loop-registry",
             "count": 4
           }
         ]
@@ -14409,12 +14410,25 @@
         "artifact:skill:agent-loop-work-job-listing-research-report-production-skill-job-listing-research-report-loop-operation"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 27,
+        "added": 27,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:contract_checker:agent-loop-assessment-engineering-evaluation-scripts-check-engineering-evaluation",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:contract_checker:agent-loop-improvement-reusable-artifact-capability-lifecycle-assessment-scripts-check-loop-registry",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:contract_checker:agent-loop-improvement-reusable-artifact-capability-lifecycle-improvement-cycle-scripts-check-artifact-evolution-candidate",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -16066,6 +16080,7 @@
         "artifact:loop_architecture_component:loop-architecture-components-execution-routing-component",
         "artifact:loop_architecture_composition:loop-architecture-compositions-default-ai-execution-control-composition",
         "artifacts/agent-loop/execution-preparation/ai-execution-governance.md",
+        "artifacts/agents/agent-operation/references/personal-codex-operating-contract.template.md",
         "artifacts/loop-architecture/README.md",
         "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
         "docs/plan/agent-operation/public-professional-presence-research/00-roadmap.md",
@@ -16466,19 +16481,19 @@
         "artifact:workflow:workflows-loop-assurance-memory-backed-composition-operability-workflow"
       ],
       "history": {
-        "commitCount": 32,
-        "added": 21,
-        "modified": 11,
+        "commitCount": 46,
+        "added": 33,
+        "modified": 13,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
             "artifactId": "artifact:contract_checker:agent-loop-assessment-engineering-evaluation-scripts-check-engineering-evaluation",
-            "count": 4
+            "count": 5
           },
           {
             "artifactId": "artifact:contract_checker:agent-loop-improvement-reusable-artifact-capability-lifecycle-improvement-cycle-scripts-check-artifact-evolution-candidate",
-            "count": 4
+            "count": 5
           },
           {
             "artifactId": "artifact:loop_architecture_component:loop-architecture-components-agent-architecture-coordination-component",
@@ -16550,12 +16565,25 @@
       ],
       "dependencyArtifactIds": [],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 1,
+        "added": 1,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:contract_checker:agent-loop-assessment-engineering-evaluation-scripts-check-engineering-evaluation",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:contract_checker:agent-loop-improvement-reusable-artifact-capability-lifecycle-assessment-scripts-check-loop-registry",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:contract_checker:agent-loop-improvement-reusable-artifact-capability-lifecycle-improvement-cycle-scripts-check-artifact-evolution-candidate",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -16589,23 +16617,23 @@
         "artifact:loop_architecture_component:loop-architecture-components-adaptive-execution-control-component"
       ],
       "history": {
-        "commitCount": 8,
+        "commitCount": 9,
         "added": 4,
-        "modified": 4,
+        "modified": 5,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-dynamic-agent-composition-designer",
-            "count": 2
-          },
-          {
             "artifactId": "artifact:contract_checker:agent-loop-assessment-engineering-evaluation-scripts-check-engineering-evaluation",
-            "count": 2
+            "count": 3
           },
           {
             "artifactId": "artifact:contract_checker:agent-loop-improvement-reusable-artifact-capability-lifecycle-improvement-cycle-scripts-check-artifact-evolution-candidate",
-            "count": 2
+            "count": 3
+          },
+          {
+            "artifactId": "artifact:contract_checker:loop-architecture-compositions-default-ai-execution-control-scripts-check-input-contract-examples",
+            "count": 3
           }
         ]
       }
@@ -18605,23 +18633,23 @@
         "artifact:knowledge_reference:knowledge-governance-ubiquitous-language-governance"
       ],
       "history": {
-        "commitCount": 1,
+        "commitCount": 2,
         "added": 1,
-        "modified": 0,
+        "modified": 1,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-project-context-enrichment-curator",
-            "count": 1
+            "artifactId": "artifact:contract_checker:agent-loop-assessment-engineering-evaluation-scripts-check-engineering-evaluation",
+            "count": 2
           },
           {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-study-adaptive-execution-controller",
-            "count": 1
+            "artifactId": "artifact:contract_checker:agent-loop-improvement-reusable-artifact-capability-lifecycle-assessment-scripts-check-loop-registry",
+            "count": 2
           },
           {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-study-composition-controller",
-            "count": 1
+            "artifactId": "artifact:contract_checker:agent-loop-improvement-reusable-artifact-capability-lifecycle-improvement-cycle-scripts-check-artifact-evolution-candidate",
+            "count": 2
           }
         ]
       }
@@ -18851,6 +18879,7 @@
         "artifact:loop_architecture_component:loop-architecture-components-work-pattern-context-resolution-component",
         "artifact:skill:agents-agent-operation-skill-external-tool-surface-management",
         "artifact:skill:agents-agent-operation-skill-project-context-enrichment",
+        "artifacts/agents/agent-operation/references/personal-codex-operating-contract.template.md",
         "artifacts/knowledge/index.md",
         "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
         "docs/plan/agent-operation/instruction-ingress-provenance-hardening/00-roadmap.md",
@@ -20742,19 +20771,19 @@
         "artifact:loop:agent-loop-observation-execution-supervision"
       ],
       "history": {
-        "commitCount": 6,
-        "added": 1,
+        "commitCount": 5,
+        "added": 0,
         "modified": 5,
         "deleted": 0,
         "renamed": 0,
         "topCoChangeArtifactIds": [
           {
-            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-work-orchestration-coordinator",
+            "artifactId": "artifact:knowledge_reference:knowledge-operations-bounded-parallel-lane-planning",
             "count": 4
           },
           {
-            "artifactId": "artifact:knowledge_reference:knowledge-operations-bounded-parallel-lane-planning",
-            "count": 4
+            "artifactId": "artifact:agent_profile:agents-agent-operation-agents-work-orchestration-coordinator",
+            "count": 3
           },
           {
             "artifactId": "artifact:contract_checker:agent-loop-assessment-engineering-evaluation-decision-rubric-scripts-check-engineering-decision-rubric",
@@ -23484,6 +23513,7 @@
         "artifact:skill:agent-loop-work-workflow-pattern-execution-skill-loop-operation",
         "artifacts/agent-loop/execution-preparation/ai-execution-governance.md",
         "artifacts/agents/agent-operation/agent-operation-governance-structure.md",
+        "artifacts/agents/agent-operation/references/personal-codex-operating-contract.template.md",
         "artifacts/agents/engineering/engineering-loop-governance-structure.md",
         "artifacts/loop-architecture/README.md",
         "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
@@ -26402,12 +26432,25 @@
         "artifact:skill:agent-loop-work-job-listing-research-report-production-skill-job-listing-research-report-loop-operation"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 1,
+        "added": 1,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:contract_checker:agent-loop-assessment-engineering-evaluation-scripts-check-engineering-evaluation",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:contract_checker:agent-loop-improvement-reusable-artifact-capability-lifecycle-assessment-scripts-check-loop-registry",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:contract_checker:agent-loop-improvement-reusable-artifact-capability-lifecycle-improvement-cycle-scripts-check-artifact-evolution-candidate",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -29085,12 +29128,25 @@
         "artifact:loop:agent-loop-work-job-listing-research-report-production"
       ],
       "history": {
-        "commitCount": 0,
-        "added": 0,
+        "commitCount": 1,
+        "added": 1,
         "modified": 0,
         "deleted": 0,
         "renamed": 0,
-        "topCoChangeArtifactIds": []
+        "topCoChangeArtifactIds": [
+          {
+            "artifactId": "artifact:contract_checker:agent-loop-assessment-engineering-evaluation-scripts-check-engineering-evaluation",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:contract_checker:agent-loop-improvement-reusable-artifact-capability-lifecycle-assessment-scripts-check-loop-registry",
+            "count": 1
+          },
+          {
+            "artifactId": "artifact:contract_checker:agent-loop-improvement-reusable-artifact-capability-lifecycle-improvement-cycle-scripts-check-artifact-evolution-candidate",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -50168,5 +50224,5 @@
     "Historical create, improve, split, merge, retire, and remove labels require independent curation.",
     "The snapshot cannot authorize source mutation, promotion, retirement, or removal."
   ],
-  "snapshotDigest": "sha256:455542652eb2fae713914b848bd81dc268cd16d4f4286b70e610c28274875713"
+  "snapshotDigest": "sha256:485871da3cc9cdc0629a03f0e4e00c96e59ea155cc34b218931f87bc900df71f"
 }

@@ -7,8 +7,8 @@
   "sourceSnapshot": {
     "root": "artifacts",
     "algorithm": "sha256",
-    "digest": "9f2948ed21bfad34458231e26d7add991b543306d94d1f6f813c7b51da5a1772",
-    "memberCount": 2705,
+    "digest": "09a3716a1f7adbf3c19769328897d3d24f2c50c59b3565bbe30130589e06bbc1",
+    "memberCount": 2706,
     "excludedGeneratedMembers": [
       "artifacts/loop-architecture/registry/reusable-artifact-inventory.json",
       "artifacts/loop-architecture/registry/by-reusable-artifact-kind.md",
@@ -48,7 +48,7 @@
   ],
   "summary": {
     "unitCount": 400,
-    "classifiedMemberCount": 2571,
+    "classifiedMemberCount": 2572,
     "unresolvedMemberCount": 134,
     "countsByBaseClass": {
       "agent_architecture": 13,
@@ -90,9 +90,10 @@
         "artifacts/agents/agent-operation/references/harness-operation-guidelines.md",
         "artifacts/agents/agent-operation/references/knowledge-role-agent-instructions.md",
         "artifacts/agents/agent-operation/references/legacy-artifact-skill-migration.md",
+        "artifacts/agents/agent-operation/references/personal-codex-operating-contract.template.md",
         "artifacts/agents/agent-operation/references/progressive-knowledge-research-agent-instructions.md"
       ],
-      "sourceDigest": "2b7af45d2955f4a7e24fb1415b5671fad5d1b7cbcc048e973a71d7ccc65a062a",
+      "sourceDigest": "bdbaa03915a70c1a0ede0b97b7aac7786b7e5a9f72d2ef56ba78b407ff90cffa",
       "classificationEvidence": {
         "classification": "exact",
         "refs": [
@@ -103,6 +104,7 @@
           "artifacts/agents/agent-operation/references/harness-operation-guidelines.md",
           "artifacts/agents/agent-operation/references/knowledge-role-agent-instructions.md",
           "artifacts/agents/agent-operation/references/legacy-artifact-skill-migration.md",
+          "artifacts/agents/agent-operation/references/personal-codex-operating-contract.template.md",
           "artifacts/agents/agent-operation/references/progressive-knowledge-research-agent-instructions.md"
         ]
       },
@@ -279,6 +281,26 @@
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agents/agent-operation/architectures/study-capability-evolution.pipeline.json"
+          ]
+        },
+        {
+          "type": "depends_on",
+          "targetKind": "inventory_unit",
+          "target": "knowledge:knowledge/ai/prompt-design-and-quality-engineering",
+          "targetDigest": "a79d204501603b1a0db4215bef9f65dd472f7695871154eb233e1c8796dd9f50",
+          "evidenceClassification": "derived",
+          "evidenceRefs": [
+            "artifacts/agents/agent-operation/references/personal-codex-operating-contract.template.md"
+          ]
+        },
+        {
+          "type": "depends_on",
+          "targetKind": "inventory_unit",
+          "target": "loop-architecture-component:execution-routing",
+          "targetDigest": "b78c328972f1364820ae1cc0f0617718280f17b39a6f331b5bd389b398e4e63b",
+          "evidenceClassification": "derived",
+          "evidenceRefs": [
+            "artifacts/agents/agent-operation/references/personal-codex-operating-contract.template.md"
           ]
         }
       ]
@@ -6637,7 +6659,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "agent-architecture:agent-operation",
-          "targetDigest": "2b7af45d2955f4a7e24fb1415b5671fad5d1b7cbcc048e973a71d7ccc65a062a",
+          "targetDigest": "bdbaa03915a70c1a0ede0b97b7aac7786b7e5a9f72d2ef56ba78b407ff90cffa",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-swarms/agent-operation/study-capability-evolution/README.md",
@@ -6774,7 +6796,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "agent-architecture:agent-operation",
-          "targetDigest": "2b7af45d2955f4a7e24fb1415b5671fad5d1b7cbcc048e973a71d7ccc65a062a",
+          "targetDigest": "bdbaa03915a70c1a0ede0b97b7aac7786b7e5a9f72d2ef56ba78b407ff90cffa",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-swarms/agent-operation/study-execution-control/swarm.json"
@@ -10454,6 +10476,7 @@
         "artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/examples/knowledge-context-adoption.phase-40.candidate.json",
         "artifacts/agent-loop/execution-preparation/context-resolution/knowledge-context/scripts/knowledge_context_adoption_model.cjs",
         "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/skill/skill-extraction/references/agent-skill-authoring.md",
+        "artifacts/agents/agent-operation/references/personal-codex-operating-contract.template.md",
         "artifacts/agents/agent-operation/skill/external-tool-surface-management/prompt-contract.json",
         "artifacts/agents/agent-operation/skill/project-context-enrichment/prompt-contract.json",
         "artifacts/agents/execution-preparation/agents/execution-preparation-curator.yaml",
@@ -13934,7 +13957,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "agent-architecture:agent-operation",
-          "targetDigest": "2b7af45d2955f4a7e24fb1415b5671fad5d1b7cbcc048e973a71d7ccc65a062a",
+          "targetDigest": "bdbaa03915a70c1a0ede0b97b7aac7786b7e5a9f72d2ef56ba78b407ff90cffa",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/components/agent-execution-topology-selection/component.json"
@@ -14715,6 +14738,7 @@
         "artifacts/agent-loop/work/semantic-contribution-reconciliation/loop.yaml",
         "artifacts/agent-loop/work/successor-activation/loop.yaml",
         "artifacts/agent-swarms/spec/scripts/check_agent_swarms.cjs",
+        "artifacts/agents/agent-operation/references/personal-codex-operating-contract.template.md",
         "artifacts/loop-architecture/components/adaptive-execution-control/research/execution-shape-transition.research.json",
         "artifacts/loop-architecture/components/adaptive-execution-control/research/hold-resolution-routing.research.json",
         "artifacts/loop-architecture/components/adaptive-execution-control/research/material-change-reassessment.research.json",
@@ -15841,7 +15865,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "agent-architecture:agent-operation",
-          "targetDigest": "2b7af45d2955f4a7e24fb1415b5671fad5d1b7cbcc048e973a71d7ccc65a062a",
+          "targetDigest": "bdbaa03915a70c1a0ede0b97b7aac7786b7e5a9f72d2ef56ba78b407ff90cffa",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json"
@@ -25252,7 +25276,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "agent-architecture:agent-operation",
-          "targetDigest": "2b7af45d2955f4a7e24fb1415b5671fad5d1b7cbcc048e973a71d7ccc65a062a",
+          "targetDigest": "bdbaa03915a70c1a0ede0b97b7aac7786b7e5a9f72d2ef56ba78b407ff90cffa",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/work/external-software-system-study/examples/agent-runtime-cold-start-set.example.json",
@@ -26271,7 +26295,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "agent-architecture:agent-operation",
-          "targetDigest": "2b7af45d2955f4a7e24fb1415b5671fad5d1b7cbcc048e973a71d7ccc65a062a",
+          "targetDigest": "bdbaa03915a70c1a0ede0b97b7aac7786b7e5a9f72d2ef56ba78b407ff90cffa",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/work/issue-worktree-orchestration/harness-phase/vocabularies/phase-observation-vocabulary.json"
@@ -27930,7 +27954,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "agent-architecture:agent-operation",
-          "targetDigest": "2b7af45d2955f4a7e24fb1415b5671fad5d1b7cbcc048e973a71d7ccc65a062a",
+          "targetDigest": "bdbaa03915a70c1a0ede0b97b7aac7786b7e5a9f72d2ef56ba78b407ff90cffa",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agent-loop/work/workflow-pattern-execution/loop.yaml"
@@ -28166,7 +28190,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "agent-architecture:agent-operation",
-          "targetDigest": "2b7af45d2955f4a7e24fb1415b5671fad5d1b7cbcc048e973a71d7ccc65a062a",
+          "targetDigest": "bdbaa03915a70c1a0ede0b97b7aac7786b7e5a9f72d2ef56ba78b407ff90cffa",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/plugins/architecture/loop-architecture-assurance/artifact-plugin.json"
@@ -31175,7 +31199,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "agent-architecture:agent-operation",
-          "targetDigest": "2b7af45d2955f4a7e24fb1415b5671fad5d1b7cbcc048e973a71d7ccc65a062a",
+          "targetDigest": "bdbaa03915a70c1a0ede0b97b7aac7786b7e5a9f72d2ef56ba78b407ff90cffa",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/agents/agent-operation/skill/project-context-enrichment/prompt-contract.json"
@@ -31684,7 +31708,7 @@
           "type": "depends_on",
           "targetKind": "inventory_unit",
           "target": "agent-architecture:agent-operation",
-          "targetDigest": "2b7af45d2955f4a7e24fb1415b5671fad5d1b7cbcc048e973a71d7ccc65a062a",
+          "targetDigest": "bdbaa03915a70c1a0ede0b97b7aac7786b7e5a9f72d2ef56ba78b407ff90cffa",
           "evidenceClassification": "derived",
           "evidenceRefs": [
             "artifacts/workflows/agentic-execution/prompt-driven-subject-operation/workflow.json"
