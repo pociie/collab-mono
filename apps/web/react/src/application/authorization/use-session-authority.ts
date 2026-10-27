@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import { useSessionQuery } from '@/application/queries/use-session-query.js';
 import {
-  hasStorageManagementCapability,
+  hasRuntimeStorageManagementAccess,
   projectTeamSessionAuthority,
 } from './session-authority.js';
+import { DIRECT_DASHBOARD_ENABLED } from '@/application/runtime/direct-dashboard.js';
 
 export function useTeamSessionAuthority(teamId: string | undefined) {
   const session = useSessionQuery();
@@ -12,5 +13,5 @@ export function useTeamSessionAuthority(teamId: string | undefined) {
 
 export function useCanManageStorage(): boolean {
   const session = useSessionQuery();
-  return hasStorageManagementCapability(session.data);
+  return hasRuntimeStorageManagementAccess(session.data, DIRECT_DASHBOARD_ENABLED);
 }

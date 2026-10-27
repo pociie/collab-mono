@@ -1,10 +1,5 @@
-import {
-  HandoffPackage,
-  type HandoffPackageSnapshot,
-} from '../handoff/index.js';
-import {
-  MaterializedWorkflowOverview,
-} from './dynamic-workflow-materialization.js';
+import { HandoffPackage, type HandoffPackageSnapshot } from '../handoff/index.js';
+import { MaterializedWorkflowOverview } from './dynamic-workflow-materialization.js';
 import type {
   DynamicAgentDescriptor,
   DynamicWorkflowMaterializationEdge,
@@ -16,6 +11,7 @@ import type {
   MaterializedDynamicWorkflowNode,
   MaterializedDynamicWorkflowPlan,
 } from './dynamic-workflow-materialization.js';
+import { MissionGoalExecutionPlan } from './mission-goal-execution.js';
 
 export interface DynamicWorkflowContextSeed {
   readonly kind: string;
@@ -91,6 +87,8 @@ export interface DynamicWorkflowCompanionRunPlan {
   readonly instruction: string;
   readonly expectedOutput: DynamicWorkflowMaterializationExpectedOutput;
   readonly source: DynamicWorkflowMaterializationNodeSource;
+  readonly providerId?: string;
+  readonly model?: string;
   readonly dynamicAgent?: DynamicAgentDescriptor;
   readonly handoff: DynamicWorkflowCompanionHandoff;
   readonly contextAssembly: {
@@ -131,7 +129,9 @@ export interface DynamicWorkflowPreparedExecutionStateSnapshot {
 export class DynamicWorkflowCompanionRunPlanSet {
   private constructor(private readonly plansValue: readonly DynamicWorkflowCompanionRunPlan[]) {}
 
-  static from(plans: readonly DynamicWorkflowCompanionRunPlan[]): DynamicWorkflowCompanionRunPlanSet {
+  static from(
+    plans: readonly DynamicWorkflowCompanionRunPlan[],
+  ): DynamicWorkflowCompanionRunPlanSet {
     return new DynamicWorkflowCompanionRunPlanSet(plans.map(cloneCompanionRunPlan));
   }
 
@@ -240,7 +240,7 @@ export class ExecutionPreparationReadiness {
   }): ExecutionPreparationReadiness {
     const overview = input.workflow ? MaterializedWorkflowOverview.from(input.workflow) : undefined;
     const workflowMaterialized = overview?.materialized() ?? false;
-    const companionNodeCount = workflowMaterialized ? input.companionNodeCount ?? 0 : 0;
+    const companionNodeCount = workflowMaterialized ? (input.companionNodeCount ?? 0) : 0;
     return new ExecutionPreparationReadiness({
       workflowPlanId: overview?.workflowPlanId() ?? '',
       materializedWorkflowId: overview?.id() ?? '',
@@ -280,21 +280,26 @@ const cloneContextSeeds = (
   contexts: readonly DynamicWorkflowContextSeed[],
 ): DynamicWorkflowContextSeed[] => contexts.map(context => ({ ...context }));
 
-const clonePrimaryRun = (
-  primaryRun: PrimaryAgentRunSummary,
-): PrimaryAgentRunSummary => ({ ...primaryRun });
+const clonePrimaryRun = (primaryRun: PrimaryAgentRunSummary): PrimaryAgentRunSummary => ({
+  ...primaryRun,
+});
 
 const cloneEdges = (
   edges: readonly DynamicWorkflowMaterializationEdge[],
 ): DynamicWorkflowMaterializationEdge[] => edges.map(edge => ({ ...edge }));
 
-const cloneDynamicAgent = (
-  agent: DynamicAgentDescriptor,
-): DynamicAgentDescriptor => ({
+const cloneDynamicAgent = (agent: DynamicAgentDescriptor): DynamicAgentDescriptor => ({
   ...agent,
   allowedContextKinds: [...agent.allowedContextKinds],
   allowedTools: [...agent.allowedTools],
   deniedCapabilities: [...agent.deniedCapabilities],
+  runtimeSkills: agent.runtimeSkills?.map(skill => ({
+    ...skill,
+    knowledgeRefs: [...(skill.knowledgeRefs ?? [])],
+    successEvidence: [...skill.successEvidence],
+    stopConditions: [...skill.stopConditions],
+    effectClaims: skill.effectClaims.map(claim => ({ ...claim })),
+  })),
 });
 
 const cloneMaterializedWorkflowNode = (
@@ -336,9 +341,8 @@ const clonePreparationInput = (
   contextSeeds: cloneContextSeeds(input.contextSeeds),
 });
 
-const cloneHandoffPackage = (
-  snapshot: HandoffPackageSnapshot,
-): HandoffPackageSnapshot => HandoffPackage.fromSnapshot(snapshot).toSnapshot();
+const cloneHandoffPackage = (snapshot: HandoffPackageSnapshot): HandoffPackageSnapshot =>
+  HandoffPackage.fromSnapshot(snapshot).toSnapshot();
 
 const cloneCompanionRunPlan = (
   plan: DynamicWorkflowCompanionRunPlan,
@@ -371,7 +375,9 @@ const cloneCompanionRunPlan = (
 export class DynamicWorkflowPreparedExecution {
   private constructor(private readonly value: DynamicWorkflowPreparedExecutionSnapshot) {}
 
-  static from(snapshot: DynamicWorkflowPreparedExecutionSnapshot): DynamicWorkflowPreparedExecution {
+  static from(
+    snapshot: DynamicWorkflowPreparedExecutionSnapshot,
+  ): DynamicWorkflowPreparedExecution {
     return new DynamicWorkflowPreparedExecution({
       id: snapshot.id,
       workflowPlanId: snapshot.workflowPlanId,
@@ -426,7 +432,9 @@ function isPrimaryNode(node: MaterializedDynamicWorkflowNode): boolean {
   return node.nodeId === 'node-primary' || node.role === 'primary';
 }
 
-function primaryOutputSeed(primaryRun: PrimaryAgentRunSummary): DynamicWorkflowContextSeed | undefined {
+function primaryOutputSeed(
+  primaryRun: PrimaryAgentRunSummary,
+): DynamicWorkflowContextSeed | undefined {
   if (!primaryRun.outputSummary && !primaryRun.outputContent) return undefined;
   return {
     kind: 'sub_agent_run',
@@ -440,7 +448,9 @@ function primaryOutputSeed(primaryRun: PrimaryAgentRunSummary): DynamicWorkflowC
 export class DynamicWorkflowExecutionPreparationPlan {
   private constructor(private readonly input: DynamicWorkflowExecutionPreparationInput) {}
 
-  static from(input: DynamicWorkflowExecutionPreparationInput): DynamicWorkflowExecutionPreparationPlan {
+  static from(
+    input: DynamicWorkflowExecutionPreparationInput,
+  ): DynamicWorkflowExecutionPreparationPlan {
     return new DynamicWorkflowExecutionPreparationPlan(clonePreparationInput(input));
   }
 
@@ -458,8 +468,9 @@ export class DynamicWorkflowExecutionPreparationPlan {
     }
 
     const initialContext = this.initialContext();
-    const companionRunPlans = this.companionNodesFor(workflow)
-      .map(node => this.companionRunPlan(node, initialContext));
+    const companionRunPlans = this.companionNodesFor(workflow).map(node =>
+      this.companionRunPlan(node, initialContext, workflow),
+    );
     const preparedReadiness = ExecutionPreparationReadiness.from({
       workflow,
       companionNodeCount: companionRunPlans.length,
@@ -479,21 +490,29 @@ export class DynamicWorkflowExecutionPreparationPlan {
   }
 
   readiness(): ExecutionPreparationReadiness {
-    const workflow = this.input.workflow;
     const materializedWorkflow = this.materializedWorkflow();
     return ExecutionPreparationReadiness.from({
-      workflow,
-      companionNodeCount: materializedWorkflow === undefined ? 0 : this.companionNodesFor(materializedWorkflow).length,
+      workflow: materializedWorkflow,
+      companionNodeCount:
+        materializedWorkflow === undefined
+          ? 0
+          : this.companionNodesFor(materializedWorkflow).length,
     });
   }
 
   private materializedWorkflow(): MaterializedDynamicWorkflowPlan | undefined {
+    const missionPlan = MissionGoalExecutionPlan.fromContextSeeds(this.input.contextSeeds);
+    // Execution preparation is a readiness projection, not the effect boundary.
+    // Preserve a blocked Mission/Goal workflow as a skipped preparation instead
+    // of throwing after the primary model response has already been generated.
+    if (missionPlan) return missionPlan.snapshot().workflow;
     const workflow = this.input.workflow;
-    if (!workflow || !MaterializedWorkflowOverview.from(workflow).materialized()) return undefined;
     return workflow;
   }
 
-  private companionNodesFor(workflow: MaterializedDynamicWorkflowPlan): readonly MaterializedDynamicWorkflowNode[] {
+  private companionNodesFor(
+    workflow: MaterializedDynamicWorkflowPlan,
+  ): readonly MaterializedDynamicWorkflowNode[] {
     return workflow.nodes.filter(node => this.isCompanionNode(node));
   }
 
@@ -505,10 +524,10 @@ export class DynamicWorkflowExecutionPreparationPlan {
   private companionRunPlan(
     node: MaterializedDynamicWorkflowNode,
     initialContext: readonly DynamicWorkflowContextSeed[],
+    workflow: MaterializedDynamicWorkflowPlan,
   ): DynamicWorkflowCompanionRunPlan {
-    const workflow = this.input.workflow!;
     const incomingEdges = this.incomingEdgesFor(node, workflow);
-    const handoffPackage = this.handoffPackageFor(node, initialContext, incomingEdges);
+    const handoffPackage = this.handoffPackageFor(node, initialContext, incomingEdges, workflow);
     return {
       nodeId: node.nodeId,
       agentId: node.agentId,
@@ -519,6 +538,8 @@ export class DynamicWorkflowExecutionPreparationPlan {
       instruction: node.instruction,
       expectedOutput: node.expectedOutput,
       source: node.source,
+      providerId: node.providerId,
+      model: node.model,
       dynamicAgent: node.dynamicAgent,
       handoff: {
         workflowPlanId: workflow.workflowPlanId,
@@ -533,7 +554,7 @@ export class DynamicWorkflowExecutionPreparationPlan {
         requiredContextKinds: node.requiredContextKinds,
         contextCount: initialContext.length,
       },
-      preparedOutput: this.preparedOutputFor(node, handoffPackage),
+      preparedOutput: this.preparedOutputFor(node, handoffPackage, workflow),
     };
   }
 
@@ -541,11 +562,12 @@ export class DynamicWorkflowExecutionPreparationPlan {
     node: MaterializedDynamicWorkflowNode,
     initialContext: readonly DynamicWorkflowContextSeed[],
     incomingEdges: readonly DynamicWorkflowMaterializationEdge[],
+    workflow: MaterializedDynamicWorkflowPlan,
   ): HandoffPackageSnapshot {
     const contextStrategy = this.contextStrategyFor(incomingEdges);
     return HandoffPackage.forCompanion({
       packageId: `handoff-${this.input.id}-${node.nodeId}`,
-      workflowDeclarationId: this.input.workflow?.workflowPlanId ?? this.input.id,
+      workflowDeclarationId: workflow.workflowPlanId,
       requestRefId: this.input.requestRefId,
       route: this.input.route,
       routeProducesWorkspaceEditPlan: this.routeProducesWorkspaceEditPlan(),
@@ -556,6 +578,7 @@ export class DynamicWorkflowExecutionPreparationPlan {
       expectedOutput: node.expectedOutput,
       nodeSource: node.source,
       allowedTools: node.dynamicAgent?.allowedTools,
+      selectedSkills: node.dynamicAgent?.runtimeSkills?.map(skill => skill.name),
       contextStrategy,
       initialContext,
     }).toSnapshot();
@@ -579,15 +602,17 @@ export class DynamicWorkflowExecutionPreparationPlan {
   }
 
   private routeProducesWorkspaceEditPlan(): boolean {
-    return this.input.routeRequirement?.producesWorkspaceEditPlan() ??
-      Boolean(this.input.routeProducesWorkspaceEditPlan);
+    return (
+      this.input.routeRequirement?.producesWorkspaceEditPlan() ??
+      Boolean(this.input.routeProducesWorkspaceEditPlan)
+    );
   }
 
   private preparedOutputFor(
     node: MaterializedDynamicWorkflowNode,
     handoffPackage: HandoffPackageSnapshot,
+    workflow: MaterializedDynamicWorkflowPlan,
   ): DynamicWorkflowPreparedOutput {
-    const workflow = this.input.workflow;
     const content = [
       'Dynamic workflow companion run이 준비되었습니다.',
       `역할: ${node.role}`,
@@ -604,8 +629,8 @@ export class DynamicWorkflowExecutionPreparationPlan {
       content,
       data: {
         scaffoldOnly: true,
-        workflowPlanId: workflow?.workflowPlanId ?? '',
-        materializedWorkflowId: workflow?.id ?? '',
+        workflowPlanId: workflow.workflowPlanId,
+        materializedWorkflowId: workflow.id,
         nodeId: node.nodeId,
         expectedOutput: node.expectedOutput,
         dynamicAgent: node.dynamicAgent,

@@ -1,6 +1,7 @@
 export type PromptRunLifecycleStatus =
   | 'queued'
   | 'running'
+  | 'waiting_context'
   | 'waiting_approval'
   | 'completed'
   | 'failed'
@@ -36,7 +37,7 @@ export class PromptRunLifecycle {
   workSessionState(): PromptRunWorkSessionState | undefined {
     if (this.status === 'queued') return 'initializing';
     if (this.status === 'running') return 'active';
-    if (this.status === 'waiting_approval') return 'paused';
+    if (this.status === 'waiting_context' || this.status === 'waiting_approval') return 'paused';
     if (this.status === 'failed') return 'blocked';
     // Run completion/cancellation is evidence, not a work-session close decision.
     return undefined;
@@ -61,7 +62,7 @@ export class PromptRunQualityObservationState {
   }
 
   step(): PromptRunQualityObservationStep {
-    return this.isTerminal() || this.status === 'waiting_approval'
+    return this.isTerminal() || this.status === 'waiting_context' || this.status === 'waiting_approval'
       ? { kind: 'capture', status: this.status }
       : { kind: 'skip', status: this.status };
   }
@@ -82,6 +83,7 @@ export class PromptRunLifecycleProjectionState {
     if (
       this.status === 'queued' ||
       this.status === 'running' ||
+      this.status === 'waiting_context' ||
       this.status === 'waiting_approval'
     ) {
       return 'active';

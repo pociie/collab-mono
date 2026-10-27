@@ -1,6 +1,7 @@
 export type ChatIntentKind =
   | 'workflow_modify' // 에이전트 순서/병렬/게이트 변경
   | 'step_adjust' // 특정 step 모델/지침 변경
+  | 'mission_execute' // 선택된 mission의 goal 작업 실행/재개
   | 'agent_instruction' // 일반 AI 작업 지시
   | 'status_query'; // 현재 진행 상태 조회
 
@@ -33,6 +34,12 @@ const STEP_ADJUST_PATTERNS = [
   /instruction/i,
 ];
 
+const MISSION_EXECUTE_PATTERNS = [
+  /(?:미션|작업|goal|목표).*(?:실행|진행|시작|착수|재개)/i,
+  /(?:실행|진행|시작|착수|재개).*(?:미션|작업|goal|목표)/i,
+  /^(?:응|네|예|좋아|확인|동의)[.!。\s]*(?:이제\s*)?(?:작업을?\s*)?(?:진행|실행|시작|재개)(?:해|하|시켜)/i,
+];
+
 export function classifyIntent(text: string): ClassifiedIntent {
   const trimmed = text.trim();
 
@@ -42,5 +49,7 @@ export function classifyIntent(text: string): ClassifiedIntent {
     return { kind: 'workflow_modify', confidence: 'high' };
   if (STEP_ADJUST_PATTERNS.some(p => p.test(trimmed)))
     return { kind: 'step_adjust', confidence: 'high' };
+  if (MISSION_EXECUTE_PATTERNS.some(p => p.test(trimmed)))
+    return { kind: 'mission_execute', confidence: 'high' };
   return { kind: 'agent_instruction', confidence: 'low' };
 }

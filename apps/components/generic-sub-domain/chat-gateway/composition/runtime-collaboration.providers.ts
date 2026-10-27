@@ -10,6 +10,10 @@ import {
   type RuntimeExecutionPreparationUseCases,
 } from '@collab/feature-agent-runtime/composition';
 import type { RuntimeExecutionPreparation } from '../application/ports/inbound/chat-runtime-use-case-ports.js';
+import {
+  SUBMIT_CONTEXT_RESPONSE,
+  type SubmitContextResponse,
+} from '../application/ports/inbound/context-required-use-case-ports.js';
 import { routeQualityRecommendationsFor } from '@collab/feature-conversation/composition';
 import {
   MERGE_DYNAMIC_WORKFLOW_CONSENSUS,
@@ -35,12 +39,16 @@ import {
   type RuntimeExecutionEnvironment,
 } from '../application/ports/outbound/runtime/runtime-execution-environment.js';
 import {
+  CONTEXT_REQUIRED_WORKFLOW,
   DYNAMIC_WORKFLOW_PREPARATION_COMPOSITION,
   NEGOTIATION_SESSION_COMPOSITION,
   RUNTIME_EXECUTION_PREPARATION_COMPOSITION,
   OPEN_RUNTIME_ROUTE_SESSION,
   CLOSE_RUNTIME_ROUTE_SESSION,
 } from './chat-gateway.tokens.js';
+import { MastraContextRequiredWorkflow } from '../adapters/outbound/hitl/mastra-context-required-workflow.js';
+import type { ContextRequiredWorkflow } from '../application/ports/outbound/hitl/context-required-workflow.js';
+import { ContextRequiredResponseSubmission } from '../application/use-cases/chat-prompt/pre-execution/context-required-response-submission.js';
 import {
   createChatGatewayTestAgentRuntimeDriver,
   createChatGatewayTestWorkflowAIClient,
@@ -109,6 +117,16 @@ export function createChatGatewayRuntimeExecutionPreparationUseCases(): RuntimeE
 }
 
 export const RUNTIME_COLLABORATION_PROVIDERS: Provider[] = [
+  {
+    provide: CONTEXT_REQUIRED_WORKFLOW,
+    useFactory: (): ContextRequiredWorkflow => new MastraContextRequiredWorkflow(),
+  },
+  {
+    provide: SUBMIT_CONTEXT_RESPONSE,
+    useFactory: (workflow: ContextRequiredWorkflow): SubmitContextResponse =>
+      new ContextRequiredResponseSubmission(workflow),
+    inject: [CONTEXT_REQUIRED_WORKFLOW],
+  },
   {
     provide: RUNTIME_EXECUTION_PREPARATION_COMPOSITION,
     useFactory: (): RuntimeExecutionPreparationUseCases =>

@@ -9,7 +9,7 @@
 - Owners: 지원서 편집 작업의 지식 관리자 / 사실·출처 검토자
 - Tags: `ai-service-engineer`, `api`, `backend`, `data-pipeline`, `quality-verification`, `human-centered-ai`, `feedback-guided-revision`
 - Last reviewed: `2026-09-08`
-- Review cadence: 공고 변경 또는 90일 중 빠른 시점
+- Review cadence: `공고 변경 또는 90일 중 빠른 시점`
 - Content revision: `v5 / observed-2026-09-08`
 - Reuse role: 직무 도메인 설명, 보편 용어 선택, 문항별 평가 기준의 재사용 가능한 지식
 
@@ -40,6 +40,20 @@
 | `concept:service-flow` | model | A4 service-and-human-workflow | `scheme:essay-domain-v5` | API·백엔드·데이터 흐름을 사용자 목표와 결과 확인의 흐름으로 설명 | `claim:role-scope`, `claim:project-translation` |
 | `concept:quality-verification` | capability | A4 service-and-human-workflow | `scheme:essay-domain-v5` | 결과의 적용 범위·확인 기준·오류 대응을 함께 다룸 | `claim:quality-scope`, `claim:role-scope` |
 | `concept:feedback-guided-revision` | procedure | A3 editorial-operation | `scheme:essay-evaluation-v5` | 초안→평정→오류 범주→수정→재평정의 1회 루프 | `claim:revision-loop`, `claim:reward-analogy-boundary` |
+
+| Relation ID | Source ref | Relation type | Target ref | Origin | Claim/evidence refs | Context facet refs |
+| --- | --- | --- | --- | --- | --- | --- |
+| `relation:flow-realizes-purpose` | `concept:service-flow` | realizes | `concept:service-purpose` | explicit_authored | `claim:project-translation` | `facet:service:delivery` |
+| `relation:verification-supports-flow` | `concept:quality-verification` | supports | `concept:service-flow` | explicit_authored | `claim:quality-scope` | `facet:service:delivery` |
+| `relation:revision-uses-verification` | `concept:feedback-guided-revision` | uses | `concept:quality-verification` | explicit_authored | `claim:revision-loop` | `facet:evaluation:editorial` |
+
+## Projection Materialization Profiles
+
+| Profile ID | Record kind | Purpose and eligible consumer | Canonical inputs and selection rule | Maximum disclosure | Materialization and persistence boundary | Refresh, deletion, and fallback | Authority effect |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `profile:ai-service-domain-v5` | `knowledge-projection/v1` | 지원서 구성자가 직무·주장·제한을 선택 | accepted claim과 현재 source만 선택 | claim/source ref와 제한 | durable profile에서 목적별 파생 | 공고·증거 변경 시 재생성; stale이면 사용 보류 | none |
+| `profile:ai-service-execution-v5` | `execution-context/v1` | 편집 작업자가 현재 문항에 필요한 항목만 사용 | projection digest와 사용자 확인 범위 | 선택 claim, unknown, 검증 기준 | consumer 전용 ephemeral record | 작업 종료 시 폐기; 누락 시 require_context | none |
+| `profile:ai-service-graph-v5` | `knowledge-graph-projection/v1` | 검토자가 명시 관계와 source 연결을 확인 | 이 페이지의 relation과 source 행만 사용 | 식별자와 관계 | digest-bound disposable graph | 입력 변경 시 재구성; 추론 edge 금지 | none |
 
 ## Knowledge Claims
 
@@ -108,21 +122,24 @@
 
 | Source ID | Authority | Locator | Revision or observation | Supports | Limitations |
 | --- | --- | --- | --- | --- | --- |
-| `source:official:lotte-posting` | official recruitment posting | https://recruit.lotte.co.kr/apply/announcement/detail/21933850?compcd=30007 | 2026-09-08 확인 | `claim:role-scope`, `claim:role-capability`, `claim:role-preference`, `claim:question-separation` | 채용 시점의 공고이며 회사 내부 운영 기준 전체를 설명하지 않음 |
-| `source:local:collab-mono-structure` | repository owner docs | `docs/architecture/project-structure.md`; `docs/architecture/module-operating-model.md`; `package.json`; `shared/README.md` | 현재 checkout, 2026-09-08 | `claim:project-translation`, `claim:project-boundary` | 저장소 문서는 개인의 모든 수행·실행 결과를 증명하지 않음 |
-| `source:local:loop-architecture` | repository owner docs | `artifacts/loop-architecture/README.md`; `components/execution-routing/README.md`; `components/reusable-artifact-capability-lifecycle/contract.md` | 현재 checkout, 2026-09-08 | `claim:project-translation`, `claim:quality-scope` | report-only·권한 없음 경계를 보존해야 함 |
-| `source:local:llm-application-engineering` | local knowledge | `artifacts/knowledge/ai/llm-application-engineering.md` | current local revision, observed 2026-09-08 | `claim:quality-scope` | 인접 지식이며 공고 직접 요구가 아님 |
-| `source:local:user-context` | user-provided context | 현재 작업 요청 및 기존 자기소개서 내용의 정리본 | observed 2026-09-08 | `claim:project-translation` | 실제 변경·실행·배포 범위는 제출 전 확인 필요 |
-| `source:local:question-differentiation-v5` | derived work artifact | `.collab/artifacts/job-application-2026-09-ai-service-engineer/question-differentiation-v5.json` | v5, 2026-09-08 | `claim:question-separation` | 편집 목적의 파생 기준 |
-| `source:local:rubric-v5` | derived work artifact | `.collab/artifacts/job-application-2026-09-ai-service-engineer/evaluation-rubric-v5.json` | v5, 2026-09-08 | `claim:revision-loop`, `claim:score-meaning` | 채용 평가가 아닌 편집 비교 |
-| `source:nist:ai-rmf-measure` | primary external | https://airc.nist.gov/airmf-resources/playbook/measure/ | observed 2026-09-08 | `claim:quality-scope`, `claim:revision-loop` | AI 위험 측정 지침을 자기소개서 편집에 제한적으로 적용 |
-| `source:iso:25010` | international standard landing page | https://www.iso.org/standard/78176.html | observed 2026-09-08 | `claim:quality-scope` | 표준 전문 전체를 재현하지 않음 |
-| `source:microsoft:word-choice` | style guidance | https://learn.microsoft.com/en-us/style-guide/word-choice/ | observed 2026-09-08 | `claim:universal-language` | 기업 스타일 가이드이며 채용 평가 규칙은 아님 |
-| `source:microsoft:avoid-jargon` | style guidance | https://learn.microsoft.com/en-us/style-guide/word-choice/avoid-jargon | observed 2026-09-08 | `claim:universal-language` | 문서 명료성 원칙으로만 사용 |
-| `source:fowler:ubiquitous-language` | primary explanatory source | https://martinfowler.com/bliki/UbiquitousLanguage.html | observed 2026-09-08 | `claim:universal-language` | bounded context의 의미를 지원서 보편 용어 선택에 제한적으로 적용 |
-| `source:ets:reliability` | assessment guidance | https://www.ets.org/research/policy_research_reports/publications/report/2018/jysw.html | observed 2026-09-08 | `claim:score-meaning` | 단일 편집자의 재현성을 보장하지 않음 |
-| `source:research:instructgpt` | primary research | https://arxiv.org/abs/2203.02155 | Ouyang et al., observed 2026-09-08 | `claim:revision-loop`, `claim:reward-analogy-boundary` | 모델 학습 연구를 편집 절차의 비유로만 사용 |
-| `source:research:dpo` | primary research | https://arxiv.org/abs/2305.18290 | Rafailov et al., observed 2026-09-08 | `claim:revision-loop`, `claim:reward-analogy-boundary` | 실제 DPO 훈련을 수행했다는 근거가 아님 |
+| `source:official:lotte-posting` | primary-external | https://recruit.lotte.co.kr/apply/announcement/detail/21933850?compcd=30007 | 2026-09-08 확인 | `claim:role-scope`, `claim:role-capability`, `claim:role-preference`, `claim:question-separation` | 채용 시점의 공고이며 회사 내부 운영 기준 전체를 설명하지 않음 |
+| `source:local:collab-mono-structure` | owner-document | `docs/architecture/project-structure.md`; `docs/architecture/module-operating-model.md`; `package.json`; `shared/README.md` | 현재 checkout, 2026-09-08 | `claim:project-translation`, `claim:project-boundary` | 저장소 문서는 개인의 모든 수행·실행 결과를 증명하지 않음 |
+| `source:local:loop-architecture` | owner-document | `artifacts/loop-architecture/README.md`; `components/execution-routing/README.md`; `components/reusable-artifact-capability-lifecycle/contract.md` | 현재 checkout, 2026-09-08 | `claim:project-translation`, `claim:quality-scope` | report-only·권한 없음 경계를 보존해야 함 |
+| `source:local:llm-application-engineering` | owner-document | `artifacts/knowledge/ai/llm-application-engineering.md` | current local revision, observed 2026-09-08 | `claim:quality-scope` | 인접 지식이며 공고 직접 요구가 아님 |
+| `source:local:user-context` | work-item | 현재 작업 요청 및 기존 자기소개서 내용의 정리본 | observed 2026-09-08 | `claim:project-translation` | 실제 변경·실행·배포 범위는 제출 전 확인 필요 |
+| `source:local:question-differentiation-v5` | work-item | `.collab/artifacts/job-application-2026-09-ai-service-engineer/question-differentiation-v5.json` | v5, 2026-09-08 | `claim:question-separation` | 편집 목적의 파생 기준 |
+| `source:local:rubric-v5` | work-item | `.collab/artifacts/job-application-2026-09-ai-service-engineer/evaluation-rubric-v5.json` | v5, 2026-09-08 | `claim:revision-loop`, `claim:score-meaning` | 채용 평가가 아닌 편집 비교 |
+| `source:local:claim-ledger-v4` | work-item | `.collab/artifacts/job-application-2026-09-ai-service-engineer/claim-ledger-v4.json` | v4 baseline, observed 2026-09-08 | `claim:project-boundary` | 현재 후보보다 오래된 기준선 |
+| `source:local:language-governance` | owner-document | `artifacts/knowledge/governance/ubiquitous-language-governance.md` | current local revision, observed 2026-09-08 | `claim:universal-language` | 직무별 표현 선택은 별도 검토 필요 |
+| `source:local:assessment-operation-v5` | work-item | `.collab/artifacts/job-application-2026-09-ai-service-engineer/assessment-operation-v5.json` | v5, observed 2026-09-08 | `claim:revision-loop` | 채용 평가가 아닌 편집 기록 |
+| `source:nist:ai-rmf-measure` | primary-external | https://airc.nist.gov/airmf-resources/playbook/measure/ | observed 2026-09-08 | `claim:quality-scope`, `claim:revision-loop` | AI 위험 측정 지침을 자기소개서 편집에 제한적으로 적용 |
+| `source:iso:25010` | primary-external | https://www.iso.org/standard/78176.html | observed 2026-09-08 | `claim:quality-scope` | 표준 전문 전체를 재현하지 않음 |
+| `source:microsoft:word-choice` | secondary | https://learn.microsoft.com/en-us/style-guide/word-choice/ | observed 2026-09-08 | `claim:universal-language` | 기업 스타일 가이드이며 채용 평가 규칙은 아님 |
+| `source:microsoft:avoid-jargon` | secondary | https://learn.microsoft.com/en-us/style-guide/word-choice/avoid-jargon | observed 2026-09-08 | `claim:universal-language` | 문서 명료성 원칙으로만 사용 |
+| `source:fowler:ubiquitous-language` | secondary | https://martinfowler.com/bliki/UbiquitousLanguage.html | observed 2026-09-08 | `claim:universal-language` | bounded context의 의미를 지원서 보편 용어 선택에 제한적으로 적용 |
+| `source:ets:reliability` | secondary | https://www.ets.org/research/policy_research_reports/publications/report/2018/jysw.html | observed 2026-09-08 | `claim:score-meaning` | 단일 편집자의 재현성을 보장하지 않음 |
+| `source:research:instructgpt` | primary-external | https://arxiv.org/abs/2203.02155 | Ouyang et al., observed 2026-09-08 | `claim:revision-loop`, `claim:reward-analogy-boundary` | 모델 학습 연구를 편집 절차의 비유로만 사용 |
+| `source:research:dpo` | primary-external | https://arxiv.org/abs/2305.18290 | Rafailov et al., observed 2026-09-08 | `claim:revision-loop`, `claim:reward-analogy-boundary` | 실제 DPO 훈련을 수행했다는 근거가 아님 |
 
 ## Verification Record
 
@@ -130,6 +147,30 @@
 - Verified by: 현재 작업의 조사·편집 통합자
 - Method: 공식 공고와 저장소 사실 분리, 직무-문항-근거 매핑, 내부 용어의 보편어 번역, 미확인 성과·권한·개인 기여 검색, v4 대비 1회 수정 계획 검토
 - Residual uncertainty: 사용자의 실제 변경 파일, 검증 명령과 시점, 배포 환경·사용 여부, 버린 대안, 사용자 관점 문장의 최종 의미
+
+## Relationships
+
+- v5 작업 투영 `knowledge:reference:job-application-ai-service-engineer-v5`에
+  직무 언어, claim 경계, 평가 의미를 제공한다.
+- `knowledge:ai:llm-application-engineering`은 인접 기술 지식이며 공식 공고
+  요구나 사용자 경험으로 자동 승격되지 않는다.
+- `knowledge:governance:ubiquitous-language-governance`의 보편 용어 원칙을
+  지원서 독자 맥락에 제한적으로 적용한다.
+
+## Retrieval Cues
+
+`AI 서비스 엔지니어 도메인`, `API 백엔드 데이터 파이프라인`, `지원서
+평가`, `문항 차별화`, `보편 용어`, `피드백 기반 첨삭`, `점수 의미`로
+검색한다.
+
+## Unknowns And Conflicts
+
+- 사용자의 실제 변경 파일, 명령, 시점, 배포, 실사용 범위는 미확인이다.
+- 공고의 기술 범위와 사용자의 설명 가능한 경험 사이의 세부 매핑은
+  제출 전 확인이 필요하다.
+- 단일 편집자의 점수와 실제 채용 판단 사이에는 검증된 상관이 없다.
+- 프로젝트 내부어를 보편어로 바꾸면 구체성이 손실될 수 있으므로 원 근거
+  경로를 유지한다.
 
 ## Non-Authority Boundary
 

@@ -1,10 +1,8 @@
-import type {
-  PromptRunTraceIntent,
-} from '../lifecycle/prompt-run-start.js';
+import type { PromptRunTraceIntent } from '../lifecycle/prompt-run-start.js';
 
 export class PromptRunRuntimeFallbackProjection {
   static driverUnavailableReason(): string {
-    return 'unified runtime driver를 생성하지 못해 legacy model client 경로로 전환합니다.';
+    return 'unified runtime driver를 생성하지 못해 실행을 중단합니다.';
   }
 
   static guardrailTrace(input: {

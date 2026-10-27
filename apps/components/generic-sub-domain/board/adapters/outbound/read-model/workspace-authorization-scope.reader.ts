@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import type {
   WorkspaceAuthorizationLocator,
   WorkspaceAuthorizationScope,
@@ -8,6 +8,8 @@ import { WorkspaceAuthorizationScopeUnavailableError } from '../../../applicatio
 import type { WorkspaceStoreSnapshot } from '@collab/feature-workspace-model/read-model';
 import {
   WORKSPACE_PREPARED_GRAPH,
+  WORKSPACE_MISSION_OVERLAY,
+  type WorkspaceMissionOverlay,
   type WorkspacePreparedGraph,
 } from '../../../composition/runtime/workspace-runtime.tokens.js';
 import { WorkspaceStorageSession } from '../storage/workspace-storage-session.js';
@@ -17,6 +19,9 @@ export class WorkspaceAuthorizationScopeProjection implements WorkspaceAuthoriza
   constructor(
     @Inject(WorkspaceStorageSession) private readonly session: WorkspaceStorageSession,
     @Inject(WORKSPACE_PREPARED_GRAPH) private readonly graph: WorkspacePreparedGraph,
+    @Optional()
+    @Inject(WORKSPACE_MISSION_OVERLAY)
+    private readonly missionOverlay?: WorkspaceMissionOverlay,
   ) {}
 
   async resolve(
@@ -31,6 +36,13 @@ export class WorkspaceAuthorizationScopeProjection implements WorkspaceAuthoriza
         if (locator.kind === 'goal' && mission.goals.some(goal => goal.id === locator.goalId)) {
           return scope;
         }
+      }
+    }
+    for (const mission of this.missionOverlay?.getExtractedMissions() ?? []) {
+      const scope = { teamId: mission.teamId, projectId: mission.projectId };
+      if (locator.kind === 'mission' && mission.id === locator.missionId) return scope;
+      if (locator.kind === 'goal' && mission.goals.some(goal => goal.id === locator.goalId)) {
+        return scope;
       }
     }
     return undefined;
@@ -55,7 +67,7 @@ export class WorkspaceAuthorizationScopeProjection implements WorkspaceAuthoriza
   async missionIdsFor(teamId: string, projectIds: readonly string[]): Promise<ReadonlySet<string>> {
     const snapshot = await this.authoritativeSnapshot();
     const allowed = new Set(projectIds);
-    return new Set(
+    const missionIds = new Set(
       snapshot.documents.flatMap(document => {
         const scope = documentScope(document.doc);
         return scope.teamId === teamId && allowed.has(scope.projectId)
@@ -63,6 +75,10 @@ export class WorkspaceAuthorizationScopeProjection implements WorkspaceAuthoriza
           : [];
       }),
     );
+    for (const mission of this.missionOverlay?.getExtractedMissions() ?? []) {
+      if (mission.teamId === teamId && allowed.has(mission.projectId)) missionIds.add(mission.id);
+    }
+    return missionIds;
   }
 
   async workAreaBelongsToProject(
@@ -81,19 +97,29 @@ export class WorkspaceAuthorizationScopeProjection implements WorkspaceAuthoriza
 
   async goalBelongsToMission(goalId: string, missionId: string): Promise<boolean> {
     const snapshot = await this.authoritativeSnapshot();
-    return snapshot.documents.some(document =>
-      document.missions.some(
+    return (
+      snapshot.documents.some(document =>
+        document.missions.some(
+          mission => mission.id === missionId && mission.goals.some(goal => goal.id === goalId),
+        ),
+      ) ||
+      (this.missionOverlay?.getExtractedMissions() ?? []).some(
         mission => mission.id === missionId && mission.goals.some(goal => goal.id === goalId),
-      ),
+      )
     );
   }
 
   async missionBelongsToDocument(missionId: string, documentId: string): Promise<boolean> {
     const snapshot = await this.authoritativeSnapshot();
-    return snapshot.documents.some(
-      document =>
-        document.doc.id === documentId &&
-        document.missions.some(mission => mission.id === missionId),
+    return (
+      snapshot.documents.some(
+        document =>
+          document.doc.id === documentId &&
+          document.missions.some(mission => mission.id === missionId),
+      ) ||
+      (this.missionOverlay?.getExtractedMissions() ?? []).some(
+        mission => mission.id === missionId && mission.fromDocId === documentId,
+      )
     );
   }
 

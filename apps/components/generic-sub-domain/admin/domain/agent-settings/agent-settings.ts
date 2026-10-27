@@ -162,6 +162,23 @@ export interface StepContextDto {
 
 export type WorkflowPlanTrigger = 'always' | 'upstream_complete' | 'approval_required';
 export type WorkflowPlanGate = 'auto' | 'confirm';
+export type WorkflowPatternId =
+  | 'pipeline'
+  | 'fan_out_fan_in'
+  | 'expert_pool'
+  | 'generator_validator'
+  | 'supervisor'
+  | 'hierarchical_delegation';
+
+export interface WorkflowPatternDecision {
+  workflowPattern: WorkflowPatternId;
+  coordinationPolicyRef: string;
+  topologyRequirement: 'architecture_only' | 'architecture_and_swarm';
+  aggregationOwnerAgentId?: string;
+  rationale: string;
+  activationEvidence: string[];
+  rejectedPatternIds: WorkflowPatternId[];
+}
 
 export interface WorkflowPlanStep {
   goalId: string;
@@ -189,6 +206,7 @@ export interface WorkflowPlan {
   confidence: number;
   risks: string[];
   warnings: WorkflowWarning[];
+  workflowPatternDecision?: WorkflowPatternDecision;
 }
 
 export type WorkflowValidationStatus = 'approved' | 'approval_required' | 'blocked';

@@ -60,8 +60,28 @@ export interface ColabDoc {
   workflows?: ColabWorkflow[];
   blocks?: {
     id: string;
-    type: 'h1' | 'h2' | 'paragraph' | 'bullet' | 'callout' | 'todo' | 'code';
+    type:
+      | 'h1'
+      | 'h2'
+      | 'h3'
+      | 'h4'
+      | 'h5'
+      | 'h6'
+      | 'paragraph'
+      | 'bullet'
+      | 'list'
+      | 'callout'
+      | 'todo'
+      | 'code'
+      | 'table'
+      | 'divider'
+      | 'mission'
+      | 'raw';
     text: string;
+    markdown?: string;
+    ordered?: boolean;
+    items?: string[];
+    language?: string;
     icon?: string;
     tone?: 'default' | 'primary' | 'warn';
     checked?: boolean;

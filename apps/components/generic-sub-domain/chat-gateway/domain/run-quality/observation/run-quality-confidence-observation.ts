@@ -47,6 +47,7 @@ export function consensusObservation(trace: RunQualityTrace | undefined): Workfl
 
 export function outcomeForRunStatus(status: RunQualityStatus): WorkflowObservation['outcome'] {
   if (status === 'completed') return 'completed';
+  if (status === 'waiting_context') return 'context_required';
   if (status === 'waiting_approval') return 'approval_required';
   if (status === 'failed' || status === 'cancelled') return 'error';
   return 'policy_exceeded';

@@ -32,6 +32,7 @@ import {
   type RuntimeTextResponseGenerationInput,
   type RuntimeTextResponseGenerationResult,
 } from '../runtime-text/runtime-text-response-generation.js';
+import type { ExecuteBoundedModelLoop } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
 
 export interface RuntimeTextResponseGenerator {
   (input: RuntimeTextResponseGenerationInput): Promise<RuntimeTextResponseGenerationResult>;
@@ -54,6 +55,7 @@ export interface ModelReplyAnswerGenerationContext {
   readonly prepareCompanionAgentTurn: PrepareCompanionAgentTurn;
   readonly generateAgentReply: GenerateAgentReply;
   readonly useUnifiedRuntimeDriver: boolean;
+  readonly executeBoundedModelLoop: ExecuteBoundedModelLoop;
   readonly generateRuntimeText: RuntimeTextResponseGenerator;
   readonly consumeLegacyStream: LegacyModelReplyStreamConsumer;
   readonly completeResponse: ModelReplyResponseCompleter;
@@ -68,6 +70,7 @@ export interface ModelReplyAnswerGenerationContextInput {
   readonly prepareCompanionAgentTurn: PrepareCompanionAgentTurn;
   readonly generateAgentReply: GenerateAgentReply;
   readonly useUnifiedRuntimeDriver: boolean;
+  readonly executeBoundedModelLoop: ExecuteBoundedModelLoop;
   readonly generateRuntimeText?: RuntimeTextResponseGenerator;
   readonly consumeLegacyStream?: LegacyModelReplyStreamConsumer;
   readonly completeResponse?: ModelReplyResponseCompleter;
@@ -84,6 +87,7 @@ export const createModelReplyAnswerGenerationContext = (
   prepareCompanionAgentTurn: input.prepareCompanionAgentTurn,
   generateAgentReply: input.generateAgentReply,
   useUnifiedRuntimeDriver: input.useUnifiedRuntimeDriver,
+  executeBoundedModelLoop: input.executeBoundedModelLoop,
   generateRuntimeText: input.generateRuntimeText ?? generateRuntimeTextResponse,
   consumeLegacyStream: input.consumeLegacyStream ?? consumeLegacyModelReplyStream,
   completeResponse: input.completeResponse ?? completeModelReplyResponse,

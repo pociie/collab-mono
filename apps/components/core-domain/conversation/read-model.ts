@@ -18,6 +18,11 @@ import type {
   ConversationPurposeDecision,
 } from './domain/input/conversation-purpose.js';
 
+export type {
+  ConversationExecutionScopeBinding,
+  ConversationExecutionScopeRefs,
+} from './domain/execution/conversation-execution-scope-binding.js';
+
 export interface ConversationPurposeDecisionReadModel {
   readonly purpose: ConversationPurpose;
   readonly confidence: number;
@@ -84,10 +89,8 @@ export function projectConversationRouteExecutionExpectation(
     workspaceEdit: contract.toolPolicy.workspaceEdit,
     webSearch: contract.toolPolicy.webSearch,
     localTools: contract.toolPolicy.localTools,
-    canExecuteWithoutHumanDecision: (
-      governanceOutcome.allowed &&
-      governanceOutcome.status === 'ready'
-    ),
+    canExecuteWithoutHumanDecision:
+      governanceOutcome.allowed && governanceOutcome.status === 'ready',
   };
 }
 
@@ -270,9 +273,7 @@ function projectCoordinationEvidenceStatus(
   return 'closed_without_resume';
 }
 
-function coordinationResumeEvidenceRefs(
-  coordination: CoordinationRequest,
-): readonly string[] {
+function coordinationResumeEvidenceRefs(coordination: CoordinationRequest): readonly string[] {
   return [
     coordination.id,
     coordination.requestRefId,
@@ -282,9 +283,7 @@ function coordinationResumeEvidenceRefs(
   ].filter((ref): ref is string => ref !== undefined);
 }
 
-export type {
-  ContinuationSignal,
-} from './domain/input/continuation-signal.js';
+export type { ContinuationSignal } from './domain/input/continuation-signal.js';
 export type {
   ConversationControlKind,
   ConversationPurpose,
@@ -314,12 +313,8 @@ export type {
   WorkflowArtifactExpectation,
   WorkflowControlSurface,
 } from './domain/execution/workflow-control-surface.js';
-export type {
-  RoutingObservation,
-} from './domain/execution/routing-recommendation.js';
-export type {
-  CoordinationApprovalDecision,
-} from './domain/execution/coordination-approval.js';
+export type { RoutingObservation } from './domain/execution/routing-recommendation.js';
+export type { CoordinationApprovalDecision } from './domain/execution/coordination-approval.js';
 export type {
   AgentCoordinationProposal,
   AgentCoordinationStance,
@@ -338,10 +333,5 @@ export type {
   CoordinationKind,
   CoordinationOption,
 } from './domain/execution/adjustment-surface.js';
-export type {
-  AgentKind,
-} from './domain/execution/execution.js';
-export type {
-  WorkflowDefinition,
-  WorkflowStep,
-} from './domain/workflow/workflow-definition.js';
+export type { AgentKind } from './domain/execution/execution.js';
+export type { WorkflowDefinition, WorkflowStep } from './domain/workflow/workflow-definition.js';

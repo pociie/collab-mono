@@ -14,7 +14,14 @@ export class UpdateMissionGoalCommand {
 }
 
 export class ExtractMissionsCommand {
-  constructor(readonly input: { documentId: string; sourceAnchorIds: string[] }) {}
+  constructor(
+    readonly input: {
+      documentId: string;
+      teamId: string;
+      projectId: string;
+      sourceAnchorIds: string[];
+    },
+  ) {}
 }
 
 export class SetMissionActiveCommand {

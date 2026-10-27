@@ -1,0 +1,42 @@
+{
+  "kind": "job-listing-report-skill-trigger-cases/v1",
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "positive:current-local-jobs-pdf",
+      "class": "positive",
+      "request": "Find current public part-time jobs near a bounded district and produce a source-linked PDF comparison.",
+      "expected": "invoke"
+    },
+    {
+      "id": "positive:user-seed-recall-audit",
+      "class": "positive",
+      "request": "Explain why supplied job URLs were missed, rerun coverage, and validate the final PDF.",
+      "expected": "invoke"
+    },
+    {
+      "id": "negative:job-application-answers",
+      "class": "negative",
+      "request": "Write five application essay answer sets and export them to PDF.",
+      "expected": "skip"
+    },
+    {
+      "id": "negative:ui-screenshot-parity",
+      "class": "negative",
+      "request": "Make this application screen match the target screenshot pixel by pixel.",
+      "expected": "skip"
+    },
+    {
+      "id": "ambiguous:job-report",
+      "class": "ambiguous",
+      "request": "Make a job report.",
+      "expected": "require_context"
+    },
+    {
+      "id": "coexistence:research-plus-independent-review",
+      "class": "coexistence",
+      "request": "Research current listings, audit missed results independently, and review the actual report PDF.",
+      "expected": "compose_with_progressive_research_and_agent_review"
+    }
+  ]
+}

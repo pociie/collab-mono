@@ -5,6 +5,7 @@ import type { OrchestratorRun, SubAgentRun } from '../../../../domain/prompt-run
 import type {
   NegotiationCoordinationPublisher,
   ReplyStreamPublisher,
+  ContextRequiredPublicationCapability,
 } from '../../../ports/outbound/publisher/chat-prompt-client-publisher.js';
 import type { RunNegotiationSession } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
 import type {
@@ -16,6 +17,7 @@ import type { RunFailureCollaboration } from '../../../ports/outbound/run/run-st
 import type { PromptRunShadowModeBindingHoldCollaboration } from '../prompt-run/lifetime/prompt-run-terminal-lifetime-notifier.js';
 import { PreExecutionInterruptionReplyDelivery } from './pre-execution-interruption-reply-delivery.js';
 import { PreExecutionInterruptionNegotiationOpening } from './pre-execution-interruption-negotiation-opening.js';
+import type { ContextRequiredWorkflow } from '../../../ports/outbound/hitl/context-required-workflow.js';
 
 export interface PreExecutionInterruptionReplyPublisher {
   publish(input: {
@@ -39,7 +41,10 @@ export interface PreExecutionInterruptionResolutionDependencies {
   readonly runNegotiationSession: RunNegotiationSession;
   readonly negotiations: NegotiationSessions;
   readonly runs: RunFailureCollaboration & PromptRunShadowModeBindingHoldCollaboration;
-  readonly clientPublisher: NegotiationCoordinationPublisher & ReplyStreamPublisher;
+  readonly clientPublisher: NegotiationCoordinationPublisher &
+    ReplyStreamPublisher &
+    ContextRequiredPublicationCapability;
+  readonly contextRequiredWorkflow?: ContextRequiredWorkflow;
   readonly now?: () => number;
   readonly replyDelivery?: PreExecutionInterruptionReplyPublisher;
   readonly negotiationOpening?: PreExecutionInterruptionNegotiationOpener;
@@ -51,6 +56,8 @@ export interface PreExecutionInterruptionResolutionContext {
   readonly now: () => number;
   readonly replyDelivery: PreExecutionInterruptionReplyPublisher;
   readonly negotiationOpening: PreExecutionInterruptionNegotiationOpener;
+  readonly clientPublisher: ContextRequiredPublicationCapability;
+  readonly contextRequiredWorkflow?: ContextRequiredWorkflow;
 }
 
 export const createPreExecutionInterruptionResolutionContext = (
@@ -74,4 +81,6 @@ export const createPreExecutionInterruptionResolutionContext = (
       runs: input.runs,
       clientPublisher: input.clientPublisher,
     }),
+  clientPublisher: input.clientPublisher,
+  contextRequiredWorkflow: input.contextRequiredWorkflow,
 });

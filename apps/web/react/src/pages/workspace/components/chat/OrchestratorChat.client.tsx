@@ -5,9 +5,20 @@ import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore';
 import { useWorkspaceMissionUiStore } from '@/stores/workspace-mission-ui-store';
 import { useWorkflowStore } from '@/stores/useWorkflowStore';
 import { classifyIntent } from '@/application/workflows/intent-classifier';
+import { buildSettledChatPromptHistory } from '@/application/workflows/chat-prompt-history';
+import {
+  createMissionChatExecutionContext,
+  createMissionChatReferenceContext,
+} from '@/application/workflows/mission-chat-execution-context';
+import {
+  createMissionOrchestrationPlan,
+  projectMissionOrchestrationRuntime,
+} from '@/application/workflows/mission-orchestration-plan';
 import { workspaceRuntimeSummary } from '@/application/selectors/workspace-runtime-view-model';
 import { WorkflowDiffBubble } from './WorkflowDiffBubble';
 import { RuntimeTraceItem } from './RuntimeTraceItem';
+import { ReasoningTimelineItem } from './ReasoningTimelineItem';
+import { MissionContextLoadingPanel, MissionContextPanel } from './MissionContextPanel';
 import { AiModelSelector } from './AiModelSelector';
 import { ChatGatewayRscPanel } from './ChatGatewayRscPanel.client';
 import type { AiModelSelection } from './AiModelSelector';
@@ -30,6 +41,8 @@ import type {
   RunTraceEventDto,
 } from '@/lib/chat-client/chat-session-contract';
 import {
+  isUserVisibleChatTrace,
+  isUserVisibleRuntimeTrace,
   runTraceLabel,
   runtimeSectionsForRequest,
   type RuntimeActivitySection,
@@ -132,13 +145,13 @@ function formatChatTime(timestamp: ChatMsg['timestamp']): string {
 }
 
 function formatDuration(startedAt?: number, completedAt?: number): string {
-  if (!startedAt) return 'Working';
+  if (!startedAt) return '작업 중';
   const end = completedAt ?? Date.now();
   const seconds = Math.max(0, Math.floor((end - startedAt) / 1000));
   const minutes = Math.floor(seconds / 60);
   const rest = seconds % 60;
-  if (minutes <= 0) return `Worked for ${rest}s`;
-  return `Worked for ${minutes}m ${rest}s`;
+  if (minutes <= 0) return `${rest}초 동안 작업`;
+  return `${minutes}분 ${rest}초 동안 작업`;
 }
 
 // @로 명시한 디렉터리(절대 경로)와 그 상대 경로로부터 워크스페이스 루트를 역추론한다.
@@ -345,7 +358,9 @@ function RunStatusStrip({
             const relatedSubAgents = run.subAgentRunIds
               .map(id => subAgentRuns[id])
               .filter((sub): sub is SubAgentRunDto => Boolean(sub));
-            const traces = runTraceEvents[run.id]?.slice(-3) ?? [];
+            const traces = (runTraceEvents[run.id] ?? [])
+              .filter(isUserVisibleRuntimeTrace)
+              .slice(-3);
             return (
               <div key={run.id} className={styles.runTaskCard}>
                 <div className={styles.runTaskMain}>
@@ -386,11 +401,14 @@ function RunStatusStrip({
                   <span className={styles.runTaskKicker}>Sub-agent</span>
                   <strong>{run.label}</strong>
                   <span>{run.purpose}</span>
-                  {(runTraceEvents[run.id]?.slice(-3) ?? []).map((trace, index) => (
-                    <span key={`${run.id}-trace-${index}`} className={styles.runTaskTrace}>
-                      {runTraceLabel(trace)}
-                    </span>
-                  ))}
+                  {(runTraceEvents[run.id] ?? [])
+                    .filter(isUserVisibleRuntimeTrace)
+                    .slice(-3)
+                    .map((trace, index) => (
+                      <span key={`${run.id}-trace-${index}`} className={styles.runTaskTrace}>
+                        {runTraceLabel(trace)}
+                      </span>
+                    ))}
                 </div>
                 <button
                   type="button"
@@ -476,30 +494,6 @@ function UserBubble({ msg }: { msg: ChatMsg }) {
   );
 }
 
-function ReasoningTimelineItem({
-  text,
-  active,
-  label = '추론',
-}: {
-  text: string;
-  active: boolean;
-  label?: string;
-}) {
-  return (
-    <div
-      className={`${styles.chatTraceReasoningItem} ${active ? styles.chatTraceReasoningItemActive : ''}`}
-    >
-      <div className={styles.chatTraceReasoningHeader}>
-        <span>{label}</span>
-      </div>
-      <p className={styles.chatTraceReasoningText}>
-        {text}
-        {active && <span className={styles.chatTraceCursor} />}
-      </p>
-    </div>
-  );
-}
-
 function AssistantBubble({
   msg,
   requestContent,
@@ -517,21 +511,37 @@ function AssistantBubble({
   const time = formatChatTime(msg.timestamp);
   const hasError = isAssistantError(msg.content);
   const [traceOpen, setTraceOpen] = useState(false);
-  const hasRuntimeTrace = runtimeSections.some(
-    section => section.reasoning || section.events.length > 0 || section.active,
+  const visibleMessageTraceEvents = (msg.traceEvents ?? []).filter(isUserVisibleChatTrace);
+  const modelReasoningSummary =
+    msg.reasoningSummary ??
+    runtimeSections.find(section => section.kind === 'sub_agent' && section.reasoning)?.reasoning;
+  const visibleRuntimeSections = runtimeSections.filter(
+    section => section.executionSteps.length > 0 || section.events.length > 0,
   );
+  const executionSteps = visibleRuntimeSections
+    .flatMap(section => section.executionSteps)
+    .sort((left, right) => left.timestamp - right.timestamp);
+  const hasRuntimeTrace = visibleRuntimeSections.length > 0;
   const hasTrace = Boolean(
-    msg.reasoningSummary ||
-    msg.traceEvents?.length ||
+    modelReasoningSummary ||
+    visibleMessageTraceEvents.length ||
     hasRuntimeTrace ||
     msg.streamState === 'running',
   );
   const duration = formatDuration(msg.startedAt, msg.completedAt);
-  const hasTraceEvents = (msg.traceEvents?.length ?? 0) > 0;
+  const hasTraceEvents = visibleMessageTraceEvents.length > 0;
   const isReasoning =
-    msg.streamState === 'running' && Boolean(msg.reasoningSummary) && !hasTraceEvents;
+    msg.streamState === 'running' && Boolean(modelReasoningSummary) && !hasTraceEvents;
+  const isReasoningPanelActive =
+    msg.streamState === 'running' && Boolean(modelReasoningSummary || executionSteps.length > 0);
   const tracePanelRef = useRef<HTMLDivElement>(null);
   const traceUserToggledRef = useRef(false);
+  const runtimeActivityVersion = visibleRuntimeSections
+    .map(
+      section =>
+        `${section.id}:${section.executionSteps.length}:${section.reasoning?.length ?? 0}:${section.events.length}`,
+    )
+    .join('|');
 
   // 스트리밍 중인 최신 응답 하나만 자동 오픈한다. 병렬 응답이 서로
   // 높이를 바꾸며 사용자가 보고 있는 메시지를 밀어내지 않도록 한다.
@@ -551,7 +561,13 @@ function AssistantBubble({
     if (msg.streamState === 'running' && traceOpen && tracePanelRef.current) {
       tracePanelRef.current.scrollTop = tracePanelRef.current.scrollHeight;
     }
-  }, [msg.reasoningSummary, msg.traceEvents?.length, msg.streamState, traceOpen]);
+  }, [
+    modelReasoningSummary,
+    msg.traceEvents?.length,
+    msg.streamState,
+    runtimeActivityVersion,
+    traceOpen,
+  ]);
 
   return (
     <div className={styles.chatMsgRow}>
@@ -579,47 +595,40 @@ function AssistantBubble({
             <button
               type="button"
               className={styles.chatTraceToggle}
+              aria-expanded={traceOpen}
               onClick={() => {
                 traceUserToggledRef.current = true;
                 setTraceOpen(open => !open);
               }}
             >
+              <span className={styles.chatTraceToggleIcon} aria-hidden="true">
+                ✦
+              </span>
               <span>{duration}</span>
               {msg.streamState === 'running' && (
                 <span
                   className={`${styles.chatTraceLive} ${isReasoning ? styles.chatTraceLiveReasoning : ''}`}
                 >
-                  {isReasoning ? '추론 중' : 'streaming'}
+                  {isReasoning ? '추론 중' : '실행 중'}
                 </span>
               )}
               <span className={styles.chatTraceChevron}>{traceOpen ? '⌃' : '⌄'}</span>
             </button>
             {traceOpen && (
               <div ref={tracePanelRef} className={styles.chatTracePanel}>
-                {msg.reasoningSummary && (
+                {(modelReasoningSummary || executionSteps.length > 0) && (
                   <ReasoningTimelineItem
-                    text={msg.reasoningSummary}
-                    active={isReasoning}
-                    label="응답 추론"
+                    text={modelReasoningSummary ?? ''}
+                    active={isReasoningPanelActive}
+                    label="모델 추론"
+                    executionSteps={executionSteps}
                   />
                 )}
-                {(msg.traceEvents ?? []).map((event, index) => (
+                {visibleMessageTraceEvents.map((event, index) => (
                   <RuntimeTraceItem key={`${msg.id}-trace-${index}`} event={event} />
                 ))}
-                {runtimeSections.map(section => (
+                {visibleRuntimeSections.map(section => (
                   <div key={section.id} className={styles.chatTraceRuntimeSection}>
-                    <div className={styles.chatTraceRuntimeHeader}>
-                      <span>{section.kind === 'orchestrator' ? 'Orchestrator' : 'Subagent'}</span>
-                      <strong>{section.label}</strong>
-                      <em>{section.status}</em>
-                    </div>
-                    {section.reasoning && (
-                      <ReasoningTimelineItem
-                        text={section.reasoning}
-                        active={section.active}
-                        label={section.kind === 'orchestrator' ? '요청 분석' : '작업 추론'}
-                      />
-                    )}
                     {section.events.map((event, index) => (
                       <RuntimeTraceItem key={`${section.id}-event-${index}`} event={event} />
                     ))}
@@ -680,22 +689,20 @@ export function OrchestratorChat() {
   const modelProviders = useMemo(() => {
     const configured = teamAgentSettings?.modelProviders ?? [];
     const providers = configured.length > 0 ? configured : defaultModelProviders();
-    return providers.map(provider =>
-      provider.kind === 'ollama'
-        ? {
-            ...provider,
-            models: [
-              ...new Set([
-                ...OLLAMA_LIBRARY_MODELS,
-                ...provider.models,
-                ...modelAuth
-                  .filter(entry => entry.providerId === provider.id && entry.selectedModel)
-                  .map(entry => entry.selectedModel!),
-              ]),
-            ],
-          }
-        : provider,
-    );
+    return providers.map(provider => {
+      const auth = modelAuth.find(entry => entry.providerId === provider.id);
+      return {
+        ...provider,
+        models: [
+          ...new Set([
+            ...(auth?.selectedModel ? [auth.selectedModel] : []),
+            ...(auth?.availableModels ?? []),
+            ...(provider.kind === 'ollama' ? OLLAMA_LIBRARY_MODELS : []),
+            ...provider.models,
+          ]),
+        ],
+      };
+    });
   }, [teamAgentSettings?.modelProviders, modelAuth]);
   const authenticatedModelProviders = useMemo(
     () =>
@@ -741,10 +748,17 @@ export function OrchestratorChat() {
   }, [authenticatedModelProviders, modelAuth, modelSelection.providerId]);
 
   const workflowSteps = useWorkflowStore(s => s.workflowSteps);
+  const workflowPlan = useWorkflowStore(s => s.workflowPlan);
+  const workflowGenerationStatus = useWorkflowStore(s => s.generationStatus);
+  const workflowGenerationError = useWorkflowStore(s => s.generationError);
   const pendingAdjustment = useWorkflowStore(s => s.pendingAdjustment);
   const proposeAdjustment = useWorkflowStore(s => s.proposeAdjustment);
   const confirmAdjustment = useWorkflowStore(s => s.confirmAdjustment);
   const rejectAdjustment = useWorkflowStore(s => s.rejectAdjustment);
+  const missionOrchestrationPlan = useMemo(
+    () => createMissionOrchestrationPlan(selectedMission, workflowSteps, workflowPlan),
+    [selectedMission, workflowSteps, workflowPlan],
+  );
 
   const [localMessages, setLocalMessages] = useState<ChatMsg[]>([]);
 
@@ -798,8 +812,19 @@ export function OrchestratorChat() {
     searchSession,
   } = useChatSession(selectedMissionId, '/chat', {
     onWorkflowModificationProposed: onModificationProposed,
+    requestRunStatusOnConnect: false,
   });
-
+  const missionOrchestrationRuntime = useMemo(
+    () =>
+      missionOrchestrationPlan
+        ? projectMissionOrchestrationRuntime(
+            missionOrchestrationPlan,
+            orchestratorRuns,
+            subAgentRuns,
+          )
+        : undefined,
+    [missionOrchestrationPlan, orchestratorRuns, subAgentRuns],
+  );
   const visibleMessages = useMemo<ChatMsg[]>(
     () =>
       [...(messages as ChatMsg[]), ...localMessages]
@@ -1118,6 +1143,105 @@ export function OrchestratorChat() {
     setUnreadCount(0);
   }
 
+  function promptHistory(): ChatHistoryMessageDto[] {
+    return buildSettledChatPromptHistory(visibleMessages, Object.keys(pendingRequests));
+  }
+
+  function selectedPromptContextRefs(): ChatContextRefDto[] {
+    return contextRefs.map(ref => {
+      return (
+        ref.contextRef ?? {
+          kind: 'chat_message',
+          id: ref.id,
+          label: ref.label,
+          excerpt: ref.excerpt,
+          content: ref.content,
+        }
+      );
+    });
+  }
+
+  function mergeMissionContext(
+    missionContext: Extract<ChatContextRefDto, { kind: 'mission_doc' }> | undefined,
+  ): ChatContextRefDto[] {
+    const selectedContextRefs = selectedPromptContextRefs();
+    return missionContext
+      ? [
+          ...selectedContextRefs.filter(
+            ref => !(ref.kind === 'mission_doc' && ref.id === missionContext.id),
+          ),
+          missionContext,
+        ]
+      : selectedContextRefs;
+  }
+
+  function promptContextWithMissionReference(): ChatContextRefDto[] {
+    return mergeMissionContext(createMissionChatReferenceContext(selectedMission));
+  }
+
+  function promptContextWithMissionExecution(): ChatContextRefDto[] {
+    const missionExecutionContext =
+      workflowGenerationStatus === 'ready' && missionOrchestrationPlan?.readiness.status === 'ready'
+        ? createMissionChatExecutionContext(selectedMission, workflowSteps, workflowPlan)
+        : undefined;
+    return mergeMissionContext(missionExecutionContext);
+  }
+
+  function promptWorkspacePath(): string | undefined {
+    const targetDirRef = contextRefs.find(
+      ref => ref.contextRef?.kind === 'workspace_directory' && ref.contextRef.role === 'target',
+    );
+    const derivedWorkspacePath =
+      targetDirRef?.contextRef?.kind === 'workspace_directory'
+        ? deriveWorkspaceRoot(targetDirRef.contextRef.path, targetDirRef.id.replace(/^dir-/, ''))
+        : undefined;
+    const candidateWorkspacePath = rootPrefixPath.trim() || derivedWorkspacePath;
+    return candidateWorkspacePath?.startsWith('/') ? candidateWorkspacePath : undefined;
+  }
+
+  function handleExecuteMission() {
+    if (!missionOrchestrationPlan || !selectedMissionId || !selectedMission) return;
+    if (
+      status !== 'connected' ||
+      authenticatedModelProviders.length === 0 ||
+      !modelSelection.providerId ||
+      Object.keys(pendingRequests).length > 0 ||
+      workflowGenerationStatus !== 'ready' ||
+      missionOrchestrationPlan.readiness.status !== 'ready'
+    )
+      return;
+
+    const content = [
+      `등록된 미션 “${missionOrchestrationPlan.missionTitle}”을 실행해 주세요.`,
+      '첨부된 collab.mission-goal-execution.v1 컨텍스트를 실행 경계로 사용합니다.',
+      '각 goal의 도메인 목표와 작업 내용을 먼저 확인하고, AI 계획에 선언된 Agent 구성과 의존성 및 effect claim을 지켜 실행합니다.',
+      'Architecture/Swarm 후보는 런타임 admission과 실제 agent·검증·settlement 증거가 있을 때만 활성화된 것으로 보고하세요.',
+    ].join('\n');
+    const requestRef = {
+      ...createRequestRef(content),
+      label: '미션 실행',
+    };
+
+    sendChatPrompt(content, promptHistory(), {
+      providerId: modelSelection.providerId,
+      model: modelSelection.model,
+      reasoningEffort: modelSelection.reasoningEffort,
+      attachments: attachments.length > 0 ? attachments : undefined,
+      contextRefs: promptContextWithMissionExecution(),
+      workspacePath: promptWorkspacePath(),
+      executionShape: {
+        kind: 'bounded_task',
+        primaryTaskBoundaryRef: `mission:${selectedMissionId}`,
+        outputContractRef: 'contract:mission-goal-execution/v1',
+      },
+      requestRef,
+      taskRef: {
+        id: selectedMissionId,
+        label: selectedMission.title,
+        status: missionStatusToTaskStatus(selectedMission.status),
+      },
+    });
+  }
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const text = chatDraft.trim();
@@ -1130,6 +1254,7 @@ export function OrchestratorChat() {
       return;
 
     const intent = classifyIntent(text);
+    const requestRef = createRequestRef(text);
 
     if (
       (intent.kind === 'workflow_modify' || intent.kind === 'step_adjust') &&
@@ -1142,52 +1267,31 @@ export function OrchestratorChat() {
         agentRole: s.agentRole,
         index: i,
       }));
+      addLocalMessage({ role: 'user', content: text, requestRef });
       sendParseModification(text, stepContext);
     } else {
-      const history: ChatHistoryMessageDto[] = visibleMessages
-        .filter(m => m.role !== 'system')
-        .slice(-12)
-        .map(m => ({ role: m.role as 'user' | 'assistant', content: m.content }));
-      const requestRef = createRequestRef(text);
-      const selectedContextRefs: ChatContextRefDto[] = contextRefs.map(ref => {
-        return (
-          ref.contextRef ?? {
-            kind: 'chat_message',
-            id: ref.id,
-            label: ref.label,
-            excerpt: ref.excerpt,
-            content: ref.content,
-          }
-        );
-      });
-
-      // workspacePath 우선순위:
-      // 1) Preset에서 연결한 실제 워크스페이스 루트(rootPrefixPath)
-      // 2) @로 명시한 디렉터리(target)의 절대 경로에서 역추론한 루트
-      // 둘 다 없으면 백엔드는 일반 모델 응답 경로로 처리한다.
-      const targetDirRef = contextRefs.find(
-        ref => ref.contextRef?.kind === 'workspace_directory' && ref.contextRef.role === 'target',
-      );
-      const derivedWorkspacePath =
-        targetDirRef?.contextRef?.kind === 'workspace_directory'
-          ? deriveWorkspaceRoot(targetDirRef.contextRef.path, targetDirRef.id.replace(/^dir-/, ''))
-          : undefined;
-      // 반드시 OS 절대 경로여야 한다. 상대 경로를 보내면 백엔드가 채팅 서비스
-      // 프로세스 cwd 기준으로 resolve해 엉뚱한 위치에 파일을 쓰게 된다.
-      const candidateWorkspacePath = rootPrefixPath.trim() || derivedWorkspacePath;
-      const workspacePath =
-        candidateWorkspacePath && candidateWorkspacePath.startsWith('/')
-          ? candidateWorkspacePath
-          : undefined;
-
-      addLocalMessage({ role: 'user', content: text, requestRef });
-      sendChatPrompt(text, history, {
+      const executeMissionFromPrompt =
+        intent.kind === 'mission_execute' &&
+        Boolean(selectedMissionId && selectedMission) &&
+        workflowGenerationStatus === 'ready' &&
+        missionOrchestrationPlan?.readiness.status === 'ready';
+      const requestContextRefs = executeMissionFromPrompt
+        ? promptContextWithMissionExecution()
+        : promptContextWithMissionReference();
+      sendChatPrompt(text, promptHistory(), {
         providerId: modelSelection.providerId,
         model: modelSelection.model,
         reasoningEffort: modelSelection.reasoningEffort,
         attachments: attachments.length > 0 ? attachments : undefined,
-        contextRefs: selectedContextRefs.length > 0 ? selectedContextRefs : undefined,
-        workspacePath,
+        contextRefs: requestContextRefs.length > 0 ? requestContextRefs : undefined,
+        workspacePath: promptWorkspacePath(),
+        executionShape: executeMissionFromPrompt
+          ? {
+              kind: 'bounded_task',
+              primaryTaskBoundaryRef: `mission:${selectedMissionId}`,
+              outputContractRef: 'contract:mission-goal-execution/v1',
+            }
+          : undefined,
         requestRef,
         taskRef: selectedMissionId
           ? {
@@ -1227,6 +1331,18 @@ export function OrchestratorChat() {
       : authenticatedModelProviders.length === 0
         ? 'Preset에서 AI 모델을 인증해 주세요.'
         : undefined;
+  const missionExecutionDisabledReason =
+    status !== 'connected'
+      ? 'Chat Gateway 연결 후 미션을 실행할 수 있습니다.'
+      : authenticatedModelProviders.length === 0 || !modelSelection.providerId
+        ? 'Preset에서 실행할 AI 모델을 인증해 주세요.'
+        : workflowGenerationStatus === 'error'
+          ? `Goal workflow 생성 실패: ${workflowGenerationError ?? '알 수 없는 오류'}`
+          : workflowGenerationStatus !== 'ready'
+            ? '미션·Goal을 /chat AI가 분석해 Architecture, Swarm, Dynamic Agent 구성을 생성하고 있습니다.'
+            : Object.keys(pendingRequests).length > 0
+              ? '현재 Orchestrator 요청이 끝난 뒤 미션을 실행할 수 있습니다.'
+              : undefined;
 
   const statusColor =
     status === 'connected'
@@ -1260,7 +1376,30 @@ export function OrchestratorChat() {
         <div className={`${styles.chatFade} ${styles.chatFadeTop}`} />
 
         <div ref={scrollRef} className={styles.chatScrollMessages} onScroll={handleScroll}>
-          {visibleMessages.length === 0 && !pendingAdjustment ? (
+          {missionOrchestrationPlan && missionOrchestrationRuntime && (
+            <MissionContextPanel
+              plan={missionOrchestrationPlan}
+              runtime={missionOrchestrationRuntime}
+              preparing={
+                workflowGenerationStatus === 'idle' ||
+                workflowGenerationStatus === 'generating' ||
+                workflowGenerationStatus === 'retrying'
+              }
+              executeDisabledReason={missionExecutionDisabledReason}
+              onExecute={handleExecuteMission}
+            />
+          )}
+          {!missionOrchestrationPlan && selectedMission && (
+            <MissionContextLoadingPanel
+              mission={selectedMission}
+              error={
+                workflowGenerationStatus === 'error'
+                  ? (workflowGenerationError ?? 'AI 미션 워크플로우 분석에 실패했습니다.')
+                  : undefined
+              }
+            />
+          )}
+          {visibleMessages.length === 0 && !pendingAdjustment && !selectedMission ? (
             <div className={styles.chatEmpty}>
               {status === 'processor_unconfigured'
                 ? 'Chat Processor가 구성되지 않았습니다. 서비스 설정을 확인해 주세요.'

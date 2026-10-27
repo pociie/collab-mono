@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "job-listing-report-independent-review.schema.json",
+  "title": "Job Listing Report Independent Review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "authorityEffect",
+    "acceptedAsEvidence",
+    "subjectCandidateDigest",
+    "subjectValidationDigest",
+    "candidateOwner",
+    "reviewerOwner",
+    "independent",
+    "inspectedAt",
+    "findings",
+    "limitations",
+    "verdict"
+  ],
+  "properties": {
+    "kind": { "const": "job-listing-report-independent-review/v1" },
+    "schemaVersion": { "const": 1 },
+    "authorityEffect": { "const": "none" },
+    "acceptedAsEvidence": { "const": false },
+    "subjectCandidateDigest": { "$ref": "#/$defs/digest" },
+    "subjectValidationDigest": { "$ref": "#/$defs/digest" },
+    "candidateOwner": { "$ref": "#/$defs/id" },
+    "reviewerOwner": { "$ref": "#/$defs/id" },
+    "independent": { "const": true },
+    "inspectedAt": { "type": "string", "format": "date-time" },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "severity", "evidenceRef", "disposition"],
+        "properties": {
+          "code": { "$ref": "#/$defs/id" },
+          "severity": { "enum": ["critical", "high", "medium", "low"] },
+          "evidenceRef": { "type": "string", "minLength": 1 },
+          "disposition": { "enum": ["open", "resolved", "accepted_limitation"] }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "verdict": { "enum": ["pass", "fail", "held"] }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

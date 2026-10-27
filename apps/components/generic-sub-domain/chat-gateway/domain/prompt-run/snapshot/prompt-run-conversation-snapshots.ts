@@ -6,6 +6,7 @@ export type {
   AgentWorkflowTopology,
   ContinuationSignal,
   ConversationRouteExecutionExpectation,
+  ConversationExecutionScopeBinding,
   ConversationInstructionRoute,
   ConversationRequestRef,
   InstructionIntent,
@@ -14,6 +15,4 @@ export type {
   WorkflowArtifactExpectation,
   WorkflowControlSurface,
 } from '@collab/feature-conversation/read-model';
-export {
-  projectConversationRouteExecutionExpectation,
-} from '@collab/feature-conversation/read-model';
+export { projectConversationRouteExecutionExpectation } from '@collab/feature-conversation/read-model';

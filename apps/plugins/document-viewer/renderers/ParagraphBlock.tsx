@@ -15,9 +15,10 @@ function InlineMissionAction({ block }: { block: DashboardDocumentBlockView }) {
         type="button"
         className="plugin-doc-viewer__inline-extract-btn"
         data-inline-extract-anchor-id={block.id}
+        data-default-label="미션 추출하기"
         aria-label="이 문단에서 미션 추출"
       >
-        미션 추출
+        미션 추출하기
       </button>
     </span>
   );

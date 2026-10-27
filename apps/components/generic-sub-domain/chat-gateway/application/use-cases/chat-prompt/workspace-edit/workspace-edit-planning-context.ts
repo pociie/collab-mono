@@ -97,6 +97,7 @@ export class WorkspaceEditPlanningContext {
       model: this.input.model,
       workspacePath: this.input.workspacePath,
       toolPolicy: this.input.toolPolicy,
+      runtimeSandbox: this.input.runtimeSandbox,
       agentRuntimeProfile: this.input.agentRuntimeProfile,
       runtimeClaim: this.input.runtimeClaim,
       teamSettings: this.input.teamSettings,

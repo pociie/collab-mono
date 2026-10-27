@@ -17,6 +17,13 @@
 
 이 문서는 새 작업자가 v5 지원서의 목적과 경계를 이해하도록, 공식 모집공고·사용자 경험·현재 저장소의 상위 설계 맥락·문항별 작성 역할·평가·출력 정책을 하나의 작업 관점으로 묶는다. 재사용 가능한 도메인 설명은 `knowledge:domain:ai-service-engineer-service-delivery-and-evaluation`에 두고, 이 문서는 이번 지원서에 어떤 주장과 용어를 선택했는지 설명한다.
 
+## Scope And Applicability
+
+2026-09-08에 관찰한 공고와 저장소 구조, 사용자가 제공한 프로젝트·가치관
+맥락, v4 기준선에서 v5 지원서 후보를 구성하고 검토하는 작업에만
+적용한다. 실제 개인 기여, 배포, 사용자 성과, 회사 내부 운영, 채용 결과는
+별도 증거 없이 이 문서에서 확정하지 않는다.
+
 ## Composition Purpose
 
 - Objective: 공고의 AI 서비스 엔지니어 요구와 사용자의 프로젝트·가치관을 문항별로 중복 없이 연결한 5세트와 전문가 검토용 PDF를 만든다.
@@ -78,6 +85,14 @@ Q1·Q2·Q3 모두 사용자 목표와 결과 확인을 언급할 수 있지만, 
 
 내부 근거에 있는 문서 변환, 그래프·프롬프트, 라우팅·재사용·워크플로·적응 제어, report-only와 권한 경계는 프로젝트 설계 경험을 뒷받침하는 자료로 보존한다. 그러나 PDF와 자기소개서에서는 AST·Graph·AdjustmentRequest·provider readiness·requestRef·cancellation·smoke·loopback·구체 프로토콜을 핵심 표현으로 사용하지 않는다. 이러한 명칭은 독자가 서비스 의미를 즉시 이해하지 못하고, 준비 조건을 운영 성과로 오해할 위험이 있기 때문이다.
 
+## Knowledge Claims
+
+| Claim ID | Epistemic kind | Statement | Source refs |
+| --- | --- | --- | --- |
+| `claim:v5:role-boundary` | fact | 공고의 직무 요구와 인접 AI 기술은 구분하며, 확인되지 않은 기술 경험은 지원서 사실로 승격하지 않는다. | `source:official:lotte-posting`, `source:internal:domain-knowledge-v5` |
+| `claim:v5:question-ownership` | derived | Q1은 직무 행동, Q2는 과거 선택과 검증, Q3는 반복할 가치 판단을 소유한다. | `source:internal:domain-knowledge-v5` |
+| `claim:v5:score-boundary` | limitation | 편집 점수는 후보 비교 신호이며 역량 인증, 합격 확률, 제출 승인이 아니다. | `source:internal:v4-baseline`, `source:internal:domain-knowledge-v5` |
+
 ## One-pass Revision Contract
 
 v4를 폐기하지 않고 기준선으로 보존한다. 각 세트에 대해 아래 순서를 한 번 수행한다.
@@ -129,6 +144,20 @@ v5는 6개 상위 축을 사용한다.
 
 외부 조사 자료의 상세 URL과 저장소 내부 경로는 지식·reference·평가 JSON에 남긴다. 사용자가 별도 요청하지 않는 한 최종 보고서의 참고자료 영역에는 공식 모집공고만 표시한다.
 
+## Relationships
+
+- 도메인 주장과 평가 경계는
+  `knowledge:domain:ai-service-engineer-service-delivery-and-evaluation`을
+  재사용한다.
+- v6 작업 맥락은
+  `knowledge:reference:job-application-ai-service-engineer-v6`에서 이 문서를
+  후속 확장한다.
+
+## Retrieval Cues
+
+`AI 서비스 엔지니어 v5`, `롯데이노베이트 지원서`, `문항 차별화`,
+`프로젝트 기여 경계`, `편집 점수 의미`, `v4 기준선`으로 검색한다.
+
 ## Unknowns And Conflicts
 
 - 사용자가 실제로 변경한 파일·주요 설계 결정·검증 명령·실행 시점은 아직 제출 전 확인 대상이다.
@@ -136,6 +165,13 @@ v5는 6개 상위 축을 사용한다.
 - Loop Architecture 문서와 평가 산출물은 설계·보고·검토를 설명할 뿐 운영 활성화·승인·성과를 부여하지 않는다.
 - 사용자의 가치관은 직접 제공된 문장으로 확정할 수 있지만, “AI는 사람의 판단을 돕는다”는 확장 견해는 최종 의미 확인이 필요하다.
 - 단일 평가자 점수는 초안 비교에는 사용하지만 독립 평가자 간 신뢰도·실제 제출 결과는 unavailable이다.
+
+## Invalidation And Refresh
+
+공고, 사용자 기여 증거, 프로젝트 책임 경계, 문항 조건, 평가 기준이
+바뀌면 사실·해석·미확인 항목을 다시 분리한다. stale 상태에서는 새 직무
+키워드나 성과 문장을 추가하지 않고 공식 공고와 사용자 증거를 먼저
+확인한다.
 
 ## Non-Authority Boundary
 

@@ -20,7 +20,7 @@ describe('PromptRunPreExecutionInterruption', () => {
     }).waitingState().runStatus()).toBe('waiting_approval');
   });
 
-  it('completes non-waiting interruptions with a user-facing reply', () => {
+  it('keeps context requests suspended until the original owner re-evaluates', () => {
     const interruption = PromptRunPreExecutionInterruption.from({
       kind: 'request_context',
       summary: 'context required',
@@ -28,9 +28,9 @@ describe('PromptRunPreExecutionInterruption', () => {
       detail: { missingKinds: ['workspace_file'] },
     });
 
-    expect(interruption.waitingState().orchestratorCompletedAt(12345)).toBe(12345);
+    expect(interruption.waitingState().orchestratorCompletedAt(12345)).toBeUndefined();
     expect(interruption.subAgentPatch({ completedAt: 12345 })).toEqual({
-      status: 'completed',
+      status: 'waiting_context',
       completedAt: 12345,
       output: {
         kind: 'text',
@@ -39,8 +39,8 @@ describe('PromptRunPreExecutionInterruption', () => {
       },
     });
     expect(interruption.orchestratorPatch({ completedAt: 12345 })).toEqual({
-      status: 'completed',
-      completedAt: 12345,
+      status: 'waiting_context',
+      completedAt: undefined,
       finalAnswer: '추가 컨텍스트를 첨부해 주세요.',
     });
     expect(interruption.replyDelivery({ completedAt: 12345 })).toEqual({
@@ -74,7 +74,7 @@ describe('PromptRunPreExecutionInterruption', () => {
       completedAt: 12345,
     })).toEqual({
       subAgentPatch: {
-        status: 'completed',
+        status: 'waiting_context',
         completedAt: 12345,
         output: {
           kind: 'text',
@@ -83,8 +83,8 @@ describe('PromptRunPreExecutionInterruption', () => {
         },
       },
       orchestratorPatch: {
-        status: 'completed',
-        completedAt: 12345,
+        status: 'waiting_context',
+        completedAt: undefined,
         finalAnswer: '추가 컨텍스트를 첨부해 주세요.',
       },
       runTrace: {

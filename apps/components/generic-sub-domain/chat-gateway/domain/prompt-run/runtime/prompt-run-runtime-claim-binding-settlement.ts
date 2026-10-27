@@ -1,22 +1,19 @@
-import type {
-  PromptRunRuntimeClaimReadinessSnapshot,
-} from './prompt-run-runtime-claim-readiness.js';
-import type {
-  PromptRunTraceIntent,
-} from '../lifecycle/prompt-run-start.js';
+import type { PromptRunRuntimeClaimReadinessSnapshot } from './prompt-run-runtime-claim-readiness.js';
+import type { PromptRunTraceIntent } from '../lifecycle/prompt-run-start.js';
 
 export interface PromptRunRuntimeClaimBindingImpact {
   readonly orchestratorPatch: {
     readonly boundFlowIds: string[];
   };
-  readonly reasoningMessage: string;
-  readonly reasoningTrace: PromptRunTraceIntent;
+  readonly executionTrace: PromptRunTraceIntent;
 }
 
 export class PromptRunRuntimeClaimBindingSettlement {
   private constructor(private readonly readiness: PromptRunRuntimeClaimReadinessSnapshot) {}
 
-  static from(readiness: PromptRunRuntimeClaimReadinessSnapshot): PromptRunRuntimeClaimBindingSettlement {
+  static from(
+    readiness: PromptRunRuntimeClaimReadinessSnapshot,
+  ): PromptRunRuntimeClaimBindingSettlement {
     return new PromptRunRuntimeClaimBindingSettlement(readiness);
   }
 
@@ -28,19 +25,14 @@ export class PromptRunRuntimeClaimBindingSettlement {
     };
   }
 
-  reasoningMessage(): string {
-    return this.readiness.reasoning.message;
-  }
-
-  reasoningTrace(): PromptRunTraceIntent {
-    return this.readiness.reasoning.trace;
+  executionTrace(): PromptRunTraceIntent {
+    return this.readiness.execution.trace;
   }
 
   bindingImpact(): PromptRunRuntimeClaimBindingImpact {
     return {
       orchestratorPatch: this.orchestratorPatch(),
-      reasoningMessage: this.reasoningMessage(),
-      reasoningTrace: this.reasoningTrace(),
+      executionTrace: this.executionTrace(),
     };
   }
 }

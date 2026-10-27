@@ -51,7 +51,7 @@ export class WorkspaceEditDynamicWorkflowReview {
     readonly reasoningEffort?: 'low' | 'medium' | 'high';
     readonly runtimeRouteSession: RuntimeRouteSession;
   }): Promise<WorkspaceEditDynamicWorkflowReviewResult> {
-    const companionRuns = this.context.materializeCompanionRuns({
+    const companionBatch = this.context.materializeCompanionRuns({
       prepareDynamicWorkflowExecution: this.context.prepareDynamicWorkflowExecution,
       client: this.context.client,
       runs: this.context.runs,
@@ -65,6 +65,7 @@ export class WorkspaceEditDynamicWorkflowReview {
       model: input.model,
       flowId: input.flowId,
     });
+    const companionRuns = companionBatch.entries.map(entry => entry.run);
     const handoffPackageIds = companionRuns
       .map(handoffPackageIdFromRun)
       .filter((id): id is string => Boolean(id));
@@ -72,8 +73,9 @@ export class WorkspaceEditDynamicWorkflowReview {
       client: this.context.client,
       runs: this.context.runs,
       prepareCompanionAgentTurn: this.context.prepareCompanionAgentTurn,
+      prepareDynamicWorkflowExecution: this.context.prepareDynamicWorkflowExecution,
       orchestratorRun: input.orchestratorRun,
-      companionRuns,
+      companionBatch,
       workspacePath: input.workspacePath,
       toolPolicy: input.toolPolicy,
       runtimeSandbox: input.runtimeSandbox,

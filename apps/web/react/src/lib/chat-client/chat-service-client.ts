@@ -3,6 +3,7 @@ import type {
   ChatInboundCommand,
   ChatOutboundEvent,
   ChatConnectionStatus,
+  ChatContextRefDto,
 } from './chat-session-contract';
 
 export type ChatEventHandler = (event: ChatOutboundEvent) => void;
@@ -20,6 +21,14 @@ type SocketAck = Record<string, unknown> | undefined;
 
 function errorEvent(message: string, code = 'CHAT_SOCKET_ERROR'): ChatOutboundEvent {
   return { kind: 'error', code, message };
+}
+
+function connectionErrorMessage(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error ?? '');
+  if (/websocket error|xhr poll error|transport error|econnrefused|fetch failed/i.test(message)) {
+    return 'Chat Gateway에 연결할 수 없습니다. 웹 프록시의 COLLAB_CHAT_HTTP_ORIGIN과 Chat Gateway 실행 상태를 확인해 주세요.';
+  }
+  return message || 'Socket.IO 연결을 시작할 수 없습니다';
 }
 
 function instructionOutcomeEvent(ack: SocketAck): ChatOutboundEvent | undefined {
@@ -138,6 +147,15 @@ function emitSocketCommand(
       });
       return;
 
+    case 'submit_context_response':
+      socket.emit('submit_context_response', {
+        contextRequestId: command.contextRequestId,
+        requestRefId: command.requestRefId,
+        disposition: command.disposition,
+        content: command.content,
+      });
+      return;
+
     case 'cancel_run':
       socket.emit('cancel_run', {
         runId: command.runId,
@@ -163,7 +181,8 @@ function emitSocketCommand(
       });
       return;
 
-    case 'send_chat_prompt':
+    case 'send_chat_prompt': {
+      const contextRefs = browserSafePromptContextRefs(command);
       socket.emit('send_chat_prompt', {
         teamId: command.teamId,
         userId: command.userId,
@@ -172,14 +191,60 @@ function emitSocketCommand(
         providerId: command.providerId,
         model: command.model,
         reasoningEffort: command.reasoningEffort,
-        attachments: command.attachments,
-        contextRefs: command.contextRefs,
-        workspacePath: command.workspacePath,
+        // Browser-selected filesystem paths are not authority-bearing inputs.
+        // Content-bearing attachments are projected into bounded chat context below.
+        attachments: undefined,
+        contextRefs,
+        workspacePath: undefined,
+        executionShape: command.executionShape,
         requestRef: command.requestRef,
         taskRef: command.taskRef,
       });
       return;
+    }
   }
+}
+
+function browserSafePromptContextRefs(
+  command: Extract<ChatInboundCommand, { kind: 'send_chat_prompt' }>,
+) {
+  const maxContextBytes = 256 * 1024;
+  const safeRefs: ChatContextRefDto[] = [];
+  for (const ref of command.contextRefs ?? []) {
+    if (ref.kind === 'chat_message') {
+      if (ref.content.length <= maxContextBytes) safeRefs.push(ref);
+      continue;
+    }
+    if (ref.kind === 'mission_doc') {
+      if (ref.body === undefined || ref.body.length <= maxContextBytes) safeRefs.push(ref);
+      continue;
+    }
+    if (
+      ref.kind === 'workspace_file' &&
+      typeof ref.content === 'string' &&
+      ref.content.length <= maxContextBytes
+    ) {
+      safeRefs.push({
+        kind: 'chat_message',
+        id: `workspace-file:${ref.path}`,
+        label: ref.name,
+        excerpt: ref.content.replace(/\s+/g, ' ').trim().slice(0, 160),
+        content: ref.content,
+      });
+    }
+  }
+  for (const [index, attachment] of (command.attachments ?? []).entries()) {
+    if (typeof attachment.content !== 'string' || attachment.content.length > maxContextBytes)
+      continue;
+    safeRefs.push({
+      kind: 'chat_message',
+      id: `attachment:${index}:${attachment.name}`,
+      label: attachment.name,
+      excerpt: attachment.content.replace(/\s+/g, ' ').trim().slice(0, 160),
+      content: attachment.content,
+    });
+  }
+  return safeRefs.length > 0 ? safeRefs.slice(0, 500) : undefined;
 }
 
 export function createChatServiceClient(namespace = '/chat'): ChatServiceClient {
@@ -266,6 +331,9 @@ export function createChatServiceClient(namespace = '/chat'): ChatServiceClient 
       if (payload?.session)
         emitEvent({ kind: 'negotiation_session_updated', session: payload.session });
     });
+    nextSocket.on('context_required', payload => {
+      if (payload?.request) emitEvent({ kind: 'context_required', request: payload.request });
+    });
     nextSocket.on('workflow_modification_proposed', payload => {
       emitEvent({
         kind: 'workflow_modification_proposed',
@@ -289,9 +357,12 @@ export function createChatServiceClient(namespace = '/chat'): ChatServiceClient 
       });
     });
     nextSocket.on('chat_reasoning_delta', payload => {
+      if (payload?.source !== 'model' || payload?.format !== 'summary_delta') return;
       emitEvent({
         kind: 'chat_reasoning_delta',
         delta: String(payload?.delta ?? ''),
+        source: payload.source,
+        format: payload.format,
         requestRef: payload?.requestRef,
         taskRef: payload?.taskRef,
       });
@@ -362,12 +433,11 @@ export function createChatServiceClient(namespace = '/chat'): ChatServiceClient 
       });
 
       nextSocket.on('connect_error', err => {
-        emitStatus('error', err.message || 'Socket.IO 연결을 시작할 수 없습니다');
+        emitStatus('error', connectionErrorMessage(err));
       });
 
       nextSocket.on('disconnect', () => {
-        if (socket === nextSocket) socket = null;
-        emitStatus('closed');
+        if (socket === nextSocket) emitStatus('closed');
       });
     },
 

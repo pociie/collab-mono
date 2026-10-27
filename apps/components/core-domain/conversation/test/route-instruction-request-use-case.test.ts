@@ -1,18 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import {
-  compileAgentWorkflowRouteContract,
-} from '../domain/execution/agent-workflow-route-contract.js';
+import { compileAgentWorkflowRouteContract } from '../domain/execution/agent-workflow-route-contract.js';
 import type { LlmRouteJudgement } from '../domain/execution/agent-workflow-route-contract.js';
 import {
   createWorkflowRoutingRequest,
   WorkflowRouting,
 } from '../domain/execution/workflow-routing-request.js';
-import {
-  createConversationRequestRef,
-} from '../domain/execution/instruction-correlation.js';
-import {
-  InstructionRoute,
-} from '../domain/execution/instruction-correlation.js';
+import { createConversationRequestRef } from '../domain/execution/instruction-correlation.js';
+import { InstructionRoute } from '../domain/execution/instruction-correlation.js';
 import {
   JudgementRoute,
   routeForLlmRouteJudgement,
@@ -23,7 +17,9 @@ import { instructionRoutingUseCases } from '../composition/instruction-routing.j
 describe('RouteInstructionRequestUseCase', () => {
   const useCase = createRouteInstructionRequestUseCase();
 
-  const judgement = (input: Partial<LlmRouteJudgement> & Pick<LlmRouteJudgement, 'primaryIntent'>): LlmRouteJudgement => ({
+  const judgement = (
+    input: Partial<LlmRouteJudgement> & Pick<LlmRouteJudgement, 'primaryIntent'>,
+  ): LlmRouteJudgement => ({
     primaryIntent: input.primaryIntent,
     workflowTopology: input.workflowTopology ?? 'direct',
     actionAuthority: input.actionAuthority ?? 'read_only',
@@ -46,20 +42,26 @@ describe('RouteInstructionRequestUseCase', () => {
       workspacePath: '/workspace',
     });
 
-    expect(InstructionRoute.from({
-      intent: routed.intent,
-      signalProfile: routed.signalProfile,
-      hasWorkspacePath: true,
-    }).routeKind()).toBe(routed.route);
+    expect(
+      InstructionRoute.from({
+        intent: routed.intent,
+        signalProfile: routed.signalProfile,
+        hasWorkspacePath: true,
+      }).routeKind(),
+    ).toBe(routed.route);
 
     const structured = judgement({ primaryIntent: 'edit_workspace' });
-    expect(JudgementRoute.from({
-      judgement: structured,
-      hasWorkspacePath: true,
-    }).routeKind()).toBe(routeForLlmRouteJudgement({
-      judgement: structured,
-      hasWorkspacePath: true,
-    }));
+    expect(
+      JudgementRoute.from({
+        judgement: structured,
+        hasWorkspacePath: true,
+      }).routeKind(),
+    ).toBe(
+      routeForLlmRouteJudgement({
+        judgement: structured,
+        hasWorkspacePath: true,
+      }),
+    );
   });
 
   it('exposes workflow routing readiness as a domain read object', () => {
@@ -85,15 +87,17 @@ describe('RouteInstructionRequestUseCase', () => {
       legacyIntent: routed.intent,
       workspacePath: '/workspace',
       contextRefKinds: ['workspace_path'],
-      availableAgents: [{
-        agentId: 'agent-docs',
-        label: 'Docs Agent',
-        role: 'writer',
-        capabilities: ['workspace.read'],
-        preferredTopologies: ['orchestrator_worker'],
-        toolPolicyHints: [],
-        contextRequirements: ['workspace_path'],
-      }],
+      availableAgents: [
+        {
+          agentId: 'agent-docs',
+          label: 'Docs Agent',
+          role: 'writer',
+          capabilities: ['workspace.read'],
+          preferredTopologies: ['orchestrator_worker'],
+          toolPolicyHints: [],
+          contextRequirements: ['workspace_path'],
+        },
+      ],
       providerId: 'openai',
       modelId: 'gpt-5.5',
       structuredJudgement: structured,
@@ -117,25 +121,29 @@ describe('RouteInstructionRequestUseCase', () => {
   });
 
   it('creates a request ref and routes structured status requests', () => {
-    expect(useCase.conduct({
-      content: '지금 작업 상태 알려줘',
-      requestRefId: 'req-1',
-      structuredJudgement: judgement({
-        primaryIntent: 'inspect_status',
-        recommendedModelTier: 'small',
-        confidence: 0.91,
-        reasoning: 'The user asks for current work status.',
+    expect(
+      useCase.conduct({
+        content: '지금 작업 상태 알려줘',
+        requestRefId: 'req-1',
+        structuredJudgement: judgement({
+          primaryIntent: 'inspect_status',
+          recommendedModelTier: 'small',
+          confidence: 0.91,
+          reasoning: 'The user asks for current work status.',
+        }),
       }),
-    })).toEqual(expect.objectContaining({
-      intent: expect.objectContaining({ kind: 'reply_requested' }),
-      route: 'status_query',
-      routeContract: expect.objectContaining({
-        routeKind: 'status_query',
-        topology: 'direct',
-        modelSelection: expect.objectContaining({ tier: 'small' }),
+    ).toEqual(
+      expect.objectContaining({
+        intent: expect.objectContaining({ kind: 'reply_requested' }),
+        route: 'status_query',
+        routeContract: expect.objectContaining({
+          routeKind: 'status_query',
+          topology: 'direct',
+          modelSelection: expect.objectContaining({ tier: 'small' }),
+        }),
+        requestRef: { id: 'req-1', label: '요청', excerpt: '지금 작업 상태 알려줘' },
       }),
-      requestRef: { id: 'req-1', label: '요청', excerpt: '지금 작업 상태 알려줘' },
-    }));
+    );
   });
 
   it('exposes instruction signals separately from the legacy intent classification', () => {
@@ -153,23 +161,33 @@ describe('RouteInstructionRequestUseCase', () => {
       }),
     });
 
-    expect(routed.intent).toEqual(expect.objectContaining({
-      kind: 'reply_requested',
-      writePermission: 'denied',
-    }));
-    expect(routed.signalProfile.authorityHints).toContainEqual(expect.objectContaining({
-      kind: 'write_denied',
-    }));
-    expect(routed.signalProfile.surface).toEqual(expect.objectContaining({
-      writeAuthority: 'denied',
-      targetType: 'ui',
-    }));
-    expect(routed.signalProfile.targetHints).toContainEqual(expect.objectContaining({
-      kind: 'ui',
-    }));
-    expect(routed.routeContract.controlPlane.surfaces).toContainEqual(expect.objectContaining({
-      kind: 'design_alternative_gallery',
-    }));
+    expect(routed.intent).toEqual(
+      expect.objectContaining({
+        kind: 'reply_requested',
+        writePermission: 'denied',
+      }),
+    );
+    expect(routed.signalProfile.authorityHints).toContainEqual(
+      expect.objectContaining({
+        kind: 'write_denied',
+      }),
+    );
+    expect(routed.signalProfile.surface).toEqual(
+      expect.objectContaining({
+        writeAuthority: 'denied',
+        targetType: 'ui',
+      }),
+    );
+    expect(routed.signalProfile.targetHints).toContainEqual(
+      expect.objectContaining({
+        kind: 'ui',
+      }),
+    );
+    expect(routed.routeContract.controlPlane.surfaces).toContainEqual(
+      expect.objectContaining({
+        kind: 'design_alternative_gallery',
+      }),
+    );
   });
 
   it('routes workspace change to an executable edit contract when a workspace path is available', () => {
@@ -179,46 +197,123 @@ describe('RouteInstructionRequestUseCase', () => {
       workspacePath: '/workspace',
     });
     expect(routed.route).toBe('workspace_edit_plan');
-    expect(routed.routeContract).toEqual(expect.objectContaining({
-      routeKind: 'workspace_edit_plan',
-      topology: 'evaluator_optimizer',
-      toolPolicy: expect.objectContaining({ workspaceEdit: 'enabled' }),
-      contextPlan: expect.objectContaining({ requiredKinds: ['workspace_path'] }),
-    }));
-    expect(routed.routeContract.controlPlane.surfaces).toContainEqual(expect.objectContaining({
-      kind: 'permission_gate',
-      permission: 'workspace.edit',
-      recommendedAction: 'resume_without_approval',
-    }));
+    expect(routed.routeContract).toEqual(
+      expect.objectContaining({
+        routeKind: 'workspace_edit_plan',
+        topology: 'evaluator_optimizer',
+        toolPolicy: expect.objectContaining({ workspaceEdit: 'enabled' }),
+        contextPlan: expect.objectContaining({ requiredKinds: ['workspace_path'] }),
+      }),
+    );
+    expect(routed.routeContract.controlPlane.surfaces).toContainEqual(
+      expect.objectContaining({
+        kind: 'permission_gate',
+        permission: 'workspace.edit',
+        recommendedAction: 'resume_without_approval',
+      }),
+    );
 
-    expect(useCase.conduct({
+    expect(
+      useCase.conduct({
+        content: 'README 문서를 작성해줘',
+        requestRefId: 'req-3',
+      }).route,
+    ).toBe('context_request');
+  });
+
+  it('keeps bounded reply content out of the workspace even when wording and judgement imply an edit', () => {
+    const routed = useCase.conduct({
+      content: '문서 초안을 작성해 주세요',
+      purposeHint: 'compose_bounded_content',
+      effectHint: 'reply_only',
+      requestRefId: 'req-bounded-reply-content',
+      workspacePath: '/workspace',
+      hasWriteAccess: true,
+      structuredJudgement: judgement({
+        primaryIntent: 'edit_workspace',
+        workflowTopology: 'orchestrator_worker',
+        actionAuthority: 'write_granted',
+        requiredCapabilities: ['workspace.edit.proposal'],
+        requiredContextKinds: ['workspace_path'],
+      }),
+    });
+
+    expect(routed).toEqual(
+      expect.objectContaining({
+        intent: expect.objectContaining({
+          kind: 'reply_requested',
+          writePermission: 'denied',
+        }),
+        route: 'model_response',
+        routeContract: expect.objectContaining({
+          routeKind: 'model_response',
+          topology: 'direct',
+          toolPolicy: expect.objectContaining({ workspaceEdit: 'disabled' }),
+          approvalPolicy: { required: false },
+        }),
+      }),
+    );
+    expect(routed.routeContract.contextPlan.requiredKinds).toEqual([]);
+    expect(routed.routeContract.governanceOutcome).toEqual(
+      expect.objectContaining({
+        allowed: true,
+        status: 'ready',
+      }),
+    );
+  });
+
+  it('preserves lexical workspace routing when bounded reply hints are absent', () => {
+    const routed = useCase.conduct({
       content: 'README 문서를 작성해줘',
-      requestRefId: 'req-3',
-    }).route).toBe('context_request');
+      requestRefId: 'req-absent-bounded-reply-hints',
+      workspacePath: '/workspace',
+    });
+
+    expect(routed).toEqual(
+      expect.objectContaining({
+        intent: expect.objectContaining({
+          kind: 'workspace_change_requested',
+          writePermission: 'granted',
+        }),
+        route: 'workspace_edit_plan',
+        routeContract: expect.objectContaining({
+          routeKind: 'workspace_edit_plan',
+          topology: 'evaluator_optimizer',
+          toolPolicy: expect.objectContaining({ workspaceEdit: 'enabled' }),
+        }),
+      }),
+    );
   });
 
   it('routes frontend screen implementation to workspace edit when a workspace path is available', () => {
-    expect(useCase.conduct({
-      content: '현재 harness와 observer metric을 보여주는 운영용 React 화면을 만들어줘',
-      requestRefId: 'req-ui',
-      workspacePath: '/workspace',
-    }).route).toBe('workspace_edit_plan');
+    expect(
+      useCase.conduct({
+        content: '현재 harness와 observer metric을 보여주는 운영용 React 화면을 만들어줘',
+        requestRefId: 'req-ui',
+        workspacePath: '/workspace',
+      }).route,
+    ).toBe('workspace_edit_plan');
   });
 
   it('routes complete-the-draft UI work to workspace edit when a workspace path is available', () => {
-    expect(useCase.conduct({
-      content: 'apps/web/metrix-observer 안의 현재 초안을 기준으로 Harness/Observer Metrics 운영 앱을 완성해줘',
-      requestRefId: 'req-metrix',
-      workspacePath: '/workspace',
-    }).route).toBe('workspace_edit_plan');
+    expect(
+      useCase.conduct({
+        content:
+          'apps/web/metrix-observer 안의 현재 초안을 기준으로 Harness/Observer Metrics 운영 앱을 완성해줘',
+        requestRefId: 'req-metrix',
+        workspacePath: '/workspace',
+      }).route,
+    ).toBe('workspace_edit_plan');
   });
 
   it('routes no-write planning requests to model response even with a workspace path', () => {
-    expect(useCase.conduct({
-      content: '코드는 수정하지 말고 구현 계획만 설명해줘',
-      requestRefId: 'req-plan',
-      workspacePath: '/workspace',
-    }).route).toBe('model_response');
+    expect(
+      useCase.conduct({
+        content: '코드는 수정하지 말고 구현 계획만 설명해줘',
+        requestRefId: 'req-plan',
+        workspacePath: '/workspace',
+      }).route,
+    ).toBe('model_response');
   });
 
   it('routes agent configuration changes through approval-aware configuration contracts', () => {
@@ -240,20 +335,24 @@ describe('RouteInstructionRequestUseCase', () => {
     });
     expect(routed.intent.kind).toBe('reply_requested');
     expect(routed.route).toBe('agent_configuration');
-    expect(routed.routeContract).toEqual(expect.objectContaining({
-      routeKind: 'agent_configuration',
-      topology: 'configuration_update',
-      approvalPolicy: expect.objectContaining({
-        required: true,
-        approvalKind: 'agent_config',
+    expect(routed.routeContract).toEqual(
+      expect.objectContaining({
+        routeKind: 'agent_configuration',
+        topology: 'configuration_update',
+        approvalPolicy: expect.objectContaining({
+          required: true,
+          approvalKind: 'agent_config',
+        }),
       }),
-    }));
-    expect(routed.routeContract.controlPlane.surfaces).toContainEqual(expect.objectContaining({
-      kind: 'permission_gate',
-      permission: 'agent.configure',
-      approvalKind: 'agent_config',
-      recommendedAction: 'promote_to_approval',
-    }));
+    );
+    expect(routed.routeContract.controlPlane.surfaces).toContainEqual(
+      expect.objectContaining({
+        kind: 'permission_gate',
+        permission: 'agent.configure',
+        approvalKind: 'agent_config',
+        recommendedAction: 'promote_to_approval',
+      }),
+    );
   });
 
   it('routes failed run retry requests to failure recovery', () => {
@@ -295,10 +394,12 @@ describe('RouteInstructionRequestUseCase', () => {
       workspacePath: '/workspace',
     });
     expect(routed.intent.kind).toBe('workspace_change_requested');
-    expect(routed.continuationSignal).toEqual(expect.objectContaining({
-      present: true,
-      scopeHint: 'previous_session',
-    }));
+    expect(routed.continuationSignal).toEqual(
+      expect.objectContaining({
+        present: true,
+        scopeHint: 'previous_session',
+      }),
+    );
     expect(routed.route).toBe('workspace_edit_plan');
     expect(routed.routeContract.contextPlan.optionalKinds).toContain('session_continuation');
   });
@@ -320,10 +421,12 @@ describe('RouteInstructionRequestUseCase', () => {
       }),
     });
     expect(routed.intent.kind).toBe('reply_requested');
-    expect(routed.continuationSignal).toEqual(expect.objectContaining({
-      present: true,
-      scopeHint: 'active_run',
-    }));
+    expect(routed.continuationSignal).toEqual(
+      expect.objectContaining({
+        present: true,
+        scopeHint: 'active_run',
+      }),
+    );
     expect(routed.route).toBe('workflow_management');
     expect(routed.routeContract.topology).toBe('chain');
     expect(routed.routeContract.contextPlan.requiredKinds).toContain('session_continuation');
@@ -338,14 +441,18 @@ describe('RouteInstructionRequestUseCase', () => {
     expect(routed.route).toBe('workspace_edit_plan');
     expect(routed.routeContract.topology).toBe('human_interrupt');
     expect(routed.routeContract.toolPolicy.workspaceEdit).toBe('approval_required');
-    expect(routed.routeContract.approvalPolicy).toEqual(expect.objectContaining({
-      required: true,
-      approvalKind: 'high_risk',
-    }));
-    expect(routed.routeContract.controlPlane.surfaces).toContainEqual(expect.objectContaining({
-      kind: 'permission_gate',
-      approvalKind: 'high_risk',
-    }));
+    expect(routed.routeContract.approvalPolicy).toEqual(
+      expect.objectContaining({
+        required: true,
+        approvalKind: 'high_risk',
+      }),
+    );
+    expect(routed.routeContract.controlPlane.surfaces).toContainEqual(
+      expect.objectContaining({
+        kind: 'permission_gate',
+        approvalKind: 'high_risk',
+      }),
+    );
   });
 
   it('materializes frontend design exploration as image alternatives and user-selectable control surfaces', () => {
@@ -364,17 +471,21 @@ describe('RouteInstructionRequestUseCase', () => {
       }),
     });
 
-    expect(routed.routeContract.controlPlane.artifactExpectations).toContainEqual(expect.objectContaining({
-      kind: 'image',
-      count: 3,
-      producedBy: 'ui_designer_subagent',
-    }));
-    expect(routed.routeContract.controlPlane.surfaces).toContainEqual(expect.objectContaining({
-      kind: 'design_alternative_gallery',
-      alternativeCount: 3,
-      presentation: 'image_gallery',
-      recommendedAction: 'apply_scope_change',
-    }));
+    expect(routed.routeContract.controlPlane.artifactExpectations).toContainEqual(
+      expect.objectContaining({
+        kind: 'image',
+        count: 3,
+        producedBy: 'ui_designer_subagent',
+      }),
+    );
+    expect(routed.routeContract.controlPlane.surfaces).toContainEqual(
+      expect.objectContaining({
+        kind: 'design_alternative_gallery',
+        alternativeCount: 3,
+        presentation: 'image_gallery',
+        recommendedAction: 'apply_scope_change',
+      }),
+    );
   });
 
   it('opens a clarification surface for broad planning requests before implementation is fixed', () => {
@@ -391,11 +502,13 @@ describe('RouteInstructionRequestUseCase', () => {
       }),
     });
 
-    expect(routed.routeContract.controlPlane.surfaces).toContainEqual(expect.objectContaining({
-      kind: 'clarification_request',
-      coordinationKind: 'context_request',
-      recommendedAction: 'request_context',
-    }));
+    expect(routed.routeContract.controlPlane.surfaces).toContainEqual(
+      expect.objectContaining({
+        kind: 'clarification_request',
+        coordinationKind: 'context_request',
+        recommendedAction: 'request_context',
+      }),
+    );
   });
 
   it('routes context-only requests to context request', () => {
@@ -493,12 +606,14 @@ describe('RouteInstructionRequestUseCase', () => {
     });
 
     expect(route).toBe('workspace_edit_plan');
-    expect(contract).toEqual(expect.objectContaining({
-      routeKind: 'workspace_edit_plan',
-      topology: 'orchestrator_worker',
-      modelSelection: expect.objectContaining({ tier: 'strong' }),
-      trace: expect.objectContaining({ classifier: 'llm_structured' }),
-    }));
+    expect(contract).toEqual(
+      expect.objectContaining({
+        routeKind: 'workspace_edit_plan',
+        topology: 'orchestrator_worker',
+        modelSelection: expect.objectContaining({ tier: 'strong' }),
+        trace: expect.objectContaining({ classifier: 'llm_structured' }),
+      }),
+    );
   });
 
   it('uses structured judgement as the primary route input when provided', () => {
@@ -508,15 +623,17 @@ describe('RouteInstructionRequestUseCase', () => {
       workspacePath: '/workspace',
       providerId: 'codex',
       modelId: 'gpt-5.5',
-      availableAgents: [{
-        agentId: 'frontend-agent',
-        label: 'Frontend Agent',
-        role: 'front',
-        capabilities: ['workspace.edit.proposal'],
-        preferredTopologies: ['orchestrator_worker'],
-        toolPolicyHints: ['guided'],
-        contextRequirements: ['workspace_path'],
-      }],
+      availableAgents: [
+        {
+          agentId: 'frontend-agent',
+          label: 'Frontend Agent',
+          role: 'front',
+          capabilities: ['workspace.edit.proposal'],
+          preferredTopologies: ['orchestrator_worker'],
+          toolPolicyHints: ['guided'],
+          contextRequirements: ['workspace_path'],
+        },
+      ],
       structuredJudgement: {
         primaryIntent: 'edit_workspace',
         workflowTopology: 'orchestrator_worker',
@@ -530,29 +647,36 @@ describe('RouteInstructionRequestUseCase', () => {
         requiredContextKinds: ['workspace_path'],
         recommendedModelTier: 'strong',
         confidence: 0.89,
-        reasoning: 'The request is phrased softly, but asks for frontend work that should become a workspace edit plan.',
+        reasoning:
+          'The request is phrased softly, but asks for frontend work that should become a workspace edit plan.',
       },
     });
 
     expect(routed.route).toBe('workspace_edit_plan');
-    expect(routed.routeContract).toEqual(expect.objectContaining({
-      routeKind: 'workspace_edit_plan',
-      topology: 'human_interrupt',
-      modelSelection: expect.objectContaining({ tier: 'strong' }),
-      selectedAgents: [expect.objectContaining({ agentId: 'frontend-agent' })],
-      trace: expect.objectContaining({
-        confidence: 0.89,
-        reasoning: expect.stringContaining('frontend work'),
+    expect(routed.routeContract).toEqual(
+      expect.objectContaining({
+        routeKind: 'workspace_edit_plan',
+        topology: 'human_interrupt',
+        modelSelection: expect.objectContaining({ tier: 'strong' }),
+        selectedAgents: [expect.objectContaining({ agentId: 'frontend-agent' })],
+        trace: expect.objectContaining({
+          confidence: 0.89,
+          reasoning: expect.stringContaining('frontend work'),
+        }),
       }),
-    }));
-    expect(routed.routeContract.modelSelection).toEqual(expect.objectContaining({
-      providerId: 'codex',
-      modelId: 'gpt-5.5',
-    }));
-    expect(routed.routeContract.controlPlane.surfaces).toContainEqual(expect.objectContaining({
-      kind: 'permission_gate',
-      recommendedAction: 'promote_to_approval',
-    }));
+    );
+    expect(routed.routeContract.modelSelection).toEqual(
+      expect.objectContaining({
+        providerId: 'codex',
+        modelId: 'gpt-5.5',
+      }),
+    );
+    expect(routed.routeContract.controlPlane.surfaces).toContainEqual(
+      expect.objectContaining({
+        kind: 'permission_gate',
+        recommendedAction: 'promote_to_approval',
+      }),
+    );
   });
 
   it('falls back to a capability-matched agent when the LLM selected agent is unavailable', () => {
@@ -582,15 +706,17 @@ describe('RouteInstructionRequestUseCase', () => {
       route: 'workspace_edit_plan',
       requestRef,
       workspacePath: '/workspace',
-      availableAgents: [{
-        agentId: 'frontend-agent',
-        label: 'Frontend Agent',
-        role: 'front',
-        capabilities: ['workspace.edit.proposal'],
-        preferredTopologies: ['orchestrator_worker'],
-        toolPolicyHints: ['guided'],
-        contextRequirements: ['front'],
-      }],
+      availableAgents: [
+        {
+          agentId: 'frontend-agent',
+          label: 'Frontend Agent',
+          role: 'front',
+          capabilities: ['workspace.edit.proposal'],
+          preferredTopologies: ['orchestrator_worker'],
+          toolPolicyHints: ['guided'],
+          contextRequirements: ['front'],
+        },
+      ],
       judgement,
     });
 
@@ -603,11 +729,13 @@ describe('RouteInstructionRequestUseCase', () => {
   });
 
   it('preserves externally supplied request refs', () => {
-    expect(useCase.conduct({
-      content: '설명해줘',
-      requestRefId: 'req-new',
-      requestRef: { id: 'req-existing', label: '기존 요청', excerpt: '설명' },
-    }).requestRef).toEqual({ id: 'req-existing', label: '기존 요청', excerpt: '설명' });
+    expect(
+      useCase.conduct({
+        content: '설명해줘',
+        requestRefId: 'req-new',
+        requestRef: { id: 'req-existing', label: '기존 요청', excerpt: '설명' },
+      }).requestRef,
+    ).toEqual({ id: 'req-existing', label: '기존 요청', excerpt: '설명' });
   });
 
   it('keeps the legacy operation compatible and defaults governed routing to enforced', () => {
@@ -637,6 +765,7 @@ describe('RouteInstructionRequestUseCase', () => {
       'route',
       'routeContract',
       'requestRef',
+      'executionScope',
     ]);
     expect(governed.routeGovernance.posture).toEqual({ mode: 'enforced' });
     expect(governed.routeGovernance.evaluatedDecision.disposition).toBe('require_approval');

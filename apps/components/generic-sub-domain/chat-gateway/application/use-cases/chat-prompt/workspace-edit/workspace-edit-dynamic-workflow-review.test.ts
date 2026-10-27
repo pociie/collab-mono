@@ -61,8 +61,23 @@ describe('WorkspaceEditDynamicWorkflowReview', () => {
   it('materializes workspace edit companion reviews and preserves handoff package ids', async () => {
     const client = { emit: vi.fn() };
     const runs = {} as never;
-    const materializeCompanionRuns = vi.fn(() => [companionRun]);
-    const runCompanions = vi.fn(async () => [{ ...companionRun, status: 'completed' as const }]);
+    const companionBatch = {
+      workflowId: 'workflow-1',
+      entries: [{
+        run: companionRun,
+        nodeId: 'node-review',
+        logicalAgentId: 'reviewer',
+        dependsOnRunIds: [],
+        effectClaims: [],
+      }],
+    };
+    const materializeCompanionRuns = vi.fn(() => companionBatch);
+    const runCompanions = vi.fn(async () => ({
+      status: 'completed' as const,
+      settled: true,
+      completedRuns: [{ ...companionRun, status: 'completed' as const }],
+      findings: [],
+    }));
     const prepareDynamicWorkflowExecution = { conduct: vi.fn() };
     const prepareCompanionAgentTurn = { conduct: vi.fn() };
     const generateAgentReply = { conduct: vi.fn() };
@@ -124,8 +139,9 @@ describe('WorkspaceEditDynamicWorkflowReview', () => {
       client,
       runs,
       prepareCompanionAgentTurn,
+      prepareDynamicWorkflowExecution,
       orchestratorRun,
-      companionRuns: [companionRun],
+      companionBatch,
       workspacePath: '/workspace',
       generateAgentReply,
       reasoningEffort: 'high',

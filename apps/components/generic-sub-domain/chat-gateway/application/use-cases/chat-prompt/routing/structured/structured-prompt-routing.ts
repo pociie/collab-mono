@@ -48,6 +48,7 @@ export async function resolveStructuredPromptRoute(
       return input.routeInstructionRequest.conduct({
         ...routeRequest.routeRequestInput(),
         hasWriteAccess: input.workspaceWriteAccess.hasWriteAccess,
+        executionScopeRefs: input.routedPrompt.executionScope(),
       });
     },
   });

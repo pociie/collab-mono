@@ -98,6 +98,28 @@ export type MissionStatusDto = 'deployed' | 'active' | 'pending';
 
 export type GoalStatusDto = 'planned' | 'executing' | 'decision_pending' | 'fulfilled' | 'rejected';
 
+export type WorkspaceGoalArtifactKindDto =
+  | 'document'
+  | 'image'
+  | 'code'
+  | 'link'
+  | 'diff'
+  | 'test_case'
+  | 'text';
+
+export interface WorkspaceGoalArtifactSnapshotDto {
+  id: string;
+  kind: WorkspaceGoalArtifactKindDto;
+  label: string;
+  preview?: string;
+  content?: string;
+  ref?: string;
+  source: 'mission_goal_agent';
+  runId: string;
+  evidence: string[];
+  createdAt?: number;
+}
+
 export interface WorkspaceGoalSnapshotDto {
   id: string;
   missionId: string;
@@ -113,6 +135,9 @@ export interface WorkspaceGoalSnapshotDto {
   suggestedAgentKinds: string[];
   source?: 'doc' | 'manual';
   fromDocId?: string;
+  detail?: WorkspaceMissionDetailSnapshotDto;
+  /** Runtime-projected, validated goal outputs. Absent on older snapshots. */
+  artifacts?: WorkspaceGoalArtifactSnapshotDto[];
 }
 
 export interface WorkspaceMissionSnapshotDto {
@@ -125,7 +150,17 @@ export interface WorkspaceMissionSnapshotDto {
   source: 'doc' | 'manual';
   fromDocId?: string;
   reportId?: string;
+  detail?: WorkspaceMissionDetailSnapshotDto;
   goals: WorkspaceGoalSnapshotDto[];
+}
+
+export interface WorkspaceMissionDetailSnapshotDto {
+  purpose?: string;
+  deliverable?: string;
+  dependencies?: string;
+  completionCriteria?: string;
+  validation?: string;
+  stopConditions?: string;
 }
 
 // ── Combined hydration DTO ────────────────────────────────────────────────────
@@ -360,6 +395,46 @@ const GOAL_STATUSES = new Set<GoalStatusDto>([
   'rejected',
 ]);
 
+const GOAL_ARTIFACT_KINDS = new Set<WorkspaceGoalArtifactKindDto>([
+  'document',
+  'image',
+  'code',
+  'link',
+  'diff',
+  'test_case',
+  'text',
+]);
+
+function parseGoalArtifactSnapshot(
+  value: unknown,
+  artifactIndex: number,
+  goalContext: string,
+): WorkspaceGoalArtifactSnapshotDto {
+  const ctx = `${goalContext}.artifacts[${artifactIndex}]`;
+  if (!isRecord(value)) throw new TypeError(`${ctx} must be an object`);
+  const kind = requireString(value, 'kind', ctx);
+  if (!GOAL_ARTIFACT_KINDS.has(kind as WorkspaceGoalArtifactKindDto)) {
+    throw new TypeError(`${ctx}.kind is not a known goal artifact kind`);
+  }
+  const source = requireString(value, 'source', ctx);
+  if (source !== 'mission_goal_agent') {
+    throw new TypeError(`${ctx}.source must be mission_goal_agent`);
+  }
+  const createdAt = value['createdAt'];
+  return {
+    id: requireString(value, 'id', ctx),
+    kind: kind as WorkspaceGoalArtifactKindDto,
+    label: requireString(value, 'label', ctx),
+    preview: optionalString(value, 'preview', ctx),
+    content: optionalString(value, 'content', ctx),
+    ref: optionalString(value, 'ref', ctx),
+    source,
+    runId: requireString(value, 'runId', ctx),
+    evidence: requireStringArray(value, 'evidence', ctx),
+    createdAt: typeof createdAt === 'number' && Number.isFinite(createdAt) ? createdAt : undefined,
+  };
+}
+
 function parseGoalSnapshot(
   value: unknown,
   missionIdx: number,
@@ -387,10 +462,30 @@ function parseGoalSnapshot(
     suggestedAgentKinds: requireStringArray(value, 'suggestedAgentKinds', ctx),
     source: src as WorkspaceGoalSnapshotDto['source'],
     fromDocId: optionalString(value, 'fromDocId', ctx),
+    detail: parseMissionDetail(value['detail'], `${ctx}.detail`),
+    artifacts: optionalArray(value, 'artifacts', ctx, (artifact, artifactIndex) =>
+      parseGoalArtifactSnapshot(artifact, artifactIndex, ctx),
+    ),
   };
 }
 
 const MISSION_STATUSES = new Set<MissionStatusDto>(['deployed', 'active', 'pending']);
+
+function parseMissionDetail(
+  value: unknown,
+  ctx: string,
+): WorkspaceMissionDetailSnapshotDto | undefined {
+  if (value === undefined) return undefined;
+  if (!isRecord(value)) throw new TypeError(`${ctx} must be an object when present`);
+  return {
+    purpose: optionalString(value, 'purpose', ctx),
+    deliverable: optionalString(value, 'deliverable', ctx),
+    dependencies: optionalString(value, 'dependencies', ctx),
+    completionCriteria: optionalString(value, 'completionCriteria', ctx),
+    validation: optionalString(value, 'validation', ctx),
+    stopConditions: optionalString(value, 'stopConditions', ctx),
+  };
+}
 
 function parseMissionSnapshot(value: unknown, i: number): WorkspaceMissionSnapshotDto {
   const ctx = `missions[${i}]`;
@@ -410,6 +505,7 @@ function parseMissionSnapshot(value: unknown, i: number): WorkspaceMissionSnapsh
     source: src as 'doc' | 'manual',
     fromDocId: optionalString(value, 'fromDocId', ctx),
     reportId: optionalString(value, 'reportId', ctx),
+    detail: parseMissionDetail(value['detail'], `${ctx}.detail`),
     goals: requireArray(value, 'goals', ctx, (g, gi) => parseGoalSnapshot(g, i, gi)),
   };
 }

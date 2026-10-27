@@ -3,7 +3,7 @@ import { request as httpRequest } from 'node:http';
 import { execFile } from 'node:child_process';
 import { connect } from 'node:net';
 import type { AddressInfo } from 'node:net';
-import { mkdtemp, mkdir, realpath, rm, symlink } from 'node:fs/promises';
+import { chmod, mkdtemp, mkdir, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { EventEmitter } from 'node:events';
@@ -15,6 +15,8 @@ import {
 } from '../application/runtime-host-invocation-admission.js';
 import type { RuntimeAdmittedNetworkTarget } from '../application/runtime-host-invocation-admission.js';
 import {
+  CODEX_DISABLED_FEATURES,
+  codexReadOnlyModelArguments,
   isGloballyRoutableAddress,
   parseRuntimeNetworkUrl,
 } from '../domain/tooling/runtime-host-invocation-policy.js';
@@ -47,7 +49,15 @@ function sandbox(root = '/workspace/project'): RuntimeFilesystemSandboxPolicy {
     workspaceRoot: root,
     readRoots: [root],
     writeRoots: [],
-    mounts: [],
+    mounts: [
+      {
+        id: 'codex-home',
+        kind: 'approved_root',
+        root: `${root}/.codex`,
+        access: 'read_only',
+        description: 'Pinned Codex authentication root.',
+      },
+    ],
     blockedPatterns: ['**/.env', '**/secrets/**'],
     allowSymlink: false,
     maxReadBytes: 200_000,
@@ -113,7 +123,10 @@ function admission(
   );
 }
 
-function commandInput(profile: 'claude_model' | 'codex_model' | 'ollama_model') {
+function commandInput(
+  profile: 'claude_model' | 'codex_model' | 'ollama_model',
+  root = '/workspace/project',
+) {
   if (profile === 'claude_model') {
     return {
       profile,
@@ -121,8 +134,8 @@ function commandInput(profile: 'claude_model' | 'codex_model' | 'ollama_model') 
       executable: 'claude',
       args: ['-p', '--tools', '', '--safe-mode', '--strict-mcp-config', '--mcp-config', '{}'],
       stdin: 'ordinary prompt',
-      cwd: '/workspace/project',
-      sandbox: sandbox(),
+      cwd: root,
+      sandbox: sandbox(root),
     } as const;
   }
   if (profile === 'codex_model') {
@@ -130,10 +143,11 @@ function commandInput(profile: 'claude_model' | 'codex_model' | 'ollama_model') 
       profile,
       policyVersion: 'g2-a1-v1',
       executable: 'codex',
-      args: ['exec', '--json', '--model', 'gpt-5', '-'],
+      args: codexReadOnlyModelArguments({ model: 'gpt-5', json: true }),
+      env: { CODEX_HOME: `${root}/.codex` },
       stdin: 'ordinary prompt',
-      cwd: '/workspace/project',
-      sandbox: sandbox(),
+      cwd: root,
+      sandbox: sandbox(root),
     } as const;
   }
   return {
@@ -155,19 +169,28 @@ function commandInput(profile: 'claude_model' | 'codex_model' | 'ollama_model') 
       NO_COLOR: '1',
       OLLAMA_NOHISTORY: '1',
     },
-    cwd: '/workspace/project',
-    sandbox: sandbox(),
+    cwd: root,
+    sandbox: sandbox(root),
   } as const;
 }
 
-function versionProbeInput(profile: 'claude_version_probe' | 'ollama_version_probe') {
+function versionProbeInput(
+  profile: 'claude_version_probe' | 'codex_version_probe' | 'ollama_version_probe',
+  root = '/workspace/project',
+) {
   return {
     profile,
     policyVersion: 'g2-a1-v1',
-    executable: profile === 'claude_version_probe' ? 'claude' : 'ollama',
+    executable:
+      profile === 'claude_version_probe'
+        ? 'claude'
+        : profile === 'codex_version_probe'
+          ? 'codex'
+          : 'ollama',
     args: ['--version'],
-    cwd: '/workspace/project',
-    sandbox: sandbox(),
+    ...(profile === 'codex_version_probe' ? { env: { CODEX_HOME: `${root}/.codex` } } : {}),
+    cwd: root,
+    sandbox: sandbox(root),
   } as const;
 }
 
@@ -312,7 +335,7 @@ describe('runtime host invocation admission', () => {
     });
     expect(codex).toMatchObject({
       executable: '/usr/bin/codex',
-      args: ['exec', '--json', '--model', 'gpt-5', '-'],
+      args: codexReadOnlyModelArguments({ model: 'gpt-5', json: true }),
       stdin: 'ordinary prompt',
     });
     expect(ollama.args).toEqual([
@@ -326,6 +349,7 @@ describe('runtime host invocation admission', () => {
       'ordinary prompt',
     ]);
     expect(codex.env).toEqual({
+      CODEX_HOME: '/workspace/project/.codex',
       OPENAI_API_KEY: 'synthetic-test-value',
       PATH: '/usr/bin',
     });
@@ -351,6 +375,7 @@ describe('runtime host invocation admission', () => {
       admission: admission({
         environment: {
           PATH: '/usr/bin',
+          CODEX_HOME: '/outside/ambient-codex-home',
           ANTHROPIC_API_KEY: 'synthetic-test-value',
           OLLAMA_HOST: 'http://untrusted.invalid',
         },
@@ -359,9 +384,10 @@ describe('runtime host invocation admission', () => {
     });
 
     await runner.run(versionProbeInput('claude_version_probe'));
+    await runner.run(versionProbeInput('codex_version_probe'));
     await runner.run(versionProbeInput('ollama_version_probe'));
 
-    expect(spawnProcess).toHaveBeenCalledTimes(2);
+    expect(spawnProcess).toHaveBeenCalledTimes(3);
     expect(spawnProcess).toHaveBeenNthCalledWith(
       1,
       '/usr/bin/claude',
@@ -374,6 +400,16 @@ describe('runtime host invocation admission', () => {
     );
     expect(spawnProcess).toHaveBeenNthCalledWith(
       2,
+      '/usr/bin/codex',
+      ['--version'],
+      expect.objectContaining({
+        cwd: '/workspace/project',
+        shell: false,
+        env: { CODEX_HOME: '/workspace/project/.codex', PATH: '/usr/bin' },
+      }),
+    );
+    expect(spawnProcess).toHaveBeenNthCalledWith(
+      3,
       '/usr/bin/ollama',
       ['--version'],
       expect.objectContaining({
@@ -382,6 +418,60 @@ describe('runtime host invocation admission', () => {
         env: { PATH: '/usr/bin' },
       }),
     );
+  });
+
+  it('admits the bounded Codex all-allowed personal harness shape', async () => {
+    const root = '/workspace/project';
+    const writableSandbox: RuntimeFilesystemSandboxPolicy = {
+      ...sandbox(root),
+      mode: 'workspace_write',
+      writeRoots: [root],
+      mounts: [
+        ...sandbox(root).mounts,
+        {
+          id: 'workspace:project',
+          kind: 'workspace',
+          root,
+          access: 'agent_write',
+          description: 'Personal harness workspace.',
+        },
+      ],
+      execution: {
+        ...sandbox(root).execution,
+        providerNativeTools: 'allowed',
+      },
+    };
+    const command = new CodexCliModelAdapter().commandForText({
+      model: 'gpt-5',
+      prompt: '서울 날씨를 조사하고 작업 파일을 생성해줘.',
+      chatInput: {
+        messages: [{ role: 'user', content: '서울 날씨를 조사하고 작업 파일을 생성해줘.' }],
+        toolPolicy: {
+          executionProfile: 'loosePersonal',
+          webSearch: 'allowed',
+          browserFetch: 'allowed',
+          fileRead: 'workspaceOnly',
+          shellCommand: 'allowed',
+          workspaceEdit: 'allowed',
+          providerNativeTools: 'allowed',
+        },
+      },
+      sandbox: writableSandbox,
+    });
+
+    expect(command.args).toContain('workspace-write');
+    expect(command.args).toEqual(
+      expect.arrayContaining(['--enable', 'standalone_web_search', '--disable', 'apps']),
+    );
+    expect(command.args).not.toEqual(expect.arrayContaining(['--disable', 'shell_tool']));
+    expect(command.args).not.toEqual(expect.arrayContaining(['--disable', 'browser_use']));
+    await expect(admission().admitCommand(command)).resolves.toMatchObject({
+      args: command.args,
+      sandbox: {
+        mode: 'workspace_write',
+        execution: { providerNativeTools: 'allowed' },
+      },
+    });
   });
 
   it.each([
@@ -425,6 +515,20 @@ describe('runtime host invocation admission', () => {
       command: {
         ...versionProbeInput('claude_version_probe'),
         env: { ANTHROPIC_API_KEY: 'synthetic-test-value' },
+      },
+    },
+    {
+      name: 'missing Codex probe home',
+      command: {
+        ...versionProbeInput('codex_version_probe'),
+        env: undefined,
+      },
+    },
+    {
+      name: 'Codex probe home outside read roots',
+      command: {
+        ...versionProbeInput('codex_version_probe'),
+        env: { CODEX_HOME: '/outside/codex-home' },
       },
     },
     {
@@ -538,13 +642,14 @@ describe('runtime host invocation admission', () => {
     expect(mismatchSpawn).not.toHaveBeenCalled();
   });
 
-  it('admits final strict Claude and Ollama argv while denying legacy and enabling forms', async () => {
+  it('admits final strict Claude, Codex, and Ollama argv while denying enabling forms', async () => {
     const policy = sandbox();
     const textInput = {
       model: 'gpt-5',
       prompt: '-prompt-looking-option\n한국어 prompt',
       chatInput: {
         messages: [{ role: 'user' as const, content: 'hello' }],
+        reasoningEffort: 'medium' as const,
       },
       sandbox: policy,
     };
@@ -561,9 +666,35 @@ describe('runtime host invocation admission', () => {
     });
     expect(codex).toMatchObject({
       profile: 'codex_model',
-      args: ['exec', '--json', '--model', 'gpt-5', '-'],
+      args: codexReadOnlyModelArguments({
+        model: 'gpt-5',
+        json: true,
+        reasoningEffort: 'medium',
+      }),
       stdin: textInput.prompt,
     });
+    expect(CODEX_DISABLED_FEATURES).toEqual([
+      'shell_tool',
+      'unified_exec',
+      'shell_snapshot',
+      'apps',
+      'enable_mcp_apps',
+      'plugins',
+      'remote_plugin',
+      'browser_use',
+      'browser_use_external',
+      'browser_use_full_cdp_access',
+      'in_app_browser',
+      'computer_use',
+      'image_generation',
+      'multi_agent',
+      'multi_agent_v2',
+      'skill_search',
+      'skill_mcp_dependency_install',
+      'view_image',
+      'standalone_web_search',
+      'tool_call_mcp_elicitation',
+    ]);
     expect(ollama).toMatchObject({
       profile: 'ollama_model',
       args: [
@@ -581,9 +712,28 @@ describe('runtime host invocation admission', () => {
     await expect(admission().admitCommand(claude)).resolves.toMatchObject({
       args: claude.args,
     });
+    await expect(admission().admitCommand(codex)).resolves.toMatchObject({
+      args: codex.args,
+      sandbox: expect.objectContaining({
+        execution: expect.objectContaining({ providerNativeTools: 'disabled' }),
+      }),
+    });
     await expect(admission().admitCommand(ollama)).resolves.toMatchObject({
       args: ollama.args,
     });
+    for (const injectedArgs of [
+      ['exec', '--dangerously-bypass-approvals-and-sandbox', '-'],
+      ['exec', '--config', 'tools.web_search=true', '-'],
+      ['exec', '--add-dir', '/workspace/project', '-'],
+      ['exec', '--search', '-'],
+    ]) {
+      await expect(
+        admission().admitCommand({ ...codex, args: injectedArgs }),
+      ).rejects.toMatchObject({
+        category: 'argument',
+        reasonCode: 'unknown_argument_shape',
+      });
+    }
     await expect(
       admission().admitCommand({
         ...claude,
@@ -678,6 +828,30 @@ describe('runtime host invocation admission', () => {
       },
     },
     {
+      name: 'missing Codex home mount environment',
+      command: {
+        ...commandInput('codex_model'),
+        env: undefined,
+      },
+    },
+    {
+      name: 'Codex home outside read roots',
+      command: {
+        ...commandInput('codex_model'),
+        env: { CODEX_HOME: '/outside/codex-home' },
+      },
+    },
+    {
+      name: 'Codex home plus broad home override',
+      command: {
+        ...commandInput('codex_model'),
+        env: {
+          CODEX_HOME: '/workspace/project/.codex',
+          HOME: '/workspace/project',
+        },
+      },
+    },
+    {
       name: 'option-like Ollama prompt',
       command: {
         ...commandInput('ollama_model'),
@@ -747,11 +921,12 @@ describe('runtime host invocation admission', () => {
     expect(spawnProcess).toHaveBeenCalledOnce();
     expect(spawnProcess).toHaveBeenCalledWith(
       '/usr/bin/codex',
-      ['exec', '--json', '--model', 'gpt-5', '-'],
+      codexReadOnlyModelArguments({ model: 'gpt-5', json: true }),
       expect.objectContaining({
         cwd: '/workspace/project',
         shell: false,
         env: {
+          CODEX_HOME: '/workspace/project/.codex',
           OPENAI_API_KEY: 'synthetic-test-value',
           PATH: '/usr/bin',
         },
@@ -932,12 +1107,13 @@ describe('runtime host invocation admission', () => {
     await expect(checked.admitCommand(commandInput('codex_model'))).resolves.toMatchObject({
       executable: '/opt/codex/codex-aarch64-apple-darwin',
       env: {
+        CODEX_HOME: '/workspace/project/.codex',
         PATH: '/usr/bin:/opt/codex',
       },
     });
   });
 
-  it('resolves installed Claude and Ollama probe entrypoints without a model call', async () => {
+  it('resolves installed Claude, Codex, and Ollama probe entrypoints without a model call', async () => {
     const spawnProcess = vi.fn((_executable: string, args: readonly string[]) => {
       expect(args).toEqual(['--version']);
       const child = new EventEmitter() as EventEmitter & {
@@ -960,19 +1136,79 @@ describe('runtime host invocation admission', () => {
     const root = process.cwd();
 
     await runner.run({
-      ...versionProbeInput('claude_version_probe'),
+      ...versionProbeInput('claude_version_probe', root),
       cwd: root,
       sandbox: sandbox(root),
     });
     await runner.run({
-      ...versionProbeInput('ollama_version_probe'),
+      ...versionProbeInput('codex_version_probe', root),
+      cwd: root,
+      sandbox: sandbox(root),
+    });
+    await runner.run({
+      ...versionProbeInput('ollama_version_probe', root),
       cwd: root,
       sandbox: sandbox(root),
     });
 
-    expect(spawnProcess).toHaveBeenCalledTimes(2);
+    expect(spawnProcess).toHaveBeenCalledTimes(3);
     expect(spawnProcess.mock.calls[0]?.[0]).toMatch(/claude(?:\.exe)?$/);
-    expect(spawnProcess.mock.calls[1]?.[0]).toMatch(/ollama$/);
+    expect(spawnProcess.mock.calls[1]?.[0]).toMatch(/codex(?:-aarch64-apple-darwin)?$/);
+    expect(spawnProcess.mock.calls[2]?.[0]).toMatch(/ollama$/);
+  });
+
+  it('resolves a bare executable from ambient PATH before fallback directories', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'collab-runtime-path-'));
+    temporaryPaths.push(root);
+    const ambientBin = join(root, 'ambient-bin');
+    const fallbackHome = join(root, 'fallback-home');
+    const fallbackBin = join(fallbackHome, '.local', 'bin');
+    await Promise.all([
+      mkdir(ambientBin, { recursive: true }),
+      mkdir(fallbackBin, { recursive: true }),
+      mkdir(join(root, '.codex'), { recursive: true }),
+    ]);
+    const ambientCodex = join(ambientBin, 'codex');
+    const fallbackCodex = join(fallbackBin, 'codex');
+    await Promise.all([
+      writeFile(ambientCodex, '#!/bin/sh\n', 'utf8'),
+      writeFile(fallbackCodex, '#!/bin/sh\n', 'utf8'),
+    ]);
+    await Promise.all([chmod(ambientCodex, 0o755), chmod(fallbackCodex, 0o755)]);
+
+    const previousPath = process.env['PATH'];
+    const previousHome = process.env['HOME'];
+    process.env['PATH'] = ambientBin;
+    process.env['HOME'] = fallbackHome;
+    const spawnProcess = vi.fn(() => {
+      const child = new EventEmitter() as EventEmitter & {
+        stdin: PassThrough;
+        stdout: PassThrough;
+        stderr: PassThrough;
+        kill(): void;
+      };
+      child.stdin = new PassThrough();
+      child.stdout = new PassThrough();
+      child.stderr = new PassThrough();
+      child.kill = vi.fn();
+      queueMicrotask(() => child.emit('close', 0, null));
+      return child;
+    });
+
+    try {
+      const runner = new NodeCliCommandRunner({ spawnProcess: spawnProcess as never });
+      await runner.run(versionProbeInput('codex_version_probe', root));
+      expect(spawnProcess).toHaveBeenCalledWith(
+        await realpath(ambientCodex),
+        ['--version'],
+        expect.objectContaining({ shell: false }),
+      );
+    } finally {
+      if (previousPath === undefined) delete process.env['PATH'];
+      else process.env['PATH'] = previousPath;
+      if (previousHome === undefined) delete process.env['HOME'];
+      else process.env['HOME'] = previousHome;
+    }
   });
 
   it('preserves installed Claude, Codex, and Ollama entrypoint compatibility', async () => {
@@ -1000,7 +1236,7 @@ describe('runtime host invocation admission', () => {
 
     for (const profile of ['claude_model', 'codex_model', 'ollama_model'] as const) {
       await runner.run({
-        ...commandInput(profile),
+        ...commandInput(profile, root),
         cwd: root,
         sandbox: sandbox(root),
       });
@@ -1077,6 +1313,7 @@ describe('runtime host invocation admission', () => {
     const checked = admission({
       environment: {
         HOME: '/outside/home',
+        CODEX_HOME: '/outside/codex-home',
         TMPDIR: '/outside/tmp',
         PATH: '/outside/bin:/usr/bin:/usr/bin',
         SSL_CERT_FILE: '/outside/certificate.pem',
@@ -1087,12 +1324,50 @@ describe('runtime host invocation admission', () => {
     const admitted = await checked.admitCommand(commandInput('codex_model'));
 
     expect(admitted.env).toEqual({
+      CODEX_HOME: '/workspace/project/.codex',
       OPENAI_API_KEY: 'synthetic-test-value',
       PATH: '/usr/bin',
     });
     expect(Object.values(admitted.env)).not.toContain('/outside/home');
+    expect(Object.values(admitted.env)).not.toContain('/outside/codex-home');
     expect(Object.values(admitted.env)).not.toContain('/outside/tmp');
     expect(Object.values(admitted.env)).not.toContain('/outside/certificate.pem');
+  });
+
+  it('omits empty optional provider environment values so Codex CLI login remains authoritative', async () => {
+    const checked = admission({
+      environment: {
+        PATH: '/usr/bin',
+        OPENAI_API_KEY: '',
+        OPENAI_BASE_URL: '',
+      },
+    });
+
+    const admitted = await checked.admitCommand(commandInput('codex_model'));
+
+    expect(admitted.env).toEqual({
+      CODEX_HOME: '/workspace/project/.codex',
+      PATH: '/usr/bin',
+    });
+  });
+
+  it('passes CODEX_HOME only to Codex profiles when it is inside a sandbox read root', async () => {
+    const checked = admission({
+      environment: {
+        HOME: '/workspace/project',
+        PATH: '/usr/bin',
+        CODEX_HOME: '/workspace/project/.codex',
+      },
+    });
+
+    const codex = await checked.admitCommand(commandInput('codex_model'));
+    expect(codex.env).toEqual({
+      CODEX_HOME: '/workspace/project/.codex',
+      PATH: '/usr/bin',
+    });
+    await expect(checked.admitCommand(commandInput('claude_model'))).resolves.toMatchObject({
+      env: { HOME: '/workspace/project', PATH: '/usr/bin' },
+    });
   });
 
   it('preserves a path-bearing environment value only inside the canonical sandbox', async () => {

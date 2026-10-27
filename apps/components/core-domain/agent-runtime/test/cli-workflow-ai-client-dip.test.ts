@@ -1,3 +1,6 @@
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CliWorkflowAIClient } from '../adapters/outbound/model-execution/cli-workflow-ai-client.js';
 import type {
@@ -24,10 +27,11 @@ class RecordingRunner implements CliCommandRunner {
 }
 
 class FakeCliModelAdapter implements CliModelAdapter {
-  readonly tool = 'claude' as const;
   readonly executable = 'fake-cli';
   readonly textInputs: CliTextCommandInput[] = [];
   readonly structuredInputs: CliStructuredCommandInput[] = [];
+
+  constructor(readonly tool: 'claude' | 'codex' = 'claude') {}
 
   commandForText(input: CliTextCommandInput): CliCommand {
     this.textInputs.push(input);
@@ -150,5 +154,56 @@ describe('CliWorkflowAIClient DIP contract', () => {
     await client.generateText(input);
 
     expect(runner.cancellationSignals).toEqual([controller.signal]);
+  });
+
+  it('does not inject ambient local skill inventory or reasoning-output instructions', async () => {
+    const skillRoot = await mkdtemp(join(tmpdir(), 'collab-cli-skill-'));
+    const skillDirectory = join(skillRoot, 'ambient-secret-skill');
+    await mkdir(skillDirectory);
+    await writeFile(
+      join(skillDirectory, 'SKILL.md'),
+      [
+        '---',
+        'name: ambient-secret-skill',
+        'description: AMBIENT_SKILL_MARKER must never enter a model prompt',
+        '---',
+        'AMBIENT_SKILL_BODY_MARKER',
+      ].join('\n'),
+      'utf8',
+    );
+    const previousSkillDirs = process.env['COLLAB_SKILL_DIRS'];
+    process.env['COLLAB_SKILL_DIRS'] = skillRoot;
+
+    try {
+      const runner = new RecordingRunner();
+      const adapter = new FakeCliModelAdapter('codex');
+      const client = new CliWorkflowAIClient({
+        tool: 'codex',
+        model: 'gpt-5.5',
+        runner,
+        adapter,
+        providerHostAttestation: {
+          attestCli: async () => providerHostReady('codex_cli'),
+          attestOpenAIAgents: () => providerHostReady('openai_agents_sdk'),
+          attestStrandsAgents: () => providerHostReady('strands_agents_sdk'),
+        },
+      });
+
+      await client.generateText({
+        messages: [{ role: 'user', content: 'ambient-secret-skill 없이 답해줘' }],
+        model: 'gpt-5.5',
+      });
+
+      const prompt = adapter.textInputs[0]?.prompt ?? '';
+      expect(prompt).not.toContain('[Collab Local Skill Inventory');
+      expect(prompt).not.toContain('AMBIENT_SKILL_MARKER');
+      expect(prompt).not.toContain('AMBIENT_SKILL_BODY_MARKER');
+      expect(prompt).not.toContain('표시 가능한 사고 과정');
+      expect(prompt).not.toContain('Thinking 블록');
+    } finally {
+      if (previousSkillDirs === undefined) delete process.env['COLLAB_SKILL_DIRS'];
+      else process.env['COLLAB_SKILL_DIRS'] = previousSkillDirs;
+      await rm(skillRoot, { recursive: true, force: true });
+    }
   });
 });

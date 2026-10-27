@@ -1,21 +1,13 @@
-import type {
-  PromptRunRequestRef,
-} from '../../../../domain/prompt-run/index.js';
-import type {
-  PromptRunPublicStatusViewSnapshot,
-} from '../../../../domain/prompt-run/index.js';
+import type { PromptRunRequestRef } from '../../../../domain/prompt-run/index.js';
+import type { PromptRunPublicStatusViewSnapshot } from '../../../../domain/prompt-run/index.js';
 import { describe, expect, it, vi } from 'vitest';
 import type {
   OrchestratorRun,
   PromptRunConsensusTraceEmission,
   SubAgentRun,
 } from '../../../../domain/prompt-run/index.js';
-import {
-  PromptRunConsensusTraceEmission as ConsensusTraceEmission,
-} from '../../../../domain/prompt-run/index.js';
-import {
-  StatusReportAnswerGeneration,
-} from './status-report-answer-generation.js';
+import { PromptRunConsensusTraceEmission as ConsensusTraceEmission } from '../../../../domain/prompt-run/index.js';
+import { StatusReportAnswerGeneration } from './status-report-answer-generation.js';
 
 const requestRef: PromptRunRequestRef = {
   id: 'req-1',
@@ -53,7 +45,9 @@ describe('StatusReportAnswerGeneration', () => {
       publicStatusView: vi.fn(snapshot => ({ public: snapshot })),
       updateSubAgentRun: vi.fn((_client, run, patch) => ({ ...run, ...patch })),
       updateOrchestratorRun: vi.fn(),
-      emitConsensusTrace: vi.fn((): PromptRunConsensusTraceEmission => ConsensusTraceEmission.none()),
+      emitConsensusTrace: vi.fn(
+        (): PromptRunConsensusTraceEmission => ConsensusTraceEmission.none(),
+      ),
     };
     const generatedEvents = (async function* events() {})();
     const generateAgentReply = {
@@ -112,28 +106,43 @@ describe('StatusReportAnswerGeneration', () => {
     });
 
     expect(runs.statusSnapshot).toHaveBeenCalledWith([]);
-    expect(generateAgentReply.conduct).toHaveBeenCalledWith(expect.objectContaining({
-      system: expect.stringContaining('상태 보고 sub-agent'),
-      messages: [expect.objectContaining({ role: 'user' })],
-      model: 'gpt-test',
-    }));
-    expect(consumeLegacyStream).toHaveBeenCalledWith(expect.objectContaining({
-      events: generatedEvents,
+    expect(generateAgentReply.conduct).toHaveBeenCalledWith(
+      expect.objectContaining({
+        system: expect.stringContaining('상태 보고 sub-agent'),
+        messages: [expect.objectContaining({ role: 'user' })],
+        model: 'gpt-test',
+      }),
+    );
+    expect(consumeLegacyStream).toHaveBeenCalledWith(
+      expect.objectContaining({
+        events: generatedEvents,
+        client,
+        subAgentRun,
+        requestRef,
+      }),
+    );
+    expect(runs.updateSubAgentRun).toHaveBeenCalledWith(
       client,
       subAgentRun,
-      requestRef,
-    }));
-    expect(runs.updateSubAgentRun).toHaveBeenCalledWith(client, subAgentRun, expect.objectContaining({
-      status: 'completed',
-    }));
-    expect(runs.updateOrchestratorRun).toHaveBeenCalledWith(client, orchestratorRun, expect.objectContaining({
-      status: 'completed',
-      finalAnswer: '현재 실행 중인 작업은 없습니다.',
-    }));
-    expect(clientPublisher.replyCompleted).toHaveBeenCalledWith(client, expect.objectContaining({
-      content: '현재 실행 중인 작업은 없습니다.',
-      requestRef,
-    }));
+      expect.objectContaining({
+        status: 'completed',
+      }),
+    );
+    expect(runs.updateOrchestratorRun).toHaveBeenCalledWith(
+      client,
+      orchestratorRun,
+      expect.objectContaining({
+        status: 'completed',
+        finalAnswer: '현재 실행 중인 작업은 없습니다.',
+      }),
+    );
+    expect(clientPublisher.replyCompleted).toHaveBeenCalledWith(
+      client,
+      expect.objectContaining({
+        content: '현재 실행 중인 작업은 없습니다.',
+        requestRef,
+      }),
+    );
   });
 
   it('settles the legacy status report through the injected response completion collaborator', async () => {
@@ -207,6 +216,63 @@ describe('StatusReportAnswerGeneration', () => {
       reply: '현재 실행 중입니다.',
     });
     expect(completeResponse.completeUnified).not.toHaveBeenCalled();
+  });
+
+  it('stops after a unified runtime failure without invoking the legacy generator', async () => {
+    const client = { emit: vi.fn() };
+    const runs = { emitRunTrace: vi.fn() };
+    const generateAgentReply = { conduct: vi.fn() };
+    const generateRuntimeText = vi.fn(async () => ({
+      ok: false as const,
+      reason: 'runtime driver unavailable',
+      detail: { category: 'driver' },
+    }));
+    const publicStatusView = { current: vi.fn(() => publicStatusViewFixture()) };
+    const generation = StatusReportAnswerGeneration.from({
+      client,
+      runs: runs as never,
+      approvals: { pendingApprovals: vi.fn(() => []) },
+      clientPublisher: { streamEvent: vi.fn(), replyCompleted: vi.fn() } as never,
+      agentRuntimeDriverFactory: {} as never,
+      mergeDynamicWorkflowConsensus: {} as never,
+      generateAgentReply: generateAgentReply as never,
+      useUnifiedRuntimeDriver: true,
+      generateRuntimeText,
+      consumeLegacyStream: vi.fn() as never,
+      completeResponse: { completeUnified: vi.fn(), completeLegacy: vi.fn() },
+      publicStatusView,
+    });
+
+    await expect(
+      generation.generate({
+        requestRef,
+        orchestratorRun,
+        subAgentRun,
+        teamSettings: { modelProviders: [], modelAuth: [], entries: [], declarations: [] },
+        prepared: { manifest: {}, assemblyPlan: {} },
+        model: 'gpt-test',
+        toolPolicy: {
+          executionProfile: 'guided',
+          webSearch: 'disabled',
+          browserFetch: 'disabled',
+          fileRead: 'workspaceOnly',
+          shellCommand: 'disabled',
+          workspaceEdit: 'proposalOnly',
+          providerNativeTools: 'disabled',
+        },
+        runtimeSandbox: {},
+        runtimeRouteSession: {},
+      } as never),
+    ).rejects.toThrow('Unified runtime execution unavailable');
+
+    expect(generateAgentReply.conduct).not.toHaveBeenCalled();
+    expect(runs.emitRunTrace).toHaveBeenCalledWith(
+      client,
+      expect.objectContaining({
+        type: 'guardrail',
+        summary: 'runtime driver unavailable',
+      }),
+    );
   });
 });
 

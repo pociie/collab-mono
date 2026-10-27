@@ -54,15 +54,73 @@ const workflow: MaterializedDynamicWorkflowPlan = {
       },
     },
   ],
-  edges: [{
-    fromNodeId: 'node-primary',
-    toNodeId: 'node-risk',
-    handoffStrategy: 'output_summary',
-    reason: 'risk review needs primary output',
-  }],
+  edges: [
+    {
+      fromNodeId: 'node-primary',
+      toNodeId: 'node-risk',
+      handoffStrategy: 'output_summary',
+      reason: 'risk review needs primary output',
+    },
+  ],
 };
 
 describe('DynamicWorkflowExecutionPreparationPlan', () => {
+  it('skips blocked Mission Goal companions without throwing away the primary response', () => {
+    const missionContext = {
+      schema: 'collab.mission-goal-execution.v1',
+      mission: { id: 'mission-weather', title: 'Weather report' },
+      goals: [
+        {
+          id: 'goal-scope',
+          title: 'Confirm scope',
+          category: 'planning',
+          status: 'planned',
+          settled: false,
+          agent: { id: 'unresolved-agent-goal-scope', role: 'spec', instructions: '' },
+          dependsOn: [],
+          effectClaims: [{ resource: 'work-area:spec', mode: 'write' }],
+          requiresApproval: false,
+          validationStatus: 'blocked',
+        },
+      ],
+    };
+    const plan = DynamicWorkflowExecutionPreparationPlan.from({
+      id: 'prep-blocked-mission',
+      requestRefId: 'request-hello',
+      route: 'model_response',
+      primaryRun: {
+        runId: 'primary-run-hello',
+        label: 'Model response',
+        instruction: 'Hello',
+        outputSummary: 'Response generated',
+        outputContent: 'Hello!',
+      },
+      contextSeeds: [
+        {
+          kind: 'mission_doc',
+          label: 'Weather mission',
+          content: JSON.stringify(missionContext),
+          required: true,
+        },
+      ],
+    });
+
+    expect(plan.readiness().snapshot()).toMatchObject({
+      workflowPlanId: 'mission-goal-plan-mission-weather',
+      materializedWorkflowId: 'mission-goal-workflow-mission-weather',
+      workflowMaterialized: false,
+      canPrepareCompanionRuns: false,
+      status: 'skipped',
+    });
+    expect(plan.prepare()).toEqual({
+      id: 'prep-blocked-mission',
+      workflowPlanId: 'mission-goal-plan-mission-weather',
+      materializedWorkflowId: 'mission-goal-workflow-mission-weather',
+      status: 'skipped',
+      companionRunPlans: [],
+    });
+  });
+
   it('describes preparation readiness as a reusable domain value object', () => {
     const preparation = DynamicWorkflowExecutionPreparationPlan.from({
       id: 'prep-1',
@@ -102,12 +160,14 @@ describe('DynamicWorkflowExecutionPreparationPlan', () => {
         outputSummary: 'Primary summary',
         outputContent: 'Primary content',
       },
-      contextSeeds: [{
-        kind: 'workspace_directory',
-        label: 'workspace',
-        path: '/workspace/app',
-        required: true,
-      }],
+      contextSeeds: [
+        {
+          kind: 'workspace_directory',
+          label: 'workspace',
+          path: '/workspace/app',
+          required: true,
+        },
+      ],
     });
     const preparedExecution = plan.preparedExecution();
     const prepared = preparedExecution.snapshot();
@@ -175,8 +235,9 @@ describe('DynamicWorkflowExecutionPreparationPlan', () => {
       contextSeeds: [],
     });
 
-    expect(plan.preparedExecution().companionRunPlans()[0]?.handoff.package.task.outputKind)
-      .toBe('workspace_edit_plan');
+    expect(plan.preparedExecution().companionRunPlans()[0]?.handoff.package.task.outputKind).toBe(
+      'workspace_edit_plan',
+    );
   });
 
   it('answers prepared companion runs as a reusable value object', () => {
@@ -197,7 +258,8 @@ describe('DynamicWorkflowExecutionPreparationPlan', () => {
 
     const companionRuns = preparedExecution.companionRuns();
     const snapshot = companionRuns.snapshot() as DynamicWorkflowCompanionRunPlanSetMutableSnapshot;
-    const plans = companionRuns.companionRunPlans() as DynamicWorkflowCompanionRunPlanSetMutableSnapshot['companionRunPlans'];
+    const plans =
+      companionRuns.companionRunPlans() as DynamicWorkflowCompanionRunPlanSetMutableSnapshot['companionRunPlans'];
 
     expect(companionRuns.companionRunCount()).toBe(1);
     expect(companionRuns.nodeIds()).toEqual(['node-risk']);
@@ -220,8 +282,12 @@ describe('DynamicWorkflowExecutionPreparationPlan', () => {
     expect(companionRuns.roles()).toEqual(['risk_reviewer']);
     expect(companionRuns.dynamicAgentIds()).toEqual(['dyn-risk']);
     expect(companionRuns.companionRunPlans()[0]?.dynamicAgent?.allowedTools).toEqual(['read_file']);
-    expect(preparedExecution.companionRunPlans()[0]?.dynamicAgent?.allowedTools).toEqual(['read_file']);
-    expect(preparedExecution.snapshot().companionRunPlans[0]?.dynamicAgent?.allowedTools).toEqual(['read_file']);
+    expect(preparedExecution.companionRunPlans()[0]?.dynamicAgent?.allowedTools).toEqual([
+      'read_file',
+    ]);
+    expect(preparedExecution.snapshot().companionRunPlans[0]?.dynamicAgent?.allowedTools).toEqual([
+      'read_file',
+    ]);
   });
 
   it('answers prepared execution state as a reusable domain value object', () => {
@@ -347,17 +413,27 @@ describe('DynamicWorkflowExecutionPreparationPlan', () => {
     }).preparedExecution();
     const snapshot = preparedExecution.snapshot();
 
-    (snapshot.companionRunPlans as Array<typeof snapshot.companionRunPlans[number]>).push({
+    (snapshot.companionRunPlans as Array<(typeof snapshot.companionRunPlans)[number]>).push({
       ...snapshot.companionRunPlans[0]!,
       nodeId: 'mutated',
     });
-    (snapshot.companionRunPlans[0]!.handoff.initialContext as Array<{ kind: string; label: string }>).push({
+    (
+      snapshot.companionRunPlans[0]!.handoff.initialContext as Array<{
+        kind: string;
+        label: string;
+      }>
+    ).push({
       kind: 'mutated',
       label: 'mutated',
     });
-    (snapshot.companionRunPlans[0]!.contextAssembly.requiredContextKinds as string[]).push('mutated');
+    (snapshot.companionRunPlans[0]!.contextAssembly.requiredContextKinds as string[]).push(
+      'mutated',
+    );
     (snapshot.companionRunPlans[0]!.dynamicAgent!.allowedTools as string[]).push('mutated_tool');
-    (snapshot.companionRunPlans[0]!.preparedOutput.data.dynamicAgent!.deniedCapabilities as string[]).push('mutated_capability');
+    (
+      snapshot.companionRunPlans[0]!.preparedOutput.data.dynamicAgent!
+        .deniedCapabilities as string[]
+    ).push('mutated_capability');
 
     expect(preparedExecution.companionRunCount()).toBe(1);
     expect(preparedExecution.snapshot().companionRunPlans).toHaveLength(1);
@@ -365,12 +441,16 @@ describe('DynamicWorkflowExecutionPreparationPlan', () => {
     expect(preparedExecution.snapshot().companionRunPlans[0]?.handoff.initialContext).not.toEqual(
       expect.arrayContaining([expect.objectContaining({ kind: 'mutated' })]),
     );
-    expect(preparedExecution.snapshot().companionRunPlans[0]?.contextAssembly.requiredContextKinds)
-      .toEqual(['primary_output']);
-    expect(preparedExecution.snapshot().companionRunPlans[0]?.dynamicAgent?.allowedTools)
-      .toEqual(['read_file']);
-    expect(preparedExecution.snapshot().companionRunPlans[0]?.preparedOutput.data.dynamicAgent?.deniedCapabilities)
-      .toEqual(['workspace.edit']);
+    expect(
+      preparedExecution.snapshot().companionRunPlans[0]?.contextAssembly.requiredContextKinds,
+    ).toEqual(['primary_output']);
+    expect(preparedExecution.snapshot().companionRunPlans[0]?.dynamicAgent?.allowedTools).toEqual([
+      'read_file',
+    ]);
+    expect(
+      preparedExecution.snapshot().companionRunPlans[0]?.preparedOutput.data.dynamicAgent
+        ?.deniedCapabilities,
+    ).toEqual(['workspace.edit']);
   });
 
   it('owns source workflow and context material after preparation planning', () => {
@@ -396,12 +476,14 @@ describe('DynamicWorkflowExecutionPreparationPlan', () => {
         blockedNodeIds: [...workflow.validation.blockedNodeIds],
       },
     };
-    const contextSeeds: DynamicWorkflowContextSeed[] = [{
-      kind: 'workspace_directory',
-      label: 'workspace',
-      path: '/workspace/app',
-      required: true,
-    }];
+    const contextSeeds: DynamicWorkflowContextSeed[] = [
+      {
+        kind: 'workspace_directory',
+        label: 'workspace',
+        path: '/workspace/app',
+        required: true,
+      },
+    ];
     const primaryRun = {
       runId: 'primary-run-1',
       label: 'Primary Agent',
@@ -419,20 +501,20 @@ describe('DynamicWorkflowExecutionPreparationPlan', () => {
       contextSeeds,
     });
 
-    (mutableWorkflow.nodes as Array<typeof mutableWorkflow.nodes[number]>).push({
+    (mutableWorkflow.nodes as Array<(typeof mutableWorkflow.nodes)[number]>).push({
       ...mutableWorkflow.nodes[1]!,
       nodeId: 'node-mutated',
       role: 'mutated',
     });
     (mutableWorkflow.nodes[1]!.requiredContextKinds as string[]).push('mutated_context');
     (mutableWorkflow.nodes[1]!.dynamicAgent!.allowedTools as string[]).push('write_file');
-    (mutableWorkflow.edges as Array<typeof mutableWorkflow.edges[number]>).push({
+    (mutableWorkflow.edges as Array<(typeof mutableWorkflow.edges)[number]>).push({
       fromNodeId: 'node-primary',
       toNodeId: 'node-mutated',
       handoffStrategy: 'selected_context',
       reason: 'mutated',
     });
-    (contextSeeds as Array<typeof contextSeeds[number]>).push({
+    (contextSeeds as Array<(typeof contextSeeds)[number]>).push({
       kind: 'mutated',
       label: 'mutated',
       required: true,
@@ -444,17 +526,19 @@ describe('DynamicWorkflowExecutionPreparationPlan', () => {
     expect(plan.readiness().snapshot().companionNodeCount).toBe(1);
     expect(prepared.companionRunPlans).toHaveLength(1);
     expect(prepared.companionRunPlans[0]?.nodeId).toBe('node-risk');
-    expect(prepared.companionRunPlans[0]?.contextAssembly.requiredContextKinds)
-      .toEqual(['primary_output']);
-    expect(prepared.companionRunPlans[0]?.dynamicAgent?.allowedTools)
-      .toEqual(['read_file']);
-    expect(prepared.companionRunPlans[0]?.handoff.initialContext)
-      .toEqual(expect.arrayContaining([
+    expect(prepared.companionRunPlans[0]?.contextAssembly.requiredContextKinds).toEqual([
+      'primary_output',
+    ]);
+    expect(prepared.companionRunPlans[0]?.dynamicAgent?.allowedTools).toEqual(['read_file']);
+    expect(prepared.companionRunPlans[0]?.handoff.initialContext).toEqual(
+      expect.arrayContaining([
         expect.objectContaining({ kind: 'workspace_directory', label: 'workspace' }),
         expect.objectContaining({ kind: 'sub_agent_run', excerpt: 'Primary summary' }),
-      ]));
-    expect(prepared.companionRunPlans[0]?.handoff.initialContext)
-      .not.toEqual(expect.arrayContaining([expect.objectContaining({ kind: 'mutated' })]));
+      ]),
+    );
+    expect(prepared.companionRunPlans[0]?.handoff.initialContext).not.toEqual(
+      expect.arrayContaining([expect.objectContaining({ kind: 'mutated' })]),
+    );
   });
 });
 
@@ -462,19 +546,22 @@ type DynamicWorkflowCompanionRunPlanSetMutableSnapshot = Omit<
   DynamicWorkflowCompanionRunPlanSetSnapshot,
   'companionRunPlans' | 'nodeIds' | 'roles' | 'dynamicAgentIds'
 > & {
-  companionRunPlans: Array<DynamicWorkflowCompanionRunPlan & {
-    dynamicAgent?: NonNullable<DynamicWorkflowCompanionRunPlan['dynamicAgent']> & {
-      allowedTools: string[];
-    };
-  }>;
+  companionRunPlans: Array<
+    DynamicWorkflowCompanionRunPlan & {
+      dynamicAgent?: NonNullable<DynamicWorkflowCompanionRunPlan['dynamicAgent']> & {
+        allowedTools: string[];
+      };
+    }
+  >;
   nodeIds: string[];
   roles: string[];
   dynamicAgentIds: string[];
 };
 
-type DynamicWorkflowPreparedExecutionStateMutableSnapshot = DynamicWorkflowPreparedExecutionStateSnapshot & {
-  status: 'prepared' | 'skipped';
-  prepared: boolean;
-  skipped: boolean;
-  companionRunCount: number;
-};
+type DynamicWorkflowPreparedExecutionStateMutableSnapshot =
+  DynamicWorkflowPreparedExecutionStateSnapshot & {
+    status: 'prepared' | 'skipped';
+    prepared: boolean;
+    skipped: boolean;
+    companionRunCount: number;
+  };

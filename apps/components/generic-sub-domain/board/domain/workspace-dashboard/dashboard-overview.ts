@@ -41,17 +41,30 @@ export interface DashboardDocumentCategoryDto {
 export type DashboardDocumentBlockType =
   | 'h1'
   | 'h2'
+  | 'h3'
+  | 'h4'
+  | 'h5'
+  | 'h6'
   | 'paragraph'
   | 'bullet'
+  | 'list'
   | 'callout'
   | 'todo'
   | 'code'
+  | 'table'
+  | 'divider'
+  | 'mission'
+  | 'raw'
   | 'meta';
 
 export interface DashboardDocumentBlockDto {
   id: string;
   type: DashboardDocumentBlockType;
   text: string;
+  markdown?: string;
+  ordered?: boolean;
+  items?: string[];
+  language?: string;
   icon?: string;
   tone?: 'default' | 'primary' | 'warn';
   checked?: boolean;
@@ -231,11 +244,20 @@ function parseBlock(value: unknown, index: number): DashboardDocumentBlockDto {
   const validTypes: DashboardDocumentBlockType[] = [
     'h1',
     'h2',
+    'h3',
+    'h4',
+    'h5',
+    'h6',
     'paragraph',
     'bullet',
+    'list',
     'callout',
     'todo',
     'code',
+    'table',
+    'divider',
+    'mission',
+    'raw',
     'meta',
   ];
   if (!validTypes.includes(type as DashboardDocumentBlockType)) {
@@ -253,10 +275,21 @@ function parseBlock(value: unknown, index: number): DashboardDocumentBlockDto {
     }
     return candidate;
   };
+  const items = value.items;
+  if (
+    items !== undefined &&
+    (!Array.isArray(items) || !items.every(item => typeof item === 'string'))
+  ) {
+    throw new TypeError(`${context}.items must be a string array when provided.`);
+  }
   return {
     id: requireString(value, 'id', context),
     type: type as DashboardDocumentBlockType,
     text: requireString(value, 'text', context),
+    markdown: optionalString(value, 'markdown', context),
+    ordered: optionalBoolean('ordered'),
+    items,
+    language: optionalString(value, 'language', context),
     icon: optionalString(value, 'icon', context),
     tone: tone as DashboardDocumentBlockDto['tone'],
     checked: optionalBoolean('checked'),
@@ -274,6 +307,13 @@ function parseActiveDocument(value: unknown): DashboardActiveDocumentDto {
   if (value.blocks !== undefined && !Array.isArray(value.blocks)) {
     throw new TypeError(`${context}.blocks must be an array when provided.`);
   }
+  if (
+    value.candidateAnchorIds !== undefined &&
+    (!Array.isArray(value.candidateAnchorIds) ||
+      !value.candidateAnchorIds.every(anchorId => typeof anchorId === 'string'))
+  ) {
+    throw new TypeError(`${context}.candidateAnchorIds must be a string array when provided.`);
+  }
   return {
     id: requireString(value, 'id', context),
     title: requireString(value, 'title', context),
@@ -283,6 +323,7 @@ function parseActiveDocument(value: unknown): DashboardActiveDocumentDto {
     source: requireString(value, 'source', context),
     meta: requireString(value, 'meta', context),
     candidateCount: requireNumber(value, 'candidateCount', context),
+    candidateAnchorIds: value.candidateAnchorIds as string[] | undefined,
     lines: value.lines,
     icon: optionalString(value, 'icon', context),
     updatedLabel: optionalString(value, 'updatedLabel', context),

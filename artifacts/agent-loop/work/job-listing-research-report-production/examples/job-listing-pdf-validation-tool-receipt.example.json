@@ -1,0 +1,36 @@
+{
+  "kind": "job-listing-pdf-validation-tool-receipt/v1",
+  "schemaVersion": 1,
+  "authorityEffect": "none",
+  "acceptedAsEvidence": false,
+  "sourcePdfRef": "runtime-artifact:synthetic-job-report:report.pdf",
+  "sourcePdfDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+  "extractedTextRef": "runtime-artifact:synthetic-job-report:report.pdf.txt",
+  "extractedTextDigest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "tool": {
+    "id": "tool:synthetic-pdf-validator",
+    "version": "fixture-v1",
+    "invocationEvidenceRef": "runtime-artifact:synthetic-job-report:pdf-tool-invocation",
+    "invocationEvidenceDigest": "7777777777777777777777777777777777777777777777777777777777777777"
+  },
+  "syntaxValid": true,
+  "textExtractionSucceeded": true,
+  "allPagesRendered": true,
+  "pageCount": 2,
+  "renderedPages": [
+    {
+      "pageNumber": 1,
+      "imageRef": "runtime-artifact:synthetic-job-report:page-1.png",
+      "imageDigest": "8888888888888888888888888888888888888888888888888888888888888888"
+    },
+    {
+      "pageNumber": 2,
+      "imageRef": "runtime-artifact:synthetic-job-report:page-2.png",
+      "imageDigest": "9999999999999999999999999999999999999999999999999999999999999999"
+    }
+  ],
+  "observedAt": "2026-01-15T17:15:00+09:00",
+  "limitations": [
+    "Synthetic fixture; the receipt proves schema binding only and is not runtime evidence."
+  ]
+}

@@ -11,6 +11,12 @@ import {
 
 export interface UnifiedRuntimeTextStreamResult {
   readonly cancelled: boolean;
+  /**
+   * `unknown` means cancellation returned control before the runtime iterator
+   * supplied positive termination evidence. Callers must not promote that
+   * state to a settled model-step receipt.
+   */
+  readonly effectStatus: 'settled' | 'unknown';
   readonly reply: string;
   readonly subAgentRun: SubAgentRun;
 }
@@ -86,15 +92,19 @@ export async function consumeUnifiedRuntimeTextStream(
   const runCancelled = () => input.runs.isCancelled(input.orchestratorRun, activeRun);
   const cancelledResult = (): UnifiedRuntimeTextStreamResult => {
     requestRuntimeTextIteratorReturn(iterator);
-    return { cancelled: true, reply, subAgentRun: activeRun };
+    return { cancelled: true, effectStatus: 'unknown', reply, subAgentRun: activeRun };
   };
   while (true) {
     if (signalCancelled()) return cancelledResult();
     const next = await nextRuntimeTextEventOrAbort(iterator, input.cancellationSignal);
-    if (!next) return { cancelled: true, reply, subAgentRun: activeRun };
+    if (!next) {
+      return { cancelled: true, effectStatus: 'unknown', reply, subAgentRun: activeRun };
+    }
     if (next.done) {
+      const cancelled = signalCancelled() || runCancelled();
       return {
-        cancelled: signalCancelled() || runCancelled(),
+        cancelled,
+        effectStatus: cancelled ? 'unknown' : 'settled',
         reply,
         subAgentRun: activeRun,
       };

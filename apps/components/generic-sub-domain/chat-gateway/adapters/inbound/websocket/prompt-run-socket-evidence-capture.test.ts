@@ -39,6 +39,7 @@ function gatewayWithPromptSubmission(promptSubmission: {
         board: { serviceId: 'chat-board', audience: 'board', token: 'b'.repeat(48) },
       },
     },
+    { open: vi.fn(), resume: vi.fn() } as never,
   );
 }
 

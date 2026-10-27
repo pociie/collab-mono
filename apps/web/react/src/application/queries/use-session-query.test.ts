@@ -4,6 +4,7 @@ import type { AuthSessionDto } from './use-session-query.js';
 import {
   authSessionQueryKey,
   clearPrincipalContextQueries,
+  establishDirectDashboardSession,
   sessionQueryOptions,
 } from './use-session-query.js';
 
@@ -132,4 +133,42 @@ describe('principal context cache cleanup', () => {
       protectedStateWhenDeniedWasPublished.map(() => [undefined, undefined]),
     );
   });
+
+  it('establishes a session only from a user discovered in configured storage', async () => {
+    const queryClient = new QueryClient();
+    const storageSession: AuthSessionDto = {
+      ...allowedSession,
+      memberships: [{ teamId: 'team-1', role: 'owner', projectIds: ['project-1'] }],
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(jsonResponse({ authenticated: false }))
+        .mockResolvedValueOnce(
+          jsonResponse({
+            users: [{ userId: 'owner-1', displayName: 'Owner One', activeTeamIds: ['team-1'] }],
+          }),
+        )
+        .mockResolvedValueOnce(jsonResponse(storageSession)),
+    );
+
+    await expect(establishDirectDashboardSession(queryClient)).resolves.toEqual(storageSession);
+    expect(fetch).toHaveBeenNthCalledWith(
+      3,
+      '/auth/login',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ userId: 'owner-1' }),
+      }),
+    );
+    expect(queryClient.getQueryData(authSessionQueryKey)).toEqual(storageSession);
+  });
 });
+
+function jsonResponse(body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { 'content-type': 'application/json' },
+  });
+}

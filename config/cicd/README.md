@@ -81,3 +81,32 @@ compliance adapter validates that YAML, injects the selected deployment target,
 and evaluates it through an explicit filesystem environment. Add a new static
 file, directory, or content requirement to that YAML instead of adding another
 ad hoc `existsSync` branch to the audit script.
+
+## Incremental local restart
+
+Use the affected-service planner when a running local deployment should retain
+unaffected processes. It maps changed files through the module boundary and
+workspace dependency graphs, expands atomic restart groups, builds the selected
+packages before stopping anything, and verifies every restarted service.
+
+Dry-run an explicit task-owned change set first. Explicit paths are important in
+a shared dirty worktree because an unrestricted working-tree diff may include
+another assignment's files.
+
+```sh
+node config/cicd/scripts/local-smoke/restart-affected-services.mjs \
+  --paths apps/web/react/src/App.tsx,.env.example
+```
+
+Apply the reviewed plan with:
+
+```sh
+node config/cicd/scripts/local-smoke/restart-affected-services.mjs \
+  --paths apps/web/react/src/App.tsx,.env.example \
+  --apply
+```
+
+Without `--paths` or `--paths-file`, the planner compares the working tree to
+`--base` (default `HEAD`). Add `--include-untracked` only when those files belong
+to the same operation. Low-level lifecycle commands also accept a comma-separated
+`--service` selection; their PID metadata retains services outside that set.

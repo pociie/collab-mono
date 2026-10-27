@@ -8,13 +8,22 @@ export type DocumentDiagnostic = {
 
 export type DocumentBlock = {
   id: string;
-  type: 'heading' | 'paragraph' | 'list' | 'code' | 'blockquote' | 'thematic_break';
+  type:
+    | 'heading'
+    | 'paragraph'
+    | 'list'
+    | 'code'
+    | 'blockquote'
+    | 'thematic_break'
+    | 'table'
+    | 'html';
   text: string;
   anchorId?: string;
   depth?: number;
   ordered?: boolean;
   items?: string[];
   language?: string;
+  raw?: string;
 };
 
 export type DocumentAnchor = {

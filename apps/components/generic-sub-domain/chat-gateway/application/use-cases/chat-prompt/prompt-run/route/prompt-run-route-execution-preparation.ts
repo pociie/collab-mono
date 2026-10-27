@@ -4,6 +4,7 @@ import type { OrchestratorRun } from '../../../../../domain/prompt-run/index.js'
 
 import type { SubmitPromptRequest } from '../../../../ports/inbound/prompt-submission-use-case-ports.js';
 import type { PromptRouteAnswerTargetSource } from '../../../../../domain/prompt-run/index.js';
+import type { PromptRunRoutingMode } from '../../../../../domain/prompt-run/index.js';
 import type { PromptRunRouteExecutionHandoff } from './prompt-run-route-execution-handoff.js';
 import type { PromptRouteCollaborationSnapshot } from './prompt-run-route-collaboration-readiness.js';
 import { PromptRunRouteExecutionReadinessContext } from './prompt-run-route-execution-readiness-context.js';
@@ -32,6 +33,7 @@ export interface PromptRunRouteExecutionPreparationInput {
   readonly request: SubmitPromptRequest;
   readonly workspacePath?: string;
   readonly requestRef: PromptRunRequestRef;
+  readonly routingMode: PromptRunRoutingMode;
   readonly routeCollaboration: PromptRouteCollaborationSnapshot;
 }
 
@@ -67,6 +69,7 @@ export class PromptRunRouteExecutionPreparation {
     const runtimeClaimBinding = this.context.runtimeClaimSelection.select({
       orchestratorRun: executionContextOpening.orchestratorRun,
       routedPrompt,
+      routingMode: input.routingMode,
       routeContext,
       teamSettings: input.routeCollaboration.teamSettings,
       agentRuntimeProfile: input.routeCollaboration.agentRuntimeProfile,

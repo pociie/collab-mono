@@ -32,6 +32,8 @@ import {
   type ModelReplyAnswerGenerationContextInput,
 } from './model-reply-answer-generation-collaborators.js';
 import type { RuntimeRouteSession } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
+import { UnifiedRuntimeExecutionUnavailableError } from '../runtime-text/unified-runtime-execution-error.js';
+import type { ConversationExecutionScopeBinding } from '../../../../domain/prompt-run/snapshot/prompt-run-conversation-snapshots.js';
 
 export type {
   LegacyModelReplyStreamConsumer,
@@ -58,6 +60,7 @@ export interface ModelReplyAnswerGenerationInput {
   readonly model?: string;
   readonly reasoningEffort?: WorkflowAIReasoningEffort;
   readonly executionSurface?: ExecutionSurface;
+  readonly outputContractRef?: string;
   readonly workspacePath?: string;
   readonly toolPolicy: WorkflowAIToolPolicy;
   readonly runtimeSandbox: RuntimeFilesystemSandboxPolicy;
@@ -65,6 +68,7 @@ export interface ModelReplyAnswerGenerationInput {
   readonly continuationState?: SessionContinuationState;
   readonly flowId: string;
   readonly runtimeRouteSession: RuntimeRouteSession;
+  readonly executionScope: ConversationExecutionScopeBinding;
   readonly cancellationSignal?: AbortSignal;
 }
 
@@ -99,6 +103,7 @@ export class ModelReplyAnswerGeneration {
         orchestratorRun: input.orchestratorRun,
         subAgentRun: input.subAgentRun,
         teamSettings: input.teamSettings,
+        runtimeClaim: input.runtimeClaim,
         prepared: input.prepared,
         route: 'model_response',
         instruction: chatInput.instruction,
@@ -108,6 +113,7 @@ export class ModelReplyAnswerGeneration {
         model: input.model,
         reasoningEffort: input.reasoningEffort,
         executionSurface: input.executionSurface,
+        outputContractRef: input.outputContractRef,
         toolPolicy: input.toolPolicy,
         runtimeSandbox: input.runtimeSandbox,
         agentRuntimeProfile: input.agentRuntimeProfile,
@@ -115,7 +121,9 @@ export class ModelReplyAnswerGeneration {
         outputSummary: completion.outputSummary,
         completedTraceSummary: completion.traceSummary,
         runtimeRouteSession: input.runtimeRouteSession,
+        executionScope: input.executionScope,
         cancellationSignal: input.cancellationSignal,
+        executeBoundedModelLoop: this.context.executeBoundedModelLoop,
       });
       if (input.cancellationSignal?.aborted) return;
       const generationOutcome = PromptRunRuntimeTextGenerationOutcome.from(unified);
@@ -155,6 +163,7 @@ export class ModelReplyAnswerGeneration {
           detail: fallbackGeneration.detail,
         }),
       );
+      throw new UnifiedRuntimeExecutionUnavailableError();
     }
 
     const legacyRequest = {

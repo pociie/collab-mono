@@ -33,6 +33,7 @@ import type { PromptRunLookup } from '../../../ports/outbound/run/prompt-run-loo
 import type { ManifestPreparationResult } from '../runtime-manifest/runtime-manifest-preparation.js';
 import type { ModelReplyAnswerGenerationInput } from './model-reply-answer-generation.js';
 import type { RuntimeRouteSession } from '../../../ports/inbound/chat-runtime-use-case-ports.js';
+import type { ConversationExecutionScopeBinding } from '../../../../domain/prompt-run/snapshot/prompt-run-conversation-snapshots.js';
 import type { ModelReplyPreExecutionInterruptionInput } from './model-reply-pre-execution-interruption-response.js';
 import {
   createModelReplyResponseContext,
@@ -60,6 +61,7 @@ export interface AnswerModelReplyInput extends ModelReplyResponseDependencies {
   readonly taskRef?: PromptRunTaskRef;
   readonly orchestratorRun: OrchestratorRun;
   readonly primaryFlowId: string;
+  readonly executionScope: ConversationExecutionScopeBinding;
   readonly content: string;
   readonly history: readonly PromptRunPromptHistoryEntry[];
   readonly contextRefs: readonly PromptRunContextRef[];
@@ -68,6 +70,7 @@ export interface AnswerModelReplyInput extends ModelReplyResponseDependencies {
   readonly model?: string;
   readonly reasoningEffort?: WorkflowAIReasoningEffort;
   readonly executionSurface?: ExecutionSurface;
+  readonly outputContractRef?: string;
   readonly toolPolicy: WorkflowAIToolPolicy;
   readonly runtimeSandbox: RuntimeFilesystemSandboxPolicy;
   readonly agentRuntimeProfile?: AgentRuntimeUserProfile;
@@ -98,8 +101,8 @@ export class ModelReplyResponse {
   }
 
   async answer(input: ModelReplyExecutionContextInput): Promise<void> {
-    const execution = ModelReplyExecutionContext.from(input);
-    await PromptRunPreparedExecutionFlow.from({
+    let execution = ModelReplyExecutionContext.from(input);
+    const flow = PromptRunPreparedExecutionFlow.from({
       runOpening: this.context.runOpening,
       runtimePreparation: this.context.runtimePreparation,
       preExecutionInterruptionResponse: this.context.preExecutionInterruptionResponse,
@@ -112,17 +115,32 @@ export class ModelReplyResponse {
           execution.routeControlNegotiationInput(subAgentRun),
         );
       },
-    }).execute({
-      runOpeningInput: () => execution.runOpeningInput(),
-      runtimePreparationInput: (subAgentRun: SubAgentRun) =>
-        execution.runtimePreparationInput(subAgentRun),
-      preExecutionInterruptionInput: (
-        subAgentRun: SubAgentRun,
-        interruption: ModelReplyPreExecutionInterruption,
-      ) => execution.preExecutionInterruptionInput(subAgentRun, interruption),
-      preparedExecutionInput: (subAgentRun: SubAgentRun, prepared: ManifestPreparationResult) =>
-        execution.answerGenerationInput(subAgentRun, prepared),
     });
+
+    for (let turn = 0; turn < 3; turn += 1) {
+      const result = await flow.execute({
+        runOpeningInput: () => execution.runOpeningInput(),
+        runtimePreparationInput: (subAgentRun: SubAgentRun) =>
+          execution.runtimePreparationInput(subAgentRun),
+        preExecutionInterruptionInput: (
+          subAgentRun: SubAgentRun,
+          interruption: ModelReplyPreExecutionInterruption,
+        ) => execution.preExecutionInterruptionInput(subAgentRun, interruption),
+        preparedExecutionInput: (subAgentRun: SubAgentRun, prepared: ManifestPreparationResult) =>
+          execution.answerGenerationInput(subAgentRun, prepared),
+      });
+      if (
+        result.kind !== 'pre_execution_interruption'
+        || result.output.kind !== 'context_provided'
+      ) {
+        return;
+      }
+      execution = execution.withContextResponse({
+        contextRequestId: result.output.contextRequestId,
+        response: result.output.response,
+      });
+    }
+    throw new Error('Context-required HITL exceeded the bounded re-evaluation limit.');
   }
 }
 
@@ -138,7 +156,9 @@ export async function answerModelReply(input: AnswerModelReplyInput): Promise<vo
     prepareCompanionAgentTurn: input.prepareCompanionAgentTurn,
     runNegotiationSession: input.runNegotiationSession,
     useUnifiedRuntimeDriver: input.useUnifiedRuntimeDriver,
+    executeBoundedModelLoop: input.executeBoundedModelLoop,
     handoffReloadRequests: input.handoffReloadRequests,
+    contextRequiredWorkflow: input.contextRequiredWorkflow,
     evaluateSufficiency: input.evaluateSufficiency,
     generateAgentReply: input.generateAgentReply,
   });
@@ -154,6 +174,7 @@ export async function answerModelReply(input: AnswerModelReplyInput): Promise<vo
     model: input.model,
     reasoningEffort: input.reasoningEffort,
     executionSurface: input.executionSurface,
+    outputContractRef: input.outputContractRef,
     toolPolicy: input.toolPolicy,
     runtimeSandbox: input.runtimeSandbox,
     agentRuntimeProfile: input.agentRuntimeProfile,
@@ -169,5 +190,6 @@ export async function answerModelReply(input: AnswerModelReplyInput): Promise<vo
     runtimeRouteSession: input.runtimeRouteSession,
     cancellationSignal: input.cancellationSignal,
     primaryFlowId: input.primaryFlowId,
+    executionScope: input.executionScope,
   });
 }

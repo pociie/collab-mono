@@ -191,6 +191,15 @@ PDF에서 숨길 정보:
 
 이 표는 내부 작업을 사용자에게 공개하기 위한 목록이 아니라, 다음 보고서 구성자가 어떤 지식 범위를 사용해야 하는지 확인하는 내부 참고다. 최종 PDF에는 위 식별자와 파일명이 표시되지 않는다.
 
+## Knowledge Claims
+
+| Claim ID | Epistemic kind | Statement | Source refs |
+| --- | --- | --- | --- |
+| `claim:v6:role-scope` | fact | 공식 공고는 API·백엔드, 데이터 파이프라인, 플랫폼 운영·고도화, 서비스 발굴·검증, 튜닝·품질 검증을 직무 범위로 제시한다. | `source:official:lotte-posting` |
+| `claim:v6:company-context` | fact | 회사 공개 자료는 여러 산업의 시스템·플랫폼·솔루션과 AI·데이터·클라우드 기반 전환을 설명하지만 AI서비스팀의 내부 운영을 증명하지 않는다. | `source:official:lotte-affiliate`, `source:official:lotte-home` |
+| `claim:v6:project-boundary` | limitation | 저장소 구조와 사용자 설명은 설계 맥락을 제공하지만 개인 기여, 배포, 실사용, 운영 성과를 자동으로 증명하지 않는다. | `source:local:project-context` |
+| `claim:v6:publication-boundary` | procedure | PDF는 사용자의 검토 행동에 필요한 내용만 공개하고 내부 작업 기록·개인 추론·런타임 상태를 제외한다. | `source:govuk:layout`, `source:w3c:use-of-color`, `source:local:project-context` |
+
 ## Sources And Provenance
 
 | Source ID | Authority | Locator | Observed | Used for | Limitations |
@@ -206,6 +215,20 @@ PDF에서 숨길 정보:
 | `source:w3c:use-of-color` | primary accessibility standard | [W3C WCAG 2.2 Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color) | 2026-09-08 | 색상 외의 상태 신호 | 보고서에서는 레이블·번호·대비를 함께 사용 |
 | `source:w3c:visual-presentation` | primary accessibility standard | [W3C WCAG 2.2 Visual Presentation](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html) | 2026-09-08 | 줄 폭·정렬·행간·문단 간격 | 읽기 품질 참고로 사용하며 공식 적합성 주장은 하지 않음 |
 | `source:local:project-context` | owner docs + user context | 현재 저장소 상위 구조 문서·설계 문서·사용자 프로젝트 설명 | 2026-09-08 | 프로젝트 추상화·기여 경계 | 실제 변경·실행 결과 미확정 |
+
+## Relationships
+
+- v5 작업 맥락 `knowledge:reference:job-application-ai-service-engineer-v5`를
+  기업 맥락, 면접 준비, 공개 범위 관점으로 확장한다.
+- 도메인 지식
+  `knowledge:ai:ai-service-engineer-domain-and-interview-review-v6`와 보고서
+  표현 지식 `knowledge:source:report-information-design-and-raster-pdf-v6`를
+  목적별로 투영한다.
+
+## Retrieval Cues
+
+`AI 서비스 엔지니어 v6`, `롯데이노베이트 기업분석`, `면접 질문`,
+`추가 증거 요청`, `PDF 공개 범위`, `프로젝트 기여 경계`로 검색한다.
 
 ## Unknowns And Conflicts
 

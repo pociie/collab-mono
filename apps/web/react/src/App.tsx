@@ -11,20 +11,29 @@ import { TeamSelectionProvider } from '@/features/team/TeamSelectionProvider';
 import { PresetSettingsModal } from '@/pages/preset/components/PresetSettingsModal';
 import { usePresetStore } from '@/pages/preset/store/preset-store';
 import type { CategoryId } from '@/pages/preset/preset-view-model';
-import { useWorkspaceLoader } from '@/application/queries/use-project-workspace-query';
+import {
+  useDirectWorkspaceLoader,
+  useWorkspaceLoader,
+} from '@/application/queries/use-project-workspace-query';
 import { useRevisionPoller } from '@/application/queries/use-revision-poller';
 import { useNavigationQuery } from '@/application/queries/use-navigation-query';
 import {
   usePersonalSettingsQuery,
   useUpdatePersonalSettings,
 } from '@/application/queries/use-personal-settings-query';
+import { useStorageStatusQuery } from '@/application/queries/use-storage-status-query';
 import { useTeamDashboardSummaryQuery } from '@/application/queries/use-team-dashboard-summary-query';
 import {
   useAuthUsersQuery,
+  useDirectDashboardSession,
   useLoginMutation,
   useLogoutMutation,
   type AuthSessionDto,
 } from '@/application/queries/use-session-query';
+import {
+  DIRECT_DASHBOARD_ENABLED,
+  shouldPromptForDirectStorageSetup,
+} from '@/application/runtime/direct-dashboard';
 import { AppError } from '@/application/errors/app-error';
 import { StartupGate } from '@/features/onboarding/StartupGate';
 import projectContextStyles from './project-context.module.css';
@@ -514,12 +523,37 @@ const AppBody = () => {
   const requestedSettingsCategory = useMemo(settingsCategoryFromLocation, []);
   const [presetOpen, setPresetOpen] = useState(Boolean(requestedSettingsCategory));
   const setActiveCategory = usePresetStore(state => state.setActiveCategory);
+  const storageStatus = useStorageStatusQuery(DIRECT_DASHBOARD_ENABLED);
+  const storageSetupPrompted = useRef(false);
 
   useEffect(() => {
     if (!requestedSettingsCategory) return;
     setActiveCategory(requestedSettingsCategory);
     setPresetOpen(true);
   }, [requestedSettingsCategory, setActiveCategory]);
+
+  useEffect(() => {
+    if (
+      !DIRECT_DASHBOARD_ENABLED ||
+      requestedSettingsCategory ||
+      storageSetupPrompted.current ||
+      storageStatus.isLoading
+    ) {
+      return;
+    }
+
+    if (!shouldPromptForDirectStorageSetup(storageStatus.data, storageStatus.isError)) return;
+
+    storageSetupPrompted.current = true;
+    setActiveCategory('storage');
+    setPresetOpen(true);
+  }, [
+    requestedSettingsCategory,
+    setActiveCategory,
+    storageStatus.data,
+    storageStatus.isError,
+    storageStatus.isLoading,
+  ]);
 
   const isFullBleed = ROUTES[view]?.isFullBleed ?? false;
 
@@ -594,7 +628,34 @@ function AuthenticatedApp({
   );
 }
 
+function DirectDashboardApp() {
+  const session = useDirectDashboardSession();
+
+  return (
+    <NavigatorProvider>
+      <TeamSelectionProvider>
+        {session.data?.authenticated && <DirectWorkspaceRuntime session={session.data} />}
+        <AppBody />
+      </TeamSelectionProvider>
+    </NavigatorProvider>
+  );
+}
+
+function DirectWorkspaceRuntime({
+  session,
+}: {
+  session: Extract<AuthSessionDto, { authenticated: true }>;
+}) {
+  useDirectWorkspaceLoader(session);
+  useRevisionPoller();
+  return null;
+}
+
 export const App = () => {
+  if (DIRECT_DASHBOARD_ENABLED) {
+    return <DirectDashboardApp />;
+  }
+
   return (
     <StartupGate
       renderAuthenticated={session => <AuthenticatedApp session={session} />}
@@ -606,6 +667,13 @@ export const App = () => {
 function settingsCategoryFromLocation(): CategoryId | undefined {
   if (typeof window === 'undefined') return undefined;
   const requested = new URLSearchParams(window.location.search).get('settings');
-  if (requested === 'team' || requested === 'storage') return requested;
+  if (
+    requested === 'team' ||
+    requested === 'storage' ||
+    requested === 'plugins' ||
+    requested === 'tools'
+  ) {
+    return requested;
+  }
   return undefined;
 }

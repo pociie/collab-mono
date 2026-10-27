@@ -9,9 +9,11 @@ export class BoardTrustedOriginConfigurationError extends Error {
 
 export class BoardTrustedOriginPolicy {
   readonly trustedOrigins: readonly string[];
+  readonly directDashboardStorageAccess: boolean;
 
-  constructor(origins: readonly string[]) {
+  constructor(origins: readonly string[], directDashboardStorageAccess = false) {
     this.trustedOrigins = normalizeBoardTrustedOrigins(origins);
+    this.directDashboardStorageAccess = directDashboardStorageAccess;
   }
 }
 

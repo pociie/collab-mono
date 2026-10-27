@@ -6,34 +6,37 @@
 
 procs:
   lib-watch:
-    shell: npx turbo run dev --filter=!@collab/app-web
+    shell: npx turbo run dev --concurrency=24 --filter=!@collab/app-web --filter=!@collab/service-reporting --filter=!@collab/app-metrix-observer --filter=!@collab/tool-agent-runtime-observer --filter=!@collab/tool-design-editor
 
   workspace:
-    shell: npx turbo run serve --filter=@collab/app-workspace-api
+    shell: npm --prefix apps/components/generic-sub-domain/board run serve
 
   workspace-rsc:
-    shell: npx turbo run dev:rsc --filter=@collab/app-workspace-api
+    shell: npm --prefix apps/components/generic-sub-domain/board run dev:rsc
 
   team:
-    shell: npx turbo run serve --filter=@collab/app-team-api
+    shell: npm --prefix apps/components/generic-sub-domain/admin run serve
 
   team-rsc:
-    shell: npx turbo run dev:rsc --filter=@collab/app-team-api
+    shell: npm --prefix apps/components/generic-sub-domain/admin run dev:rsc
 
   chat:
-    shell: npx turbo run serve --filter=@collab/app-chat-gateway
+    shell: npm --prefix apps/components/generic-sub-domain/chat-gateway run serve
+
+  chat-rsc:
+    shell: npm --prefix apps/components/generic-sub-domain/chat-gateway run dev:rsc
 
   report:
-    shell: npx turbo run serve --filter=@collab/app-report
+    shell: npm --prefix apps/components/generic-sub-domain/reporting run dev
 
   report-rsc:
-    shell: npx turbo run dev:rsc --filter=@collab/app-report
+    shell: npm --prefix apps/components/generic-sub-domain/reporting run dev:rsc
 
   tracker:
-    shell: npx turbo run serve --filter=@collab/app-provenance
+    shell: npm --prefix apps/components/generic-sub-domain/provenance run start
 
   plugin-settings:
-    shell: npx turbo run serve --filter=@collab/app-plugin-catalog
+    shell: npm --prefix apps/components/supporting-domain/plugin-catalog run serve
 
   web:
-    shell: npx turbo run dev --filter=@collab/app-web
+    shell: npm --prefix apps/web/react run dev

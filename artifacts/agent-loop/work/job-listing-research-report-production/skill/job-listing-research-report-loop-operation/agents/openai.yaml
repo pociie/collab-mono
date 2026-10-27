@@ -1,0 +1,7 @@
+interface:
+  display_name: 'Job Listing Research Report'
+  short_description: 'Research current listings and validate a PDF report'
+  default_prompt: 'Use $job-listing-research-report-loop-operation to declare listing coverage, dispose supplied URLs, audit recall independently, verify current source status, freeze the dataset, and validate the actual PDF against measurable references.'
+
+policy:
+  allow_implicit_invocation: true

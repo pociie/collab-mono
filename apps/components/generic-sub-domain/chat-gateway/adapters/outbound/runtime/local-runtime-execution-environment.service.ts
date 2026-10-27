@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import { mkdirSync, statSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { resolve } from 'node:path';
 import type { RuntimeFilesystemSandboxPolicy } from '../../../application/ports/outbound/runtime/runtime-read-model.js';
 import type { ExecutionSurface } from '../../../application/ports/outbound/runtime/agent-runtime-driver.js';
@@ -12,6 +14,11 @@ export interface LocalRuntimeExecutionEnvironmentConfig {
   readonly executionDriver?: () => string | undefined;
   readonly collabRoot?: () => string | undefined;
   readonly cwd?: () => string;
+  readonly codexCliEnabled?: () => string | undefined;
+  readonly codexHome?: () => string | undefined;
+  readonly homeDirectory?: () => string;
+  readonly ensureDirectory?: (path: string) => void;
+  readonly isDirectory?: (path: string) => boolean;
 }
 
 const DEFAULT_BLOCKED_PATTERNS = [
@@ -55,7 +62,7 @@ export class LocalRuntimeExecutionEnvironmentService implements RuntimeExecution
 
   usesUnifiedRuntimeDriver(): boolean {
     return (
-      (this.config.executionDriver?.() ?? process.env.COLLAB_AGENT_EXECUTION_DRIVER) === 'unified'
+      (this.config.executionDriver?.() ?? process.env.COLLAB_AGENT_EXECUTION_DRIVER) !== 'legacy'
     );
   }
 
@@ -71,6 +78,13 @@ export class LocalRuntimeExecutionEnvironmentService implements RuntimeExecution
       ? resolve(workspaceRoot, '.collab', 'memory')
       : resolve(collabRoot, '.collab', 'memory');
     const tempRoot = resolve(runtimeRoot, 'tmp');
+    const serverOwnedRuntimeRoots = workspaceRoot
+      ? []
+      : [artifactRoot, sessionRoot, runtimeRoot, tempRoot];
+    for (const root of serverOwnedRuntimeRoots) {
+      (this.config.ensureDirectory ?? ensureDirectory)(root);
+    }
+    const codexHome = this.codexHome();
     const approvedRoots = [
       ...new Set(
         (request.toolPolicy.approvedRoots ?? [])
@@ -78,17 +92,16 @@ export class LocalRuntimeExecutionEnvironmentService implements RuntimeExecution
           .filter(Boolean)
           .map(root => resolve(root)),
       ),
-    ];
-    const readRoots =
+    ].filter(root => root !== codexHome);
+    const contentReadRoots =
       request.toolPolicy.fileRead === 'disabled'
         ? []
-        : [
-            ...new Set(
-              [workspaceRoot, artifactRoot, sessionRoot, ...approvedRoots].filter(
-                (root): root is string => Boolean(root),
-              ),
-            ),
-          ];
+        : [workspaceRoot, artifactRoot, sessionRoot, ...approvedRoots];
+    const readRoots = [
+      ...new Set(
+        [...contentReadRoots, tempRoot, codexHome].filter((root): root is string => Boolean(root)),
+      ),
+    ];
     const writeRoots =
       request.toolPolicy.workspaceEdit === 'allowed'
         ? [workspaceRoot, sessionRoot, runtimeRoot, tempRoot].filter((root): root is string =>
@@ -132,6 +145,17 @@ export class LocalRuntimeExecutionEnvironmentService implements RuntimeExecution
           access: 'read_only' as const,
           description: 'Approved read root from runtime tool policy.',
         })),
+        ...(codexHome
+          ? [
+              {
+                id: 'codex-home',
+                kind: 'approved_root' as const,
+                root: codexHome,
+                access: 'read_only' as const,
+                description: 'Codex CLI home mounted read-only.',
+              },
+            ]
+          : []),
         {
           id: 'artifact',
           kind: 'artifact',
@@ -160,12 +184,34 @@ export class LocalRuntimeExecutionEnvironmentService implements RuntimeExecution
       maxWriteBytes: 1_000_000,
       execution: {
         surface: request.executionSurface ?? this.configuredSurface() ?? 'workflow_ai_client',
-        cwd: workspaceRoot,
+        cwd: workspaceRoot ?? tempRoot,
         allowedExecutables: DEFAULT_ALLOWED_EXECUTABLES,
         inheritEnvironment: true,
         providerNativeTools:
           request.toolPolicy.providerNativeTools === 'allowed' ? 'allowed' : 'disabled',
       },
     };
+  }
+
+  private codexHome(): string | undefined {
+    const enabled = this.config.codexCliEnabled?.() ?? process.env.COLLAB_CODEX_CLI_ENABLED;
+    if (enabled !== '1') return undefined;
+    const configured = (this.config.codexHome?.() ?? process.env.CODEX_HOME)?.trim();
+    const candidate = configured || resolve(this.config.homeDirectory?.() ?? homedir(), '.codex');
+    if (!candidate) return undefined;
+    const root = resolve(candidate);
+    return (this.config.isDirectory ?? isDirectory)(root) ? root : undefined;
+  }
+}
+
+function ensureDirectory(path: string): void {
+  mkdirSync(path, { recursive: true });
+}
+
+function isDirectory(path: string): boolean {
+  try {
+    return statSync(path).isDirectory();
+  } catch {
+    return false;
   }
 }

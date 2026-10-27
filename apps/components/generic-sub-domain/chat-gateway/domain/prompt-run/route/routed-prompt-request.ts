@@ -1,6 +1,7 @@
 import type {
   AgentWorkflowRouteContract,
   ContinuationSignal,
+  ConversationExecutionScopeBinding,
   ConversationInstructionRoute,
   ConversationRequestRef,
   ConversationRouteExecutionExpectation,
@@ -8,33 +9,18 @@ import type {
   InstructionSignalProfile,
   LlmRouteJudgement,
 } from '../snapshot/prompt-run-conversation-snapshots.js';
-import {
-  projectConversationRouteExecutionExpectation,
-} from '../snapshot/prompt-run-conversation-snapshots.js';
-import {
-  PromptRoute,
-  type PromptRuntimeRoute,
-} from './prompt-route.js';
-import {
-  PromptRouteControl,
-} from './prompt-route-control.js';
-import {
-  PromptRouteContext,
-} from './prompt-route-context.js';
-import {
-  PromptRouteExecutionAuthority,
-} from './prompt-route-execution-authority.js';
+import { projectConversationRouteExecutionExpectation } from '../snapshot/prompt-run-conversation-snapshots.js';
+import { PromptRoute, type PromptRuntimeRoute } from './prompt-route.js';
+import { PromptRouteControl } from './prompt-route-control.js';
+import { PromptRouteContext } from './prompt-route-context.js';
+import { PromptRouteExecutionAuthority } from './prompt-route-execution-authority.js';
 import type {
   PromptRunStructuredRouteDecision,
   PromptRunStructuredRouterGate,
   StructuredRouterConsultationState,
 } from './prompt-run-routing-decision-projection.js';
-import {
-  PromptRunStructuredRoutingSettlement,
-} from './prompt-run-structured-routing-settlement.js';
-import type {
-  PromptRunStructuredRouteJudgementResult,
-} from './prompt-run-structured-routing-settlement.js';
+import { PromptRunStructuredRoutingSettlement } from './prompt-run-structured-routing-settlement.js';
+import type { PromptRunStructuredRouteJudgementResult } from './prompt-run-structured-routing-settlement.js';
 
 export interface RoutedPromptRequestOutput {
   readonly intent: InstructionIntent;
@@ -43,20 +29,29 @@ export interface RoutedPromptRequestOutput {
   readonly route: ConversationInstructionRoute;
   readonly routeContract: AgentWorkflowRouteContract;
   readonly requestRef: ConversationRequestRef;
+  readonly executionScope: ConversationExecutionScopeBinding;
 }
 
-export class RoutedPromptRequest<TOutput extends RoutedPromptRequestOutput = RoutedPromptRequestOutput> {
+export class RoutedPromptRequest<
+  TOutput extends RoutedPromptRequestOutput = RoutedPromptRequestOutput,
+> {
   private constructor(
     private readonly output: TOutput,
     private readonly structuredDecision?: PromptRunStructuredRouteDecision,
   ) {}
 
-  static from<TOutput extends RoutedPromptRequestOutput>(output: TOutput): RoutedPromptRequest<TOutput> {
+  static from<TOutput extends RoutedPromptRequestOutput>(
+    output: TOutput,
+  ): RoutedPromptRequest<TOutput> {
     return new RoutedPromptRequest(output);
   }
 
   requestRef(): TOutput['requestRef'] {
     return this.output.requestRef;
+  }
+
+  executionScope(): TOutput['executionScope'] {
+    return this.output.executionScope;
   }
 
   route(): TOutput['route'] {
@@ -120,7 +115,9 @@ export class RoutedPromptRequest<TOutput extends RoutedPromptRequestOutput = Rou
       selectedRoute: {
         output,
         route: output.route,
-        routeSnapshot: PromptRouteContext.fromRouteContract(output.routeContract).routingRouteSnapshot(),
+        routeSnapshot: PromptRouteContext.fromRouteContract(
+          output.routeContract,
+        ).routingRouteSnapshot(),
         signalProfile: output.signalProfile,
       },
       judgement,
@@ -144,7 +141,9 @@ export class RoutedPromptRequest<TOutput extends RoutedPromptRequestOutput = Rou
         return {
           output,
           route: output.route,
-          routeSnapshot: PromptRouteContext.fromRouteContract(output.routeContract).routingRouteSnapshot(),
+          routeSnapshot: PromptRouteContext.fromRouteContract(
+            output.routeContract,
+          ).routingRouteSnapshot(),
           signalProfile: output.signalProfile,
         };
       },
@@ -159,9 +158,9 @@ export class RoutedPromptRequest<TOutput extends RoutedPromptRequestOutput = Rou
   private structuredRoutingSettlement(): PromptRunStructuredRoutingSettlement<TOutput> {
     return PromptRunStructuredRoutingSettlement.fromDeterministicRoute({
       deterministicOutput: this.output,
-      deterministicRouteSnapshot: PromptRouteContext
-        .fromRouteContract(this.output.routeContract)
-        .routingRouteSnapshot(),
+      deterministicRouteSnapshot: PromptRouteContext.fromRouteContract(
+        this.output.routeContract,
+      ).routingRouteSnapshot(),
       gate: this.structuredRouterGate(),
     });
   }

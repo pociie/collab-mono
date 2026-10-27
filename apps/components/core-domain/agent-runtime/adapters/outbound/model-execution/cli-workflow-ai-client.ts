@@ -13,7 +13,6 @@ import {
 } from '../../../application/runtime-filesystem-sandbox.js';
 import type { RuntimeFilesystemSandboxPolicy } from '../../../application/runtime-filesystem-sandbox.js';
 import { withLocalAIContext } from './local-ai-context.js';
-import { withLocalSkillContext } from './local-skill-context.js';
 import { withLocalToolContext } from './local-tool-context.js';
 import type { CliCommandRunner } from './cli-command-runner.js';
 import {
@@ -47,8 +46,7 @@ function messagesToPrompt(input: WorkflowAIChatInput): string {
   const language = [
     '언어 지침:',
     '- 사용자가 명시적으로 다른 언어를 요청하지 않는 한 한국어로 작성하세요.',
-    '- 최종 답변뿐 아니라 표시 가능한 사고 과정, 추론 요약, 작업 계획도 한국어로 작성하세요.',
-    '- Thinking 블록을 출력하는 모델이라면 Thinking 블록 안에서도 한국어 문장만 사용하세요.',
+    '- 사용자에게 표시되는 추론 요약과 작업 계획도 같은 언어로 작성하세요.',
     '',
   ].join('\n');
   const reasoning = input.reasoningEffort ? `추론 강도: ${input.reasoningEffort}\n\n` : '';
@@ -152,11 +150,7 @@ export class CliWorkflowAIClient implements WorkflowAIClient {
     const withToolContext = await withLocalToolContext(withAIContext, {
       runner: this.options.runner,
     });
-    const withSkillContext = await withLocalSkillContext(withToolContext, {
-      tool: this.options.tool,
-      requestMessages: input.messages,
-    });
-    return withToolPolicyInstructions(withSkillContext);
+    return withToolPolicyInstructions(withToolContext);
   }
 
   async generateStructured<T>(input: WorkflowAIClientInput): Promise<T> {

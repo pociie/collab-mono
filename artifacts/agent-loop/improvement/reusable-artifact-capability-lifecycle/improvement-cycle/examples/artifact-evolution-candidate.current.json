@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "status": "report_only_candidate",
   "authorityEffect": "none",
-  "candidateId": "artifact-evolution-candidate:507ed7811dc96dead074cca6",
+  "candidateId": "artifact-evolution-candidate:d2baf73eeab87cf6f4cc6170",
   "requestedOperation": "improve",
   "targetArtifactIds": [
     "artifact:agent_architecture:agent-loop-assessment-agent-review-examples-multi-lens-review-example"
@@ -15,15 +15,15 @@
   "inputs": {
     "portfolio": {
       "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/examples/artifact-portfolio.current.snapshot.json",
-      "digest": "sha256:b8bac6a57179f2bd83bba450ea0eae2e1c244d691894cff397693b0621348632"
+      "digest": "sha256:455542652eb2fae713914b848bd81dc268cd16d4f4286b70e610c28274875713"
     },
     "semanticGraph": {
       "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/examples/artifact-semantic-consumer-graph.current.json",
-      "digest": "sha256:49de6ac882c050367f43caac3bdecb449c739016a98da5c0ba5dc5e9bd67b066"
+      "digest": "sha256:23b86fb1384587207e3c915019e8f4168cc83d545231e3ccf7b67f97ab8b6732"
     },
     "historicalReplay": {
       "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/examples/artifact-operation-historical-replay.current.json",
-      "digest": "sha256:2e652d46bd88c5a6dd9a51c475979c478bda61ae1229d52dfb73cdf5d3d8249b"
+      "digest": "sha256:6d8c1ccc3958673e02b3b3088f958868c85b00e3c2d3b581d7f1a6ba01e353f2"
     },
     "rubric": {
       "ref": "artifacts/agent-loop/improvement/reusable-artifact-capability-lifecycle/improvement-cycle/vocabularies/artifact-evolution-evidence-rubric-policy.json",
@@ -137,6 +137,6 @@
     "retirementExecuted": false,
     "removalExecuted": false
   },
-  "candidateFingerprint": "sha256:8718ff5cb50ebd8d3fc13c347513209e9e7cb51d507ed7811dc96dead074cca6",
-  "candidateDigest": "sha256:88ba91066f9f0f1136b7e8e513c196da927aa50b12b8dda5f0a86e9e4ece20d7"
+  "candidateFingerprint": "sha256:687cf718679be92a883d97bfd5ad233faa756310d2baf73eeab87cf6f4cc6170",
+  "candidateDigest": "sha256:2f91d9c684d797c541a60ee9dd4d7f10c008aca9dd0277471cc448a7593595d4"
 }

@@ -82,6 +82,7 @@ export interface RunTraceEvent {
     | 'confidence'
     | 'dynamic_workflow_plan'
     | 'phase_requirement'
+    | 'request_execution_expression_shadow'
     | 'a2a_reviewer_lifecycle'
     | 'a2a_reviewer_worker_synthesis'
     | 'consensus'

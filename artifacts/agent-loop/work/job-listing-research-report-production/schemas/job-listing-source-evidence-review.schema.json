@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "job-listing-source-evidence-review.schema.json",
+  "title": "Job Listing Source Evidence Review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "authorityEffect",
+    "acceptedAsEvidence",
+    "subjectResearchDigest",
+    "researchOwner",
+    "reviewerOwner",
+    "independent",
+    "inspectedAt",
+    "conflicts",
+    "limitations",
+    "verdict"
+  ],
+  "properties": {
+    "kind": { "const": "source-evidence-review-report/v1" },
+    "schemaVersion": { "const": 1 },
+    "authorityEffect": { "const": "none" },
+    "acceptedAsEvidence": { "const": false },
+    "subjectResearchDigest": { "$ref": "#/$defs/digest" },
+    "researchOwner": { "$ref": "#/$defs/id" },
+    "reviewerOwner": { "$ref": "#/$defs/id" },
+    "independent": { "const": true },
+    "inspectedAt": { "type": "string", "format": "date-time" },
+    "conflicts": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "limitations": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "verdict": { "enum": ["pass", "fail", "held"] }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]+$" },
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

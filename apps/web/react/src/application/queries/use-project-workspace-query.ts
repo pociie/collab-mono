@@ -14,6 +14,8 @@ import { useProjectWorkspaceStore } from '@/stores/useProjectWorkspaceStore.js';
 import { projectWorkspaceResource } from '@/application/resources/project-workspace-resource.js';
 import { personalSettingsResource } from '@/application/resources/personal-settings-resource.js';
 import { syncTeamIdToUrl } from '@/stores/workspace-url-state.js';
+import type { AuthSessionDto } from '@collab/app-admin/inbound';
+import { firstAvailableWorkspaceScope } from '@/application/runtime/direct-dashboard.js';
 
 export function useWorkspaceLoader(userId: string | undefined): void {
   const effectiveUserId = userId ?? '';
@@ -58,6 +60,30 @@ export function useWorkspaceLoader(userId: string | undefined): void {
   const workspaceData = workspaceQuery.data;
   useEffect(() => {
     if (!workspaceData) return;
+    projectWorkspaceResource.apply(workspaceData, workspaceScope);
+  }, [workspaceData, workspaceScope]);
+}
+
+export function useDirectWorkspaceLoader(session: AuthSessionDto | undefined): void {
+  const workspaceScope = useMemo(() => firstAvailableWorkspaceScope(session), [session]);
+
+  useEffect(() => {
+    if (!workspaceScope?.teamId) return;
+    syncTeamIdToUrl(workspaceScope.teamId);
+  }, [workspaceScope?.teamId]);
+
+  const workspaceQuery = useQuery({
+    queryKey: workspaceScope
+      ? projectWorkspaceResource.queryKey(workspaceScope)
+      : ['project-workspace', 'direct-dashboard', 'unavailable'],
+    queryFn: () => projectWorkspaceResource.load(workspaceScope!),
+    enabled: Boolean(workspaceScope),
+    staleTime: 30_000,
+  });
+
+  const workspaceData = workspaceQuery.data;
+  useEffect(() => {
+    if (!workspaceData || !workspaceScope) return;
     projectWorkspaceResource.apply(workspaceData, workspaceScope);
   }, [workspaceData, workspaceScope]);
 }

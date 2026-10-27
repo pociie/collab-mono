@@ -1,4 +1,4 @@
-export type RunQualityStatus = 'queued' | 'running' | 'waiting_approval' | 'completed' | 'failed' | 'cancelled';
+export type RunQualityStatus = 'queued' | 'running' | 'waiting_context' | 'waiting_approval' | 'completed' | 'failed' | 'cancelled';
 
 export interface RunQualityTrace {
   readonly runId: string;

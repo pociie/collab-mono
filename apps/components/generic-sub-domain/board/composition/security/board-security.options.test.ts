@@ -10,6 +10,22 @@ describe('Board security runtime options', () => {
     );
   });
 
+  it('keeps direct-dashboard storage access development-only', () => {
+    expect(
+      resolveBoardSecurityRuntimeOptions({
+        NODE_ENV: 'development',
+        COLLAB_DIRECT_DASHBOARD_STORAGE_ACCESS: 'true',
+      }).directDashboardStorageAccess,
+    ).toBe(true);
+    expect(() =>
+      resolveBoardSecurityRuntimeOptions({
+        NODE_ENV: 'production',
+        COLLAB_TRUSTED_ORIGINS: 'https://collab.example',
+        COLLAB_DIRECT_DASHBOARD_STORAGE_ACCESS: 'true',
+      }),
+    ).toThrow('Board security runtime configuration is invalid');
+  });
+
   it('parses closed exact service identities without wildcard capabilities', () => {
     const options = resolveBoardSecurityRuntimeOptions({
       COLLAB_TRUSTED_ORIGINS: 'https://collab.example',

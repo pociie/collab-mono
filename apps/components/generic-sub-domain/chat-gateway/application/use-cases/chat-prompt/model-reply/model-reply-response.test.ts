@@ -308,4 +308,104 @@ describe('answerModelReply', () => {
       flowId: 'flow-1',
     }));
   });
+
+  it('re-evaluates the same request with runtime-private HITL context before model execution', async () => {
+    const client = { id: 'socket-1', emit: vi.fn() } as never;
+    const routeControl = PromptRouteControl.fromRouteContract(routeContract);
+    const resumedRun = { ...subAgentRun, id: 'sub-2' };
+    const runOpening = { open: vi.fn()
+      .mockReturnValueOnce(subAgentRun)
+      .mockReturnValueOnce(resumedRun) };
+    const runtimePreparation = { prepare: vi.fn()
+      .mockReturnValueOnce({
+        manifest: {},
+        assemblyPlan: {},
+        preExecutionBlock: {
+          kind: 'request_context',
+          summary: '완료 기준이 필요합니다.',
+          response: '완료 기준을 알려 주세요.',
+          detail: {
+            confidence: {
+              score: 0.6,
+              threshold: 0.75,
+              missingContext: ['완료 기준'],
+              risks: [],
+            },
+          },
+        },
+      })
+      .mockReturnValueOnce({ manifest: {}, assemblyPlan: {} }) };
+    const preExecutionInterruptionResponse = {
+      publish: vi.fn(async () => ({
+        kind: 'context_provided' as const,
+        contextRequestId: 'context-1',
+        response: {
+          disposition: 'provided' as const,
+          content: '출처와 조사 기간을 포함하면 완료입니다.',
+        },
+      })),
+    };
+    const answerGeneration = { generate: vi.fn(async () => {}) };
+
+    await ModelReplyResponse.from({
+      client,
+      negotiations: { open: vi.fn() },
+      runs: {} as never,
+      clientPublisher: {} as never,
+      agentRuntimeDriverFactory: {} as never,
+      prepareRuntimeExecution: {} as never,
+      prepareDynamicWorkflowExecution: {} as never,
+      prepareCompanionAgentTurn: {} as never,
+      runNegotiationSession: {} as never,
+      useUnifiedRuntimeDriver: false,
+      evaluateSufficiency: {} as never,
+      generateAgentReply: {} as never,
+      contextRequiredWorkflow: {} as never,
+      runOpening,
+      routeControlNegotiation: { open: vi.fn() },
+      runtimePreparation,
+      preExecutionInterruptionResponse,
+      answerGeneration,
+    }).answer({
+      requestRef,
+      orchestratorRun,
+      primaryFlowId: 'flow-1',
+      executionScope: {} as never,
+      content: '서울시 날씨 조사 계획을 작성해줘.',
+      history: [],
+      contextRefs: [],
+      toolPolicy: {},
+      runtimeSandbox: {} as never,
+      runtimeClaim: {
+        workAreaIds: ['doc'],
+        flowIds: ['flow-1'],
+        primaryFlowId: 'flow-1',
+        reason: 'test',
+      },
+      teamSettings: {
+        modelProviders: [],
+        modelAuth: [],
+        entries: [],
+        declarations: [],
+      },
+      promptRunLookup: (() => undefined) as never,
+      routeControl,
+      runtimeRouteSession: {} as never,
+    });
+
+    expect(runtimePreparation.prepare).toHaveBeenCalledTimes(2);
+    expect(runtimePreparation.prepare.mock.calls[1]?.[0]).toMatchObject({
+      contextRefs: [{
+        kind: 'chat_message',
+        id: 'context-1',
+        label: 'HITL 보완 요구사항',
+        content: '출처와 조사 기간을 포함하면 완료입니다.',
+      }],
+    });
+    expect(answerGeneration.generate).toHaveBeenCalledOnce();
+    expect(answerGeneration.generate).toHaveBeenCalledWith(expect.objectContaining({
+      subAgentRun: resumedRun,
+      contextRefs: [expect.objectContaining({ id: 'context-1' })],
+    }));
+  });
 });

@@ -1,27 +1,14 @@
-import type {
-  TeamModelSettings,
-} from '../../../../../domain/prompt-run/index.js';
-import type {
-  CollabAgentEntry,
-} from '../../../../../domain/prompt-run/index.js';
-import type {
-  LocalWorkflowDeclaration,
-} from '../../../../../domain/prompt-run/index.js';
-import type {
-  } from '../../../../../domain/prompt-run/index.js';
-import type {
-  ChatPromptClientConnectionPort,
-  } from '../../../../ports/client/chat-client-port.js';
+import type { TeamModelSettings } from '../../../../../domain/prompt-run/index.js';
+import type { CollabAgentEntry } from '../../../../../domain/prompt-run/index.js';
+import type { LocalWorkflowDeclaration } from '../../../../../domain/prompt-run/index.js';
+import type {} from '../../../../../domain/prompt-run/index.js';
+import type { ChatPromptClientConnectionPort } from '../../../../ports/client/chat-client-port.js';
 import type {
   PromptRunRequestRef,
   PromptRunTaskRef,
-  } from '../../../../../domain/prompt-run/index.js';
-import type {
-  OrchestratorRun,
-  } from '../../../../../domain/prompt-run/index.js';
-import type {
-  EvaluateContextSufficiency,
-  } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
+} from '../../../../../domain/prompt-run/index.js';
+import type { OrchestratorRun } from '../../../../../domain/prompt-run/index.js';
+import type { EvaluateContextSufficiency } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
 import type {
   AgentRuntimeUserProfile,
   ChatRuntimeAgentClaim,
@@ -30,39 +17,28 @@ import type {
   RuntimeWorkflowKnowledgeEvidence,
   SessionContinuationState,
   WorkflowAIToolPolicy,
-  } from '../../../../ports/outbound/runtime/index.js';
+} from '../../../../ports/outbound/runtime/index.js';
 import type {
   PromptRunContextRef,
   PromptRunPromptHistoryEntry,
-  } from '../../../../../domain/prompt-run/index.js';
-import type {
-  PromptRunRouteWorkflowExpectation,
-} from '../readiness/prompt-run-route-workflow-expectation.js';
+} from '../../../../../domain/prompt-run/index.js';
+import type { PromptRunRouteWorkflowExpectation } from '../readiness/prompt-run-route-workflow-expectation.js';
 
-import type {
-  ExecutionSurface,
-} from '../../../../ports/outbound/runtime/agent-runtime-driver.js';
+import type { ExecutionSurface } from '../../../../ports/outbound/runtime/agent-runtime-driver.js';
 import type {
   GenerateAgentReply,
   GenerateStructuredOutput,
 } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
-import type {
-  PromptRunLookup,
-} from '../../../../ports/outbound/run/prompt-run-lookup.js';
+import type { PromptRunLookup } from '../../../../ports/outbound/run/prompt-run-lookup.js';
 import type {
   PromptRouteControl,
   PromptRouteExecutionAuthority,
 } from '../../prompt-route/index.js';
-import type {
-  SubmitPromptRequest,
-} from '../../../../ports/inbound/prompt-submission-use-case-ports.js';
-import type {
-  ModelReplyEffectiveAttachment,
-} from '../../model-reply/model-reply-execution-context.js';
-import type {
-  PromptRunRouteExecutionBaseHandoffSnapshot,
-} from './prompt-run-route-execution-base-handoff.js';
+import type { SubmitPromptRequest } from '../../../../ports/inbound/prompt-submission-use-case-ports.js';
+import type { ModelReplyEffectiveAttachment } from '../../model-reply/model-reply-execution-context.js';
+import type { PromptRunRouteExecutionBaseHandoffSnapshot } from './prompt-run-route-execution-base-handoff.js';
 import type { RuntimeRouteSession } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
+import type { ConversationExecutionScopeBinding } from '../../../../../domain/prompt-run/snapshot/prompt-run-conversation-snapshots.js';
 
 export interface StatusReportHandoffInput extends PromptRunRouteExecutionBaseHandoffSnapshot {
   readonly content: string;
@@ -109,12 +85,17 @@ export interface PromptRunRouteExecutionHandoffInput {
   readonly handoffReloadPlan?: HandoffReloadPlan;
   readonly runtimeKnowledgeEvidence?: readonly RuntimeWorkflowKnowledgeEvidence[];
   readonly routeWorkflowExpectation: PromptRunRouteWorkflowExpectation;
+  readonly executionScope: ConversationExecutionScopeBinding;
   readonly evaluateSufficiency: EvaluateContextSufficiency;
   readonly generateAgentReply: GenerateAgentReply;
   readonly generateStructuredOutput: GenerateStructuredOutput;
   /** Private carrier, retained by all internal route branches only. */
   readonly runtimeRouteSession: RuntimeRouteSession;
-  readonly effectiveAttachments?: readonly { readonly path: string; readonly name: string; readonly content?: string }[];
+  readonly effectiveAttachments?: readonly {
+    readonly path: string;
+    readonly name: string;
+    readonly content?: string;
+  }[];
   readonly promptRunLookup: PromptRunLookup;
   readonly routeControl: PromptRouteControl;
   readonly routeExecutionAuthority: PromptRouteExecutionAuthority;

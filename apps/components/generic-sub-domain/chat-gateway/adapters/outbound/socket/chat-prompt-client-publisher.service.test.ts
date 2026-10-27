@@ -15,8 +15,16 @@ describe('ChatPromptClientPublisherService', () => {
     const taskRef = { id: 'task-1', status: 'pending' };
 
     publisher.replyStarted(c, { requestRef, taskRef, startedAt: 1 } as never);
-    publisher.streamEvent(c, { type: 'text_delta', text: 'hello' } as never, { requestRef, taskRef } as never);
-    publisher.streamEvent(c, { type: 'reasoning_summary_delta', text: 'thinking' } as never, { requestRef, taskRef } as never);
+    publisher.streamEvent(
+      c,
+      { type: 'text_delta', text: 'hello' } as never,
+      { requestRef, taskRef } as never,
+    );
+    publisher.streamEvent(
+      c,
+      { type: 'reasoning_summary_delta', text: 'thinking' } as never,
+      { requestRef, taskRef } as never,
+    );
     publisher.replyCompleted(c, { content: 'done', requestRef, taskRef, completedAt: 2 } as never);
 
     expect(c.emit).toHaveBeenNthCalledWith(1, 'chat_reply_started', {
@@ -31,6 +39,8 @@ describe('ChatPromptClientPublisherService', () => {
     });
     expect(c.emit).toHaveBeenNthCalledWith(3, 'chat_reasoning_delta', {
       delta: 'thinking',
+      source: 'model',
+      format: 'summary_delta',
       requestRef,
       taskRef: { ...taskRef, status: 'running' },
     });

@@ -22,6 +22,9 @@ sessions, execution coordination, adjustment settlement, and route expectations.
   coupling to internal domain objects.
 - Keep conversation policy and execution expectation language independent of the
   transport that carries messages.
+- Bind framework, team, identity-free personal-template, and private runtime
+  assignment references to each routed request without importing Mastra or a
+  model-provider SDK.
 - Provide composition factories for assembling the conversation module in an app
   or gateway.
 
@@ -70,6 +73,11 @@ Prefer explicit subpaths for collaborators. Do not deep-import private
 The module is a core domain boundary. Transport adapters should stay outside the
 domain and application layers, and composition should be the only place that
 binds conversation use cases to runtime implementations.
+
+Execution-scope binding is chronology and routing context only. It contains
+validated opaque references and fixed privacy boundaries; Agent Runtime owns
+configuration resolution, while the Gateway owns the runtime projection from
+the authenticated request. It grants no execution or acceptance authority.
 
 ## Validation
 

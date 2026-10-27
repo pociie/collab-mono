@@ -35,6 +35,8 @@ import {
   prepareWorkspaceEditApprovalReadiness,
   type PrepareWorkspaceEditApprovalReadinessInput,
 } from '../../workspace-edit/workspace-edit-approval-readiness.js';
+import type { ExecuteBoundedModelLoop } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
+import type { ContextRequiredWorkflow } from '../../../../ports/outbound/hitl/context-required-workflow.js';
 
 export interface StatusReportAnswerer {
   (input: AnswerStatusReportInput): Promise<void>;
@@ -60,6 +62,8 @@ export interface PromptRunRouteAnsweringContext {
   readonly mergeDynamicWorkflowConsensus: MergeDynamicWorkflowConsensus;
   readonly runNegotiationSession: RunNegotiationSession;
   readonly handoffReloadRequests: HandoffReloadRequestStore;
+  readonly executeBoundedModelLoop: ExecuteBoundedModelLoop;
+  readonly contextRequiredWorkflow: ContextRequiredWorkflow;
   readonly answerStatus: StatusReportAnswerer;
   readonly prepareWorkspaceEditApproval: WorkspaceEditApprovalReadinessPreparer;
   readonly answerModel: ModelReplyAnswerer;
@@ -77,6 +81,8 @@ export interface PromptRunRouteAnsweringContextInput {
   readonly mergeDynamicWorkflowConsensus: MergeDynamicWorkflowConsensus;
   readonly runNegotiationSession: RunNegotiationSession;
   readonly handoffReloadRequests: HandoffReloadRequestStore;
+  readonly executeBoundedModelLoop: ExecuteBoundedModelLoop;
+  readonly contextRequiredWorkflow: ContextRequiredWorkflow;
   readonly answerStatus?: StatusReportAnswerer;
   readonly prepareWorkspaceEditApproval?: WorkspaceEditApprovalReadinessPreparer;
   readonly answerModel?: ModelReplyAnswerer;
@@ -96,6 +102,8 @@ export const createPromptRunRouteAnsweringContext = (
   mergeDynamicWorkflowConsensus: input.mergeDynamicWorkflowConsensus,
   runNegotiationSession: input.runNegotiationSession,
   handoffReloadRequests: input.handoffReloadRequests,
+  executeBoundedModelLoop: input.executeBoundedModelLoop,
+  contextRequiredWorkflow: input.contextRequiredWorkflow,
   answerStatus: input.answerStatus ?? answerStatusReport,
   prepareWorkspaceEditApproval: input.prepareWorkspaceEditApproval ?? prepareWorkspaceEditApprovalReadiness,
   answerModel: input.answerModel ?? answerModelReply,

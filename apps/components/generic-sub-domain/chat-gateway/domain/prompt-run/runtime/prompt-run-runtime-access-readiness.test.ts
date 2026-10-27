@@ -14,6 +14,8 @@ describe('PromptRunRuntimeAccessReadiness', () => {
         toolPolicy: {
           fileRead: 'workspaceOnly',
           workspaceEdit: 'proposalOnly',
+          webSearch: 'allowed',
+          browserFetch: 'allowed',
           approvedRoots: ['/approved'],
         },
       }],
@@ -25,7 +27,7 @@ describe('PromptRunRuntimeAccessReadiness', () => {
       browserFetch: 'allowed',
       fileRead: 'workspaceOnly',
       workspaceEdit: 'proposalOnly',
-      providerNativeTools: 'disabled',
+      providerNativeTools: 'allowed',
     });
     expect(readiness.toolPolicy.approvedRoots).toEqual(['/approved', '/workspace/project']);
     expect(readiness.effectiveAttachments).toEqual([{ path: '/workspace/project/a.md', name: 'a.md' }]);

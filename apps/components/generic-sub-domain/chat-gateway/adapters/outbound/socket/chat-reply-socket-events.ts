@@ -1,14 +1,9 @@
-import type {
-  PromptRunRequestRef,
-  PromptRunTaskRef,
-} from '../../../domain/prompt-run/index.js';
+import type { PromptRunRequestRef, PromptRunTaskRef } from '../../../domain/prompt-run/index.js';
 import type {
   WorkflowAIStreamEvent,
   WorkflowAITraceEvent,
 } from '../../../application/ports/outbound/runtime/runtime-read-model.js';
-import type {
-  ClientSocketEvent,
-} from './client-socket-event.js';
+import type { ClientSocketEvent } from './client-socket-event.js';
 
 const taskRefWithStatus = (
   taskRef: PromptRunTaskRef | undefined,
@@ -63,6 +58,8 @@ export class ChatReplySocketEvents {
 
   static reasoningDelta(input: {
     delta: string;
+    source: 'model';
+    format: 'summary_delta';
     requestRef: PromptRunRequestRef;
     taskRef?: PromptRunTaskRef;
   }): ClientSocketEvent {
@@ -70,6 +67,8 @@ export class ChatReplySocketEvents {
       event: 'chat_reasoning_delta',
       payload: {
         delta: input.delta,
+        source: input.source,
+        format: input.format,
         requestRef: input.requestRef,
         taskRef: taskRefWithStatus(input.taskRef, 'running'),
       },
@@ -91,10 +90,13 @@ export class ChatReplySocketEvents {
     };
   }
 
-  static stream(event: WorkflowAIStreamEvent, refs: {
-    requestRef: PromptRunRequestRef;
-    taskRef?: PromptRunTaskRef;
-  }): ClientSocketEvent | undefined {
+  static stream(
+    event: WorkflowAIStreamEvent,
+    refs: {
+      requestRef: PromptRunRequestRef;
+      taskRef?: PromptRunTaskRef;
+    },
+  ): ClientSocketEvent | undefined {
     if (event.type === 'text_delta') {
       return ChatReplySocketEvents.delta({
         delta: event.text,
@@ -105,6 +107,8 @@ export class ChatReplySocketEvents {
     if (event.type === 'reasoning_summary_delta') {
       return ChatReplySocketEvents.reasoningDelta({
         delta: event.text,
+        source: 'model',
+        format: 'summary_delta',
         requestRef: refs.requestRef,
         taskRef: refs.taskRef,
       });

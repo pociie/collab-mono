@@ -1,10 +1,7 @@
 import type { TeamModelSettings } from '../../../../../domain/prompt-run/index.js';
 import type { ChatPromptClientPort } from '../../../../ports/client/chat-client-port.js';
 import type { PromptRunRequestRef } from '../../../../../domain/prompt-run/index.js';
-import {
-  projectPromptRunRouteWorkflowExpectation,
-  type PromptRunRouteWorkflowExpectation,
-} from '../readiness/prompt-run-route-workflow-expectation.js';
+import type { PromptRunRouteWorkflowExpectation } from '../readiness/prompt-run-route-workflow-expectation.js';
 import type { RunQualityProjectedSnapshot } from '../../../../../domain/run-quality/index.js';
 import type { RuntimeRouteSession } from '../../../../ports/inbound/chat-runtime-use-case-ports.js';
 
@@ -29,7 +26,6 @@ export type {
   PromptRunRouteCollaborationReadinessContext,
   PromptRunRouteCollaborationReadinessContextInput,
   PromptRunRuntimeMaterialPreparer,
-  PromptRunStructuredRoutePreparer,
 } from './prompt-run-route-collaboration-readiness-collaborators.js';
 
 type PromptRunAvailableModelExecutionSnapshot =
@@ -114,24 +110,9 @@ export class PromptRunRouteCollaborationReadiness {
       const availableModelExecution = this.context.resolveAvailableModelExecution(modelExecution);
       const modelExecutionCollaborators = availableModelExecution.execution();
       if (!modelExecutionCollaborators) return undefined;
-      const routedPrompt = await this.context.structuredRouteReadiness.prepare({
-        routedPrompt: input.routedPrompt,
-        generateStructuredOutput: modelExecutionCollaborators.generateStructuredOutput,
-        routingContext: runtimeMaterial.routingContext,
-        content: input.request.content,
-        workspaceWriteAccess: runtimeMaterial.workspaceWriteAccess,
-        requestRef: input.requestRef,
-        model: input.request.model,
-        providerId: input.request.providerId,
-      });
-      const routeWorkflowExpectation = projectPromptRunRouteWorkflowExpectation({
-        contract: routedPrompt.routeContract(),
-        workflowRefs: input.routeWorkflowExpectation.workflowRefs,
-        findings: input.routeWorkflowExpectation.findings,
-      });
       const snapshot = {
         runtimeRouteSession,
-        routedPrompt,
+        routedPrompt: input.routedPrompt,
         agentRuntimeProfile: runtimeMaterial.agentRuntimeProfile,
         runtimeArtifact: runtimeMaterial.runtimeArtifact,
         artifactReadinessSummary: runtimeMaterial.artifactReadinessSummary,
@@ -139,7 +120,7 @@ export class PromptRunRouteCollaborationReadiness {
         routingKnowledge: runtimeMaterial.routingKnowledge,
         runtimeKnowledgeEvidence: runtimeMaterial.runtimeKnowledgeEvidence,
         routingContextSummary: runtimeMaterial.routingContextSummary,
-        routeWorkflowExpectation,
+        routeWorkflowExpectation: input.routeWorkflowExpectation,
         modelAuth: modelExecutionCollaborators.modelAuth,
         generateAgentReply: modelExecutionCollaborators.generateAgentReply,
         generateStructuredOutput: modelExecutionCollaborators.generateStructuredOutput,

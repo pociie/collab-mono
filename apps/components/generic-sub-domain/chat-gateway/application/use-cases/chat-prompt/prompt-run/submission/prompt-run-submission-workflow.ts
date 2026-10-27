@@ -27,6 +27,7 @@ import type {
   PromptRunShadowModeReservedSubmissionFacts,
 } from '../context/prompt-run-shadow-mode-continuation-transfer-coordinator.js';
 import type { PromptRunShadowModeFreshContinuationDerivation } from '../readiness/prompt-run-shadow-mode-readiness.js';
+import { PromptRunOperatingShapeReadinessError } from '../readiness/prompt-run-operating-shape-readiness.js';
 
 interface PromptRunShadowModeSubmissionTransfer {
   claimForSubmission<T>(input: {
@@ -162,7 +163,23 @@ export class PromptRunSubmissionWorkflow {
       initialLane.kind === 'ordinary'
         ? this.collaborators.openingReadiness
         : this.collaborators.reservedOpeningReadiness;
-    const opening = await openingReadiness.prepare(request);
+    let opening: PromptRunOpeningSnapshot;
+    try {
+      opening = await openingReadiness.prepare(request);
+    } catch (error) {
+      // Browser chat submissions carry the caller-owned request reference before
+      // context hydration begins. Keep opening/context-registration failures on
+      // the correlated chat failure channel instead of letting them escape as a
+      // namespace-wide `internal.unavailable` Socket.IO exception.
+      if (!request.requestRef) throw error;
+      this.collaborators.failureResponse.publish({
+        client,
+        error,
+        requestRef: request.requestRef,
+        taskRef: request.taskRef,
+      });
+      return;
+    }
     const submissionLane = this.deriveFreshContinuation(initialLane);
     if (
       submissionLane.kind === 'reserved' &&
@@ -174,6 +191,15 @@ export class PromptRunSubmissionWorkflow {
     const { workspacePath, workspaceWriteAccess, requestRef } = opening;
     const routedPrompt = opening.routedPrompt;
     try {
+      if (opening.operatingShapeDecision.status !== 'ready') {
+        this.collaborators.failureResponse.publish({
+          client,
+          error: new PromptRunOperatingShapeReadinessError(opening.operatingShapeDecision.reason),
+          requestRef,
+          taskRef: request.taskRef,
+        });
+        return;
+      }
       const routeCollaborationAvailability =
         await this.collaborators.routeCollaborationReadiness.readiness({
           client,
@@ -206,6 +232,7 @@ export class PromptRunSubmissionWorkflow {
             request,
             workspacePath,
             requestRef,
+            routingMode: opening.operatingShapeDecision.selection.recommendedCandidate,
             routeCollaboration,
           });
         orchestratorRun = preparedRouteExecution.orchestratorRun;

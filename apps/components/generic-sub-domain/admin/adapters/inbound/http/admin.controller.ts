@@ -146,13 +146,17 @@ export class AdminController {
     mutation: boolean,
   ): Promise<void> {
     const authority = await resolveAuthorityOrThrow(this.authorities, request);
+    const directDashboardAccess =
+      this.policy.directDashboardStorageAccess &&
+      (authority.kind === 'public' || authority.kind === 'browser');
     if (
       mutation &&
-      authority.kind === 'browser' &&
+      (authority.kind === 'browser' || directDashboardAccess) &&
       !hasExactTrustedOrigin(request, this.policy.trustedOrigins)
     ) {
       throw safeHttpException(HttpStatus.FORBIDDEN, 'auth.forbidden');
     }
+    if (directDashboardAccess) return;
     if (authority.kind === 'public' || authority.kind === 'setup') {
       throw safeHttpException(HttpStatus.UNAUTHORIZED, 'auth.unauthenticated');
     }

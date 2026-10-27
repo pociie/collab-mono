@@ -20,7 +20,10 @@ function isTerminalStatus(status: RunStatusDto): boolean {
 }
 
 function isActiveStatus(status: RunStatusDto): boolean {
-  return status === 'queued' || status === 'running' || status === 'waiting_approval';
+  return status === 'queued'
+    || status === 'running'
+    || status === 'waiting_context'
+    || status === 'waiting_approval';
 }
 
 interface ChatRuntimeState {

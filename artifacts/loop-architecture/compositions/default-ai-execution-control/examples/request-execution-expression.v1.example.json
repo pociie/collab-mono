@@ -1,0 +1,812 @@
+{
+  "kind": "request-execution-expression/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "acceptedAsEvidence": false,
+  "projectionId": "projection:request-execution-expression:example:v1",
+  "requestBinding": {
+    "requestRef": "request:prompt-authoring-minimal/v1",
+    "requestDigest": "sha256:1e9bbaa889b3065ec85b97e50545973d178ad9567ef66daa93d0ba4bfd2de637",
+    "requestKind": "prompt-work-request/v2",
+    "requestRevision": "request:prompt-authoring-minimal/v1",
+    "objectiveRevision": "objective:prompt-authoring-minimal/v1"
+  },
+  "compositionBinding": {
+    "compositionRef": "artifacts/loop-architecture/compositions/default-ai-execution-control/composition.json",
+    "compositionDigest": "sha256:0583f1a984e73060e2f159d723be3850ab6adb0787558f4ce89ade2c089f25da",
+    "compositionId": "loop-architecture-composition:default-ai-execution-control",
+    "compositionKind": "loop-architecture-component-composition/v2"
+  },
+  "selection": {
+    "mode": "communication",
+    "topologyRequirement": "none"
+  },
+  "requirementCoverage": [
+    {
+      "sourcePath": "/engineeringContext/engineeringObjective/objectiveRef",
+      "semanticRole": "objective",
+      "sourceRef": "objective:prompt-authoring-minimal",
+      "disposition": "mapped",
+      "consumerBindings": ["concern:intent-and-reasoning-control"],
+      "evidenceRefs": ["evidence:request-unit:1"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/engineeringContext/engineeringObjective/problemRef",
+      "semanticRole": "problem",
+      "sourceRef": "problem:baseline-example-is-not-obvious",
+      "disposition": "mapped",
+      "consumerBindings": ["concern:intent-and-reasoning-control"],
+      "evidenceRefs": ["evidence:request-unit:2"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/engineeringContext/engineeringObjective/expectedOutcomeRefs/0",
+      "semanticRole": "expected_outcome",
+      "sourceRef": "outcome:smallest-complete-v2-example",
+      "disposition": "mapped",
+      "consumerBindings": ["concern:capability-and-work-pattern-resolution"],
+      "evidenceRefs": ["evidence:request-unit:3"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/engineeringContext/beneficiaries/0",
+      "semanticRole": "beneficiary",
+      "sourceRef": "beneficiary:prompt-author",
+      "disposition": "mapped",
+      "consumerBindings": ["concern:intent-and-reasoning-control"],
+      "evidenceRefs": ["evidence:request-unit:4"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/engineeringContext/qualityScenarios/0",
+      "semanticRole": "quality_scenario",
+      "sourceRef": "scenario:minimal-v2-example-validates",
+      "disposition": "mapped",
+      "consumerBindings": ["concern:capability-and-work-pattern-resolution"],
+      "evidenceRefs": ["evidence:request-unit:5"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/engineeringContext/constraints/projectBoundaryRefs/0",
+      "semanticRole": "project_boundary",
+      "sourceRef": "project:collab-mono",
+      "disposition": "mapped",
+      "consumerBindings": ["concern:intent-and-reasoning-control"],
+      "evidenceRefs": ["evidence:request-unit:6"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/engineeringContext/constraints/moduleBoundaryRefs/0",
+      "semanticRole": "module_boundary",
+      "sourceRef": "module:loop-architecture-composition",
+      "disposition": "mapped",
+      "consumerBindings": ["concern:intent-and-reasoning-control"],
+      "evidenceRefs": ["evidence:request-unit:7"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/engineeringContext/constraints/nonGoalRefs/0",
+      "semanticRole": "non_goal",
+      "sourceRef": "non-goal:runtime-adapter-change",
+      "disposition": "mapped",
+      "consumerBindings": ["concern:intent-and-reasoning-control"],
+      "evidenceRefs": ["evidence:request-unit:8"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/engineeringContext/environmentSnapshot",
+      "semanticRole": "environment_snapshot",
+      "sourceRef": "environment-snapshot:prompt-authoring-minimal",
+      "disposition": "mapped",
+      "consumerBindings": ["boundary:capability"],
+      "evidenceRefs": ["evidence:request-unit:9"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/engineeringContext/environmentSnapshot/runtimePostureRef",
+      "semanticRole": "runtime_posture",
+      "sourceRef": "runtime-posture:report-only",
+      "disposition": "mapped",
+      "consumerBindings": ["boundary:capability"],
+      "evidenceRefs": ["evidence:request-unit:10"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/engineeringContext/environmentSnapshot/capabilityRefs/0",
+      "semanticRole": "capability",
+      "sourceRef": "capability:json-schema-validation",
+      "disposition": "mapped",
+      "consumerBindings": ["boundary:capability"],
+      "evidenceRefs": ["evidence:request-unit:11"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/engineeringContext/environmentSnapshot/permissionRefs/0",
+      "semanticRole": "permission",
+      "sourceRef": "permission:bounded-source-write",
+      "disposition": "mapped",
+      "consumerBindings": ["boundary:instruction_admission"],
+      "evidenceRefs": ["evidence:request-unit:12"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/engineeringContext/environmentSnapshot/sandboxRef",
+      "semanticRole": "sandbox",
+      "sourceRef": "sandbox:repository-worktree",
+      "disposition": "mapped",
+      "consumerBindings": ["boundary:effect"],
+      "evidenceRefs": ["evidence:request-unit:13"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/engineeringContext/environmentSnapshot/dataConstraintRefs/0",
+      "semanticRole": "data_constraint",
+      "sourceRef": "constraint:prompt-body-runtime-only",
+      "disposition": "mapped",
+      "consumerBindings": ["boundary:privacy"],
+      "evidenceRefs": ["evidence:request-unit:14"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/engineeringContext/acceptanceEvidence/acceptanceCriteriaRefs/0",
+      "semanticRole": "acceptance_criterion",
+      "sourceRef": "acceptance:smallest-complete-example",
+      "disposition": "mapped",
+      "consumerBindings": ["boundary:acceptance"],
+      "evidenceRefs": ["evidence:request-unit:15"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/engineeringContext/acceptanceEvidence/validationObligationRefs/0",
+      "semanticRole": "validation_obligation",
+      "sourceRef": "validation:json-schema-and-semantic-check",
+      "disposition": "mapped",
+      "consumerBindings": ["boundary:validation"],
+      "evidenceRefs": ["evidence:request-unit:16"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/engineeringContext/acceptanceEvidence/requiredEvidenceRefs/0",
+      "semanticRole": "required_evidence",
+      "sourceRef": "evidence:input-contract-checker-receipt",
+      "disposition": "mapped",
+      "consumerBindings": ["boundary:validation"],
+      "evidenceRefs": ["evidence:request-unit:17"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/engineeringContext/acceptanceEvidence/acceptanceOwnerRef",
+      "semanticRole": "acceptance_owner",
+      "sourceRef": "owner:default-ai-execution-control-composition",
+      "disposition": "mapped",
+      "consumerBindings": ["boundary:ownership"],
+      "evidenceRefs": ["evidence:request-unit:18"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/engineeringContext/acceptanceEvidence/decisionAuthorityRef",
+      "semanticRole": "decision_authority",
+      "sourceRef": "authority:separate-acceptance-owner",
+      "disposition": "mapped",
+      "consumerBindings": ["boundary:ownership"],
+      "evidenceRefs": ["evidence:request-unit:19"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/functionalConcerns/0",
+      "semanticRole": "functional_concern",
+      "sourceRef": "concern:baseline-v2-example",
+      "disposition": "mapped",
+      "consumerBindings": ["concern:capability-and-work-pattern-resolution"],
+      "evidenceRefs": ["evidence:request-unit:20"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/functionalConcerns/0/acceptedArtifactKinds/0",
+      "semanticRole": "accepted_artifact_kind",
+      "sourceRef": "documentation",
+      "disposition": "mapped",
+      "consumerBindings": ["stage:artifact-reuse"],
+      "evidenceRefs": ["evidence:request-unit:21"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/functionalConcerns/0/acceptedArtifactKinds/1",
+      "semanticRole": "accepted_artifact_kind",
+      "sourceRef": "evaluation_fixture",
+      "disposition": "mapped",
+      "consumerBindings": ["stage:artifact-reuse"],
+      "evidenceRefs": ["evidence:request-unit:22"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/functionalConcerns/0/requiredCapabilityIds/0",
+      "semanticRole": "functional_capability",
+      "sourceRef": "capability:json-schema-validation",
+      "disposition": "mapped",
+      "consumerBindings": ["stage:artifact-reuse"],
+      "evidenceRefs": ["evidence:request-unit:23"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/artifactReuse",
+      "semanticRole": "artifact_reuse_policy",
+      "disposition": "mapped",
+      "consumerBindings": ["stage:artifact-reuse"],
+      "evidenceRefs": ["evidence:request-unit:24"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/agentRequirements/responsibilityClasses/0",
+      "semanticRole": "agent_responsibility",
+      "sourceRef": "responsibility:composition-contract-maintainer",
+      "disposition": "mapped",
+      "consumerBindings": ["concern:execution-structure-and-coordination"],
+      "evidenceRefs": ["evidence:request-unit:25"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/agentRequirements/observedSignals/0",
+      "semanticRole": "agent_signal",
+      "sourceRef": "signal:single-bounded-change",
+      "disposition": "mapped",
+      "consumerBindings": ["concern:execution-structure-and-coordination"],
+      "evidenceRefs": ["evidence:request-unit:26"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/agentRequirements/constraints/0",
+      "semanticRole": "agent_constraint",
+      "sourceRef": "constraint:one-owner",
+      "disposition": "mapped",
+      "consumerBindings": ["concern:execution-structure-and-coordination"],
+      "evidenceRefs": ["evidence:request-unit:27"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/routingFactsRef",
+      "semanticRole": "routing_facts",
+      "sourceRef": "routing-facts:single-bounded-source-change/v1",
+      "disposition": "mapped",
+      "consumerBindings": ["stage:routing"],
+      "evidenceRefs": ["evidence:request-unit:28"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    },
+    {
+      "sourcePath": "/privacy",
+      "semanticRole": "privacy_policy",
+      "disposition": "mapped",
+      "consumerBindings": ["boundary:privacy"],
+      "evidenceRefs": ["evidence:request-unit:29"],
+      "reasonCodes": ["reason:request-unit-explicitly-mapped"]
+    }
+  ],
+  "stageCoverage": [
+    {
+      "stageId": "routing",
+      "componentId": "execution-routing",
+      "disposition": "activated",
+      "evidenceRefs": ["evidence:stage-activation:routing"],
+      "reasonCodes": ["reason:selected-mode-and-topology-activate-stage"]
+    },
+    {
+      "stageId": "plan-admission",
+      "componentId": "execution-plan-admission",
+      "disposition": "activated",
+      "evidenceRefs": ["evidence:stage-activation:plan-admission"],
+      "reasonCodes": ["reason:selected-mode-and-topology-activate-stage"]
+    },
+    {
+      "stageId": "mode-reasoning-control",
+      "componentId": "mode-reasoning-control",
+      "disposition": "activated",
+      "evidenceRefs": ["evidence:stage-activation:mode-reasoning-control"],
+      "reasonCodes": ["reason:selected-mode-and-topology-activate-stage"]
+    },
+    {
+      "stageId": "artifact-reuse",
+      "componentId": "artifact-reuse",
+      "disposition": "activated",
+      "evidenceRefs": ["evidence:stage-activation:artifact-reuse"],
+      "reasonCodes": ["reason:selected-mode-and-topology-activate-stage"]
+    },
+    {
+      "stageId": "work-pattern-context",
+      "componentId": "work-pattern-context",
+      "disposition": "activated",
+      "evidenceRefs": ["evidence:stage-activation:work-pattern-context"],
+      "reasonCodes": ["reason:selected-mode-and-topology-activate-stage"]
+    },
+    {
+      "stageId": "topology-requirement",
+      "componentId": "topology-requirement",
+      "disposition": "activated",
+      "evidenceRefs": ["evidence:stage-activation:topology-requirement"],
+      "reasonCodes": ["reason:selected-mode-and-topology-activate-stage"]
+    },
+    {
+      "stageId": "agentic-architecture",
+      "componentId": "agentic-architecture",
+      "disposition": "not_required",
+      "evidenceRefs": [],
+      "reasonCodes": ["reason:selected-mode-or-topology-excludes-stage"]
+    },
+    {
+      "stageId": "topology-selection",
+      "componentId": "topology-selection",
+      "disposition": "activated",
+      "evidenceRefs": ["evidence:stage-activation:topology-selection"],
+      "reasonCodes": ["reason:selected-mode-and-topology-activate-stage"]
+    },
+    {
+      "stageId": "coordination",
+      "componentId": "agent-coordination",
+      "disposition": "not_required",
+      "evidenceRefs": [],
+      "reasonCodes": ["reason:selected-mode-or-topology-excludes-stage"]
+    },
+    {
+      "stageId": "workflow-coordination",
+      "componentId": "workflow-coordination",
+      "disposition": "not_required",
+      "evidenceRefs": [],
+      "reasonCodes": ["reason:selected-mode-or-topology-excludes-stage"]
+    },
+    {
+      "stageId": "adaptive-control",
+      "componentId": "adaptive-control",
+      "disposition": "activated",
+      "evidenceRefs": ["evidence:stage-activation:adaptive-control"],
+      "reasonCodes": ["reason:selected-mode-and-topology-activate-stage"]
+    }
+  ],
+  "concernCoverage": [
+    {
+      "concernId": "intent-and-reasoning-control",
+      "stageIds": ["routing", "plan-admission", "mode-reasoning-control"],
+      "disposition": "represented",
+      "evidenceRefs": ["evidence:domain-concern:intent-and-reasoning-control"],
+      "reasonCodes": ["reason:composition-domain-concern-preserved-by-reference"]
+    },
+    {
+      "concernId": "capability-and-work-pattern-resolution",
+      "stageIds": ["artifact-reuse", "work-pattern-context"],
+      "disposition": "represented",
+      "evidenceRefs": ["evidence:domain-concern:capability-and-work-pattern-resolution"],
+      "reasonCodes": ["reason:composition-domain-concern-preserved-by-reference"]
+    },
+    {
+      "concernId": "execution-structure-and-coordination",
+      "stageIds": [
+        "topology-requirement",
+        "agentic-architecture",
+        "topology-selection",
+        "coordination"
+      ],
+      "disposition": "represented",
+      "evidenceRefs": ["evidence:domain-concern:execution-structure-and-coordination"],
+      "reasonCodes": ["reason:composition-domain-concern-preserved-by-reference"]
+    },
+    {
+      "concernId": "execution-lifecycle-and-adaptation",
+      "stageIds": ["workflow-coordination", "adaptive-control"],
+      "disposition": "represented",
+      "evidenceRefs": ["evidence:domain-concern:execution-lifecycle-and-adaptation"],
+      "reasonCodes": ["reason:composition-domain-concern-preserved-by-reference"]
+    }
+  ],
+  "outputCoverage": [
+    {
+      "outputId": "mode-journey-decision",
+      "componentId": "execution-routing",
+      "disposition": "expected",
+      "evidenceRefs": ["evidence:expected-output:mode-journey-decision"],
+      "reasonCodes": ["reason:active-producer-stage-exposes-output"]
+    },
+    {
+      "outputId": "route-decision",
+      "componentId": "execution-routing",
+      "disposition": "expected",
+      "evidenceRefs": ["evidence:expected-output:route-decision"],
+      "reasonCodes": ["reason:active-producer-stage-exposes-output"]
+    },
+    {
+      "outputId": "plan-admission-decision",
+      "componentId": "execution-plan-admission",
+      "disposition": "expected",
+      "evidenceRefs": ["evidence:expected-output:plan-admission-decision"],
+      "reasonCodes": ["reason:active-producer-stage-exposes-output"]
+    },
+    {
+      "outputId": "mode-reasoning-control-decision",
+      "componentId": "mode-reasoning-control",
+      "disposition": "expected",
+      "evidenceRefs": ["evidence:expected-output:mode-reasoning-control-decision"],
+      "reasonCodes": ["reason:active-producer-stage-exposes-output"]
+    },
+    {
+      "outputId": "validated-mode-user-support-delivery-binding",
+      "componentId": "mode-reasoning-control",
+      "disposition": "expected",
+      "evidenceRefs": ["evidence:expected-output:validated-mode-user-support-delivery-binding"],
+      "reasonCodes": ["reason:active-producer-stage-exposes-output"]
+    },
+    {
+      "outputId": "artifact-reuse-plan",
+      "componentId": "artifact-reuse",
+      "disposition": "expected",
+      "evidenceRefs": ["evidence:expected-output:artifact-reuse-plan"],
+      "reasonCodes": ["reason:active-producer-stage-exposes-output"]
+    },
+    {
+      "outputId": "dynamic-artifact-composition-plan",
+      "componentId": "artifact-reuse",
+      "disposition": "expected",
+      "evidenceRefs": ["evidence:expected-output:dynamic-artifact-composition-plan"],
+      "reasonCodes": ["reason:active-producer-stage-exposes-output"]
+    },
+    {
+      "outputId": "work-pattern-context-decision",
+      "componentId": "work-pattern-context",
+      "disposition": "expected",
+      "evidenceRefs": ["evidence:expected-output:work-pattern-context-decision"],
+      "reasonCodes": ["reason:active-producer-stage-exposes-output"]
+    },
+    {
+      "outputId": "phase-domain-expertise-decision",
+      "componentId": "work-pattern-context",
+      "disposition": "expected",
+      "evidenceRefs": ["evidence:expected-output:phase-domain-expertise-decision"],
+      "reasonCodes": ["reason:active-producer-stage-exposes-output"]
+    },
+    {
+      "outputId": "post-outcome-pattern-observation",
+      "componentId": "work-pattern-context",
+      "disposition": "expected",
+      "evidenceRefs": ["evidence:expected-output:post-outcome-pattern-observation"],
+      "reasonCodes": ["reason:active-producer-stage-exposes-output"]
+    },
+    {
+      "outputId": "topology-requirement-decision",
+      "componentId": "topology-requirement",
+      "disposition": "expected",
+      "evidenceRefs": ["evidence:expected-output:topology-requirement-decision"],
+      "reasonCodes": ["reason:active-producer-stage-exposes-output"]
+    },
+    {
+      "outputId": "selected-workflow-pattern",
+      "componentId": "agentic-architecture",
+      "disposition": "not_required",
+      "evidenceRefs": [],
+      "reasonCodes": ["reason:inactive-producer-stage-makes-output-not-required"]
+    },
+    {
+      "outputId": "agentic-architecture-decision",
+      "componentId": "agentic-architecture",
+      "disposition": "not_required",
+      "evidenceRefs": [],
+      "reasonCodes": ["reason:inactive-producer-stage-makes-output-not-required"]
+    },
+    {
+      "outputId": "reusable-agent-swarm-candidates",
+      "componentId": "topology-selection",
+      "disposition": "expected",
+      "evidenceRefs": ["evidence:expected-output:reusable-agent-swarm-candidates"],
+      "reasonCodes": ["reason:active-producer-stage-exposes-output"]
+    },
+    {
+      "outputId": "topology-selection-decision",
+      "componentId": "topology-selection",
+      "disposition": "expected",
+      "evidenceRefs": ["evidence:expected-output:topology-selection-decision"],
+      "reasonCodes": ["reason:active-producer-stage-exposes-output"]
+    },
+    {
+      "outputId": "subject-operation-scope-binding",
+      "componentId": "topology-selection",
+      "disposition": "expected",
+      "evidenceRefs": ["evidence:expected-output:subject-operation-scope-binding"],
+      "reasonCodes": ["reason:active-producer-stage-exposes-output"]
+    },
+    {
+      "outputId": "selected-agent-architecture",
+      "componentId": "topology-selection",
+      "disposition": "expected",
+      "evidenceRefs": ["evidence:expected-output:selected-agent-architecture"],
+      "reasonCodes": ["reason:active-producer-stage-exposes-output"]
+    },
+    {
+      "outputId": "selected-agent-swarm",
+      "componentId": "topology-selection",
+      "disposition": "expected",
+      "evidenceRefs": ["evidence:expected-output:selected-agent-swarm"],
+      "reasonCodes": ["reason:active-producer-stage-exposes-output"]
+    },
+    {
+      "outputId": "coordination-result",
+      "componentId": "agent-coordination",
+      "disposition": "not_required",
+      "evidenceRefs": [],
+      "reasonCodes": ["reason:inactive-producer-stage-makes-output-not-required"]
+    },
+    {
+      "outputId": "coordination-plan",
+      "componentId": "agent-coordination",
+      "disposition": "not_required",
+      "evidenceRefs": [],
+      "reasonCodes": ["reason:inactive-producer-stage-makes-output-not-required"]
+    },
+    {
+      "outputId": "swarm-agreement-decision",
+      "componentId": "agent-coordination",
+      "disposition": "not_required",
+      "evidenceRefs": [],
+      "reasonCodes": ["reason:inactive-producer-stage-makes-output-not-required"]
+    },
+    {
+      "outputId": "role-context-projection",
+      "componentId": "agent-coordination",
+      "disposition": "not_required",
+      "evidenceRefs": [],
+      "reasonCodes": ["reason:inactive-producer-stage-makes-output-not-required"]
+    },
+    {
+      "outputId": "human-communication-projection",
+      "componentId": "agent-coordination",
+      "disposition": "not_required",
+      "evidenceRefs": [],
+      "reasonCodes": ["reason:inactive-producer-stage-makes-output-not-required"]
+    },
+    {
+      "outputId": "swarm-operation-decision",
+      "componentId": "agent-coordination",
+      "disposition": "not_required",
+      "evidenceRefs": [],
+      "reasonCodes": ["reason:inactive-producer-stage-makes-output-not-required"]
+    },
+    {
+      "outputId": "workflow-orchestration-decision",
+      "componentId": "workflow-coordination",
+      "disposition": "not_required",
+      "evidenceRefs": [],
+      "reasonCodes": ["reason:inactive-producer-stage-makes-output-not-required"]
+    },
+    {
+      "outputId": "execution-structure-admission-decision",
+      "componentId": "workflow-coordination",
+      "disposition": "not_required",
+      "evidenceRefs": [],
+      "reasonCodes": ["reason:inactive-producer-stage-makes-output-not-required"]
+    },
+    {
+      "outputId": "reassessment-decision",
+      "componentId": "adaptive-control",
+      "disposition": "expected",
+      "evidenceRefs": ["evidence:expected-output:reassessment-decision"],
+      "reasonCodes": ["reason:active-producer-stage-exposes-output"]
+    },
+    {
+      "outputId": "topology-transition-decision",
+      "componentId": "adaptive-control",
+      "disposition": "expected",
+      "evidenceRefs": ["evidence:expected-output:topology-transition-decision"],
+      "reasonCodes": ["reason:active-producer-stage-exposes-output"]
+    },
+    {
+      "outputId": "execution-shape-transition-decision",
+      "componentId": "adaptive-control",
+      "disposition": "expected",
+      "evidenceRefs": ["evidence:expected-output:execution-shape-transition-decision"],
+      "reasonCodes": ["reason:active-producer-stage-exposes-output"]
+    },
+    {
+      "outputId": "work-change-propagation-decision",
+      "componentId": "adaptive-control",
+      "disposition": "expected",
+      "evidenceRefs": ["evidence:expected-output:work-change-propagation-decision"],
+      "reasonCodes": ["reason:active-producer-stage-exposes-output"]
+    },
+    {
+      "outputId": "propagation-continuation-decision",
+      "componentId": "adaptive-control",
+      "disposition": "expected",
+      "evidenceRefs": ["evidence:expected-output:propagation-continuation-decision"],
+      "reasonCodes": ["reason:active-producer-stage-exposes-output"]
+    },
+    {
+      "outputId": "hold-resolution-decision",
+      "componentId": "adaptive-control",
+      "disposition": "expected",
+      "evidenceRefs": ["evidence:expected-output:hold-resolution-decision"],
+      "reasonCodes": ["reason:active-producer-stage-exposes-output"]
+    },
+    {
+      "outputId": "artifact-rsi-automation-admission-decision",
+      "componentId": "adaptive-control",
+      "disposition": "expected",
+      "evidenceRefs": ["evidence:expected-output:artifact-rsi-automation-admission-decision"],
+      "reasonCodes": ["reason:active-producer-stage-exposes-output"]
+    }
+  ],
+  "artifactFamilyCoverage": [
+    {
+      "familyId": "loop",
+      "disposition": "considered",
+      "evidenceRefs": ["evidence:artifact-family-considered:loop"],
+      "reasonCodes": ["reason:distributed-native-family-explicitly-considered"]
+    },
+    {
+      "familyId": "workflow",
+      "disposition": "considered",
+      "evidenceRefs": ["evidence:artifact-family-considered:workflow"],
+      "reasonCodes": ["reason:distributed-native-family-explicitly-considered"]
+    },
+    {
+      "familyId": "gate",
+      "disposition": "considered",
+      "evidenceRefs": ["evidence:artifact-family-considered:gate"],
+      "reasonCodes": ["reason:distributed-native-family-explicitly-considered"]
+    },
+    {
+      "familyId": "agent",
+      "disposition": "considered",
+      "evidenceRefs": ["evidence:artifact-family-considered:agent"],
+      "reasonCodes": ["reason:distributed-native-family-explicitly-considered"]
+    },
+    {
+      "familyId": "agent_swarm",
+      "disposition": "considered",
+      "evidenceRefs": ["evidence:artifact-family-considered:agent_swarm"],
+      "reasonCodes": ["reason:distributed-native-family-explicitly-considered"]
+    },
+    {
+      "familyId": "knowledge",
+      "disposition": "considered",
+      "evidenceRefs": ["evidence:artifact-family-considered:knowledge"],
+      "reasonCodes": ["reason:distributed-native-family-explicitly-considered"]
+    },
+    {
+      "familyId": "external",
+      "disposition": "considered",
+      "evidenceRefs": ["evidence:artifact-family-considered:external"],
+      "reasonCodes": ["reason:distributed-native-family-explicitly-considered"]
+    },
+    {
+      "familyId": "plugin",
+      "disposition": "considered",
+      "evidenceRefs": ["evidence:artifact-family-considered:plugin"],
+      "reasonCodes": ["reason:distributed-native-family-explicitly-considered"]
+    }
+  ],
+  "capabilityFallbackCoverage": [
+    {
+      "kind": "skill",
+      "disposition": "not_required",
+      "evidenceRefs": [],
+      "reasonCodes": ["reason:no-residual-capability-gap-in-example"]
+    },
+    {
+      "kind": "tool",
+      "disposition": "not_required",
+      "evidenceRefs": [],
+      "reasonCodes": ["reason:no-residual-capability-gap-in-example"]
+    },
+    {
+      "kind": "mcp",
+      "disposition": "not_required",
+      "evidenceRefs": [],
+      "reasonCodes": ["reason:no-residual-capability-gap-in-example"]
+    }
+  ],
+  "nativeBoundaryCoverage": [
+    {
+      "boundaryId": "ownership",
+      "ownerRef": "owner:native-boundary:ownership",
+      "contractRef": "contract:native-boundary:ownership",
+      "disposition": "required",
+      "evidenceRefs": ["evidence:native-boundary:ownership"],
+      "reasonCodes": ["reason:native-boundary-explicitly-accounted"]
+    },
+    {
+      "boundaryId": "plan_phase",
+      "ownerRef": "owner:native-boundary:plan_phase",
+      "contractRef": "contract:native-boundary:plan_phase",
+      "disposition": "not_required",
+      "evidenceRefs": ["evidence:native-boundary:plan_phase"],
+      "reasonCodes": ["reason:native-boundary-explicitly-accounted"]
+    },
+    {
+      "boundaryId": "capability",
+      "ownerRef": "owner:native-boundary:capability",
+      "contractRef": "contract:native-boundary:capability",
+      "disposition": "required",
+      "evidenceRefs": ["evidence:native-boundary:capability"],
+      "reasonCodes": ["reason:native-boundary-explicitly-accounted"]
+    },
+    {
+      "boundaryId": "instruction_admission",
+      "ownerRef": "owner:native-boundary:instruction_admission",
+      "contractRef": "contract:native-boundary:instruction_admission",
+      "disposition": "not_required",
+      "evidenceRefs": ["evidence:native-boundary:instruction_admission"],
+      "reasonCodes": ["reason:native-boundary-explicitly-accounted"]
+    },
+    {
+      "boundaryId": "target",
+      "ownerRef": "owner:native-boundary:target",
+      "contractRef": "contract:native-boundary:target",
+      "disposition": "not_required",
+      "evidenceRefs": ["evidence:native-boundary:target"],
+      "reasonCodes": ["reason:native-boundary-explicitly-accounted"]
+    },
+    {
+      "boundaryId": "effect",
+      "ownerRef": "owner:native-boundary:effect",
+      "contractRef": "contract:native-boundary:effect",
+      "disposition": "not_required",
+      "evidenceRefs": ["evidence:native-boundary:effect"],
+      "reasonCodes": ["reason:native-boundary-explicitly-accounted"]
+    },
+    {
+      "boundaryId": "privacy",
+      "ownerRef": "owner:native-boundary:privacy",
+      "contractRef": "contract:native-boundary:privacy",
+      "disposition": "required",
+      "evidenceRefs": ["evidence:native-boundary:privacy"],
+      "reasonCodes": ["reason:native-boundary-explicitly-accounted"]
+    },
+    {
+      "boundaryId": "validation",
+      "ownerRef": "owner:native-boundary:validation",
+      "contractRef": "contract:native-boundary:validation",
+      "disposition": "required",
+      "evidenceRefs": ["evidence:native-boundary:validation"],
+      "reasonCodes": ["reason:native-boundary-explicitly-accounted"]
+    },
+    {
+      "boundaryId": "acceptance",
+      "ownerRef": "owner:native-boundary:acceptance",
+      "contractRef": "contract:native-boundary:acceptance",
+      "disposition": "not_required",
+      "evidenceRefs": ["evidence:native-boundary:acceptance"],
+      "reasonCodes": ["reason:native-boundary-explicitly-accounted"]
+    },
+    {
+      "boundaryId": "recovery",
+      "ownerRef": "owner:native-boundary:recovery",
+      "contractRef": "contract:native-boundary:recovery",
+      "disposition": "not_required",
+      "evidenceRefs": ["evidence:native-boundary:recovery"],
+      "reasonCodes": ["reason:native-boundary-explicitly-accounted"]
+    },
+    {
+      "boundaryId": "settlement",
+      "ownerRef": "owner:native-boundary:settlement",
+      "contractRef": "contract:native-boundary:settlement",
+      "disposition": "not_required",
+      "evidenceRefs": ["evidence:native-boundary:settlement"],
+      "reasonCodes": ["reason:native-boundary-explicitly-accounted"]
+    }
+  ],
+  "unresolved": {
+    "missingFactRefs": [],
+    "conflictRefs": [],
+    "limitationRefs": ["limitation:expression-completeness-is-not-runtime-operation"],
+    "invalidationConditionRefs": [
+      "invalidate:request-digest-change",
+      "invalidate:composition-digest-change",
+      "invalidate:mode-or-topology-change"
+    ]
+  },
+  "overall": {
+    "disposition": "complete_expression",
+    "reasonCodes": ["reason:all-closed-partitions-explicit"]
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "sorted-json-without-integrity-digest/v1",
+    "digest": "sha256:f844c117de15fe72d3ad96939bcd3b86db15aa700fe0dcf952dc72ae9b4c1e0c"
+  }
+}

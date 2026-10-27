@@ -131,6 +131,11 @@ describe('RuntimeConfidencePreparationRequest', () => {
         scope: ['doc'],
       },
     }).taskClass()).toBe('document_draft');
+    expect(RuntimeConfidencePreparationRequest.from({
+      intent: 'model_response',
+      agent: { id: 'general', scope: ['code'] },
+      outputContractRef: 'contract:markdown-document-draft',
+    }).taskClass()).toBe('document_draft');
     expect(RuntimeConfidencePreparationRequest.from({}).taskClass()).toBe('code_change');
   });
 
@@ -210,6 +215,13 @@ describe('RuntimeConfidencePreparationRequest', () => {
     expect(RuntimeConfidencePreparationRequest.from({
       intent: 'model_response',
     }).verificationSignals()).toBeUndefined();
+    expect(RuntimeConfidencePreparationRequest.from({
+      intent: 'model_response',
+      outputContractRef: 'contract:markdown-document-draft',
+    }).verificationSignals()).toEqual({
+      hasOutputContract: true,
+      hasReviewCriteria: true,
+    });
   });
 
   it('materializes confidence runtime manifest from runtime context inventory', () => {

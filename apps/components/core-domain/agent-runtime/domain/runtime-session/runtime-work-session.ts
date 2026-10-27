@@ -41,6 +41,7 @@ export type RuntimeCommitBoundary = 'none' | 'assignment' | 'subtree' | 'integra
 export type RuntimeAssignmentStatus =
   | 'queued'
   | 'running'
+  | 'waiting_context'
   | 'waiting_approval'
   | 'paused'
   | 'blocked'

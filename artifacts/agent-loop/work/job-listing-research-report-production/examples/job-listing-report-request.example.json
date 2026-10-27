@@ -1,0 +1,103 @@
+{
+  "kind": "job-listing-report-request/v1",
+  "schemaVersion": 1,
+  "status": "report_only",
+  "authorityEffect": "none",
+  "requestId": "request:synthetic-harbor-job-listings",
+  "requestRevision": "revision:v1",
+  "asOf": "2026-01-15T18:00:00+09:00",
+  "timezone": "Asia/Seoul",
+  "language": "ko-KR",
+  "platforms": [
+    { "id": "platform:local-board", "label": "Synthetic local board", "required": true }
+  ],
+  "locationTiers": [
+    {
+      "id": "location:harbor-district",
+      "label": "Synthetic harbor district",
+      "required": true,
+      "evidenceRule": "Use a public address or listing-body location; the title alone is not required."
+    }
+  ],
+  "scheduleBands": [
+    {
+      "id": "schedule:6-15",
+      "label": "6–15 hours",
+      "kind": "numeric",
+      "required": true,
+      "minHoursInclusive": 6,
+      "maxHoursExclusive": 16
+    },
+    {
+      "id": "schedule:16-24",
+      "label": "16–24 hours",
+      "kind": "numeric",
+      "required": true,
+      "minHoursInclusive": 16,
+      "maxHoursExclusive": 25
+    },
+    {
+      "id": "schedule:25-36",
+      "label": "25–36 hours",
+      "kind": "numeric",
+      "required": true,
+      "minHoursInclusive": 25,
+      "maxHoursExclusive": 37
+    },
+    {
+      "id": "schedule:other",
+      "label": "Other in-scope hours",
+      "kind": "other_in_scope",
+      "required": true,
+      "minHoursInclusive": null,
+      "maxHoursExclusive": null
+    },
+    {
+      "id": "schedule:unknown",
+      "label": "Hours unknown",
+      "kind": "unknown",
+      "required": true,
+      "minHoursInclusive": null,
+      "maxHoursExclusive": null
+    }
+  ],
+  "queryFamilies": [
+    { "id": "query:location-led", "label": "Location-led search", "required": true },
+    {
+      "id": "query:title-without-location",
+      "label": "Category-led search for titles without location",
+      "required": true
+    }
+  ],
+  "categoryFamilies": [
+    {
+      "id": "category:service",
+      "label": "Desk, cleaning, store and short-term service",
+      "required": true
+    }
+  ],
+  "seedCandidates": [
+    {
+      "id": "seed:learning-center-desk",
+      "url": "https://example.test/jobs/learning-center-desk",
+      "source": "user_supplied",
+      "reason": "Regression case for a title that omits the target location."
+    }
+  ],
+  "shortTermException": true,
+  "freshness": {
+    "maxObservationAgeHours": 24,
+    "directStatusRequired": true
+  },
+  "completenessTarget": "selected_snapshot",
+  "output": {
+    "canonicalManuscript": "html",
+    "distributionFormat": "pdf",
+    "searchableTextRequired": true
+  },
+  "privacy": {
+    "personalContactRetention": "forbidden",
+    "credentialsAllowed": false,
+    "promptBodiesAllowed": false
+  }
+}

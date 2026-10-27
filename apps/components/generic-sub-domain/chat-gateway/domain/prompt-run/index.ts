@@ -21,6 +21,8 @@ export type {
   PromptRunRuntimeClaimProfile,
   PromptRunRuntimeClaimRouteSnapshot,
   PromptRunRuntimeClaimSnapshot,
+  PromptRunRoutingMode,
+  PromptRunRuntimeExecutionShapeSnapshot,
 } from './runtime/prompt-run-runtime-claim-projection.js';
 export {
   PromptRunRuntimeAgentClaimSelection,
@@ -137,7 +139,7 @@ export type {
 export { PromptRunCoordinationResponseEvidence } from './context/prompt-run-coordination-response-evidence.js';
 export type {
   PromptRunContextAssemblyTracesInput,
-  PromptRunRuntimeClaimReasoningPlan,
+  PromptRunRuntimeClaimExecutionPlan,
 } from './projection/prompt-run-orchestration-trace-plan.js';
 export { PromptRunOrchestrationTracePlan } from './projection/prompt-run-orchestration-trace-plan.js';
 export type { PromptRunContextRefCompactionSnapshot } from './context/prompt-run-context-ref-compaction.js';
@@ -477,6 +479,7 @@ export type {
   PreExecutionTrace,
 } from './pre-execution/pre-execution-interruption.js';
 export { PromptRunPreExecutionInterruption } from './pre-execution/pre-execution-interruption.js';
+export { userOwnedContextGaps } from './pre-execution/user-owned-context-gap.js';
 export type {
   WorkspaceWriteAuthorityConsumptionInput,
   WorkspaceWriteAuthorityConsumptionResult,
