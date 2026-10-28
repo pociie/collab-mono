@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "collab-codex-home/v1",
+  "packageVersion": 1,
+  "profile": {
+    "name": "collab",
+    "source": "profiles/collab.config.toml",
+    "target": "collab.config.toml"
+  },
+  "operatingContract": {
+    "source": "artifacts/agents/agent-operation/references/personal-codex-operating-contract.template.md",
+    "target": "AGENTS.md",
+    "placeholders": ["{{REPOSITORY_ROOT}}"]
+  },
+  "optionalHooks": {
+    "id": "orca",
+    "source": "hooks/orca-hooks.json",
+    "target": "hooks.json"
+  },
+  "integrations": {
+    "plugins": ["figma@openai-curated", "github@openai-curated"],
+    "mcpServers": [
+      {
+        "name": "openaiDeveloperDocs",
+        "url": "https://developers.openai.com/mcp"
+      }
+    ]
+  },
+  "privacyBoundary": {
+    "neverDistribute": [
+      "auth.json",
+      "sessions/",
+      "history.jsonl",
+      "*.db",
+      "*.sqlite",
+      "logs/",
+      "cache/",
+      "memories/",
+      "project trust entries",
+      "hook trust hashes",
+      "installation identifiers",
+      "OAuth state"
+    ]
+  }
+}
